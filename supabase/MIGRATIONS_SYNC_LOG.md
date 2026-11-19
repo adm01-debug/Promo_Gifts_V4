@@ -2569,4 +2569,4 @@ guarda de papel — `/estoque` atende authenticated (vendedores incluídos).
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261119202852` | `fix_f12_sparkline_ema_kpi` | `75d79ffc4a219db873af8854758ef644c428119015d7bff3e48a907f9a36017e` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119202852`) após merge |
+| `20261119202852` | `fix_f12_sparkline_ema_kpi` | `17c423f72a886831c5d4669b070821875489f70e7579b529eb288bfbedc237c9` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119202852`) após merge |
