@@ -2571,3 +2571,22 @@ guarda de papel — `/estoque` atende authenticated (vendedores incluídos).
 |---|---|---|---|
 | `20261119202852` | `fix_f12_sparkline_ema_kpi` | `75d79ffc4a219db873af8854758ef644c428119015d7bff3e48a907f9a36017e` | **removida da pilha antes do merge da #3903 (preflight E15)** — a migration 20261119202852 foi mergeada SEM header `-- Rollback:` e com `SET search_path` sem `pg_temp` (E066) e portanto reprovava o preflight E063 do `db-apply-migration.yml`. Nunca aplicada (não existia credencial de aplicação vagando; ledger vazio). Substituída pela `20261119212000_fix_f12_sparkline_ema_kpi`, de efeito idêntico (mesmo corpo com sufixo `, pg_catalog, pg_temp` no `SET search_path` e header `-- Rollback:` apontando para `supabase/rollbacks/20261119212000_rollback.sql`). |
 | `20261119212000` | `fix_f12_sparkline_ema_kpi` | `2dd8cede49cbe8a70ba623ab5e59a1b5f60fe5245b06bf386bd21f36bde9b101` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119212000`) após merge da PR de substituição (E063/E066) |
+
+### 2026-11-19 — funções irmãs do painel EMA (/estoque) — restauração Onda 3
+
+Restaura o trabalho parcial do agente pré-regressão `da21bbf1c`: os componentes
+`StockHeroRiskBanner` e `WhatIfPanel` sobreviveram no main, mas as 3 functions
+que consomem nunca foram migradas (404/PGRST202 em produção para os 3 papéis):
+
+1. `fn_ema_coverage_stats()` — cobertura EMA, % alta confiança e spikes ativos
+   a partir de `mv_stock_rupture_alert` (sem dados sintéticos, regra ADR).
+2. `fn_ruptura_forecast_7_15_30()` — novas rupturas em 7/15/30 dias, descontando
+   reposição programada (`variant_supplier_sources.next_date_1..6`).
+3. `fn_whatif_scenario(numeric, text, uuid)` — simula adicionar X un/SKU e
+   reusa a regra de classificação da MV para reportar o nível simulado.
+
+Anti-regressão: anon SEM EXECUTE nas três; grants authenticated + service_role.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261119220000` | `create_ema_sister_functions` | `86b737e483c230339864d45e00dce01ebfe639dd4d972c8b971c8b5ffc9bb126` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119220000`) após merge da PR |
