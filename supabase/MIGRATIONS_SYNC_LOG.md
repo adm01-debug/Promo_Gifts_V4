@@ -2739,3 +2739,27 @@ caixas já entram validadas pelos CHECKs novos).
 |---|---|---|---|
 | `20261120030000` | `harden_freight_tables` | `fe42c3a8488c9ba53206e3c19ad900c324af8880a7bd1ff634d2ce584a0cb8c8` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120030000`) após merge |
 | `20261120030100` | `seed_shipping_boxes` | `bcd08d0663b68ddb6853c48aff9163f57fee2327c47d6eea8873b6075fd7bf25` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120030100`) após merge |
+
+### 2026-11-20 — frete: plano de volumes no orçamento (bloco G, G-DDL)
+
+Três colunas novas em `public.quotes` (etapa 61 do plano de frete): `freight_plan jsonb`,
+`freight_mix_mode text` (só `misturar`/`separar`) e `show_freight_plan_to_client boolean NOT NULL
+DEFAULT false`, com 2 CHECKs nomeados (`quotes_freight_mix_mode_check`,
+`quotes_freight_plan_shape_check`: objeto JSON com menos de 256 KB). Conferido por SELECT em
+produção em 2026-11-20: `quotes` tem 7 linhas e 432 kB, as colunas ainda não existem e não há
+GRANT por coluna. `quote_versions` (snapshot jsonb), `quote_history` e `quote_drafts` (jsonb) não
+têm lista de colunas de `quotes`; nenhuma função do banco escreve em `quote_versions`. A cópia
+que perderia as colunas fica no front: "Criar nova versão" (`useQuoteVersions.ts`, `createNewVersion`)
+e duplicar (`useQuotes.ts`, `duplicateQuote`) montam a linha nova campo a campo e gravam pela RPC
+`create_quote_transactional`, que também ignora as 3 colunas — correção no escopo do G-UI (etapa 63).
+
+Atenção para a PR G-UI (etapa 63): `create_quote_transactional` e `update_quote_transactional`
+montam o INSERT/UPDATE de `quotes` com lista explícita de colunas e ignoram as 3 novas. Salvar o
+plano pelo orçamento exige migration própria que altere essas funções.
+
+Ordem: esta migration vai sozinha na PR G-DDL; o código que lê ou grava as colunas só é mergeado
+depois de elas existirem em produção.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261120040000` | `add_quotes_freight_plan` | `4c0007b4b8f8b608a12693dba5173cab8726627618393ecf61c378af310d4346` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120040000`) após merge da PR G-DDL |
