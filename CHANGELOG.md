@@ -5,6 +5,21 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.14.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.13.0...gifts-store-v1.14.0) (2026-11-20)
+
+
+### Features
+
+* **db:** coluna products.ships_separately (frete, Bloco D — DDL) ([#3918](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3918)) ([16762dc](https://github.com/adm01-debug/Promo_Gifts_V4/commit/16762dcbcbb92282645d0738b685958876c857f0))
+* **frete:** admin de caixas de transporte e parâmetros de frete (Bloco C/D) ([#3915](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3915)) ([777cac4](https://github.com/adm01-debug/Promo_Gifts_V4/commit/777cac4c50c377f01bc3642c7b61805f2a0d24d0))
+* **frete:** biblioteca de prazo de produção em dias úteis (Bloco H, etapas 72–75) ([#3919](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3919)) ([23c5aed](https://github.com/adm01-debug/Promo_Gifts_V4/commit/23c5aed4d2ee91f9fc935d8f68b58e0051215d77))
+* **frete:** hooks e painel do plano de volumes (Bloco E, etapas 41–45 e 48) ([#3920](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3920)) ([5ac27db](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5ac27dbcfa3a0059ec4ada7ebbda31d06f58731d))
+
+
+### Bug Fixes
+
+* **frete:** formulário de caixa volta a rolar e correções da revisão do admin ([#3917](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3917)) ([e25ff67](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e25ff678c10ae6f67107e6a202c853f65f29bb1a))
+
 ## [1.13.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.12.0...gifts-store-v1.13.0) (2026-11-20)
 
 
