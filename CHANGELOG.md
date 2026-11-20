@@ -5,6 +5,18 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.14.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.13.0...gifts-store-v1.14.0) (2026-11-20)
+
+
+### Features
+
+* **frete:** admin de caixas de transporte e parâmetros de frete (Bloco C/D) ([#3915](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3915)) ([777cac4](https://github.com/adm01-debug/Promo_Gifts_V4/commit/777cac4c50c377f01bc3642c7b61805f2a0d24d0))
+
+
+### Bug Fixes
+
+* **frete:** formulário de caixa volta a rolar e correções da revisão do admin ([#3917](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3917)) ([e25ff67](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e25ff678c10ae6f67107e6a202c853f65f29bb1a))
+
 ## [1.13.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.12.0...gifts-store-v1.13.0) (2026-11-20)
 
 
