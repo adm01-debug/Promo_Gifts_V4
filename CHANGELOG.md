@@ -5,6 +5,18 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.15.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.14.0...gifts-store-v1.15.0) (2026-11-20)
+
+
+### Features
+
+* **frete:** bibliotecas do kit, schema do plano, contrato de cotação e ranking (etapas 51, 62, 81, 85) ([#3928](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3928)) ([9c386c0](https://github.com/adm01-debug/Promo_Gifts_V4/commit/9c386c0b226b0f1b02927a77809fa093f3769700))
+
+
+### Bug Fixes
+
+* **frete:** comparação de ships_separately sem violar lint do tipo expandido ([#3939](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3939)) ([df4e1f2](https://github.com/adm01-debug/Promo_Gifts_V4/commit/df4e1f2684cfa34ddb4726ea3f2adbb74280e489))
+
 ## [1.14.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.13.0...gifts-store-v1.14.0) (2026-11-20)
 
 
