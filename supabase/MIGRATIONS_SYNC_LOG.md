@@ -615,7 +615,7 @@ f6def33d0c79c66aab118335ed95d9e3a9b40536cca5cd397bacc54e7858ae96
 | `20260716213415` | `af7d5c9c86e010ee3dd65e11239bcc0842796b32b9802479907425f779073db1` | `fe7564743518096c37f46eadae95d969` | n/d | n/d (pré-E48; ledger não registra por linha) | 2026-07-16 21:34:15 UTC | n/d (não capturado retroativamente; ver E07 — verificação por objeto) |
 | `20260716214659` | `8cf7d9408861958a3a3b06e02fbca5aeb0c82cf3eff108b58c4d06881cefc890` | `fc3c3b0bb2cfbc84ff973791748c2327` | n/d | n/d (pré-E48; ledger não registra por linha) | 2026-07-16 21:46:59 UTC | n/d (não capturado retroativamente; ver E07 — verificação por objeto) |
 | `20260717000068` | `99ec2b9e8773cf0cd97b715cffcda7b87aa5e6b71e7e4a8da05b2c5b4ca02531` | `9b0bf71aab61f365fd37999a274d2d30` | n/d | n/d (pré-E48; ledger não registra por linha) | n/d | n/d (não capturado retroativamente; ver E07 — verificação por objeto) |
-| `20261027200000` | `9737df0d29ff332d5ae3d359c2d4c068c894ef861bbbd6e0a8b0e50caf710c5a` | `—` | claude-code (PR #2603) | E15 | 2026-10-27 UTC (previsto) | pendente — a ser aplicado via db-apply-migration.yml após merge do PR #2603 |
+| `20261027200000` | `9737df0d29ff332d5ae3d359c2d4c068c894ef861bbbd6e0a8b0e50caf710c5a` | `—` | claude-code (PR #2603) | E15 | 2026-10-27 UTC (previsto) | pendente — a ser aplicado via db-apply-migration.yml $do PR #2603 |
 | `20261027220000` | `d2947144ecf3877fe590c2ca0982661d9c90e60d3bcab996ae3a8c3c2b1b782d` | `—` | claude-code (PR #2603/#2646) | E15 | 2026-10-27 UTC (previsto) | pendente — aplicar via db-apply-migration.yml para desativar cron XBZ sem secret no Vault |
 | `20261027230000` | `e74521f182e1a0da59ca962a824353a7bc19c5f19a7bd4704bbd492a23042e11` | `—` | claude-code (PR #2603/#2646) | E15 | 2026-10-27 UTC (previsto) | pendente — allowlist stale confirmada no canônico; aplicar via db-apply-migration.yml |
 | `20261027233000` | `d55fe52339240b24a32192b1363d0914ce54e97bfe57b7f2397f13f4e65e7b73` | `—` | claude-code (PR #2603/#2646) | E15 | 2026-10-27 UTC (previsto) | bloqueada — não aplicar até XBZ_IMAGE_UPLOADER_CRON_SECRET existir no Vault |
@@ -1433,7 +1433,7 @@ Detalhes, métricas antes/depois e one-shots: docs/EXECUCAO_CORRECOES_MEDALLION_
 | `20261022195616` | `662fa38e1e09eed7d26ae55e0a1f46beca1793837aa9217d8f6e220c4817056f` | E99 repair-only (mirror) | 2026-10-22T19:56:16Z | em produção via SELECT pg_get_functiondef — SECURITY DEFINER + search_path confirmados |
 | `20261022203935` | `83558c38fda00255556c265c7ba669c85650a1508a7b2acdb99902fed3746575` | E99 repair-only (mirror) | 2026-10-22T20:39:35Z | em produção via SELECT pg_get_functiondef — auth.uid() guard confirmado |
 
-**Próximo passo obrigatório:** após merge desta PR, disparar `schema-snapshot-export.yml` com `force_rotate: true` para regenerar baseline (REGRA #8 corolário).
+**Próximo passo obrigatório:** $desta PR, disparar `schema-snapshot-export.yml` com `force_rotate: true` para regenerar baseline (REGRA #8 corolário).
 
 ## 2026-10-31 — Recibo de migration: create_stock_notes (PR #2871 / PR #2846)
 
@@ -1930,16 +1930,16 @@ Correções de acesso e RPCs novas (PR substituta da #3432; a RPC de inteligênc
 
 | version | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261112120000` | `fix_fn_get_supplier_reliability` | `2843dc46113510dea1810788b9f83c63cd25b02d02befd1f45d27dfec485c393` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120100` | `fix_smoke_tests_dashboard_admin_rpc` | `6c79e6999200d391e4a0bf79fe72f2a681c3ec01435921e41ae73fbe23d19334` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120200` | `fix_kill_switch_obs_grant_summary_view` | `c8647e9ddd4ea64b072721dcb0336d7738ffe5078ea9652b27100350083a5b54` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120300` | `fix_medallion_health_dev_rpc` | `c4a2b8606f9bbcd8b56823a41bdda148499f063b4f319fa30952244a59457602` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120400` | `fn_insights_cache_count` | `79c76a16c0036283028028a213eea687bac5caf62685c4373dba543e70a6f612` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120500` | `fix_optimization_queue_rpcs_dev_access` | `dd6849a1c3ff925423ac7bc91eb5605882ea03477b93b199ecf17eb574f3734e` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120600` | `admin_execute_role_migration_batch_rpc` | `2aafacec03bb10d108aeda1192f5754600dc071ea420fb9a431a6b3ad26ea07a` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120700` | `fix_grant_fn_admin_sync_external_connections` | `13dcabc4850b19a6f360203693dfc259474adaa42227dcc8ef2ad43587cabaaa` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120800` | `query_telemetry_delete_dev_policy` | `27438bfdec7aba456af33f6b77e2ceef6d593e20f7a5da5cbb7045661b72371e` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
-| `20261112120900` | `fix_password_reset_request_rpc_anon` | `d73e208b1830ab5692904320c746c89e63b46ba4b54a253b147fe65d3f65dda4` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
+| `20261112120000` | `fix_fn_get_supplier_reliability` | `2843dc46113510dea1810788b9f83c63cd25b02d02befd1f45d27dfec485c393` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120100` | `fix_smoke_tests_dashboard_admin_rpc` | `6c79e6999200d391e4a0bf79fe72f2a681c3ec01435921e41ae73fbe23d19334` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120200` | `fix_kill_switch_obs_grant_summary_view` | `c8647e9ddd4ea64b072721dcb0336d7738ffe5078ea9652b27100350083a5b54` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120300` | `fix_medallion_health_dev_rpc` | `c4a2b8606f9bbcd8b56823a41bdda148499f063b4f319fa30952244a59457602` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120400` | `fn_insights_cache_count` | `79c76a16c0036283028028a213eea687bac5caf62685c4373dba543e70a6f612` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120500` | `fix_optimization_queue_rpcs_dev_access` | `dd6849a1c3ff925423ac7bc91eb5605882ea03477b93b199ecf17eb574f3734e` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120600` | `admin_execute_role_migration_batch_rpc` | `2aafacec03bb10d108aeda1192f5754600dc071ea420fb9a431a6b3ad26ea07a` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120700` | `fix_grant_fn_admin_sync_external_connections` | `13dcabc4850b19a6f360203693dfc259474adaa42227dcc8ef2ad43587cabaaa` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120800` | `query_telemetry_delete_dev_policy` | `27438bfdec7aba456af33f6b77e2ceef6d593e20f7a5da5cbb7045661b72371e` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
+| `20261112120900` | `fix_password_reset_request_rpc_anon` | `d73e208b1830ab5692904320c746c89e63b46ba4b54a253b147fe65d3f65dda4` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
 
 ## 2026-11-12 — sitemap: EXECUTE de `anon` em `get_sitemap_public` pendente em produção
 
@@ -2040,7 +2040,7 @@ e sem a tabela `xbz_image_import_staging`; logs 24h: 317 POST → 401, 0 → 200
 |---|---|---|---|
 | `20261114003000` | `fix_unschedule_cron_xbz_image_uploader` | `c742a627a964faf49ae9be913336b8aafaa76e8b6f7a3e95bc266d9cc2a54efa` | pendente — aguarda `[AUTORIZAÇÃO BD]` do dono e `db-apply-migration.yml` (branch `claude/fix-cron-xbz-image-uploader-261114-0030`) |
 
-| `20261113140000` | `marketing_tab_links_rls_and_endomarketing` | `9b8c6f1f28df01eebaec6c9ee2e456409a9df7ad45cd49b2730a824349c91135` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
+| `20261113140000` | `marketing_tab_links_rls_and_endomarketing` | `9b8c6f1f28df01eebaec6c9ee2e456409a9df7ad45cd49b2730a824349c91135` | pendente — aplicar via `db-apply-migration.yml` $(aguarda aprovação do dono) |
 ## 2026-11-13 — Data API: fecha anon/authenticated em `supabase_functions.*` (e registra o limite em `net.*`)
 
 Consulta read-only em produção (2026-11-13, `has_table_privilege`/`has_schema_privilege`): anon e authenticated com
@@ -2091,7 +2091,7 @@ por `idx_scan=0` (FKs `NO ACTION` para tabelas de 5 e 7 linhas).
 
 | version | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261114014100` | `idx_fk_stock_and_missing_perf_indexes` | `651823afa2f7fd9901fcc185a3147aa53d1cf5ad11fea1374196a3021d200578` | pendente — aplicar via `db-apply-migration.yml` após merge (aprovado pelo dono no chat em 2026-11-14) |
+| `20261114014100` | `idx_fk_stock_and_missing_perf_indexes` | `651823afa2f7fd9901fcc185a3147aa53d1cf5ad11fea1374196a3021d200578` | pendente — aplicar via `db-apply-migration.yml` $(aprovado pelo dono no chat em 2026-11-14) |
 
 ## 2026-11-14 — CRON-004: reduz a frequência de 7 jobs ociosos ou redundantes (648 → 97 execuções/dia)
 
@@ -2184,7 +2184,7 @@ antes do dispatch. Ainda não está no ledger; aplicação só por `db-apply-mig
 
 | version | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261102063000` | `repair_kill_switch_hits_anon_rate_guard` | `1cfc7343ea254805b19c765fbce566eb3acd23f6aea36fa2b35fd38623ce2226` | pendente — aplicar via `db-apply-migration.yml` após merge (estado do trigger em produção NÃO VERIFICADO em 2026-11-15) |
+| `20261102063000` | `repair_kill_switch_hits_anon_rate_guard` | `1cfc7343ea254805b19c765fbce566eb3acd23f6aea36fa2b35fd38623ce2226` | pendente — aplicar via `db-apply-migration.yml` $(estado do trigger em produção NÃO VERIFICADO em 2026-11-15) |
 
 ## 2026-11-15 — Inteligência de mercado macro: índice de cobertura + RPC `fn_market_intelligence_macro` (bug #57; o 11º item da #3584)
 
@@ -2205,7 +2205,7 @@ em vez de mock. Nenhuma das duas está no ledger; aplicação só por `db-apply-
 | version | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261115130000` | `idx_sds_summary_date_supplier_include` | `d4d441540da99ea12752eeb2253bcef7af00afac0640c85b95ed72107d7bfccc` | pendente — aplicar via `db-apply-migration.yml` após merge, ANTES da `20261115130100` (CONCURRENTLY, `transaction: none`; exige linha `approved-by` do dono; porta 5432, fora do pico) |
-| `20261115130100` | `fn_market_intelligence_macro` | `ea7aa33fb9f533d94229859f35f3814a5792699425728ec36ec9c426574c6771` | pendente — aplicar via `db-apply-migration.yml` após merge e após a `20261115130000` |
+| `20261115130100` | `fn_market_intelligence_macro` | `ea7aa33fb9f533d94229859f35f3814a5792699425728ec36ec9c426574c6771` | pendente — aplicar via `db-apply-migration.yml` $e após a `20261115130000` |
 
 ## 2026-11-15 — SEC-001 (E056): REVOKE EXECUTE de PUBLIC/anon em 106 funções trigger/internas
 
@@ -2240,7 +2240,7 @@ revogado antes) com teste em `tests/security/security-definer-acl-gate.test.ts` 
 | version | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261101190101` | `fn_global_search_clamp_limit` | `6f97aa10518e4a04edb2fd40f5b7f0b08f70097679449f445741ffe7fb01f3e4` | substituída pela `20261115130300` — NÃO aplicar (preflight E066: SECURITY DEFINER sem `pg_temp`); nunca esteve no ledger; mantida no repo porque sua versão já está no histórico |
-| `20261115130300` | `fn_global_search_clamp_limit_hardened` | `35f326cead81afefcbf4f234ee1a2365fe3d12049dead6469d2325beada7972c` | pendente — aplicar via `db-apply-migration.yml` após merge (estado atual de `fn_global_search` em produção NÃO VERIFICADO em 2026-11-15) |
+| `20261115130300` | `fn_global_search_clamp_limit_hardened` | `35f326cead81afefcbf4f234ee1a2365fe3d12049dead6469d2325beada7972c` | pendente — aplicar via `db-apply-migration.yml` $(estado atual de `fn_global_search` em produção NÃO VERIFICADO em 2026-11-15) |
 ## 2026-11-15 — Replay do zero: colunas perdidas por `CREATE TABLE IF NOT EXISTS` no-op
 
 `20250103080000_complete_schema.sql` declara `categories`, `suppliers`, `products` e `quotes` com
@@ -2337,7 +2337,7 @@ ativo.
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261115230000` | `ai_function_routing_mockup_assistant` | `2937d5ff62750fed7a98cec78f147de2547df00055d361796ce65ee6db996dec` | pendente — aplicar via `db-apply-migration.yml` após merge (banco de produção autorizado pelo dono no chat em 2026-11-15) |
+| `20261115230000` | `ai_function_routing_mockup_assistant` | `2937d5ff62750fed7a98cec78f147de2547df00055d361796ce65ee6db996dec` | pendente — aplicar via `db-apply-migration.yml` $(banco de produção autorizado pelo dono no chat em 2026-11-15) |
 
 ## 2026-11-16 — Recibos superseded: hashes de arquivos revisados antes de aplicar
 
@@ -2363,10 +2363,10 @@ Conferido arquivo por arquivo em 2026-11-16 (`git show origin/main:<arquivo> | s
 sha256 que não corresponde a nenhum arquivo da `main`; as quatro versions seguem
 **pendentes**, nunca aplicadas:
 
-| `20261027220000` | `fb16901b0c1edd37080aada4edd16de71cbb6e128dca12764cfc22947f6797af` | `—` | claude-code (PR #2646) | E15 | 2026-10-27 UTC (previsto) | a aplicar via db-apply-migration.yml após merge do PR #2646 (arquivo revisado no PR #2646) |
-| `20261027230000` | `2d6a57f537d962a89ff44e80244f94ad0baff9292cfcd8bd65a295978107ff26` | `—` | claude-code (PR #2646) | E15 | 2026-10-27 UTC (previsto) | a aplicar via db-apply-migration.yml após merge do PR #2646 (arquivo revisado no PR #2646) |
-| `20261027233000` | `bd5d0bc3262f9b34b6108c42c7ec186f8f9066d97dbd881a6276a2bb97d87885` | `—` | claude-code (PR #2603) | E15 | 2026-10-27 UTC (previsto) | pendente — a ser aplicado via db-apply-migration.yml após merge do PR #2603 |
-| `20261027234500` | `272850e119d8798e7aac9242e4b774309f22a8227e7b6bbac4a086ab945f6cec` | `—` | claude-code (PR #2603) | E15 | 2026-10-27 UTC (previsto) | pendente — a ser aplicado via db-apply-migration.yml após merge do PR #2603 |
+| `20261027220000` | `fb16901b0c1edd37080aada4edd16de71cbb6e128dca12764cfc22947f6797af` | `—` | claude-code (PR #2646) | E15 | 2026-10-27 UTC (previsto) | a aplicar via db-apply-migration.yml $do PR #2646 (arquivo revisado no PR #2646) |
+| `20261027230000` | `2d6a57f537d962a89ff44e80244f94ad0baff9292cfcd8bd65a295978107ff26` | `—` | claude-code (PR #2646) | E15 | 2026-10-27 UTC (previsto) | a aplicar via db-apply-migration.yml $do PR #2646 (arquivo revisado no PR #2646) |
+| `20261027233000` | `bd5d0bc3262f9b34b6108c42c7ec186f8f9066d97dbd881a6276a2bb97d87885` | `—` | claude-code (PR #2603) | E15 | 2026-10-27 UTC (previsto) | pendente — a ser aplicado via db-apply-migration.yml $do PR #2603 |
+| `20261027234500` | `272850e119d8798e7aac9242e4b774309f22a8227e7b6bbac4a086ab945f6cec` | `—` | claude-code (PR #2603) | E15 | 2026-10-27 UTC (previsto) | pendente — a ser aplicado via db-apply-migration.yml $do PR #2603 |
 
 ## 2026-11-17 — P06 (`security_invoker` em views públicas) NÃO entra: quebraria o catálogo
 
@@ -2457,7 +2457,7 @@ aplicado.
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261117073000` | `p06_security_invoker_v_product_properties_public` | `87b5a2646e3e05fb85515f463f1a31ad01562076a011756992f3a76ffffede10` | pendente — aplicar via `db-apply-migration.yml` (`version=20261117073000`) após merge. As outras 7 views do P06 ficam como estão: exigem decisão do dono (Git 7) sobre aposentar o desenho SECURITY DEFINER de `fix_version 20260717` |
-| `20261118223000` | `fn_supplier_risk_breakdown` | `23502ee1ae9538948c2828422a7ed868ec93cc506a64bc5506f7fb6884de1b30` | pendente — aplicar via `db-apply-migration.yml` (`version=20261118223000`) após merge |
+| `20261118223000` | `fn_supplier_risk_breakdown` | `23502ee1ae9538948c2828422a7ed868ec93cc506a64bc5506f7fb6884de1b30` | pendente — aplicar via `db-apply-migration.yml` (`version=20261118223000`) $|
 | `20261119051500` | `fix_get_quote_token_public_expiracao_pg_temp` | `d2aa4d8351b9b9d9fe5cff9215c145c395253ecd865499d6ef384023d3c26de2` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119051500`) após merge. SUPERA `20261115013000`, que o preflight E066 reprovou (run 44461492894) por `SET search_path TO ''` sem `pg_temp` e por isso nunca entrou no ledger |
 | `20261115034500` | `e8cb3bf9a77607728af8ee8cdd59b4927de1e9b58bc0c5383ce418728314c79a` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por sessao Claude Code (drift E12: orfa de 15/11 que passa no preflight; cria rpc_sales_assistant_candidates, SECURITY INVOKER, com REVOKE de PUBLIC; triagem com 2 ceticos confirmou PENDENTE_E_FAZ_DIFERENCA)) | E15 | 2026-11-19 06:43:09 UTC | job post-check da run 44473987379 confirmou a version no ledger | aplicada |
 | `20261119073000` | `supplier_stricker_rls_deny_all_reemissao` | `9f3e222a64311df7539cb1c08af34308e3a43e51ec369296fc484cd6baa31297` | pendente — reemissao byte a byte de `20261027195959`, que o preflight E063 reprovava por nao ter o cabecalho `-- Rollback:` (run 44473368574). Aplicar via `db-apply-migration.yml` (`version=20261119073000`) apos merge |
@@ -2480,7 +2480,7 @@ comportamento de produção. Nenhum segredo entra no repositório.
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261117172500` | `elevenlabs_credential` | `fdbc26e30ab2fbe2c8b5b30f13905a27ab480d21fd3d04cf934cb57eeef9c03a` | pendente — aplicar via `db-apply-migration.yml` (`version=20261117172500`) após merge |
+| `20261117172500` | `elevenlabs_credential` | `fdbc26e30ab2fbe2c8b5b30f13905a27ab480d21fd3d04cf934cb57eeef9c03a` | pendente — aplicar via `db-apply-migration.yml` (`version=20261117172500`) $|
 | `20261119081500` | `elevenlabs_credential_reemissao` | `f201f4ecc837eee77a39c399b2eef324a0cdc99895bf9b9d2a300baa1e6087a7` | pendente — reemissao byte a byte de `20261117172500`, reprovada pelo preflight E063 (run 44484611975) por nao ter cabecalho `-- Rollback:` nem arquivo de rollback. Aplicar via `db-apply-migration.yml` (`version=20261119081500`) apos merge |
 
 ### 2026-11-19 — grants fantasma: o baseline ressuscita 6 revogações anteriores a ele
@@ -2524,7 +2524,7 @@ atual, via `schema-snapshot-export.yml` com `force_rotate: true` — hoje o work
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261119094500` | `reafirma_revogacoes_anteriores_ao_baseline` | `d2ff81bdf920973719be728dcdd9360ab8c89dec9849205682602334c75b9fee` | pendente — no-op em produção (privilégios já ausentes); aplicar via `db-apply-migration.yml` (`version=20261119094500`) após merge |
+| `20261119094500` | `reafirma_revogacoes_anteriores_ao_baseline` | `d2ff81bdf920973719be728dcdd9360ab8c89dec9849205682602334c75b9fee` | pendente — no-op em produção (privilégios já ausentes); aplicar via `db-apply-migration.yml` (`version=20261119094500`) $|
 
 ### 2026-11-19 — termina a intenção da 20260706223316 sem aplicá-la
 
@@ -2554,7 +2554,7 @@ com outros nomes.
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261119110500` | `crm_callback_events_updated_at` | `627c73cfc852719099293953e231bc3c9df63a98c640db6f1e152ad801b5c687` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119110500`) após merge |
+| `20261119110500` | `crm_callback_events_updated_at` | `627c73cfc852719099293953e231bc3c9df63a98c640db6f1e152ad801b5c687` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119110500`) $|
 
 ### 2026-11-19 — bugs F12 do painel de risco (/estoque)
 
@@ -2575,7 +2575,7 @@ guarda de papel — `/estoque` atende authenticated (vendedores incluídos).
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261119202852` | `fix_f12_sparkline_ema_kpi` | `75d79ffc4a219db873af8854758ef644c428119015d7bff3e48a907f9a36017e` | **removida da pilha antes do merge da #3903 (preflight E15)** — a migration 20261119202852 foi mergeada SEM header `-- Rollback:` e com `SET search_path` sem `pg_temp` (E066) e portanto reprovava o preflight E063 do `db-apply-migration.yml`. Nunca aplicada (não existia credencial de aplicação vagando; ledger vazio). Substituída pela `20261119212000_fix_f12_sparkline_ema_kpi`, de efeito idêntico (mesmo corpo com sufixo `, pg_catalog, pg_temp` no `SET search_path` e header `-- Rollback:` apontando para `supabase/rollbacks/20261119212000_rollback.sql`). |
-| `20261119212000` | `fix_f12_sparkline_ema_kpi` | `2dd8cede49cbe8a70ba623ab5e59a1b5f60fe5245b06bf386bd21f36bde9b101` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119212000`) após merge da PR de substituição (E063/E066) |
+| `20261119212000` | `fix_f12_sparkline_ema_kpi` | `2dd8cede49cbe8a70ba623ab5e59a1b5f60fe5245b06bf386bd21f36bde9b101` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119212000`) $da PR de substituição (E063/E066) |
 
 
 ### 2026-11-19 — frete: caixas de transporte e parâmetros globais (bloco C)
@@ -2632,7 +2632,7 @@ Anti-regressão: anon SEM EXECUTE nas três; grants authenticated + service_role
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261119220000` | `create_ema_sister_functions` | `86b737e483c230339864d45e00dce01ebfe639dd4d972c8b971c8b5ffc9bb126` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119220000`) após merge da PR |
+| `20261119220000` | `create_ema_sister_functions` | `86b737e483c230339864d45e00dce01ebfe639dd4d972c8b971c8b5ffc9bb126` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119220000`) $da PR |
 
 ### 2026-11-20 — frete: produto "não mistura" (bloco D)
 
@@ -2737,5 +2737,32 @@ caixas já entram validadas pelos CHECKs novos).
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261120030000` | `harden_freight_tables` | `fe42c3a8488c9ba53206e3c19ad900c324af8880a7bd1ff634d2ce584a0cb8c8` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120030000`) após merge |
-| `20261120030100` | `seed_shipping_boxes` | `bcd08d0663b68ddb6853c48aff9163f57fee2327c47d6eea8873b6075fd7bf25` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120030100`) após merge |
+| `20261120030000` | `harden_freight_tables` | `fe42c3a8488c9ba53206e3c19ad900c324af8880a7bd1ff634d2ce584a0cb8c8` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120030000`) $|
+| `20261120030100` | `seed_shipping_boxes` | `bcd08d0663b68ddb6853c48aff9163f57fee2327c47d6eea8873b6075fd7bf25` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120030100`) $|
+### 2026-11-20 — resgate de migrations órfãs de branches fechadas (P06 + onboarding)
+
+Duas migrations escritas por agentes e abandonadas em branches que nunca viraram
+PR. Verificadas byte a byte contra main e ledger em 20/11: nenhuma das duas existe
+no main nem tem linha no ledger, e o trabalho não foi perdido por outra via.
+
+1. `20261118172500_security_invoker_views_p06_parcial` — resgate da branch
+   `claude/fix-resgate-p06-security-invoker-261118-1725` (PR #3720 fechada sem
+   merge). Fase B do P06: põe `security_invoker=true` nas 5 views públicas cuja
+   base é comprovadamente alcançável por anon (medido em 2026-11-18 no canônico);
+   deixa de fora as que derrubariam catálogo/painel (v_products_public,
+   v_system_health_dashboard).
+2. `20261119103000_onboarding_auto_assign_org_reemissao` — resgate da branch
+   `claude/fix-onboarding-vinculo-organizacao-261119-1035`. Reemissão da
+   20260621210001 (escrita 21/06 e nunca aplicada). Corrige o bug medido em prod:
+   usuário novo nasce SEM vínculo com a organização e, por causa das policies de
+   quotes, não cria nem enxerga orçamento. Aplica o trigger
+   `trg_auto_assign_org` que vincula em `user_organizations` +
+   `organization_members`. Deixa de fora o backfill dos 72 perfis existentes
+   (decisão do dono — deleção/backfill de acesso).
+
+Anti-regressão: REVOKE EXECUTE em ambas onde se aplica; rollbacks prontos.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261118172500` | `security_invoker_views_p06_parcial` | `c5bc7606e0b6a84a9512bf3621c3d93bc77f6a21b5d50de854e544ef9b1de8d9` | pendente — aplicar via `db-apply-migration.yml` (`version=20261118172500`) $da PR de resgate |
+| `20261119103000` | `onboarding_auto_assign_org_reemissao` | `826fb238b0cd1a8079481d4a21b275834c5402e1c8865d681179bbec8ad4c57d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119103000`) $da PR de resgate |
