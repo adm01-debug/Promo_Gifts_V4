@@ -1,5 +1,5 @@
 import React from 'react';
-import { CommandItem } from '@/components/ui/command';
+import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { Clock, Flame, X, Sparkles, Eye, ChevronRight, Zap, Compass } from 'lucide-react';
 import { m as motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -47,7 +47,7 @@ export function GlobalSearchIdleState({
     <>
       {/* Recent */}
       {history.length > 0 && (
-        <div className="duration-200 animate-in fade-in-0">
+        <CommandGroup className="duration-200 animate-in fade-in-0 p-0">
           <SectionHeader icon={<Clock />} label="Recentes" count={history.length} />
 
           <div className="space-y-0.5 px-2">
@@ -79,12 +79,15 @@ export function GlobalSearchIdleState({
               </CommandItem>
             ))}
           </div>
-        </div>
+        </CommandGroup>
       )}
 
       {/* Popular Products */}
       {popularProducts.length > 0 && (
-        <div className="duration-300 animate-in fade-in-0" style={{ animationDelay: '80ms' }}>
+        <CommandGroup
+          className="duration-300 animate-in fade-in-0 p-0"
+          style={{ animationDelay: '80ms' }}
+        >
           <SectionHeader
             icon={<Flame />}
             label="Mais Populares"
@@ -159,7 +162,7 @@ export function GlobalSearchIdleState({
               </CommandItem>
             ))}
           </div>
-        </div>
+        </CommandGroup>
       )}
 
       {/* Contextual Suggestions */}
@@ -241,7 +244,10 @@ export function GlobalSearchIdleState({
       )}
 
       {/* Go To — Navigation Grid */}
-      <div className="pb-2 duration-300 animate-in fade-in-0" style={{ animationDelay: '320ms' }}>
+      <CommandGroup
+        className="pb-2 duration-300 animate-in fade-in-0 p-0"
+        style={{ animationDelay: '320ms' }}
+      >
         <SectionHeader
           icon={<Compass />}
           label="Ir Para"
@@ -258,7 +264,7 @@ export function GlobalSearchIdleState({
             />
           ))}
         </div>
-      </div>
+      </CommandGroup>
     </>
   );
 }
