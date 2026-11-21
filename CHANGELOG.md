@@ -5,6 +5,14 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.17.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.16.1...gifts-store-v1.17.0) (2026-11-21)
+
+
+### Features
+
+* **frete:** Bloco F - comparador de volumes, simulador de frete e telemetria (etapas 53-60) ([#3954](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3954)) ([e311dad](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e311dad9eda31cb55fff4e7fc14e7206a10a6eb8))
+* **kit:** plano de volumes do kit no lugar do FreightEstimator (etapa 52) ([#3951](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3951)) ([4eddf85](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4eddf85d8b6e5d0227dcc995b4733f1c143588ec))
+
 ## [1.16.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.16.0...gifts-store-v1.16.1) (2026-11-21)
 
 
