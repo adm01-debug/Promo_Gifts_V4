@@ -5,6 +5,15 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.19.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.19.0...gifts-store-v1.19.1) (2026-11-22)
+
+
+### Bug Fixes
+
+* alinhar recibo da 20261121203000 com a linha E15 (aplicada) ([#3980](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3980)) ([3aa6694](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3aa6694279ea40f735bfac363519bc477ff3c30f))
+* devolve security_invoker=false às views p06 e de compras ([#3981](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3981)) ([20c63c3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/20c63c3f7f3cb525b36610fea9a646fdd57c798a))
+* move cabeçalho -- Rollback: para as primeiras 40 linhas da 20261122180000 ([#3986](https://github.com/adm01-debug/Promo_Gifts_V4/issues/3986)) ([e883e2f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e883e2f06b46233b64209ebbc2b87913759c5a45))
+
 ## [1.19.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.18.0...gifts-store-v1.19.0) (2026-11-22)
 
 
