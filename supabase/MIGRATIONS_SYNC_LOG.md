@@ -2978,3 +2978,26 @@ Forward-only e idempotente (`SET (security_invoker = false)` repetido é no-op).
 |---|---|---|---|
 | `20261122180000` | `restore_definer_views_p06_e_compras` | `0557bb14d32b939ea057ee211025f64d44987f8c14fb6339fa03c771b59bb3e9` | aguardando aplicação via `db-apply-migration.yml` (`version=20261122180000`) — DDL em produção, regra 8 |
 | `20261122200000` | `fix_cadeia_views_compras_e_compositions` | `3120c7fe446a3b190d768c7de6c1c40af900f9678cef8d5b97e54f62e9b725b2` | aguardando aplicação via `db-apply-migration.yml` (`version=20261122200000`) — DDL em produção, regra 8 |
+
+## Reconciliacao 2026-11-23 - policies de RLS aplicadas pelo assistente do Supabase
+
+O assistente de IA do Supabase aplicou, em 2026-11-23, ajustes de RLS direto no projeto
+canonico (`doufsxqlfjyuvxuezpln`) com autorizacao do dono do negocio. O Gate 1.13
+(`check-policies-baseline --require-live`) passou a acusar drift de 8 policies porque o repo
+nao tinha registro da mudanca.
+
+Mudancas reais:
+
+- `product_commemorative_dates.pcd_oa_read_all` passou a liberar tambem registros ativos
+  (`is_active = true`) para qualquer usuario autenticado;
+- `product_commemorative_dates.pcd_read_public` deixou de valer para `authenticated`
+  (`{anon,authenticated}` -> `{anon}`), que agora cai na policy acima;
+- `orders.*` e `order_items.*`: mesmo predicado, reescrito na forma otimizada com initplan
+  (`( SELECT auth.uid() AS uid)`, `( SELECT can_view_all_sales() AS can_view_all_sales)`).
+
+O baseline assinado foi regenerado pelo workflow `policies-baseline.yml` (`seed=true`) e
+mergeado em `chore(security): atualiza baseline assinado de RLS policies (#4032)`.
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261123233200` | `reconcile_rls_policies_live_state` | `-` | **nao aplicar** - o estado vivo ja e este; arquivo de reprodutibilidade e registro |
