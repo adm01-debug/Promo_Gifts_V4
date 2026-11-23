@@ -358,8 +358,10 @@ function drawPriceBreakdown(
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
   setText(doc, GRAY_500);
-  doc.text(`Subtotal (${kitQuantity} kit${kitQuantity > 1 ? 's' : ''})`, 114, totalBoxY + 7);
-  doc.text(formatCurrency(pricing.subtotal), 192, totalBoxY + 7, { align: 'right' });
+  // `pricing.subtotal` inclui a personalizacao (linha propria logo abaixo);
+  // `pricing.productsPrice` e o que a linha de produtos deve mostrar.
+  doc.text(`Produtos (${kitQuantity} kit${kitQuantity > 1 ? 's' : ''})`, 114, totalBoxY + 7);
+  doc.text(formatCurrency(pricing.productsPrice), 192, totalBoxY + 7, { align: 'right' });
 
   if (pricing.personalizationPrice > 0) {
     doc.text('Personalização', 114, totalBoxY + 13);
