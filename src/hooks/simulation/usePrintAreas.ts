@@ -17,6 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import type { PrintAreaWithTechniques, TecnicaGravacao, AreaShape } from '@/types/gravacao';
 import { logger } from '@/lib/logger';
+import { PRINT_AREA_PUBLIC_COLUMNS } from '@/lib/print-area-columns';
 import {
   adaptPrintAreaTechniqueRows,
   adaptTabelaPrecoRows,
@@ -32,7 +33,7 @@ import {
 async function fetchProductPrintAreas(productId: string): Promise<PrintAreaTechniqueCanonical[]> {
   try {
     const { data, error } = await untypedFrom('print_area_techniques')
-      .select('*')
+      .select(PRINT_AREA_PUBLIC_COLUMNS)
       .eq('product_id', productId)
       .eq('is_active', true)
       .order('technique_order', { ascending: true })
