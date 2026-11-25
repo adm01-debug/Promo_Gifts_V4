@@ -5,6 +5,22 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.20.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.20.0...gifts-store-v1.20.1) (2026-11-25)
+
+
+### Bug Fixes
+
+* aplica o COMMENT da view de gravacao (cabecalho com Rollback:) ([#4097](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4097)) ([88a358e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/88a358e841687f729b67344b407315429df66082))
+* corrige approved-by do indice de stock_daily_summary ([#4092](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4092)) ([#4093](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4093)) ([4eae35f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4eae35f0d5ef209110f28dd14218f3adc834d606))
+* corrige COMMENT da view de preco de gravacao publica (retoma [#4080](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4080)) ([#4096](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4096)) ([46f5863](https://github.com/adm01-debug/Promo_Gifts_V4/commit/46f58634b23fbb890c87a0979e8f2227966d1613))
+* exige status final no recibo de migration aceito pelo gate E055 ([#4099](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4099)) ([7a7c936](https://github.com/adm01-debug/Promo_Gifts_V4/commit/7a7c936013b6f728c9c53757021171422f0cb7cd))
+* restaura grant anon na view publica de composicao de produto ([#4081](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4081)) ([2e4913f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/2e4913f89ff897c815c97bb987c7e0e27e2d0f34))
+
+
+### Performance Improvements
+
+* torna aplicavel o indice de stock_daily_summary do market-intel ([#4092](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4092)) ([4107894](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4107894fcdb72ae1d2680e960fafe54f36f7006d))
+
 ## [1.20.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.19.0...gifts-store-v1.20.0) (2026-11-25)
 
 
