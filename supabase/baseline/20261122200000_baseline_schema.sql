@@ -99,7 +99,7 @@ CREATE SCHEMA IF NOT EXISTS "supplier_stricker";
 ALTER SCHEMA "supplier_stricker" OWNER TO "postgres";
 
 
-COMMENT ON SCHEMA "supplier_stricker" IS 'Dados brutos sincronizados da API Stricker (SPOT Gifts Brasil)';
+COMMENT ON SCHEMA "supplier_stricker" IS 'Área de integração com o catálogo da Stricker/SPOT. Contém espelhos sincronizados da API do fornecedor, estruturas de staging, categorias externas e tabelas de apoio para mapear produtos, variantes, estoque, cores e personalização para o modelo canônico da aplicação.';
 
 
 
@@ -94043,6 +94043,9 @@ CREATE TABLE IF NOT EXISTS "supplier_stricker"."category_mappings" (
 ALTER TABLE "supplier_stricker"."category_mappings" OWNER TO "postgres";
 
 
+COMMENT ON TABLE "supplier_stricker"."category_mappings" IS 'De-para entre códigos/nome de tipo e subtipo da Stricker e uma categoria canônica em public.categories. Usado para orientar a classificação de produtos importados; category_id nulo ou is_mapped=false indica mapeamento ainda não resolvido.';
+
+
 CREATE TABLE IF NOT EXISTS "supplier_stricker"."colors" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "color_code" character varying(10) NOT NULL,
@@ -94593,6 +94596,9 @@ CREATE TABLE IF NOT EXISTS "supplier_stricker"."stg_stock" (
 
 
 ALTER TABLE "supplier_stricker"."stg_stock" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "supplier_stricker"."stg_stock" IS 'Staging temporário do feed de estoque Stricker, em grão de SKU. Preserva quantidades atuais e previsões de reposição recebidas, além do payload bruto em raw_json, antes da promoção para as tabelas canônicas de estoque.';
 
 
 CREATE TABLE IF NOT EXISTS "supplier_stricker"."stocks" (
