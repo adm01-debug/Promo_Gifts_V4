@@ -5,6 +5,13 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.20.2](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.20.1...gifts-store-v1.20.2) (2026-11-25)
+
+
+### Bug Fixes
+
+* **migration:** allowlist do dispatcher com pg_temp no search_path (E066) ([#4111](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4111)) ([3ea746a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3ea746a1ff6639dec13cc10f652e02fa2fcd0cd3))
+
 ## [1.20.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.20.0...gifts-store-v1.20.1) (2026-11-25)
 
 
