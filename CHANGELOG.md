@@ -5,6 +5,13 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-26)
+
+
+### Features
+
+* tela de cota de IA por usuario no painel de consumo ([#4185](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4185)) ([99896cb](https://github.com/adm01-debug/Promo_Gifts_V4/commit/99896cb6c774dbf0aab49b4cfe55665ab050c743))
+
 ## [1.24.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.23.0...gifts-store-v1.24.0) (2026-11-26)
 
 
