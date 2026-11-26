@@ -5,6 +5,14 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.20.4](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.20.3...gifts-store-v1.20.4) (2026-11-26)
+
+
+### Bug Fixes
+
+* PERF005 derruba so os 48 indices com scans=0 e ganha rollback ([#4144](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4144)) ([2e8d1ac](https://github.com/adm01-debug/Promo_Gifts_V4/commit/2e8d1ac4e1c9a552c809796344bacfa686a622ec))
+* rollback das policies no-op e cabecalho na 20261101210000 ([#4142](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4142)) ([faedf4a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/faedf4a32c4b3589f3feda5f32aef78db782d60a))
+
 ## [1.20.3](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.20.2...gifts-store-v1.20.3) (2026-11-26)
 
 
