@@ -586,6 +586,30 @@
       "occurrences": 1,
       "stage": 106,
       "reason": "RPC criada na migration 20261126191200 (painel /admin/consumo-ia, aba de cota por usuario), ainda pendente de aplicacao em producao. Mesma natureza da 105 (fn_admin_* criada e nao aplicada): remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e confirmacao em pg_proc."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_admin_classification_summary",
+      "file": "src/hooks/admin/useClassificationAudit.ts",
+      "occurrences": 1,
+      "stage": 108,
+      "reason": "KPIs da trilha de classificacao (aba Classificacao de /admin/cadastros). RPC criada na migration 20261126211200 (schema classification_audit, deny-all), ainda pendente de aplicacao em producao. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e confirmacao em pg_proc."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_admin_classification_suggestions",
+      "file": "src/hooks/admin/useClassificationAudit.ts",
+      "occurrences": 1,
+      "stage": 108,
+      "reason": "Lista de sugestoes de categoria (aba Classificacao de /admin/cadastros). RPC criada na migration 20261126211200 (schema classification_audit, deny-all), ainda pendente de aplicacao em producao. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e confirmacao em pg_proc."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_admin_classification_apply",
+      "file": "src/hooks/admin/useClassificationAudit.ts",
+      "occurrences": 1,
+      "stage": 108,
+      "reason": "Aplicacao das sugestoes de categoria (aba Classificacao de /admin/cadastros). RPC criada na migration 20261126211200 (schema classification_audit, deny-all), ainda pendente de aplicacao em producao. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e confirmacao em pg_proc."
     }
   ],
   "dynamic_baseline": [
