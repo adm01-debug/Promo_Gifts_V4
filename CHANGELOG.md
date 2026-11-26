@@ -5,6 +5,13 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.21.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.21.0...gifts-store-v1.21.1) (2026-11-26)
+
+
+### Bug Fixes
+
+* baseline de policies com as 4 RLS de saved_stock_views ([#4175](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4175)) ([ca3aaaa](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ca3aaaa7f0a0468b3b9cdf769a01e8e2f6cf6bf0))
+
 ## [1.21.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.20.5...gifts-store-v1.21.0) (2026-11-26)
 
 
