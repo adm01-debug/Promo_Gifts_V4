@@ -5,6 +5,20 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.21.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.20.5...gifts-store-v1.21.0) (2026-11-26)
+
+
+### Features
+
+* JWT de agente na sugestao de identidade + botao montado no Kit Builder ([#4167](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4167)) ([b934d25](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b934d25623c5786ff288c8d73595d0dcc10c6105))
+* liga a Meta de Vendas ao dashboard com progresso real ([#4161](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4161)) ([47346c1](https://github.com/adm01-debug/Promo_Gifts_V4/commit/47346c1f84a12ea88321b572a1afe91b3d1a6dcf))
+* liga a tabela stock_notes a uma tela de notas por variacao ([#4168](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4168)) ([3a44413](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3a4441385b2df4c969d35ab340e4a20196a6a9d0))
+
+
+### Bug Fixes
+
+* registra recibo final da migration 20261125074200 (gate E055) ([#4162](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4162)) ([67db74f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/67db74f06337842bdbf6fff2a2919f595294b005))
+
 ## [1.20.5](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.20.4...gifts-store-v1.20.5) (2026-11-26)
 
 
