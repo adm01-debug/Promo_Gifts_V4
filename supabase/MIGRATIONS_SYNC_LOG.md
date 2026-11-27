@@ -3086,4 +3086,10 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 
 | version | arquivo | status |
 |---|---|---|
-| `20261127010000` | `perf_fk_indexes_51` | pendente — 51 CREATE INDEX CONCURRENTLY (IF NOT EXISTS), 	ransaction: none; aplicar via db-apply-migration.yml após merge da PR |
+| `20261127010000` | `perf_fk_indexes_51` | pendente — 51 CREATE INDEX CONCURRENTLY (IF NOT EXISTS), `transaction: none`; aplicar via db-apply-migration.yml após merge da PR |
+
+## 2026-11-27 — P03: remove `pg_temp` do search_path das SECURITY DEFINER
+
+| version | arquivo | status |
+|---|---|---|
+| `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`; aplicar via db-apply-migration.yml após merge da PR |
