@@ -81,12 +81,15 @@ npm run build && npx serve dist/  # check via curl -I
 curl -sI https://www.promogifts.com.br/ | grep -iE 'content-security|x-frame|permissions-policy'
 ```
 
-## CI guard (futuro)
+## CI guard
 
-Sugestão: criar `scripts/check-security-headers.mjs` que:
-1. Parse `vercel.json` e `public/_headers`
-2. Falha CI se houver divergência entre eles
-3. Falha CI se algum header essencial sumir
+`scripts/check-security-headers.mjs` (ligado em `.github/workflows/ssot-supabase.yml`, job
+`ssot-gates`, passo "Gate 3 — headers de segurança"):
+1. Parse `vercel.json` (fonte autoritativa) e `public/_headers` (espelho documental)
+2. Falha CI se o valor de um header essencial divergir entre os dois arquivos
+3. Falha CI se algum dos 6 headers essenciais sumir de qualquer um dos lados
+
+Rodar localmente: `npm run check:security-headers`. Testes: `tests/scripts/check-security-headers.test.mjs`.
 
 ## Histórico de mudanças significativas
 
