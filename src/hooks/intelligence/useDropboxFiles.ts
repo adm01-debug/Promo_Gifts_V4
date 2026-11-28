@@ -18,6 +18,14 @@ export interface DropboxEntry {
   thumbnail_url?: string;
 }
 
+/** Payload de dropbox-list: paginação via cursor (Dropbox list_folder/continue). */
+interface DropboxListResponse {
+  entries?: DropboxEntry[];
+  cursor?: string;
+  has_more?: boolean;
+  next_page_hint?: string | null;
+}
+
 export function useDropboxFiles() {
   const [entries, setEntries] = useState<DropboxEntry[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -48,13 +56,12 @@ export function useDropboxFiles() {
     setIsLoading(true);
     setError(null);
     try {
-      const { data, error: edgeErr } = await invokeEdge<{
-        entries?: DropboxEntry[];
-        cursor?: string;
-        has_more?: boolean;
-      }>('dropbox-list', {
-        body: { path, action: 'list' },
-      });
+      const { data, error: edgeErr } = await invokeEdge<DropboxListResponse>(
+        'dropbox-list',
+        {
+          body: { path, action: 'list' },
+        },
+      );
       if (edgeErr) throw new Error(edgeErr.message);
       setEntries(data?.entries ?? []);
       setCurrentPath(path);
@@ -79,11 +86,7 @@ export function useDropboxFiles() {
     if (!cursor || !hasMore || isLoadingMore) return [];
     setIsLoadingMore(true);
     try {
-      const { data, error: edgeErr } = await invokeEdge<{
-        entries?: DropboxEntry[];
-        cursor?: string;
-        has_more?: boolean;
-      }>('dropbox-list', {
+      const { data, error: edgeErr } = await invokeEdge<DropboxListResponse>('dropbox-list', {
         body: { path: currentPath, action: 'list', cursor },
       });
       if (edgeErr) throw new Error(edgeErr.message);
