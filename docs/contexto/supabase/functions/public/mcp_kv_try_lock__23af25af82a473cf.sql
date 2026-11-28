@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.mcp_kv_try_lock(p_secret text, p_key text, p_t
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 declare
   v_now timestamptz := now();

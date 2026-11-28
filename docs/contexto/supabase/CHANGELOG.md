@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-28 21:18 UTC
+
+- **functions** alterado (4): `public.mcp_kv_check_secret(p_secret text)`, `public.mcp_kv_get(p_secret text, p_key text)`, `public.mcp_kv_set(p_secret text, p_key text, p_value jsonb)`, `public.mcp_kv_try_lock(p_secret text, p_key text, p_ttl_seconds integer)`
+- **migrations** adicionado (1): `20261128211500_mirror_mcp_kv_vault_search_path`
+
 ## 2026-11-28 18:50 UTC
 
 - **functions** adicionado (1): `public.mcp_kv_check_secret(p_secret text)`

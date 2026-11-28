@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.mcp_kv_check_secret(p_secret text)
  RETURNS boolean
  LANGUAGE sql
  STABLE SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'vault', 'extensions'
+ SET search_path TO 'pg_catalog', 'vault', 'extensions', 'public', 'pg_temp'
 AS $function$
   select p_secret is not null
      and length(p_secret) = 64

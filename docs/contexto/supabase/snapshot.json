@@ -188563,8 +188563,13 @@
       {
         "args": "p_secret text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.mcp_kv_get",
@@ -188576,10 +188581,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=pg_catalog, public, vault, extensions"
+          "search_path=pg_catalog, vault, extensions, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "33d25e8d85179a0d",
+        "definition_sha": "a4fac46036130d6a",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188619,10 +188624,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "6522a28998931ef0",
+        "definition_sha": "0159465f65521e58",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188649,10 +188654,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "05608a67bf54d411",
+        "definition_sha": "02dce11e1cbedf33",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188684,10 +188689,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "70319b35ddc19281",
+        "definition_sha": "2bcb89988c5a7f85",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -243051,6 +243056,11 @@
         "statements": 52,
         "statements_sha": "11172df924ade12b",
         "version": "20261127170000"
+      },
+      {
+        "name": "mirror_mcp_kv_vault_search_path",
+        "statements": null,
+        "version": "20261128211500"
       }
     ],
     "policies": [
