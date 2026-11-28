@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-28 23:31 UTC
+
+- **functions** alterado (2): `public.create_kit_quote_transactional(_request_id uuid, _quote jsonb, _items jsonb)`, `public.create_quote_transactional(_quote jsonb, _items jsonb)`
+
 ## 2026-11-28 22:20 UTC
 
 - **functions** alterado (7): `public.can_view_all_sales()`, `public.get_user_org_ids(_user_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin_or_above(_user_id uuid)`, `public.is_coord_or_above(_user_id uuid)`, `public.is_manager_or_admin()`, `public.user_is_org_member(org_id uuid)`

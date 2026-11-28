@@ -147507,9 +147507,13 @@
             {
               "file": "supabase/migrations/20261121203000_kit_maker_server_revalidation.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+              "hits": 5
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -147689,9 +147693,13 @@
             {
               "file": "supabase/migrations/20261121203000_kit_maker_server_revalidation.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 11,
+          "code_total_files": 12,
           "cron": [],
           "db": [
             "public.create_kit_quote_transactional",
