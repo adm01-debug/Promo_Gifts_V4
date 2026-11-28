@@ -3095,4 +3095,5 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | version | arquivo | status |
 |---|---|---|
 | `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`; aplicar via db-apply-migration.yml após merge da PR |
-| `20261128211500` | `mirror_mcp_kv_vault_search_path` | aplicada em producao antes da migration - este arquivo espelha o estado real (4 funcoes mcp_kv_*, checagem via Vault, sem segredo literal); sha256 `741223e08de58b78526fb6bb5cf3557fab90e7a100fbf492bf7b5c413bc43535` |
+| `20261128211500` | `mirror_mcp_kv_vault_search_path` | aplicada em producao antes da migration - este arquivo espelha o estado real (4 funcoes mcp_kv_*, checagem via Vault, sem segredo literal); sha256 `a5e43a244e7f278dd654e1d06a3a665fb449e1197ee200f496219e1955c14f35` |
+| `20261128160000` | `fix_anon_reachable_policies_sensitive_tables` | pendente — reaplica ~25 policies das 6 tabelas sensiveis com `TO authenticated` (predicado original preservado); aplicar via db-apply-migration.yml após merge da PR #4213 |

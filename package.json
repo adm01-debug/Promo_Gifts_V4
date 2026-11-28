@@ -317,7 +317,8 @@
     "automation:install-hooks": "node scripts/automation.mjs install-hooks",
     "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
     "docs:counts": "node scripts/generate-doc-counts.mjs --write",
-    "docs:counts:check": "node scripts/generate-doc-counts.mjs --check"
+    "docs:counts:check": "node scripts/generate-doc-counts.mjs --check",
+    "check:sensitive-rls": "node scripts/check-sensitive-tables-rls.mjs"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [
