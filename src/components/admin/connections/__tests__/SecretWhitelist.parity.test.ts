@@ -1,4 +1,4 @@
-﻿import { readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALLOWED_SECRET_NAMES, validateSecretName } from '../secretWhitelist';
@@ -10,7 +10,7 @@ const BACKEND_PATH = resolve(
 
 function backendAllowedNames(): Set<string> {
   const src = readFileSync(BACKEND_PATH, 'utf8');
-  const block = src.match(/ALLOWED_SECRETS\s*=\s*new Set<string>\(\[([\s\S]*?)\]\)/);
+  const block = /ALLOWED_SECRETS\s*=\s*new Set<string>\(\[([\s\S]*?)\]\)/.exec(src);
   if (!block) throw new Error('ALLOWED_SECRETS não encontrado no secrets-manager');
   return new Set([...block[1].matchAll(/"([A-Z0-9_]+)"/g)].map((m) => m[1]));
 }
