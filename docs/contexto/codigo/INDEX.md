@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `856a2ee88c2a12b7ed0208b30e7f3e91cc36215f` (2026-11-28T17:08:59-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `363a1b9148a03fa1bb5e54c810b80e635b65b255` (2026-11-28T17:32:35-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11391 |
 | arquivos_codigo | 5753 |
-| linhas_codigo | 1091888 |
+| linhas_codigo | 1091891 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,8 +601,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51638 nós · 87665 arestas · 2923 comunidades · grafo do commit `856a2ee8`
-- comunidades maiores: ref_integrations (570), react (561), ref_lib (542), lucide-react (446), vitest (428), @testing-library/react (417), ref_node_child_process (410), ref_hooks (370), gotoAndSettle (354), ref_node_fs (316), scripts (315), ref_types (307)
+- 51662 nós · 87698 arestas · 2886 comunidades · grafo do commit `363a1b91`
+- comunidades maiores: ref_hooks (712), ref_integrations (675), ref_components (667), vitest (542), react-router-dom (524), ref_node_child_process (498), ref_types (413), ref_lib (392), @tanstack/react-query (377), ref_node_fs (371), scripts (315), sonner (313)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -613,10 +613,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (25)
 - CHANGELOG.md (22)
 - audit/supabase-reference-catalog.temporary.json (14)
+- docs/coordenacao/conflitos-semanticos.md (11)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (11)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (11)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (11)
-- docs/coordenacao/conflitos-semanticos.md (10)
 - scripts/automation.config.json (8)
 - src/lib/freight/index.ts (8)
 - scripts/drift-baseline.mjs (7)
@@ -1203,6 +1203,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.24.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.23.0...gifts-store-v1.24.0) (2026-11-26)
 
 ## Últimos commits
+- 2026-11-28 `363a1b9` fix: tipa cursor/has_more do dropbox-list (corrige typecheck quebrado em main) (#4218)
 - 2026-11-28 `856a2ee` feat(test): fabrica deterministica de dados de teste (Q24) (#4211)
 - 2026-11-28 `118ea1d` fix(dropbox): tipo do invokeEdge em listFiles inclui cursor e has_more (#4219)
 - 2026-11-28 `b2cede3` feat: expõe colaboração de kit no cabeçalho do Kit Builder (#4214)
@@ -1217,7 +1218,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-27 `dcd69be` fix: preflight ignora CONCURRENTLY dentro de literal de string (#4200)
 - 2026-11-26 `f3557da` fix: corrige referencia a migration inexistente no doc de auditoria (#4201)
 - 2026-11-26 `bccc697` docs: auditoria das ~110 branches locais (30 arquivos triados) (#4199)
-- 2026-11-26 `f60668c` chore: gate que cruza RPC service_role-only com consumidor em src/ (#4189)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

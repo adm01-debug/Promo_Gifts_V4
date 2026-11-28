@@ -9476,7 +9476,7 @@
    "hooks_exportados": [
     "useDropboxFiles"
    ],
-   "linhas": 142,
+   "linhas": 145,
    "dominio": "hooks/intelligence",
    "tabelas": [],
    "rpcs": [],
