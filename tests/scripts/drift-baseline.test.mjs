@@ -955,6 +955,61 @@ create policy "z" on "public"."t" for select to anon using (true);
     expect(dropDumpLossyFunctions(diff('', ''), shadow).dropped).toEqual([]);
   });
 
+  // Regressão do run 46168692669 (Gate E40 vermelho em 3 PRs de agentes
+  // diferentes): `ALTER FUNCTION … SET search_path` só ajustava o atributo no
+  // banco, mas o filtro descartava a função do mapa e o diff resultante ficava
+  // no resíduo para sempre.
+  describe('ALTER FUNCTION posterior ao CREATE', () => {
+    const diffFn = `CREATE OR REPLACE FUNCTION public.fn_b(p_sort text DEFAULT 'a'::text)
+ RETURNS SETOF public.v
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'extensions'
+AS $function$
+BEGIN
+  RETURN QUERY SELECT 1;
+END;
+$function$
+;
+`;
+    const shadowFn = (alter, attrs = "STABLE SECURITY DEFINER\n SET search_path TO 'public'") =>
+      `CREATE OR REPLACE FUNCTION public.fn_b(p_sort text DEFAULT 'a'::text)
+ RETURNS SETOF public.v
+ LANGUAGE plpgsql
+ ${attrs}
+AS $function$
+BEGIN
+  RETURN QUERY SELECT 1;
+END;
+$function$;
+${alter}`;
+
+    it('aplica o SET search_path do ALTER e descarta a função', () => {
+      const alter = 'ALTER FUNCTION public.fn_b(p_sort text) SET search_path TO pg_catalog, public, extensions;';
+      expect(dropDumpLossyFunctions(diffFn, shadowFn(alter)).dropped).toHaveLength(1);
+    });
+
+    it('sem o ALTER, a diferença de search_path continua no resíduo', () => {
+      expect(dropDumpLossyFunctions(diffFn, shadowFn('')).dropped).toEqual([]);
+    });
+
+    it('ALTER com search_path diferente do catálogo continua no resíduo', () => {
+      const alter = 'ALTER FUNCTION public.fn_b(p_sort text) SET search_path TO public;';
+      expect(dropDumpLossyFunctions(diffFn, shadowFn(alter)).dropped).toEqual([]);
+    });
+
+    it('ALTER SECURITY INVOKER (mudança real) continua no resíduo', () => {
+      const alter = 'ALTER FUNCTION public.fn_b(p_sort text) SECURITY INVOKER;';
+      expect(dropDumpLossyFunctions(diffFn, shadowFn(alter)).dropped).toEqual([]);
+    });
+
+    it('ALTER FUNCTION … OWNER TO não muda o texto comparado', () => {
+      const alter = 'ALTER FUNCTION public.fn_b(p_sort text) OWNER TO postgres;';
+      const attrs = "STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'extensions'";
+      expect(dropDumpLossyFunctions(diffFn, shadowFn(alter, attrs)).dropped).toHaveLength(1);
+    });
+  });
+
   it('usa a última definição do replay: migration posterior que mudou a função mantém o drift', () => {
     const later = shadow.replace('v := 1;', 'v := 9;');
     expect(dropDumpLossyFunctions(diff(), `${shadow}\n${later}`).dropped).toEqual([]);
