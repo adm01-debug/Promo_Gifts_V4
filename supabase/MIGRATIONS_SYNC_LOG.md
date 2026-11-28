@@ -3095,3 +3095,8 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | version | arquivo | status |
 |---|---|---|
 | `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`; aplicar via db-apply-migration.yml após merge da PR |
+## 2026-11-28 — Gate E40: normaliza o tipo de retorno de `get_catalog_bestseller_page`
+
+| version | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261128170000` | `get_catalog_bestseller_page_return_type_normalize` | `fa9af529c61afd54ee0ff7bdcb055d9430e0184412c2e210f118e256823f2772` | pendente — recria a funcao com `RETURNS SETOF v_products_public` (sem schema), igual ao catalogo vivo; zera o drift do Gate E40 |
