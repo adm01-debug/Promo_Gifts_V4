@@ -451,7 +451,8 @@ export function useKitBuilderQuote() {
           throw new KitQuoteValidationError(quoteError.message);
         }
         throw quoteError;
-      }      if (!quote?.id) throw new Error('A criação transacional não retornou o orçamento');
+      }
+      if (!quote?.id) throw new Error('A criação transacional não retornou o orçamento');
 
       retryableRequestRef.current = null;
       clearRetryReceipt(operation.fingerprint);
