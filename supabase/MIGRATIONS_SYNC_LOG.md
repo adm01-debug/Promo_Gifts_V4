@@ -1692,6 +1692,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261126230000` | `f79cab695dc73695e646573839e27876748981f77e2efb52662f00b7716fe8bf` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 00:02:49 UTC | job post-check da run 45913607959 confirmou a version no ledger | aplicada |
 | `20261127010000` | `34db43c6130039f49c6e5e9e81a3df0c2e3ea7bab5d49c136d9d4976f3fa183d` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 19:33:28 UTC | job post-check da run 46057424376 confirmou a version no ledger | aplicada |
 | `20261127170000` | `e93759d4f293c9a6289d4e73336a40e91362faeabc5d17f814e628b8d1156886` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 20:50:14 UTC | job post-check da run 46066234521 confirmou a version no ledger | aplicada |
+| `20261128120000` | `6bfe94a07b161a57fdaa45ccdffdc623a28f02833a715cb87764babd6037f812` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | PENDENTE | recibo criado na PR #4210; atualizado pelo job post-check apos a aplicacao | pendente-aplicacao |
 
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
