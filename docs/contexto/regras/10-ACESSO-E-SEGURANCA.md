@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `39e7583780` · branch `main` · 2026-11-28 22:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `04af1322a0` · branch `main` · 2026-11-28 23:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 865 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 866 arquivo(s)
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/full-op-diagnostics/index.ts`
 - `supabase/functions/generate-blurhashes/index.ts`
 - `supabase/functions/generate-mockup/index.ts`
-- … +715 (lista completa em `context.json`)
+- … +716 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1109,7 +1109,7 @@ Middleware matcher (Next.js): nenhum
 | grant | anon | select, insert, update, delete, references, trigger | `mockup_approval_links` |
 | grant | anon, authenticated | execute | `check_login_rate_limit`, `get_public_schema_signatures`, `get_catalog_bestseller_page`, `get_catalog_bestseller_ids`, `get_catalog_bestseller_page`, `fn_get_product_intelligence_all`, `fn_get_all_leaf_categories`, `get_catalog_bestseller_page`, `get_promo_sales_ranking`, `get_catalog_bestseller_page`, `get_catalog_bestseller_page`, `fn_get_reposicao_listing`, `get_catalog_bestseller_page`, `get_promo_sales_90d_by_product`, `fn_get_similar_products` |
 | grant | anon, authenticated | insert | `password_reset_requests` |
-| grant | anon, authenticated | select | `v_products_public`, `v_products_public`, `v_suppliers_public`, `system_settings`, `video_sim_results`, `product_novelties`, `v_product_active_badge`, `v_product_active_badge`, `v_product_active_badge`, `v_products_public`, `v_catalog_stats`, `mv_product_leaf_category`, `mv_product_leaf_category`, `v_catalog_stats`, `category_ancestors` … +24 |
+| grant | anon, authenticated | select | `v_products_public`, `v_products_public`, `v_suppliers_public`, `system_settings`, `video_sim_results`, `product_novelties`, `v_product_active_badge`, `v_product_active_badge`, `v_product_active_badge`, `v_products_public`, `v_catalog_stats`, `mv_product_leaf_category`, `mv_product_leaf_category`, `v_catalog_stats`, `category_ancestors` … +26 |
 | grant | anon, authenticated | usage, select | `kill_switch_hits_id_seq` |
 | grant | anon, authenticated, service_role | execute | `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `fn_super_filtro_product_ids`, `fn_super_filtro_product_ids`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_super_filtro_product_ids`, `get_sitemap_public` … +9 |
 | grant | anon, authenticated, service_role | select | `system_kill_switches`, `vw_product_novelties_active`, `vw_novelties_home_highlights`, `vw_novelties_home_highlights`, `v_variant_sale_prices_public`, `v_products_min_price`, `v_print_area_techniques_public`, `v_product_properties_public`, `v_product_compositions_public`, `v_kit_component_media_public`, `v_tags_public`, `v_product_tags_public`, `v_personalization_techniques_public`, `v_color_nuances_public`, `v_kit_component_print_areas_public` … +7 |
@@ -1130,7 +1130,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated, anon | select | `archive.color_analysis_staging`, `archive.import_staging_images`, `archive.scraper_images_staging`, `archive.sm_images_staging`, `archive.xbz_gallery_staging`, `color_analysis_staging`, `import_staging_images`, `scraper_images_staging`, `sm_images_staging`, `xbz_gallery_staging`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence` … +4 |
 | grant | authenticated, anon, service_role | select | `archive.v_import_staging_by_product`, `archive.v_import_staging_progress` |
 | grant | authenticated, service_role | all | `user_roles`, `order_items`, `admin_audit_log` |
-| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `get_web_vitals_regression`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix`, `audit_security_definer_acl`, `can_access_quote`, `audit_security_definer_acl`, `public`, `fn_pipeline_health`, `is_supervisor_or_above`, `is_admin`, `is_admin`, `is_dev`, `is_admin_strict` … +65 |
+| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `get_web_vitals_regression`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix`, `audit_security_definer_acl`, `can_access_quote`, `audit_security_definer_acl`, `public`, `fn_pipeline_health`, `is_supervisor_or_above`, `is_admin`, `is_admin`, `is_dev`, `is_admin_strict` … +66 |
 | grant | authenticated, service_role | select | `vw_system_health_quick`, `vw_system_health_quick`, `mv_supplier_reliability`, `mv_supplier_reliability`, `mv_stock_velocity` |
 | grant | authenticated, service_role | select, insert | `admin_audit_log` |
 | grant | authenticated, service_role | select, insert, update, delete | `user_roles`, `order_items` |
@@ -1152,7 +1152,7 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role | select, insert, update, delete, references, trigger, truncate | `v_products_public` |
 | grant | service_role, authenticated | execute | `record_mcp_access_violation`, `fn_sm_pipeline_health`, `fn_expire_novelties`, `fn_check_schema_signature_drift` |
 | grant | service_role, postgres | execute | `increment_webhook_stats` |
-| revoke | PUBLIC | all | `classification_audit.apply_high_confidence_suggestions`, `_can_act_on_behalf_of_others`, `_get_user_primary_role`, `acquire_ai_quota`, `admin_active_sessions`, `admin_execute_role_migration_batch`, `admin_revoke_user_sessions`, `apply_transform`, `assert_quote_discount_integrity`, `audit_mcp_api_keys_changes`, `audit_mcp_key_insert`, `audit_mcp_key_revoke`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix` … +4021 |
+| revoke | PUBLIC | all | `classification_audit.apply_high_confidence_suggestions`, `_can_act_on_behalf_of_others`, `_get_user_primary_role`, `acquire_ai_quota`, `admin_active_sessions`, `admin_execute_role_migration_batch`, `admin_revoke_user_sessions`, `apply_transform`, `assert_quote_discount_integrity`, `audit_mcp_api_keys_changes`, `audit_mcp_key_insert`, `audit_mcp_key_revoke`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix` … +4023 |
 | revoke | PUBLIC | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `get_edge_function_secret`, `create_organization_with_owner`, `get_quote_token_by_value`, `submit_quote_response`, `get_public_schema_signatures`, `public`, `check_webhook_dedup`, `process_notifications_queue`, `process_notifications_queue`, `process_notifications_queue` … +43 |
 | revoke | PUBLIC | insert, update, delete, truncate, trigger, references | `anon_catalog_grant_audit_log`, `anon_catalog_grant_audit_log` |
 | revoke | PUBLIC | select | `vw_product_availability`, `extensions.pg_stat_statements`, `extensions.pg_stat_statements_info` |
@@ -1182,7 +1182,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon, authenticated | execute | `cleanup_expired_webhook_request_nonces`, `get_public_schema_signatures`, `upsert_supplier_stock_raw`, `upsert_supplier_customization_raw`, `fn_autolink_canonical_on_content_hash`, `reconcile_cf_image_status`, `fn_handle_canonical_root_soft_delete`, `fn_prevent_canonical_chain`, `fn_autolink_canonical_on_content_hash`, `fn_relink_former_deps_on_root_becomes_dep`, `fn_product_images_health_check`, `fn_autolink_canonical_on_content_hash`, `fn_autolink_canonical_on_content_hash`, `fn_autolink_canonical_on_content_hash`, `fn_repair_canonical_chains` … +21 |
 | revoke | anon, authenticated | insert, update, delete, references, trigger | `v_catalog_stats`, `v_print_area_techniques_public` |
 | revoke | anon, authenticated | insert, update, delete, truncate | `category_ancestors`, `mv_stock_rupture_alert` |
-| revoke | anon, authenticated | select | `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard`, `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard` |
+| revoke | anon, authenticated | select | `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard`, `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard`, `price_history`, `v_price_history_safe` |
 | revoke | anon, authenticated | select, insert, update, delete | `_backup_stock_daily_summary_20260618`, `_bkp_kit_dims_20260619`, `_bkp_orphan_active_variants_20260619`, `cron_job_timeout_map`, `cron_watchdog_log` |
 | revoke | anon, authenticated, PUBLIC | execute | `cleanup_expired_webhook_request_nonces`, `expire_stale_password_reset_requests`, `fn_favorite_items_no_archived_list`, `fn_favorite_items_assign_position`, `fn_favorite_items_assign_position` |
 | revoke | anon, authenticated, public | insert, update, delete | `v_products_public`, `v_products_public` |

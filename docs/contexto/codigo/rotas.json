@@ -6,7 +6,7 @@
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 74,
-  "lazy": 181
+  "lazy": 182
  },
  "urls": [
   {
@@ -33132,6 +33132,7 @@
     "usePrecoCalculation",
     "usePrefersReducedMotion",
     "usePrefetchProduct",
+    "usePriceHistory",
     "usePriceSimulator",
     "usePrimaryImage",
     "usePrintAreas",
@@ -33445,6 +33446,7 @@
     "usePositionHistory",
     "usePrecoCalculation",
     "usePrefetchProduct",
+    "usePriceHistory",
     "usePriceSimulator",
     "usePrimaryImage",
     "usePrintAreas",
@@ -33686,7 +33688,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 528
+   "arquivos_puxados": 531
   },
   {
    "protegida": false,
@@ -39587,6 +39589,7 @@
   "PlatformFailureAlertBanner": "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
   "PlatformFailureCards": "src/components/admin/telemetry/PlatformFailureCards.tsx",
   "PriceFreshnessSettingsPage": "src/pages/admin/PriceFreshnessSettings.tsx",
+  "PriceHistoryChart": "src/components/products/PriceHistoryChart.tsx",
   "PriceSimulatorPage": "src/pages/tools/PriceSimulatorPage.tsx",
   "PrivacyPage": "src/pages/auth/PrivacyPage.tsx",
   "ProductClassificationSection": "src/components/admin/products/sections/ProductClassificationSection.tsx",

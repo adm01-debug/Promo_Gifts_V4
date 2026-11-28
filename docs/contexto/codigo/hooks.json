@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 655,
+ "total": 656,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -11383,6 +11383,26 @@
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/usePriceHistory.ts",
+   "hooks_exportados": [
+    "usePriceHistory"
+   ],
+   "linhas": 57,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "price_history"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/products/product-detail/ProductPriceHistorySection.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/products/useProductAnalytics.ts",

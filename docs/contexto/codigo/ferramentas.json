@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5271)",
-   "SQL (3549)",
-   "Markdown (1513)",
+   "TypeScript (5273)",
+   "SQL (3551)",
+   "Markdown (1514)",
    "JavaScript (471)",
    "JSON (143)",
    "YAML (117)",
@@ -3580,6 +3580,11 @@
    "arquivo": "docs/AUDITORIA-EXAUSTIVA-2026-11-14.md",
    "titulo": "Auditoria exaustiva — 2026-11-14",
    "linhas": 81
+  },
+  {
+   "arquivo": "docs/AUDITORIA-TECNICA-2026-11-28.md",
+   "titulo": "Promo Gifts V4",
+   "linhas": 732
   },
   {
    "arquivo": "docs/AUDITORIA_2026-05-07.md",

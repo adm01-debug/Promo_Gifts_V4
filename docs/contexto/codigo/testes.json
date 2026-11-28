@@ -25093,6 +25093,7 @@
    "src/hooks/products/useMaterialGroups.ts",
    "src/hooks/products/useMaterialTypes.ts",
    "src/hooks/products/useNovelties.helpers.ts",
+   "src/hooks/products/usePriceHistory.ts",
    "src/hooks/products/useProductEngravingOptions.ts",
    "src/hooks/products/useProductFreshnessOverride.ts",
    "src/hooks/products/useProductFuzzySearch.ts",

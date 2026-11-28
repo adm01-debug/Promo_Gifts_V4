@@ -11601,6 +11601,10 @@
    "src/hooks/products/useProducts.ts",
    "src/lib/query-config.ts"
   ],
+  "src/hooks/products/usePriceHistory.ts": [
+   "src/components/products/PriceHistoryChart.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/products/useProductAnalytics.ts": [
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
@@ -15007,6 +15011,7 @@
    "src/lib/format.ts",
    "src/lib/lazyWithRetry.ts",
    "src/pages/products/product-detail/ProductDetailHero.tsx",
+   "src/pages/products/product-detail/ProductPriceHistorySection.tsx",
    "src/stores/useFavoritesStore.ts",
    "src/stores/useRecentlyViewedStore.ts",
    "src/types/product-catalog.ts",
@@ -15094,6 +15099,12 @@
    "src/types/product-catalog.ts",
    "src/utils/colorSorting.ts",
    "src/utils/price-freshness.ts"
+  ],
+  "src/pages/products/product-detail/ProductPriceHistorySection.tsx": [
+   "src/components/products/PriceHistoryChart.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/products/usePriceHistory.ts",
+   "src/lib/lazyWithRetry.ts"
   ],
   "src/pages/products/product-match/MatchCards.tsx": [
    "src/components/ui/badge.tsx",

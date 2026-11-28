@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "39e7583780f9608c8224b60747fffd9c5eb78836",
+  "sha": "04af1322a05509e0bc1ba98090cd2d9b66a35fdb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 22:47 UTC",
-  "files_total": 11330,
-  "code_files": 9303,
-  "code_lines": 1325750
+  "generated_at": "2026-11-28 23:48 UTC",
+  "files_total": 11335,
+  "code_files": 9307,
+  "code_lines": 1326022
  },
  "version": "1.3.2",
- "facts_hash": "3455126ccc17b349",
+ "facts_hash": "c391a72fb2781373",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1134,9 +1134,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3549,
-   ".ts": 3217,
-   ".tsx": 2054,
+   ".sql": 3551,
+   ".ts": 3218,
+   ".tsx": 2055,
    ".mjs": 464,
    ".py": 18,
    ".js": 7
@@ -52438,15 +52438,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "trg_log_price_change",
-    "when": "AFTER UPDATE",
-    "table": "product_variants",
-    "function": "fn_log_price_change",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "trg_magazine_templates_updated_at",
     "when": "BEFORE UPDATE",
     "table": "magazine_templates",
@@ -55361,6 +55352,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20261126130000_create_saved_stock_views.sql"
+   },
+   {
+    "name": "trg_log_price_change",
+    "when": "AFTER UPDATE",
+    "table": "product_variants",
+    "function": "fn_log_price_change",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql"
    },
    {
     "name": "trigger_update_notification_updated_at",
@@ -63323,7 +63323,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260605161000_fix_security_rls_and_search_paths.sql",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN RETURN NEW; END;",
@@ -93827,6 +93827,7 @@
    "supabase/migrations/20261126230000_doc_mv_product_compositions_refresh_concurrently.sql",
    "supabase/migrations/20261127010000_perf_fk_indexes_51.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
+   "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
@@ -93989,6 +93990,7 @@
    "supabase/rollbacks/20261126230000_rollback.sql",
    "supabase/rollbacks/20261127010000_rollback.sql",
    "supabase/rollbacks/20261127170000_rollback.sql",
+   "supabase/rollbacks/20261128140000_rollback.sql",
    "supabase/rollbacks/20261128211500_rollback.sql",
    "supabase/rollbacks/20261128220000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -142900,6 +142902,38 @@
     "src": "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "mcp_kv_check_secret",
@@ -144426,6 +144460,30 @@
     "objkind": "table",
     "roles": "anon",
     "src": "supabase/rollbacks/20261125160000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -159053,6 +159111,10 @@
     "file": "src/hooks/products/usePrefetchProduct.ts"
    },
    {
+    "name": "usePriceHistory",
+    "file": "src/hooks/products/usePriceHistory.ts"
+   },
+   {
     "name": "useProductAnalytics",
     "file": "src/hooks/products/useProductAnalytics.ts"
    },
@@ -161451,8 +161513,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 525,
-   "lines": 95875,
+   "files": 526,
+   "lines": 95932,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -161492,6 +161554,7 @@
     "order_items",
     "orders",
     "password_reset_requests",
+    "price_history",
     "product_component_locations",
     "product_components",
     "product_price_freshness_overrides",
@@ -161956,8 +162019,8 @@
   },
   {
    "module": "src/pages",
-   "files": 380,
-   "lines": 87972,
+   "files": 381,
+   "lines": 88018,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -162958,8 +163021,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3149,
-   "lines": 230412,
+   "files": 3150,
+   "lines": 230546,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163057,8 +163120,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 162,
-   "lines": 5950,
+   "files": 163,
+   "lines": 5985,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -164784,6 +164847,7 @@
     "select": [
      "src/components/compare/HistoricalPriceOverlay.tsx",
      "src/components/compare/PriceSparkline.tsx",
+     "src/hooks/products/usePriceHistory.ts",
      "supabase/functions/comparison-price-watcher/index.ts"
     ]
    },
@@ -166703,6 +166767,7 @@
     "with_check"
    ],
    "price_history": [
+    "change_type",
     "changed_at",
     "new_values",
     "variant_id"
@@ -171008,6 +171073,10 @@
    {
     "table": "admin_audit_log",
     "column": "status"
+   },
+   {
+    "table": "price_history",
+    "column": "change_type"
    },
    {
     "table": "price_history",
@@ -212224,6 +212293,11 @@
     "value": "50"
    },
    {
+    "file": "src/hooks/products/usePriceHistory.ts",
+    "name": "MAX_POINTS",
+    "value": "90"
+   },
+   {
     "file": "src/hooks/products/useProductImages.ts",
     "name": "CF_BASE",
     "value": "'https://imagedelivery.net/vKMs9Ow8bA_enuhLXZ2HAw'"
@@ -229262,6 +229336,18 @@
     "body": "isNovelty: boolean; daysRemaining: number | null"
    },
    {
+    "file": "src/hooks/products/usePriceHistory.ts",
+    "name": "extractPrice",
+    "params": "newValues: unknown",
+    "body": "if (!newValues || typeof newValues !== 'object') return null; const rec = newValues; const raw = 'price' in rec ? rec.price : 'sale_price' in rec ? rec.sale_price : 'cost_1' in rec ? rec.cost_1 : undefined; const n = typeof raw === 'number' ? raw : Number(raw); return Number.isFinite(n) && n > 0 ? n : null;"
+   },
+   {
+    "file": "src/hooks/products/usePriceHistory.ts",
+    "name": "usePriceHistory",
+    "params": "variantId: string | null | undefined",
+    "body": "return useQuery<PriceHistoryResult>({ queryKey: ['price-history', variantId], queryFn: async () => { const { data, error } = await supabase .from('price_history') .select('changed_at,new_values,change_type') .eq('variant_id', variantId!) .order('changed_at', { ascending: false }) .limit(MAX_POINTS); if (error) throw error; const rows = (data ?? []) .map((r) => ({ date: r.changed_at ?? '', price: extractPrice(r.new_values), changeType: r.change_type, })) .filter((r): r is { date: string; price: n …"
+   },
+   {
     "file": "src/hooks/products/useProductMatch.ts",
     "name": "calculateMatchScore",
     "params": "source: Product, candidate: Product, precomputedComplements?: string[],",
@@ -232467,6 +232553,10 @@
    },
    {
     "file": "src/hooks/products/usePrefetchProduct.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/products/usePriceHistory.ts",
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
@@ -342395,15 +342485,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "trg_log_price_change",
-    "when": "AFTER UPDATE",
-    "table": "product_variants",
-    "function": "fn_log_price_change",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "trg_magazine_templates_updated_at",
     "when": "BEFORE UPDATE",
     "table": "magazine_templates",
@@ -345318,6 +345399,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20261126130000_create_saved_stock_views.sql"
+   },
+   {
+    "name": "trg_log_price_change",
+    "when": "AFTER UPDATE",
+    "table": "product_variants",
+    "function": "fn_log_price_change",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql"
    },
    {
     "name": "trigger_update_notification_updated_at",
@@ -353280,7 +353370,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260605161000_fix_security_rls_and_search_paths.sql",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN RETURN NEW; END;",
@@ -378118,6 +378208,7 @@
    "supabase/migrations/20261126192900_admin_anon_access_audit_rpc.sql",
    "supabase/migrations/20261126211200_admin_classification_audit_rpc.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
+   "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -427111,6 +427202,38 @@
     "src": "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "mcp_kv_check_secret",
@@ -428637,6 +428760,30 @@
     "objkind": "table",
     "roles": "anon",
     "src": "supabase/rollbacks/20261125160000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/rollbacks/20261128140000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -432998,6 +433145,11 @@
    {
     "kind": "coluna",
     "msg": "coluna `status` usada no código não existe no schema de `admin_audit_log`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `change_type` usada no código não existe no schema de `price_history`",
     "where": []
    },
    {
@@ -500992,6 +501144,53 @@
     "staleTime: 5 * 60 * 1000,"
    ]
   },
+  "src/hooks/products/usePriceHistory.ts": {
+   "path": "src/hooks/products/usePriceHistory.ts",
+   "lines": 57,
+   "exports": [
+    "interface PriceHistoryResult",
+    "function usePriceHistory"
+   ],
+   "tables": [
+    {
+     "table": "price_history",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "price_history": [
+     "change_type",
+     "changed_at",
+     "new_values",
+     "variant_id"
+    ]
+   },
+   "params": [
+    {
+     "name": "MAX_POINTS",
+     "value": "90"
+    }
+   ],
+   "doc": "usePriceHistory — histórico de alterações de preço de uma variante. Lê `price_history` (alimentada pelo trigger trg_log_price_change em product_variants). O preço fica em `new_values->>price`; o custo em `new_values->>cost_1`.",
+   "hooks": [
+    "usePriceHistory"
+   ],
+   "calc_fns": [
+    {
+     "name": "extractPrice",
+     "params": "newValues: unknown",
+     "body": "if (!newValues || typeof newValues !== 'object') return null; const rec = newValues; const raw = 'price' in rec ? rec.price : 'sale_price' in rec ? rec.sale_price : 'cost_1' in rec ? rec.cost_1 : undefined; const n = typeof raw === 'number' ? raw : Number(raw); return Number.isFinite(n) && n > 0 ? n : null;"
+    },
+    {
+     "name": "usePriceHistory",
+     "params": "variantId: string | null | undefined",
+     "body": "return useQuery<PriceHistoryResult>({ queryKey: ['price-history', variantId], queryFn: async () => { const { data, error } = await supabase .from('price_history') .select('changed_at,new_values,change_type') .eq('variant_id', variantId!) .order('changed_at', { ascending: false }) .limit(MAX_POINTS); if (error) throw error; const rows = (data ?? []) .map((r) => ({ date: r.changed_at ?? '', price: extractPrice(r.new_values), changeType: r.change_type, })) .filter((r): r is { date: string; price: n …"
+    }
+   ],
+   "temporal": [
+    "staleTime: 5 * 60 * 1000,"
+   ]
+  },
   "src/hooks/products/useProductAnalytics.ts": {
    "path": "src/hooks/products/useProductAnalytics.ts",
    "lines": 100,
@@ -525967,7 +526166,7 @@
   },
   "src/pages/products/ProductDetail.tsx": {
    "path": "src/pages/products/ProductDetail.tsx",
-   "lines": 495,
+   "lines": 499,
    "exports": [
     "function ProductDetail"
    ],
@@ -526333,6 +526532,13 @@
     }
    ],
    "doc": "ProductDetailHero — Seção hero com galeria + info do produto Extraído de ProductDetail para reduzir complexidade"
+  },
+  "src/pages/products/product-detail/ProductPriceHistorySection.tsx": {
+   "path": "src/pages/products/product-detail/ProductPriceHistorySection.tsx",
+   "lines": 42,
+   "exports": [
+    "function ProductPriceHistorySection"
+   ]
   },
   "src/pages/products/product-match/MatchCards.tsx": {
    "path": "src/pages/products/product-match/MatchCards.tsx",
@@ -560607,6 +560813,11 @@
    "lines": 85,
    "uses_service_role": true
   },
+  "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql": {
+   "path": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
+   "lines": 134,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql": {
    "path": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
    "lines": 198
@@ -561282,6 +561493,10 @@
   "supabase/rollbacks/20261127170000_rollback.sql": {
    "path": "supabase/rollbacks/20261127170000_rollback.sql",
    "lines": 49
+  },
+  "supabase/rollbacks/20261128140000_rollback.sql": {
+   "path": "supabase/rollbacks/20261128140000_rollback.sql",
+   "lines": 35
   },
   "supabase/rollbacks/20261128211500_rollback.sql": {
    "path": "supabase/rollbacks/20261128211500_rollback.sql",
@@ -587082,10 +587297,34 @@
   }
  },
  "git": {
-  "sha": "39e7583780f9608c8224b60747fffd9c5eb78836",
+  "sha": "04af1322a05509e0bc1ba98090cd2d9b66a35fdb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "04af132",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat(pdp): histórico de preços do produto e religa o trigger de registro (#4209)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/hooks/products/usePriceHistory.ts",
+     "src/pages/products/ProductDetail.tsx",
+     "src/pages/products/product-detail/ProductPriceHistorySection.tsx",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
+     "supabase/rollbacks/20261128140000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "1bb73b8",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "docs: auditoria técnica de 20 dimensões (2026-11-28) (#4226)",
+    "files": [
+     "docs/AUDITORIA-TECNICA-2026-11-28.md"
+    ]
+   },
    {
     "sha": "39e7583",
     "date": "2026-11-28",
@@ -587421,40 +587660,16 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "26d2b49",
-    "date": "2026-11-26",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261126191200 (#4190)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "d15c74f",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: aba Raio-x do acesso anon em seguranca e acesso (#4186)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/admin/security/AnonAccessAuditPanel.tsx",
-     "src/components/admin/security/SecurityTabsList.tsx",
-     "src/components/admin/security/__tests__/AnonAccessAuditPanel.test.tsx",
-     "src/hooks/security/useAnonAccessAudit.ts",
-     "src/lib/security/__tests__/anonAccessAudit.test.ts",
-     "src/lib/security/anonAccessAudit.ts",
-     "src/pages/admin/AdminSegurancaAcessoPage.tsx",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261126192900_admin_anon_access_audit_rpc.sql",
-     "supabase/rollbacks/20261126192900_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    14
+    13
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    4
    ],
    [
     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
@@ -587467,10 +587682,6 @@
    [
     "scripts/automation.config.json",
     4
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    3
    ],
    [
     "scripts/drift-baseline.mjs",
@@ -587509,27 +587720,27 @@
     2
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
-    "src/pages/kit-builder/useKitBuilderQuote.ts",
+    "src/hooks/products/usePriceHistory.ts",
     1
    ],
    [
-    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+    "src/pages/products/ProductDetail.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261128220000_rollback.sql",
+    "src/pages/products/product-detail/ProductPriceHistorySection.tsx",
     1
    ],
    [
-    ".github/workflows/deploy-gates.yml",
+    "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
     1
    ],
    [
-    ".security/sensitive-tables-rls.json",
+    "supabase/rollbacks/20261128140000_rollback.sql",
+    1
+   ],
+   [
+    "docs/AUDITORIA-TECNICA-2026-11-28.md",
     1
    ]
   ]

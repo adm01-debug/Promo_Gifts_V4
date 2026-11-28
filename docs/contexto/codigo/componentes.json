@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1299,
- "orfaos": 153,
+ "total": 1300,
+ "orfaos": 152,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -13701,8 +13701,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 2,
+   "orfao": false
   },
   {
    "arquivo": "src/components/products/ProductCard.tsx",
@@ -17566,7 +17566,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 199,
+   "usado_por": 200,
    "orfao": false
   },
   {
@@ -20409,6 +20409,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/products/product-detail/ProductPriceHistorySection.tsx",
+   "exports": [
+    "ProductPriceHistorySection"
+   ],
+   "export_default": null,
+   "linhas": 42,
+   "dominio": "pages/products",
+   "hooks_locais": [
+    "usePriceHistory"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/products/product-match/MatchCards.tsx",
    "exports": [
     "MATCH_TYPE_CONFIG",
@@ -20462,7 +20478,7 @@
     "ProductDetail"
    ],
    "export_default": "ProductDetail",
-   "linhas": 495,
+   "linhas": 499,
    "dominio": "pages/products",
    "hooks_locais": [
     "useFavoritesStore",

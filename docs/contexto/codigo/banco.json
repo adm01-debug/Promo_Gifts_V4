@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3150,
+ "migrations": 3151,
  "seeds": [],
  "avisos": [
   "325 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -2575,6 +2575,13 @@
    "evento": "insert or update",
    "tabela": "product_variants",
    "funcao": "fn_enforce_inactive_variant_zero_stock"
+  },
+  {
+   "nome": "trg_log_price_change",
+   "quando": "after",
+   "evento": "update",
+   "tabela": "product_variants",
+   "funcao": "fn_log_price_change"
   },
   {
    "nome": "trg_zz_sanitize_restock_dates",
@@ -29427,6 +29434,12 @@
      "comando": "select",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "catalog_read_price_history",
+     "comando": "select",
+     "para": "anon, authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [
@@ -29448,7 +29461,7 @@
    ],
    "fks": [],
    "criada_em": "20260420164558_8d6e1541-e786-4b7a-9f6c-2f5ec1d3c7df.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "comparison-price-watcher"
    ],
@@ -34860,6 +34873,7 @@
    ],
    "triggers": [
     "trg_enforce_inactive_variant_zero_stock",
+    "trg_log_price_change",
     "trg_zz_sanitize_restock_dates",
     "trg_zzz_sync_next_entry_cols"
    ],

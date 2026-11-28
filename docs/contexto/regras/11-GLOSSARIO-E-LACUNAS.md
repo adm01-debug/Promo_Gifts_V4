@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `39e7583780` · branch `main` · 2026-11-28 22:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `04af1322a0` · branch `main` · 2026-11-28 23:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -534,6 +534,7 @@
 | coluna | coluna `source` usada no código não existe no schema de `admin_audit_log` |  |
 | coluna | coluna `started_at` usada no código não existe no schema de `admin_audit_log` |  |
 | coluna | coluna `status` usada no código não existe no schema de `admin_audit_log` |  |
+| coluna | coluna `change_type` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `changed_at` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `new_values` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `category` usada no código não existe no schema de `saved_filters` |  |
@@ -646,8 +647,7 @@
 | rls | `product_target_audiences`: RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts` |
 | rls | `role_migration_batches`: RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useRoleMigration.ts` |
 | rls | `role_migration_items`: RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useRoleMigration.ts` |
-| rls | `security_settings`: RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useGeoBlocking.ts` |
-| … +159 linhas — lista completa em `context.json` | | |
+| … +160 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

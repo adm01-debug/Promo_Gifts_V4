@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `39e7583780` · branch `main` · 2026-11-28 22:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `04af1322a0` · branch `main` · 2026-11-28 23:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -962,7 +962,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | trg_kcpad_updated_at | BEFORE UPDATE | `kit_component_padronizacao` | `set_updated_at` |  |
 | trg_kct_updated_at | BEFORE UPDATE | `kit_component_types` | `fn_update_timestamp` |  |
 | trg_kit_component_inherit_personalization | BEFORE INSERT | `product_kit_components` | `fn_kit_component_inherit_personalization` |  |
-| trg_log_price_change | AFTER UPDATE | `product_variants` | `fn_log_price_change` |  |
 | trg_magazine_templates_updated_at | BEFORE UPDATE | `magazine_templates` | `update_updated_at_column` |  |
 | trg_mal_set_token | BEFORE INSERT | `mockup_approval_links` | `set_mockup_approval_token` |  |
 | trg_mal_updated_at | BEFORE UPDATE | `mockup_approval_links` | `fn_set_updated_at` |  |
@@ -1115,6 +1114,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | trg_validate_approval_token_status | BEFORE INSERT OR UPDATE | `quote_approval_tokens` | `validate_status_fields` |  |
 | update_seller_discount_limits_updated_at | BEFORE UPDATE | `seller_discount_limits` | `update_updated_at_column` |  |
 | update_discount_approval_requests_updated_at | BEFORE UPDATE | `discount_approval_requests` | `update_updated_at_column` |  |
+| validate_discount_approval_status_trigger | BEFORE INSERT OR UPDATE | `discount_approval_requests` | `validate_discount_approval_status` |  |
 | … +182 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
@@ -4269,6 +4269,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   isNovelty: boolean; daysRemaining: number | null
   ```
+- **extractPrice(newValues: unknown)** — `src/hooks/products/usePriceHistory.ts`
+  ```
+  if (!newValues || typeof newValues !== 'object') return null; const rec = newValues; const raw = 'price' in rec ? rec.price : 'sale_price' in rec ? rec.sale_price : 'cost_1' in rec ? rec.cost_1 : undefined; const n = typeof raw === 'number' ? raw : Number(raw); return Number.isFinite(n) && n > 0 ? n : null;
+  ```
+- **usePriceHistory(variantId: string | null | undefined)** — `src/hooks/products/usePriceHistory.ts`
+  ```
+  return useQuery<PriceHistoryResult>({ queryKey: ['price-history', variantId], queryFn: async () => { const { data, error } = await supabase .from('price_history') .select('changed_at,new_values,change_type') .eq('variant_id', variantId!) .order('changed_at', { ascending: false }) .limit(MAX_POINTS); if (error) throw error; const rows = (data ?? []) .map((r) => ({ date: r.changed_at ?? '', price: extractPrice(r.new_values), changeType: r.change_type, })) .filter((r): r is { date: string; price: n …
+  ```
 - **calculateMatchScore(source: Product, candidate: Product, precomputedComplements?: string[],)** — `src/hooks/products/useProductMatch.ts`
   ```
   score: number; reasons: string[]; hasComplementary: boolean
@@ -5986,7 +5994,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `NOVELTY_FRESH_DAYS` | `5` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_EXPIRING_SOON_DAYS` | `7` | `src/hooks/products/novelty-core.ts` |
 | `ITEMS_PER_PAGE` | `500` | `src/hooks/products/useCatalogState.helpers.ts` |
-| … +455 linhas — lista completa em `context.json` | | |
+| … +456 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6292,7 +6300,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/bi/useClientAffinity.ts` |
 | `const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;` | `src/hooks/bi/useClientCategoryAffinity.ts` |
-| … +410 linhas — lista completa em `context.json` | |
+| … +411 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

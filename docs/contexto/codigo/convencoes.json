@@ -9,11 +9,11 @@
   ],
   "componentes": [
    "src/components (995)",
-   "src/pages (185)",
+   "src/pages (186)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (324)",
+   "src/hooks (325)",
    "recovery/src-legacy (196)",
    "src/components (78)"
   ],
@@ -35,7 +35,7 @@
    "scripts/graphify (4)"
   ],
   "docs": [
-   "docs (150)",
+   "docs (151)",
    "(raiz) (14)",
    ".github (4)"
   ]
@@ -49,7 +49,7 @@
  },
  "barrels_index": 52,
  "extensao_componentes": [
-  ".tsx (1299)"
+  ".tsx (1300)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(pdp): histórico de preços do produto e religa o trigger de registro (#4209)",
+   "docs: auditoria técnica de 20 dimensões (2026-11-28) (#4226)",
    "fix(kit): preço do orçamento validado no servidor contra o catálogo (#4215)",
    "fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)",
-   "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)",
-   "feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)",
-   "fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)"
+   "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
