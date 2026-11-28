@@ -9,6 +9,9 @@ on:
       - 'scripts/validate-supabase-config.mjs'
       - 'scripts/guard-canonical-project.mjs'
       - 'scripts/check-docs-supabase-hosts.mjs'
+      - 'scripts/generate-doc-counts.mjs'
+      - 'STATUS.md'
+      - 'README.md'
       - 'scripts/check-security-headers.mjs'
       - 'vercel.json'
       - 'public/_headers'
@@ -61,6 +64,9 @@ jobs:
 
       - name: Gate 2 — supabase hosts nos .md
         run: npm run ssot:hosts
+
+      - name: Gate 4 — números de docs em sincronia (Q23)
+        run: npm run docs:counts:check
 
       - name: Gate 3 — headers de segurança (vercel.json × public/_headers)
         run: npm run check:security-headers
