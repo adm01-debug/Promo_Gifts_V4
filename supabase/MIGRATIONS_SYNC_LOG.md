@@ -3095,3 +3095,4 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | version | arquivo | status |
 |---|---|---|
 | `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`; aplicar via db-apply-migration.yml após merge da PR |
+| `20261128190000` | `mcp_kv_vault_secret_guard` | pendente — espelha em migrations o estado que ja vigora em producao (guarda `mcp_kv_check_secret` lendo `vault.decrypted_secrets`); **nao altera o banco**, so remove o drift do Gate E40. Aplicar via db-apply-migration.yml |
