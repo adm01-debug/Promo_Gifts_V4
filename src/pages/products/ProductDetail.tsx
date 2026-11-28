@@ -439,10 +439,10 @@ export default function ProductDetail() {
         <div className="grid gap-4 md:grid-cols-2 xl:gap-6">
           <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
             <PriceHistoryChart
-              data={priceHistory.points}
+              data={priceHistory.data?.points ?? []}
               title={
-                priceHistory.lastChangeType
-                  ? `Histórico de Preços — ${PRICE_CHANGE_LABELS[priceHistory.lastChangeType] ?? priceHistory.lastChangeType}`
+                priceHistory.data?.lastChangeType
+                  ? `Histórico de Preços — ${PRICE_CHANGE_LABELS[priceHistory.data.lastChangeType] ?? priceHistory.data.lastChangeType}`
                   : 'Histórico de Preços'
               }
             />
