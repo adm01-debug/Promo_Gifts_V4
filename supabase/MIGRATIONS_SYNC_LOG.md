@@ -3095,3 +3095,4 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | version | arquivo | status |
 |---|---|---|
 | `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`; aplicar via db-apply-migration.yml após merge da PR |
+| `20261128211500` | `mirror_mcp_kv_vault_search_path` | aplicada em producao antes da migration - este arquivo espelha o estado real (4 funcoes mcp_kv_*, checagem via Vault, sem segredo literal); sha256 `07dced5539917584158f7f64521f903207cc66266e4ac76815401cd0f4981c38` |
