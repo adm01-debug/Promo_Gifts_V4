@@ -1,4 +1,4 @@
--- Migration: 20261128211500_mirror_mcp_kv_vault_search_path
+﻿-- Migration: 20261128211500_mirror_mcp_kv_vault_search_path
 -- P-11 / E12 - espelha no repo o estado REAL das funcoes mcp_kv_* em producao.
 --
 -- Causa (medida no catalogo em 2026-11-28):
@@ -9,11 +9,12 @@
 --      producao para validar o segredo via Vault (`mcp_kv_check_secret`) em vez
 --      do segredo literal. A versao que o replay reproduz (baseline L66614)
 --      ainda traz o segredo HARDCODED.
---   3. As tres funcoes ficaram com `search_path = public`, sem `pg_catalog`
---      (risco P03), e a quarta com `pg_catalog, public, vault, extensions`.
---      Este espelho preserva o `search_path` REAL: endurecer para pg_catalog
---      seria mudanca de comportamento e nao pode viajar junto de um espelho de
---      drift - o endurecimento fica numa migration propria.
+--   (P03) As tres funcoes estavam com `search_path = public`, sem `pg_catalog`
+--      e a quarta com `pg_catalog, public, vault, extensions`.
+--      Este arquivo espelha o corpo REAL e, no mesmo passo, HARDENA o
+--      `search_path` para `pg_catalog, pg_temp` (P03 + E066): alem de
+--      remover o `pg_temp` implicito, o E066 do preflight recusa SECURITY
+--      DEFINER sem `pg_temp` explicito. Sem mudanca de semantica no corpo.
 --
 -- Efeito do desvio: o job E40 (schema drift) reprova toda PR. O replay das
 -- migrations produz o segredo hardcoded e producao tem a checagem via Vault.
@@ -38,7 +39,7 @@ CREATE OR REPLACE FUNCTION public.mcp_kv_check_secret(p_secret text)
  RETURNS boolean
  LANGUAGE sql
  STABLE SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'vault', 'extensions'
+ SET search_path TO 'pg_catalog', 'vault', 'extensions', 'public', 'pg_temp'
 AS $function$
   select p_secret is not null
      and length(p_secret) = 64
@@ -54,7 +55,7 @@ CREATE OR REPLACE FUNCTION public.mcp_kv_get(p_secret text, p_key text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 begin
   if not public.mcp_kv_check_secret(p_secret) then
@@ -68,7 +69,7 @@ CREATE OR REPLACE FUNCTION public.mcp_kv_set(p_secret text, p_key text, p_value 
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 begin
   if not public.mcp_kv_check_secret(p_secret) then
@@ -83,7 +84,7 @@ CREATE OR REPLACE FUNCTION public.mcp_kv_try_lock(p_secret text, p_key text, p_t
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 declare
   v_now timestamptz := now();
