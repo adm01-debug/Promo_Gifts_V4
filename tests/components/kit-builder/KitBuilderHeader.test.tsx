@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { KitBuilderHeader } from '@/components/kit-builder/KitBuilderHeader';
 import type { KitBuilderStep } from '@/lib/kit-builder';
 
-function renderHeader(currentStep: KitBuilderStep) {
+function renderHeader(currentStep: KitBuilderStep, currentKitId?: string) {
   return render(
     <KitBuilderHeader
       kitName="Kit Teste"
@@ -24,6 +24,7 @@ function renderHeader(currentStep: KitBuilderStep) {
       onAIApply={vi.fn()}
       aiCatalogItems={[]}
       aiCatalogBoxes={[]}
+      currentKitId={currentKitId}
       currentStep={currentStep}
     />,
   );
@@ -51,5 +52,21 @@ describe('KitBuilderHeader breadcrumb', () => {
   ])('shows the label for step %s', (step, label) => {
     renderHeader(step);
     expect(screen.getByText(label)).toBeInTheDocument();
+  });
+});
+
+describe('KitBuilderHeader collaboration entry point', () => {
+  it('hides the collaboration button while the kit has no id yet', () => {
+    renderHeader('items');
+    expect(screen.queryByTestId('kit-collaboration-trigger')).not.toBeInTheDocument();
+  });
+
+  it('opens the collaboration dialog for a saved kit', async () => {
+    const user = (await import('@testing-library/user-event')).default.setup();
+    renderHeader('items', 'kit-123');
+
+    await user.click(screen.getByTestId('kit-collaboration-trigger'));
+
+    expect(await screen.findByTestId('kit-collaboration-dialog')).toBeInTheDocument();
   });
 });
