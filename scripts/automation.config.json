@@ -4728,6 +4728,21 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/ci.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-c8e13d9129bd9b31",
+      "kind": "legacy",
+      "files": [
+        "scripts/generate-doc-counts.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/generate-doc-counts.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts (docs:counts, docs:counts:check), .github/workflows/docs-counts.yml. O dispatcher não executa esta operação."
     }
   ],
   "ci": [

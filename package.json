@@ -314,7 +314,9 @@
     "automation:graph": "node scripts/automation.mjs graph",
     "automation:status": "node scripts/automation.mjs graph status",
     "automation:install-hooks": "node scripts/automation.mjs install-hooks",
-    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks"
+    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
+    "docs:counts": "node scripts/generate-doc-counts.mjs --write",
+    "docs:counts:check": "node scripts/generate-doc-counts.mjs --check"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [
