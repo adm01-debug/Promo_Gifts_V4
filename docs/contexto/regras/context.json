@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "528d8e2de27d80ce514350fdd075d48cc012f6f1",
+  "sha": "c8bac4210a48d333ac87dc89b0a98ed73ad99cb6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 16:50 UTC",
-  "files_total": 11315,
-  "code_files": 9289,
-  "code_lines": 1323131
+  "generated_at": "2026-11-28 16:58 UTC",
+  "files_total": 11316,
+  "code_files": 9290,
+  "code_lines": 1323174
  },
  "version": "1.3.2",
- "facts_hash": "821147560e89bcee",
+ "facts_hash": "96685ce15f0e0778",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1132,7 +1132,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3544,
-   ".ts": 3213,
+   ".ts": 3214,
    ".tsx": 2053,
    ".mjs": 460,
    ".py": 18,
@@ -155990,7 +155990,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1787,
+  "components_count": 1788,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -160775,8 +160775,8 @@
   },
   {
    "module": "src/components",
-   "files": 1511,
-   "lines": 296195,
+   "files": 1512,
+   "lines": 296233,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162401,7 +162401,7 @@
   {
    "module": "supabase/functions",
    "files": 279,
-   "lines": 52098,
+   "lines": 52103,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -245154,6 +245154,18 @@
    {
     "file": "src/components/admin/connections/__tests__/IntegrationsHealthCard.confirm.test.tsx",
     "name": "cancelar a confirmação não dispara a ação destrutiva"
+   },
+   {
+    "file": "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
+    "name": "secretWhitelist ↔ secrets-manager parity"
+   },
+   {
+    "file": "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
+    "name": "expõe exatamente os mesmos nomes do backend"
+   },
+   {
+    "file": "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
+    "name": "aceita %s para cadastro pela UI"
    },
    {
     "file": "src/components/admin/freight/__tests__/FreightReadinessReport.test.tsx",
@@ -466256,7 +466268,7 @@
   },
   "src/components/admin/connections/secretWhitelist.ts": {
    "path": "src/components/admin/connections/secretWhitelist.ts",
-   "lines": 88,
+   "lines": 93,
    "exports": [
     "const ALLOWED_SECRET_NAMES",
     "const ALLOWED_SECRET_PREFIXES",
@@ -466868,6 +466880,19 @@
     "não dispara a ação destrutiva ao clicar no botão: só abre a confirmação",
     "dispara a ação destrutiva somente depois de confirmar",
     "cancelar a confirmação não dispara a ação destrutiva"
+   ]
+  },
+  "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts": {
+   "path": "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
+   "lines": 33,
+   "is_test": true,
+   "errors": [
+    "ALLOWED_SECRETS não encontrado no secrets-manager"
+   ],
+   "tests": [
+    "secretWhitelist ↔ secrets-manager parity",
+    "expõe exatamente os mesmos nomes do backend",
+    "aceita %s para cadastro pela UI"
    ]
   },
   "src/components/admin/freight/FreightReadinessReport.tsx": {
@@ -543226,7 +543251,7 @@
   },
   "supabase/functions/secrets-manager/index.ts": {
    "path": "supabase/functions/secrets-manager/index.ts",
-   "lines": 428,
+   "lines": 433,
    "tables": [
     {
      "table": "user_roles",
@@ -585804,10 +585829,23 @@
   }
  },
  "git": {
-  "sha": "528d8e2de27d80ce514350fdd075d48cc012f6f1",
+  "sha": "c8bac4210a48d333ac87dc89b0a98ed73ad99cb6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "c8bac42",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: libera ELEVENLABS_API_KEY e RESEND_API_KEY na allowlist de credenciais (#4207)",
+    "files": [
+     "analise-prs/dossies/pr-3333.md",
+     "analise-prs/dossies/pr-3339.md",
+     "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
+     "src/components/admin/connections/secretWhitelist.ts",
+     "supabase/functions/secrets-manager/index.ts"
+    ]
+   },
    {
     "sha": "528d8e2",
     "date": "2026-11-28",
@@ -586189,15 +586227,6 @@
      "supabase/migrations/20261126060000_crm_seller_identity_admin_rpc.sql",
      "supabase/rollbacks/20261126060000_rollback.sql"
     ]
-   },
-   {
-    "sha": "ca3aaaa",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: baseline de policies com as 4 RLS de saved_stock_views (#4175)",
-    "files": [
-     ".security/policies-baseline.json"
-    ]
    }
   ],
   "hot_files": [
@@ -586270,15 +586299,15 @@
     2
    ],
    [
-    ".github/workflows/ssot-supabase.yml",
+    "analise-prs/dossies/pr-3333.md",
     1
    ],
    [
-    "docs/SECURITY_HEADERS.md",
+    "analise-prs/dossies/pr-3339.md",
     1
    ],
    [
-    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+    "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
     1
    ]
   ]

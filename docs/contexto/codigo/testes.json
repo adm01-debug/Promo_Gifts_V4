@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2745,
+ "total": 2746,
  "por_tipo": {
   "contrato": 70,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
-  "unit": 1972
+  "unit": 1973
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 812
+   "arquivos": 813
   },
   {
    "padrao": "e2e/",
@@ -5019,6 +5019,15 @@
     "src/lib/edge/safeInvokeCall.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
+   "tipo": "unit",
+   "linhas": 33,
+   "testa": [
+    "src/components/admin/connections/secretWhitelist.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/components/admin/freight-settings/__tests__/freightSettingsFormSchema.test.ts",
@@ -23639,6 +23648,7 @@
   "src/components/admin/connections/connectionStatus.ts": 2,
   "src/components/admin/connections/secretNormalizers.ts": 2,
   "src/components/admin/connections/secretValidators.ts": 4,
+  "src/components/admin/connections/secretWhitelist.ts": 1,
   "src/components/admin/connections/useFocusContext.ts": 1,
   "src/components/admin/connections/useZoneCollapse.ts": 1,
   "src/components/admin/freight-settings/freightSettingsFormSchema.ts": 1,

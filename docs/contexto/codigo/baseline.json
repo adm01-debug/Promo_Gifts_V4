@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "528d8e2de27d80ce514350fdd075d48cc012f6f1",
+  "commit": "c8bac4210a48d333ac87dc89b0a98ed73ad99cb6",
   "branch": "main",
-  "data_commit": "2026-11-28T13:49:43-03:00",
+  "data_commit": "2026-11-28T13:55:38-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "c8bac42",
+    "data": "2026-11-28",
+    "assunto": "fix: libera ELEVENLABS_API_KEY e RESEND_API_KEY na allowlist de credenciais (#4207)"
+   },
    {
     "sha": "528d8e2",
     "data": "2026-11-28",
@@ -126,18 +131,13 @@
     "sha": "5f0529c",
     "data": "2026-11-26",
     "assunto": "chore(main): release gifts-store 1.22.0 (#4176)"
-   },
-   {
-    "sha": "f2107d5",
-    "data": "2026-11-26",
-    "assunto": "fix: cabecalho de rollback e transacao unica na migration das RPCs de CRM (#4178)"
    }
   ],
-  "arquivos_mudados_7d": 410,
+  "arquivos_mudados_7d": 415,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 408
+    "mudancas": 410
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 80
+    "mudancas": 78
    },
    {
     "pasta": "src/components/ui",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11384,
-  "arquivos_codigo": 5746,
-  "linhas_codigo": 1090685,
+  "arquivos_total": 11385,
+  "arquivos_codigo": 5747,
+  "linhas_codigo": 1090728,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 534,
   "migrations": 3147,
   "cron_jobs": 122,
-  "testes": 2745,
+  "testes": 2746,
   "workflows": 89,
   "scripts": 287,
   "docs_md": 1513
@@ -1943,8 +1943,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1511,
-   "linhas": 296196
+   "arquivos": 1512,
+   "linhas": 296234
   },
   "src/config": {
    "arquivos": 1,
@@ -2020,7 +2020,7 @@
   },
   "supabase/functions": {
    "arquivos": 279,
-   "linhas": 52098
+   "linhas": 52103
   },
   "tailwind.config.ts": {
    "arquivos": 1,

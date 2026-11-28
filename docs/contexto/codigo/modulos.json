@@ -259,8 +259,8 @@
   {
    "modulo": "components/admin",
    "arquivos": 339,
-   "testes": 33,
-   "linhas": 76047,
+   "testes": 34,
+   "linhas": 76052,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
