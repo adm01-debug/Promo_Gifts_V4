@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b2cede3dff3843566943871be65a596c102a3baf",
+  "commit": "118ea1ddbd6bdd58a2a3581e9062d4b6152b52cc",
   "branch": "main",
-  "data_commit": "2026-11-28T15:14:18-03:00",
+  "data_commit": "2026-11-28T16:12:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "118ea1d",
+    "data": "2026-11-28",
+    "assunto": "fix(dropbox): tipo do invokeEdge em listFiles inclui cursor e has_more (#4219)"
+   },
    {
     "sha": "b2cede3",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "cbe7b2d",
     "data": "2026-11-26",
     "assunto": "chore(main): release gifts-store 1.24.0 (#4183)"
-   },
-   {
-    "sha": "156532c",
-    "data": "2026-11-26",
-    "assunto": "feat: tela de exposicao anon no painel de seguranca (#4182)"
    }
   ],
-  "arquivos_mudados_7d": 422,
+  "arquivos_mudados_7d": 419,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 71
+    "mudancas": 70
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11389,
   "arquivos_codigo": 5751,
-  "linhas_codigo": 1091466,
+  "linhas_codigo": 1091467,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1972,7 +1972,7 @@
   },
   "src/hooks": {
    "arquivos": 525,
-   "linhas": 95871
+   "linhas": 95872
   },
   "src/integrations": {
    "arquivos": 11,
