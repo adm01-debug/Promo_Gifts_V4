@@ -4,6 +4,21 @@
 > (a versão anterior descrevia sessões de 2026-06-02/03 como estado corrente).
 > O estado vivo do sistema está em fontes que se atualizam sozinhas.
 
+## Números do repositório (gerados por `npm run docs:counts`)
+
+| Métrica | Valor |
+|---|---|
+| Migrations versionadas | <!-- counts:migrations -->3.147<!-- /counts:migrations --> |
+| Edge functions | <!-- counts:edge_functions -->112<!-- /counts:edge_functions --> |
+| Workflows de CI | <!-- counts:workflows -->89<!-- /counts:workflows --> |
+| Componentes React (`.tsx`) | <!-- counts:components -->1.006<!-- /counts:components --> |
+| Páginas React (`.tsx`) | <!-- counts:pages -->186<!-- /counts:pages --> |
+| Arquivos de teste em `src/` | <!-- counts:test_files -->881<!-- /counts:test_files --> |
+
+> Blocos `<!-- counts:* -->` são reescritos por `node scripts/generate-doc-counts.mjs --write`;
+> `node scripts/generate-doc-counts.mjs --check` reprova o CI quando algum número fica defasado.
+> Cobertura, policies e RLS **não** entram aqui: exigem banco vivo e ficam em `docs/SCHEMA_REFERENCE.md`.
+
 | O que você quer saber | Onde está |
 |---|---|
 | Nota técnica atual, gaps e roadmap | Último relatório em [`docs/reports/`](./docs/reports/README.md) |
