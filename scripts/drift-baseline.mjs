@@ -1660,12 +1660,15 @@ export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
 // primeira linha removida pela allowlist, deixando as continuações como ruído.
 export function splitDiffStatements(sql) {
   const stmts = [];
-  const lines = sql.split('\n');
+  // supabase db diff mistura LF e CRLF no mesmo dump; sem normalizar, o CR
+  // preso ao tag de fechamento impede o reconhecimento e o statement se parte.
+  const lines = sql.replace(/\r\n?/g, '\n').split('\n');
   let current = [];
   let dollarTag = null;
 
   for (const line of lines) {
     const t = line.trim();
+    let justOpened = false;
 
     // Fora de qualquer statement: pular linhas de ruído/cabeçalho
     if (!current.length) {
@@ -1682,19 +1685,19 @@ export function splitDiffStatements(sql) {
         const tagRe = new RegExp(tag.replace(/\$/g, '\\$'), 'g');
         const occurrences = (line.match(tagRe) ?? []).length;
         // Número ímpar = abre sem fechar nesta linha; par = função inline, sem estado
-        if (occurrences % 2 === 1) dollarTag = tag;
+        if (occurrences % 2 === 1) { dollarTag = tag; justOpened = true; }
       }
     }
 
     current.push(line);
 
-    if (dollarTag) {
+    if (dollarTag && !justOpened) {
       // Dentro de dollar-quote: esperar o fechamento
       const opens = (line.match(new RegExp(dollarTag.replace(/\$/g, '\\$'), 'g')) ?? []).length;
       // Se esta linha fecha o dollar-quote (número ímpar de ocorrências) E termina com ';'
       if (opens % 2 === 1 && current.length > 1) {
         dollarTag = null;
-        if (t.endsWith(';')) { stmts.push(current.join('\n')); current = []; }
+        if (t.endsWith(';') || t === ';') { stmts.push(current.join('\n')); current = []; }
       }
       continue;
     }
