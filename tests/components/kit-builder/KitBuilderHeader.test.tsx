@@ -69,4 +69,37 @@ describe('KitBuilderHeader collaboration entry point', () => {
 
     expect(await screen.findByTestId('kit-collaboration-dialog')).toBeInTheDocument();
   });
+
+  it('renders the variants manager inside the dialog when kit state is provided', async () => {
+    const user = (await import('@testing-library/user-event')).default.setup();
+    render(
+      <KitBuilderHeader
+        kitName="Kit Teste"
+        onKitNameChange={vi.fn()}
+        isValid
+        isSaving={false}
+        isAutoSaving={false}
+        lastSavedAt={null}
+        hasContent
+        isExistingKit
+        canUndo={false}
+        canRedo={false}
+        onIdentityChange={vi.fn()}
+        onSave={vi.fn()}
+        onUndo={vi.fn()}
+        onRedo={vi.fn()}
+        onReset={vi.fn()}
+        onAIApply={vi.fn()}
+        aiCatalogItems={[]}
+        aiCatalogBoxes={[]}
+        kitState={{ items: [], notes: '' } as never}
+        kitQuantity={1}
+        currentKitId="kit-123"
+        currentStep="items"
+      />,
+    );
+
+    await user.click(screen.getByTestId('kit-collaboration-trigger'));
+    expect(await screen.findByText(/Variantes do Kit/i)).toBeInTheDocument();
+  });
 });

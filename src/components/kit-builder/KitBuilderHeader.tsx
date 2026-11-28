@@ -122,6 +122,8 @@ interface KitBuilderHeaderProps {
   ) => void;
   /** Full kit state — used by admin "Save as system template" snapshot. */
   kitState?: KitState;
+  /** Quantidade escolhida no builder, usada ao salvar uma variante (P/M/G). */
+  kitQuantity?: number;
   /** When set, header indicates we are editing a system template (admin mode). */
   templateId?: string;
   currentKitId?: string;
@@ -152,6 +154,7 @@ export function KitBuilderHeader({
   aiCatalogItems,
   aiCatalogBoxes,
   kitState,
+  kitQuantity,
   templateId,
   currentKitId,
   currentStep,
@@ -452,6 +455,8 @@ export function KitBuilderHeader({
           open={collaborationOpen}
           onOpenChange={setCollaborationOpen}
           kitId={currentKitId}
+          kitState={kitState}
+          kitQuantity={kitQuantity}
         />
       )}
     </header>
