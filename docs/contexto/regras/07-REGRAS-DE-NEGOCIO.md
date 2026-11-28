@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `20ace5e9a5` · branch `main` · 2026-11-28 22:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `39e7583780` · branch `main` · 2026-11-28 22:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_update_metadata_v2` | magazine_content_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_metadata_v2` | magazine_page_order_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +129 linhas — lista completa em `context.json` | | |
+| … +137 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 

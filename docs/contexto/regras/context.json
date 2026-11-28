@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "20ace5e9a5f660d031ca42828e06d0d7eafb05be",
+  "sha": "39e7583780f9608c8224b60747fffd9c5eb78836",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 22:29 UTC",
-  "files_total": 11328,
-  "code_files": 9301,
-  "code_lines": 1325232
+  "generated_at": "2026-11-28 22:47 UTC",
+  "files_total": 11330,
+  "code_files": 9303,
+  "code_lines": 1325750
  },
  "version": "1.3.2",
- "facts_hash": "cef2e0ff4e1a78d1",
+ "facts_hash": "3455126ccc17b349",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1134,7 +1134,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3547,
+   ".sql": 3549,
    ".ts": 3217,
    ".tsx": 2054,
    ".mjs": 464,
@@ -57503,7 +57503,7 @@
     "args": "_request_id uuid, _quote jsonb, _items jsonb",
     "returns": "public.quotes",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql",
+    "src": "supabase/rollbacks/20261128220000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE _actor_id uuid := auth.uid(); _payload_hash text; _existing public.kit_quote_requests%ROWTYPE; _quote_result public.quotes; _item jsonb; _ordinality bigint; _variant_id uuid; _product_id uuid; _artwork_urls jsonb; _updated_count integer; BEGIN IF _actor_id IS NULL THEN RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote' USING ERRCODE = '28000'; END IF; IF _request_id IS NULL THEN RAISE EXCEPTION 'A request id is required for idempotent quote creation' USING ERRCODE = '22023'; END IF; IF jsonb_typeof(_quote) IS DISTINCT FROM 'object' OR jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid quote payload' USING ERRCODE = '22023'; END IF; IF _q …",
@@ -93829,6 +93829,7 @@
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
    "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
+   "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93989,6 +93990,7 @@
    "supabase/rollbacks/20261127010000_rollback.sql",
    "supabase/rollbacks/20261127170000_rollback.sql",
    "supabase/rollbacks/20261128211500_rollback.sql",
+   "supabase/rollbacks/20261128220000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -142964,6 +142966,46 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_kit_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_kit_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_kit_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -144384,6 +144426,22 @@
     "objkind": "table",
     "roles": "anon",
     "src": "supabase/rollbacks/20261125160000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -146657,6 +146715,46 @@
     "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
    },
    {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Item \"%\" não informa produto do catálogo; o preço não pode ser validado.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Item \"%\" tem quantidade inválida (%); o preço não pode ser validado.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto % não existe mais no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto \"%\" não está mais ativo no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto \"%\" está sem preço de venda no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O subtotal de \"%\" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -146739,47 +146837,47 @@
    {
     "function": "create_kit_quote_transactional",
     "msg": "Authentication is required to create a Kit Maker quote",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "A request id is required for idempotent quote creation",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Invalid quote payload",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote tags must be a JSON object",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "The request id was already used with a different payload",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Idempotency ledger references a missing quote",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "artwork_urls must be a JSON array",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Selected variant does not belong to the quoted product",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -161859,7 +161957,7 @@
   {
    "module": "src/pages",
    "files": 380,
-   "lines": 87964,
+   "lines": 87972,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -162860,8 +162958,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3148,
-   "lines": 230049,
+   "files": 3149,
+   "lines": 230412,
    "tables": [
     "...",
     "admin_audit_log",
@@ -162959,8 +163057,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 161,
-   "lines": 5803,
+   "files": 162,
+   "lines": 5950,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -347362,7 +347460,7 @@
     "args": "_request_id uuid, _quote jsonb, _items jsonb",
     "returns": "public.quotes",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql",
+    "src": "supabase/rollbacks/20261128220000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE _actor_id uuid := auth.uid(); _payload_hash text; _existing public.kit_quote_requests%ROWTYPE; _quote_result public.quotes; _item jsonb; _ordinality bigint; _variant_id uuid; _product_id uuid; _artwork_urls jsonb; _updated_count integer; BEGIN IF _actor_id IS NULL THEN RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote' USING ERRCODE = '28000'; END IF; IF _request_id IS NULL THEN RAISE EXCEPTION 'A request id is required for idempotent quote creation' USING ERRCODE = '22023'; END IF; IF jsonb_typeof(_quote) IS DISTINCT FROM 'object' OR jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid quote payload' USING ERRCODE = '22023'; END IF; IF _q …",
@@ -366090,6 +366188,46 @@
     "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
    },
    {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Item \"%\" não informa produto do catálogo; o preço não pode ser validado.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Item \"%\" tem quantidade inválida (%); o preço não pode ser validado.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto % não existe mais no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto \"%\" não está mais ativo no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto \"%\" está sem preço de venda no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O subtotal de \"%\" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -366172,47 +366310,47 @@
    {
     "function": "create_kit_quote_transactional",
     "msg": "Authentication is required to create a Kit Maker quote",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "A request id is required for idempotent quote creation",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Invalid quote payload",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote tags must be a JSON object",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "The request id was already used with a different payload",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Idempotency ledger references a missing quote",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "artwork_urls must be a JSON array",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Selected variant does not belong to the quoted product",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
-    "src": "supabase/rollbacks/20261121203000_rollback.sql"
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -377981,6 +378119,7 @@
    "supabase/migrations/20261126211200_admin_classification_audit_rpc.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
+   "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -427038,6 +427177,46 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_kit_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_kit_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_kit_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -428458,6 +428637,22 @@
     "objkind": "table",
     "roles": "anon",
     "src": "supabase/rollbacks/20261125160000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261128220000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -523240,7 +523435,7 @@
   },
   "src/pages/kit-builder/useKitBuilderQuote.ts": {
    "path": "src/pages/kit-builder/useKitBuilderQuote.ts",
-   "lines": 476,
+   "lines": 484,
    "exports": [
     "interface KitQuoteClient",
     "function useKitBuilderQuote"
@@ -560421,6 +560616,11 @@
    "lines": 115,
    "uses_service_role": true
   },
+  "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql": {
+   "path": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+   "lines": 363,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -561086,6 +561286,10 @@
   "supabase/rollbacks/20261128211500_rollback.sql": {
    "path": "supabase/rollbacks/20261128211500_rollback.sql",
    "lines": 16
+  },
+  "supabase/rollbacks/20261128220000_rollback.sql": {
+   "path": "supabase/rollbacks/20261128220000_rollback.sql",
+   "lines": 147
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -586878,10 +587082,23 @@
   }
  },
  "git": {
-  "sha": "20ace5e9a5f660d031ca42828e06d0d7eafb05be",
+  "sha": "39e7583780f9608c8224b60747fffd9c5eb78836",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "39e7583",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(kit): preço do orçamento validado no servidor contra o catálogo (#4215)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/pages/kit-builder/useKitBuilderQuote.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+     "supabase/rollbacks/20261128220000_rollback.sql"
+    ]
+   },
    {
     "sha": "20ace5e",
     "date": "2026-11-28",
@@ -587232,24 +587449,6 @@
      "supabase/migrations/20261126192900_admin_anon_access_audit_rpc.sql",
      "supabase/rollbacks/20261126192900_rollback.sql"
     ]
-   },
-   {
-    "sha": "99896cb",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de cota de IA por usuario no painel de consumo (#4185)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/hooks/admin/useAiQuotaSummary.ts",
-     "src/lib/ai/__tests__/quota-summary.test.ts",
-     "src/lib/ai/quota-summary.ts",
-     "src/pages/admin/AdminAiUsagePage.tsx",
-     "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx",
-     "src/pages/admin/ai-usage/__tests__/AiQuotaPerUserPanel.test.tsx",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261126191200_admin_ai_quota_summary_rpc.sql",
-     "supabase/rollbacks/20261126191200_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -587270,6 +587469,10 @@
     4
    ],
    [
+    "docs/coordenacao/conflitos-semanticos.md",
+    3
+   ],
+   [
     "scripts/drift-baseline.mjs",
     3
    ],
@@ -587280,14 +587483,6 @@
    [
     "src/hooks/intelligence/useDropboxFiles.ts",
     3
-   ],
-   [
-    "audit/supabase-reference-catalog.temporary.json",
-    3
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    2
    ],
    [
     "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
@@ -587314,23 +587509,27 @@
     2
    ],
    [
+    "audit/supabase-reference-catalog.temporary.json",
+    2
+   ],
+   [
+    "src/pages/kit-builder/useKitBuilderQuote.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261128220000_rollback.sql",
+    1
+   ],
+   [
     ".github/workflows/deploy-gates.yml",
     1
    ],
    [
     ".security/sensitive-tables-rls.json",
-    1
-   ],
-   [
-    "scripts/check-sensitive-tables-rls.mjs",
-    1
-   ],
-   [
-    "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
-    1
-   ],
-   [
-    "tests/p0/rls-data-integrity.test.ts",
     1
    ]
   ]

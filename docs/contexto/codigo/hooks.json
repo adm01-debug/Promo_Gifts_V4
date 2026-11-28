@@ -14923,7 +14923,7 @@
    "hooks_exportados": [
     "useKitBuilderQuote"
    ],
-   "linhas": 476,
+   "linhas": 484,
    "dominio": "pages/kit-builder",
    "tabelas": [
     "kit_quote_requests"

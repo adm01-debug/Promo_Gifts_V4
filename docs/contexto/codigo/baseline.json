@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "20ace5e9a5f660d031ca42828e06d0d7eafb05be",
+  "commit": "39e7583780f9608c8224b60747fffd9c5eb78836",
   "branch": "main",
-  "data_commit": "2026-11-28T19:27:06-03:00",
+  "data_commit": "2026-11-28T19:38:52-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "39e7583",
+    "data": "2026-11-28",
+    "assunto": "fix(kit): preço do orçamento validado no servidor contra o catálogo (#4215)"
+   },
    {
     "sha": "20ace5e",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "e39d236",
     "data": "2026-11-26",
     "assunto": "fix: restaurar CONCURRENTLY no comentario de mv_product_compositions (#4194)"
-   },
-   {
-    "sha": "70b2931",
-    "data": "2026-11-26",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261126211200 (#4195)"
    }
   ],
-  "arquivos_mudados_7d": 424,
+  "arquivos_mudados_7d": 427,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 123
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 123
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11396,
+  "arquivos_total": 11398,
   "arquivos_codigo": 5755,
-  "linhas_codigo": 1092457,
+  "linhas_codigo": 1092465,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 655,
   "edge_functions": 112,
   "tabelas": 534,
-  "migrations": 3149,
+  "migrations": 3150,
   "cron_jobs": 122,
   "testes": 2751,
   "workflows": 89,
@@ -1996,7 +1996,7 @@
   },
   "src/pages": {
    "arquivos": 380,
-   "linhas": 87964
+   "linhas": 87972
   },
   "src/routes": {
    "arquivos": 16,

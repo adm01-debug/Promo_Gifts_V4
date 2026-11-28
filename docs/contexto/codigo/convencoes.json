@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(kit): preço do orçamento validado no servidor contra o catálogo (#4215)",
    "fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)",
    "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)",
    "feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)",
-   "fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)",
-   "fix: espelha no repo as funcoes mcp_kv_* aplicadas direto em producao (#4221)"
+   "fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
