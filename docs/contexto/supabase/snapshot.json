@@ -188561,6 +188561,40 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_secret text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.mcp_kv_get",
+            "public.mcp_kv_set",
+            "public.mcp_kv_try_lock"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public, vault, extensions"
+        ],
+        "definition": null,
+        "definition_sha": "33d25e8d85179a0d",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "mcp_kv_check_secret",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_secret text, p_key text",
         "callers": {
           "code": [
@@ -188588,7 +188622,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "c416ebe218a7e841",
+        "definition_sha": "6522a28998931ef0",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188618,7 +188652,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0c6cde9bef64725c",
+        "definition_sha": "05608a67bf54d411",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188653,7 +188687,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "b4b10837f92f948c",
+        "definition_sha": "70319b35ddc19281",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -268803,6 +268837,11 @@
         "created_at": "2026-06-07T12:00:19.411371+00:00",
         "description": "Chave API Jina Reader. Sem chave = free tier. Ver https://jina.ai/api-key",
         "name": "jina_api_key"
+      },
+      {
+        "created_at": "2026-11-28T18:26:27.355823+00:00",
+        "description": "Rotacionado em 2026-11-28. Substitui o literal que estava em pg_proc (Etapa 39).",
+        "name": "mcp_kv_shared_secret_v2"
       },
       {
         "created_at": "2026-06-07T12:00:19.411371+00:00",

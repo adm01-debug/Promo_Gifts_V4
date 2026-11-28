@@ -15,6 +15,7 @@
 | GENERATE_BLURHASHES_CRON_SECRET | Secret for generate-blurhashes pg_cron job | 2026-06-17 01:00:04.537768+00:00 |
 | HASH_PRODUCT_IMAGES_CRON_SECRET | Secret for hash-product-images pg_cron job | 2026-06-17 00:59:50.231422+00:00 |
 | jina_api_key | Chave API Jina Reader. Sem chave = free tier. Ver https://jina.ai/api-key | 2026-06-07 12:00:19.411371+00:00 |
+| mcp_kv_shared_secret_v2 | Rotacionado em 2026-11-28. Substitui o literal que estava em pg_proc (Etapa 39). | 2026-11-28 18:26:27.355823+00:00 |
 | sm_session_cookie | Cookie sessão B2B somarcas.com.br. Renovar via SM Session Sync quando expirar. | 2026-06-07 12:00:19.411371+00:00 |
 | SPOT_ACCESS_KEY | SPOT/Stricker webservice access key — client 12869. Usado pelo fetcher de ingestao. | 2026-06-06 13:33:40.007545+00:00 |
 | WEBHOOK_DISPATCHER_SECRET | Secret para autenticar chamadas ao webhook-dispatcher edge function (Modo A). Sincronizar com painel Supabase Edge Functions Secrets. | 2026-05-14 11:20:56.858269+00:00 |

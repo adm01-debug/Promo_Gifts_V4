@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-28 18:50 UTC
+
+- **functions** adicionado (1): `public.mcp_kv_check_secret(p_secret text)`
+- **functions** alterado (3): `public.mcp_kv_get(p_secret text, p_key text)`, `public.mcp_kv_set(p_secret text, p_key text, p_value jsonb)`, `public.mcp_kv_try_lock(p_secret text, p_key text, p_ttl_seconds integer)`
+- **vault secrets (nomes)** adicionado (1): `mcp_kv_shared_secret_v2`
+
 ## 2026-11-28 02:22 UTC
 
 - **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages_2026_12_01`

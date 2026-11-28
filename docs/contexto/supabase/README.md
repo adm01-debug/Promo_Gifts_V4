@@ -22,7 +22,7 @@ Gerado automaticamente a cada hora pelo workflow `contexto.yml` (job `banco`) na
 | tabelas | 452 |
 | colunas | 8752 |
 | views | 222 |
-| functions | 1373 |
+| functions | 1374 |
 | triggers | 432 |
 | policies (RLS) | 1083 |
 | índices | 1373 |
