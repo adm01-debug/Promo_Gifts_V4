@@ -3110,3 +3110,4 @@ diferente da que o catálogo expõe hoje — opclass qualificada vs. nome curto,
 | version | arquivo | status |
 |---|---|---|
 | `20261128220000` | `mirror_classification_views_fk_indexes` | pendente — espelha o estado vigente (2 views, 2 índices, 2 FKs); **não altera o banco**, só remove o drift restante do Gate E40. Aplicar via db-apply-migration.yml |
+| `20261128211500` | `mirror_mcp_kv_vault_search_path` | aplicada em producao antes da migration - este arquivo espelha o estado real (4 funcoes mcp_kv_*, checagem via Vault, sem segredo literal); sha256 `741223e08de58b78526fb6bb5cf3557fab90e7a100fbf492bf7b5c413bc43535` |
