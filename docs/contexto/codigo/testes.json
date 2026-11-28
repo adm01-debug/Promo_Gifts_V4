@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2746,
+ "total": 2747,
  "por_tipo": {
   "contrato": 70,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
-  "unit": 1973
+  "unit": 1974
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1091
+   "arquivos": 1092
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -21943,6 +21943,15 @@
    "casos": 2
   },
   {
+   "arquivo": "tests/scripts/generate-doc-counts.test.mjs",
+   "tipo": "unit",
+   "linhas": 102,
+   "testa": [
+    "scripts/generate-doc-counts.mjs"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "tests/scripts/generate-quality-report.ts",
    "tipo": "unit",
    "linhas": 29,
@@ -23599,6 +23608,7 @@
   "scripts/fuzz-edge-uploads.mjs": 1,
   "scripts/fuzz-testing.mjs": 1,
   "scripts/generate-audit-report.mjs": 1,
+  "scripts/generate-doc-counts.mjs": 1,
   "scripts/graphify-local.mjs": 1,
   "scripts/graphify/enrich-typescript-references.mjs": 1,
   "scripts/graphify/graph-metrics.mjs": 1,

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 287,
+ "total": 288,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -2322,6 +2322,18 @@
    "npm_scripts": [
     "coverage:report",
     "coverage:report:check"
+   ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/generate-doc-counts.mjs",
+   "descricao": "* Q23 — gera os números de contagem que aparecem em `README.md` e `STATUS.md`.",
+   "linhas": 186,
+   "env": [],
+   "npm_scripts": [
+    "docs:counts",
+    "docs:counts:check"
    ],
    "workflows": [],
    "orfao": false

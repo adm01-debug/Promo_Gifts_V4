@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c8bac4210a48d333ac87dc89b0a98ed73ad99cb6",
+  "sha": "79c56979276d796e644eee50349d66fbc611d34f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 16:58 UTC",
-  "files_total": 11316,
-  "code_files": 9290,
-  "code_lines": 1323174
+  "generated_at": "2026-11-28 17:39 UTC",
+  "files_total": 11318,
+  "code_files": 9292,
+  "code_lines": 1323462
  },
  "version": "1.3.2",
- "facts_hash": "96685ce15f0e0778",
+ "facts_hash": "b05d0dfe05774007",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -409,7 +409,9 @@
    "automation:graph": "node scripts/automation.mjs graph",
    "automation:status": "node scripts/automation.mjs graph status",
    "automation:install-hooks": "node scripts/automation.mjs install-hooks",
-   "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks"
+   "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
+   "docs:counts": "node scripts/generate-doc-counts.mjs --write",
+   "docs:counts:check": "node scripts/generate-doc-counts.mjs --check"
   },
   "infra": [
    {
@@ -1134,7 +1136,7 @@
    ".sql": 3544,
    ".ts": 3214,
    ".tsx": 2053,
-   ".mjs": 460,
+   ".mjs": 462,
    ".py": 18,
    ".js": 7
   },
@@ -160535,8 +160537,8 @@
   },
   {
    "module": "scripts",
-   "files": 303,
-   "lines": 66513,
+   "files": 304,
+   "lines": 66699,
    "tables": [
     "a",
     "b",
@@ -160599,7 +160601,7 @@
     "fuzz-edge-uploads.mjs: HMAC_SIGNATURES_ADVERSARIAIS, validateFuzzCorpus",
     "fuzz-testing.mjs: serializeFuzzPayload",
     "generate-audit-report.mjs: resolveVerdict, buildReport",
-    "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph"
+    "generate-doc-counts.mjs: countEntries, countFiles, collectCounts, formatNumber, findBlocks, renderDoc"
    ],
    "docs": [
     "append-edge-deploy-receipt.mjs: !/usr/bin/env node",
@@ -162921,8 +162923,8 @@
   },
   {
    "module": "tests",
-   "files": 1108,
-   "lines": 177101,
+   "files": 1109,
+   "lines": 177203,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -322524,6 +322526,54 @@
     "name": "continua detectando um caller real no front (sem regressão)"
    },
    {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "generate-doc-counts — formatNumber"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "usa ponto como separador de milhar"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "generate-doc-counts — contadores"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "countEntries conta só o que satisfaz o predicado e tolera diretório ausente"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "countFiles é recursivo e ignora node_modules e pastas ocultas"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "collectCounts lê migrations, edges e workflows da estrutura real"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "generate-doc-counts — renderDoc"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "substitui apenas o interior do bloco marcado"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "preserva blocos com chave desconhecida"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "processa múltiplos blocos inclusive multilinha"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "é idempotente"
+   },
+   {
+    "file": "tests/scripts/generate-doc-counts.test.mjs",
+    "name": "findBlocks devolve as chaves na ordem do arquivo"
+   },
+   {
     "file": "tests/scripts/generate-theme-report-ts.test.mjs",
     "name": "BOM UTF-8 não quebra a leitura do JSON (regressão)"
    },
@@ -460003,6 +460053,23 @@
     "if (pctVal >= threshold * 0.8) return \"⚠️\";"
    ]
   },
+  "scripts/generate-doc-counts.mjs": {
+   "path": "scripts/generate-doc-counts.mjs",
+   "lines": 186,
+   "exports": [
+    "function countEntries",
+    "function countFiles",
+    "function collectCounts",
+    "function formatNumber",
+    "function findBlocks",
+    "function renderDoc"
+   ],
+   "rule_comments": [
+    "deriva os números do próprio repositório e reescreve apenas os trechos",
+    "Somente contagens de arquivos/diretórios — nada que exija banco de dados."
+   ],
+   "doc": "!/usr/bin/env node"
+  },
   "scripts/generate-theme-report.mjs": {
    "path": "scripts/generate-theme-report.mjs",
    "lines": 90,
@@ -581229,6 +581296,25 @@
     "invoke("
    ]
   },
+  "tests/scripts/generate-doc-counts.test.mjs": {
+   "path": "tests/scripts/generate-doc-counts.test.mjs",
+   "lines": 102,
+   "is_test": true,
+   "tests": [
+    "generate-doc-counts — formatNumber",
+    "usa ponto como separador de milhar",
+    "generate-doc-counts — contadores",
+    "countEntries conta só o que satisfaz o predicado e tolera diretório ausente",
+    "countFiles é recursivo e ignora node_modules e pastas ocultas",
+    "collectCounts lê migrations, edges e workflows da estrutura real",
+    "generate-doc-counts — renderDoc",
+    "substitui apenas o interior do bloco marcado",
+    "preserva blocos com chave desconhecida",
+    "processa múltiplos blocos inclusive multilinha",
+    "é idempotente",
+    "findBlocks devolve as chaves na ordem do arquivo"
+   ]
+  },
   "tests/scripts/generate-quality-report.ts": {
    "path": "tests/scripts/generate-quality-report.ts",
    "lines": 29
@@ -585829,10 +585915,26 @@
   }
  },
  "git": {
-  "sha": "c8bac4210a48d333ac87dc89b0a98ed73ad99cb6",
+  "sha": "79c56979276d796e644eee50349d66fbc611d34f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "79c5697",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat(docs): auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) (#4208)",
+    "files": [
+     ".github/workflows/ssot-supabase.yml",
+     "README.md",
+     "STATUS.md",
+     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/generate-doc-counts.mjs",
+     "tests/scripts/generate-doc-counts.test.mjs"
+    ]
+   },
    {
     "sha": "c8bac42",
     "date": "2026-11-28",
@@ -586204,43 +586306,24 @@
      "src/lib/stock/velocity.ts",
      "src/pages/admin/StockDashboardPage.tsx"
     ]
-   },
-   {
-    "sha": "0ffac8e",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de vinculos de vendedor do CRM (/admin/vinculos-vendedor-crm) (#4165)",
-    "files": [
-     ".file-size-baseline.json",
-     ".security/rls-no-policy-allowlist.json",
-     "audit/supabase-reference-catalog.temporary.json",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/hooks/admin/useCrmSellerLinks.ts",
-     "src/lib/crm/__tests__/seller-links.test.ts",
-     "src/lib/crm/seller-links.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/pages/admin/AdminCrmSellerLinksPage.tsx",
-     "src/routes/admin-routes.tsx",
-     "src/routes/lazy-pages.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261126060000_crm_seller_identity_admin_rpc.sql",
-     "supabase/rollbacks/20261126060000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
-   ],
-   [
-    "audit/supabase-reference-catalog.temporary.json",
-    6
+    11
    ],
    [
     "package.json",
+    6
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
     5
+   ],
+   [
+    "scripts/automation.config.json",
+    3
    ],
    [
     "src/components/admin/security/SecurityTabsList.tsx",
@@ -586263,7 +586346,11 @@
     3
    ],
    [
-    "scripts/automation.config.json",
+    ".github/workflows/ssot-supabase.yml",
+    2
+   ],
+   [
+    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     2
    ],
    [
@@ -586295,19 +586382,11 @@
     2
    ],
    [
-    "supabase/migrations/20261126060000_crm_seller_identity_admin_rpc.sql",
-    2
-   ],
-   [
-    "analise-prs/dossies/pr-3333.md",
+    "README.md",
     1
    ],
    [
-    "analise-prs/dossies/pr-3339.md",
-    1
-   ],
-   [
-    "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
+    "STATUS.md",
     1
    ]
   ]

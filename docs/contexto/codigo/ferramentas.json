@@ -6,7 +6,7 @@
    "TypeScript (5267)",
    "SQL (3544)",
    "Markdown (1513)",
-   "JavaScript (467)",
+   "JavaScript (469)",
    "JSON (143)",
    "YAML (117)",
    "Shell (27)",
@@ -163,6 +163,8 @@
    "coverage:report": "node scripts/generate-coverage-report.mjs",
    "coverage:report:check": "node scripts/generate-coverage-report.mjs --check",
    "dev": "npm run e2e:generate-fixtures && vite",
+   "docs:counts": "node scripts/generate-doc-counts.mjs --write",
+   "docs:counts:check": "node scripts/generate-doc-counts.mjs --check",
    "draft:dry-run": "node scripts/dry-run-migration-draft.mjs",
    "draft:promote": "node scripts/promote-draft-migration.mjs",
    "drafts:check": "node scripts/list-migration-drafts.mjs --check",
@@ -3038,6 +3040,7 @@
    ],
    "npm_scripts": [
     "check:security-headers",
+    "docs:counts:check",
     "ssot:guard",
     "ssot:hosts",
     "ssot:validate"
@@ -3503,7 +3506,7 @@
   {
    "arquivo": "STATUS.md",
    "titulo": "📡 Status do Projeto",
-   "linhas": 19
+   "linhas": 34
   },
   {
    "arquivo": "SUPABASE_CONNECTION.md",

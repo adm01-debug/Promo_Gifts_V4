@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c8bac4210a48d333ac87dc89b0a98ed73ad99cb6",
+  "commit": "79c56979276d796e644eee50349d66fbc611d34f",
   "branch": "main",
-  "data_commit": "2026-11-28T13:55:38-03:00",
+  "data_commit": "2026-11-28T14:32:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "79c5697",
+    "data": "2026-11-28",
+    "assunto": "feat(docs): auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) (#4208)"
+   },
    {
     "sha": "c8bac42",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "a895096",
     "data": "2026-11-26",
     "assunto": "feat: tela de ramos de atividade e segmentos (#4180)"
-   },
-   {
-    "sha": "5f0529c",
-    "data": "2026-11-26",
-    "assunto": "chore(main): release gifts-store 1.22.0 (#4176)"
    }
   ],
-  "arquivos_mudados_7d": 415,
+  "arquivos_mudados_7d": 418,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 120
+    "mudancas": 119
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -168,12 +168,12 @@
     "mudancas": 103
    },
    {
-    "pasta": "src/components/inventory",
+    "pasta": "src/pages/magazine",
     "mudancas": 92
    },
    {
-    "pasta": "src/pages/magazine",
-    "mudancas": 92
+    "pasta": "src/components/inventory",
+    "mudancas": 91
    },
    {
     "pasta": "src/pages/admin",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 120
+    "mudancas": 119
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "package-lock.json",
@@ -238,12 +238,12 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/lib/freight/index.ts",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 8
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
+    "arquivo": "src/lib/freight/index.ts",
+    "mudancas": 8
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
@@ -264,6 +264,10 @@
    {
     "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 6
+   },
+   {
+    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+    "mudancas": 5
    },
    {
     "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
@@ -292,10 +296,6 @@
    {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
     "mudancas": 4
-   },
-   {
-    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11385,
-  "arquivos_codigo": 5747,
-  "linhas_codigo": 1090728,
+  "arquivos_total": 11387,
+  "arquivos_codigo": 5749,
+  "linhas_codigo": 1091016,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,9 +324,9 @@
   "tabelas": 534,
   "migrations": 3147,
   "cron_jobs": 122,
-  "testes": 2746,
+  "testes": 2747,
   "workflows": 89,
-  "scripts": 287,
+  "scripts": 288,
   "docs_md": 1513
  },
  "por_pasta": {
@@ -1626,6 +1626,10 @@
    "arquivos": 1,
    "linhas": 357
   },
+  "scripts/generate-doc-counts.mjs": {
+   "arquivos": 1,
+   "linhas": 186
+  },
   "scripts/generate-theme-report.mjs": {
    "arquivos": 1,
    "linhas": 90
@@ -2199,8 +2203,8 @@
    "linhas": 89
   },
   "tests/scripts": {
-   "arquivos": 184,
-   "linhas": 30216
+   "arquivos": 185,
+   "linhas": 30318
   },
   "tests/search": {
    "arquivos": 1,
@@ -2423,7 +2427,7 @@
  ],
  "qualidade": {
   "any": 695,
-  "console_log": 1323,
+  "console_log": 1328,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 116,
