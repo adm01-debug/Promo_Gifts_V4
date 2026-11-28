@@ -4743,6 +4743,21 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts (check:security-headers), .github/workflows/ssot-supabase.yml (Gate 3 — headers de segurança). O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-c8e13d9129bd9b31",
+      "kind": "legacy",
+      "files": [
+        "scripts/generate-doc-counts.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/generate-doc-counts.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts (docs:counts, docs:counts:check), .github/workflows/ssot-supabase.yml (Gate 4 — números de docs em sincronia). O dispatcher não executa esta operação."
     }
   ],
   "ci": [
