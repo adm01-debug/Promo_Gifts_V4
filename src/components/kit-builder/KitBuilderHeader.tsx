@@ -27,7 +27,9 @@ import {
   AlertTriangle,
   type LucideIcon,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { KitCollaborationDialog } from '@/components/kit-builder/KitCollaborationDialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -120,6 +122,8 @@ interface KitBuilderHeaderProps {
   ) => void;
   /** Full kit state — used by admin "Save as system template" snapshot. */
   kitState?: KitState;
+  /** Quantidade escolhida no builder, usada ao salvar uma variante (P/M/G). */
+  kitQuantity?: number;
   /** When set, header indicates we are editing a system template (admin mode). */
   templateId?: string;
   currentKitId?: string;
@@ -150,13 +154,15 @@ export function KitBuilderHeader({
   aiCatalogItems,
   aiCatalogBoxes,
   kitState,
+  kitQuantity,
   templateId,
-  currentKitId: _currentKitId,
+  currentKitId,
   currentStep,
 }: KitBuilderHeaderProps) {
   const navigate = useNavigate();
   const { isAdmin } = useRBAC();
   const { saveAsTemplate, isSavingTemplate } = useTemplateSnapshot();
+  const [collaborationOpen, setCollaborationOpen] = useState(false);
   const SaveIcon = isSaving ? Loader2 : lastSavedAt && !isAutoSaving ? Check : Save;
 
   const identityColor = identity?.color || '#3B82F6';
@@ -345,6 +351,27 @@ export function KitBuilderHeader({
               </Tooltip>
             </TooltipProvider>
 
+            {currentKitId && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCollaborationOpen(true)}
+                      className="gap-2"
+                      aria-label="Abrir colaboração do kit"
+                      data-testid="kit-collaboration-trigger"
+                    >
+                      <Users className="h-4 w-4" />
+                      <span className="hidden md:inline">Colaboração</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Convidar colaboradores e ver comentários</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+
             {isAdmin && kitState && hasContent && (
               <TooltipProvider>
                 <Tooltip>
@@ -423,6 +450,15 @@ export function KitBuilderHeader({
           </div>
         </div>
       </div>
+      {currentKitId && (
+        <KitCollaborationDialog
+          open={collaborationOpen}
+          onOpenChange={setCollaborationOpen}
+          kitId={currentKitId}
+          kitState={kitState}
+          kitQuantity={kitQuantity}
+        />
+      )}
     </header>
   );
 }
