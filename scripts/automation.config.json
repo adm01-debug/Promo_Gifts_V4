@@ -4758,6 +4758,21 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts (docs:counts, docs:counts:check), .github/workflows/ssot-supabase.yml (Gate 4 — números de docs em sincronia). O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-92578d1ba2ba4d6f",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-sensitive-tables-rls.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-sensitive-tables-rls.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate Q05: reduz supabase/migrations ao estado final de policy por tabela sensivel (.security/sensitive-tables-rls.json) e falha se RLS estiver desligado ou se alguma policy de SELECT/escrita alcancar anon sem declaracao. Cobre os testes P0 de orders/companies. Referencias literais: package.json:scripts (check:sensitive-rls), .github/workflows/deploy-gates.yml (Gate Q05 - RLS de tabelas sensiveis)."
     }
   ],
   "ci": [
