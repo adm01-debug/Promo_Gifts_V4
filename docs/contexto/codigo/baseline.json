@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0709571ee05703cebe5171d9105353d6c00b8861",
+  "commit": "20ace5e9a5f660d031ca42828e06d0d7eafb05be",
   "branch": "main",
-  "data_commit": "2026-11-28T18:50:34-03:00",
+  "data_commit": "2026-11-28T19:27:06-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "20ace5e",
+    "data": "2026-11-28",
+    "assunto": "fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)"
+   },
+   {
+    "sha": "1f35fd4",
+    "data": "2026-11-28",
+    "assunto": "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)"
+   },
    {
     "sha": "0709571",
     "data": "2026-11-28",
@@ -121,16 +131,6 @@
     "sha": "70b2931",
     "data": "2026-11-26",
     "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261126211200 (#4195)"
-   },
-   {
-    "sha": "ff88d65",
-    "data": "2026-11-26",
-    "assunto": "feat: aba de classificacao sugerida em cadastros (#4188)"
-   },
-   {
-    "sha": "5649d25",
-    "data": "2026-11-26",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261126192900 (#4191)"
    }
   ],
   "arquivos_mudados_7d": 424,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -242,19 +242,19 @@
     "mudancas": 9
    },
    {
+    "arquivo": "scripts/drift-baseline.mjs",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "tests/scripts/drift-baseline.test.mjs",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/lib/freight/index.ts",
     "mudancas": 8
    },
    {
     "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "scripts/drift-baseline.mjs",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 7
    },
    {
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11396,
   "arquivos_codigo": 5755,
-  "linhas_codigo": 1092393,
+  "linhas_codigo": 1092457,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1540,7 +1540,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 1801
+   "linhas": 1812
   },
   "scripts/dry-run-migration-draft.mjs": {
    "arquivos": 1,
@@ -2212,7 +2212,7 @@
   },
   "tests/scripts": {
    "arquivos": 186,
-   "linhas": 30594
+   "linhas": 30647
   },
   "tests/search": {
    "arquivos": 1,
@@ -2342,7 +2342,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linhas": 1801
+   "linhas": 1812
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",

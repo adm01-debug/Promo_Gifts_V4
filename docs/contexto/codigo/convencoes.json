@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)",
+   "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)",
    "feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)",
    "fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)",
-   "fix: espelha no repo as funcoes mcp_kv_* aplicadas direto em producao (#4221)",
-   "fix: tipa cursor/has_more do dropbox-list (corrige typecheck quebrado em main) (#4218)",
-   "feat(test): fabrica deterministica de dados de teste (Q24) (#4211)"
+   "fix: espelha no repo as funcoes mcp_kv_* aplicadas direto em producao (#4221)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

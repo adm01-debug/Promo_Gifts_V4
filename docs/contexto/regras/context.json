@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0709571ee05703cebe5171d9105353d6c00b8861",
+  "sha": "20ace5e9a5f660d031ca42828e06d0d7eafb05be",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 21:59 UTC",
+  "generated_at": "2026-11-28 22:29 UTC",
   "files_total": 11328,
   "code_files": 9301,
-  "code_lines": 1325168
+  "code_lines": 1325232
  },
  "version": "1.3.2",
- "facts_hash": "3d670a060883ce5e",
+ "facts_hash": "cef2e0ff4e1a78d1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -160750,7 +160750,7 @@
   {
    "module": "scripts",
    "files": 305,
-   "lines": 67057,
+   "lines": 67068,
    "tables": [
     "a",
     "b",
@@ -163136,7 +163136,7 @@
   {
    "module": "tests",
    "files": 1112,
-   "lines": 177996,
+   "lines": 178049,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -322477,6 +322477,14 @@
    },
    {
     "file": "tests/scripts/drift-baseline.test.mjs",
+    "name": "splitDiffStatements nao parte a funcao quando o CR do tag de fechamento sobrevive"
+   },
+   {
+    "file": "tests/scripts/drift-baseline.test.mjs",
+    "name": "splitDiffStatements aceita o ponto e virgula do db diff numa linha propria"
+   },
+   {
+    "file": "tests/scripts/drift-baseline.test.mjs",
     "name": "filterDiff descarta statement que sobra só com ponto e vírgula"
    },
    {
@@ -322642,14 +322650,6 @@
    {
     "file": "tests/scripts/drift-baseline.test.mjs",
     "name": "com token (schedule/dispatch) sai com erro em vez de verde sem dump"
-   },
-   {
-    "file": "tests/scripts/drift-baseline.test.mjs",
-    "name": "sem token (PR/push) só pula o dump"
-   },
-   {
-    "file": "tests/scripts/drift-baseline.test.mjs",
-    "name": "sanitizeBaselineForReplay — round-trip do dump"
    },
    {
     "file": "tests/scripts/e2e-cart-artifact-safety.test.mjs",
@@ -460201,7 +460201,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "path": "scripts/drift-baseline.mjs",
-   "lines": 1801,
+   "lines": 1812,
    "exports": [
     "const BASELINE_DIR",
     "const BASELINE_NAME_RE",
@@ -581879,7 +581879,7 @@
   },
   "tests/scripts/drift-baseline.test.mjs": {
    "path": "tests/scripts/drift-baseline.test.mjs",
-   "lines": 1431,
+   "lines": 1484,
    "is_test": true,
    "params": [
     {
@@ -581941,6 +581941,8 @@
     "mantém view cuja definição normalizada difere (perdeu security_invoker)",
     "trata policy: as permissive e for all são defaults que o dump omite",
     "preserva o drift real que cai no meio do bloco de ruído",
+    "splitDiffStatements nao parte a funcao quando o CR do tag de fechamento sobrevive",
+    "splitDiffStatements aceita o ponto e virgula do db diff numa linha propria",
     "filterDiff descarta statement que sobra só com ponto e vírgula",
     "findSecrets",
     "acha JWT, PAT do Supabase e token Cloudflare, e ignora o ID do projeto",
@@ -581982,9 +581984,7 @@
     "looksLikeSchemaDump",
     "recusa dump vazio ou curto e aceita um dump com tabelas",
     "export-schema-snapshot — credenciais presentes e CLI ausente",
-    "com token (schedule/dispatch) sai com erro em vez de verde sem dump",
-    "sem token (PR/push) só pula o dump",
-    "sanitizeBaselineForReplay — round-trip do dump"
+    "com token (schedule/dispatch) sai com erro em vez de verde sem dump"
    ],
    "uses_service_role": true
   },
@@ -586878,10 +586878,31 @@
   }
  },
  "git": {
-  "sha": "0709571ee05703cebe5171d9105353d6c00b8861",
+  "sha": "20ace5e9a5f660d031ca42828e06d0d7eafb05be",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "20ace5e",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)",
+    "files": [
+     "scripts/drift-baseline.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "tests/scripts/drift-baseline.test.mjs"
+    ]
+   },
+   {
+    "sha": "1f35fd4",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)",
+    "files": [
+     "scripts/drift-baseline.mjs",
+     "tests/scripts/drift-baseline.test.mjs"
+    ]
+   },
    {
     "sha": "0709571",
     "date": "2026-11-28",
@@ -587229,45 +587250,32 @@
      "supabase/migrations/20261126191200_admin_ai_quota_summary_rpc.sql",
      "supabase/rollbacks/20261126191200_rollback.sql"
     ]
-   },
-   {
-    "sha": "25c4403",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "docs: varredura backend->UI medida (0 RPC de negocio sem consumidor) (#4184)",
-    "files": [
-     "docs/estado/15_VARREDURA_BACKEND_UI.md"
-    ]
-   },
-   {
-    "sha": "cbe7b2d",
-    "date": "2026-11-26",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.24.0 (#4183)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
-   ],
-   [
-    "package.json",
-    5
+    14
    ],
    [
     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     4
    ],
    [
+    "package.json",
+    4
+   ],
+   [
     "scripts/automation.config.json",
     4
+   ],
+   [
+    "scripts/drift-baseline.mjs",
+    3
+   ],
+   [
+    "tests/scripts/drift-baseline.test.mjs",
+    3
    ],
    [
     "src/hooks/intelligence/useDropboxFiles.ts",
@@ -587323,14 +587331,6 @@
    ],
    [
     "tests/p0/rls-data-integrity.test.ts",
-    1
-   ],
-   [
-    "tests/scripts/check-sensitive-tables-rls.test.mjs",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261128211500_rollback.sql",
     1
    ]
   ]

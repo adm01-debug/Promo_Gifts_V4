@@ -21869,11 +21869,11 @@
   {
    "arquivo": "tests/scripts/drift-baseline.test.mjs",
    "tipo": "unit",
-   "linhas": 1431,
+   "linhas": 1484,
    "testa": [
     "scripts/drift-baseline.mjs"
    ],
-   "casos": 125
+   "casos": 129
   },
   {
    "arquivo": "tests/scripts/e2e-cart-artifact-safety.test.mjs",
