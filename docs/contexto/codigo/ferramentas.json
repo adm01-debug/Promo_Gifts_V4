@@ -6,7 +6,7 @@
    "TypeScript (5266)",
    "SQL (3544)",
    "Markdown (1513)",
-   "JavaScript (465)",
+   "JavaScript (467)",
    "JSON (143)",
    "YAML (117)",
    "Shell (27)",
@@ -133,6 +133,7 @@
    "check:secdef-anon": "node scripts/check-secdef-anon-drift.mjs",
    "check:secrets-inventory": "node scripts/check-secrets-inventory.mjs --gate",
    "check:security-definer-acl": "node scripts/check-security-definer-acl.mjs --baseline .security-definer-acl-baseline.json",
+   "check:security-headers": "node scripts/check-security-headers.mjs",
    "check:select-columns": "node scripts/check-select-columns.mjs",
    "check:seller-scope": "node scripts/check-seller-scope.mjs",
    "check:soft-delete-policy": "node scripts/check-soft-delete-policy.mjs",
@@ -3036,6 +3037,7 @@
     "scripts/validate-ssot-report.mjs"
    ],
    "npm_scripts": [
+    "check:security-headers",
     "ssot:guard",
     "ssot:hosts",
     "ssot:validate"
@@ -4121,7 +4123,7 @@
   {
    "arquivo": "docs/SECURITY_HEADERS.md",
    "titulo": "Security Headers — Promo Gifts",
-   "linhas": 100
+   "linhas": 103
   },
   {
    "arquivo": "docs/SECURITY_RUNBOOK.md",

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2744,
+ "total": 2745,
  "por_tipo": {
   "contrato": 70,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
-  "unit": 1971
+  "unit": 1972
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1090
+   "arquivos": 1091
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -21638,6 +21638,15 @@
    "casos": 6
   },
   {
+   "arquivo": "tests/scripts/check-security-headers.test.mjs",
+   "tipo": "unit",
+   "linhas": 127,
+   "testa": [
+    "scripts/check-security-headers.mjs"
+   ],
+   "casos": 11
+  },
+  {
    "arquivo": "tests/scripts/check-seller-scope.test.mjs",
    "tipo": "unit",
    "linhas": 178,
@@ -23562,6 +23571,7 @@
   "scripts/check-result-contract.mjs": 2,
   "scripts/check-runtime-contract.mjs": 1,
   "scripts/check-security-definer-audit.mjs": 1,
+  "scripts/check-security-headers.mjs": 1,
   "scripts/check-service-role-rpc-consumers.mjs": 1,
   "scripts/check-summary-color-tokens.mjs": 1,
   "scripts/check-supabase-linter.mjs": 1,

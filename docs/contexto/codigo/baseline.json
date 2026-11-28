@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "26a31351838c8cb88241bb570f1006583f7cb60a",
+  "commit": "528d8e2de27d80ce514350fdd075d48cc012f6f1",
   "branch": "main",
-  "data_commit": "2026-11-27T18:12:20-03:00",
+  "data_commit": "2026-11-28T13:49:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "528d8e2",
+    "data": "2026-11-28",
+    "assunto": "feat(ci): gate que compara headers de seguranca entre vercel.json e public/_headers (#4206)"
+   },
    {
     "sha": "26a3135",
     "data": "2026-11-27",
@@ -126,14 +131,9 @@
     "sha": "f2107d5",
     "data": "2026-11-26",
     "assunto": "fix: cabecalho de rollback e transacao unica na migration das RPCs de CRM (#4178)"
-   },
-   {
-    "sha": "9b092c3",
-    "data": "2026-11-26",
-    "assunto": "chore(schema-snapshot): snapshot semanal 2026-W48 (run 45859951403) (#4173)"
    }
   ],
-  "arquivos_mudados_7d": 439,
+  "arquivos_mudados_7d": 410,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "arquivo": "package-lock.json",
@@ -243,7 +243,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
@@ -294,7 +294,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/kit-builder/KitSummary.tsx",
+    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     "mudancas": 4
    }
   ],
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11382,
-  "arquivos_codigo": 5744,
-  "linhas_codigo": 1090352,
+  "arquivos_total": 11384,
+  "arquivos_codigo": 5746,
+  "linhas_codigo": 1090685,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,9 +324,9 @@
   "tabelas": 534,
   "migrations": 3147,
   "cron_jobs": 122,
-  "testes": 2744,
+  "testes": 2745,
   "workflows": 89,
-  "scripts": 286,
+  "scripts": 287,
   "docs_md": 1513
  },
  "por_pasta": {
@@ -1418,6 +1418,10 @@
    "arquivos": 1,
    "linhas": 156
   },
+  "scripts/check-security-headers.mjs": {
+   "arquivos": 1,
+   "linhas": 206
+  },
   "scripts/check-select-columns.mjs": {
    "arquivos": 1,
    "linhas": 168
@@ -2195,8 +2199,8 @@
    "linhas": 89
   },
   "tests/scripts": {
-   "arquivos": 183,
-   "linhas": 30089
+   "arquivos": 184,
+   "linhas": 30216
   },
   "tests/search": {
    "arquivos": 1,
@@ -2419,7 +2423,7 @@
  ],
  "qualidade": {
   "any": 695,
-  "console_log": 1320,
+  "console_log": 1323,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 116,

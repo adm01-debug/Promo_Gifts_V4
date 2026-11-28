@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "26a31351838c8cb88241bb570f1006583f7cb60a",
+  "sha": "528d8e2de27d80ce514350fdd075d48cc012f6f1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-27 21:13 UTC",
-  "files_total": 11313,
-  "code_files": 9287,
-  "code_lines": 1322798
+  "generated_at": "2026-11-28 16:50 UTC",
+  "files_total": 11315,
+  "code_files": 9289,
+  "code_lines": 1323131
  },
  "version": "1.3.2",
- "facts_hash": "20360fedf8d2d923",
+ "facts_hash": "821147560e89bcee",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -225,6 +225,7 @@
    "ssot:validate": "node scripts/validate-supabase-config.mjs",
    "ssot:guard": "node scripts/guard-canonical-project.mjs",
    "ssot:hosts": "node scripts/check-docs-supabase-hosts.mjs",
+   "check:security-headers": "node scripts/check-security-headers.mjs",
    "ssot:all": "npm run ssot:validate && npm run ssot:guard && npm run ssot:hosts",
    "ssot:report": "node scripts/ssot-report.mjs",
    "ssot:report:json": "node scripts/ssot-report.mjs --json",
@@ -1133,7 +1134,7 @@
    ".sql": 3544,
    ".ts": 3213,
    ".tsx": 2053,
-   ".mjs": 458,
+   ".mjs": 460,
    ".py": 18,
    ".js": 7
   },
@@ -160534,8 +160535,8 @@
   },
   {
    "module": "scripts",
-   "files": 302,
-   "lines": 66307,
+   "files": 303,
+   "lines": 66513,
    "tables": [
     "a",
     "b",
@@ -160582,6 +160583,7 @@
     "check-result-contract.mjs: CHECK_RESULT_STATUS, shouldRequireLive, maskUrl, formatCheckResultLine, emitCheckResult, exitCodeForStatus",
     "check-runtime-contract.mjs: parseVersion, evaluateRuntimeContract, runCli",
     "check-security-definer-audit.mjs: computeViolations",
+    "check-security-headers.mjs: ESSENTIAL_HEADERS, normalizeHeaderValue, extractVercelHeaders, parseHeadersFile, compareHeaders",
     "check-service-role-rpc-consumers.mjs: parseFunctionGrants, findServiceRoleOnlyFunctions, collectSrcRpcConsumers, loadAllowlist, auditServiceRoleConsumers, formatViolation",
     "check-summary-color-tokens.mjs: ROOT, TITLE, START_MARKER, END_MARKER, REQUIRED, FORBIDDEN",
     "check-supabase-linter.mjs: runCatalogChecks, runLinter",
@@ -160597,8 +160599,7 @@
     "fuzz-edge-uploads.mjs: HMAC_SIGNATURES_ADVERSARIAIS, validateFuzzCorpus",
     "fuzz-testing.mjs: serializeFuzzPayload",
     "generate-audit-report.mjs: resolveVerdict, buildReport",
-    "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph",
-    "pgss-slo-check.mjs: SLO_TARGETS_MS, evaluateSloBreaches"
+    "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, validateGraph"
    ],
    "docs": [
     "append-edge-deploy-receipt.mjs: !/usr/bin/env node",
@@ -162920,8 +162921,8 @@
   },
   {
    "module": "tests",
-   "files": 1107,
-   "lines": 176974,
+   "files": 1108,
+   "lines": 177101,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -320431,6 +320432,66 @@
     "name": "continua validando via diff de três pontos"
    },
    {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "normalizeHeaderValue"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "ignora caixa e espaço em volta de separadores"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "extractVercelHeaders"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "lê o bloco coringa e ignora outros sources"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "devolve mapa vazio para config sem headers"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "parseHeadersFile"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "associa headers à regra anterior e ignora comentários"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "mantém regras distintas separadas"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "sinaliza linha de header antes de qualquer regra"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "compareHeaders"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "não acusa nada quando os dois arquivos batem"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "acusa valor divergente (o caso de 2026-05-24 do Permissions-Policy)"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "acusa header essencial ausente no vercel.json"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "acusa header essencial ausente no espelho documental"
+   },
+   {
+    "file": "tests/scripts/check-security-headers.test.mjs",
+    "name": "acusa header essencial presente só no espelho"
+   },
+   {
     "file": "tests/scripts/check-seller-scope.test.mjs",
     "name": "detecta query sem seller scope em tabela crítica (orders)"
    },
@@ -458677,6 +458738,21 @@
    ],
    "doc": "!/usr/bin/env node"
   },
+  "scripts/check-security-headers.mjs": {
+   "path": "scripts/check-security-headers.mjs",
+   "lines": 206,
+   "exports": [
+    "const ESSENTIAL_HEADERS",
+    "function normalizeHeaderValue",
+    "function extractVercelHeaders",
+    "function parseHeadersFile",
+    "function compareHeaders"
+   ],
+   "rule_comments": [
+    "* Interpreta o formato do arquivo `public/_headers` (regra → linhas `Nome: valor`)."
+   ],
+   "doc": "!/usr/bin/env node"
+  },
   "scripts/check-select-columns.mjs": {
    "path": "scripts/check-select-columns.mjs",
    "lines": 168,
@@ -580030,6 +580106,28 @@
     "continua validando via diff de três pontos"
    ]
   },
+  "tests/scripts/check-security-headers.test.mjs": {
+   "path": "tests/scripts/check-security-headers.test.mjs",
+   "lines": 127,
+   "is_test": true,
+   "tests": [
+    "normalizeHeaderValue",
+    "ignora caixa e espaço em volta de separadores",
+    "extractVercelHeaders",
+    "lê o bloco coringa e ignora outros sources",
+    "devolve mapa vazio para config sem headers",
+    "parseHeadersFile",
+    "associa headers à regra anterior e ignora comentários",
+    "mantém regras distintas separadas",
+    "sinaliza linha de header antes de qualquer regra",
+    "compareHeaders",
+    "não acusa nada quando os dois arquivos batem",
+    "acusa valor divergente (o caso de 2026-05-24 do Permissions-Policy)",
+    "acusa header essencial ausente no vercel.json",
+    "acusa header essencial ausente no espelho documental",
+    "acusa header essencial presente só no espelho"
+   ]
+  },
   "tests/scripts/check-seller-scope.test.mjs": {
    "path": "tests/scripts/check-seller-scope.test.mjs",
    "lines": 178,
@@ -585706,10 +585804,25 @@
   }
  },
  "git": {
-  "sha": "26a31351838c8cb88241bb570f1006583f7cb60a",
+  "sha": "528d8e2de27d80ce514350fdd075d48cc012f6f1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "528d8e2",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat(ci): gate que compara headers de seguranca entre vercel.json e public/_headers (#4206)",
+    "files": [
+     ".github/workflows/ssot-supabase.yml",
+     "docs/SECURITY_HEADERS.md",
+     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/check-security-headers.mjs",
+     "tests/scripts/check-security-headers.test.mjs"
+    ]
+   },
    {
     "sha": "26a3135",
     "date": "2026-11-27",
@@ -586085,18 +586198,6 @@
     "files": [
      ".security/policies-baseline.json"
     ]
-   },
-   {
-    "sha": "b23ed21",
-    "date": "2026-11-26",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.21.0 (#4163)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -586113,24 +586214,28 @@
     5
    ],
    [
-    ".release-please-manifest.json",
-    4
-   ],
-   [
-    "CHANGELOG.md",
-    4
-   ],
-   [
-    "package-lock.json",
-    4
-   ],
-   [
     "src/components/admin/security/SecurityTabsList.tsx",
     3
    ],
    [
     "src/pages/admin/AdminSegurancaAcessoPage.tsx",
     3
+   ],
+   [
+    ".release-please-manifest.json",
+    3
+   ],
+   [
+    "CHANGELOG.md",
+    3
+   ],
+   [
+    "package-lock.json",
+    3
+   ],
+   [
+    "scripts/automation.config.json",
+    2
    ],
    [
     "docs/db/BACKUP_CHECKSUMS_2026-11-26.txt",
@@ -586165,19 +586270,15 @@
     2
    ],
    [
-    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
+    ".github/workflows/ssot-supabase.yml",
     1
    ],
    [
-    "supabase/rollbacks/20261127170000_rollback.sql",
+    "docs/SECURITY_HEADERS.md",
     1
    ],
    [
-    "docs/db/BACKUP_CHECKSUMS_2026-11-27.txt",
-    1
-   ],
-   [
-    "docs/db/BACKUP_SCHEMA_ONLY_2026-11-27.sql",
+    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     1
    ]
   ]

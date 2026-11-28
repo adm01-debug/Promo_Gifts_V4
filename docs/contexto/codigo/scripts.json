@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 286,
+ "total": 287,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -1487,6 +1487,17 @@
    "workflows": [
     "ci.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-security-headers.mjs",
+   "descricao": "* Guard de divergência entre os dois arquivos que declaram headers de segurança.",
+   "linhas": 206,
+   "env": [],
+   "npm_scripts": [
+    "check:security-headers"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {
