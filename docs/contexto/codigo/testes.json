@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2748,
+ "total": 2750,
  "por_tipo": {
   "contrato": 70,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
-  "unit": 1975
+  "unit": 1977
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1092
+   "arquivos": 1094
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -18004,6 +18004,20 @@
    "linhas": 20,
    "testa": [],
    "casos": 1
+  },
+  {
+   "arquivo": "tests/factory/factory.test.ts",
+   "tipo": "unit",
+   "linhas": 217,
+   "testa": [],
+   "casos": 24
+  },
+  {
+   "arquivo": "tests/factory/index.ts",
+   "tipo": "unit",
+   "linhas": 204,
+   "testa": [],
+   "casos": 0
   },
   {
    "arquivo": "tests/fixtures/personalization-payloads.ts",

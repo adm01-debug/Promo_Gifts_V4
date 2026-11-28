@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "118ea1ddbd6bdd58a2a3581e9062d4b6152b52cc",
+  "commit": "856a2ee88c2a12b7ed0208b30e7f3e91cc36215f",
   "branch": "main",
-  "data_commit": "2026-11-28T16:12:35-03:00",
+  "data_commit": "2026-11-28T17:08:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "856a2ee",
+    "data": "2026-11-28",
+    "assunto": "feat(test): fabrica deterministica de dados de teste (Q24) (#4211)"
+   },
    {
     "sha": "118ea1d",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "25c4403",
     "data": "2026-11-26",
     "assunto": "docs: varredura backend->UI medida (0 RPC de negocio sem consumidor) (#4184)"
-   },
-   {
-    "sha": "cbe7b2d",
-    "data": "2026-11-26",
-    "assunto": "chore(main): release gifts-store 1.24.0 (#4183)"
    }
   ],
-  "arquivos_mudados_7d": 419,
+  "arquivos_mudados_7d": 418,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 118
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 118
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -254,6 +254,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 6
    },
@@ -264,10 +268,6 @@
    {
     "arquivo": "src/lib/freight/README.md",
     "mudancas": 6
-   },
-   {
-    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    "mudancas": 5
    },
    {
     "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11389,
-  "arquivos_codigo": 5751,
-  "linhas_codigo": 1091467,
+  "arquivos_total": 11391,
+  "arquivos_codigo": 5753,
+  "linhas_codigo": 1091888,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 534,
   "migrations": 3147,
   "cron_jobs": 122,
-  "testes": 2748,
+  "testes": 2750,
   "workflows": 89,
   "scripts": 288,
   "docs_md": 1513
@@ -2125,6 +2125,10 @@
   "tests/edge-functions": {
    "arquivos": 179,
    "linhas": 13903
+  },
+  "tests/factory": {
+   "arquivos": 2,
+   "linhas": 421
   },
   "tests/fixtures": {
    "arquivos": 3,

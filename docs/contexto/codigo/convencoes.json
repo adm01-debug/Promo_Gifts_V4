@@ -23,7 +23,7 @@
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1092)",
+   "tests/ (1094)",
    "co-localizado (__tests__) (814)",
    "e2e/ (636)"
   ],
@@ -47,7 +47,7 @@
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (86%)"
  },
- "barrels_index": 51,
+ "barrels_index": 52,
  "extensao_componentes": [
   ".tsx (1299)"
  ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(test): fabrica deterministica de dados de teste (Q24) (#4211)",
    "fix(dropbox): tipo do invokeEdge em listFiles inclui cursor e has_more (#4219)",
    "feat: expõe colaboração de kit no cabeçalho do Kit Builder (#4214)",
    "fix(drift): aplica ALTER FUNCTION ao texto do replay em vez de descartar a função (#4216)",
-   "feat(docs): auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) (#4208)",
-   "fix: libera ELEVENLABS_API_KEY e RESEND_API_KEY na allowlist de credenciais (#4207)"
+   "feat(docs): auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) (#4208)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

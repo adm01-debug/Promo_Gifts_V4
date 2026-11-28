@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "118ea1ddbd6bdd58a2a3581e9062d4b6152b52cc",
+  "sha": "856a2ee88c2a12b7ed0208b30e7f3e91cc36215f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 19:49 UTC",
-  "files_total": 11320,
-  "code_files": 9294,
-  "code_lines": 1323913
+  "generated_at": "2026-11-28 20:30 UTC",
+  "files_total": 11322,
+  "code_files": 9296,
+  "code_lines": 1324334
  },
  "version": "1.3.2",
- "facts_hash": "32f3e9d5f4743e61",
+ "facts_hash": "35205b8c27ef52b3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1134,7 +1134,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3544,
-   ".ts": 3215,
+   ".ts": 3217,
    ".tsx": 2054,
    ".mjs": 462,
    ".py": 18,
@@ -162923,8 +162923,8 @@
   },
   {
    "module": "tests",
-   "files": 1109,
-   "lines": 177308,
+   "files": 1111,
+   "lines": 177729,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -162974,6 +162974,7 @@
     "_live-suite.ts: LiveSuiteDescriptor, runLiveSuite",
     "_schemas.ts: errorEnvelopeSchema, healthSchema, catalogListSchema, materialsGroupsSchema, auditReportSchema, nonEmptyObjectSchema",
     "descriptors.ts: DESCRIPTORS, descriptorFor",
+    "index.ts: TestDataset, Clock, namespacePrefix, dataset, datasetSize, setClock",
     "personalization-payloads.ts: PRICE_PAYLOAD_PT_V6, PRICE_PAYLOAD_EN_FUTURE, PRICE_PAYLOAD_HYBRID, OPTIONS_PAYLOAD_PT, TECNICA_ROW_PT, TECNICA_ROW_EN",
     "vitest.strict-side-effects.config.ts: defineConfig",
     "react-warning-guard.ts: ReactWarningGuard, installReactWarningGuard",
@@ -162991,8 +162992,7 @@
     "check-types-inventory-drift.test.mjs: Database",
     "inventario-rotas.test.mjs: AppRoutes, adminRoutes",
     "test_personalization_artifact_diagnostics.py: encode, network, trace, zipped, inner, outer",
-    "test_production_sitemap_probe.py: xml, legacy, responses, Contracts, model_test, invalid_case",
-    "run-tests.py: missing_prerequisite, docker, cleanup_owned_container, main, run_cases"
+    "test_production_sitemap_probe.py: xml, legacy, responses, Contracts, model_test, invalid_case"
    ],
    "docs": [
     "StockFilterToolbar.field-order.test.tsx: Field-order regression: o filtro \"Preciso de X un...\" (quantidade) deve aparecer ANTES do campo de busca \"Buscar no Estoque...\". Cobre a troca solicitada pelo PO em 2026-06-16.",
@@ -168274,8 +168274,20 @@
    "TEST_ADMIN_PASSWORD": [
     "tests/rls/personas.test.ts"
    ],
+   "TEST_DATASET": [
+    "tests/factory/factory.test.ts",
+    "tests/factory/index.ts"
+   ],
+   "TEST_FIXED_NOW": [
+    "tests/factory/factory.test.ts",
+    "tests/factory/index.ts"
+   ],
    "TEST_PASS": [
     "scripts/run-e2e-quotes-undo.mjs"
+   ],
+   "TEST_RUN_ID": [
+    "tests/factory/factory.test.ts",
+    "tests/factory/index.ts"
    ],
    "TEST_SELLER_A_JWT": [
     "supabase/functions/tests/seller-carts-rls_test.ts"
@@ -168294,6 +168306,10 @@
    ],
    "TEST_USER_PASSWORD": [
     "supabase/functions/mcp-keys-issue/rls-isolation.test.ts"
+   ],
+   "TEST_WORKER_ID": [
+    "tests/factory/factory.test.ts",
+    "tests/factory/index.ts"
    ],
    "THRESHOLD_PCT": [
     "scripts/__tests__/stock-benchmark.test.ts"
@@ -174974,6 +174990,11 @@
     "file": "tests/edge-functions/live/_live-client.ts",
     "name": "EdgeRole",
     "values": "anon | authenticated | supervisor | dev"
+   },
+   {
+    "file": "tests/factory/index.ts",
+    "name": "TestDataset",
+    "values": "smoke | full"
    }
   ],
   "error_messages": [
@@ -181644,6 +181665,10 @@
    {
     "file": "supabase/rollbacks/20261022193000_rollback.sql",
     "msg": ",       "
+   },
+   {
+    "file": "tests/factory/index.ts",
+    "msg": "stableInt: max (${max}) < min (${min})"
    },
    {
     "file": "tests/helpers/react-warning-guard.ts",
@@ -189476,6 +189501,22 @@
    {
     "file": "tests/edge-functions/live/descriptors.ts",
     "text": "validação de input, sem disparar chamada real à IA."
+   },
+   {
+    "file": "tests/factory/index.ts",
+    "text": "* Regra: nenhum teste inventa ID, e-mail, SKU ou data \"na mão\". Tudo vem"
+   },
+   {
+    "file": "tests/factory/index.ts",
+    "text": "* Quantos registros o dataset ativo deve gerar."
+   },
+   {
+    "file": "tests/factory/index.ts",
+    "text": "Smoke: mínimo isolado (1). Full: extensivo (25) — nunca o mesmo conjunto."
+   },
+   {
+    "file": "tests/factory/index.ts",
+    "text": "* E-mail único por namespace, aceito por qualquer validação de formato. */"
    },
    {
     "file": "tests/helpers/react-warning-guard.ts",
@@ -214051,6 +214092,11 @@
     "file": "tests/components/mockup/acceptance/grupo7.fixtures.ts",
     "name": "LOGO_FIXTURE",
     "value": "'data:image/png;base64,RklDVFVSRS1MT0dP'"
+   },
+   {
+    "file": "tests/factory/index.ts",
+    "name": "DAY_MS",
+    "value": "86"
    },
    {
     "file": "tests/mocks/image-proxy.ts",
@@ -303156,6 +303202,118 @@
    {
     "file": "tests/edge-functions/live/magic-up-score.test.ts",
     "name": "avalia a imagem sintética e devolve o diagnóstico (source:"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "Q24 — namespace por RUN_ID + WORKER_ID"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "compõe o namespace com run e worker"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "separa workers — o mesmo label vira registro distinto"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "separa execuções — mesmo worker, run diferentes não colidem"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "é estável dentro da mesma run/worker"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "index 0 não é concatenado; index > 0 é"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "gera run id próprio quando TEST_RUN_ID está ausente"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "worker ausente vira 0"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "Q24 — relógio congelável"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "now() segue o relógio real do ambiente de teste"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "setClock congela o instante e resetClock volta ao padrão"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "TEST_FIXED_NOW define o instante padrão"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "daysFromNow soma dias ao relógio ativo"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "isoOffset soma milissegundos"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "Q24 — valores determinísticos"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "stableHash é reprodutível e diferente por entrada"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "stableInt fica dentro do intervalo e é reprodutível"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "stableInt rejeita intervalo invertido"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "testUuid respeita o formato v4 e é estável"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "testEmail carrega o namespace e é válido"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "testCode devolve dígitos estáveis do tamanho pedido"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "Q24 — datasets e reset"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "default é smoke com 1 registro"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "full gera conjunto extensivo separado do smoke"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "valor desconhecido de TEST_DATASET cai para smoke"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "buildRecords cria a quantidade do dataset com ids únicos"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "buildRecords aplica overrides sem perder o id"
+   },
+   {
+    "file": "tests/factory/factory.test.ts",
+    "name": "resetTargets só devolve o que pertence ao namespace desta run"
    },
    {
     "file": "tests/functions/aiRecommendationsJsonParsing.test.ts",
@@ -571222,6 +571380,112 @@
    "is_test": true,
    "doc": "Integração LIVE — xbz-image-uploader Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
+  "tests/factory/factory.test.ts": {
+   "path": "tests/factory/factory.test.ts",
+   "lines": 217,
+   "is_test": true,
+   "env": [
+    "TEST_DATASET",
+    "TEST_FIXED_NOW",
+    "TEST_RUN_ID",
+    "TEST_WORKER_ID"
+   ],
+   "params": [
+    {
+     "name": "RUN",
+     "value": "'run-abc'"
+    },
+    {
+     "name": "WORKER",
+     "value": "'3'"
+    }
+   ],
+   "tests": [
+    "Q24 — namespace por RUN_ID + WORKER_ID",
+    "compõe o namespace com run e worker",
+    "separa workers — o mesmo label vira registro distinto",
+    "separa execuções — mesmo worker, run diferentes não colidem",
+    "é estável dentro da mesma run/worker",
+    "index 0 não é concatenado; index > 0 é",
+    "gera run id próprio quando TEST_RUN_ID está ausente",
+    "worker ausente vira 0",
+    "Q24 — relógio congelável",
+    "now() segue o relógio real do ambiente de teste",
+    "setClock congela o instante e resetClock volta ao padrão",
+    "TEST_FIXED_NOW define o instante padrão",
+    "daysFromNow soma dias ao relógio ativo",
+    "isoOffset soma milissegundos",
+    "Q24 — valores determinísticos",
+    "stableHash é reprodutível e diferente por entrada",
+    "stableInt fica dentro do intervalo e é reprodutível",
+    "stableInt rejeita intervalo invertido",
+    "testUuid respeita o formato v4 e é estável",
+    "testEmail carrega o namespace e é válido",
+    "testCode devolve dígitos estáveis do tamanho pedido",
+    "Q24 — datasets e reset",
+    "default é smoke com 1 registro",
+    "full gera conjunto extensivo separado do smoke",
+    "valor desconhecido de TEST_DATASET cai para smoke",
+    "buildRecords cria a quantidade do dataset com ids únicos",
+    "buildRecords aplica overrides sem perder o id",
+    "resetTargets só devolve o que pertence ao namespace desta run"
+   ]
+  },
+  "tests/factory/index.ts": {
+   "path": "tests/factory/index.ts",
+   "lines": 204,
+   "exports": [
+    "type TestDataset",
+    "interface Clock",
+    "function namespacePrefix",
+    "function dataset",
+    "function datasetSize",
+    "function setClock",
+    "function resetClock",
+    "function now",
+    "function nowIso",
+    "function isoOffset",
+    "function daysFromNow",
+    "function stableHash",
+    "function stableInt",
+    "interface IdOptions",
+    "function testId",
+    "function testUuid",
+    "function testEmail",
+    "function testCode",
+    "interface BuildOptions",
+    "function buildRecords",
+    "function belongsToNamespace",
+    "function resetTargets"
+   ],
+   "env": [
+    "TEST_DATASET",
+    "TEST_FIXED_NOW",
+    "TEST_RUN_ID",
+    "TEST_WORKER_ID"
+   ],
+   "errors": [
+    "stableInt: max (${max}) < min (${min})"
+   ],
+   "enums": [
+    {
+     "name": "TestDataset",
+     "values": "smoke | full"
+    }
+   ],
+   "params": [
+    {
+     "name": "DAY_MS",
+     "value": "86"
+    }
+   ],
+   "rule_comments": [
+    "* Regra: nenhum teste inventa ID, e-mail, SKU ou data \"na mão\". Tudo vem",
+    "* Quantos registros o dataset ativo deve gerar.",
+    "Smoke: mínimo isolado (1). Full: extensivo (25) — nunca o mesmo conjunto.",
+    "* E-mail único por namespace, aceito por qualquer validação de formato. */"
+   ]
+  },
   "tests/fixtures/personalization-payloads.ts": {
    "path": "tests/fixtures/personalization-payloads.ts",
    "lines": 234,
@@ -585971,10 +586235,22 @@
   }
  },
  "git": {
-  "sha": "118ea1ddbd6bdd58a2a3581e9062d4b6152b52cc",
+  "sha": "856a2ee88c2a12b7ed0208b30e7f3e91cc36215f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "856a2ee",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat(test): fabrica deterministica de dados de teste (Q24) (#4211)",
+    "files": [
+     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+     "docs/testing/DETERMINISTIC_TEST_DATA_STRATEGY.md",
+     "tests/factory/factory.test.ts",
+     "tests/factory/index.ts"
+    ]
+   },
    {
     "sha": "118ea1d",
     "date": "2026-11-28",
@@ -586338,22 +586614,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "f2107d5",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: cabecalho de rollback e transacao unica na migration das RPCs de CRM (#4178)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261126060000_crm_seller_identity_admin_rpc.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    11
+    10
    ],
    [
     "package.json",
@@ -586362,6 +586628,10 @@
    [
     "audit/supabase-reference-catalog.temporary.json",
     4
+   ],
+   [
+    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+    3
    ],
    [
     "scripts/automation.config.json",
@@ -586388,10 +586658,6 @@
     2
    ],
    [
-    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    2
-   ],
-   [
     "docs/agentes/resgates/2026-11-27-auditoria-110-branches.md",
     2
    ],
@@ -586412,23 +586678,23 @@
     2
    ],
    [
+    "docs/testing/DETERMINISTIC_TEST_DATA_STRATEGY.md",
+    1
+   ],
+   [
+    "tests/factory/factory.test.ts",
+    1
+   ],
+   [
+    "tests/factory/index.ts",
+    1
+   ],
+   [
     "src/components/kit-builder/KitBuilderHeader.tsx",
     1
    ],
    [
     "src/components/kit-builder/KitCollaborationDialog.tsx",
-    1
-   ],
-   [
-    "src/hooks/intelligence/__tests__/useDropboxFiles.pagination.test.ts",
-    1
-   ],
-   [
-    "src/pages/kit-builder/KitBuilderPage.tsx",
-    1
-   ],
-   [
-    "src/pages/tools/DropboxBrowserPage.tsx",
     1
    ]
   ]
