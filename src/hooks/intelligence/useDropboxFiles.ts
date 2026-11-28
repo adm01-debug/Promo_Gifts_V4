@@ -48,12 +48,13 @@ export function useDropboxFiles() {
     setIsLoading(true);
     setError(null);
     try {
-      const { data, error: edgeErr } = await invokeEdge<{ entries?: DropboxEntry[] }>(
-        'dropbox-list',
-        {
-          body: { path, action: 'list' },
-        },
-      );
+      const { data, error: edgeErr } = await invokeEdge<{
+        entries?: DropboxEntry[];
+        cursor?: string;
+        has_more?: boolean;
+      }>('dropbox-list', {
+        body: { path, action: 'list' },
+      });
       if (edgeErr) throw new Error(edgeErr.message);
       setEntries(data?.entries ?? []);
       setCurrentPath(path);
