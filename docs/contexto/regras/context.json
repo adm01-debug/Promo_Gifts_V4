@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "157b27a833773be3d90217f23c8a238775bb7639",
+  "sha": "0709571ee05703cebe5171d9105353d6c00b8861",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 21:34 UTC",
-  "files_total": 11324,
-  "code_files": 9298,
-  "code_lines": 1324468
+  "generated_at": "2026-11-28 21:59 UTC",
+  "files_total": 11328,
+  "code_files": 9301,
+  "code_lines": 1325168
  },
  "version": "1.3.2",
- "facts_hash": "39f92426cc94d747",
+ "facts_hash": "3d670a060883ce5e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -411,7 +411,8 @@
    "automation:install-hooks": "node scripts/automation.mjs install-hooks",
    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
    "docs:counts": "node scripts/generate-doc-counts.mjs --write",
-   "docs:counts:check": "node scripts/generate-doc-counts.mjs --check"
+   "docs:counts:check": "node scripts/generate-doc-counts.mjs --check",
+   "check:sensitive-rls": "node scripts/check-sensitive-tables-rls.mjs"
   },
   "infra": [
    {
@@ -1133,10 +1134,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3546,
+   ".sql": 3547,
    ".ts": 3217,
    ".tsx": 2054,
-   ".mjs": 462,
+   ".mjs": 464,
    ".py": 18,
    ".js": 7
   },
@@ -46842,26 +46843,6 @@
     "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
    },
    {
-    "name": "quotes_select_scope",
-    "table": "quotes",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "user_is_org_member(organization_id) AND (is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()))",
-    "check": "",
-    "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
-   },
-   {
-    "name": "quotes_update_scope",
-    "table": "quotes",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "user_is_org_member(organization_id) AND (is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()))",
-    "check": "",
-    "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
-   },
-   {
     "name": "Public can insert reactions on shared lists",
     "table": "favorite_item_reactions",
     "cmd": "INSERT",
@@ -49132,36 +49113,6 @@
     "src": "supabase/migrations/20260712231546_magazine_fix_indexes_and_rls_initplan.sql"
    },
    {
-    "name": "profiles_select",
-    "table": "profiles",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "(( SELECT auth.uid() AS uid) = user_id) OR is_admin_or_above(( SELECT auth.uid() AS uid))",
-    "check": "",
-    "src": "supabase/migrations/20260714112808_fix_auth_hydration_rpc_and_rls.sql"
-   },
-   {
-    "name": "profiles_update",
-    "table": "profiles",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(( SELECT auth.uid() AS uid) = user_id)",
-    "check": "(( SELECT auth.uid() AS uid) = user_id)",
-    "src": "supabase/migrations/20260714112808_fix_auth_hydration_rpc_and_rls.sql"
-   },
-   {
-    "name": "profiles_insert",
-    "table": "profiles",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(( SELECT auth.uid() AS uid) = user_id) AND (( SELECT auth.uid() AS uid) = id)",
-    "src": "supabase/migrations/20260714120601_fix_auth_hydration_v2_insert_policy_null_guard.sql"
-   },
-   {
     "name": "Users can view their own cached insights",
     "table": "ai_insights_cache",
     "cmd": "SELECT",
@@ -50090,6 +50041,246 @@
     "using": "user_id = auth.uid()",
     "check": "",
     "src": "supabase/migrations/20261126130000_create_saved_stock_views.sql"
+   },
+   {
+    "name": "quotes_select_scope",
+    "table": "quotes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()) )",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "quotes_update_scope",
+    "table": "quotes",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()) )",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "profiles_select",
+    "table": "profiles",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((SELECT auth.uid()) = id) OR is_admin_or_above((SELECT auth.uid()))",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "profiles_update",
+    "table": "profiles",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT auth.uid()) = id",
+    "check": "(SELECT auth.uid()) = id",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "profiles_insert",
+    "table": "profiles",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(SELECT auth.uid()) = id",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Managers can view department profiles",
+    "table": "profiles",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_manager_or_admin() OR department = (SELECT department FROM public.profiles WHERE id = auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Admins can update all profiles",
+    "table": "profiles",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Users can view own quotes",
+    "table": "quotes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Authenticated users can create quotes",
+    "table": "quotes",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "auth.role() = 'authenticated'",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Users can update own quotes",
+    "table": "quotes",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Admins can delete quotes",
+    "table": "quotes",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can delete their own quotes",
+    "table": "quotes",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "org_members_create_quotes",
+    "table": "quotes",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "user_is_org_member(organization_id)",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can view their own orders",
+    "table": "orders",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can create orders",
+    "table": "orders",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "seller_id = auth.uid()",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can update their own orders",
+    "table": "orders",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Admins can delete orders",
+    "table": "orders",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Users can view own orders",
+    "table": "orders",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Authenticated users can create orders",
+    "table": "orders",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "auth.role() = 'authenticated'",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Users can update own orders",
+    "table": "orders",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Admins can manage companies",
+    "table": "companies",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "check": "has_role(auth.uid(), 'admin'::app_role)",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can create companies",
+    "table": "companies",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "auth.uid() IS NOT NULL",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can update companies",
+    "table": "companies",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "auth.uid() IS NOT NULL",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Authenticated users can manage contacts",
+    "table": "company_contacts",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "auth.uid() IS NOT NULL",
+    "check": "auth.uid() IS NOT NULL",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
    },
    {
     "name": "product_ai_anon_select",
@@ -93636,6 +93827,7 @@
    "supabase/migrations/20261126230000_doc_mv_product_compositions_refresh_concurrently.sql",
    "supabase/migrations/20261127010000_perf_fk_indexes_51.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
+   "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
@@ -160557,8 +160749,8 @@
   },
   {
    "module": "scripts",
-   "files": 304,
-   "lines": 66822,
+   "files": 305,
+   "lines": 67057,
    "tables": [
     "a",
     "b",
@@ -160606,6 +160798,7 @@
     "check-runtime-contract.mjs: parseVersion, evaluateRuntimeContract, runCli",
     "check-security-definer-audit.mjs: computeViolations",
     "check-security-headers.mjs: ESSENTIAL_HEADERS, normalizeHeaderValue, extractVercelHeaders, parseHeadersFile, compareHeaders",
+    "check-sensitive-tables-rls.mjs: stripLineComments, statementEnd, parsePolicyRole, reduceSchema, loadMigrations, checkTable",
     "check-service-role-rpc-consumers.mjs: parseFunctionGrants, findServiceRoleOnlyFunctions, collectSrcRpcConsumers, loadAllowlist, auditServiceRoleConsumers, formatViolation",
     "check-summary-color-tokens.mjs: ROOT, TITLE, START_MARKER, END_MARKER, REQUIRED, FORBIDDEN",
     "check-supabase-linter.mjs: runCatalogChecks, runLinter",
@@ -160620,8 +160813,7 @@
     "fix_migrations_idempotent.py: should_process, extract_quoted_name, fix_simple_regex, fix_create_type_enum, fix_create_materialized_view, fix_create_trigger",
     "fuzz-edge-uploads.mjs: HMAC_SIGNATURES_ADVERSARIAIS, validateFuzzCorpus",
     "fuzz-testing.mjs: serializeFuzzPayload",
-    "generate-audit-report.mjs: resolveVerdict, buildReport",
-    "generate-doc-counts.mjs: countEntries, countFiles, collectCounts, formatNumber, findBlocks, renderDoc"
+    "generate-audit-report.mjs: resolveVerdict, buildReport"
    ],
    "docs": [
     "append-edge-deploy-receipt.mjs: !/usr/bin/env node",
@@ -162668,8 +162860,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3147,
-   "lines": 229851,
+   "files": 3148,
+   "lines": 230049,
    "tables": [
     "...",
     "admin_audit_log",
@@ -162943,8 +163135,8 @@
   },
   {
    "module": "tests",
-   "files": 1111,
-   "lines": 177729,
+   "files": 1112,
+   "lines": 177996,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -320748,6 +320940,122 @@
     "name": "saída --json reporta violações em formato estruturado"
    },
    {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "parsePolicyRole"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "policy sem TO vale para PUBLIC (inclui anon)"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "TO authenticated nao alcanca anon"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "TO anon alcanca anon"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "TO public alcanca anon — a regressao de 20260522021541"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "TO authenticated, service_role continua restrito"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "ignora funcoes com parenteses na lista de roles"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "statementEnd"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "respeita string literal com ponto-e-virgula"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "trata aspas escapadas "
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "stripLineComments"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "remove policy comentada para nao gerar falso positivo"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "reduceSchema"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "DROP POLICY remove a policy do estado final"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "a ultima definicao vence (reaplicacao corrige a anterior)"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "encontra policy criada dentro de DO $$ ... $$"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "reconhece RLS dentro de DO block"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "checkTable"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "reprova policy de escrita alcancavel por anon"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "reprova SELECT alcancavel por anon sem declaracao"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "aceita SELECT anon declarada em anon_token_select_policies"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "reprova tabela sem RLS habilitado"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "reprova tabela que nao aparece nas migrations"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "reprova declaracao de token que nao existe mais como policy"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "reprova tabela sem nenhuma policy de SELECT restrita"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "runGate"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "config vazia nunca passa"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "corpus limpo passa e nao inventa violacao"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "a migration 20261128160000 fecha o anon nas policies sensiveis"
+   },
+   {
     "file": "tests/scripts/check-service-role-rpc-consumers.test.mjs",
     "name": "parseFunctionGrants"
    },
@@ -336394,26 +336702,6 @@
     "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
    },
    {
-    "name": "quotes_select_scope",
-    "table": "quotes",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "user_is_org_member(organization_id) AND (is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()))",
-    "check": "",
-    "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
-   },
-   {
-    "name": "quotes_update_scope",
-    "table": "quotes",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "user_is_org_member(organization_id) AND (is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()))",
-    "check": "",
-    "src": "supabase/migrations/20260522021541_p1_db_hardening_ops001_perf001_perf002.sql"
-   },
-   {
     "name": "Public can insert reactions on shared lists",
     "table": "favorite_item_reactions",
     "cmd": "INSERT",
@@ -338684,36 +338972,6 @@
     "src": "supabase/migrations/20260712231546_magazine_fix_indexes_and_rls_initplan.sql"
    },
    {
-    "name": "profiles_select",
-    "table": "profiles",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "(( SELECT auth.uid() AS uid) = user_id) OR is_admin_or_above(( SELECT auth.uid() AS uid))",
-    "check": "",
-    "src": "supabase/migrations/20260714112808_fix_auth_hydration_rpc_and_rls.sql"
-   },
-   {
-    "name": "profiles_update",
-    "table": "profiles",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(( SELECT auth.uid() AS uid) = user_id)",
-    "check": "(( SELECT auth.uid() AS uid) = user_id)",
-    "src": "supabase/migrations/20260714112808_fix_auth_hydration_rpc_and_rls.sql"
-   },
-   {
-    "name": "profiles_insert",
-    "table": "profiles",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(( SELECT auth.uid() AS uid) = user_id) AND (( SELECT auth.uid() AS uid) = id)",
-    "src": "supabase/migrations/20260714120601_fix_auth_hydration_v2_insert_policy_null_guard.sql"
-   },
-   {
     "name": "Users can view their own cached insights",
     "table": "ai_insights_cache",
     "cmd": "SELECT",
@@ -339642,6 +339900,246 @@
     "using": "user_id = auth.uid()",
     "check": "",
     "src": "supabase/migrations/20261126130000_create_saved_stock_views.sql"
+   },
+   {
+    "name": "quotes_select_scope",
+    "table": "quotes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()) )",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "quotes_update_scope",
+    "table": "quotes",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()) )",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "profiles_select",
+    "table": "profiles",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((SELECT auth.uid()) = id) OR is_admin_or_above((SELECT auth.uid()))",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "profiles_update",
+    "table": "profiles",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(SELECT auth.uid()) = id",
+    "check": "(SELECT auth.uid()) = id",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "profiles_insert",
+    "table": "profiles",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(SELECT auth.uid()) = id",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Managers can view department profiles",
+    "table": "profiles",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_manager_or_admin() OR department = (SELECT department FROM public.profiles WHERE id = auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Admins can update all profiles",
+    "table": "profiles",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Users can view own quotes",
+    "table": "quotes",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Authenticated users can create quotes",
+    "table": "quotes",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "auth.role() = 'authenticated'",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Users can update own quotes",
+    "table": "quotes",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Admins can delete quotes",
+    "table": "quotes",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can delete their own quotes",
+    "table": "quotes",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "org_members_create_quotes",
+    "table": "quotes",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "user_is_org_member(organization_id)",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can view their own orders",
+    "table": "orders",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can create orders",
+    "table": "orders",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "seller_id = auth.uid()",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can update their own orders",
+    "table": "orders",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Admins can delete orders",
+    "table": "orders",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Users can view own orders",
+    "table": "orders",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Authenticated users can create orders",
+    "table": "orders",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "auth.role() = 'authenticated'",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Users can update own orders",
+    "table": "orders",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Admins can manage companies",
+    "table": "companies",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_role(auth.uid(), 'admin'::app_role)",
+    "check": "has_role(auth.uid(), 'admin'::app_role)",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can create companies",
+    "table": "companies",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "auth.uid() IS NOT NULL",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Sellers can update companies",
+    "table": "companies",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "auth.uid() IS NOT NULL",
+    "check": "",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
+   },
+   {
+    "name": "Authenticated users can manage contacts",
+    "table": "company_contacts",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "auth.uid() IS NOT NULL",
+    "check": "auth.uid() IS NOT NULL",
+    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
    },
    {
     "name": "product_ai_anon_select",
@@ -371906,16 +372404,22 @@
    "companies": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: true"
+     "authenticated: true",
+     "authenticated: has_role(auth.uid(), 'admin'::app_role)"
     ],
     "INSERT": [
-     "authenticated: is_admin_or_above((SELECT auth.uid()))"
+     "authenticated: is_admin_or_above((SELECT auth.uid()))",
+     "authenticated: has_role(auth.uid(), 'admin'::app_role)",
+     "authenticated: auth.uid() IS NOT NULL"
     ],
     "UPDATE": [
-     "authenticated: is_admin_or_above((SELECT auth.uid()))"
+     "authenticated: is_admin_or_above((SELECT auth.uid()))",
+     "authenticated: has_role(auth.uid(), 'admin'::app_role)",
+     "authenticated: auth.uid() IS NOT NULL"
     ],
     "DELETE": [
-     "authenticated: is_admin_or_above((SELECT auth.uid()))"
+     "authenticated: is_admin_or_above((SELECT auth.uid()))",
+     "authenticated: has_role(auth.uid(), 'admin'::app_role)"
     ]
    },
    "company_addresses": {
@@ -371927,10 +372431,18 @@
    },
    "company_contacts": {
     "rls": "enabled",
-    "SELECT": [],
-    "INSERT": [],
-    "UPDATE": [],
-    "DELETE": []
+    "SELECT": [
+     "authenticated: auth.uid() IS NOT NULL"
+    ],
+    "INSERT": [
+     "authenticated: auth.uid() IS NOT NULL"
+    ],
+    "UPDATE": [
+     "authenticated: auth.uid() IS NOT NULL"
+    ],
+    "DELETE": [
+     "authenticated: auth.uid() IS NOT NULL"
+    ]
    },
    "company_email_patterns": {
     "rls": "enabled",
@@ -373428,22 +373940,29 @@
     "SELECT": [
      "authenticated: (seller_id = auth.uid())",
      "authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR",
+     "authenticated: seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
+     "authenticated: created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
      "public: public.user_is_org_member(organization_id)"
     ],
     "INSERT": [
      "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))",
      "authenticated: (seller_id = auth.uid())",
+     "authenticated: seller_id = auth.uid()",
+     "authenticated: auth.role() = 'authenticated'",
      "authenticated: public.user_is_org_member(organization_id)"
     ],
     "UPDATE": [
      "authenticated: (seller_id = auth.uid())",
      "authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR",
+     "authenticated: seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
+     "authenticated: created_by = auth.uid() OR public.is_manager_or_admin()",
      "public: public.user_is_org_member(organization_id)"
     ],
     "DELETE": [
      "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))",
      "authenticated: (seller_id = auth.uid())",
-     "public: \"public\".\"is_org_owner_or_admin\"(\"organization_id\")"
+     "public: \"public\".\"is_org_owner_or_admin\"(\"organization_id\")",
+     "authenticated: has_role(auth.uid(), 'admin'::app_role)"
     ]
    },
    "organization_members": {
@@ -374406,14 +374925,16 @@
    "profiles": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: (( SELECT auth.uid() AS uid) = user_id) OR is_admin_or_above(( SELECT auth.uid() AS uid))"
+     "authenticated: ((SELECT auth.uid()) = id) OR is_admin_or_above((SELECT auth.uid()))",
+     "authenticated: public.is_manager_or_admin() OR department = (SELECT department FROM public.profiles WHERE id = auth.uid())"
     ],
     "INSERT": [
      "authenticated: (user_id = auth.uid())",
-     "public: (( SELECT auth.uid() AS uid) = user_id) AND (( SELECT auth.uid() AS uid) = id)"
+     "authenticated: (SELECT auth.uid()) = id"
     ],
     "UPDATE": [
-     "public: (( SELECT auth.uid() AS uid) = user_id)"
+     "authenticated: (SELECT auth.uid()) = id",
+     "authenticated: public.has_role(auth.uid(), 'admin')"
     ],
     "DELETE": []
    },
@@ -374595,16 +375116,22 @@
    "quotes": {
     "rls": "enabled",
     "SELECT": [
-     "public: user_is_org_member(organization_id) AND (is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = ("
+     "authenticated: user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR create",
+     "authenticated: created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()"
     ],
     "INSERT": [
-     "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))"
+     "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))",
+     "authenticated: auth.role() = 'authenticated'",
+     "authenticated: user_is_org_member(organization_id)"
     ],
     "UPDATE": [
-     "public: user_is_org_member(organization_id) AND (is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = ("
+     "authenticated: user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR create",
+     "authenticated: created_by = auth.uid() OR public.is_manager_or_admin()"
     ],
     "DELETE": [
-     "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))"
+     "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))",
+     "authenticated: public.is_manager_or_admin()",
+     "authenticated: created_by = auth.uid() OR public.is_manager_or_admin()"
     ]
    },
    "quotes_inbound": {
@@ -376725,6 +377252,7 @@
    "scripts/check-rls-no-policy-drift.mjs",
    "scripts/check-secdef-anon-drift.mjs",
    "scripts/check-security-definer-acl.mjs",
+   "scripts/check-sensitive-tables-rls.mjs",
    "scripts/check-service-role-rpc-consumers.mjs",
    "scripts/ci-cron-table.mjs",
    "scripts/contract-testing.mjs",
@@ -377506,6 +378034,7 @@
    "tests/scripts/check-rls-no-policy-drift.test.mjs",
    "tests/scripts/check-security-definer-acl.test.mjs",
    "tests/scripts/check-security-definer-audit.test.mjs",
+   "tests/scripts/check-sensitive-tables-rls.test.mjs",
    "tests/scripts/check-service-role-rpc-consumers.test.mjs",
    "tests/scripts/contexto-produtores.test.mjs",
    "tests/scripts/drift-baseline.test.mjs",
@@ -459075,6 +459604,28 @@
     }
    ],
    "doc": "!/usr/bin/env node"
+  },
+  "scripts/check-sensitive-tables-rls.mjs": {
+   "path": "scripts/check-sensitive-tables-rls.mjs",
+   "lines": 235,
+   "exports": [
+    "function stripLineComments",
+    "function statementEnd",
+    "function parsePolicyRole",
+    "function reduceSchema",
+    "function loadMigrations",
+    "function checkTable",
+    "function runGate"
+   ],
+   "role_checks": [
+    "authenticated",
+    "public"
+   ],
+   "rule_comments": [
+    "* Onde a permissao de anon e INTENCIONAL (ex.: aprovacao publica de orcamento"
+   ],
+   "doc": "!/usr/bin/env node",
+   "uses_service_role": true
   },
   "scripts/check-service-role-rpc-consumers.mjs": {
    "path": "scripts/check-service-role-rpc-consumers.mjs",
@@ -559861,6 +560412,10 @@
    "lines": 85,
    "uses_service_role": true
   },
+  "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql": {
+   "path": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+   "lines": 198
+  },
   "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql": {
    "path": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "lines": 115,
@@ -577654,7 +578209,7 @@
   },
   "tests/p0/rls-data-integrity.test.ts": {
    "path": "tests/p0/rls-data-integrity.test.ts",
-   "lines": 154,
+   "lines": 200,
    "is_test": true,
    "rule_comments": [
     "Toda mutação destrutiva deve estar protegida pelo guard."
@@ -580639,6 +581194,49 @@
     "ignora diretório __tests__ e arquivos .test.ts",
     "saída --json reporta violações em formato estruturado"
    ]
+  },
+  "tests/scripts/check-sensitive-tables-rls.test.mjs": {
+   "path": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+   "lines": 221,
+   "is_test": true,
+   "params": [
+    {
+     "name": "RLS_ON",
+     "value": "\"ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;\""
+    }
+   ],
+   "tests": [
+    "parsePolicyRole",
+    "policy sem TO vale para PUBLIC (inclui anon)",
+    "TO authenticated nao alcanca anon",
+    "TO anon alcanca anon",
+    "TO public alcanca anon — a regressao de 20260522021541",
+    "TO authenticated, service_role continua restrito",
+    "ignora funcoes com parenteses na lista de roles",
+    "statementEnd",
+    "respeita string literal com ponto-e-virgula",
+    "trata aspas escapadas ",
+    "stripLineComments",
+    "remove policy comentada para nao gerar falso positivo",
+    "reduceSchema",
+    "DROP POLICY remove a policy do estado final",
+    "a ultima definicao vence (reaplicacao corrige a anterior)",
+    "encontra policy criada dentro de DO $$ ... $$",
+    "reconhece RLS dentro de DO block",
+    "checkTable",
+    "reprova policy de escrita alcancavel por anon",
+    "reprova SELECT alcancavel por anon sem declaracao",
+    "aceita SELECT anon declarada em anon_token_select_policies",
+    "reprova tabela sem RLS habilitado",
+    "reprova tabela que nao aparece nas migrations",
+    "reprova declaracao de token que nao existe mais como policy",
+    "reprova tabela sem nenhuma policy de SELECT restrita",
+    "runGate",
+    "config vazia nunca passa",
+    "corpus limpo passa e nao inventa violacao",
+    "a migration 20261128160000 fecha o anon nas policies sensiveis"
+   ],
+   "uses_service_role": true
   },
   "tests/scripts/check-service-role-rpc-consumers.test.mjs": {
    "path": "tests/scripts/check-service-role-rpc-consumers.test.mjs",
@@ -586280,10 +586878,29 @@
   }
  },
  "git": {
-  "sha": "157b27a833773be3d90217f23c8a238775bb7639",
+  "sha": "0709571ee05703cebe5171d9105353d6c00b8861",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0709571",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)",
+    "files": [
+     ".github/workflows/deploy-gates.yml",
+     ".security/sensitive-tables-rls.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/check-sensitive-tables-rls.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+     "tests/p0/rls-data-integrity.test.ts",
+     "tests/scripts/check-sensitive-tables-rls.test.mjs"
+    ]
+   },
    {
     "sha": "157b27a",
     "date": "2026-11-28",
@@ -586633,35 +587250,23 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "156532c",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de exposicao anon no painel de seguranca (#4182)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/admin/security/AnonExposureTab.tsx",
-     "src/components/admin/security/SecurityTabsList.tsx",
-     "src/components/admin/security/__tests__/AnonExposureTab.test.tsx",
-     "src/hooks/security/useAnonExposureAudit.ts",
-     "src/lib/security/__tests__/anonExposure.test.ts",
-     "src/lib/security/anonExposure.ts",
-     "src/pages/admin/AdminSegurancaAcessoPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    13
    ],
    [
     "package.json",
+    5
+   ],
+   [
+    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     4
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
+    "scripts/automation.config.json",
     4
    ],
    [
@@ -586669,12 +587274,12 @@
     3
    ],
    [
-    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+    "audit/supabase-reference-catalog.temporary.json",
     3
    ],
    [
-    "scripts/automation.config.json",
-    3
+    "docs/coordenacao/conflitos-semanticos.md",
+    2
    ],
    [
     "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
@@ -586701,35 +587306,31 @@
     2
    ],
    [
-    "src/components/admin/security/SecurityTabsList.tsx",
-    2
+    ".github/workflows/deploy-gates.yml",
+    1
    ],
    [
-    "src/pages/admin/AdminSegurancaAcessoPage.tsx",
-    2
+    ".security/sensitive-tables-rls.json",
+    1
+   ],
+   [
+    "scripts/check-sensitive-tables-rls.mjs",
+    1
+   ],
+   [
+    "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+    1
+   ],
+   [
+    "tests/p0/rls-data-integrity.test.ts",
+    1
+   ],
+   [
+    "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    1
    ],
    [
     "supabase/rollbacks/20261128211500_rollback.sql",
-    1
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    1
-   ],
-   [
-    "docs/testing/DETERMINISTIC_TEST_DATA_STRATEGY.md",
-    1
-   ],
-   [
-    "tests/factory/factory.test.ts",
-    1
-   ],
-   [
-    "tests/factory/index.ts",
-    1
-   ],
-   [
-    "src/components/kit-builder/KitBuilderHeader.tsx",
     1
    ]
   ]

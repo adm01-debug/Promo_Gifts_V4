@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 288,
+ "total": 289,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -1524,6 +1524,17 @@
    "workflows": [
     "deploy-gates.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-sensitive-tables-rls.mjs",
+   "descricao": "* check-sensitive-tables-rls.mjs  (Q05 — testes P0 de RLS que nunca rodavam)",
+   "linhas": 235,
+   "env": [],
+   "npm_scripts": [
+    "check:sensitive-rls"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {

@@ -4,9 +4,9 @@
  "stack": {
   "linguagens": [
    "TypeScript (5271)",
-   "SQL (3546)",
+   "SQL (3547)",
    "Markdown (1513)",
-   "JavaScript (469)",
+   "JavaScript (471)",
    "JSON (143)",
    "YAML (117)",
    "Shell (27)",
@@ -136,6 +136,7 @@
    "check:security-headers": "node scripts/check-security-headers.mjs",
    "check:select-columns": "node scripts/check-select-columns.mjs",
    "check:seller-scope": "node scripts/check-seller-scope.mjs",
+   "check:sensitive-rls": "node scripts/check-sensitive-tables-rls.mjs",
    "check:soft-delete-policy": "node scripts/check-soft-delete-policy.mjs",
    "check:soft-delete-policy:update": "node scripts/check-soft-delete-policy.mjs --update",
    "check:summary-color-tokens": "node scripts/check-summary-color-tokens.mjs",
@@ -1160,6 +1161,7 @@
     "lighthouse",
     "seo-sanity",
     "restore-cart-rpc-gate",
+    "sensitive-rls-gate",
     "build",
     "check-schema-paths",
     "schema-drift-gate",
@@ -1225,6 +1227,7 @@
     "build",
     "check:quote-rpc:canonical",
     "check:restore-seller-cart-rpc",
+    "check:sensitive-rls",
     "lint:baseline",
     "test:ci-core",
     "test:device-trust:postgres",
@@ -5511,12 +5514,12 @@
     "ocorrencias": 18
    },
    {
-    "papel": "option",
+    "papel": "authenticated",
     "ocorrencias": 13
    },
    {
-    "papel": "authenticated",
-    "ocorrencias": 12
+    "papel": "option",
+    "ocorrencias": 13
    },
    {
     "papel": "region",
@@ -5583,15 +5586,15 @@
     "ocorrencias": 6
    },
    {
+    "papel": "public",
+    "ocorrencias": 6
+   },
+   {
     "papel": "columnheader",
     "ocorrencias": 5
    },
    {
     "papel": "document",
-    "ocorrencias": 5
-   },
-   {
-    "papel": "public",
     "ocorrencias": 5
    },
    {

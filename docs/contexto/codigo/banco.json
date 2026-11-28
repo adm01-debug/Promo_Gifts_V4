@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3148,
+ "migrations": 3149,
  "seeds": [],
  "avisos": [
   "325 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -12772,7 +12772,7 @@
     {
      "nome": "Admins can manage companies",
      "comando": "all",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -12806,9 +12806,15 @@
      "tipo": "permissive"
     },
     {
+     "nome": "Sellers can create companies",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Sellers can update companies",
      "comando": "update",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
@@ -13166,7 +13172,7 @@
     {
      "nome": "Authenticated users can manage contacts",
      "comando": "all",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -27041,7 +27047,13 @@
     {
      "nome": "Admins can delete orders",
      "comando": "delete",
-     "para": "public",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Authenticated users can create orders",
+     "comando": "insert",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -27065,7 +27077,7 @@
     {
      "nome": "orders_select",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -27077,7 +27089,7 @@
     {
      "nome": "orders_update",
      "comando": "update",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -27111,27 +27123,33 @@
      "tipo": "permissive"
     },
     {
+     "nome": "Sellers can create orders",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Sellers can update their own orders",
      "comando": "update",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "Sellers can view their own orders",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "Users can update own orders",
      "comando": "update",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "Users can view own orders",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
@@ -37353,7 +37371,7 @@
     {
      "nome": "Admins can update all profiles",
      "comando": "update",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -37365,13 +37383,13 @@
     {
      "nome": "Managers can view department profiles",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "profiles_insert",
      "comando": "insert",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -37383,7 +37401,7 @@
     {
      "nome": "profiles_update",
      "comando": "update",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -39881,7 +39899,13 @@
     {
      "nome": "Admins can delete quotes",
      "comando": "delete",
-     "para": "public",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Authenticated users can create quotes",
+     "comando": "insert",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -39917,19 +39941,19 @@
     {
      "nome": "quotes_select_scope",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "quotes_update_scope",
      "comando": "update",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "Sellers can delete their own quotes",
      "comando": "delete",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -39947,13 +39971,13 @@
     {
      "nome": "Users can update own quotes",
      "comando": "update",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "Users can view own quotes",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],

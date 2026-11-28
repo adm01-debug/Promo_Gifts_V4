@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2750,
+ "total": 2751,
  "por_tipo": {
   "contrato": 70,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
-  "unit": 1977
+  "unit": 1978
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1094
+   "arquivos": 1095
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -20731,9 +20731,9 @@
   {
    "arquivo": "tests/p0/rls-data-integrity.test.ts",
    "tipo": "unit",
-   "linhas": 154,
+   "linhas": 200,
    "testa": [],
-   "casos": 25
+   "casos": 32
   },
   {
    "arquivo": "tests/p0/webhooks-resilience.test.ts",
@@ -21684,6 +21684,15 @@
    "linhas": 178,
    "testa": [],
    "casos": 9
+  },
+  {
+   "arquivo": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+   "tipo": "unit",
+   "linhas": 221,
+   "testa": [
+    "scripts/check-sensitive-tables-rls.mjs"
+   ],
+   "casos": 23
   },
   {
    "arquivo": "tests/scripts/check-service-role-rpc-consumers.test.mjs",
@@ -23613,6 +23622,7 @@
   "scripts/check-runtime-contract.mjs": 1,
   "scripts/check-security-definer-audit.mjs": 1,
   "scripts/check-security-headers.mjs": 1,
+  "scripts/check-sensitive-tables-rls.mjs": 1,
   "scripts/check-service-role-rpc-consumers.mjs": 1,
   "scripts/check-summary-color-tokens.mjs": 1,
   "scripts/check-supabase-linter.mjs": 1,

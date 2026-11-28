@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "157b27a833773be3d90217f23c8a238775bb7639",
+  "commit": "0709571ee05703cebe5171d9105353d6c00b8861",
   "branch": "main",
-  "data_commit": "2026-11-28T18:30:18-03:00",
+  "data_commit": "2026-11-28T18:50:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0709571",
+    "data": "2026-11-28",
+    "assunto": "feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)"
+   },
    {
     "sha": "157b27a",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "5649d25",
     "data": "2026-11-26",
     "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261126192900 (#4191)"
-   },
-   {
-    "sha": "26d2b49",
-    "data": "2026-11-26",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261126191200 (#4190)"
    }
   ],
-  "arquivos_mudados_7d": 419,
+  "arquivos_mudados_7d": 424,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 120
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -172,12 +172,12 @@
     "mudancas": 92
    },
    {
-    "pasta": "src/components/inventory",
+    "pasta": "src/pages/admin",
     "mudancas": 91
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 91
+    "pasta": "src/components/inventory",
+    "mudancas": 90
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 120
+    "mudancas": 121
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "package-lock.json",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
@@ -239,11 +239,15 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "src/lib/freight/index.ts",
     "mudancas": 8
+   },
+   {
+    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+    "mudancas": 7
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
@@ -252,10 +256,6 @@
    {
     "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 7
-   },
-   {
-    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    "mudancas": 6
    },
    {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
@@ -290,11 +290,11 @@
     "mudancas": 5
    },
    {
-    "arquivo": "docs/agentes/resgates/2026-11-19-migrations-orfas-e-o-portao-retroativo.md",
+    "arquivo": ".github/workflows/deploy-gates.yml",
     "mudancas": 4
    },
    {
-    "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
+    "arquivo": "docs/agentes/resgates/2026-11-19-migrations-orfas-e-o-portao-retroativo.md",
     "mudancas": 4
    }
   ],
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11393,
-  "arquivos_codigo": 5753,
-  "linhas_codigo": 1091891,
+  "arquivos_total": 11396,
+  "arquivos_codigo": 5755,
+  "linhas_codigo": 1092393,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -322,11 +322,11 @@
   "hooks": 655,
   "edge_functions": 112,
   "tabelas": 534,
-  "migrations": 3148,
+  "migrations": 3149,
   "cron_jobs": 122,
-  "testes": 2750,
+  "testes": 2751,
   "workflows": 89,
-  "scripts": 288,
+  "scripts": 289,
   "docs_md": 1513
  },
  "por_pasta": {
@@ -1430,6 +1430,10 @@
    "arquivos": 1,
    "linhas": 165
   },
+  "scripts/check-sensitive-tables-rls.mjs": {
+   "arquivos": 1,
+   "linhas": 235
+  },
   "scripts/check-service-role-rpc-consumers.mjs": {
    "arquivos": 1,
    "linhas": 261
@@ -2180,7 +2184,7 @@
   },
   "tests/p0": {
    "arquivos": 6,
-   "linhas": 580
+   "linhas": 626
   },
   "tests/pages": {
    "arquivos": 20,
@@ -2207,8 +2211,8 @@
    "linhas": 89
   },
   "tests/scripts": {
-   "arquivos": 185,
-   "linhas": 30373
+   "arquivos": 186,
+   "linhas": 30594
   },
   "tests/search": {
    "arquivos": 1,
@@ -2431,10 +2435,10 @@
  ],
  "qualidade": {
   "any": 695,
-  "console_log": 1328,
+  "console_log": 1331,
   "ts_ignore": 0,
   "eslint_disable": 24,
-  "todos": 116,
+  "todos": 115,
   "arquivos_acima_500_linhas": 189
  },
  "todos": [
@@ -2945,12 +2949,6 @@
   {
    "arquivo": "tests/p0/rls-data-integrity.test.ts",
    "linha": 88,
-   "tipo": "TODO",
-   "texto": "(P0): exige seed + execução real — vive em tests/rls/ quando habilitado."
-  },
-  {
-   "arquivo": "tests/p0/rls-data-integrity.test.ts",
-   "linha": 93,
    "tipo": "TODO",
    "texto": "(P0): exige seed + execução real — vive em tests/rls/ quando habilitado."
   },

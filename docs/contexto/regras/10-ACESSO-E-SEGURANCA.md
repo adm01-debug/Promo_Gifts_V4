@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `157b27a833` · branch `main` · 2026-11-28 21:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0709571ee0` · branch `main` · 2026-11-28 21:59 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -118,9 +118,9 @@
 | `commemorative_date_colors` | enabled | public: true | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
 | `commemorative_date_exclusions` | enabled | public: true | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
 | `commemorative_dates` | enabled | public: ("is_active" = true) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `companies` | enabled | authenticated: true | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) |
+| `companies` | enabled | authenticated: true<br>authenticated: has_role(auth.uid(), 'admin'::app_role) | authenticated: is_admin_or_above((SELECT auth.uid()))<br>authenticated: has_role(auth.uid(), 'admin'::app_role)<br>authenticated: auth.uid() IS NOT NULL | authenticated: is_admin_or_above((SELECT auth.uid()))<br>authenticated: has_role(auth.uid(), 'admin'::app_role)<br>authenticated: auth.uid() IS NOT NULL | authenticated: is_admin_or_above((SELECT auth.uid()))<br>authenticated: has_role(auth.uid(), 'admin'::app_role) |
 | `company_addresses` | enabled | — | — | — | — |
-| `company_contacts` | enabled | — | — | — | — |
+| `company_contacts` | enabled | authenticated: auth.uid() IS NOT NULL | authenticated: auth.uid() IS NOT NULL | authenticated: auth.uid() IS NOT NULL | authenticated: auth.uid() IS NOT NULL |
 | `company_email_patterns` | enabled | — | — | — | — |
 | `comparison_reactions` | enabled | — | — | — | — |
 | `component_media` | enabled | authenticated: true | authenticated: has_role((select auth.uid()), 'admin'::app_role) | authenticated: has_role((select auth.uid()), 'admin'::app_role) | authenticated: has_role((select auth.uid()), 'admin'::app_role) |
@@ -256,7 +256,7 @@
 | `order_history` | enabled | — | — | — | — |
 | `order_item_personalizations` | enabled | public: (EXISTS ( SELECT 1 FROM ("public"."order_items" "oi" JOIN "public"."orders" "o" ON (("o"."id" = "oi"."order_id"))) WHERE (("oi"."id" | — | — | — |
 | `order_items` | enabled | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.client_id = auth.uid() <br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.created_by = auth.uid()<br>authenticated: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL<br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | public: (EXISTS ( SELECT 1 FROM "public"."orders" "o" WHERE (("o"."id" = "order_items"."order_id") AND "public"."is_org_owner_or_admin"("o".<br>authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL |
-| `orders` | enabled | authenticated: (seller_id = auth.uid())<br>authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR<br>public: public.user_is_org_member(organization_id) | authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))<br>authenticated: (seller_id = auth.uid())<br>authenticated: public.user_is_org_member(organization_id) | authenticated: (seller_id = auth.uid())<br>authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR<br>public: public.user_is_org_member(organization_id) | authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))<br>authenticated: (seller_id = auth.uid())<br>public: "public"."is_org_owner_or_admin"("organization_id") |
+| `orders` | enabled | authenticated: (seller_id = auth.uid())<br>authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR<br>authenticated: seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)<br>authenticated: created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()<br>public: public.user_is_org_member(organization_id) | authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))<br>authenticated: (seller_id = auth.uid())<br>authenticated: seller_id = auth.uid()<br>authenticated: auth.role() = 'authenticated'<br>authenticated: public.user_is_org_member(organization_id) | authenticated: (seller_id = auth.uid())<br>authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR<br>authenticated: seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)<br>authenticated: created_by = auth.uid() OR public.is_manager_or_admin()<br>public: public.user_is_org_member(organization_id) | authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))<br>authenticated: (seller_id = auth.uid())<br>public: "public"."is_org_owner_or_admin"("organization_id")<br>authenticated: has_role(auth.uid(), 'admin'::app_role) |
 | `organization_members` | enabled | authenticated: (organization_id IN ( SELECT public.get_user_org_ids(auth.uid()) AS get_user_org_ids)) | authenticated: public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role)<br>public: has_org_role((select auth.uid()), organization_id, 'owner'::org_role) OR has_org_role((select auth.uid()), organization_id, 'admin': | authenticated: public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role)<br>public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | authenticated: (public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role) OR (user_id = auth.uid()))<br>public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
 | `organizations` | enabled | public: (EXISTS ( SELECT 1 FROM "public"."user_organizations" "uo" WHERE (("uo"."organization_id" = "organizations"."id") AND ("uo"."user_id | — | authenticated: public.has_org_role(auth.uid(), id, 'owner'::public.org_role) | — |
 | `outbound_webhooks` | enabled | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 862 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 864 arquivo(s)
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
@@ -385,6 +385,7 @@
 - `scripts/check-rls-no-policy-drift.mjs`
 - `scripts/check-secdef-anon-drift.mjs`
 - `scripts/check-security-definer-acl.mjs`
+- `scripts/check-sensitive-tables-rls.mjs`
 - `scripts/check-service-role-rpc-consumers.mjs`
 - `scripts/ci-cron-table.mjs`
 - `scripts/contract-testing.mjs`
@@ -478,8 +479,7 @@
 - `supabase/functions/full-op-diagnostics/index.ts`
 - `supabase/functions/generate-blurhashes/index.ts`
 - `supabase/functions/generate-mockup/index.ts`
-- `supabase/functions/github-credentials-test/index.ts`
-- … +712 (lista completa em `context.json`)
+- … +714 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
