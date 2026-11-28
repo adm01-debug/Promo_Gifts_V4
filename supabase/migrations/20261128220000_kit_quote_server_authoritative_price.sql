@@ -23,7 +23,7 @@
 --     validadas mais as personalizações de cada item (que já são gravadas hoje
 --     e viram o `personalization_cost`).
 --
--- Rollback em `supabase/rollbacks/20261128160000_rollback.sql`.
+-- Rollback em `supabase/rollbacks/20261128220000_rollback.sql`.
 
 DO $precondition$
 DECLARE

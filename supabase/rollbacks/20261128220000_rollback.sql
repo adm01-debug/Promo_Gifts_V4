@@ -1,4 +1,4 @@
--- Rollback de 20261128160000_kit_quote_server_authoritative_price.sql
+-- Rollback de 20261128220000_kit_quote_server_authoritative_price.sql
 -- Restaura o wrapper idempotente do Kit Maker sem a validação de preço no
 -- servidor (volta a confiar no unit_price/subtotal/total do payload).
 
