@@ -1020,6 +1020,30 @@ ${alter}`;
   });
 });
 
+describe('comparableFunctionText — SET ... TO vs SET ... =', () => {
+  const shadow = `CREATE OR REPLACE FUNCTION public.kv_get(p_secret text) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path = public
+    AS $$ SELECT 1::jsonb $$;`;
+  const remote = `CREATE OR REPLACE FUNCTION public.kv_get(p_secret text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$ SELECT 1::jsonb $function$
+;
+`;
+
+  it('trata SET search_path TO e SET search_path = como o mesmo atributo', () => {
+    expect(dropDumpLossyFunctions(remote, shadow).dropped).toEqual(['public.kv_get(p_secret text)']);
+  });
+
+  it('search_path diferente continua sendo drift', () => {
+    const outro = remote.replace("TO 'public'", "TO 'pg_catalog', 'public'");
+    expect(dropDumpLossyFunctions(outro, shadow).dropped).toEqual([]);
+  });
+});
+
 describe('collapseSqlWhitespace — literais preservados', () => {
   it('normaliza espaço fora de literal e mantém o de dentro', () => {
     expect(collapseSqlWhitespace("SELECT   'a  b'\n  FROM   t")).toBe("SELECT 'a  b' FROM t");
