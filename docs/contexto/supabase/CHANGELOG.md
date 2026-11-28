@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-28 22:20 UTC
+
+- **functions** alterado (7): `public.can_view_all_sales()`, `public.get_user_org_ids(_user_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin_or_above(_user_id uuid)`, `public.is_coord_or_above(_user_id uuid)`, `public.is_manager_or_admin()`, `public.user_is_org_member(org_id uuid)`
+
 ## 2026-11-28 21:18 UTC
 
 - **functions** alterado (4): `public.mcp_kv_check_secret(p_secret text)`, `public.mcp_kv_get(p_secret text, p_key text)`, `public.mcp_kv_set(p_secret text, p_key text, p_value jsonb)`, `public.mcp_kv_try_lock(p_secret text, p_key text, p_ttl_seconds integer)`

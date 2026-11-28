@@ -143346,9 +143346,13 @@
             {
               "file": "supabase/migrations/20261124140000_close_anon_cost_surface.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 19,
+          "code_total_files": 20,
           "cron": [],
           "db": [
             "public.prevent_non_admin_quote_item_price_change"
@@ -183035,9 +183039,13 @@
             {
               "file": "supabase/migrations/20261114170921_fix_rls_orders_order_items_seller_scope.sql",
               "hits": 7
+            },
+            {
+              "file": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 15,
+          "code_total_files": 16,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -183889,7 +183897,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 188,
+          "code_total_files": 189,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -184873,7 +184881,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 106,
+          "code_total_files": 107,
           "cron": [],
           "db": [
             "public.enforce_user_id_owner",
@@ -185146,7 +185154,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 36,
+          "code_total_files": 37,
           "cron": [],
           "db": [
             "public.can_access_quote",
@@ -185618,9 +185626,13 @@
             {
               "file": "supabase/migrations/20260716140340_perf_multiple_permissive_policies.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+              "hits": 7
             }
           ],
-          "code_total_files": 22,
+          "code_total_files": 23,
           "cron": [],
           "db": [
             "public.fn_generate_trends_insights",
@@ -196069,9 +196081,13 @@
             {
               "file": "supabase/migrations/20261121120000_fix_quote_rpcs_contract_freight.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 29,
+          "code_total_files": 30,
           "cron": [],
           "db": [
             "public.can_access_quote",
