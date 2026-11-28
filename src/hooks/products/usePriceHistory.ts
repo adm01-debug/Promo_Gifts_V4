@@ -17,8 +17,14 @@ export interface PriceHistoryResult {
 
 function extractPrice(newValues: unknown): number | null {
   if (!newValues || typeof newValues !== 'object') return null;
-  const rec = newValues as Record<string, unknown>;
-  const raw = rec.price ?? rec.sale_price ?? rec.cost_1;
+  const raw =
+    'price' in newValues
+      ? newValues.price
+      : 'sale_price' in newValues
+        ? newValues.sale_price
+        : 'cost_1' in newValues
+          ? newValues.cost_1
+          : undefined;
   const n = typeof raw === 'number' ? raw : Number(raw);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
