@@ -789,6 +789,27 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           STRICT: '1'
 
+  sensitive-rls-gate:
+    name: Gate Q05 - RLS de tabelas sensiveis (anon bloqueado)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [ssot-gate]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # E32
+      - name: Setup Node CI
+        uses: ./.github/actions/setup-node-ci
+        with:
+          skip-install: 'true'
+      # Fecha os dois testes P0 de RLS que viviam como it.skip sem corpo
+      # (tests/p0/rls-data-integrity.test.ts). Le as migrations como estado
+      # final de policy: RLS habilitado e nenhuma policy de SELECT/escrita
+      # alcancavel por `anon`, salvo as declaradas em
+      # .security/sensitive-tables-rls.json. Sem banco — roda em todo PR.
+      - name: Gate Q05 - reduzir policies sensiveis e falhar se anon alcancar
+        run: npm run check:sensitive-rls
+
   build:
     name: Gate 6 - Build
     runs-on: ubuntu-24.04
@@ -970,6 +991,7 @@ jobs:
       # lighthouse removido de needs (Gate 4 optional, continue-on-error:true — E03)
       - seo-sanity
       - restore-cart-rpc-gate
+      - sensitive-rls-gate  # Q05
       - build
       - check-schema-paths   # E040
       - schema-drift-gate    # E040
@@ -985,6 +1007,7 @@ jobs:
           R_E2E:           ${{ needs.e2e-smoke.result }}
           R_SEO:           ${{ needs.seo-sanity.result }}
           R_RESTORE:       ${{ needs.restore-cart-rpc-gate.result }}
+          R_SENSITIVE_RLS: ${{ needs.sensitive-rls-gate.result }}
           R_BUILD:         ${{ needs.build.result }}
           R_SECRET_SCAN:   ${{ needs.secret-scan.result }}
           R_SCHEMA_DRIFT:  ${{ needs.schema-drift-gate.result }}
@@ -1045,6 +1068,10 @@ jobs:
             [[ "$R_RESTORE" == "success" ]] || \
               fail_gate "Gate 5.5 restore-cart falhou (${R_RESTORE}) — fora de fork/Dependabot"
           fi
+
+          # ── Gate Q05: RLS de tabelas sensiveis — nunca skippa (sem secrets) ──
+          [[ "$R_SENSITIVE_RLS" == "success" ]] || \
+            fail_gate "Gate Q05 RLS sensivel falhou (${R_SENSITIVE_RLS})"
 
           # ── Gate 3 e2e-smoke: skip só em docs-only ou PR de fork sem secrets ──
           if [[ "$R_E2E" == "skipped" ]]; then

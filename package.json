@@ -315,7 +315,8 @@
     "automation:graph": "node scripts/automation.mjs graph",
     "automation:status": "node scripts/automation.mjs graph status",
     "automation:install-hooks": "node scripts/automation.mjs install-hooks",
-    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks"
+    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
+    "check:sensitive-rls": "node scripts/check-sensitive-tables-rls.mjs"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [
