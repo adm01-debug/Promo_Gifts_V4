@@ -3096,3 +3096,17 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 |---|---|---|
 | `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`; aplicar via db-apply-migration.yml após merge da PR |
 | `20261128211500` | `mirror_mcp_kv_vault_search_path` | aplicada em producao antes da migration - este arquivo espelha o estado real (4 funcoes mcp_kv_*, checagem via Vault, sem segredo literal); sha256 `07dced5539917584158f7f64521f903207cc66266e4ac76815401cd0f4981c38` |
+
+## 2026-11-28 — Espelha views, índices trgm e FKs que o Gate E40 acusava fora do replay
+
+Origem: artefato `schema-reconciliation-evidence` do run `46189861161` (job E40 da `main`,
+`sha d44060d9a`). Depois de descartar as 4 funções `mcp_kv_*` (cobertas por
+`20261128211500`), o resíduo trazia 8 objetos: 2 views de `classification_audit`, 2 índices
+trgm de `prod_audit` e 4 comandos de FK em `supplier_stricker`. Todos existem em
+`20260512000000_bootstrap_missing_application_schemas.sql`, mas com forma de serialização
+diferente da que o catálogo expõe hoje — opclass qualificada vs. nome curto, FK direta vs.
+`NOT VALID` + `VALIDATE`.
+
+| version | arquivo | status |
+|---|---|---|
+| `20261128220000` | `mirror_classification_views_fk_indexes` | pendente — espelha o estado vigente (2 views, 2 índices, 2 FKs); **não altera o banco**, só remove o drift restante do Gate E40. Aplicar via db-apply-migration.yml |
