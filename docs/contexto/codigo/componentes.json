@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1298,
- "orfaos": 155,
+ "total": 1299,
+ "orfaos": 153,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -10711,7 +10711,7 @@
     "KitBuilderHeader"
    ],
    "export_default": null,
-   "linhas": 429,
+   "linhas": 465,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useRBAC",
@@ -10738,6 +10738,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/kit-builder/KitCollaborationDialog.tsx",
+   "exports": [
+    "KitCollaborationDialog"
+   ],
+   "export_default": null,
+   "linhas": 47,
+   "dominio": "components/kit-builder",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/kit-builder/KitCollaborationPanel.tsx",
    "exports": [
     "KitCollaborationPanel"
@@ -10751,8 +10765,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/kit-builder/KitComparisonDialog.tsx",
@@ -11035,8 +11049,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/kit-builder/KitVisualPreview.tsx",
@@ -17085,7 +17099,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 145,
+   "usado_por": 146,
    "orfao": false
   },
   {
@@ -19460,7 +19474,7 @@
     "KitBuilderPage"
    ],
    "export_default": "KitBuilderPage",
-   "linhas": 500,
+   "linhas": 501,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useKitBuilderPageState",
@@ -20853,7 +20867,7 @@
     "DropboxBrowserPage"
    ],
    "export_default": "DropboxBrowserPage",
-   "linhas": 198,
+   "linhas": 221,
    "dominio": "pages/tools",
    "hooks_locais": [
     "useDropboxFiles"

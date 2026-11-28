@@ -8504,13 +8504,13 @@
   },
   {
    "modulo": "components/kit-builder",
-   "arquivos": 49,
+   "arquivos": 50,
    "testes": 1,
-   "linhas": 10577,
+   "linhas": 10660,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 45,
+   "componentes": 46,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -20182,8 +20182,8 @@
   {
    "modulo": "hooks/intelligence",
    "arquivos": 39,
-   "testes": 4,
-   "linhas": 9113,
+   "testes": 5,
+   "linhas": 9152,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -32381,7 +32381,7 @@
    "modulo": "pages/kit-builder",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 1692,
+   "linhas": 1693,
    "itens_menu": [],
    "telas": [
     "/meus-kits"
@@ -35548,7 +35548,7 @@
    "modulo": "pages/tools",
    "arquivos": 9,
    "testes": 0,
-   "linhas": 3109,
+   "linhas": 3132,
    "itens_menu": [
     "Busca por Preço",
     "Magic Up",

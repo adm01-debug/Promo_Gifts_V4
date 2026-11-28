@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "79c56979276d796e644eee50349d66fbc611d34f",
+  "sha": "b2cede3dff3843566943871be65a596c102a3baf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 17:39 UTC",
-  "files_total": 11318,
-  "code_files": 9292,
-  "code_lines": 1323462
+  "generated_at": "2026-11-28 18:18 UTC",
+  "files_total": 11320,
+  "code_files": 9294,
+  "code_lines": 1323912
  },
  "version": "1.3.2",
- "facts_hash": "b05d0dfe05774007",
+ "facts_hash": "31a6fd1fa9c700e4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1134,8 +1134,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3544,
-   ".ts": 3214,
-   ".tsx": 2053,
+   ".ts": 3215,
+   ".tsx": 2054,
    ".mjs": 462,
    ".py": 18,
    ".js": 7
@@ -148609,7 +148609,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 289
+    "deps_count": 292
    },
    {
     "path": "",
@@ -149452,7 +149452,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 173
+    "deps_count": 176
    },
    {
     "path": "",
@@ -155992,7 +155992,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1788,
+  "components_count": 1789,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -160538,7 +160538,7 @@
   {
    "module": "scripts",
    "files": 304,
-   "lines": 66699,
+   "lines": 66822,
    "tables": [
     "a",
     "b",
@@ -160777,8 +160777,8 @@
   },
   {
    "module": "src/components",
-   "files": 1512,
-   "lines": 296233,
+   "files": 1513,
+   "lines": 296316,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -161141,8 +161141,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 524,
-   "lines": 95756,
+   "files": 525,
+   "lines": 95871,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -161647,7 +161647,7 @@
   {
    "module": "src/pages",
    "files": 380,
-   "lines": 87940,
+   "lines": 87964,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -162924,7 +162924,7 @@
   {
    "module": "tests",
    "files": 1109,
-   "lines": 177203,
+   "lines": 177308,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -260142,6 +260142,18 @@
     "name": "7 dias, 100 produtos com 2 un/30d: soma proporcional (~47), não zera por arredondar cada produto"
    },
    {
+    "file": "src/hooks/intelligence/__tests__/useDropboxFiles.pagination.test.ts",
+    "name": "useDropboxFiles pagination"
+   },
+   {
+    "file": "src/hooks/intelligence/__tests__/useDropboxFiles.pagination.test.ts",
+    "name": "stores cursor/has_more and appends the next page"
+   },
+   {
+    "file": "src/hooks/intelligence/__tests__/useDropboxFiles.pagination.test.ts",
+    "name": "does not call the edge when there is no next page"
+   },
+   {
     "file": "src/hooks/intelligence/__tests__/useMarketIntelligenceMacro.test.tsx",
     "name": "useMarketIntelligenceMacro (RPC fn_market_intelligence_macro)"
    },
@@ -292324,6 +292336,22 @@
    {
     "file": "tests/components/kit-builder/KitBuilderHeader.test.tsx",
     "name": "renders "
+   },
+   {
+    "file": "tests/components/kit-builder/KitBuilderHeader.test.tsx",
+    "name": "KitBuilderHeader collaboration entry point"
+   },
+   {
+    "file": "tests/components/kit-builder/KitBuilderHeader.test.tsx",
+    "name": "hides the collaboration button while the kit has no id yet"
+   },
+   {
+    "file": "tests/components/kit-builder/KitBuilderHeader.test.tsx",
+    "name": "opens the collaboration dialog for a saved kit"
+   },
+   {
+    "file": "tests/components/kit-builder/KitBuilderHeader.test.tsx",
+    "name": "renders the variants manager inside the dialog when kit state is provided"
    },
    {
     "file": "tests/components/kit-builder/KitMakerGuideDialog.test.tsx",
@@ -459428,7 +459456,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "path": "scripts/drift-baseline.mjs",
-   "lines": 1678,
+   "lines": 1801,
    "exports": [
     "const BASELINE_DIR",
     "const BASELINE_NAME_RE",
@@ -459537,6 +459565,11 @@
      "name": "roundTripRewrite",
      "params": "line, counts",
      "body": "let out = line; out = out.replace(VARCHAR_ARRAY_CAST, (_all, elements) => { counts.varcharArrayCasts += 1; return `((ARRAY[${elements}])::character varying[])::\"text\"[]`; }); out = out.replace(POLICY_ROLES, (...match) => { const [_all, head, , , roles] = match; const { name, table } = match.at(-1); if (POLICY_ROLE_ORDER_KEPT.has(`${table}.${name}`)) return _all; const list = roles.split(', '); const sorted = [...list].sort((a, b) => byCodeUnit(roleName(a), roleName(b))); if (sorted.join(', ') == …"
+    },
+    {
+     "name": "applyAlter",
+     "params": "text, tail",
+     "body": "const attrs = normalizeHeader(tail).replace(/^owner[ \\t]+to[ \\t].*$/, '').trim(); if (!attrs) return text; // `text` já está no formato normalizado `head as $$ body $$trailing`: os // atributos do CREATE vivem no `head`, depois de `returns …`. Só o trecho de // atributos é reescrito — nome, argumentos e retorno ficam intactos. const as = text.indexOf(' as $$'); if (as < 0) return text; const head = text.slice(0, as); const rest = text.slice(as); const attrsStart = attributeSectionStart(head); le …"
     }
    ],
    "uses_service_role": true
@@ -478153,7 +478186,7 @@
   },
   "src/components/kit-builder/KitBuilderHeader.tsx": {
    "path": "src/components/kit-builder/KitBuilderHeader.tsx",
-   "lines": 429,
+   "lines": 465,
    "exports": [
     "function KitBuilderHeader"
    ],
@@ -478170,6 +478203,14 @@
     "function BoxCardSkeleton"
    ],
    "doc": "Kit Card Skeleton — content-shaped loaders Replaces generic rectangles with skeletons that mirror real card layout (image, title, sku, badge, price) to eliminate CLS."
+  },
+  "src/components/kit-builder/KitCollaborationDialog.tsx": {
+   "path": "src/components/kit-builder/KitCollaborationDialog.tsx",
+   "lines": 47,
+   "exports": [
+    "function KitCollaborationDialog"
+   ],
+   "doc": "KitCollaborationDialog — expõe num diálogo acionado pelo cabeçalho do Kit Builder duas features que já existiam no backend mas não tinham ponto de entrada na UI: - KitCollaborationPanel (convites + comentários; kit_collaborators/kit_comments) - KitVariantsManager (variantes P/M/G; kit_variants)"
   },
   "src/components/kit-builder/KitCollaborationPanel.tsx": {
    "path": "src/components/kit-builder/KitCollaborationPanel.tsx",
@@ -496273,7 +496314,7 @@
   },
   "src/hooks/intelligence/useDropboxFiles.ts": {
    "path": "src/hooks/intelligence/useDropboxFiles.ts",
-   "lines": 102,
+   "lines": 141,
    "exports": [
     "interface DropboxEntry",
     "function useDropboxFiles"
@@ -497317,6 +497358,17 @@
    "tests": [
     "fetchCategoryRanking — marketDepleted",
     "7 dias, 100 produtos com 2 un/30d: soma proporcional (~47), não zera por arredondar cada produto"
+   ]
+  },
+  "src/hooks/intelligence/__tests__/useDropboxFiles.pagination.test.ts": {
+   "path": "src/hooks/intelligence/__tests__/useDropboxFiles.pagination.test.ts",
+   "lines": 76,
+   "is_test": true,
+   "doc": "useDropboxFiles — paginacao (BUG-A19). A edge dropbox-list ja retornava cursor/has_more, mas o hook descartava esses campos: pastas com mais de uma pagina apareciam truncadas em silencio. Contratos validados: 1. listFiles guarda cursor/has_more da primeira pagina. 2. loadMore envia o cursor e ANEXA …",
+   "tests": [
+    "useDropboxFiles pagination",
+    "stores cursor/has_more and appends the next page",
+    "does not call the edge when there is no next page"
    ]
   },
   "src/hooks/intelligence/__tests__/useMarketIntelligenceMacro.test.tsx": {
@@ -522350,7 +522402,7 @@
   },
   "src/pages/kit-builder/KitBuilderPage.tsx": {
    "path": "src/pages/kit-builder/KitBuilderPage.tsx",
-   "lines": 500,
+   "lines": 501,
    "exports": [
     "function KitBuilderPage"
    ],
@@ -527590,7 +527642,7 @@
   },
   "src/pages/tools/DropboxBrowserPage.tsx": {
    "path": "src/pages/tools/DropboxBrowserPage.tsx",
-   "lines": 198,
+   "lines": 221,
    "exports": [
     "function DropboxBrowserPage"
    ]
@@ -564647,11 +564699,15 @@
   },
   "tests/components/kit-builder/KitBuilderHeader.test.tsx": {
    "path": "tests/components/kit-builder/KitBuilderHeader.test.tsx",
-   "lines": 56,
+   "lines": 106,
    "is_test": true,
    "tests": [
     "KitBuilderHeader breadcrumb",
-    "renders "
+    "renders ",
+    "KitBuilderHeader collaboration entry point",
+    "hides the collaboration button while the kit has no id yet",
+    "opens the collaboration dialog for a saved kit",
+    "renders the variants manager inside the dialog when kit state is provided"
    ]
   },
   "tests/components/kit-builder/KitMakerGuideDialog.test.tsx": {
@@ -580916,7 +580972,7 @@
   },
   "tests/scripts/drift-baseline.test.mjs": {
    "path": "tests/scripts/drift-baseline.test.mjs",
-   "lines": 1376,
+   "lines": 1431,
    "is_test": true,
    "params": [
     {
@@ -585915,10 +585971,35 @@
   }
  },
  "git": {
-  "sha": "79c56979276d796e644eee50349d66fbc611d34f",
+  "sha": "b2cede3dff3843566943871be65a596c102a3baf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b2cede3",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "feat: expõe colaboração de kit no cabeçalho do Kit Builder (#4214)",
+    "files": [
+     "src/components/kit-builder/KitBuilderHeader.tsx",
+     "src/components/kit-builder/KitCollaborationDialog.tsx",
+     "src/hooks/intelligence/__tests__/useDropboxFiles.pagination.test.ts",
+     "src/hooks/intelligence/useDropboxFiles.ts",
+     "src/pages/kit-builder/KitBuilderPage.tsx",
+     "src/pages/tools/DropboxBrowserPage.tsx",
+     "tests/components/kit-builder/KitBuilderHeader.test.tsx"
+    ]
+   },
+   {
+    "sha": "1647c3e",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(drift): aplica ALTER FUNCTION ao texto do replay em vez de descartar a função (#4216)",
+    "files": [
+     "scripts/drift-baseline.mjs",
+     "tests/scripts/drift-baseline.test.mjs"
+    ]
+   },
    {
     "sha": "79c5697",
     "date": "2026-11-28",
@@ -586276,36 +586357,6 @@
      "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
      "supabase/migrations-snapshot/SNAPSHOT_META.json"
     ]
-   },
-   {
-    "sha": "aab21f0",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de acessos bloqueados lendo access_blocked_log (#4179)",
-    "files": [
-     "src/components/admin/security/BlockedAccessLogTab.tsx",
-     "src/components/admin/security/SecurityTabsList.tsx",
-     "src/components/admin/security/__tests__/BlockedAccessLogTab.test.tsx",
-     "src/hooks/security/useBlockedAccessLog.ts",
-     "src/lib/security/__tests__/blockedAccess.test.ts",
-     "src/lib/security/blockedAccess.ts",
-     "src/pages/admin/AdminSegurancaAcessoPage.tsx"
-    ]
-   },
-   {
-    "sha": "a1cece0",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de giro por variante lendo v_stock_velocity_safe (#4177)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/inventory/StockVelocityPanel.tsx",
-     "src/components/inventory/__tests__/StockVelocityPanel.test.tsx",
-     "src/hooks/stock/useStockVelocity.ts",
-     "src/lib/stock/__tests__/velocity.test.ts",
-     "src/lib/stock/velocity.ts",
-     "src/pages/admin/StockDashboardPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -586319,18 +586370,10 @@
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    5
+    4
    ],
    [
     "scripts/automation.config.json",
-    3
-   ],
-   [
-    "src/components/admin/security/SecurityTabsList.tsx",
-    3
-   ],
-   [
-    "src/pages/admin/AdminSegurancaAcessoPage.tsx",
     3
    ],
    [
@@ -586382,11 +586425,19 @@
     2
    ],
    [
-    "README.md",
+    "src/components/admin/security/SecurityTabsList.tsx",
+    2
+   ],
+   [
+    "src/pages/admin/AdminSegurancaAcessoPage.tsx",
+    2
+   ],
+   [
+    "src/components/kit-builder/KitBuilderHeader.tsx",
     1
    ],
    [
-    "STATUS.md",
+    "src/components/kit-builder/KitCollaborationDialog.tsx",
     1
    ]
   ]

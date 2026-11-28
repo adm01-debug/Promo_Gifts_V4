@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (994)",
+   "src/components (995)",
    "src/pages (185)",
    "recovery/src-legacy (100)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1092)",
-   "co-localizado (__tests__) (813)",
+   "co-localizado (__tests__) (814)",
    "e2e/ (636)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 51,
  "extensao_componentes": [
-  ".tsx (1298)"
+  ".tsx (1299)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: expõe colaboração de kit no cabeçalho do Kit Builder (#4214)",
+   "fix(drift): aplica ALTER FUNCTION ao texto do replay em vez de descartar a função (#4216)",
    "feat(docs): auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) (#4208)",
    "fix: libera ELEVENLABS_API_KEY e RESEND_API_KEY na allowlist de credenciais (#4207)",
-   "feat(ci): gate que compara headers de seguranca entre vercel.json e public/_headers (#4206)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261127170000 (#4205)",
-   "fix: remove pg_temp do search_path das 44 funções SECURITY DEFINER (P03) (#4202)"
+   "feat(ci): gate que compara headers de seguranca entre vercel.json e public/_headers (#4206)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

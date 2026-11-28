@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "79c56979276d796e644eee50349d66fbc611d34f",
+  "commit": "b2cede3dff3843566943871be65a596c102a3baf",
   "branch": "main",
-  "data_commit": "2026-11-28T14:32:20-03:00",
+  "data_commit": "2026-11-28T15:14:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b2cede3",
+    "data": "2026-11-28",
+    "assunto": "feat: expõe colaboração de kit no cabeçalho do Kit Builder (#4214)"
+   },
+   {
+    "sha": "1647c3e",
+    "data": "2026-11-28",
+    "assunto": "fix(drift): aplica ALTER FUNCTION ao texto do replay em vez de descartar a função (#4216)"
+   },
    {
     "sha": "79c5697",
     "data": "2026-11-28",
@@ -121,19 +131,9 @@
     "sha": "156532c",
     "data": "2026-11-26",
     "assunto": "feat: tela de exposicao anon no painel de seguranca (#4182)"
-   },
-   {
-    "sha": "29120bc",
-    "data": "2026-11-26",
-    "assunto": "chore(main): release gifts-store 1.23.0 (#4181)"
-   },
-   {
-    "sha": "a895096",
-    "data": "2026-11-26",
-    "assunto": "feat: tela de ramos de atividade e segmentos (#4180)"
    }
   ],
-  "arquivos_mudados_7d": 418,
+  "arquivos_mudados_7d": 422,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 110
+    "mudancas": 109
    },
    {
     "pasta": "src/hooks/products",
@@ -247,7 +247,11 @@
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
-    "mudancas": 6
+    "mudancas": 7
+   },
+   {
+    "arquivo": "tests/scripts/drift-baseline.test.mjs",
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": "src/lib/freight/README.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 6
    },
    {
@@ -310,21 +310,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11387,
-  "arquivos_codigo": 5749,
-  "linhas_codigo": 1091016,
+  "arquivos_total": 11389,
+  "arquivos_codigo": 5751,
+  "linhas_codigo": 1091466,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 74,
   "modulos": 175,
-  "componentes": 1298,
+  "componentes": 1299,
   "hooks": 655,
   "edge_functions": 112,
   "tabelas": 534,
   "migrations": 3147,
   "cron_jobs": 122,
-  "testes": 2747,
+  "testes": 2748,
   "workflows": 89,
   "scripts": 288,
   "docs_md": 1513
@@ -1536,7 +1536,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 1678
+   "linhas": 1801
   },
   "scripts/dry-run-migration-draft.mjs": {
    "arquivos": 1,
@@ -1947,8 +1947,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1512,
-   "linhas": 296234
+   "arquivos": 1513,
+   "linhas": 296317
   },
   "src/config": {
    "arquivos": 1,
@@ -1971,8 +1971,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 524,
-   "linhas": 95756
+   "arquivos": 525,
+   "linhas": 95871
   },
   "src/integrations": {
    "arquivos": 11,
@@ -1992,7 +1992,7 @@
   },
   "src/pages": {
    "arquivos": 380,
-   "linhas": 87940
+   "linhas": 87964
   },
   "src/routes": {
    "arquivos": 16,
@@ -2100,7 +2100,7 @@
   },
   "tests/components": {
    "arquivos": 166,
-   "linhas": 36109
+   "linhas": 36159
   },
   "tests/config": {
    "arquivos": 6,
@@ -2204,7 +2204,7 @@
   },
   "tests/scripts": {
    "arquivos": 185,
-   "linhas": 30318
+   "linhas": 30373
   },
   "tests/search": {
    "arquivos": 1,
@@ -2333,12 +2333,12 @@
    "linhas": 2138
   },
   {
-   "arquivo": "scripts/supabase_snapshot/snapshot.py",
-   "linhas": 1729
+   "arquivo": "scripts/drift-baseline.mjs",
+   "linhas": 1801
   },
   {
-   "arquivo": "scripts/drift-baseline.mjs",
-   "linhas": 1678
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1729
   },
   {
    "arquivo": "eslint.config.js",
@@ -2431,7 +2431,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 116,
-  "arquivos_acima_500_linhas": 188
+  "arquivos_acima_500_linhas": 189
  },
  "todos": [
   {
@@ -3378,10 +3378,8 @@
    "src/components/inventory/HealthScoreInfoDialog.tsx",
    "src/components/inventory/StockCategoryTreeSelect.tsx",
    "src/components/inventory/VariantStockRowActions.tsx",
-   "src/components/kit-builder/KitCollaborationPanel.tsx",
    "src/components/kit-builder/KitComparisonDialog.tsx",
    "src/components/kit-builder/KitTemplates.tsx",
-   "src/components/kit-builder/KitVariantsManager.tsx",
    "src/components/kit-builder/SimilarKitsWidget.tsx",
    "src/components/layout/PageHeader.tsx",
    "src/components/LoadingScreen.tsx",

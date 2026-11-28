@@ -6746,6 +6746,7 @@
    "src/components/common/BackButton.tsx",
    "src/components/kit-builder/IdentitySuggestionButton.tsx",
    "src/components/kit-builder/KitAIPromptDialog.tsx",
+   "src/components/kit-builder/KitCollaborationDialog.tsx",
    "src/components/kit-builder/KitIdentityPicker.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -6761,6 +6762,12 @@
   "src/components/kit-builder/KitCardSkeleton.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx"
+  ],
+  "src/components/kit-builder/KitCollaborationDialog.tsx": [
+   "src/components/kit-builder/KitCollaborationPanel.tsx",
+   "src/components/kit-builder/KitVariantsManager.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/lib/kit-builder/index.ts"
   ],
   "src/components/kit-builder/KitCollaborationPanel.tsx": [
    "src/components/ui/badge.tsx",
