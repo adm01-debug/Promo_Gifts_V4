@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d44060d9a9035643bd71b8875b1b3d09358ce492",
+  "sha": "157b27a833773be3d90217f23c8a238775bb7639",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 21:07 UTC",
+  "generated_at": "2026-11-28 21:34 UTC",
   "files_total": 11324,
   "code_files": 9298,
-  "code_lines": 1324467
+  "code_lines": 1324468
  },
  "version": "1.3.2",
- "facts_hash": "0c1025f0ab2a79f3",
+ "facts_hash": "39f92426cc94d747",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -162669,7 +162669,7 @@
   {
    "module": "supabase/migrations",
    "files": 3147,
-   "lines": 229850,
+   "lines": 229851,
    "tables": [
     "...",
     "admin_audit_log",
@@ -559863,7 +559863,7 @@
   },
   "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql": {
    "path": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
-   "lines": 114,
+   "lines": 115,
    "uses_service_role": true
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
@@ -586280,10 +586280,20 @@
   }
  },
  "git": {
-  "sha": "d44060d9a9035643bd71b8875b1b3d09358ce492",
+  "sha": "157b27a833773be3d90217f23c8a238775bb7639",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "157b27a",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+    ]
+   },
    {
     "sha": "d44060d",
     "date": "2026-11-28",
@@ -586639,28 +586649,16 @@
      "src/lib/security/anonExposure.ts",
      "src/pages/admin/AdminSegurancaAcessoPage.tsx"
     ]
-   },
-   {
-    "sha": "29120bc",
-    "date": "2026-11-26",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.23.0 (#4181)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    11
+    12
    ],
    [
     "package.json",
-    5
+    4
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -586677,6 +586675,10 @@
    [
     "scripts/automation.config.json",
     3
+   ],
+   [
+    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
+    2
    ],
    [
     "analise-prs/dossies/pr-3333.md",
@@ -586707,22 +586709,6 @@
     2
    ],
    [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
-    2
-   ],
-   [
-    "package-lock.json",
-    2
-   ],
-   [
-    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
-    1
-   ],
-   [
     "supabase/rollbacks/20261128211500_rollback.sql",
     1
    ],
@@ -586732,6 +586718,18 @@
    ],
    [
     "docs/testing/DETERMINISTIC_TEST_DATA_STRATEGY.md",
+    1
+   ],
+   [
+    "tests/factory/factory.test.ts",
+    1
+   ],
+   [
+    "tests/factory/index.ts",
+    1
+   ],
+   [
+    "src/components/kit-builder/KitBuilderHeader.tsx",
     1
    ]
   ]

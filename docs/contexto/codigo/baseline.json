@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d44060d9a9035643bd71b8875b1b3d09358ce492",
+  "commit": "157b27a833773be3d90217f23c8a238775bb7639",
   "branch": "main",
-  "data_commit": "2026-11-28T18:06:28-03:00",
+  "data_commit": "2026-11-28T18:30:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "157b27a",
+    "data": "2026-11-28",
+    "assunto": "fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)"
+   },
    {
     "sha": "d44060d",
     "data": "2026-11-28",
@@ -126,11 +131,6 @@
     "sha": "26d2b49",
     "data": "2026-11-26",
     "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261126191200 (#4190)"
-   },
-   {
-    "sha": "d15c74f",
-    "data": "2026-11-26",
-    "assunto": "feat: aba Raio-x do acesso anon em seguranca e acesso (#4186)"
    }
   ],
   "arquivos_mudados_7d": 419,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 120
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 109
+    "mudancas": 108
    },
    {
     "pasta": "src/components/quotes",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 120
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
