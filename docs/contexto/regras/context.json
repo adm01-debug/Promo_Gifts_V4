@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "363a1b9148a03fa1bb5e54c810b80e635b65b255",
+  "sha": "d44060d9a9035643bd71b8875b1b3d09358ce492",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-28 20:41 UTC",
-  "files_total": 11322,
-  "code_files": 9296,
-  "code_lines": 1324337
+  "generated_at": "2026-11-28 21:07 UTC",
+  "files_total": 11324,
+  "code_files": 9298,
+  "code_lines": 1324467
  },
  "version": "1.3.2",
- "facts_hash": "e97a9f6d0f9a518c",
+ "facts_hash": "0c1025f0ab2a79f3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1133,7 +1133,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3544,
+   ".sql": 3546,
    ".ts": 3217,
    ".tsx": 2054,
    ".mjs": 462,
@@ -71062,52 +71062,6 @@
      "v_old_primary_url"
     ]
    },
-   "mcp_kv_get": {
-    "args": "p_secret text, p_key text",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260616161531_create_mcp_kv_token_store.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "begin if p_secret is null or p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then raise exception 'forbidden'; end if; return (select v from public.mcp_kv where k = p_key); end;",
-    "raises": [
-     "forbidden"
-    ],
-    "tables": [
-     "mcp_kv"
-    ]
-   },
-   "mcp_kv_set": {
-    "args": "p_secret text, p_key text, p_value jsonb",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260616161531_create_mcp_kv_token_store.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "begin if p_secret is null or p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then raise exception 'forbidden'; end if; insert into public.mcp_kv(k, v, updated_at) values (p_key, p_value, now()) on conflict (k) do update set v = excluded.v, updated_at = now(); end;",
-    "raises": [
-     "forbidden"
-    ],
-    "tables": [
-     "mcp_kv",
-     "set"
-    ]
-   },
-   "mcp_kv_try_lock": {
-    "args": "p_secret text, p_key text, p_ttl_seconds int",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260616211558_mcp_kv_refresh_lock.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "declare v_now timestamptz := now(); v_rows int; begin if p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then raise exception 'unauthorized'; end if; update public.mcp_kv set lock_until = v_now + make_interval(secs => p_ttl_seconds) where k = p_key and (lock_until is null or lock_until < v_now); get diagnostics v_rows = row_count; return v_rows > 0; end;",
-    "raises": [
-     "unauthorized"
-    ],
-    "tables": [
-     "mcp_kv"
-    ]
-   },
    "reconcile_cf_image_status": {
     "args": "p_cf_id text, p_exists boolean",
     "returns": "TABLE(action text, rows_affected integer)",
@@ -93682,6 +93636,7 @@
    "supabase/migrations/20261126230000_doc_mv_product_compositions_refresh_concurrently.sql",
    "supabase/migrations/20261127010000_perf_fk_indexes_51.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
+   "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93841,6 +93796,7 @@
    "supabase/rollbacks/20261126230000_rollback.sql",
    "supabase/rollbacks/20261127010000_rollback.sql",
    "supabase/rollbacks/20261127170000_rollback.sql",
+   "supabase/rollbacks/20261128211500_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -142752,6 +142708,70 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "mcp_kv_check_secret",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mcp_kv_get",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mcp_kv_set",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mcp_kv_try_lock",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mcp_kv_check_secret",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mcp_kv_get",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mcp_kv_set",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mcp_kv_try_lock",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -145190,24 +145210,9 @@
     "src": "supabase/migrations/20260614210000_fix_convert_cart_to_quote_organization_id.sql"
    },
    {
-    "function": "mcp_kv_get",
-    "msg": "forbidden",
-    "src": "supabase/migrations/20260616161531_create_mcp_kv_token_store.sql"
-   },
-   {
-    "function": "mcp_kv_set",
-    "msg": "forbidden",
-    "src": "supabase/migrations/20260616161531_create_mcp_kv_token_store.sql"
-   },
-   {
     "function": "fn_cf_recon_dispatch",
     "msg": "CF_ACCOUNT_ID/CF_API_TOKEN ausentes no vault",
     "src": "supabase/migrations/20260616175052_pi_cf_reconciliation_use_cf_api.sql"
-   },
-   {
-    "function": "mcp_kv_try_lock",
-    "msg": "unauthorized",
-    "src": "supabase/migrations/20260616211558_mcp_kv_refresh_lock.sql"
    },
    {
     "function": "soft_delete_quote",
@@ -146443,6 +146448,21 @@
     "function": "fn_admin_classification_apply",
     "msg": "Parametro _min_matches fora da faixa 1..20 (recebido %).",
     "src": "supabase/migrations/20261126211200_admin_classification_audit_rpc.sql"
+   },
+   {
+    "function": "mcp_kv_get",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "function": "mcp_kv_set",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "function": "mcp_kv_try_lock",
+    "msg": "unauthorized",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -162648,8 +162668,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3146,
-   "lines": 229736,
+   "files": 3147,
+   "lines": 229850,
    "tables": [
     "...",
     "admin_audit_log",
@@ -162747,8 +162767,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 160,
-   "lines": 5787,
+   "files": 161,
+   "lines": 5803,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -360594,52 +360614,6 @@
      "v_old_primary_url"
     ]
    },
-   "mcp_kv_get": {
-    "args": "p_secret text, p_key text",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260616161531_create_mcp_kv_token_store.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "begin if p_secret is null or p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then raise exception 'forbidden'; end if; return (select v from public.mcp_kv where k = p_key); end;",
-    "raises": [
-     "forbidden"
-    ],
-    "tables": [
-     "mcp_kv"
-    ]
-   },
-   "mcp_kv_set": {
-    "args": "p_secret text, p_key text, p_value jsonb",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260616161531_create_mcp_kv_token_store.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "begin if p_secret is null or p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then raise exception 'forbidden'; end if; insert into public.mcp_kv(k, v, updated_at) values (p_key, p_value, now()) on conflict (k) do update set v = excluded.v, updated_at = now(); end;",
-    "raises": [
-     "forbidden"
-    ],
-    "tables": [
-     "mcp_kv",
-     "set"
-    ]
-   },
-   "mcp_kv_try_lock": {
-    "args": "p_secret text, p_key text, p_ttl_seconds int",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260616211558_mcp_kv_refresh_lock.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "declare v_now timestamptz := now(); v_rows int; begin if p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then raise exception 'unauthorized'; end if; update public.mcp_kv set lock_until = v_now + make_interval(secs => p_ttl_seconds) where k = p_key and (lock_until is null or lock_until < v_now); get diagnostics v_rows = row_count; return v_rows > 0; end;",
-    "raises": [
-     "unauthorized"
-    ],
-    "tables": [
-     "mcp_kv"
-    ]
-   },
    "reconcile_cf_image_status": {
     "args": "p_cf_id text, p_exists boolean",
     "returns": "TABLE(action text, rows_affected integer)",
@@ -364363,24 +364337,9 @@
     "src": "supabase/migrations/20260614210000_fix_convert_cart_to_quote_organization_id.sql"
    },
    {
-    "function": "mcp_kv_get",
-    "msg": "forbidden",
-    "src": "supabase/migrations/20260616161531_create_mcp_kv_token_store.sql"
-   },
-   {
-    "function": "mcp_kv_set",
-    "msg": "forbidden",
-    "src": "supabase/migrations/20260616161531_create_mcp_kv_token_store.sql"
-   },
-   {
     "function": "fn_cf_recon_dispatch",
     "msg": "CF_ACCOUNT_ID/CF_API_TOKEN ausentes no vault",
     "src": "supabase/migrations/20260616175052_pi_cf_reconciliation_use_cf_api.sql"
-   },
-   {
-    "function": "mcp_kv_try_lock",
-    "msg": "unauthorized",
-    "src": "supabase/migrations/20260616211558_mcp_kv_refresh_lock.sql"
    },
    {
     "function": "soft_delete_quote",
@@ -365616,6 +365575,21 @@
     "function": "fn_admin_classification_apply",
     "msg": "Parametro _min_matches fora da faixa 1..20 (recebido %).",
     "src": "supabase/migrations/20261126211200_admin_classification_audit_rpc.sql"
+   },
+   {
+    "function": "mcp_kv_get",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "function": "mcp_kv_set",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "function": "mcp_kv_try_lock",
+    "msg": "unauthorized",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -377478,6 +377452,7 @@
    "supabase/migrations/20261126192900_admin_anon_access_audit_rpc.sql",
    "supabase/migrations/20261126211200_admin_classification_audit_rpc.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
+   "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -378042,9 +378017,6 @@
    "mark_notification_read",
    "mark_step_up_password_verified",
    "mcp_audit_actor",
-   "mcp_kv_get",
-   "mcp_kv_set",
-   "mcp_kv_try_lock",
    "move_collection_item_to_trash",
    "move_favorite_to_trash",
    "move_favorites_to_trash",
@@ -426469,6 +426441,70 @@
     "objkind": "function",
     "roles": "anon, authenticated, service_role",
     "src": "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mcp_kv_check_secret",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mcp_kv_get",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mcp_kv_set",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mcp_kv_try_lock",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mcp_kv_check_secret",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mcp_kv_get",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mcp_kv_set",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mcp_kv_try_lock",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
    },
    {
     "kind": "revoke",
@@ -559825,6 +559861,11 @@
    "lines": 85,
    "uses_service_role": true
   },
+  "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql": {
+   "path": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
+   "lines": 114,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -560486,6 +560527,10 @@
   "supabase/rollbacks/20261127170000_rollback.sql": {
    "path": "supabase/rollbacks/20261127170000_rollback.sql",
    "lines": 49
+  },
+  "supabase/rollbacks/20261128211500_rollback.sql": {
+   "path": "supabase/rollbacks/20261128211500_rollback.sql",
+   "lines": 16
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -586235,10 +586280,21 @@
   }
  },
  "git": {
-  "sha": "363a1b9148a03fa1bb5e54c810b80e635b65b255",
+  "sha": "d44060d9a9035643bd71b8875b1b3d09358ce492",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "d44060d",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: espelha no repo as funcoes mcp_kv_* aplicadas direto em producao (#4221)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
+     "supabase/rollbacks/20261128211500_rollback.sql"
+    ]
+   },
    {
     "sha": "363a1b9",
     "date": "2026-11-28",
@@ -586595,31 +586651,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "a895096",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de ramos de atividade e segmentos (#4180)",
-    "files": [
-     "src/components/admin/ramos-atividade/RamoFormDialog.tsx",
-     "src/components/admin/ramos-atividade/RamosAtividadeManager.tsx",
-     "src/components/admin/ramos-atividade/SegmentoFormDialog.tsx",
-     "src/components/admin/ramos-atividade/__tests__/RamosAtividadeManager.test.tsx",
-     "src/components/admin/ramos-atividade/index.ts",
-     "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
-     "src/hooks/crm/useRamosAdministracao.ts",
-     "src/lib/crm/__tests__/ramos-catalogo.test.ts",
-     "src/lib/crm/ramos-catalogo.ts",
-     "src/pages/admin/AdminCadastrosPage.tsx",
-     "src/services/ramoAtividadeService.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    11
    ],
    [
     "package.json",
@@ -586662,10 +586699,6 @@
     2
    ],
    [
-    "src/pages/admin/AdminCadastrosPage.tsx",
-    2
-   ],
-   [
     "src/components/admin/security/SecurityTabsList.tsx",
     2
    ],
@@ -586686,15 +586719,19 @@
     2
    ],
    [
+    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261128211500_rollback.sql",
+    1
+   ],
+   [
     "docs/coordenacao/conflitos-semanticos.md",
     1
    ],
    [
     "docs/testing/DETERMINISTIC_TEST_DATA_STRATEGY.md",
-    1
-   ],
-   [
-    "tests/factory/factory.test.ts",
     1
    ]
   ]

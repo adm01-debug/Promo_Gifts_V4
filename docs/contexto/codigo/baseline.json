@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "363a1b9148a03fa1bb5e54c810b80e635b65b255",
+  "commit": "d44060d9a9035643bd71b8875b1b3d09358ce492",
   "branch": "main",
-  "data_commit": "2026-11-28T17:32:35-03:00",
+  "data_commit": "2026-11-28T18:06:28-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "d44060d",
+    "data": "2026-11-28",
+    "assunto": "fix: espelha no repo as funcoes mcp_kv_* aplicadas direto em producao (#4221)"
+   },
    {
     "sha": "363a1b9",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "d15c74f",
     "data": "2026-11-26",
     "assunto": "feat: aba Raio-x do acesso anon em seguranca e acesso (#4186)"
-   },
-   {
-    "sha": "99896cb",
-    "data": "2026-11-26",
-    "assunto": "feat: tela de cota de IA por usuario no painel de consumo (#4185)"
    }
   ],
-  "arquivos_mudados_7d": 417,
+  "arquivos_mudados_7d": 419,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 119
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 119
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11391,
+  "arquivos_total": 11393,
   "arquivos_codigo": 5753,
   "linhas_codigo": 1091891,
   "rotas": 143,
@@ -322,7 +322,7 @@
   "hooks": 655,
   "edge_functions": 112,
   "tabelas": 534,
-  "migrations": 3147,
+  "migrations": 3148,
   "cron_jobs": 122,
   "testes": 2750,
   "workflows": 89,

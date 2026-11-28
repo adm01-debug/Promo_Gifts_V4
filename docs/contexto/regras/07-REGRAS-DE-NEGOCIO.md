@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `363a1b9148` · branch `main` · 2026-11-28 20:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d44060d9a9` · branch `main` · 2026-11-28 21:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1271,10 +1271,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_convert_cart_to_quote` | Este carrinho nao pertence ao usuario atual. | `supabase/migrations/20260614210000_fix_convert_cart_to_quote_organization_id.sql` |
 | `fn_convert_cart_to_quote` | Carrinho vazio - adicione itens antes de gerar o orcamento. | `supabase/migrations/20260614210000_fix_convert_cart_to_quote_organization_id.sql` |
 | `fn_convert_cart_to_quote` | Vendedor sem organizacao vinculada - nao e possivel gerar o orcamento. | `supabase/migrations/20260614210000_fix_convert_cart_to_quote_organization_id.sql` |
-| `mcp_kv_get` | forbidden | `supabase/migrations/20260616161531_create_mcp_kv_token_store.sql` |
-| `mcp_kv_set` | forbidden | `supabase/migrations/20260616161531_create_mcp_kv_token_store.sql` |
 | `fn_cf_recon_dispatch` | CF_ACCOUNT_ID/CF_API_TOKEN ausentes no vault | `supabase/migrations/20260616175052_pi_cf_reconciliation_use_cf_api.sql` |
-| `mcp_kv_try_lock` | unauthorized | `supabase/migrations/20260616211558_mcp_kv_refresh_lock.sql` |
 | `soft_delete_quote` | Orçamento não encontrado ou sem permissão de acesso | `supabase/migrations/20260618102416_quotes_add_cancelled_status.sql` |
 | `soft_delete_quote` | Não é possível cancelar um orçamento com status "%". Apenas orçamentos ativos podem ser cancelados. | `supabase/migrations/20260618102416_quotes_add_cancelled_status.sql` |
 | `soft_delete_quote` | Sem permissão para cancelar este orçamento | `supabase/migrations/20260618102416_quotes_add_cancelled_status.sql` |
@@ -1421,6 +1418,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_update_metadata_v2` | magazine_subtitle_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_metadata_v2` | magazine_template_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_metadata_v2` | magazine_branding_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_update_metadata_v2` | magazine_content_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_update_metadata_v2` | magazine_page_order_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_add_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | … +129 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições

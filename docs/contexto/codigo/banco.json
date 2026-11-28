@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3147,
+ "migrations": 3148,
  "seeds": [],
  "avisos": [
   "325 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -1274,6 +1274,7 @@
   "mark_step_up_password_verified",
   "mcp_audit_actor",
   "mcp_audit_violation",
+  "mcp_kv_check_secret",
   "mcp_kv_get",
   "mcp_kv_set",
   "mcp_kv_try_lock",
