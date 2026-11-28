@@ -1,0 +1,48 @@
+{
+  "$comment": "Tabelas com dado pessoal, financeiro ou de contato que NAO podem ser acessadas por `anon` fora do declarado. Cada entrada corresponde a um teste P0 que antes vivia como it.skip sem corpo em tests/p0/rls-data-integrity.test.ts. O gate scripts/check-sensitive-tables-rls.mjs reduz as migrations ao estado final (CREATE/ALTER/DROP POLICY na ordem de aplicacao) e exige, por tabela: RLS habilitado, nenhuma policy de escrita alcancavel por anon e nenhuma policy de SELECT final alcancavel por anon, salvo as declaradas aqui com motivo. Declaracao que nao corresponde a nenhuma policy final tambem falha (allowlist morta nao passa).",
+  "schema": 1,
+  "measured_at": "2026-11-28",
+  "sensitiveTables": [
+    {
+      "table": "orders",
+      "reason": "Pedido com valor, comprador e vinculo organizacional. Origem do teste P0 'anon nao lista orders com URL direta' (tests/p0/rls-data-integrity.test.ts:92, era it.skip).",
+      "anon_token_select_policies": [],
+      "anon_write_policies": []
+    },
+    {
+      "table": "companies",
+      "reason": "CRM com CNPJ e dados de contato de empresa. Origem do teste P0 'companies: RLS bloqueia CNPJ/contatos sem auth' (tests/p0/rls-data-integrity.test.ts:106, era it.skip).",
+      "anon_token_select_policies": [],
+      "anon_write_policies": []
+    },
+    {
+      "table": "company_contacts",
+      "reason": "Contatos nominais do CRM (nome, e-mail, telefone). Mesma familia de companies; o teste P0 de companies cobre os dois porque o contato herda o vinculo da empresa.",
+      "anon_token_select_policies": [],
+      "anon_write_policies": []
+    },
+    {
+      "table": "quotes",
+      "reason": "Orcamento com preco negociado por vendedor. Policies de isolamento em tests/p0/rls-data-integrity.test.ts:70.",
+      "anon_token_select_policies": [
+        {
+          "policy": "Public can view quotes with valid token",
+          "why": "Aprovacao publica de orcamento pelo cliente final sem login: a policy (20250103110000) so libera a linha quando o token do orcamento e valido, e a UI publica le exclusivamente por esse caminho. Restringir a authenticated quebraria o link de aprovacao enviado por e-mail/e WhatsApp."
+        }
+      ],
+      "anon_write_policies": []
+    },
+    {
+      "table": "profiles",
+      "reason": "Perfil com nome, e-mail e telefone do usuario. As policies profiles_select/update/insert foram recriadas com TO public em 20260522021541 e voltaram a ser TO authenticated em 20261128160000.",
+      "anon_token_select_policies": [],
+      "anon_write_policies": []
+    },
+    {
+      "table": "user_roles",
+      "reason": "Fonte da checagem de privilegio. Policy frouxa aqui = escalada de privilegio (tests/p0/rls-data-integrity.test.ts:44).",
+      "anon_token_select_policies": [],
+      "anon_write_policies": []
+    }
+  ]
+}

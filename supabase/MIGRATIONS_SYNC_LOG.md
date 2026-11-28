@@ -1,4 +1,4 @@
-﻿# Migration Sync Log
+# Migration Sync Log
 
 > **Etapa E48** (`docs/plans/PLANO_DBA_CORRECOES_MELHORIAS_50_ETAPAS_2026-09-16.md`,
 > §E48) reformulou este arquivo em **2026-09-16**: de narrativa ("sincronizado",
@@ -1693,7 +1693,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261127010000` | `34db43c6130039f49c6e5e9e81a3df0c2e3ea7bab5d49c136d9d4976f3fa183d` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 19:33:28 UTC | job post-check da run 46057424376 confirmou a version no ledger | aplicada |
 | `20261127170000` | `e93759d4f293c9a6289d4e73336a40e91362faeabc5d17f814e628b8d1156886` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 20:50:14 UTC | job post-check da run 46066234521 confirmou a version no ledger | aplicada |
 | `20261128130000` | `74193cc8e91229ac0297c0e01dd4fd108fdba248692cd079bc371dd50de8e7fd` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | PENDENTE | recibo criado na PR #4212; atualizado pelo job post-check apos a aplicacao | pendente-aplicacao |
-
+| `20261128120000` | `6bfe94a07b161a57fdaa45ccdffdc623a28f02833a715cb87764babd6037f812` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | PENDENTE | recibo criado na PR #4210; atualizado pelo job post-check apos a aplicacao | pendente-aplicacao |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 O ledger canônico registra `20260426200011`, `20260426200348` e
@@ -3096,4 +3096,10 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | version | arquivo | status |
 |---|---|---|
 | `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`; aplicar via db-apply-migration.yml após merge da PR |
-| `20261128211500` | `mirror_mcp_kv_vault_search_path` | aplicada em producao antes da migration - este arquivo espelha o estado real (4 funcoes mcp_kv_*, checagem via Vault, sem segredo literal); sha256 `741223e08de58b78526fb6bb5cf3557fab90e7a100fbf492bf7b5c413bc43535` |
+## 2026-11-30 — P0: preço autoritativo do Kit Maker no servidor
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261128220000` | `kit_quote_server_authoritative_price` | `cd26c3232e99dd5821a421e103388d8aa36d77f97a2e667c54abad57127b21c2` | pendente de aplicação (Regra 8) — PR aberta aguardando o dono. Apply: `db-apply-migration.yml` com `version=20261128220000`, `approved_by=adm01-debug`. Motivo: `create_kit_quote_transactional` repassava `unit_price`/`subtotal`/`total` do JSON do navegador direto para `quote_items` e `quotes`, então um kit montado com preço antigo (ou um payload adulterado) gravava orçamento abaixo do catálogo. A migration adiciona `public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)` (`SECURITY DEFINER`, `search_path = pg_catalog, public`) que valida item a item contra `products.sale_price` em centavos (produto existente, `is_active` verdadeiro, não deletado, preço não nulo, `unit_price` e `subtotal` iguais ao catálogo) e confere `quotes.total` contra `Σ unit_price × quantity + Σ personalization_cost + discount_amount + shipping_cost`; qualquer divergência levanta SQLSTATE 23514 com mensagem que nomeia o item. `personalization_cost` já é o total da personalização (o cliente usa `itemPersonalizationCost`) e `personalizations[]` é o detalhamento, então só o primeiro é somado para não dobrar. O wrapper chama a validadora ANTES do writer genérico — recusa aborta a transação inteira — e depois reconcilia `quotes.total` com o valor do servidor, preservando `tags`, `artwork_urls` e `product_variant_id`. O writer genérico `create_quote_transactional` fica intocado (contrato auditado da #20260912150000). Testada em réplica PostgreSQL 16 descartável com `anon`/`authenticated`/`service_role`, `auth.uid()` e os dois writers: T1 preço correto cria com total 70; unit_price forjado, subtotal divergente, produto inativo, produto sem preço, total adulterado e produto inexistente -> 23514; personalização 50+15 = 65 passa e 85 -> 23514; idempotência devolve o mesmo orçamento para o mesmo `_request_id`; `anon` sem EXECUTE. Rollback em `supabase/rollbacks/20261128220000_rollback.sql` (sha256 `4d40c1a4ec900a9d8c10686d1794188889466f97a41114fb33f2da7ee1cfd8b3`) — após aplicar o rollback a validadora some e o payload forjado volta a passar, confirmando ida-e-volta. |
+| `20261128211500` | `mirror_mcp_kv_vault_search_path` | aplicada em producao antes da migration - este arquivo espelha o estado real (4 funcoes mcp_kv_*, checagem via Vault, sem segredo literal); sha256 `a5e43a244e7f278dd654e1d06a3a665fb449e1197ee200f496219e1955c14f35` |
+| `20261128160000` | `fix_anon_reachable_policies_sensitive_tables` | pendente — reaplica ~25 policies das 6 tabelas sensiveis com `TO authenticated` (predicado original preservado); aplicar via db-apply-migration.yml após merge da PR #4213 |
