@@ -1410,7 +1410,15 @@ function comparableFunctionText(text) {
   if (!text) return text;
   const as = text.indexOf(' as $$');
   if (as < 0) return text.replace(/,\s*/g, ' ');
-  const head = sortHeaderAttributes(text.slice(0, as).replace(/,\s*/g, ' ').replace(/'/g, ''));
+  // `SET search_path TO 'a', 'b'` (dump/ALTER) e `SET search_path = a, b` (migration)
+  // sao a mesma clausula: o `pg_dump` sempre emite `TO`, o SQL escrito a mao usa `=`.
+  const head = sortHeaderAttributes(
+    text
+      .slice(0, as)
+      .replace(/,\s*/g, ' ')
+      .replace(/'/g, '')
+      .replace(/\bto\b/g, '='),
+  );
   return `${head}${text.slice(as)}`;
 }
 
