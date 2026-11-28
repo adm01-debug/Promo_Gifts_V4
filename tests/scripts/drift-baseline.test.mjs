@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   REPLAY_PIPELINE_REWRITES,
+  splitDiffStatements,
   REPLAY_SEED_NAME,
   REPLAY_SEED_SQL,
   byCodeUnit,
@@ -430,6 +431,34 @@ describe('dropDumpLossyViewsPolicies', () => {
     expect(res.sql).not.toContain('v_b');
   });
 
+  it('splitDiffStatements nao parte a funcao quando o CR do tag de fechamento sobrevive', () => {
+    // supabase db diff mistura LF e CRLF: o tag de fechamento chega com CR preso
+    // e, sem normalizar, o statement era cortado no ';' interno do corpo.
+    const CR = String.fromCharCode(13);
+    const nl = String.fromCharCode(10);
+    const sql = [
+      'CREATE OR REPLACE FUNCTION public.f(a text)',
+      ' RETURNS jsonb',
+      ' LANGUAGE plpgsql',
+      'AS $function$' + CR,
+      'begin',
+      "  raise exception 'forbidden';" + CR,
+      '  return null;' + CR,
+      'end;' + CR,
+      '$function$',
+      ';',
+    ].join(nl);
+    const stmts = splitDiffStatements(sql);
+    expect(stmts).toHaveLength(1);
+    expect(stmts[0]).toContain('public.f(a text)');
+    expect(stmts[0]).toContain('return null;');
+  });
+
+  it('splitDiffStatements aceita o ponto e virgula do db diff numa linha propria', () => {
+    const nl = String.fromCharCode(10);
+    const sql = ['create view "public"."v" as select 1;', 'create table "public"."t" (id int);'].join(nl);
+    expect(splitDiffStatements(sql)).toHaveLength(2);
+  });
   it('filterDiff descarta statement que sobra só com ponto e vírgula', () => {
     expect(filterDiff(';\n', [])).toEqual([]);
   });
@@ -1017,6 +1046,30 @@ ${alter}`;
 
   it('extractFunctionStatements ignora CREATE FUNCTION sem corpo em dollar-quote', () => {
     expect(extractFunctionStatements("CREATE FUNCTION f() RETURNS int AS 'select 1' LANGUAGE sql;")).toEqual([]);
+  });
+});
+
+describe('comparableFunctionText — SET ... TO vs SET ... =', () => {
+  const shadow = `CREATE OR REPLACE FUNCTION public.kv_get(p_secret text) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path = public
+    AS $$ SELECT 1::jsonb $$;`;
+  const remote = `CREATE OR REPLACE FUNCTION public.kv_get(p_secret text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$ SELECT 1::jsonb $function$
+;
+`;
+
+  it('trata SET search_path TO e SET search_path = como o mesmo atributo', () => {
+    expect(dropDumpLossyFunctions(remote, shadow).dropped).toEqual(['public.kv_get(p_secret text)']);
+  });
+
+  it('search_path diferente continua sendo drift', () => {
+    const outro = remote.replace("TO 'public'", "TO 'pg_catalog', 'public'");
+    expect(dropDumpLossyFunctions(outro, shadow).dropped).toEqual([]);
   });
 });
 
