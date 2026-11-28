@@ -19,9 +19,6 @@ const StockHistoryChart = lazyWithRetry(() =>
 const SalesHistoryChart = lazyWithRetry(() =>
   import('@/components/products/SalesHistoryChart').then((m) => ({ default: m.SalesHistoryChart })),
 );
-const PriceHistoryChart = lazyWithRetry(() =>
-  import('@/components/products/PriceHistoryChart').then((m) => ({ default: m.PriceHistoryChart })),
-);
 const SupplierComparisonModal = lazyWithRetry(() =>
   import('@/components/compare/SupplierComparisonModal').then((m) => ({
     default: m.SupplierComparisonModal,
@@ -61,16 +58,8 @@ import { FloatingCompareBar } from '@/components/compare/FloatingCompareBar';
 import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
-import { usePriceHistory } from '@/hooks/products/usePriceHistory';
-
-const PRICE_CHANGE_LABELS: Record<string, string> = {
-  cost_update: 'custo atualizado',
-  markup_update: 'markup atualizado',
-  api_sync: 'sincronização automática',
-  manual_adjustment: 'ajuste manual',
-  price_correction: 'correção de preço',
-};
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
+import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -97,7 +86,6 @@ export default function ProductDetail() {
   const { data, isLoading, isError } = useProduct(id || '');
   const product = data as Product | null | undefined;
   const priceHistoryVariantId = selectedVariation?.id ?? product?.variations?.[0]?.id ?? null;
-  const priceHistory = usePriceHistory(priceHistoryVariantId);
   const { data: supplierTrust } = useSupplierTrust(id);
   const { data: similarItems = [] } = useSimilarProducts(product);
 
@@ -436,18 +424,7 @@ export default function ProductDetail() {
           </Suspense>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:gap-6">
-          <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
-            <PriceHistoryChart
-              data={priceHistory.data?.points ?? []}
-              title={
-                priceHistory.data?.lastChangeType
-                  ? `Histórico de Preços — ${PRICE_CHANGE_LABELS[priceHistory.data.lastChangeType] ?? priceHistory.data.lastChangeType}`
-                  : 'Histórico de Preços'
-              }
-            />
-          </Suspense>
-        </div>
+        <ProductPriceHistorySection variantId={priceHistoryVariantId} />
 
         <Suspense fallback={<ModalSkeleton />}>
           <SupplierComparisonModal
