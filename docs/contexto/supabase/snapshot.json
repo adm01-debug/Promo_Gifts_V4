@@ -143348,7 +143348,7 @@
               "hits": 4
             },
             {
-              "file": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+              "file": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
               "hits": 3
             }
           ],
@@ -165768,6 +165768,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.profiles.trg_profiles_guard_privileged_columns"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public"
+        ],
+        "definition": null,
+        "definition_sha": "fafdf0c680af876c",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_profiles_guard_privileged_columns",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_name text",
         "callers": {
           "code": [
@@ -183053,8 +183090,8 @@
               "hits": 7
             },
             {
-              "file": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
-              "hits": 2
+              "file": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+              "hits": 3
             }
           ],
           "code_total_files": 16,
@@ -183579,9 +183616,13 @@
             {
               "file": "supabase/migrations/20260922170000_signup_identity_safe_default.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [],
           "triggers": [
@@ -184893,7 +184934,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 107,
+          "code_total_files": 106,
           "cron": [],
           "db": [
             "public.enforce_user_id_owner",
@@ -185638,13 +185679,9 @@
             {
               "file": "supabase/migrations/20260716140340_perf_multiple_permissive_policies.sql",
               "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
-              "hits": 7
             }
           ],
-          "code_total_files": 23,
+          "code_total_files": 22,
           "cron": [],
           "db": [
             "public.fn_generate_trends_insights",
@@ -185871,9 +185908,13 @@
             {
               "file": "supabase/migrations/20261018000042_e042_fix_policies_public_lote1.sql",
               "hits": 7
+            },
+            {
+              "file": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+              "hits": 25
             }
           ],
-          "code_total_files": 19,
+          "code_total_files": 20,
           "cron": [],
           "db": [
             "public.fn_run_smoke_tests"
@@ -196095,8 +196136,8 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
-              "hits": 3
+              "file": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+              "hits": 4
             }
           ],
           "code_total_files": 30,
@@ -243086,9 +243127,24 @@
         "version": "20261127170000"
       },
       {
+        "name": "drop_public_read_component_media",
+        "statements": null,
+        "version": "20261128120000"
+      },
+      {
+        "name": "rls_initplan_policies_restantes",
+        "statements": null,
+        "version": "20261128130000"
+      },
+      {
         "name": "mirror_mcp_kv_vault_search_path",
         "statements": null,
         "version": "20261128211500"
+      },
+      {
+        "name": "rls_paridade_viva_e_trava_catalogo_profiles",
+        "statements": null,
+        "version": "20261129000600"
       }
     ],
     "policies": [
@@ -243699,11 +243755,11 @@
         "name": "attribute_definitions_delete_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "attribute_definitions",
-        "using": "(organization_id IN ( SELECT attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "is_org_owner_or_admin(organization_id)",
         "with_check": null
       },
       {
@@ -243711,12 +243767,12 @@
         "name": "attribute_definitions_insert_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "attribute_definitions",
         "using": null,
-        "with_check": "(organization_id IN ( SELECT attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "SELECT",
@@ -243735,12 +243791,12 @@
         "name": "attribute_definitions_update_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "attribute_definitions",
-        "using": "(organization_id IN ( SELECT attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
-        "with_check": null
+        "using": "is_org_owner_or_admin(organization_id)",
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "SELECT",
@@ -243771,11 +243827,11 @@
         "name": "attribute_groups_delete_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "attribute_groups",
-        "using": "(organization_id IN ( SELECT attribute_groups.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "is_org_owner_or_admin(organization_id)",
         "with_check": null
       },
       {
@@ -243783,12 +243839,12 @@
         "name": "attribute_groups_insert_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "attribute_groups",
         "using": null,
-        "with_check": "(organization_id IN ( SELECT attribute_groups.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "SELECT",
@@ -243807,12 +243863,12 @@
         "name": "attribute_groups_update_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "attribute_groups",
-        "using": "(organization_id IN ( SELECT attribute_groups.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
-        "with_check": null
+        "using": "is_org_owner_or_admin(organization_id)",
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "INSERT",
@@ -248045,11 +248101,11 @@
         "name": "mt_delete",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "material_types",
-        "using": "(organization_id IN ( SELECT material_types.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "is_org_owner_or_admin(organization_id)",
         "with_check": null
       },
       {
@@ -248057,35 +248113,35 @@
         "name": "mt_insert",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "material_types",
         "using": null,
-        "with_check": "(organization_id IN ( SELECT material_types.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "UPDATE",
         "name": "mt_update",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "material_types",
-        "using": "(organization_id IN ( SELECT material_types.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
-        "with_check": null
+        "using": "is_org_owner_or_admin(organization_id)",
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "DELETE",
         "name": "mv_delete",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "material_variations",
-        "using": "(organization_id IN ( SELECT material_variations.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "is_org_owner_or_admin(organization_id)",
         "with_check": null
       },
       {
@@ -248093,12 +248149,12 @@
         "name": "mv_insert",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "material_variations",
         "using": null,
-        "with_check": "(organization_id IN ( SELECT material_variations.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "SELECT",
@@ -248117,12 +248173,12 @@
         "name": "mv_update",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "material_variations",
-        "using": "(organization_id IN ( SELECT material_variations.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
-        "with_check": null
+        "using": "is_org_owner_or_admin(organization_id)",
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "SELECT",
@@ -248813,7 +248869,7 @@
         "name": "orders_delete",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "orders",
@@ -248837,7 +248893,7 @@
         "name": "orders_select",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "orders",
@@ -248849,7 +248905,7 @@
         "name": "orders_update",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "orders",
@@ -251209,12 +251265,12 @@
         "name": "profiles_insert",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "profiles",
         "using": null,
-        "with_check": "((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) AND (( SELECT ( SELECT auth.uid() AS uid) AS uid) = id))"
+        "with_check": "((( SELECT auth.uid() AS uid) = user_id) AND (( SELECT auth.uid() AS uid) = id))"
       },
       {
         "cmd": "SELECT",
@@ -251233,12 +251289,12 @@
         "name": "profiles_update",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "profiles",
-        "using": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)",
-        "with_check": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)"
+        "using": "(( SELECT auth.uid() AS uid) = user_id)",
+        "with_check": "(( SELECT auth.uid() AS uid) = user_id)"
       },
       {
         "cmd": "SELECT",
@@ -251730,18 +251786,18 @@
         "schema": "public",
         "table": "quotes",
         "using": null,
-        "with_check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
+        "with_check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid))))"
       },
       {
         "cmd": "SELECT",
         "name": "quotes_select_scope",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "quotes",
-        "using": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR (assigned_to = ( SELECT auth.uid() AS uid))))",
         "with_check": null
       },
       {
@@ -251749,12 +251805,12 @@
         "name": "quotes_update_scope",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "quotes",
-        "using": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
-        "with_check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
+        "using": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR (assigned_to = ( SELECT auth.uid() AS uid))))",
+        "with_check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR (assigned_to = ( SELECT auth.uid() AS uid))))"
       },
       {
         "cmd": "DELETE",
@@ -252928,11 +252984,11 @@
         "name": "supplier_attribute_definitions_delete_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "supplier_attribute_definitions",
-        "using": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "is_org_owner_or_admin(organization_id)",
         "with_check": null
       },
       {
@@ -252940,12 +252996,12 @@
         "name": "supplier_attribute_definitions_insert_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "supplier_attribute_definitions",
         "using": null,
-        "with_check": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "SELECT",
@@ -252964,12 +253020,12 @@
         "name": "supplier_attribute_definitions_update_policy",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "supplier_attribute_definitions",
-        "using": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
-        "with_check": null
+        "using": "is_org_owner_or_admin(organization_id)",
+        "with_check": "is_org_owner_or_admin(organization_id)"
       },
       {
         "cmd": "SELECT",
@@ -253157,11 +253213,11 @@
         "name": "sm_delete",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "supplier_materials",
-        "using": "(supplier_id IN ( SELECT suppliers.id\n   FROM suppliers\n  WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id\n           FROM profiles\n          WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+        "using": "(supplier_id IN ( SELECT s.id\n   FROM suppliers s\n  WHERE is_org_owner_or_admin(s.organization_id)))",
         "with_check": null
       },
       {
@@ -253169,12 +253225,12 @@
         "name": "sm_insert",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "supplier_materials",
         "using": null,
-        "with_check": "(supplier_id IN ( SELECT suppliers.id\n   FROM suppliers\n  WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id\n           FROM profiles\n          WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))"
+        "with_check": "(supplier_id IN ( SELECT s.id\n   FROM suppliers s\n  WHERE is_org_owner_or_admin(s.organization_id)))"
       },
       {
         "cmd": "SELECT",
@@ -253193,12 +253249,12 @@
         "name": "sm_update",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "supplier_materials",
-        "using": "(supplier_id IN ( SELECT suppliers.id\n   FROM suppliers\n  WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id\n           FROM profiles\n          WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
-        "with_check": null
+        "using": "(supplier_id IN ( SELECT s.id\n   FROM suppliers s\n  WHERE is_org_owner_or_admin(s.organization_id)))",
+        "with_check": "(supplier_id IN ( SELECT s.id\n   FROM suppliers s\n  WHERE is_org_owner_or_admin(s.organization_id)))"
       },
       {
         "cmd": "SELECT",
@@ -255182,7 +255238,7 @@
         ],
         "schema": "public",
         "table": "webhook_dispatcher_log",
-        "using": "(EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (profiles.role = 'admin'::text))))",
+        "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'dev'::app_role))",
         "with_check": null
       },
       {
@@ -255388,18 +255444,6 @@
         "table": "objects",
         "using": null,
         "with_check": "((bucket_id = 'product-videos'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))"
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Anyone can read component media",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "public"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "(bucket_id = 'component-media'::text)",
-        "with_check": null
       },
       {
         "cmd": "SELECT",
@@ -267157,6 +267201,17 @@
         "status": "enabled",
         "table": "profiles",
         "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_profiles_guard_privileged_columns BEFORE INSERT OR UPDATE ON profiles FOR EACH ROW EXECUTE FUNCTION fn_profiles_guard_privileged_columns()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.fn_profiles_guard_privileged_columns",
+        "level": "ROW",
+        "name": "trg_profiles_guard_privileged_columns",
+        "schema": "public",
+        "status": "enabled",
+        "table": "profiles",
+        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER set_updated_at_trigger BEFORE UPDATE ON property_definitions FOR EACH ROW EXECUTE FUNCTION set_updated_at()",

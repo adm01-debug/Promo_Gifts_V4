@@ -62,8 +62,8 @@
 |---|---|
 | comando | DELETE |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `(organization_id IN ( SELECT attribute_groups.organization_id    FROM profiles   WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))` |
+| roles | authenticated |
+| USING | `is_org_owner_or_admin(organization_id)` |
 | WITH CHECK |  |
 
 ### `attribute_groups_insert_policy`
@@ -72,9 +72,9 @@
 |---|---|
 | comando | INSERT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING |  |
-| WITH CHECK | `(organization_id IN ( SELECT attribute_groups.organization_id    FROM profiles   WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))` |
+| WITH CHECK | `is_org_owner_or_admin(organization_id)` |
 
 ### `attribute_groups_select_policy`
 
@@ -92,9 +92,9 @@
 |---|---|
 | comando | UPDATE |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `(organization_id IN ( SELECT attribute_groups.organization_id    FROM profiles   WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))` |
-| WITH CHECK |  |
+| roles | authenticated |
+| USING | `is_org_owner_or_admin(organization_id)` |
+| WITH CHECK | `is_org_owner_or_admin(organization_id)` |
 
 
 ## Triggers

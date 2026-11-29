@@ -84,9 +84,9 @@
 |---|---|
 | comando | INSERT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING |  |
-| WITH CHECK | `((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) AND (( SELECT ( SELECT auth.uid() AS uid) AS uid) = id))` |
+| WITH CHECK | `((( SELECT auth.uid() AS uid) = user_id) AND (( SELECT auth.uid() AS uid) = id))` |
 
 ### `profiles_select`
 
@@ -104,9 +104,9 @@
 |---|---|
 | comando | UPDATE |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
-| WITH CHECK | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
+| roles | authenticated |
+| USING | `(( SELECT auth.uid() AS uid) = user_id)` |
+| WITH CHECK | `(( SELECT auth.uid() AS uid) = user_id)` |
 
 
 ## Triggers
@@ -117,6 +117,7 @@
 | trg_audit_profiles | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_audit_row_change |
 | trg_auto_assign_org | AFTER | INSERT | ROW | enabled | public.fn_auto_assign_org_on_profile |
 | trg_grant_default_role | AFTER | INSERT | ROW | enabled | public.fn_grant_default_role_on_profile |
+| trg_profiles_guard_privileged_columns | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_profiles_guard_privileged_columns |
 
 
 ## Grants

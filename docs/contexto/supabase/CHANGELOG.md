@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-29 01:47 UTC
+
+- **functions** adicionado (1): `public.fn_profiles_guard_privileged_columns()`
+- **functions** alterado (7): `public.can_view_all_sales()`, `public.get_user_org_ids(_user_id uuid)`, `public.handle_new_user()`, `public.is_admin_or_above(_user_id uuid)`, `public.is_manager_or_admin()`, `public.is_org_owner_or_admin(org_id uuid)`, `public.user_is_org_member(org_id uuid)`
+- **migrations** adicionado (3): `20261128120000_drop_public_read_component_media`, `20261128130000_rls_initplan_policies_restantes`, `20261129000600_rls_paridade_viva_e_trava_catalogo_profiles`
+- **policies (RLS)** removido (1): `storage.objects.Anyone can read component media`
+- **policies (RLS)** alterado (27): `public.attribute_definitions.attribute_definitions_delete_policy`, `public.attribute_definitions.attribute_definitions_insert_policy`, `public.attribute_definitions.attribute_definitions_update_policy`, `public.attribute_groups.attribute_groups_delete_policy`, `public.attribute_groups.attribute_groups_insert_policy`, `public.attribute_groups.attribute_groups_update_policy`, `public.material_types.mt_delete`, `public.material_types.mt_insert`, `public.material_types.mt_update`, `public.material_variations.mv_delete`, `public.material_variations.mv_insert`, `public.material_variations.mv_update`, `public.orders.orders_delete`, `public.orders.orders_select`, `public.orders.orders_update`, `public.profiles.profiles_insert`, `public.profiles.profiles_update`, `public.quotes.org_members_create_quotes`, `public.quotes.quotes_select_scope`, `public.quotes.quotes_update_scope`, `public.supplier_attribute_definitions.supplier_attribute_definitions_delete_policy`, `public.supplier_attribute_definitions.supplier_attribute_definitions_insert_policy`, `public.supplier_attribute_definitions.supplier_attribute_definitions_update_policy`, `public.supplier_materials.sm_delete`, `public.supplier_materials.sm_insert`, `public.supplier_materials.sm_update`, `public.webhook_dispatcher_log.Admins podem ler dispatcher_log`
+- **triggers** adicionado (1): `public.profiles.trg_profiles_guard_privileged_columns`
+
 ## 2026-11-29 00:42 UTC
 
 - **functions** alterado (1): `public.fn_log_price_change()`

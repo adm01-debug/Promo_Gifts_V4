@@ -61,8 +61,8 @@
 |---|---|
 | comando | DELETE |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `(supplier_id IN ( SELECT suppliers.id    FROM suppliers   WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id            FROM profiles           WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |
+| roles | authenticated |
+| USING | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE is_org_owner_or_admin(s.organization_id)))` |
 | WITH CHECK |  |
 
 ### `sm_insert`
@@ -71,9 +71,9 @@
 |---|---|
 | comando | INSERT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING |  |
-| WITH CHECK | `(supplier_id IN ( SELECT suppliers.id    FROM suppliers   WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id            FROM profiles           WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |
+| WITH CHECK | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE is_org_owner_or_admin(s.organization_id)))` |
 
 ### `sm_select`
 
@@ -91,9 +91,9 @@
 |---|---|
 | comando | UPDATE |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `(supplier_id IN ( SELECT suppliers.id    FROM suppliers   WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id            FROM profiles           WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |
-| WITH CHECK |  |
+| roles | authenticated |
+| USING | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE is_org_owner_or_admin(s.organization_id)))` |
+| WITH CHECK | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE is_org_owner_or_admin(s.organization_id)))` |
 
 
 ## Triggers
