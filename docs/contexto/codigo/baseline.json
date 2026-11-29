@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "63cc306b84c48ca120a9358c1c8a78ab18321828",
+  "commit": "fdaba0a281c7e3c92022941112006e89d07591de",
   "branch": "main",
-  "data_commit": "2026-11-29T00:09:50Z",
+  "data_commit": "2026-11-28T22:08:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "fdaba0a",
+    "data": "2026-11-28",
+    "assunto": "fix(db): substitui migration pendente que afrouxava RLS e trava catálogo e profiles (#4227)"
+   },
    {
     "sha": "63cc306",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "bccc697",
     "data": "2026-11-26",
     "assunto": "docs: auditoria das ~110 branches locais (30 arquivos triados) (#4199)"
-   },
-   {
-    "sha": "f60668c",
-    "data": "2026-11-26",
-    "assunto": "chore: gate que cruza RPC service_role-only com consumidor em src/ (#4189)"
    }
   ],
-  "arquivos_mudados_7d": 420,
+  "arquivos_mudados_7d": 422,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -250,12 +250,12 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/lib/freight/index.ts",
+    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     "mudancas": 8
    },
    {
-    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    "mudancas": 7
+    "arquivo": "src/lib/freight/index.ts",
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
@@ -301,16 +301,16 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 219
+    "commits": 220
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 81
+    "commits": 80
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11405,
+  "arquivos_total": 11406,
   "arquivos_codigo": 5757,
   "linhas_codigo": 1092568,
   "rotas": 143,
@@ -321,7 +321,7 @@
   "componentes": 1300,
   "hooks": 656,
   "edge_functions": 112,
-  "tabelas": 534,
+  "tabelas": 536,
   "migrations": 3152,
   "cron_jobs": 122,
   "testes": 2751,

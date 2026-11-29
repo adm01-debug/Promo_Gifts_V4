@@ -11,7 +11,7 @@
  "migrations": 3152,
  "seeds": [],
  "avisos": [
-  "325 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "326 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -798,6 +798,7 @@
   "fn_product_name_quality_score",
   "fn_products_capture_manual_edits",
   "fn_products_quality_dashboard",
+  "fn_profiles_guard_privileged_columns",
   "fn_promote_category_fallback",
   "fn_promote_kit_component_padronizacao",
   "fn_promote_kit_ficha_staging",
@@ -2799,6 +2800,13 @@
    "evento": "update",
    "tabela": "profiles",
    "funcao": "prevent_role_self_update"
+  },
+  {
+   "nome": "trg_profiles_guard_privileged_columns",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "profiles",
+   "funcao": "fn_profiles_guard_privileged_columns"
   },
   {
    "nome": "update_profiles_updated_at",
@@ -8144,7 +8152,26 @@
   "attribute_definitions": {
    "colunas": {},
    "rls": false,
-   "policies": [],
+   "policies": [
+    {
+     "nome": "attribute_definitions_delete_policy",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "attribute_definitions_insert_policy",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "attribute_definitions_update_policy",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
    "indices": [
     {
      "nome": "idx_attribute_definitions_group_id",
@@ -8338,6 +8365,38 @@
    "triggers": [
     "trg_aeq_updated_at"
    ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "attribute_groups": {
+   "colunas": {},
+   "rls": false,
+   "policies": [
+    {
+     "nome": "attribute_groups_delete_policy",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "attribute_groups_insert_policy",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "attribute_groups_update_policy",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -12778,12 +12837,6 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Admins can manage companies",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Authenticated users can view companies",
      "comando": "select",
      "para": "authenticated",
@@ -12810,18 +12863,6 @@
     {
      "nome": "companies_select_authenticated",
      "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Sellers can create companies",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Sellers can update companies",
-     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -13177,12 +13218,6 @@
    },
    "rls": true,
    "policies": [
-    {
-     "nome": "Authenticated users can manage contacts",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
     {
      "nome": "Authenticated users can view contacts",
      "comando": "select",
@@ -22986,6 +23021,24 @@
      "comando": "select",
      "para": "anon,authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "mt_delete",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "mt_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "mt_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [],
@@ -23002,7 +23055,26 @@
   "material_variations": {
    "colunas": {},
    "rls": false,
-   "policies": [],
+   "policies": [
+    {
+     "nome": "mv_delete",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "mv_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "mv_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
    "indices": [
     {
      "nome": "idx_material_variations_type_id",
@@ -27053,14 +27125,8 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Admins can delete orders",
+     "nome": "orders_delete",
      "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Authenticated users can create orders",
-     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -27126,36 +27192,6 @@
     },
     {
      "nome": "org_members_view_orders",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Sellers can create orders",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Sellers can update their own orders",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Sellers can view their own orders",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Users can update own orders",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Users can view own orders",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -37384,19 +37420,7 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Admins can update all profiles",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Admins can view all profiles",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Managers can view department profiles",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -37474,6 +37498,7 @@
     "trg_auto_assign_org",
     "trg_auto_assign_promo_brindes",
     "trg_prevent_role_self_update",
+    "trg_profiles_guard_privileged_columns",
     "update_profiles_updated_at"
    ],
    "sem_rls": false,
@@ -39912,18 +39937,6 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Admins can delete quotes",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Authenticated users can create quotes",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "org_admins_delete_quotes",
      "comando": "delete",
      "para": "authenticated",
@@ -39966,12 +39979,6 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Sellers can delete their own quotes",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Sellers can update their own quotes",
      "comando": "update",
      "para": "authenticated",
@@ -39979,18 +39986,6 @@
     },
     {
      "nome": "Sellers can view their own quotes",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Users can update own quotes",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Users can view own quotes",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -45588,7 +45583,26 @@
   "supplier_attribute_definitions": {
    "colunas": {},
    "rls": false,
-   "policies": [],
+   "policies": [
+    {
+     "nome": "supplier_attribute_definitions_delete_policy",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "supplier_attribute_definitions_insert_policy",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "supplier_attribute_definitions_update_policy",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
    "indices": [
     {
      "nome": "idx_supplier_attribute_definitions_organization_id",
@@ -45999,6 +46013,38 @@
      "unico": false
     }
    ],
+   "fks": [],
+   "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "supplier_materials": {
+   "colunas": {},
+   "rls": false,
+   "policies": [
+    {
+     "nome": "sm_delete",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "sm_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "sm_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
    "fks": [],
    "criada_em": null,
    "usada_no_front": 0,

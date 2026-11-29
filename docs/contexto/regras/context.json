@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "63cc306b84c48ca120a9358c1c8a78ab18321828",
+  "sha": "fdaba0a281c7e3c92022941112006e89d07591de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 00:21 UTC",
-  "files_total": 11337,
-  "code_files": 9309,
-  "code_lines": 1326098
+  "generated_at": "2026-11-29 01:11 UTC",
+  "files_total": 11338,
+  "code_files": 9310,
+  "code_lines": 1326302
  },
  "version": "1.3.2",
- "facts_hash": "ed7e7112985620ed",
+ "facts_hash": "70edefbf0ca14dd5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1134,7 +1134,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3553,
+   ".sql": 3554,
    ".ts": 3218,
    ".tsx": 2055,
    ".mjs": 464,
@@ -44553,26 +44553,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "attribute_definitions_delete_policy",
-    "table": "attribute_definitions",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_definitions_insert_policy",
-    "table": "attribute_definitions",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "attribute_definitions_select_policy",
     "table": "attribute_definitions",
     "cmd": "SELECT",
@@ -44583,49 +44563,9 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "attribute_definitions_update_policy",
-    "table": "attribute_definitions",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_groups_delete_policy",
-    "table": "attribute_groups",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_groups_insert_policy",
-    "table": "attribute_groups",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "attribute_groups_select_policy",
     "table": "attribute_groups",
     "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_groups_update_policy",
-    "table": "attribute_groups",
-    "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
     "using": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
@@ -44913,69 +44853,9 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "mt_delete",
-    "table": "material_types",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mt_insert",
-    "table": "material_types",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mt_update",
-    "table": "material_types",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mv_delete",
-    "table": "material_variations",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mv_insert",
-    "table": "material_variations",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "mv_select",
     "table": "material_variations",
     "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mv_update",
-    "table": "material_variations",
-    "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
     "using": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
@@ -45029,16 +44909,6 @@
     "roles": "public",
     "mode": "permissive",
     "using": "(EXISTS ( SELECT 1 FROM \"public\".\"orders\" \"o\" WHERE ((\"o\".\"id\" = \"order_items\".\"order_id\") AND \"public\".\"is_org_owner_or_admin\"(\"o\".\"organization_id\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "orders_delete",
-    "table": "orders",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "\"public\".\"is_org_owner_or_admin\"(\"organization_id\")",
     "check": "",
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
@@ -45593,26 +45463,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "sm_delete",
-    "table": "supplier_materials",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "sm_insert",
-    "table": "supplier_materials",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "sm_select",
     "table": "supplier_materials",
     "cmd": "SELECT",
@@ -45623,49 +45473,9 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "sm_update",
-    "table": "supplier_materials",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "supplier_attribute_definitions_delete_policy",
-    "table": "supplier_attribute_definitions",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "supplier_attribute_definitions_insert_policy",
-    "table": "supplier_attribute_definitions",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "supplier_attribute_definitions_select_policy",
     "table": "supplier_attribute_definitions",
     "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "supplier_attribute_definitions_update_policy",
-    "table": "supplier_attribute_definitions",
-    "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
     "using": "(\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
@@ -49113,6 +48923,16 @@
     "src": "supabase/migrations/20260712231546_magazine_fix_indexes_and_rls_initplan.sql"
    },
    {
+    "name": "profiles_select",
+    "table": "profiles",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(( SELECT auth.uid() AS uid) = user_id) OR is_admin_or_above(( SELECT auth.uid() AS uid))",
+    "check": "",
+    "src": "supabase/migrations/20260714112808_fix_auth_hydration_rpc_and_rls.sql"
+   },
+   {
     "name": "Users can view their own cached insights",
     "table": "ai_insights_cache",
     "cmd": "SELECT",
@@ -49410,16 +49230,6 @@
     "mode": "permissive",
     "using": "",
     "check": "(SELECT COALESCE(current_setting('request.jwt.claim.role', true), '')) = 'service_role' OR is_admin_or_above((SELECT auth.uid()))",
-    "src": "supabase/migrations/20260716140313_perf_auth_rls_initplan_remaining.sql"
-   },
-   {
-    "name": "Admins podem ler dispatcher_log",
-    "table": "webhook_dispatcher_log",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "EXISTS ( SELECT 1 FROM public.profiles WHERE profiles.id = (SELECT auth.uid()) AND profiles.role = 'admin' )",
-    "check": "",
     "src": "supabase/migrations/20260716140313_perf_auth_rls_initplan_remaining.sql"
    },
    {
@@ -50003,246 +49813,6 @@
     "src": "supabase/migrations/20261120180000_restore_quote_comments_scoped_threads.sql"
    },
    {
-    "name": "quotes_select_scope",
-    "table": "quotes",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()) )",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "quotes_update_scope",
-    "table": "quotes",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()) )",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "profiles_select",
-    "table": "profiles",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "((SELECT auth.uid()) = id) OR is_admin_or_above((SELECT auth.uid()))",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "profiles_update",
-    "table": "profiles",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "(SELECT auth.uid()) = id",
-    "check": "(SELECT auth.uid()) = id",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "profiles_insert",
-    "table": "profiles",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "(SELECT auth.uid()) = id",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Managers can view department profiles",
-    "table": "profiles",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "public.is_manager_or_admin() OR department = (SELECT department FROM public.profiles WHERE id = auth.uid())",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Admins can update all profiles",
-    "table": "profiles",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "public.has_role(auth.uid(), 'admin')",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Users can view own quotes",
-    "table": "quotes",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Authenticated users can create quotes",
-    "table": "quotes",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "auth.role() = 'authenticated'",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Users can update own quotes",
-    "table": "quotes",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Admins can delete quotes",
-    "table": "quotes",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can delete their own quotes",
-    "table": "quotes",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "org_members_create_quotes",
-    "table": "quotes",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "user_is_org_member(organization_id)",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can view their own orders",
-    "table": "orders",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can create orders",
-    "table": "orders",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "seller_id = auth.uid()",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can update their own orders",
-    "table": "orders",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Admins can delete orders",
-    "table": "orders",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Users can view own orders",
-    "table": "orders",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Authenticated users can create orders",
-    "table": "orders",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "auth.role() = 'authenticated'",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Users can update own orders",
-    "table": "orders",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Admins can manage companies",
-    "table": "companies",
-    "cmd": "ALL",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "check": "has_role(auth.uid(), 'admin'::app_role)",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can create companies",
-    "table": "companies",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "auth.uid() IS NOT NULL",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can update companies",
-    "table": "companies",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() IS NOT NULL",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Authenticated users can manage contacts",
-    "table": "company_contacts",
-    "cmd": "ALL",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() IS NOT NULL",
-    "check": "auth.uid() IS NOT NULL",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
     "name": "product_ai_anon_select",
     "table": "product_ai_content",
     "cmd": "SELECT",
@@ -50793,32 +50363,12 @@
     "src": "supabase/rollbacks/20261114170845_rollback.sql"
    },
    {
-    "name": "orders_select",
-    "table": "orders",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "public.user_is_org_member(organization_id)",
-    "check": "",
-    "src": "supabase/rollbacks/20261114170921_rollback.sql"
-   },
-   {
     "name": "orders_insert",
     "table": "orders",
     "cmd": "INSERT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "public.user_is_org_member(organization_id)",
-    "src": "supabase/rollbacks/20261114170921_rollback.sql"
-   },
-   {
-    "name": "orders_update",
-    "table": "orders",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "public.user_is_org_member(organization_id)",
     "check": "public.user_is_org_member(organization_id)",
     "src": "supabase/rollbacks/20261114170921_rollback.sql"
    },
@@ -50901,6 +50451,276 @@
     "using": "",
     "check": "bucket_id = 'mockup-assets' AND (auth.uid())::text = (storage.foldername(name))[1]",
     "src": "supabase/rollbacks/20261128130000_rollback.sql"
+   },
+   {
+    "name": "attribute_definitions_delete_policy",
+    "table": "attribute_definitions",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_definitions_insert_policy",
+    "table": "attribute_definitions",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_definitions_update_policy",
+    "table": "attribute_definitions",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_groups_delete_policy",
+    "table": "attribute_groups",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_groups_insert_policy",
+    "table": "attribute_groups",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_groups_update_policy",
+    "table": "attribute_groups",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mt_delete",
+    "table": "material_types",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mt_insert",
+    "table": "material_types",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mt_update",
+    "table": "material_types",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mv_delete",
+    "table": "material_variations",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mv_insert",
+    "table": "material_variations",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mv_update",
+    "table": "material_variations",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "orders_delete",
+    "table": "orders",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_org_owner_or_admin(organization_id)",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "orders_select",
+    "table": "orders",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT …",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "orders_update",
+    "table": "orders",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT …",
+    "check": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT …",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "profiles_insert",
+    "table": "profiles",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) AND (( SELECT ( SELECT auth.uid() AS uid) AS uid) = id))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "profiles_update",
+    "table": "profiles",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)",
+    "check": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "org_members_create_quotes",
+    "table": "quotes",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "quotes_select_scope",
+    "table": "quotes",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "quotes_update_scope",
+    "table": "quotes",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "supplier_attribute_definitions_delete_policy",
+    "table": "supplier_attribute_definitions",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "supplier_attribute_definitions_insert_policy",
+    "table": "supplier_attribute_definitions",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "supplier_attribute_definitions_update_policy",
+    "table": "supplier_attribute_definitions",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "sm_delete",
+    "table": "supplier_materials",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "sm_insert",
+    "table": "supplier_materials",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "sm_update",
+    "table": "supplier_materials",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "Admins podem ler dispatcher_log",
+    "table": "webhook_dispatcher_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(EXISTS ( SELECT 1 FROM profiles WHERE ((profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (profiles.role = 'admin'::text))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -93839,9 +93659,9 @@
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
    "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
    "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
-   "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+   "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -94005,6 +93825,7 @@
    "supabase/rollbacks/20261128140000_rollback.sql",
    "supabase/rollbacks/20261128211500_rollback.sql",
    "supabase/rollbacks/20261128220000_rollback.sql",
+   "supabase/rollbacks/20261129000600_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -143052,6 +142873,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_profiles_guard_privileged_columns",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -146823,6 +146652,11 @@
     "function": "fn_kit_quote_assert_server_price",
     "msg": "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
     "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "function": "fn_profiles_guard_privileged_columns",
+    "msg": "profiles: role, is_active e organization_id mudam so pelo fluxo administrativo",
+    "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -163034,7 +162868,7 @@
   {
    "module": "supabase/migrations",
    "files": 3151,
-   "lines": 230597,
+   "lines": 230636,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163132,8 +162966,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 164,
-   "lines": 6010,
+   "files": 165,
+   "lines": 6175,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -334612,26 +334446,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "attribute_definitions_delete_policy",
-    "table": "attribute_definitions",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_definitions_insert_policy",
-    "table": "attribute_definitions",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "attribute_definitions_select_policy",
     "table": "attribute_definitions",
     "cmd": "SELECT",
@@ -334642,49 +334456,9 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "attribute_definitions_update_policy",
-    "table": "attribute_definitions",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_groups_delete_policy",
-    "table": "attribute_groups",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_groups_insert_policy",
-    "table": "attribute_groups",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "attribute_groups_select_policy",
     "table": "attribute_groups",
     "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_groups_update_policy",
-    "table": "attribute_groups",
-    "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
     "using": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
@@ -334972,69 +334746,9 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "mt_delete",
-    "table": "material_types",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mt_insert",
-    "table": "material_types",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mt_update",
-    "table": "material_types",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mv_delete",
-    "table": "material_variations",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mv_insert",
-    "table": "material_variations",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "mv_select",
     "table": "material_variations",
     "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mv_update",
-    "table": "material_variations",
-    "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
     "using": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
@@ -335088,16 +334802,6 @@
     "roles": "public",
     "mode": "permissive",
     "using": "(EXISTS ( SELECT 1 FROM \"public\".\"orders\" \"o\" WHERE ((\"o\".\"id\" = \"order_items\".\"order_id\") AND \"public\".\"is_org_owner_or_admin\"(\"o\".\"organization_id\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "orders_delete",
-    "table": "orders",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "\"public\".\"is_org_owner_or_admin\"(\"organization_id\")",
     "check": "",
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
@@ -335652,26 +335356,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "sm_delete",
-    "table": "supplier_materials",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "sm_insert",
-    "table": "supplier_materials",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "sm_select",
     "table": "supplier_materials",
     "cmd": "SELECT",
@@ -335682,49 +335366,9 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "sm_update",
-    "table": "supplier_materials",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "supplier_attribute_definitions_delete_policy",
-    "table": "supplier_attribute_definitions",
-    "cmd": "DELETE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "supplier_attribute_definitions_insert_policy",
-    "table": "supplier_attribute_definitions",
-    "cmd": "INSERT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "",
-    "check": "(\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "supplier_attribute_definitions_select_policy",
     "table": "supplier_attribute_definitions",
     "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "supplier_attribute_definitions_update_policy",
-    "table": "supplier_attribute_definitions",
-    "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
     "using": "(\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
@@ -339172,6 +338816,16 @@
     "src": "supabase/migrations/20260712231546_magazine_fix_indexes_and_rls_initplan.sql"
    },
    {
+    "name": "profiles_select",
+    "table": "profiles",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(( SELECT auth.uid() AS uid) = user_id) OR is_admin_or_above(( SELECT auth.uid() AS uid))",
+    "check": "",
+    "src": "supabase/migrations/20260714112808_fix_auth_hydration_rpc_and_rls.sql"
+   },
+   {
     "name": "Users can view their own cached insights",
     "table": "ai_insights_cache",
     "cmd": "SELECT",
@@ -339469,16 +339123,6 @@
     "mode": "permissive",
     "using": "",
     "check": "(SELECT COALESCE(current_setting('request.jwt.claim.role', true), '')) = 'service_role' OR is_admin_or_above((SELECT auth.uid()))",
-    "src": "supabase/migrations/20260716140313_perf_auth_rls_initplan_remaining.sql"
-   },
-   {
-    "name": "Admins podem ler dispatcher_log",
-    "table": "webhook_dispatcher_log",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "EXISTS ( SELECT 1 FROM public.profiles WHERE profiles.id = (SELECT auth.uid()) AND profiles.role = 'admin' )",
-    "check": "",
     "src": "supabase/migrations/20260716140313_perf_auth_rls_initplan_remaining.sql"
    },
    {
@@ -340062,246 +339706,6 @@
     "src": "supabase/migrations/20261120180000_restore_quote_comments_scoped_threads.sql"
    },
    {
-    "name": "quotes_select_scope",
-    "table": "quotes",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()) )",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "quotes_update_scope",
-    "table": "quotes",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR assigned_to = (SELECT auth.uid()) )",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "profiles_select",
-    "table": "profiles",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "((SELECT auth.uid()) = id) OR is_admin_or_above((SELECT auth.uid()))",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "profiles_update",
-    "table": "profiles",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "(SELECT auth.uid()) = id",
-    "check": "(SELECT auth.uid()) = id",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "profiles_insert",
-    "table": "profiles",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "(SELECT auth.uid()) = id",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Managers can view department profiles",
-    "table": "profiles",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "public.is_manager_or_admin() OR department = (SELECT department FROM public.profiles WHERE id = auth.uid())",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Admins can update all profiles",
-    "table": "profiles",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "public.has_role(auth.uid(), 'admin')",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Users can view own quotes",
-    "table": "quotes",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Authenticated users can create quotes",
-    "table": "quotes",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "auth.role() = 'authenticated'",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Users can update own quotes",
-    "table": "quotes",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Admins can delete quotes",
-    "table": "quotes",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can delete their own quotes",
-    "table": "quotes",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "org_members_create_quotes",
-    "table": "quotes",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "user_is_org_member(organization_id)",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can view their own orders",
-    "table": "orders",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can create orders",
-    "table": "orders",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "seller_id = auth.uid()",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can update their own orders",
-    "table": "orders",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Admins can delete orders",
-    "table": "orders",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Users can view own orders",
-    "table": "orders",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Authenticated users can create orders",
-    "table": "orders",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "auth.role() = 'authenticated'",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Users can update own orders",
-    "table": "orders",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "created_by = auth.uid() OR public.is_manager_or_admin()",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Admins can manage companies",
-    "table": "companies",
-    "cmd": "ALL",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "has_role(auth.uid(), 'admin'::app_role)",
-    "check": "has_role(auth.uid(), 'admin'::app_role)",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can create companies",
-    "table": "companies",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "auth.uid() IS NOT NULL",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Sellers can update companies",
-    "table": "companies",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() IS NOT NULL",
-    "check": "",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
-    "name": "Authenticated users can manage contacts",
-    "table": "company_contacts",
-    "cmd": "ALL",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() IS NOT NULL",
-    "check": "auth.uid() IS NOT NULL",
-    "src": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql"
-   },
-   {
     "name": "product_ai_anon_select",
     "table": "product_ai_content",
     "cmd": "SELECT",
@@ -340852,32 +340256,12 @@
     "src": "supabase/rollbacks/20261114170845_rollback.sql"
    },
    {
-    "name": "orders_select",
-    "table": "orders",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "public.user_is_org_member(organization_id)",
-    "check": "",
-    "src": "supabase/rollbacks/20261114170921_rollback.sql"
-   },
-   {
     "name": "orders_insert",
     "table": "orders",
     "cmd": "INSERT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "public.user_is_org_member(organization_id)",
-    "src": "supabase/rollbacks/20261114170921_rollback.sql"
-   },
-   {
-    "name": "orders_update",
-    "table": "orders",
-    "cmd": "UPDATE",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "public.user_is_org_member(organization_id)",
     "check": "public.user_is_org_member(organization_id)",
     "src": "supabase/rollbacks/20261114170921_rollback.sql"
    },
@@ -340960,6 +340344,276 @@
     "using": "",
     "check": "bucket_id = 'mockup-assets' AND (auth.uid())::text = (storage.foldername(name))[1]",
     "src": "supabase/rollbacks/20261128130000_rollback.sql"
+   },
+   {
+    "name": "attribute_definitions_delete_policy",
+    "table": "attribute_definitions",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_definitions_insert_policy",
+    "table": "attribute_definitions",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_definitions_update_policy",
+    "table": "attribute_definitions",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_groups_delete_policy",
+    "table": "attribute_groups",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_groups_insert_policy",
+    "table": "attribute_groups",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "attribute_groups_update_policy",
+    "table": "attribute_groups",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mt_delete",
+    "table": "material_types",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mt_insert",
+    "table": "material_types",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mt_update",
+    "table": "material_types",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mv_delete",
+    "table": "material_variations",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mv_insert",
+    "table": "material_variations",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "mv_update",
+    "table": "material_variations",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "orders_delete",
+    "table": "orders",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_org_owner_or_admin(organization_id)",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "orders_select",
+    "table": "orders",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT …",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "orders_update",
+    "table": "orders",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT …",
+    "check": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT …",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "profiles_insert",
+    "table": "profiles",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) AND (( SELECT ( SELECT auth.uid() AS uid) AS uid) = id))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "profiles_update",
+    "table": "profiles",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)",
+    "check": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "org_members_create_quotes",
+    "table": "quotes",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "quotes_select_scope",
+    "table": "quotes",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "quotes_update_scope",
+    "table": "quotes",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "supplier_attribute_definitions_delete_policy",
+    "table": "supplier_attribute_definitions",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "supplier_attribute_definitions_insert_policy",
+    "table": "supplier_attribute_definitions",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "supplier_attribute_definitions_update_policy",
+    "table": "supplier_attribute_definitions",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "sm_delete",
+    "table": "supplier_materials",
+    "cmd": "DELETE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "sm_insert",
+    "table": "supplier_materials",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "(supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "sm_update",
+    "table": "supplier_materials",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "Admins podem ler dispatcher_log",
+    "table": "webhook_dispatcher_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(EXISTS ( SELECT 1 FROM profiles WHERE ((profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (profiles.role = 'admin'::text))))",
+    "check": "",
+    "src": "supabase/rollbacks/20261129000600_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -366340,6 +365994,11 @@
     "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
    },
    {
+    "function": "fn_profiles_guard_privileged_columns",
+    "msg": "profiles: role, is_active e organization_id mudam so pelo fluxo administrativo",
+    "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -372030,13 +371689,13 @@
      "public: (\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT "
     ],
     "INSERT": [
-     "public: (\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT "
+     "public: (organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() A"
     ],
     "UPDATE": [
-     "public: (\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT "
+     "public: (organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() A"
     ],
     "DELETE": [
-     "public: (\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT "
+     "public: (organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() A"
     ]
    },
    "attribute_equivalences": {
@@ -372061,13 +371720,13 @@
      "public: (\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SEL"
     ],
     "INSERT": [
-     "public: (\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SEL"
+     "public: (organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid"
     ],
     "UPDATE": [
-     "public: (\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SEL"
+     "public: (organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid"
     ],
     "DELETE": [
-     "public: (\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SEL"
+     "public: (organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid"
     ]
    },
    "audit_log": {
@@ -372654,22 +372313,16 @@
    "companies": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: true",
-     "authenticated: has_role(auth.uid(), 'admin'::app_role)"
+     "authenticated: true"
     ],
     "INSERT": [
-     "authenticated: is_admin_or_above((SELECT auth.uid()))",
-     "authenticated: has_role(auth.uid(), 'admin'::app_role)",
-     "authenticated: auth.uid() IS NOT NULL"
+     "authenticated: is_admin_or_above((SELECT auth.uid()))"
     ],
     "UPDATE": [
-     "authenticated: is_admin_or_above((SELECT auth.uid()))",
-     "authenticated: has_role(auth.uid(), 'admin'::app_role)",
-     "authenticated: auth.uid() IS NOT NULL"
+     "authenticated: is_admin_or_above((SELECT auth.uid()))"
     ],
     "DELETE": [
-     "authenticated: is_admin_or_above((SELECT auth.uid()))",
-     "authenticated: has_role(auth.uid(), 'admin'::app_role)"
+     "authenticated: is_admin_or_above((SELECT auth.uid()))"
     ]
    },
    "company_addresses": {
@@ -372681,18 +372334,10 @@
    },
    "company_contacts": {
     "rls": "enabled",
-    "SELECT": [
-     "authenticated: auth.uid() IS NOT NULL"
-    ],
-    "INSERT": [
-     "authenticated: auth.uid() IS NOT NULL"
-    ],
-    "UPDATE": [
-     "authenticated: auth.uid() IS NOT NULL"
-    ],
-    "DELETE": [
-     "authenticated: auth.uid() IS NOT NULL"
-    ]
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
    },
    "company_email_patterns": {
     "rls": "enabled",
@@ -373842,13 +373487,13 @@
     "rls": "enabled",
     "SELECT": [],
     "INSERT": [
-     "public: (\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELEC"
+     "public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) "
     ],
     "UPDATE": [
-     "public: (\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELEC"
+     "public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) "
     ],
     "DELETE": [
-     "public: (\"organization_id\" IN ( SELECT \"material_types\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELEC"
+     "public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) "
     ]
    },
    "material_variations": {
@@ -373857,13 +373502,13 @@
      "public: (\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( "
     ],
     "INSERT": [
-     "public: (\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( "
+     "public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS "
     ],
     "UPDATE": [
-     "public: (\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( "
+     "public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS "
     ],
     "DELETE": [
-     "public: (\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( "
+     "public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS "
     ]
    },
    "mcp_access_violations": {
@@ -374190,29 +373835,22 @@
     "SELECT": [
      "authenticated: (seller_id = auth.uid())",
      "authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR",
-     "authenticated: seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
-     "authenticated: created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()",
-     "public: public.user_is_org_member(organization_id)"
+     "public: (( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS "
     ],
     "INSERT": [
      "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))",
      "authenticated: (seller_id = auth.uid())",
-     "authenticated: seller_id = auth.uid()",
-     "authenticated: auth.role() = 'authenticated'",
      "authenticated: public.user_is_org_member(organization_id)"
     ],
     "UPDATE": [
      "authenticated: (seller_id = auth.uid())",
      "authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR",
-     "authenticated: seller_id = auth.uid() OR has_role(auth.uid(), 'admin'::app_role)",
-     "authenticated: created_by = auth.uid() OR public.is_manager_or_admin()",
-     "public: public.user_is_org_member(organization_id)"
+     "public: (( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS "
     ],
     "DELETE": [
      "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))",
      "authenticated: (seller_id = auth.uid())",
-     "public: \"public\".\"is_org_owner_or_admin\"(\"organization_id\")",
-     "authenticated: has_role(auth.uid(), 'admin'::app_role)"
+     "public: is_org_owner_or_admin(organization_id)"
     ]
    },
    "organization_members": {
@@ -375175,16 +374813,14 @@
    "profiles": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: ((SELECT auth.uid()) = id) OR is_admin_or_above((SELECT auth.uid()))",
-     "authenticated: public.is_manager_or_admin() OR department = (SELECT department FROM public.profiles WHERE id = auth.uid())"
+     "authenticated: (( SELECT auth.uid() AS uid) = user_id) OR is_admin_or_above(( SELECT auth.uid() AS uid))"
     ],
     "INSERT": [
      "authenticated: (user_id = auth.uid())",
-     "authenticated: (SELECT auth.uid()) = id"
+     "public: ((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) AND (( SELECT ( SELECT auth.uid() AS uid) AS uid) = id))"
     ],
     "UPDATE": [
-     "authenticated: (SELECT auth.uid()) = id",
-     "authenticated: public.has_role(auth.uid(), 'admin')"
+     "public: (( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)"
     ],
     "DELETE": []
    },
@@ -375366,22 +375002,17 @@
    "quotes": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR create",
-     "authenticated: created_by = auth.uid() OR assigned_to = auth.uid() OR public.is_manager_or_admin()"
+     "public: (user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ("
     ],
     "INSERT": [
      "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))",
-     "authenticated: auth.role() = 'authenticated'",
-     "authenticated: user_is_org_member(organization_id)"
+     "authenticated: (user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( S"
     ],
     "UPDATE": [
-     "authenticated: user_is_org_member(organization_id) AND ( is_coord_or_above((SELECT auth.uid())) OR seller_id = (SELECT auth.uid()) OR create",
-     "authenticated: created_by = auth.uid() OR public.is_manager_or_admin()"
+     "public: (user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ("
     ],
     "DELETE": [
-     "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))",
-     "authenticated: public.is_manager_or_admin()",
-     "authenticated: created_by = auth.uid() OR public.is_manager_or_admin()"
+     "authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))"
     ]
    },
    "quotes_inbound": {
@@ -375947,13 +375578,13 @@
      "public: (\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = "
     ],
     "INSERT": [
-     "public: (\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = "
+     "public: (organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT aut"
     ],
     "UPDATE": [
-     "public: (\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = "
+     "public: (organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT aut"
     ],
     "DELETE": [
-     "public: (\"organization_id\" IN ( SELECT \"supplier_attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = "
+     "public: (organization_id IN ( SELECT supplier_attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT aut"
     ]
    },
    "supplier_branches": {
@@ -376035,13 +375666,13 @@
      "public: (\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\""
     ],
     "INSERT": [
-     "public: (\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\""
+     "public: (supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM pro"
     ],
     "UPDATE": [
-     "public: (\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\""
+     "public: (supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM pro"
     ],
     "DELETE": [
-     "public: (\"supplier_id\" IN ( SELECT \"suppliers\".\"id\" FROM \"public\".\"suppliers\" WHERE (\"suppliers\".\"organization_id\" IN ( SELECT \"suppliers\".\""
+     "public: (supplier_id IN ( SELECT suppliers.id FROM suppliers WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id FROM pro"
     ]
    },
    "supplier_packagings": {
@@ -377029,7 +376660,7 @@
    "webhook_dispatcher_log": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: EXISTS ( SELECT 1 FROM public.profiles WHERE profiles.id = (SELECT auth.uid()) AND profiles.role = 'admin' )"
+     "authenticated: (EXISTS ( SELECT 1 FROM profiles WHERE ((profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (profiles.role = 'ad"
     ],
     "INSERT": [],
     "UPDATE": [],
@@ -378233,6 +377864,7 @@
    "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+   "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -427358,6 +426990,14 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_profiles_guard_privileged_columns",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
    },
    {
     "kind": "revoke",
@@ -560844,10 +560484,6 @@
    "lines": 134,
    "uses_service_role": true
   },
-  "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql": {
-   "path": "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
-   "lines": 198
-  },
   "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql": {
    "path": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "lines": 115,
@@ -560856,6 +560492,11 @@
   "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql": {
    "path": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "lines": 363,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql": {
+   "path": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+   "lines": 237,
    "uses_service_role": true
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
@@ -561535,6 +561176,10 @@
   "supabase/rollbacks/20261128220000_rollback.sql": {
    "path": "supabase/rollbacks/20261128220000_rollback.sql",
    "lines": 147
+  },
+  "supabase/rollbacks/20261129000600_rollback.sql": {
+   "path": "supabase/rollbacks/20261129000600_rollback.sql",
+   "lines": 165
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -587327,10 +586972,25 @@
   }
  },
  "git": {
-  "sha": "63cc306b84c48ca120a9358c1c8a78ab18321828",
+  "sha": "fdaba0a281c7e3c92022941112006e89d07591de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "fdaba0a",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix(db): substitui migration pendente que afrouxava RLS e trava catálogo e profiles (#4227)",
+    "files": [
+     ".security/sensitive-tables-rls.json",
+     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+     "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+     "supabase/rollbacks/20261129000600_rollback.sql",
+     "tests/p0/rls-data-integrity.test.ts"
+    ]
+   },
    {
     "sha": "63cc306",
     "date": "2026-11-28",
@@ -587671,28 +587331,6 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "ff88d65",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: aba de classificacao sugerida em cadastros (#4188)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/admin/classification-audit/ClassificationApplyDialog.tsx",
-     "src/components/admin/classification-audit/ClassificationAuditManager.tsx",
-     "src/components/admin/classification-audit/ClassificationKpis.tsx",
-     "src/components/admin/classification-audit/ClassificationSuggestionsTable.tsx",
-     "src/components/admin/classification-audit/__tests__/ClassificationAuditManager.test.tsx",
-     "src/components/admin/classification-audit/index.ts",
-     "src/hooks/admin/useClassificationAudit.ts",
-     "src/lib/admin/__tests__/classificationAudit.test.ts",
-     "src/lib/admin/classificationAudit.ts",
-     "src/pages/admin/AdminCadastrosPage.tsx",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261126211200_admin_classification_audit_rpc.sql",
-     "supabase/rollbacks/20261126211200_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -587701,12 +587339,12 @@
     13
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
+    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     5
    ],
    [
-    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    4
+    "docs/coordenacao/conflitos-semanticos.md",
+    5
    ],
    [
     "package.json",
@@ -587727,6 +587365,18 @@
    [
     "src/hooks/intelligence/useDropboxFiles.ts",
     3
+   ],
+   [
+    ".security/sensitive-tables-rls.json",
+    2
+   ],
+   [
+    "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+    2
+   ],
+   [
+    "tests/p0/rls-data-integrity.test.ts",
+    2
    ],
    [
     "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
@@ -587753,27 +587403,15 @@
     2
    ],
    [
+    "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261129000600_rollback.sql",
+    1
+   ],
+   [
     "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261128130000_rollback.sql",
-    1
-   ],
-   [
-    "src/hooks/products/usePriceHistory.ts",
-    1
-   ],
-   [
-    "src/pages/products/ProductDetail.tsx",
-    1
-   ],
-   [
-    "src/pages/products/product-detail/ProductPriceHistorySection.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
     1
    ]
   ]

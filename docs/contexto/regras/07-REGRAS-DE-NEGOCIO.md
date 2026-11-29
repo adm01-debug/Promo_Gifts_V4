@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `63cc306b84` · branch `main` · 2026-11-29 00:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fdaba0a281` · branch `main` · 2026-11-29 01:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -404,14 +404,8 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `ai_providers` | ai_providers_dev_all | ALL | public | permissive | `"public"."is_dev"()` | `"public"."is_dev"()` |
 | `ai_routing_decisions` | ai_routing_decisions_dev_read | SELECT | public | permissive | `("public"."is_dev"() OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'supervisor'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role"))` |  |
 | `ai_usage_logs` | ai_usage_logs_user_own | SELECT | public | permissive | `("public"."is_dev"() OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'supervisor'::"public"."app_role") OR ("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") A …` |  |
-| `attribute_definitions` | attribute_definitions_delete_policy | DELETE | public | permissive | `("organization_id" IN ( SELECT "attribute_definitions"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `attribute_definitions` | attribute_definitions_insert_policy | INSERT | public | permissive |  | `("organization_id" IN ( SELECT "attribute_definitions"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |
 | `attribute_definitions` | attribute_definitions_select_policy | SELECT | public | permissive | `("organization_id" IN ( SELECT "attribute_definitions"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `attribute_definitions` | attribute_definitions_update_policy | UPDATE | public | permissive | `("organization_id" IN ( SELECT "attribute_definitions"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `attribute_groups` | attribute_groups_delete_policy | DELETE | public | permissive | `("organization_id" IN ( SELECT "attribute_groups"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `attribute_groups` | attribute_groups_insert_policy | INSERT | public | permissive |  | `("organization_id" IN ( SELECT "attribute_groups"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |
 | `attribute_groups` | attribute_groups_select_policy | SELECT | public | permissive | `("organization_id" IN ( SELECT "attribute_groups"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `attribute_groups` | attribute_groups_update_policy | UPDATE | public | permissive | `("organization_id" IN ( SELECT "attribute_groups"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
 | `categories` | categories_delete | DELETE | public | permissive | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |  |
 | `categories` | categories_insert | INSERT | public | permissive |  | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |
 | `categories` | categories_update | UPDATE | public | permissive | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |
@@ -440,19 +434,12 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `mockup_templates` | mt_admin_delete | DELETE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
 | `mockup_templates` | mt_admin_insert | INSERT | public | permissive |  | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
 | `mockup_templates` | mt_admin_update | UPDATE | public | permissive | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
-| `material_types` | mt_delete | DELETE | public | permissive | `("organization_id" IN ( SELECT "material_types"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `material_types` | mt_insert | INSERT | public | permissive |  | `("organization_id" IN ( SELECT "material_types"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |
-| `material_types` | mt_update | UPDATE | public | permissive | `("organization_id" IN ( SELECT "material_types"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `material_variations` | mv_delete | DELETE | public | permissive | `("organization_id" IN ( SELECT "material_variations"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `material_variations` | mv_insert | INSERT | public | permissive |  | `("organization_id" IN ( SELECT "material_variations"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |
 | `material_variations` | mv_select | SELECT | public | permissive | `("organization_id" IN ( SELECT "material_variations"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
-| `material_variations` | mv_update | UPDATE | public | permissive | `("organization_id" IN ( SELECT "material_variations"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
 | `notification_templates` | notification_templates_delete | DELETE | public | permissive | `false` |  |
 | `notification_templates` | notification_templates_insert | INSERT | public | permissive |  | `false` |
 | `notification_templates` | notification_templates_update | UPDATE | public | permissive | `false` |  |
 | `order_item_personalizations` | order_item_p_select_scope | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM ("public"."order_items" "oi" JOIN "public"."orders" "o" ON (("o"."id" = "oi"."order_id"))) WHERE (("oi"."id" = "order_item_personalizations"."order_item_id") AND (("o"."seller_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."can_view_all_sales"()))))` |  |
 | `order_items` | order_items_delete | DELETE | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."orders" "o" WHERE (("o"."id" = "order_items"."order_id") AND "public"."is_org_owner_or_admin"("o"."organization_id"))))` |  |
-| `orders` | orders_delete | DELETE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` |  |
 | `organization_members` | org_members_admin_delete | DELETE | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
 | `organization_members` | org_members_admin_update | UPDATE | public | permissive | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `"public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
 | `organizations` | org_select_members | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."user_organizations" "uo" WHERE (("uo"."organization_id" = "organizations"."id") AND ("uo"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))))` |  |
@@ -503,7 +490,20 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_token_revocations` | revocations_supervisor_delete | DELETE | public | permissive | `"public"."is_supervisor_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
 | `user_token_revocations` | revocations_supervisor_insert | INSERT | public | permissive |  | `"public"."is_supervisor_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
 | `saved_filters` | saved_filters_delete | DELETE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
-| … +558 linhas — lista completa em `context.json` | | | | | | |
+| `saved_filters` | saved_filters_insert | INSERT | public | permissive |  | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
+| `saved_filters` | saved_filters_select | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| `saved_filters` | saved_filters_update | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
+| `secret_rotation_log` | secret_rotation_log_dev_select | SELECT | public | permissive | `"public"."is_dev"()` |  |
+| `secret_rotation_log` | secret_rotation_log_service_insert | INSERT | public | permissive |  | `false` |
+| `supplier_materials` | sm_select | SELECT | public | permissive | `("supplier_id" IN ( SELECT "suppliers"."id" FROM "public"."suppliers" WHERE ("suppliers"."organization_id" IN ( SELECT "suppliers"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))))` |  |
+| `supplier_attribute_definitions` | supplier_attribute_definitions_select_policy | SELECT | public | permissive | `("organization_id" IN ( SELECT "supplier_attribute_definitions"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
+| `suppliers` | suppliers_delete | DELETE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` |  |
+| `suppliers` | suppliers_insert | INSERT | public | permissive |  | `"public"."is_org_owner_or_admin"("organization_id")` |
+| `suppliers` | suppliers_update | UPDATE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` | `"public"."is_org_owner_or_admin"("organization_id")` |
+| `user_organizations` | uo_delete_admins | DELETE | public | permissive | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |  |
+| `user_organizations` | uo_insert_admins | INSERT | public | permissive |  | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |
+| `user_organizations` | uo_update_admins | UPDATE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |
+| … +540 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_update_metadata_v2` | magazine_content_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_metadata_v2` | magazine_page_order_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +137 linhas — lista completa em `context.json` | | |
+| … +138 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
