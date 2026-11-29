@@ -59,6 +59,12 @@ const IGNORE_RELATIVE_DIRS = new Set([
   // criou — arquivo que por definição não existe na main. Sem isto, resgatar os dossiês
   // faz o gate reprovar 23 referências corretas.
   'analise-prs',
+  // docs/auditoria-planejado-nao-implementado-*/ é o mesmo caso (E13.3): auditoria
+  // recuperada dos agentes que lista, de propósito, cada migration citada em
+  // branch/PR nunca mergeada — caminho que por definição não existe na main.
+  // Escopo exato da pasta: docs/ de auditoria continuam sendo documentos históricos,
+  // e o restante de docs/ segue varrido normalmente.
+  'docs/auditoria-planejado-nao-implementado-2026-11-28',
 ]);
 // Arquivos que só falam de paths (README/snapshot meta), varremos normal —
 // mas ignoramos o próprio SELF para não recursivar em exemplos.
