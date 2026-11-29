@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b81de50081f123b65d306c0e00313f39bd78f3c7",
+  "sha": "4836c28b2913a324c91de58f5ccd6629462c9e6a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 05:54 UTC",
-  "files_total": 11411,
-  "code_files": 9318,
-  "code_lines": 1326654
+  "generated_at": "2026-11-29 06:39 UTC",
+  "files_total": 11413,
+  "code_files": 9320,
+  "code_lines": 1326758
  },
  "version": "1.3.2",
- "facts_hash": "dcd168284ef7b064",
+ "facts_hash": "66cc3cc368e01b3e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1134,7 +1134,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3560,
+   ".sql": 3562,
    ".ts": 3220,
    ".tsx": 2055,
    ".mjs": 464,
@@ -93675,6 +93675,7 @@
    "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
    "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
    "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
+   "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93842,6 +93843,7 @@
    "supabase/rollbacks/20261129000600_rollback.sql",
    "supabase/rollbacks/20261129010000_rollback.sql",
    "supabase/rollbacks/20261129020000_rollback.sql",
+   "supabase/rollbacks/20261129030000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -162883,8 +162885,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3154,
-   "lines": 230718,
+   "files": 3155,
+   "lines": 230807,
    "tables": [
     "...",
     "admin_audit_log",
@@ -162982,8 +162984,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 168,
-   "lines": 6202,
+   "files": 169,
+   "lines": 6217,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -560614,6 +560616,10 @@
    "path": "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
    "lines": 20
   },
+  "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql": {
+   "path": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+   "lines": 89
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -561307,6 +561313,10 @@
   "supabase/rollbacks/20261129020000_rollback.sql": {
    "path": "supabase/rollbacks/20261129020000_rollback.sql",
    "lines": 6
+  },
+  "supabase/rollbacks/20261129030000_rollback.sql": {
+   "path": "supabase/rollbacks/20261129030000_rollback.sql",
+   "lines": 15
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -587099,10 +587109,21 @@
   }
  },
  "git": {
-  "sha": "b81de50081f123b65d306c0e00313f39bd78f3c7",
+  "sha": "4836c28b2913a324c91de58f5ccd6629462c9e6a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "4836c28",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+     "supabase/rollbacks/20261129030000_rollback.sql"
+    ]
+   },
    {
     "sha": "b81de50",
     "date": "2026-11-29",
@@ -587515,15 +587536,6 @@
      "scripts/check-security-headers.mjs",
      "tests/scripts/check-security-headers.test.mjs"
     ]
-   },
-   {
-    "sha": "26a3135",
-    "date": "2026-11-27",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261127170000 (#4205)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
@@ -587600,11 +587612,11 @@
     2
    ],
    [
-    ".release-please-manifest.json",
+    "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
     1
    ],
    [
-    "CHANGELOG.md",
+    "supabase/rollbacks/20261129030000_rollback.sql",
     1
    ]
   ]

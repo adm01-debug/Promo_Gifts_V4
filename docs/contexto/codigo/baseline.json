@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b81de50081f123b65d306c0e00313f39bd78f3c7",
+  "commit": "4836c28b2913a324c91de58f5ccd6629462c9e6a",
   "branch": "main",
-  "data_commit": "2026-11-29T02:48:39-03:00",
+  "data_commit": "2026-11-29T03:37:37-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "4836c28",
+    "data": "2026-11-29",
+    "assunto": "fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)"
+   },
    {
     "sha": "b81de50",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "118ea1d",
     "data": "2026-11-28",
     "assunto": "fix(dropbox): tipo do invokeEdge em listFiles inclui cursor e has_more (#4219)"
-   },
-   {
-    "sha": "b2cede3",
-    "data": "2026-11-28",
-    "assunto": "feat: expõe colaboração de kit no cabeçalho do Kit Builder (#4214)"
    }
   ],
-  "arquivos_mudados_7d": 505,
+  "arquivos_mudados_7d": 507,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 123
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 123
    },
    {
     "arquivo": "package.json",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11479,
+  "arquivos_total": 11481,
   "arquivos_codigo": 5759,
   "linhas_codigo": 1092811,
   "rotas": 143,
@@ -322,7 +322,7 @@
   "hooks": 656,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3155,
+  "migrations": 3156,
   "cron_jobs": 122,
   "testes": 2752,
   "workflows": 89,

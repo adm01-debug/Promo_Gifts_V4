@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)",
    "infra: registra aplicacao da 20261128220000 (preco autoritativo do Kit Maker) (#4238)",
    "chore(main): release gifts-store 1.25.0 (#4187)",
    "﻿fix: bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix (#4234)",
-   "fix(ia): funcoes de IA deixam de exigir LOVABLE_API_KEY para chamar o roteador (#4232)",
-   "fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)"
+   "fix(ia): funcoes de IA deixam de exigir LOVABLE_API_KEY para chamar o roteador (#4232)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
