@@ -1,4 +1,4 @@
-﻿-- Migration: 20261128130000_rls_initplan_policies_restantes
+-- Migration: 20261128130000_rls_initplan_policies_restantes
 -- P14 -- restaura a otimizacao de InitPlan nas 5 policies que ficaram com
 -- auth.uid() reavaliado por linha.
 --
@@ -26,21 +26,21 @@
 -- public.saved_stock_views
 DROP POLICY IF EXISTS "saved_stock_views_select_own" ON public.saved_stock_views;
 CREATE POLICY "saved_stock_views_select_own" ON public.saved_stock_views
-  FOR SELECT USING (user_id = ( SELECT auth.uid() AS uid));
+  FOR SELECT TO authenticated USING (user_id = ( SELECT auth.uid() AS uid));
 
 DROP POLICY IF EXISTS "saved_stock_views_insert_own" ON public.saved_stock_views;
 CREATE POLICY "saved_stock_views_insert_own" ON public.saved_stock_views
-  FOR INSERT WITH CHECK (user_id = ( SELECT auth.uid() AS uid));
+  FOR INSERT TO authenticated WITH CHECK (user_id = ( SELECT auth.uid() AS uid));
 
 DROP POLICY IF EXISTS "saved_stock_views_update_own" ON public.saved_stock_views;
 CREATE POLICY "saved_stock_views_update_own" ON public.saved_stock_views
-  FOR UPDATE
+  FOR UPDATE TO authenticated
   USING (user_id = ( SELECT auth.uid() AS uid))
   WITH CHECK (user_id = ( SELECT auth.uid() AS uid));
 
 DROP POLICY IF EXISTS "saved_stock_views_delete_own" ON public.saved_stock_views;
 CREATE POLICY "saved_stock_views_delete_own" ON public.saved_stock_views
-  FOR DELETE USING (user_id = ( SELECT auth.uid() AS uid));
+  FOR DELETE TO authenticated USING (user_id = ( SELECT auth.uid() AS uid));
 
 -- storage.objects (mockup-assets)
 DROP POLICY IF EXISTS "Users can upload their own mockup assets" ON storage.objects;
