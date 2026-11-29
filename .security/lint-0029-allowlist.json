@@ -36,20 +36,40 @@
       "reason": "Fila de otimização (/admin/telemetria, UI dev) — 20261112120500: SECURITY DEFINER com search_path pg_catalog, pg_temp; o corpo exige public.is_dev(auth.uid()) e levanta 42501 para os demais. EXECUTE para authenticated é o caminho do front; PUBLIC/anon revogados."
     },
     {
-      "fn": "public.cleanup_expired_auth_sessions()",
-      "reason": "Rotina de manutenção (cron) — SECURITY DEFINER necessário para deletar sessões expiradas em auth.sessions sem RLS; sem parâmetros do chamador, sem PII exposta ao authenticated."
-    },
-    {
       "fn": "public.complete_optimization(_id uuid, _status text, _notes text, _guardrail_status text, _result jsonb, _error text)",
       "reason": "Fila de otimização (/admin/telemetria, UI dev) — 20261112120500: SECURITY DEFINER; o corpo exige public.is_dev(auth.uid()) e levanta 42501 para os demais. EXECUTE para authenticated é o caminho do front; PUBLIC/anon revogados."
     },
     {
-      "fn": "public.confirm_notifications_dispatched(p_ids uuid[])",
-      "reason": "ACHADO E18 (2026-09-17): UPDATE workspace_notifications SET is_read=true WHERE id=ANY(p_ids), sem nenhuma checagem de auth.uid()/ownership — IDOR, qualquer authenticated marca notificação de outro usuário como lida. Único consumidor real (process-queue) já roda como service_role. REVOKE de authenticated preparado e pendente de aprovação — ver docs/E18_ACHADOS_SECUNDARIOS_AUTHENTICATED_2026-09-17.md e supabase/migrations/20260917061500_e18_revoke_authenticated_authz_gaps.sql."
-    },
-    {
       "fn": "public.enqueue_optimization(_title text, _description text, _category text, _priority integer)",
       "reason": "Fila de otimização (/admin/telemetria, UI dev) — 20261112120500: SECURITY DEFINER; o corpo exige public.is_dev(auth.uid()) e levanta 42501 para os demais. EXECUTE para authenticated é o caminho do front; PUBLIC/anon revogados."
+    },
+    {
+      "fn": "public.fn_admin_ai_quota_summary(_search text, _limit integer)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_anon_access_audit()",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_classification_apply(_dry_run boolean, _min_matches integer)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_classification_suggestions(_search text, _somente_gaps boolean, _min_matches integer, _limit integer)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_classification_summary()",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_link_crm_seller(_crm_seller_id bigint, _auth_user_id uuid, _email text)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_list_crm_seller_links(_search text, _limit integer)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.fn_admin_run_smoke_tests()",
@@ -64,6 +84,10 @@
       "reason": "connections-sync (2026-11-12): wrapper SECURITY DEFINER com SET search_path = pg_catalog, pg_temp cujo corpo exige public.is_dev((SELECT auth.uid())) OR public.has_role((SELECT auth.uid()), 'admin') (a tela fica em DevRoute) e levanta 42501 ('forbidden') para os demais. EXECUTE para authenticated é intencional: é o único caminho do front para o sync manual (/admin/conexoes > LastSyncRunPanel -> src/integrations/supabase/gold.ts rpcAdminSyncExternalConnections). A função interna public.sync_external_connections_from_credentials (as 2 sobrecargas) segue sem EXECUTE para anon/authenticated (só service_role). Criado em 20260611183200, revogado por engano em 20260716131209 (SEC P1-2) e devolvido em supabase/migrations/20261112120700_fix_grant_fn_admin_sync_external_connections.sql."
     },
     {
+      "fn": "public.fn_admin_unlink_crm_seller(_auth_user_id uuid)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
       "fn": "public.fn_anon_catalog_grant_audit_run()",
       "reason": "E18 (2026-09-17): job de auditoria interna (cron) — chama fn_verify_anon_catalog_grants() e grava o resultado em anon_catalog_grant_audit_log; não recebe input do chamador nem retorna dado sensível. Sem auth.uid() por ser rotina de sistema; pior caso de chamada por authenticated é spam de linhas no log de auditoria, não exposição/corrupção de dado de negócio."
     },
@@ -72,20 +96,24 @@
       "reason": "E18 (2026-09-17): gate 'IF v_uid IS NOT NULL AND NOT is_admin_or_above(v_uid) THEN nega' — bloqueia não-admin com sessão válida. Nota para hardening futuro (baixa prioridade): se auth.uid() retornasse NULL a checagem seria pulada; não deveria ocorrer para authenticated com JWT válido (sub sempre populado), mas o padrão seria mais estrito exigindo v_uid IS NOT NULL primeiro."
     },
     {
-      "fn": "public.fn_backfill_queue_reap_stuck(p_stuck_minutes integer, p_max_attempts integer)",
-      "reason": "E099 (2026-10-21): rotina de manutenção de fila (cron) — SECURITY DEFINER para atualizar registros de backfill_queue independente de RLS. GAP DE SEGURANÇA PENDENTE (Qodo High, 2026-10-22): qualquer authenticated pode chamar com p_stuck_minutes=0 e p_max_attempts=1 para reaper jobs em voo. Migration de REVOKE criada: supabase/migrations/20261022000000_revoke_fn_backfill_queue_reap_stuck_public_grant.sql (aplicar via workflow db-apply-migration.yml, REGRA E056)."
-    },
-    {
       "fn": "public.fn_batch_update_cart_item_sort_order(p_updates jsonb)",
       "reason": "E18 (2026-09-17): RAISE EXCEPTION se auth.uid() IS NULL; UPDATE restrito via EXISTS (seller_carts.seller_id = auth.uid()) — só atualiza itens do próprio carrinho do chamador."
     },
     {
-      "fn": "public.fn_detect_recurring_errors_last_hour(_min_occurrences integer)",
-      "reason": "E099 (2026-10-21): monitoramento de erros recorrentes — SECURITY DEFINER para leitura de logs de sistema sem RLS. GAP DE SEGURANÇA PENDENTE (Qodo High, 2026-10-22): retorna mensagens de erro de telemetria cross-user a qualquer authenticated via grant PUBLIC padrão (além de service_role). Risco: authenticated pode passar _min_occurrences=0 para ler mensagens de erro da última hora. Migration de REVOKE criada: supabase/migrations/20261022000100_revoke_fn_detect_recurring_errors_public_grant.sql (aplicar via workflow db-apply-migration.yml, REGRA E056)."
-    },
-    {
       "fn": "public.fn_dev_medallion_health()",
       "reason": "Saúde do pipeline medallion (UI dev) — 20261112120300: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; as tabelas subjacentes seguem sem grant para authenticated."
+    },
+    {
+      "fn": "public.fn_dev_ops_infra_telemetry(_days integer, _top integer)",
+      "reason": "E099 (2026-11-29): telemetria de infraestrutura para Dev Ops; SECURITY DEFINER para agregar logs/metricas sem SELECT direto. Guarda interna public.is_dev() e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_ema_coverage_stats()",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_ema_kpi_by_level(p_preferred_only boolean)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.fn_get_all_leaf_categories()",
@@ -184,16 +212,16 @@
       "reason": "20261112120400 (2026-11-12): contagem agregada de dashboard_insights_cache para /admin/consumo-ia; levanta 42501 se nao for can_view_telemetry() (dev/supervisor+); devolve so bigint, nunca payload. REVOKE de PUBLIC/anon na mesma migration."
     },
     {
+      "fn": "public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)",
+      "reason": "E099 (2026-11-29): valida no servidor o preco de cotacao de kit montado pelo cliente; SECURITY DEFINER para ler public.products (preco ja publico no catalogo) sem SELECT amplo. Nao expoe dado de negocio: apenas recomputa subtotais e levanta excecao se divergir do payload."
+    },
+    {
       "fn": "public.fn_list_deactivation_requests(p_status text, p_limit integer)",
       "reason": "E18 (2026-09-17): lista solicitações pendentes de desativação de produto sem checagem de admin no corpo (diferente de fn_approve/fn_reject_product_deactivation, que exigem is_admin_or_above). Dado exposto é operacional (produto/fornecedor/motivo), não PII de cliente. Registrado como gap de hardening de baixa prioridade para revisão futura, não elevado a REQUER-PO nesta rodada."
     },
     {
       "fn": "public.fn_log_search_analytics(p_search_term text, p_results_count integer, p_search_context text, p_debounce_seconds integer)",
       "reason": "E18 (2026-09-17): grava em search_analytics (global, sem PII) e em user_search_history só quando auth.uid() IS NOT NULL, sempre com user_id=auth.uid() — sem gap de ownership. Usa advisory lock para evitar corrida TOCTOU."
-    },
-    {
-      "fn": "public.fn_notify_user(_target_user_id uuid, _title text, _message text, _type text, _category text, _action_url text, _metadata jsonb)",
-      "reason": "ACHADO E18 (2026-09-17): exige auth.uid() mas não valida relação chamador↔_target_user_id — qualquer authenticated insere notificação arbitrária (título/mensagem/action_url) na caixa de qualquer outro usuário (vetor de spam/phishing). Nenhum call-site real encontrado. REVOKE de authenticated preparado e pendente de aprovação — ver docs/E18_ACHADOS_SECUNDARIOS_AUTHENTICATED_2026-09-17.md e supabase/migrations/20260917061500_e18_revoke_authenticated_authz_gaps.sql."
     },
     {
       "fn": "public.fn_product_active_for_rls(p_id uuid)",
@@ -224,6 +252,10 @@
       "reason": "E18 (2026-09-17): utilitário que checa existência de função em pg_proc/pg_namespace (usado por outras RPCs); exposição é só nomes de função já públicos via types.ts, sem PII."
     },
     {
+      "fn": "public.fn_ruptura_forecast_7_15_30()",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
       "fn": "public.fn_rupture_by_level(p_nivel text, p_limit integer, p_offset integer, p_preferred boolean)",
       "reason": "E18 (2026-09-17): leitura de dashboard operacional (ruptura de estoque por nível), sem PII."
     },
@@ -252,8 +284,20 @@
       "reason": "Achado E07 (já rastreado): EXECUTE concedido a PUBLIC além de authenticated — REVOKE de PUBLIC preparado no Pacote de Aprovação #1, aguardando aprovação do PO. O grant a authenticated em si é catálogo público sem PII."
     },
     {
+      "fn": "public.fn_supplier_risk_breakdown(p_preferred_only boolean)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_variant_sparkline(p_variant_id uuid, p_days integer)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
       "fn": "public.fn_verify_anon_catalog_grants()",
       "reason": "E18 (2026-09-17): auditoria interna (compara grants esperados de anon contra pg_catalog), sem input do chamador, sem PII — usada por fn_anon_catalog_grant_audit_run."
+    },
+    {
+      "fn": "public.fn_whatif_scenario(p_delta_units_per_sku numeric, p_nivel_filter text, p_supplier_id uuid)",
+      "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.get_catalog_bestseller_page(p_sort text, p_limit integer, p_offset integer)",
@@ -408,20 +452,8 @@
       "reason": "E18 (2026-09-17): retorna só um boolean de existência (organização tem algum membro?), sem auth.uid() necessário e sem PII exposta."
     },
     {
-      "fn": "public.perf002_drop_unused_snapshot_indexes()",
-      "reason": "Rotina de manutenção de performance (série perf) — SECURITY DEFINER necessário para dropar índices em tabelas de snapshot sem RLS; executado por cron/service_role, sem parâmetros do chamador."
-    },
-    {
       "fn": "public.record_dev_route_telemetry(_event_type text, _blocked_path text, _user_role text, _duration_ms integer)",
       "reason": "E099 (2026-10-21): telemetria de rota de desenvolvimento — SECURITY DEFINER para gravar métricas em tabela de telemetria sem RLS; chamado por middleware de rota, não por usuário final direto."
-    },
-    {
-      "fn": "public.registrar_entrada_estoque(p_variant_sku character varying, p_quantity integer, p_unit_cost numeric, p_supplier_name character varying, p_document_number character varying, p_notes text, p_user_id uuid)",
-      "reason": "ACHADO E18 (2026-09-17): sem checagem de auth.uid()/role; p_user_id é informado livremente pelo chamador e gravado como created_by em archive.stock_movements — permite alterar estoque de qualquer variante e forjar autoria no log. Nenhum call-site real encontrado. REVOKE de authenticated preparado e pendente de aprovação — ver docs/E18_ACHADOS_SECUNDARIOS_AUTHENTICATED_2026-09-17.md e supabase/migrations/20260917061500_e18_revoke_authenticated_authz_gaps.sql."
-    },
-    {
-      "fn": "public.registrar_saida_estoque(p_variant_sku character varying, p_quantity integer, p_movement_type character varying, p_document_number character varying, p_notes text, p_user_id uuid, p_allow_negative boolean)",
-      "reason": "ACHADO E18 (2026-09-17): mesmo gap de registrar_entrada_estoque — validação de p_movement_type e estoque insuficiente existe, mas nenhuma checagem de identidade do chamador; p_user_id forjável no log de auditoria. Nenhum call-site real encontrado. REVOKE de authenticated preparado e pendente de aprovação — ver docs/E18_ACHADOS_SECUNDARIOS_AUTHENTICATED_2026-09-17.md e supabase/migrations/20260917061500_e18_revoke_authenticated_authz_gaps.sql."
     },
     {
       "fn": "public.request_discount_approval_transactional(_quote_id uuid, _seller_notes text)",
