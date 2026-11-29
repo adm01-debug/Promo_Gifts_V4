@@ -1153,7 +1153,15 @@ function normalizeHeader(text) {
       i = j;
     }
   }
-  return out.trim();
+  const flat = out
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/\bsecurity invoker\b/g, '');
+  // Colapsa espacos duplos so no trecho de atributos (depois do `language`); o
+  // resto do cabecalho pode conter literal `$$…$$`/`'…'`, onde espaco e dado.
+  const lang = /\blanguage\b/.exec(flat);
+  return (lang ? `${flat.slice(0, lang.index)}${flat.slice(lang.index).replace(/ {2,}/g, ' ')}` : flat).trim();
 }
 
 // Colapsa o espaçamento do corpo SEM tocar em literais: 'a  b' e 'a b' são
@@ -1412,13 +1420,15 @@ function comparableFunctionText(text) {
   if (as < 0) return text.replace(/,\s*/g, ' ');
   // `SET search_path TO 'a', 'b'` (dump/ALTER) e `SET search_path = a, b` (migration)
   // sao a mesma clausula: o `pg_dump` sempre emite `TO`, o SQL escrito a mao usa `=`.
-  const head = dropRedundantReturnSchema(
-    sortHeaderAttributes(
-      text
-        .slice(0, as)
-        .replace(/,\s*/g, ' ')
-        .replace(/'/g, '')
-        .replace(/\bto\b/g, '='),
+  const head = dropDefaultSecurityInvoker(
+    dropRedundantReturnSchema(
+      sortHeaderAttributes(
+        text
+          .slice(0, as)
+          .replace(/,\s*/g, ' ')
+          .replace(/'/g, '')
+          .replace(/\bto\b/g, '='),
+      ),
     ),
   );
   return `${head}${text.slice(as)}`;
@@ -1439,6 +1449,15 @@ const PUBLIC_RETURN_QUALIFIER_RE = /(\breturns\b(?:\s+setof)?\s+)public\.(?=["a-
 function dropRedundantReturnSchema(head) {
   if (!/\bsearch_path\b/i.test(head) && !/\bpublic\b/i.test(head)) return head;
   return head.replace(PUBLIC_RETURN_QUALIFIER_RE, '$1');
+}
+
+// `SECURITY INVOKER` escrito na migration e omitido sao o mesmo estado: e o
+// default do `CREATE FUNCTION` e o `pg_dump`/`db diff` so emite `SECURITY` quando
+// e `DEFINER`. Normalizar os dois lados evita reprovar para sempre a funcao cujo
+// texto de origem declarou o default explicitamente.
+const SECURITY_INVOKER_RE = /\bsecurity\s+invoker\b/gi;
+function dropDefaultSecurityInvoker(head) {
+  return head.replace(SECURITY_INVOKER_RE, '').replace(/\s{2,}/g, ' ');
 }
 
 export function dropDumpLossyFunctions(diffSql, shadowSql) {
