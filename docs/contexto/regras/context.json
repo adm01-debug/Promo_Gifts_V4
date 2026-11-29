@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fdaba0a281c7e3c92022941112006e89d07591de",
+  "sha": "b6ac2085df1c8cdf2a572cb7de0d879fe3b54198",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 01:11 UTC",
-  "files_total": 11338,
-  "code_files": 9310,
-  "code_lines": 1326302
+  "generated_at": "2026-11-29 01:33 UTC",
+  "files_total": 11340,
+  "code_files": 9312,
+  "code_lines": 1326338
  },
  "version": "1.3.2",
- "facts_hash": "70edefbf0ca14dd5",
+ "facts_hash": "7f1e3fba6d9e72e2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1134,7 +1134,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3554,
+   ".sql": 3556,
    ".ts": 3218,
    ".tsx": 2055,
    ".mjs": 464,
@@ -50403,6 +50403,16 @@
     "src": "supabase/rollbacks/20261114170921_rollback.sql"
    },
    {
+    "name": "Anyone can read component media",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "bucket_id = 'component-media'::text",
+    "check": "",
+    "src": "supabase/rollbacks/20261128120000_rollback.sql"
+   },
+   {
     "name": "saved_stock_views_select_own",
     "table": "saved_stock_views",
     "cmd": "SELECT",
@@ -93657,6 +93667,7 @@
    "supabase/migrations/20261126230000_doc_mv_product_compositions_refresh_concurrently.sql",
    "supabase/migrations/20261127010000_perf_fk_indexes_51.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
+   "supabase/migrations/20261128120000_drop_public_read_component_media.sql",
    "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
    "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
@@ -93821,6 +93832,7 @@
    "supabase/rollbacks/20261126230000_rollback.sql",
    "supabase/rollbacks/20261127010000_rollback.sql",
    "supabase/rollbacks/20261127170000_rollback.sql",
+   "supabase/rollbacks/20261128120000_rollback.sql",
    "supabase/rollbacks/20261128130000_rollback.sql",
    "supabase/rollbacks/20261128140000_rollback.sql",
    "supabase/rollbacks/20261128211500_rollback.sql",
@@ -162867,8 +162879,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3151,
-   "lines": 230636,
+   "files": 3152,
+   "lines": 230662,
    "tables": [
     "...",
     "admin_audit_log",
@@ -162966,8 +162978,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 165,
-   "lines": 6175,
+   "files": 166,
+   "lines": 6185,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -340296,6 +340308,16 @@
     "src": "supabase/rollbacks/20261114170921_rollback.sql"
    },
    {
+    "name": "Anyone can read component media",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "bucket_id = 'component-media'::text",
+    "check": "",
+    "src": "supabase/rollbacks/20261128120000_rollback.sql"
+   },
+   {
     "name": "saved_stock_views_select_own",
     "table": "saved_stock_views",
     "cmd": "SELECT",
@@ -377861,6 +377883,7 @@
    "supabase/migrations/20261126192900_admin_anon_access_audit_rpc.sql",
    "supabase/migrations/20261126211200_admin_classification_audit_rpc.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
+   "supabase/migrations/20261128120000_drop_public_read_component_media.sql",
    "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
@@ -560475,6 +560498,11 @@
    "lines": 85,
    "uses_service_role": true
   },
+  "supabase/migrations/20261128120000_drop_public_read_component_media.sql": {
+   "path": "supabase/migrations/20261128120000_drop_public_read_component_media.sql",
+   "lines": 26,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql": {
    "path": "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
    "lines": 51
@@ -561160,6 +561188,10 @@
   "supabase/rollbacks/20261127170000_rollback.sql": {
    "path": "supabase/rollbacks/20261127170000_rollback.sql",
    "lines": 49
+  },
+  "supabase/rollbacks/20261128120000_rollback.sql": {
+   "path": "supabase/rollbacks/20261128120000_rollback.sql",
+   "lines": 10
   },
   "supabase/rollbacks/20261128130000_rollback.sql": {
    "path": "supabase/rollbacks/20261128130000_rollback.sql",
@@ -586972,10 +587004,20 @@
   }
  },
  "git": {
-  "sha": "fdaba0a281c7e3c92022941112006e89d07591de",
+  "sha": "b6ac2085df1c8cdf2a572cb7de0d879fe3b54198",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b6ac208",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: remove leitura anônima do bucket privado component-media (#4210)",
+    "files": [
+     "supabase/migrations/20261128120000_drop_public_read_component_media.sql",
+     "supabase/rollbacks/20261128120000_rollback.sql"
+    ]
+   },
    {
     "sha": "fdaba0a",
     "date": "2026-11-28",
@@ -587322,21 +587364,12 @@
      "supabase/migrations/20261126230000_doc_mv_product_compositions_refresh_concurrently.sql",
      "supabase/rollbacks/20261126230000_rollback.sql"
     ]
-   },
-   {
-    "sha": "70b2931",
-    "date": "2026-11-26",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261126211200 (#4195)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
+    12
    ],
    [
     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
@@ -587403,15 +587436,15 @@
     2
    ],
    [
+    "supabase/migrations/20261128120000_drop_public_read_component_media.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261128120000_rollback.sql",
+    1
+   ],
+   [
     "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261129000600_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
     1
    ]
   ]

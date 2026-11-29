@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fdaba0a281c7e3c92022941112006e89d07591de",
+  "commit": "b6ac2085df1c8cdf2a572cb7de0d879fe3b54198",
   "branch": "main",
-  "data_commit": "2026-11-28T22:08:18-03:00",
+  "data_commit": "2026-11-28T22:11:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b6ac208",
+    "data": "2026-11-28",
+    "assunto": "fix: remove leitura anônima do bucket privado component-media (#4210)"
+   },
    {
     "sha": "fdaba0a",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "f3557da",
     "data": "2026-11-26",
     "assunto": "fix: corrige referencia a migration inexistente no doc de auditoria (#4201)"
-   },
-   {
-    "sha": "bccc697",
-    "data": "2026-11-26",
-    "assunto": "docs: auditoria das ~110 branches locais (30 arquivos triados) (#4199)"
    }
   ],
-  "arquivos_mudados_7d": 422,
+  "arquivos_mudados_7d": 424,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 124
+    "mudancas": 123
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 124
+    "mudancas": 123
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11406,
+  "arquivos_total": 11408,
   "arquivos_codigo": 5757,
   "linhas_codigo": 1092568,
   "rotas": 143,
@@ -322,7 +322,7 @@
   "hooks": 656,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3152,
+  "migrations": 3153,
   "cron_jobs": 122,
   "testes": 2751,
   "workflows": 89,

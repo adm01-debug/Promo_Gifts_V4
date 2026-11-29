@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: remove leitura anônima do bucket privado component-media (#4210)",
    "fix(db): substitui migration pendente que afrouxava RLS e trava catálogo e profiles (#4227)",
    "perf: aplica InitPlan nas 5 policies que reavaliavam auth.uid() por linha (#4212)",
    "feat(pdp): histórico de preços do produto e religa o trigger de registro (#4209)",
-   "docs: auditoria técnica de 20 dimensões (2026-11-28) (#4226)",
-   "fix(kit): preço do orçamento validado no servidor contra o catálogo (#4215)"
+   "docs: auditoria técnica de 20 dimensões (2026-11-28) (#4226)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

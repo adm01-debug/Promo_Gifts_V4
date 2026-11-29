@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fdaba0a281` · branch `main` · 2026-11-29 01:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b6ac2085df` · branch `main` · 2026-11-29 01:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -503,7 +503,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_organizations` | uo_delete_admins | DELETE | public | permissive | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |  |
 | `user_organizations` | uo_insert_admins | INSERT | public | permissive |  | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |
 | `user_organizations` | uo_update_admins | UPDATE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |
-| … +540 linhas — lista completa em `context.json` | | | | | | |
+| … +541 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 

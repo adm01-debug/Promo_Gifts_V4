@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3152,
+ "migrations": 3153,
  "seeds": [],
  "avisos": [
   "326 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -45101,12 +45101,6 @@
     {
      "nome": "Admins can upload videos",
      "comando": "insert",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Anyone can read component media",
-     "comando": "select",
      "para": "public",
      "tipo": "permissive"
     },
