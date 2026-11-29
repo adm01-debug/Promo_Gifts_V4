@@ -7,7 +7,7 @@ import {
   truncateKitAiBuilderPresentationFields,
 } from '../_shared/contracts/schemas/kit-ai-builder.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
-import { requireAiApiKey } from '../_shared/ai-credentials.ts';
+import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { logAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
 // ============================================================
@@ -71,13 +71,14 @@ Deno.serve(async (req: Request) => {
     const { data: body, responseHeaders } = contractResult;
     const prompt = body.prompt.trim();
 
-    const ai = await requireAiApiKey(
-      'kit-ai-builder',
-      corsHeaders,
-      'Montagem de kit por IA indisponível no momento. Tente novamente mais tarde.',
-    );
-    if (!ai.apiKey) return ai.response!;
-    const LOVABLE_API_KEY = ai.apiKey;
+    // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
+    // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
+    const { apiKey: LOVABLE_API_KEY } = await resolveAiApiKey('kit-ai-builder');
+    // Usa function calling (tool_choice), que o router ainda não propaga:
+    // sem chave do gateway a chamada retornaria 401 → 500. Falha clara em 503.
+    if (!LOVABLE_API_KEY) {
+      return aiNotConfiguredResponse(corsHeaders, 'kit-ai-builder', 'Montagem de kit por IA indisponível no momento. Tente novamente mais tarde.');
+    }
 
     const systemPrompt = `Você é especialista em montagem de kits corporativos de brindes promocionais brasileiros.
 Receba a descrição do cliente e devolva sugestões objetivas de:
