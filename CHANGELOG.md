@@ -5,6 +5,15 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.25.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.25.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **ci:** registra as 8 views SECURITY DEFINER revisadas no gate do linter ([#4246](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4246)) ([110dc34](https://github.com/adm01-debug/Promo_Gifts_V4/commit/110dc341f0a5344b7b28e841a6f19d5d41c631b7))
+* **e40:** normaliza RETURNS public.* no filtro de drift ([#4240](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4240)) ([86cd556](https://github.com/adm01-debug/Promo_Gifts_V4/commit/86cd556c387cd0f35381653217e706ea7e0060f4))
+* **security:** remove pg_temp do search_path das funcoes mcp_kv_* ([#4239](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4239)) ([4836c28](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4836c28b2913a324c91de58f5ccd6629462c9e6a))
+
 ## [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 
