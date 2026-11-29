@@ -4,7 +4,6 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCredential } from "./credentials.ts";
 import { resolveTimeout, type ConnectionType } from "./connection-timeouts.ts";
-import { allowHttpFromEnv, assertSafeFetchTarget } from "./ssrf-guard.ts";
 
 export type { ConnectionType };
 export type TriggeredBy = "manual" | "cron" | "webhook";
@@ -168,7 +167,6 @@ async function pingSupabase(url: string, key: string, timeoutMs: number) {
     const res = await fetch(`${url}/rest/v1/?apikey=${key}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       signal,
-      redirect: "manual",
     });
     await res.text();
     return { ok: res.ok, status: res.status, latency_ms: Date.now() - start };
@@ -180,9 +178,7 @@ async function pingBitrix(webhookUrl: string, timeoutMs: number) {
   const { signal, cancel } = withTimeout(timeoutMs);
   try {
     const url = webhookUrl.replace(/\/$/, "") + "/crm.contact.fields.json";
-    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
-    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
-    const res = await fetch(url, { signal, redirect: "manual" });
+    const res = await fetch(url, { signal });
     const body = await res.text();
     let parsed: unknown = null;
     try { parsed = JSON.parse(body); } catch { /* ignore */ }
@@ -200,11 +196,9 @@ async function pingN8n(baseUrl: string, apiKey: string | undefined, timeoutMs: n
   const { signal, cancel } = withTimeout(timeoutMs);
   try {
     const url = baseUrl.replace(/\/$/, "") + "/healthz";
-    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
-    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
     const headers: Record<string, string> = {};
     if (apiKey) headers["X-N8N-API-KEY"] = apiKey;
-    const res = await fetch(url, { headers, signal, redirect: "manual" });
+    const res = await fetch(url, { headers, signal });
     await res.text();
     return { ok: res.ok, status: res.status, latency_ms: Date.now() - start };
   } finally { cancel(); }
@@ -214,14 +208,11 @@ async function pingWebhook(url: string, timeoutMs: number) {
   const start = Date.now();
   const { signal, cancel } = withTimeout(timeoutMs);
   try {
-    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
-    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Connection-Test": "1" },
       body: JSON.stringify({ event: "connection.test", timestamp: new Date().toISOString() }),
       signal,
-      redirect: "manual",
     });
     await res.text();
     return { ok: res.ok, status: res.status, latency_ms: Date.now() - start };

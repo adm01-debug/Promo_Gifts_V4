@@ -39,7 +39,6 @@ import {
   Search,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { EmptyState } from '@/components/common/EmptyState';
 import { LayoutPopover } from '@/components/products/LayoutPopover';
 import { SmartSearchInput } from '@/components/search';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -116,20 +115,6 @@ export default function FiltersPage() {
   const toggleSelectionMode = useCallback(() => {
     state.setSelectionMode((prev: boolean) => !prev);
   }, [state]);
-
-  const handleStatusClick = useCallback(
-    (type: string) => {
-      const field = {
-        promotion: 'onSale',
-        featured: 'featured',
-        kit: 'isKit',
-        packaging: 'hasCommercialPackaging',
-      }[type] as 'featured' | 'hasCommercialPackaging' | 'isKit' | 'onSale' | undefined;
-      if (field) state.handleFilterChange({ ...state.filters, [field]: true });
-      else if (type === 'novelty') navigate('/novidades');
-    },
-    [state, navigate],
-  );
 
   return (
     <>
@@ -655,7 +640,6 @@ export default function FiltersPage() {
                         selectionMode={state.selectionMode}
                         selectedIds={sel.selectedIds}
                         onToggleSelect={sel.toggleSelect}
-                        onStatusClick={handleStatusClick}
                       />
                     ) : state.viewMode === 'list' ? (
                       <div className="scrollbar-products h-[calc(100vh-280px)] min-h-[500px] overflow-y-auto rounded-xl border border-border/40 bg-background p-4 shadow-sm">
@@ -685,7 +669,6 @@ export default function FiltersPage() {
                           selectionMode={state.selectionMode}
                           externalSelectedIds={sel.selectedIds}
                           onToggleSelect={sel.toggleSelect}
-                          onStatusClick={handleStatusClick}
                         />
                       </div>
                     ) : (
@@ -761,15 +744,6 @@ export default function FiltersPage() {
                       onComplete={sel.handleWizardComplete}
                     />
                   </>
-                ) : state.isCatalogError ? (
-                  <div data-state="catalog-error" role="alert">
-                    <EmptyState
-                      variant="error"
-                      title="Não foi possível carregar os produtos"
-                      description="Ocorreu um erro ao buscar o catálogo. Tente novamente."
-                      action={{ label: 'Tentar novamente', onClick: () => state.refetchCatalog() }}
-                    />
-                  </div>
                 ) : (
                   <div className="rounded-xl border border-dashed border-border/60 bg-gradient-to-b from-muted/20 to-muted/5 py-16 text-center">
                     <div className="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/40">

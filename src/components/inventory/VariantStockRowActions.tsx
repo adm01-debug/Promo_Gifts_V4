@@ -1,10 +1,9 @@
 /**
- * VariantStockRowActions — Replica as ações do ProductCard do Catálogo na
- * tabela de Estoque (uma linha = uma variação SKU), mais as notas operacionais
- * da variação (`public.stock_notes`), que só existem aqui.
+ * VariantStockRowActions — Replica as 7 ações do ProductCard do Catálogo na
+ * tabela de Estoque (uma linha = uma variação SKU).
  *
  * Ordem (esquerda → direita): Copiar SKU · Carrinho · Orçamento · Coleção ·
- * Favoritar · Comparar · Visualizar · Notas · Compartilhar.
+ * Favoritar · Comparar · Visualizar · Compartilhar.
  *
  * Como cada linha já representa um SKU específico, dispensamos o
  * VariantPickerDialog do catálogo e aplicamos a ação direto na variação.
@@ -23,7 +22,6 @@ import {
   Heart,
   GitCompare,
   Eye,
-  StickyNote,
   Share2,
   Loader2,
 } from 'lucide-react';
@@ -34,11 +32,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 import { QuickAddToQuote } from '@/components/products/QuickAddToQuote';
 import { AddToCollectionModal } from '@/components/collections/AddToCollectionModal';
-import { VariantStockNotesDialog } from './VariantStockNotesDialog';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import type { ProductStockSummary, VariantStock } from '@/types/stock';
-import { fetchQuoteSalePrices } from './useStockSelection';
 
 interface VariantStockRowActionsProps {
   product: ProductStockSummary;
@@ -76,7 +72,6 @@ export async function safeCopyText(text: string): Promise<boolean> {
 export function VariantStockRowActions({ product, variant }: VariantStockRowActionsProps) {
   const navigate = useNavigate();
   const [collectionOpen, setCollectionOpen] = useState(false);
-  const [notesOpen, setNotesOpen] = useState(false);
   const [pending, setPending] = useState<PendingAction>(null);
 
   const isFavorite = useFavoritesStore((s) => s.isFavorite(product.productId));
@@ -111,16 +106,14 @@ export function VariantStockRowActions({ product, variant }: VariantStockRowActi
     else toast.error('Não foi possível copiar o SKU. Tente novamente.');
   };
 
-  const handleQuote = async () => {
+  const handleQuote = () => {
     try {
-      const prices = await fetchQuoteSalePrices([product.productId]);
       const params = new URLSearchParams({
         product_id: product.productId,
         product_name: product.productName,
         product_sku: variant.variantSku,
         variant_id: variant.variantId,
         min_quantity: String(variant.minStock || 1),
-        product_price: String(prices.get(product.productId) ?? 0),
       });
       if (variant.colorName) params.set('color_name', variant.colorName);
       if (variant.colorHex) params.set('color_hex', variant.colorHex);
@@ -206,7 +199,7 @@ export function VariantStockRowActions({ product, variant }: VariantStockRowActi
   return (
     <>
       <div
-        className="flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100"
+        className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
         data-testid="stock-row-actions"
       >
         <IconAction
@@ -273,12 +266,6 @@ export function VariantStockRowActions({ product, variant }: VariantStockRowActi
           testId="stock-row-view"
         />
         <IconAction
-          label="Notas da variação"
-          icon={StickyNote}
-          onClick={() => setNotesOpen(true)}
-          testId="stock-row-notes"
-        />
-        <IconAction
           label="Compartilhar"
           icon={pending === 'share' ? Loader2 : Share2}
           onClick={handleShare}
@@ -300,13 +287,6 @@ export function VariantStockRowActions({ product, variant }: VariantStockRowActi
           variant_id: variant.variantId,
           thumbnail: variant.imageUrl ?? product.productImageUrl,
         }}
-      />
-
-      <VariantStockNotesDialog
-        open={notesOpen}
-        onOpenChange={setNotesOpen}
-        variantId={variant.variantId}
-        variantLabel={`${product.productName}${variant.colorName ? ` — ${variant.colorName}` : ''} — SKU ${variant.variantSku}`}
       />
     </>
   );

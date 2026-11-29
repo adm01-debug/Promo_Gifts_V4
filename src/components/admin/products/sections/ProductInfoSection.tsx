@@ -10,10 +10,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { useSupplierDefaultLeadTime } from '@/hooks/products/useSupplierDefaultLeadTime';
-import { getLeadTimeSource } from '../leadTimeSource';
 import { FieldLabel, SectionCard, type FormSectionProps } from '../ProductFormHelpers';
 import { Info, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -42,8 +38,6 @@ export function ProductInfoSection({
   const supplierRefValue = watch('supplier_reference') || '';
   const descValue = watch('description') || '';
   const shortDescValue = watch('short_description') || '';
-  const { data: supplierDefaultDays } = useSupplierDefaultLeadTime(watch('supplier_id'));
-  const leadTimeSource = getLeadTimeSource(watch('lead_time_days'), supplierDefaultDays);
 
   return (
     <SectionCard
@@ -223,34 +217,11 @@ export function ProductInfoSection({
         <div>
           <FieldLabel
             htmlFor="lead_time_days"
-            hint="Dias úteis para o fornecedor liberar a peça lisa. Vazio = padrão do fornecedor."
+            hint="Tempo médio em dias úteis para produção/entrega pelo fornecedor"
           >
-            Prazo de liberação do fornecedor (dias úteis)
+            Prazo Entrega (dias)
           </FieldLabel>
           <Input id="lead_time_days" {...numericProps('lead_time_days')} min="0" className="h-9" />
-          {supplierDefaultDays !== null && supplierDefaultDays !== undefined && (
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-              Padrão do fornecedor: {supplierDefaultDays} dias úteis
-              {leadTimeSource && (
-                <Badge variant={leadTimeSource === 'excecao' ? 'default' : 'outline'}>
-                  {leadTimeSource === 'excecao' ? 'exceção' : 'padrão'}
-                </Badge>
-              )}
-              {leadTimeSource === 'excecao' && (
-                <Button
-                  type="button"
-                  variant="link"
-                  size="sm"
-                  className="h-auto p-0 text-xs"
-                  onClick={() =>
-                    setValue('lead_time_days', null, { shouldDirty: true, shouldValidate: true })
-                  }
-                >
-                  Usar padrão do fornecedor
-                </Button>
-              )}
-            </p>
-          )}
         </div>
         <div>
           <FieldLabel

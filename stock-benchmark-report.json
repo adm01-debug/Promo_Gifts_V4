@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-11-11T16:48:32.078Z",
+  "skuCount": 10000,
+  "iterations": 30,
+  "results": [
+    {
+      "label": "buildStockIndexes",
+      "iterations": 30,
+      "avgMs": 1.278,
+      "p50Ms": 0.942,
+      "p95Ms": 3.952,
+      "maxMs": 3.962
+    },
+    {
+      "label": "applyStockFilters (no filter)",
+      "iterations": 30,
+      "avgMs": 0.224,
+      "p50Ms": 0.071,
+      "p95Ms": 0.671,
+      "maxMs": 0.677
+    },
+    {
+      "label": "applyStockFilters (search)",
+      "iterations": 30,
+      "avgMs": 0.546,
+      "p50Ms": 0.535,
+      "p95Ms": 0.82,
+      "maxMs": 1.386
+    },
+    {
+      "label": "applyStockFilters (status=low_stock)",
+      "iterations": 30,
+      "avgMs": 0.222,
+      "p50Ms": 0.145,
+      "p95Ms": 0.501,
+      "maxMs": 0.631
+    },
+    {
+      "label": "applyStockFilters (color=Azul)",
+      "iterations": 30,
+      "avgMs": 0.34,
+      "p50Ms": 0.301,
+      "p95Ms": 0.4,
+      "maxMs": 1.47
+    }
+  ]
+}
