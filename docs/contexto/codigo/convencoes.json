@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: registra apply da 20261129000600 em producao no sync log (#4230)",
+   "chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)",
    "fix: remove leitura anônima do bucket privado component-media (#4210)",
    "fix(db): substitui migration pendente que afrouxava RLS e trava catálogo e profiles (#4227)",
-   "perf: aplica InitPlan nas 5 policies que reavaliavam auth.uid() por linha (#4212)",
-   "feat(pdp): histórico de preços do produto e religa o trigger de registro (#4209)",
-   "docs: auditoria técnica de 20 dimensões (2026-11-28) (#4226)"
+   "perf: aplica InitPlan nas 5 policies que reavaliavam auth.uid() por linha (#4212)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

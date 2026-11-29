@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b6ac2085df1c8cdf2a572cb7de0d879fe3b54198",
+  "commit": "9501af1e30c49efdfc3fb8ea95672f3f274fcefa",
   "branch": "main",
-  "data_commit": "2026-11-28T22:11:40-03:00",
+  "data_commit": "2026-11-28T23:06:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9501af1",
+    "data": "2026-11-28",
+    "assunto": "chore: registra apply da 20261129000600 em producao no sync log (#4230)"
+   },
+   {
+    "sha": "0b99aa9",
+    "data": "2026-11-28",
+    "assunto": "chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)"
+   },
    {
     "sha": "b6ac208",
     "data": "2026-11-28",
@@ -121,16 +131,6 @@
     "sha": "2317a84",
     "data": "2026-11-27",
     "assunto": "perf: cria os 51 indices de suporte das FKs sem indice (#4197)"
-   },
-   {
-    "sha": "dcd69be",
-    "data": "2026-11-27",
-    "assunto": "fix: preflight ignora CONCURRENTLY dentro de literal de string (#4200)"
-   },
-   {
-    "sha": "f3557da",
-    "data": "2026-11-26",
-    "assunto": "fix: corrige referencia a migration inexistente no doc de auditoria (#4201)"
    }
   ],
   "arquivos_mudados_7d": 424,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 122
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -218,12 +218,12 @@
     "mudancas": 22
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 15
-   },
-   {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 14
+   },
+   {
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
@@ -294,18 +294,18 @@
     "mudancas": 4
    },
    {
-    "arquivo": "docs/agentes/resgates/2026-11-19-migrations-orfas-e-o-portao-retroativo.md",
+    "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 220
+    "commits": 222
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 80
+    "commits": 78
    }
   ]
  },

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b6ac2085df1c8cdf2a572cb7de0d879fe3b54198",
+  "sha": "9501af1e30c49efdfc3fb8ea95672f3f274fcefa",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 01:33 UTC",
+  "generated_at": "2026-11-29 02:08 UTC",
   "files_total": 11340,
   "code_files": 9312,
   "code_lines": 1326338
@@ -587004,10 +587004,28 @@
   }
  },
  "git": {
-  "sha": "b6ac2085df1c8cdf2a572cb7de0d879fe3b54198",
+  "sha": "9501af1e30c49efdfc3fb8ea95672f3f274fcefa",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9501af1",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: registra apply da 20261129000600 em producao no sync log (#4230)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "0b99aa9",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)",
+    "files": [
+     ".security/policies-baseline.json"
+    ]
+   },
    {
     "sha": "b6ac208",
     "date": "2026-11-28",
@@ -587345,31 +587363,12 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "a94a650",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "chore: opt-out de transacao na migration 20261126230000 (#4196)",
-    "files": [
-     "supabase/migrations/20261126230000_doc_mv_product_compositions_refresh_concurrently.sql"
-    ]
-   },
-   {
-    "sha": "e39d236",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: restaurar CONCURRENTLY no comentario de mv_product_compositions (#4194)",
-    "files": [
-     "supabase/migrations/20261126230000_doc_mv_product_compositions_refresh_concurrently.sql",
-     "supabase/rollbacks/20261126230000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    13
    ],
    [
     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
@@ -587432,8 +587431,8 @@
     2
    ],
    [
-    "supabase/migrations/20261126230000_doc_mv_product_compositions_refresh_concurrently.sql",
-    2
+    ".security/policies-baseline.json",
+    1
    ],
    [
     "supabase/migrations/20261128120000_drop_public_read_component_media.sql",

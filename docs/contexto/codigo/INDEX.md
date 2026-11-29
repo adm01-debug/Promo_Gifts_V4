@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b6ac2085df1c8cdf2a572cb7de0d879fe3b54198` (2026-11-28T22:11:40-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9501af1e30c49efdfc3fb8ea95672f3f274fcefa` (2026-11-28T23:06:59-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,19 +601,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51697 nós · 87757 arestas · 2820 comunidades · grafo do commit `b6ac2085`
+- 51697 nós · 87757 arestas · 2820 comunidades · grafo do commit `9501af1e`
 - comunidades maiores: vitest (1056), ref_components (759), ref_integrations (630), ref_node_child_process (546), @tanstack/react-query (467), ref_hooks (434), react (385), ref_node_fs (366), ref_types (364), nav.ts (353), scripts (316), sonner (316)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (123)
+- supabase/MIGRATIONS_SYNC_LOG.md (122)
 - docs/qa/05-PROGRESSO.md (31)
 - package.json (31)
 - package-lock.json (25)
 - CHANGELOG.md (22)
-- docs/coordenacao/conflitos-semanticos.md (15)
 - audit/supabase-reference-catalog.temporary.json (14)
+- docs/coordenacao/conflitos-semanticos.md (13)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (11)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (11)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (11)
@@ -1205,6 +1205,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.24.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.23.0...gifts-store-v1.24.0) (2026-11-26)
 
 ## Últimos commits
+- 2026-11-28 `9501af1` chore: registra apply da 20261129000600 em producao no sync log (#4230)
+- 2026-11-28 `0b99aa9` chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)
 - 2026-11-28 `b6ac208` fix: remove leitura anônima do bucket privado component-media (#4210)
 - 2026-11-28 `fdaba0a` fix(db): substitui migration pendente que afrouxava RLS e trava catálogo e profiles (#4227)
 - 2026-11-29 `63cc306` perf: aplica InitPlan nas 5 policies que reavaliavam auth.uid() por linha (#4212)
@@ -1218,8 +1220,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `d44060d` fix: espelha no repo as funcoes mcp_kv_* aplicadas direto em producao (#4221)
 - 2026-11-28 `363a1b9` fix: tipa cursor/has_more do dropbox-list (corrige typecheck quebrado em main) (#4218)
 - 2026-11-28 `856a2ee` feat(test): fabrica deterministica de dados de teste (Q24) (#4211)
-- 2026-11-28 `118ea1d` fix(dropbox): tipo do invokeEdge em listFiles inclui cursor e has_more (#4219)
-- 2026-11-28 `b2cede3` feat: expõe colaboração de kit no cabeçalho do Kit Builder (#4214)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
