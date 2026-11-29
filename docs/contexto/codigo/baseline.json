@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4836c28b2913a324c91de58f5ccd6629462c9e6a",
+  "commit": "cfe709728da8f8b719d6170e54cce7a34e451a09",
   "branch": "main",
-  "data_commit": "2026-11-29T03:37:37-03:00",
+  "data_commit": "2026-11-29T05:03:51-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cfe7097",
+    "data": "2026-11-29",
+    "assunto": "chore(p0): ativa as 3 ultimas guardas de RLS como assercao de contrato (#4243)"
+   },
+   {
+    "sha": "86cd556",
+    "data": "2026-11-29",
+    "assunto": "fix(e40): normaliza RETURNS public.* no filtro de drift (#4240)"
+   },
    {
     "sha": "4836c28",
     "data": "2026-11-29",
@@ -121,16 +131,6 @@
     "sha": "363a1b9",
     "data": "2026-11-28",
     "assunto": "fix: tipa cursor/has_more do dropbox-list (corrige typecheck quebrado em main) (#4218)"
-   },
-   {
-    "sha": "856a2ee",
-    "data": "2026-11-28",
-    "assunto": "feat(test): fabrica deterministica de dados de teste (Q24) (#4211)"
-   },
-   {
-    "sha": "118ea1d",
-    "data": "2026-11-28",
-    "assunto": "fix(dropbox): tipo do invokeEdge em listFiles inclui cursor e has_more (#4219)"
    }
   ],
   "arquivos_mudados_7d": 507,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 121
    },
    {
     "arquivo": "package.json",
@@ -238,15 +238,15 @@
     "mudancas": 11
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
-   },
-   {
     "arquivo": "scripts/drift-baseline.mjs",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "tests/scripts/drift-baseline.test.mjs",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 9
    },
    {
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11481,
   "arquivos_codigo": 5759,
-  "linhas_codigo": 1092811,
+  "linhas_codigo": 1092981,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1540,7 +1540,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 1812
+   "linhas": 1850
   },
   "scripts/dry-run-migration-draft.mjs": {
    "arquivos": 1,
@@ -2184,7 +2184,7 @@
   },
   "tests/p0": {
    "arquivos": 6,
-   "linhas": 626
+   "linhas": 678
   },
   "tests/pages": {
    "arquivos": 20,
@@ -2212,7 +2212,7 @@
   },
   "tests/scripts": {
    "arquivos": 186,
-   "linhas": 30647
+   "linhas": 30727
   },
   "tests/search": {
    "arquivos": 1,
@@ -2342,7 +2342,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linhas": 1812
+   "linhas": 1850
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -2438,7 +2438,7 @@
   "console_log": 1331,
   "ts_ignore": 0,
   "eslint_disable": 24,
-  "todos": 115,
+  "todos": 114,
   "arquivos_acima_500_linhas": 189
  },
  "todos": [
@@ -2945,12 +2945,6 @@
    "linha": 37,
    "tipo": "TODO",
    "texto": "(P0): VideoPlayer deve esconder player e exibir hero image."
-  },
-  {
-   "arquivo": "tests/p0/rls-data-integrity.test.ts",
-   "linha": 88,
-   "tipo": "TODO",
-   "texto": "(P0): exige seed + execução real — vive em tests/rls/ quando habilitado."
   },
   {
    "arquivo": "tests/p0/webhooks-resilience.test.ts",

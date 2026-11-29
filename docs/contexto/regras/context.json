@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4836c28b2913a324c91de58f5ccd6629462c9e6a",
+  "sha": "cfe709728da8f8b719d6170e54cce7a34e451a09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 06:39 UTC",
+  "generated_at": "2026-11-29 08:19 UTC",
   "files_total": 11413,
   "code_files": 9320,
-  "code_lines": 1326758
+  "code_lines": 1326928
  },
  "version": "1.3.2",
- "facts_hash": "66cc3cc368e01b3e",
+ "facts_hash": "86ddf8ad70377846",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -160774,7 +160774,7 @@
   {
    "module": "scripts",
    "files": 305,
-   "lines": 67076,
+   "lines": 67114,
    "tables": [
     "a",
     "b",
@@ -163161,7 +163161,7 @@
   {
    "module": "tests",
    "files": 1112,
-   "lines": 178049,
+   "lines": 178181,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -460283,7 +460283,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "path": "scripts/drift-baseline.mjs",
-   "lines": 1812,
+   "lines": 1850,
    "exports": [
     "const BASELINE_DIR",
     "const BASELINE_NAME_RE",
@@ -578440,9 +578440,11 @@
   },
   "tests/p0/rls-data-integrity.test.ts": {
    "path": "tests/p0/rls-data-integrity.test.ts",
-   "lines": 200,
+   "lines": 252,
    "is_test": true,
    "rule_comments": [
+    "um token público varreria a tabela. A aprovação por token não pode contornar",
+    "O estado vigente (ultimo CREATE da policy no corpus) nao pode liberar anon/public.",
     "Toda mutação destrutiva deve estar protegida pelo guard."
    ],
    "doc": "P0 — RLS e integridade de dados. Cobre cenários classificados como P0 (\"dados corrompidos / vazamento\") no RUNBOOK. Estratégia em duas camadas: 1. Casos com asserção de contrato sobre os arquivos `.sql` em supabase/migrations/ — executáveis sem banco real, pegam regressões de remoção/alteração de po …",
@@ -582110,7 +582112,7 @@
   },
   "tests/scripts/drift-baseline.test.mjs": {
    "path": "tests/scripts/drift-baseline.test.mjs",
-   "lines": 1484,
+   "lines": 1564,
    "is_test": true,
    "params": [
     {
@@ -587109,10 +587111,29 @@
   }
  },
  "git": {
-  "sha": "4836c28b2913a324c91de58f5ccd6629462c9e6a",
+  "sha": "cfe709728da8f8b719d6170e54cce7a34e451a09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cfe7097",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "chore(p0): ativa as 3 ultimas guardas de RLS como assercao de contrato (#4243)",
+    "files": [
+     "tests/p0/rls-data-integrity.test.ts"
+    ]
+   },
+   {
+    "sha": "86cd556",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(e40): normaliza RETURNS public.* no filtro de drift (#4240)",
+    "files": [
+     "scripts/drift-baseline.mjs",
+     "tests/scripts/drift-baseline.test.mjs"
+    ]
+   },
    {
     "sha": "4836c28",
     "date": "2026-11-29",
@@ -587508,34 +587529,6 @@
      "scripts/generate-doc-counts.mjs",
      "tests/scripts/generate-doc-counts.test.mjs"
     ]
-   },
-   {
-    "sha": "c8bac42",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: libera ELEVENLABS_API_KEY e RESEND_API_KEY na allowlist de credenciais (#4207)",
-    "files": [
-     "analise-prs/dossies/pr-3333.md",
-     "analise-prs/dossies/pr-3339.md",
-     "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
-     "src/components/admin/connections/secretWhitelist.ts",
-     "supabase/functions/secrets-manager/index.ts"
-    ]
-   },
-   {
-    "sha": "528d8e2",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(ci): gate que compara headers de seguranca entre vercel.json e public/_headers (#4206)",
-    "files": [
-     ".github/workflows/ssot-supabase.yml",
-     "docs/SECURITY_HEADERS.md",
-     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/check-security-headers.mjs",
-     "tests/scripts/check-security-headers.test.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -587548,23 +587541,23 @@
     6
    ],
    [
-    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    5
-   ],
-   [
-    "package.json",
+    "scripts/drift-baseline.mjs",
     4
    ],
    [
-    "scripts/drift-baseline.mjs",
-    3
-   ],
-   [
     "tests/scripts/drift-baseline.test.mjs",
+    4
+   ],
+   [
+    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+    4
+   ],
+   [
+    "tests/p0/rls-data-integrity.test.ts",
     3
    ],
    [
-    "scripts/automation.config.json",
+    "package.json",
     3
    ],
    [
@@ -587592,23 +587585,11 @@
     2
    ],
    [
-    "tests/p0/rls-data-integrity.test.ts",
+    "scripts/automation.config.json",
     2
    ],
    [
     "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
-    2
-   ],
-   [
-    "analise-prs/dossies/pr-3333.md",
-    2
-   ],
-   [
-    "analise-prs/dossies/pr-3339.md",
-    2
-   ],
-   [
-    ".github/workflows/ssot-supabase.yml",
     2
    ],
    [
@@ -587617,6 +587598,18 @@
    ],
    [
     "supabase/rollbacks/20261129030000_rollback.sql",
+    1
+   ],
+   [
+    ".release-please-manifest.json",
+    1
+   ],
+   [
+    "CHANGELOG.md",
+    1
+   ],
+   [
+    "package-lock.json",
     1
    ]
   ]
