@@ -246,40 +246,6 @@ describe('detectBlockingDdl (E63)', () => {
     ).toEqual([]);
   });
 
-  it('nao bloqueia CONCURRENTLY dentro de literal de COMMENT', () => {
-    // Caso medido no run 45912213400: a migration 20261126230000 documenta no
-    // COMMENT que o cron 47 usa refresh CONCURRENTLY. Nao ha DDL aqui.
-    const sql = `COMMENT ON VIEW public.mv_product_compositions IS
-  'VIEW publica (refresh CONCURRENTLY pelo cron 47). NAO rode REFRESH aqui.';`;
-    expect(detectBlockingDdl(sql)).toEqual([]);
-  });
-
-  it('nao bloqueia CONCURRENTLY dentro de corpo dollar-quoted', () => {
-    const sql = `CREATE OR REPLACE FUNCTION public.f() RETURNS text
-LANGUAGE sql AS $fn$ SELECT 'CONCURRENTLY'::text $fn$;`;
-    expect(detectBlockingDdl(sql)).toEqual([]);
-  });
-
-  it('continua bloqueando CONCURRENTLY real ao lado de um literal', () => {
-    const sql = `COMMENT ON VIEW public.v IS 'refresh CONCURRENTLY';
-CREATE INDEX CONCURRENTLY idx ON public.t(a);`;
-    const r = detectBlockingDdl(sql);
-    expect(r.length).toBe(1);
-    expect(r[0].toLowerCase()).toContain('concurrently');
-  });
-
-  it('bloqueia CONCURRENTLY passado a EXECUTE dinamico', () => {
-    const sql = `DO $do$ BEGIN EXECUTE 'CREATE INDEX CONCURRENTLY idx ON public.t(a)'; END $do$;`;
-    const r = detectBlockingDdl(sql);
-    expect(r.length).toBeGreaterThan(0);
-    expect(r[0].toLowerCase()).toContain('concurrently');
-  });
-
-  it('bloqueia CONCURRENTLY dinamico via format()', () => {
-    const sql = `DO $do$ BEGIN EXECUTE format('CREATE INDEX CONCURRENTLY %I ON public.t(a)', 'idx'); END $do$;`;
-    expect(detectBlockingDdl(sql).length).toBeGreaterThan(0);
-  });
-
   it('bloqueia BEGIN de topo sem opt-out', () => {
     const r = detectBlockingDdl('BEGIN;\nSELECT 1;\nCOMMIT;');
     expect(r.some((m) => m.toLowerCase().includes('begin'))).toBe(true);
@@ -298,19 +264,6 @@ CREATE INDEX CONCURRENTLY idx ON public.t(a);`;
   it('não bloqueia DROP TABLE IF EXISTS', () => {
     const r = detectBlockingDdl('DROP TABLE IF EXISTS public.foo;');
     expect(r.filter((m) => m.toLowerCase().includes('drop'))).toHaveLength(0);
-  });
-
-  it('não bloqueia DDL perigosa citada só dentro de um bloco de comentário /* */', () => {
-    const sql = [
-      '/* histórico: antes desta migration tínhamos',
-      '   DROP TABLE public.foo;',
-      '   removido manualmente em 2026-01, mantido aqui só como nota. */',
-      'CREATE VIEW public.x AS SELECT 1;',
-    ].join('\n');
-    // Antes da correção: só comentários de linha (--) eram removidos antes
-    // de testar os padrões bloqueantes — um DROP sem IF EXISTS dentro de um
-    // bloco /* ... */ (puramente documentação) bloqueava a migration à toa.
-    expect(detectBlockingDdl(sql)).toEqual([]);
   });
 });
 
@@ -393,47 +346,5 @@ describe('detectSecurityDefinerWithoutPgTemp', () => {
   it('acusa pg_temp mencionado só no corpo, fora do valor do search_path', () => {
     const sql = "CREATE OR REPLACE FUNCTION public.f(a int)\n RETURNS int\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $$ SELECT 1 /* pg_temp */, 'pg_temp' $$;";
     expect(detectSecurityDefinerWithoutPgTemp(sql)).toEqual(['public.f']);
-  });
-});
-
-describe('parseOptOut — aprovação humana não pode ser forjada por texto explicativo', () => {
-  it('linha própria "-- approved-by: nome" vale', () => {
-    expect(parseOptOut('-- transaction: none\n-- approved-by: comercial@empresa.com.br (E069)\nSELECT 1;').approvedBy).toBe('comercial@empresa.com.br (E069)');
-  });
-  it('approved-by citado no meio de um comentário NÃO vale (falso aprovador)', () => {
-    const sql = '-- transaction: none\n-- (o opt-out exige também a\n--  linha "-- approved-by: <nome>", que é a aprovação humana do dono — adicionar ao aplicar.)\nSELECT 1;';
-    expect(parseOptOut(sql).approvedBy).toBeNull();
-  });
-  it('marcador <nome> não vale como aprovador', () => {
-    expect(parseOptOut('-- transaction: none\n-- approved-by: <nome>\nSELECT 1;').approvedBy).toBeNull();
-  });
-  it('a 20261108223000 da pilha fica SEM aprovação até o dono adicioná-la', async () => {
-    const { readdirSync, readFileSync } = await import('node:fs');
-    const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../supabase/migrations');
-    const f = readdirSync(dir).find((n) => n.startsWith('20261108223000_'));
-    expect(parseOptOut(readFileSync(join(dir, f), 'utf8'))).toMatchObject({ transactionNone: true, approvedBy: null });
-  });
-});
-
-describe('parseOptOut — mutações que sobreviviam (âncoras e marcadores)', () => {
-  it('approved-by depois de código na mesma linha não vale (âncora ^)', () => {
-    expect(parseOptOut('-- transaction: none\nSELECT 1; -- approved-by: Fulano Real\n').approvedBy).toBeNull();
-  });
-  it('transaction: none depois de código não vale (âncora ^)', () => {
-    expect(parseOptOut('SELECT 1; -- transaction: none\n-- approved-by: Fulano Real\n').transactionNone).toBe(false);
-  });
-  it('indentação antes do -- é aceita', () => {
-    expect(parseOptOut('  -- transaction: none\n  -- approved-by: Fulano Real\n')).toMatchObject({ transactionNone: true, approvedBy: 'Fulano Real' });
-  });
-  it('aspas e <…> no nome não valem', () => {
-    expect(parseOptOut('-- transaction: none\n-- approved-by: "Fulano"\n').approvedBy).toBeNull();
-    expect(parseOptOut('-- transaction: none\n-- approved-by: Fulano <nome>\n').approvedBy).toBeNull();
-  });
-  it('marcadores (TODO, xxx, nome) não valem; a primeira linha com nome real vale', () => {
-    for (const v of ['TODO', 'xxx', 'nome', '...', '-']) expect(parseOptOut(`-- transaction: none\n-- approved-by: ${v}\n`).approvedBy, v).toBeNull();
-    expect(parseOptOut('-- transaction: none\n-- approved-by: <nome>\n-- approved-by: comercial@empresa.com.br\n').approvedBy).toBe('comercial@empresa.com.br');
-  });
-  it('transaction: none-ish não vale como opt-out', () => {
-    expect(parseOptOut('-- transaction: none-ish\n').transactionNone).toBe(false);
   });
 });

@@ -8,7 +8,6 @@ on:
     paths:
       - 'src/**'
       - 'supabase/functions/**'
-      - 'inventario/estado/**'  # PR semanal do inventario so mexe aqui; sem isso o check required nao roda
       - '.github/workflows/codeql.yml'  # R12: self-reference
   schedule:
     - cron: '33 9 * * 1'  # segunda 09:33 UTC (E89)
@@ -81,14 +80,14 @@ jobs:
 
       - name: Initialize CodeQL
         if: steps.code-security.outputs.enabled == 'true'
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
         with:
           languages: ${{ matrix.language }}
           queries: security-extended
 
       - name: Perform CodeQL Analysis
         if: steps.code-security.outputs.enabled == 'true'
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4
         with:
           category: "/language:${{ matrix.language }}"
 

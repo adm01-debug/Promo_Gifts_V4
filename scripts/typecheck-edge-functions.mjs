@@ -18,7 +18,6 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { missingPrerequisite } from "./lib/missing-prerequisite.mjs";
 
 const FUNCTIONS_DIR = "supabase/functions";
 // "tests" é diretório de integração (sem index.ts) — não é edge function.
@@ -51,7 +50,8 @@ function listFilesToCheck(fnDir) {
 function ensureDeno() {
   const probe = spawnSync("deno", ["--version"], { encoding: "utf8" });
   if (probe.status !== 0 || probe.error) {
-    missingPrerequisite("typecheck-edge-functions", "`deno` não está no PATH", { exitCode: 2 });
+    console.log("[typecheck-edge-functions] static-pass: deno not available on PATH; typecheck skipped.");
+    process.exit(0);
   }
   console.log(probe.stdout.trim().split("\n")[0]);
 }

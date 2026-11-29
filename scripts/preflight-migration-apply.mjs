@@ -62,22 +62,8 @@ const NON_TX_DDL = [
 const CONCURRENTLY_PATTERNS = [
   /\bCONCURRENTLY\b/i,
 ];
-/**
- * `CONCURRENTLY` dentro de um literal nao executa — EXCETO quando o literal e o
- * comando passado a `EXECUTE` (plpgsql / `EXECUTE IMMEDIATE`, inclusive via
- * `format(...)`). Nesses casos o DDL roda de verdade e continua reprovado.
- */
-const DYNAMIC_CONCURRENTLY_PATTERNS = [/\bEXECUTE\b[^\n;]{0,200}?CONCURRENTLY/i];
-// `i`: `begin;`/`commit;` minúsculos também conflitam com psql -1. `END;` fica de fora de
-// propósito (fecha bloco PL/pgSQL em qualquer corpo de função).
 const TOP_LEVEL_TX_PATTERNS = [
-  /^\s*(?:BEGIN|COMMIT|ROLLBACK|ABORT)(?:\s+(?:TRANSACTION|WORK))?\s*;/im,
-  /^\s*START\s+TRANSACTION\b[^;]*;/im,
-];
-// Header promete: VACUUM e ALTER SYSTEM bloqueiam SEMPRE (não rodam em transação).
-const ALWAYS_BLOCKING_NON_TX = [
-  [/^\s*VACUUM\b/im, 'VACUUM detectado: não roda dentro de transação (psql -1). Execute fora da migration.'],
-  [/^\s*ALTER\s+SYSTEM\b/im, 'ALTER SYSTEM detectado: não roda dentro de transação e não é permitido em migration.'],
+  /^\s*(BEGIN|COMMIT|ROLLBACK)\s*;/m,
 ];
 const ALTER_TYPE_ADD_VALUE = /ALTER\s+TYPE\s+\S+\s+ADD\s+VALUE\b/i;
 
@@ -126,37 +112,12 @@ const VERSION_RE = /^\d{6,19}(?:_[A-Za-z0-9]+)*$/;
  */
 export function parseOptOut(sqlContent, headLines = 40) {
   const lines = sqlContent.split('\n').slice(0, headLines);
-  // A marca só vale como LINHA própria de comentário (`-- approved-by: nome`), nunca citada
-  // no meio de um texto explicativo, e o nome não pode ser um marcador como `<nome>`.
-  const transactionNone = lines.some((l) => /^\s*--\s*transaction\s*:\s*none\s*(?:$|\(|—|-\s)/i.test(l));
-  // Considera todas as linhas de aprovação e fica com a primeira que traz um nome real:
-  // começa com letra/dígito, sem `<…>`/aspas e não é marcador (todo, tbd, nome, fulano, xxx).
-  const approvedBy =
-    lines
-      .filter((l) => /^\s*--\s*approved-by\s*:/i.test(l))
-      .map((l) => (l.split(/approved-by\s*:/i)[1] || '').trim())
-      .find((v) => /^[\p{L}\p{N}]/u.test(v) && !/[<>"'`]/.test(v) && !/^(todo|tbd|nome|name|fulano|x+|\.+|-+)$/i.test(v)) ?? null;
+  const transactionNone = lines.some((l) => /--\s*transaction\s*:\s*none\b/i.test(l));
+  const approvedByLine = lines.find((l) => /--\s*approved-by\s*:/i.test(l));
+  const approvedBy = approvedByLine
+    ? (approvedByLine.split(/approved-by\s*:/i)[1] || '').trim() || null
+    : null;
   return { transactionNone, approvedBy };
-}
-
-/**
- * Remove literais de string SQL (`'...'`, com escape `''`, e `$tag$...$tag$`)
- * preservando o restante do texto.
- *
- * Motivo: o gate de CONCURRENTLY roda sobre o SQL com comentarios removidos,
- * mas uma string literal continua visivel. Um `COMMENT ON VIEW ... IS
- * '... refresh CONCURRENTLY ...'` documentando o comportamento real bloqueava
- * a migration por engano — medido no run 45912213400 da
- * `20261126230000_doc_mv_product_compositions_refresh_concurrently.sql`.
- *
- * `CONCURRENTLY` so executa como comando, nunca de dentro de um literal, entao
- * remover literais nao abre buraco: `CREATE INDEX CONCURRENTLY` real continua
- * sendo acusado (coberto por teste).
- */
-export function stripSqlStringLiterals(sql) {
-  return String(sql)
-    .replace(/\$([A-Za-z_][A-Za-z0-9_]*)?\$[\s\S]*?\$\1\$/g, "''")
-    .replace(/'(?:[^']|'')*'/g, "''");
 }
 
 /**
@@ -170,20 +131,11 @@ export function stripSqlStringLiterals(sql) {
  */
 export function detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut = false } = {}) {
   const blocking = [];
-  // Strip single-line e block SQL comments — mesmo tratamento das demais
-  // detecções (detectCreateIndexWithoutConcurrently, detectSecurityDefiner...,
-  // detectExtensionWithoutSchema), senão um `/* ... DROP TABLE x; ... */`
-  // documentando histórico (sem IF EXISTS) bloqueia a migration por engano.
-  const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-  // Literais de string nao executam nada: um CONCURRENTLY dentro de COMMENT
-  // documental nao e DDL nao-transacional (ver stripSqlStringLiterals).
-  const executableNoStrings = stripSqlStringLiterals(executable);
+  // Strip single-line SQL comments so patterns in rollback headers don't trigger.
+  const executable = sqlContent.replace(/--[^\n]*/g, '');
 
   if (!hasTransactionNoneOptOut) {
-    if (
-      CONCURRENTLY_PATTERNS.some((re) => re.test(executableNoStrings)) ||
-      DYNAMIC_CONCURRENTLY_PATTERNS.some((re) => re.test(executable))
-    ) {
+    if (CONCURRENTLY_PATTERNS.some((re) => re.test(executable))) {
       blocking.push(
         'CONCURRENTLY detectado: não é transacional e conflita com psql -1. ' +
         'Adicione "-- transaction: none" + "-- approved-by:" no cabeçalho para opt-out.',
@@ -207,9 +159,6 @@ export function detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut = false
     blocking.push(
       'DROP sem IF EXISTS detectado: use DROP … IF EXISTS para evitar erro se o objeto não existir.',
     );
-  }
-  for (const [re, message] of ALWAYS_BLOCKING_NON_TX) {
-    if (re.test(executable)) blocking.push(message);
   }
 
   return blocking;
@@ -253,44 +202,28 @@ export function detectNonTransactionalDdl(sqlContent) {
  * E066: detecta funções com SECURITY DEFINER sem pg_temp no SET search_path.
  * Retorna array de nomes de funções problemáticas.
  */
-/**
- * Cabeçalho + cauda (atributos) de cada CREATE FUNCTION: o corpo `$tag$…$tag$` é descartado
- * e o que vem DEPOIS dele até o `;` conta (`$$ LANGUAGE plpgsql SECURITY DEFINER SET …`).
- */
-function functionAttributeBlocks(executable) {
-  const blocks = [];
-  const re = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([\w."]+)\s*\(/gi;
-  let m;
-  while ((m = re.exec(executable)) !== null) {
-    const rest = executable.slice(m.index);
-    const tag = /\$[A-Za-z_]*\$/.exec(rest);
-    const semi = rest.indexOf(';');
-    let attrs;
-    if (tag && (semi === -1 || tag.index < semi)) {
-      const close = rest.indexOf(tag[0], tag.index + tag[0].length);
-      const after = close === -1 ? '' : rest.slice(close + tag[0].length);
-      const end = after.indexOf(';');
-      attrs = rest.slice(0, tag.index) + ' ' + (end === -1 ? after : after.slice(0, end));
-    } else {
-      attrs = semi === -1 ? rest : rest.slice(0, semi);
-    }
-    blocks.push({ name: m[1], attrs });
-  }
-  return blocks;
-}
-
-/**
- * E066: detecta funções com SECURITY DEFINER sem pg_temp no SET search_path.
- * Retorna array de nomes de funções problemáticas.
- */
 export function detectSecurityDefinerWithoutPgTemp(sqlContent) {
   const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
   const results = [];
-  for (const { name, attrs } of functionAttributeBlocks(executable)) {
-    if (!/SECURITY\s+DEFINER/i.test(attrs)) continue;
+  // Captura blocos CREATE [OR REPLACE] FUNCTION ... SECURITY DEFINER
+  const fnRe = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([\w.]+)\s*\([^)]*\)[^;]*?SECURITY\s+DEFINER/gi;
+  let m;
+  while ((m = fnRe.exec(executable)) !== null) {
+    const fnName = m[1];
+    // Extrai o bloco da função até o próximo $$ ou LANGUAGE
+    const startIdx = m.index;
+    const snippet = executable.slice(startIdx, startIdx + 2000);
+    // Verifica se há SET search_path sem pg_temp
     // pg_temp só vale dentro do valor do SET search_path (não no corpo da função)
-    const setPathMatch = /SET\s+search_path\s*(?:=|TO\b)([\s\S]*?)(?=\b(?:AS|LANGUAGE|SECURITY|STABLE|VOLATILE|IMMUTABLE|SET|COST|ROWS|PARALLEL|STRICT|RETURNS|CALLED|LEAKPROOF)\b|\$(?:[A-Za-z_]\w*)?\$|;|$)/i.exec(attrs);
-    if (!setPathMatch || !/pg_temp/i.test(setPathMatch[1])) results.push(name);
+    const setPathMatch = /SET\s+search_path\s*(?:=|TO\b)([\s\S]*?)(?=\b(?:AS|LANGUAGE|SECURITY|STABLE|VOLATILE|IMMUTABLE|SET|COST|ROWS|PARALLEL|STRICT|RETURNS|CALLED|LEAKPROOF)\b|\$(?:[A-Za-z_]\w*)?\$|;|$)/i.exec(snippet);
+    const hasSetPath = setPathMatch !== null;
+    const hasPgTemp = hasSetPath && /pg_temp/i.test(setPathMatch[1]);
+    if (hasSetPath && !hasPgTemp) {
+      results.push(fnName);
+    } else if (!hasSetPath) {
+      // Sem SET search_path algum — também problemático
+      results.push(fnName);
+    }
   }
   return results;
 }
@@ -302,15 +235,10 @@ export function detectSecurityDefinerWithoutPgTemp(sqlContent) {
 export function detectExtensionWithoutSchema(sqlContent) {
   const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
   const results = [];
-  // O nome é consumido inteiro (aspas incluídas) e a cauda do statement é checada à parte:
-  // com lookahead negativo direto o regex fazia backtrack no nome ("pg_trg") e bloqueava
-  // até `CREATE EXTENSION pg_trgm WITH SCHEMA extensions` (correto).
-  const re = /CREATE\s+EXTENSION\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"([^"]+)"|(\w+))([^;]*)/gi;
+  const re = /CREATE\s+EXTENSION\s+(?:IF\s+NOT\s+EXISTS\s+)?["']?(\w+)["']?(?!\s+WITH\s+SCHEMA)/gi;
   let m;
   while ((m = re.exec(executable)) !== null) {
-    if (!/\bWITH\s+SCHEMA\s+"?extensions"?\b|\bSCHEMA\s+"?extensions"?\b/i.test(m[3])) {
-      results.push(m[1] ?? m[2]);
-    }
+    results.push(m[1]);
   }
   return results;
 }

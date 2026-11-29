@@ -14,6 +14,10 @@ export * from './repositories';
 export * from './services';
 
 export {
+  findAll as fetchTechniquesList,
+  findById as fetchTechniqueById,
+} from './repositories/technique.repository';
+export {
   findAll as fetchPriceTables,
   findByTechniqueName as fetchPriceTablesByTechnique,
 } from './repositories/priceTable.repository';

@@ -38,12 +38,9 @@ const LEAK_PATTERNS = [
 const IGNORE_PATH_RE = /(?:\.test\.|\.spec\.|__tests__|__mocks__|safeToast\.ts|sanitize-error\.ts)/;
 
 function listSourceFiles() {
-  // -z: evita que o git coloque entre aspas/escape em octal paths com
-  // caracteres não-ASCII (ex.: acentos), o que quebraria o readFileSync
-  // abaixo e faria o arquivo ser pulado silenciosamente (falso-negativo).
-  const out = execSync('git ls-files -z src', { cwd: ROOT, encoding: 'utf8' });
+  const out = execSync('git ls-files src', { cwd: ROOT, encoding: 'utf8' });
   return out
-    .split('\0')
+    .split('\n')
     .filter(Boolean)
     .filter((f) => /\.(ts|tsx)$/.test(f) && !IGNORE_PATH_RE.test(f));
 }
@@ -75,10 +72,7 @@ function findLeaks() {
 
 function loadBaseline() {
   try {
-    // Remove BOM UTF-8 (comum em editores Windows): sem isso, JSON.parse
-    // quebrava e o catch descartava a baseline inteira (todo o legado
-    // virava "novo" e quebrava o CI).
-    return JSON.parse(readFileSync(BASELINE_PATH, 'utf8').replace(/^\uFEFF/, ''));
+    return JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
   } catch {
     return { entries: [] };
   }

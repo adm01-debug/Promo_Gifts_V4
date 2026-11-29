@@ -19,24 +19,12 @@ export interface CalculatePriceParamsV6 {
   alturaCm?: number | null;
 }
 
-/** Erro de técnica com faixa por dimensão chamada sem largura/altura (Passo 4 da RPC). */
-export function isDimensionRequiredError(message: string | null | undefined): boolean {
-  return !!message && /dimens(õ|o)es obrigat/i.test(message);
-}
-
-export interface CalculatePriceDetailedResult {
-  result: CustomizationPriceResponseV6 | null;
-  error: string | null;
-  /** true = a RPC respondeu success:false (regra de negócio); ausente = falha técnica/rede. */
-  rejected?: boolean;
-}
-
 export function useCustomizationPriceCalculator() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const calculatePriceDetailed = useCallback(
-    async (params: CalculatePriceParamsV6): Promise<CalculatePriceDetailedResult> => {
+  const calculatePrice = useCallback(
+    async (params: CalculatePriceParamsV6): Promise<CustomizationPriceResponseV6 | null> => {
       setLoading(true);
       setError(null);
 
@@ -61,29 +49,22 @@ export function useCustomizationPriceCalculator() {
 
         setLoading(false);
         if (!result?.success) {
-          const message = result?.error || 'Erro no cálculo de preço';
-          setError(message);
-          return { result: null, error: message, rejected: true };
+          setError(result?.error || 'Erro no cálculo de preço');
+          return null;
         }
         validateRpcPayload(PRICE_CONTRACT, result as unknown as Record<string, unknown>);
-        return { result, error: null };
+        return result;
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Erro ao calcular preço';
         setError(message);
         setLoading(false);
-        return { result: null, error: message };
+        return null;
       }
     },
     [],
   );
 
-  const calculatePrice = useCallback(
-    async (params: CalculatePriceParamsV6): Promise<CustomizationPriceResponseV6 | null> =>
-      (await calculatePriceDetailed(params)).result,
-    [calculatePriceDetailed],
-  );
-
-  return { calculatePrice, calculatePriceDetailed, loading, error };
+  return { calculatePrice, loading, error };
 }
 
 /**

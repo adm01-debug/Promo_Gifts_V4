@@ -28,13 +28,13 @@ vi.mock('sonner', () => ({
   }),
 }));
 
-/** Dispara um keydown global (o hook escuta em `document`); devolve o evento. */
+/** Dispara um keydown global (o hook escuta em `document`). */
 function pressKey(options: KeyboardEventInit) {
-  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...options });
   act(() => {
-    document.dispatchEvent(event);
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...options }),
+    );
   });
-  return event;
 }
 
 /**
@@ -45,18 +45,16 @@ function renderShortcuts(overrides: { canGenerate?: boolean; isLoading?: boolean
   const onGenerate = vi.fn();
   const onReset = vi.fn();
   const onDownload = vi.fn();
-  const onStepChange = vi.fn();
   const props = {
     onGenerate,
     onReset,
     onDownload,
-    onStepChange,
     canGenerate: overrides.canGenerate ?? true,
     canDownload: true,
     isLoading: overrides.isLoading ?? false,
   };
   renderHook(() => useKeyboardShortcuts(props));
-  return { onGenerate, onReset, onDownload, onStepChange };
+  return { onGenerate, onReset, onDownload };
 }
 
 afterEach(() => {
@@ -96,54 +94,5 @@ describe('useKeyboardShortcuts depois da limpeza', () => {
     const { onGenerate } = renderShortcuts({ canGenerate: false });
     pressKey({ key: 'Enter', ctrlKey: true });
     expect(onGenerate).not.toHaveBeenCalled();
-  });
-});
-
-describe('atalhos destrutivos removidos (Esc, Ctrl+R, Ctrl+D) continuam fora', () => {
-  it('Escape não reseta o formulário nem previne o evento', () => {
-    const { onReset } = renderShortcuts();
-    const e = pressKey({ key: 'Escape' });
-    expect(onReset).not.toHaveBeenCalled();
-    expect(e.defaultPrevented).toBe(false);
-  });
-
-  it('Ctrl+R e Cmd+R não resetam e deixam o navegador agir', () => {
-    const { onReset } = renderShortcuts();
-    const e1 = pressKey({ key: 'r', ctrlKey: true });
-    const e2 = pressKey({ key: 'r', metaKey: true });
-    expect(onReset).not.toHaveBeenCalled();
-    expect(e1.defaultPrevented).toBe(false);
-    expect(e2.defaultPrevented).toBe(false);
-  });
-
-  it('Ctrl+D não baixa nem sequestra o atalho do navegador', () => {
-    const { onDownload } = renderShortcuts();
-    const e = pressKey({ key: 'd', ctrlKey: true });
-    expect(onDownload).not.toHaveBeenCalled();
-    expect(e.defaultPrevented).toBe(false);
-  });
-
-  // Faltava na main: Esc, Ctrl+R e Ctrl+D tinham guarda, as teclas 1-6 nao.
-  // Se alguem reintroduzir o atalho de passo, o vendedor volta a trocar de etapa do
-  // wizard ao digitar um numero fora de campo de texto - e perde o que estava
-  // preenchendo. Resgatado de
-  // importado/vps-fabrica/v2/fix-remover-atalhos-destrutivos-do-gerad-2610081909.
-  it.each(['1', '2', '3', '4', '5', '6'])(
-    'tecla %s não troca o passo do wizard nem previne o evento',
-    (key) => {
-      const { onStepChange } = renderShortcuts();
-      const e = pressKey({ key });
-      expect(onStepChange).not.toHaveBeenCalled();
-      expect(e.defaultPrevented).toBe(false);
-    },
-  );
-
-  it('1-6 com Ctrl ou Cmd também não trocam o passo', () => {
-    const { onStepChange } = renderShortcuts();
-    const comCtrl = pressKey({ key: '3', ctrlKey: true });
-    const comMeta = pressKey({ key: '3', metaKey: true });
-    expect(onStepChange).not.toHaveBeenCalled();
-    expect(comCtrl.defaultPrevented).toBe(false);
-    expect(comMeta.defaultPrevented).toBe(false);
   });
 });

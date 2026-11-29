@@ -258,11 +258,7 @@ export type WizardAction =
     }
   | {
       type: 'RECALC_PERSONALIZATION_PRICING';
-      payload: {
-        personalizationId: string;
-        pricing: Personalization['pricing'];
-        quantity: number;
-      };
+      payload: { personalizationId: string; pricing: Personalization['pricing'] };
     }
   | { type: 'ADD_PERSONALIZATION'; payload: Personalization }
   | { type: 'CANCEL_PERSONALIZATION' }
