@@ -4,29 +4,21 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  REPLAY_PIPELINE_REWRITES,
-  splitDiffStatements,
   REPLAY_SEED_NAME,
   REPLAY_SEED_SQL,
   byCodeUnit,
   collapseSqlWhitespace,
-  collectMigrationDigests,
   dropDumpLossyFunctions,
-  dropDumpLossyViewsPolicies,
   extractFunctionStatements,
   filterDiff,
   findBaseline,
-  findEditedSnapshotMigrations,
   findSecrets,
   loadAllowlist,
   looksLikeSchemaDump,
   maxNumericVersion,
-  migrationFileDigest,
-  migrationHashesName,
   prepareWorkdir,
   sanitizeBaselineForReplay,
   sanitizeReplayMigration,
@@ -138,123 +130,6 @@ describe('sanitizeReplayMigration', () => {
     const sql = 'CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_a ON public.a(id);';
     expect(sanitizeReplayMigration('20261109999999_future.sql', sql)).toBe(sql);
   });
-
-  it('aceita a migration real da #4093 (1 índice CONCURRENTLY) no replay do shadow', () => {
-    const fileName = '20261125173000_idx_sds_summary_date_supplier_aplicavel.sql';
-    const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
-    const out = sanitizeReplayMigration(fileName, sql);
-    expect(out).not.toMatch(/^\s*CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY\b/im);
-    expect(out).toMatch(/^CREATE INDEX IF NOT EXISTS idx_sds_summary_date_supplier$/m);
-  });
-
-  it('remove CONCURRENTLY dos 48 DROP INDEX do PERF-005 no replay do shadow', () => {
-    const fileName = '20261126030000_perf005_drop_unused_indexes_concurrently.sql';
-    const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
-    const out = sanitizeReplayMigration(fileName, sql);
-    expect(out).not.toMatch(/^\s*DROP\s+INDEX\s+CONCURRENTLY\b/im);
-    expect(out.match(/^DROP INDEX IF EXISTS /gm)).toHaveLength(48);
-  });
-
-  it('falha fechado se o PERF-005 mudar e não tiver exatamente 48 DROP INDEX', () => {
-    const fileName = '20261126030000_perf005_drop_unused_indexes_concurrently.sql';
-    for (const count of [0, 47, 49]) {
-      const sql = Array.from(
-        { length: count },
-        (_, index) => `DROP INDEX CONCURRENTLY IF EXISTS public.idx_${index};`,
-      ).join('\n');
-      expect(() => sanitizeReplayMigration(fileName, sql)).toThrow(
-        new RegExp(`esperado\\(s\\) 48 .* encontrado\\(s\\) ${count}`),
-      );
-    }
-  });
-
-  it('neutraliza só a checagem de ACL da extensão gerida pela plataforma no replay', () => {
-    const fileName = '20261125131000_tripwire_anon_v5_reconcilia.sql';
-    const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
-    const out = sanitizeReplayMigration(fileName, sql);
-
-    expect(out).toContain('WHERE false; -- replay: ACL de extensao gerida pela plataforma');
-    expect(out).not.toContain("has_table_privilege('anon', 'extensions.pg_stat_statements'");
-    // as demais checagens do tripwire continuam no replay
-    expect(out).toContain("'public.get_promo_sales_ranking'");
-    expect(out).toContain("fn_product_active_for_rls");
-    expect(out.split('\n').length).toBe(sql.split('\n').length);
-  });
-
-  it('não neutraliza a v4 do tripwire, que registra a mesma checagem sem abortar', () => {
-    const fileName = '20261125120000_revoke_anon_internal_grants_public.sql';
-    const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
-    expect(sanitizeReplayMigration(fileName, sql)).toBe(sql);
-  });
-
-  it('falha fechado se a migration do caveat não tiver exatamente uma checagem de ACL', () => {
-    const fileName = '20261125131000_tripwire_anon_v5_reconcilia.sql';
-    const linha =
-      "WHERE has_table_privilege('anon', 'extensions.pg_stat_statements'::regclass, 'SELECT');";
-    for (const count of [0, 2]) {
-      const sql = Array.from({ length: count }, () => linha).join('\n');
-      expect(() => sanitizeReplayMigration(fileName, sql)).toThrow(
-        new RegExp(`esperada 1 ocorrencia da checagem de ACL de plataforma; encontrada\\(s\\) ${count}`),
-      );
-    }
-  });
-});
-
-describe('allowlist de reescrita do replay', () => {
-  // Toda migration posterior ao snapshot do baseline é aplicada no shadow pelo
-  // pipeline do libpq, que recusa CREATE INDEX CONCURRENTLY (SQLSTATE 25001).
-  // Sem esta guarda, uma migration nova quebra o Gate E40 em todas as PRs.
-  it('cobre toda migration pós-baseline com CREATE INDEX CONCURRENTLY', () => {
-    const repoRoot = join(import.meta.dirname, '..', '..');
-    const migrationsDir = join(repoRoot, 'supabase', 'migrations');
-    const baseline = findBaseline(repoRoot);
-    const ocorrencia = /^\s*CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY\b/im;
-    // Só as versões posteriores ao snapshot são replayadas: as anteriores que
-    // não estão no ledger de produção nunca passam pelo pipeline, e cobri-las
-    // aqui só criaria entradas mortas no allowlist.
-    const pendentes = readdirSync(migrationsDir)
-      .filter((file) => /^\d{14}_[\s\S]*\.sql$/.test(file))
-      .filter((file) => file.slice(0, 14) > baseline.version)
-      .map((file) => ({ file, sql: readFileSync(join(migrationsDir, file), 'utf8') }))
-      .filter(({ sql }) => ocorrencia.test(sql));
-
-    for (const { file, sql } of pendentes) {
-      expect(
-        sanitizeReplayMigration(file, sql),
-        `${file}: falta entrada em REPLAY_PIPELINE_REWRITES (scripts/drift-baseline.mjs)`,
-      ).not.toMatch(ocorrencia);
-    }
-  });
-
-  it('cobre toda migration pós-baseline com DROP INDEX CONCURRENTLY', () => {
-    const repoRoot = join(import.meta.dirname, '..', '..');
-    const migrationsDir = join(repoRoot, 'supabase', 'migrations');
-    const baseline = findBaseline(repoRoot);
-    const ocorrencia = /^\s*DROP\s+INDEX\s+CONCURRENTLY\b/im;
-    const pendentes = readdirSync(migrationsDir)
-      .filter((file) => /^\d{14}_[\s\S]*\.sql$/.test(file))
-      .filter((file) => file.slice(0, 14) > baseline.version)
-      .map((file) => ({ file, sql: readFileSync(join(migrationsDir, file), 'utf8') }))
-      .filter(({ sql }) => ocorrencia.test(sql));
-
-    for (const { file, sql } of pendentes) {
-      expect(
-        sanitizeReplayMigration(file, sql),
-        `${file}: falta entrada em REPLAY_PIPELINE_REWRITES (scripts/drift-baseline.mjs)`,
-      ).not.toMatch(ocorrencia);
-    }
-  });
-
-  // A contagem do allowlist é fail-closed no replay. Se o arquivo mudar, o E40
-  // quebra; aqui a mesma checagem roda no vitest, antes do CI.
-  it('cada entrada do allowlist bate com a contagem real do arquivo', () => {
-    expect(REPLAY_PIPELINE_REWRITES.size).toBeGreaterThan(0);
-    for (const fileName of REPLAY_PIPELINE_REWRITES.keys()) {
-      const caminho = join('supabase', 'migrations', fileName);
-      if (!existsSync(caminho)) continue; // arquivo histórico pode sair na rotação do baseline
-      expect(() => sanitizeReplayMigration(fileName, readFileSync(caminho, 'utf8')), fileName).not.toThrow();
-    }
-  });
 });
 
 describe('prepareWorkdir', () => {
@@ -348,119 +223,6 @@ describe('filterDiff', () => {
 
   it('allowlist vazia não esconde nada', () => {
     expect(filterDiff('alter table "public"."t" add column c int;', [])).toHaveLength(1);
-  });
-
-  it('drop de indice na allowlist leva junto o create do MESMO indice (rebuild do db diff)', () => {
-    const allowlist = loadAllowlist('^drop index if exists "prod_audit"\\."idx_pf_name_trgm"\\;\n');
-    const diff = [
-      'drop index if exists "prod_audit"."idx_pf_name_trgm";',
-      'CREATE INDEX idx_pf_name_trgm ON prod_audit.product_features USING gin (name_normalized gin_trgm_ops);',
-      'CREATE INDEX idx_outro ON prod_audit.product_features USING gin (name_normalized gin_trgm_ops);',
-    ].join('\n');
-    expect(filterDiff(diff, allowlist)).toEqual([
-      'CREATE INDEX idx_outro ON prod_audit.product_features USING gin (name_normalized gin_trgm_ops);',
-    ]);
-  });
-
-  it('create de indice sem drop allowlistado continua no residuo', () => {
-    const allowlist = loadAllowlist('^drop index if exists "prod_audit"\\."idx_pf_name_trgm"\\;\n');
-    const diff =
-      'CREATE INDEX idx_pf_name_trgm ON prod_audit.product_features USING gin (name_normalized gin_trgm_ops);';
-    expect(filterDiff(diff, allowlist)).toHaveLength(1);
-  });
-});
-
-describe('dropDumpLossyViewsPolicies', () => {
-  it('remove view igual ao replay exceto aspas, qualificação e espaço', () => {
-    const shadow = 'create view public.v_a as select 1 as x;';
-    const diff = [
-      'drop view if exists "public"."v_a";',
-      'create view "public"."v_a"   as select   1 as x;',
-    ].join('\n');
-    const res = dropDumpLossyViewsPolicies(diff, shadow);
-    expect(res.dropped).toEqual(['view|public.v_a']);
-    expect(res.sql).not.toContain('v_a');
-  });
-
-  it('mantém view que só existe no diff (drift real de objeto novo)', () => {
-    const shadow = 'create view public.v_a as select 1 as x;';
-    const diff = 'create view public.v_nova as select 2 as y;';
-    const res = dropDumpLossyViewsPolicies(diff, shadow);
-    expect(res.dropped).toEqual([]);
-    expect(res.sql).toContain('v_nova');
-  });
-
-  it('mantém view cuja definição normalizada difere (perdeu security_invoker)', () => {
-    const shadow = "create view public.v_b with (security_invoker='true') as select 1 as x;";
-    const diff = [
-      'drop view if exists "public"."v_b";',
-      "create view \"public\".\"v_b\" with (security_invoker='false') as select 1 as x;",
-    ].join('\n');
-    const res = dropDumpLossyViewsPolicies(diff, shadow);
-    expect(res.dropped).toEqual([]);
-    expect(res.sql).toContain('security_invoker');
-  });
-
-  it('trata policy: as permissive e for all são defaults que o dump omite', () => {
-    const shadow = 'create policy "p" on public.t for all to anon using (true);';
-    const diff = [
-      'drop policy "p" on "public"."t";',
-      'create policy "p" on "public"."t" as permissive for all to anon using (true);',
-    ].join('\n');
-    const res = dropDumpLossyViewsPolicies(diff, shadow);
-    expect(res.dropped).toEqual(['policy|p|t']);
-    expect(res.sql).not.toContain('policy');
-  });
-
-  it('preserva o drift real que cai no meio do bloco de ruído', () => {
-    const shadow = [
-      'create view public.v_a as select 1 as x;',
-      'create view public.v_b as select 3 as z;',
-    ].join('\n');
-    const diff = [
-      'drop view if exists "public"."v_a";',
-      'drop view if exists "public"."v_b";',
-      'create view "public"."v_a" as select 1 as x;',
-      'create view "public"."v_nova" as select 2 as y;',
-      'create view "public"."v_b" as select 3 as z;',
-    ].join('\n');
-    const res = dropDumpLossyViewsPolicies(diff, shadow);
-    expect(res.dropped.sort()).toEqual(['view|public.v_a', 'view|public.v_b']);
-    expect(res.sql).toContain('v_nova');
-    expect(res.sql).not.toContain('v_a');
-    expect(res.sql).not.toContain('v_b');
-  });
-
-  it('splitDiffStatements nao parte a funcao quando o CR do tag de fechamento sobrevive', () => {
-    // supabase db diff mistura LF e CRLF: o tag de fechamento chega com CR preso
-    // e, sem normalizar, o statement era cortado no ';' interno do corpo.
-    const CR = String.fromCharCode(13);
-    const nl = String.fromCharCode(10);
-    const sql = [
-      'CREATE OR REPLACE FUNCTION public.f(a text)',
-      ' RETURNS jsonb',
-      ' LANGUAGE plpgsql',
-      'AS $function$' + CR,
-      'begin',
-      "  raise exception 'forbidden';" + CR,
-      '  return null;' + CR,
-      'end;' + CR,
-      '$function$',
-      ';',
-    ].join(nl);
-    const stmts = splitDiffStatements(sql);
-    expect(stmts).toHaveLength(1);
-    expect(stmts[0]).toContain('public.f(a text)');
-    expect(stmts[0]).toContain('return null;');
-  });
-
-  it('splitDiffStatements aceita o ponto e virgula do db diff numa linha propria', () => {
-    const nl = String.fromCharCode(10);
-    const sql = ['create view "public"."v" as select 1;', 'create table "public"."t" (id int);'].join(nl);
-    expect(splitDiffStatements(sql)).toHaveLength(2);
-  });
-  it('filterDiff descarta statement que sobra só com ponto e vírgula', () => {
-    expect(filterDiff(';\n', [])).toEqual([]);
   });
 });
 
@@ -984,141 +746,6 @@ create policy "z" on "public"."t" for select to anon using (true);
     expect(dropDumpLossyFunctions(diff('', ''), shadow).dropped).toEqual([]);
   });
 
-  // Regressão do run 46168692669 (Gate E40 vermelho em 3 PRs de agentes
-  // diferentes): `ALTER FUNCTION … SET search_path` só ajustava o atributo no
-  // banco, mas o filtro descartava a função do mapa e o diff resultante ficava
-  // no resíduo para sempre.
-  describe('ALTER FUNCTION posterior ao CREATE', () => {
-    const diffFn = `CREATE OR REPLACE FUNCTION public.fn_b(p_sort text DEFAULT 'a'::text)
- RETURNS SETOF public.v
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'extensions'
-AS $function$
-BEGIN
-  RETURN QUERY SELECT 1;
-END;
-$function$
-;
-`;
-    const shadowFn = (alter, attrs = "STABLE SECURITY DEFINER\n SET search_path TO 'public'") =>
-      `CREATE OR REPLACE FUNCTION public.fn_b(p_sort text DEFAULT 'a'::text)
- RETURNS SETOF public.v
- LANGUAGE plpgsql
- ${attrs}
-AS $function$
-BEGIN
-  RETURN QUERY SELECT 1;
-END;
-$function$;
-${alter}`;
-
-    it('aplica o SET search_path do ALTER e descarta a função', () => {
-      const alter = 'ALTER FUNCTION public.fn_b(p_sort text) SET search_path TO pg_catalog, public, extensions;';
-      expect(dropDumpLossyFunctions(diffFn, shadowFn(alter)).dropped).toHaveLength(1);
-    });
-
-    it('sem o ALTER, a diferença de search_path continua no resíduo', () => {
-      expect(dropDumpLossyFunctions(diffFn, shadowFn('')).dropped).toEqual([]);
-    });
-
-    it('ALTER com search_path diferente do catálogo continua no resíduo', () => {
-      const alter = 'ALTER FUNCTION public.fn_b(p_sort text) SET search_path TO public;';
-      expect(dropDumpLossyFunctions(diffFn, shadowFn(alter)).dropped).toEqual([]);
-    });
-
-    it('ALTER SECURITY INVOKER (mudança real) continua no resíduo', () => {
-      const alter = 'ALTER FUNCTION public.fn_b(p_sort text) SECURITY INVOKER;';
-      expect(dropDumpLossyFunctions(diffFn, shadowFn(alter)).dropped).toEqual([]);
-    });
-
-    it('ALTER FUNCTION … OWNER TO não muda o texto comparado', () => {
-      const alter = 'ALTER FUNCTION public.fn_b(p_sort text) OWNER TO postgres;';
-      const attrs = "STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'extensions'";
-      expect(dropDumpLossyFunctions(diffFn, shadowFn(alter, attrs)).dropped).toHaveLength(1);
-    });
-  });
-
-  // Regressão do run 46230797617 (Gate E40 vermelho na PR #4239): a migration
-  // 20261128220000 declara `RETURNS public.quotes`; no shadow (função criada do
-  // zero) o texto fica qualificado, no banco vivo (CREATE OR REPLACE sobre a
-  // função existente) o catálogo grava `RETURNS quotes`. Mesmo tipo, sem drift.
-  describe('RETURNS qualificado com o schema no search_path', () => {
-    const corpo = ` LANGUAGE plpgsql
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
-BEGIN
-  RETURN NULL;
-END;
-$function$
-;
-`;
-    const diffFn = `CREATE OR REPLACE FUNCTION public.f_wrapper(_request_id uuid) RETURNS quotes${corpo}`;
-    const shadowFn = `CREATE OR REPLACE FUNCTION public.f_wrapper(_request_id uuid) RETURNS public.quotes${corpo}`;
-
-    it('descarta a função quando só o schema do retorno difere', () => {
-      expect(dropDumpLossyFunctions(diffFn, shadowFn).dropped).toEqual(['public.f_wrapper(_request_id uuid)']);
-    });
-
-    it('mantém a função quando o retorno aponta para outro schema', () => {
-      const outro = shadowFn.replace('RETURNS public.quotes', 'RETURNS extensions.quotes');
-      expect(dropDumpLossyFunctions(diffFn, outro).dropped).toEqual([]);
-    });
-
-    it('mantém a função quando o tipo de retorno é outro dentro de public', () => {
-      const outro = shadowFn.replace('RETURNS public.quotes', 'RETURNS public.orders');
-      expect(dropDumpLossyFunctions(diffFn, outro).dropped).toEqual([]);
-    });
-  });
-
-  describe('assinatura escrita em várias linhas e SECURITY INVOKER explícito', () => {
-    const corpo = `AS $function$
-BEGIN
-  RETURN NULL;
-END;
-$function$
-;
-`;
-    const diffFn = `CREATE OR REPLACE FUNCTION public.f_kit(_a uuid, _b jsonb)
- RETURNS quotes
- LANGUAGE plpgsql
- SET search_path TO 'pg_catalog', 'public'
-${corpo}`;
-    const shadowFn = `CREATE OR REPLACE FUNCTION public.f_kit(
-  _a uuid,
-  _b jsonb
-)
-RETURNS public.quotes
-LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
-${corpo}`;
-
-    it('descarta quando so a quebra de linha dos argumentos difere', () => {
-      expect(dropDumpLossyFunctions(diffFn, shadowFn).dropped).toEqual(['public.f_kit(_a uuid, _b jsonb)']);
-    });
-
-    it('descarta quando a migration declarou SECURITY INVOKER e o diff omitiu o default', () => {
-      const semQuebra = `CREATE OR REPLACE FUNCTION public.f_kit(_a uuid, _b jsonb)
-RETURNS public.quotes
-LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog, public
-${corpo}`;
-      expect(dropDumpLossyFunctions(diffFn, semQuebra).dropped).toEqual(['public.f_kit(_a uuid, _b jsonb)']);
-    });
-
-    it('mantem quando a migration declara SECURITY DEFINER e o diff nao', () => {
-      const definer = shadowFn.replace('SECURITY INVOKER', 'SECURITY DEFINER');
-      expect(dropDumpLossyFunctions(diffFn, definer).dropped).toEqual([]);
-    });
-
-    it('mantem quando o tipo de um argumento difere', () => {
-      const outro = shadowFn.replace('_b jsonb', '_b text');
-      expect(dropDumpLossyFunctions(diffFn, outro).dropped).toEqual([]);
-    });
-  });
-
   it('usa a última definição do replay: migration posterior que mudou a função mantém o drift', () => {
     const later = shadow.replace('v := 1;', 'v := 9;');
     expect(dropDumpLossyFunctions(diff(), `${shadow}\n${later}`).dropped).toEqual([]);
@@ -1126,30 +753,6 @@ ${corpo}`;
 
   it('extractFunctionStatements ignora CREATE FUNCTION sem corpo em dollar-quote', () => {
     expect(extractFunctionStatements("CREATE FUNCTION f() RETURNS int AS 'select 1' LANGUAGE sql;")).toEqual([]);
-  });
-});
-
-describe('comparableFunctionText — SET ... TO vs SET ... =', () => {
-  const shadow = `CREATE OR REPLACE FUNCTION public.kv_get(p_secret text) RETURNS jsonb
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path = public
-    AS $$ SELECT 1::jsonb $$;`;
-  const remote = `CREATE OR REPLACE FUNCTION public.kv_get(p_secret text)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$ SELECT 1::jsonb $function$
-;
-`;
-
-  it('trata SET search_path TO e SET search_path = como o mesmo atributo', () => {
-    expect(dropDumpLossyFunctions(remote, shadow).dropped).toEqual(['public.kv_get(p_secret text)']);
-  });
-
-  it('search_path diferente continua sendo drift', () => {
-    const outro = remote.replace("TO 'public'", "TO 'pg_catalog', 'public'");
-    expect(dropDumpLossyFunctions(outro, shadow).dropped).toEqual([]);
   });
 });
 
@@ -1470,94 +1073,6 @@ describe('versões só de ledger (P09)', () => {
       baselineVersions: baseline.versions,
       appliedVersions: [...ledgerOnly, '20261114014500'],
     });
-    // A própria 20261114014500 também está no snapshot do baseline (o assert acima
-    // prova isso), então não sobra nada para replayar — que é o que o título do
-    // teste afirma. A expectativa anterior (replayar a própria p09) contradizia o
-    // assert da linha de cima e ficou obsoleta na rotação do baseline em #4060.
-    expect(replay).toEqual([]);
-  });
-});
-
-describe('integridade das migrations cobertas pelo baseline', () => {
-  const BASELINE = '20260928212000';
-  const COBERTA = '20260928212000_back_link.sql';
-  const POS_DUMP = '20261016090000_nova.sql';
-  const CORPO_COBERTA = '-- coberta\nselect 1;\n';
-  const CORPO_NOVA = '-- nova\nselect 2;\n';
-
-  function sha256sql(sql) {
-    return createHash('sha256').update(sql.replace(/\r\n/g, '\n')).digest('hex');
-  }
-
-  function repoComManifesto({ comManifesto = true, crlf = false } = {}) {
-    const root = fixtureRepo({
-      baselineVersion: BASELINE,
-      ledgerVersions: [BASELINE],
-      migrations: [COBERTA, POS_DUMP],
-    });
-    const corpos = { [COBERTA]: CORPO_COBERTA, [POS_DUMP]: CORPO_NOVA };
-    const files = [];
-    for (const [name, corpo] of Object.entries(corpos)) {
-      writeFileSync(join(root, 'supabase', 'migrations', name), crlf ? corpo.replace(/\n/g, '\r\n') : corpo);
-      files.push({ name, sha256: sha256sql(corpo) });
-    }
-    if (comManifesto) {
-      writeFileSync(
-        join(root, 'supabase', 'baseline', migrationHashesName(BASELINE)),
-        JSON.stringify({ baseline_version: BASELINE, generated_at: '2026-01-01T00:00:00.000Z', files }),
-      );
-    }
-    return root;
-  }
-
-  it('sem manifesto avisa em vez de fingir integridade', () => {
-    const root = repoComManifesto({ comManifesto: false });
-    const res = findEditedSnapshotMigrations({ rootDir: root, baseline: findBaseline(root) });
-    expect(res.manifestMissing).toBe(true);
-    expect(res.changed).toEqual([]);
-    expect(res.missing).toEqual([]);
-    expect(res.covered).toBeGreaterThan(0);
-  });
-
-  it('migration coberta e intacta passa, inclusive com CRLF', () => {
-    for (const crlf of [false, true]) {
-      const root = repoComManifesto({ crlf });
-      const res = findEditedSnapshotMigrations({ rootDir: root, baseline: findBaseline(root) });
-      expect(res.manifestMissing).toBe(false);
-      expect(res.changed).toEqual([]);
-      expect(res.missing).toEqual([]);
-    }
-  });
-
-  it('editar migration já coberta pelo dump é acusado e derruba o prepare-workdir', () => {
-    const root = repoComManifesto();
-    writeFileSync(
-      join(root, 'supabase', 'migrations', COBERTA),
-      '-- coberta\nselect 1;\ncreate table public.novo(x int);\n',
-    );
-    const res = findEditedSnapshotMigrations({ rootDir: root, baseline: findBaseline(root) });
-    expect(res.changed).toEqual([COBERTA]);
-    expect(() => prepareWorkdir({
-      rootDir: root,
-      outDir: join(tmp(), 'wd'),
-      appliedVersions: [BASELINE],
-      projectRef: 'x',
-    })).toThrow(/migration já coberta pelo baseline/);
-  });
-
-  it('apagar migration coberta é acusado como ausente', () => {
-    const root = repoComManifesto();
-    rmSync(join(root, 'supabase', 'migrations', COBERTA));
-    const res = findEditedSnapshotMigrations({ rootDir: root, baseline: findBaseline(root) });
-    expect(res.missing).toEqual([COBERTA]);
-    expect(res.changed).toEqual([]);
-  });
-
-  it('collectMigrationDigests cobre só as versões pedidas e normaliza CRLF', () => {
-    const root = repoComManifesto({ crlf: true });
-    const digests = collectMigrationDigests({ rootDir: root, versions: [BASELINE] });
-    expect(digests.map((d) => d.name)).toEqual([COBERTA]);
-    expect(digests[0].sha256).toBe(sha256sql(CORPO_COBERTA));
-    expect(digests[0].sha256).toBe(migrationFileDigest(CORPO_COBERTA.replace(/\n/g, '\r\n')));
+    expect(replay).toEqual(['20261114014500_p09_reconcile_ledger_schema_migrations.sql']);
   });
 });

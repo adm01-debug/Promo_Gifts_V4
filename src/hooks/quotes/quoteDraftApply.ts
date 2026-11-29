@@ -13,7 +13,6 @@
  * chegou a existir em `useQuoteAutoSave` (QuoteAutoSave.tsx:370) mas tinha zero
  * consumidores. Este módulo é a metade que faltava.
  */
-import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFreightPlanOptions';
 import { logger } from '@/lib/logger';
 import { quoteDraftRecoverySchema } from '@/lib/quotes/quoteDraftRecovery';
 import { syncValidityDaysFromDate } from '@/hooks/quotes/useQuoteBuilderState.helpers';
@@ -46,7 +45,6 @@ export type QuoteDraftSnapshot = Pick<
   | 'deliveryTime'
   | 'discountType'
   | 'discountValue'
-  | 'freightMixMode'
   | 'items'
   | 'negotiationMarkup'
   | 'notes'
@@ -54,7 +52,6 @@ export type QuoteDraftSnapshot = Pick<
   | 'paymentTerms'
   | 'shippingCost'
   | 'shippingType'
-  | 'showFreightPlanToClient'
   | 'validityDays'
   | 'validUntil'
 >;
@@ -71,7 +68,6 @@ export type QuoteDraftApplyTarget = Pick<
   | 'setDeliveryTime'
   | 'setDiscountType'
   | 'setDiscountValue'
-  | 'setFreightMixMode'
   | 'setItems'
   | 'setNegotiationMarkup'
   | 'setNotes'
@@ -79,7 +75,6 @@ export type QuoteDraftApplyTarget = Pick<
   | 'setPaymentTerms'
   | 'setShippingCost'
   | 'setShippingType'
-  | 'setShowFreightPlanToClient'
   | 'setValidityDays'
   | 'setValidUntil'
 >;
@@ -178,8 +173,6 @@ function comparable(snapshot: {
   shippingCost?: number | null;
   notes?: string | null;
   items?: unknown[] | null;
-  freightMixMode?: unknown;
-  showFreightPlanToClient?: unknown;
 }): string {
   const text = (value?: string | null) => value ?? '';
   const num = (value?: number | null) => value ?? 0;
@@ -200,10 +193,6 @@ function comparable(snapshot: {
     num(snapshot.shippingCost),
     text(snapshot.notes),
     snapshot.items ?? [],
-    // Campo ausente (rascunho antigo) e o padrão do builder têm de comparar iguais,
-    // senão o diálogo de recuperação abriria para todo rascunho salvo antes da etapa 46.
-    parseFreightMixMode(snapshot.freightMixMode),
-    parseShowFreightPlan(snapshot.showFreightPlanToClient),
   ]);
 }
 
@@ -272,12 +261,6 @@ export function applyDraftToBuilder(draft: RecoveredQuoteDraft, s: QuoteDraftApp
 
   if (draft.shippingType) s.setShippingType(draft.shippingType);
   if (typeof draft.shippingCost === 'number') s.setShippingCost(draft.shippingCost);
-  if (draft.freightMixMode !== undefined) {
-    s.setFreightMixMode(parseFreightMixMode(draft.freightMixMode));
-  }
-  if (draft.showFreightPlanToClient !== undefined) {
-    s.setShowFreightPlanToClient(parseShowFreightPlan(draft.showFreightPlanToClient));
-  }
 
   if (draft.validUntil) {
     s.setValidUntil(draft.validUntil);

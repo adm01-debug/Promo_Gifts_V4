@@ -8,11 +8,8 @@ import {
   AdminCadastrosPage,
   AdminConexoesPage,
   AdminConexoesStatusPage,
-  AdminCrmSellerLinksPage,
   AdminDesignTokensPage,
   AdminExternalDbPage,
-  AdminFreteSettingsPage,
-  AdminInfraOpsPage,
   AdminLoginAttemptsPage,
   AdminSessionsPage,
   AdminMigracaoPapeisPage,
@@ -69,13 +66,11 @@ export const adminRoutes = (
       <Route path="/admin" element={<Navigate to="/admin/usuarios" replace />} />
       <Route path="/admin/usuarios" element={<AdminUsuariosPage />} />
       <Route path="/admin/usuarios/promover" element={<AdminPromoverUsuarioPage />} />
-      <Route path="/admin/vinculos-vendedor-crm" element={<AdminCrmSellerLinksPage />} />
       <Route path="/admin/limites-desconto" element={<SellerDiscountLimitsAdminPage />} />
       <Route path="/admin/rls-denials" element={<RlsDenialsAdminPage />} />
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
-      <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
       <Route path="/admin/permissoes" element={<PermissionsPage />} />
       <Route path="/admin/roles" element={<RolesPage />} />
       <Route path="/admin/role-permissoes" element={<RolePermissionsPage />} />
@@ -149,7 +144,6 @@ export const adminRoutes = (
       <Route path="/admin/qa/sidebar" element={<SidebarQAPage />} />
       <Route path="/admin/audit-suite" element={<AuditSuitePage />} />
       <Route path="/admin/observabilidade" element={<ObservabilityDashboardPage />} />
-      <Route path="/admin/infra-ops" element={<AdminInfraOpsPage />} />
       <Route path="/admin/cloudflare-images" element={<AdminCloudflareImagesPage />} />
     </Route>
   </>

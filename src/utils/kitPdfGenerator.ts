@@ -21,7 +21,6 @@ import {
   hasKnownKitPrices,
   KIT_UNKNOWN_PRICE_MESSAGE,
 } from '@/lib/kit-builder/pricing-availability';
-import { formatPlanForClient, type FreightPlan } from '@/lib/freight';
 import {
   GRAY_500,
   GRAY_800,
@@ -33,7 +32,6 @@ import {
   setText,
   WHITE,
 } from './kitPdfPrimitives';
-import { drawFooter } from './kitPdfFooter';
 
 interface KitPdfOptions {
   kitState: KitState;
@@ -41,8 +39,6 @@ interface KitPdfOptions {
   /** Defaults to `kitState.name` when omitted. */
   kitName?: string;
   orgName?: string;
-  /** Plano de volumes do frete, quando calculado: entra no PDF como total ao cliente. */
-  freightPlan?: FreightPlan | null;
 }
 
 function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: KitIdentity): number {
@@ -359,12 +355,8 @@ function drawPriceBreakdown(
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
   setText(doc, GRAY_500);
-  // `pricing.subtotal` inclui a personalizacao (linha propria logo abaixo);
-  // `pricing.productsPrice` e o que a linha de produtos deve mostrar.
-  // `pricing.subtotal` ja inclui a personalizacao (linha propria logo abaixo);
-  // `pricing.productsPrice` e o que a linha de produtos deve mostrar.
-  doc.text(`Produtos (${kitQuantity} kit${kitQuantity > 1 ? 's' : ''})`, 114, totalBoxY + 7);
-  doc.text(formatCurrency(pricing.productsPrice), 192, totalBoxY + 7, { align: 'right' });
+  doc.text(`Subtotal (${kitQuantity} kit${kitQuantity > 1 ? 's' : ''})`, 114, totalBoxY + 7);
+  doc.text(formatCurrency(pricing.subtotal), 192, totalBoxY + 7, { align: 'right' });
 
   if (pricing.personalizationPrice > 0) {
     doc.text('Personalização', 114, totalBoxY + 13);
@@ -387,31 +379,21 @@ function drawPriceBreakdown(
   return totalBoxY + 30;
 }
 
-/**
- * Linha de volumes do frete no PDF, só o total que o cliente vê na balança:
- * `Volumes para transporte: 4 volumes · 18,4 kg · 0,21 m³` (formatPlanForClient).
- * Nada de código de caixa, ocupação, peso cubado ou avisos — conversa interna
- * fica fora do PDF. Sem plano calculado a linha não aparece.
- */
-function drawFreightSummary(
-  doc: jsPDF,
-  freightPlan: FreightPlan | null | undefined,
-  y: number,
-): number {
-  const clientText = freightPlan ? formatPlanForClient(freightPlan) : '';
-  if (!clientText) return y;
-
-  if (y > 210) {
-    doc.addPage();
-    y = 20;
+function drawFooter(doc: jsPDF) {
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const pageCount = doc.getNumberOfPages();
+  for (let page = 1; page <= pageCount; page++) {
+    doc.setPage(page);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    setText(doc, GRAY_500);
+    doc.text(
+      'Valores estimados, sujeitos a confirmação. Preços de personalização podem variar conforme arte final.',
+      14,
+      pageHeight - 10,
+    );
+    doc.text(`Página ${page} de ${pageCount}`, 196, pageHeight - 10, { align: 'right' });
   }
-
-  y = drawSectionTitle(doc, 'Volumes para transporte', y);
-  doc.setFontSize(9);
-  doc.setFont('helvetica', 'normal');
-  setText(doc, GRAY_800);
-  doc.text(clientText, 14, y);
-  return y + 8;
 }
 
 export function generateKitPDF(options: KitPdfOptions): Blob {
@@ -443,9 +425,6 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
 
   // Personalization details
   y = drawPersonalizationDetails(doc, kitState, y);
-
-  // Freight summary (client-facing total, only when the plan was calculated)
-  y = drawFreightSummary(doc, options.freightPlan, y);
 
   // Check if we need a new page for price breakdown
   if (y > 210) {

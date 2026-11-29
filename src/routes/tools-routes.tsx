@@ -21,7 +21,6 @@ import {
   MockupGenerator,
   MockupHistoryPage,
   PriceSimulatorPage,
-  FreightSimulatorPage,
   ProductMatchPage,
   SimuladorWizard,
   StockDashboardPage,
@@ -73,7 +72,6 @@ export const toolsRoutes = (
   <>
     <Route path="/simulador" element={<SimuladorWizard />} />
     <Route path="/simulador-precos" element={<PriceSimulatorPage />} />
-    <Route path="/simulador-frete" element={<FreightSimulatorPage />} />
     <Route path="/estoque" element={<StockDashboardPage />} />
     <Route path="/busca-preco" element={<AdvancedPriceSearchPage />} />
     <Route path="/montar-kit" element={<KitBuilderRoute />} />
@@ -120,6 +118,14 @@ export const toolsRoutes = (
     />
     <Route
       path="/magazine/:id/print"
+      element={
+        <MagazineRoute>
+          <MagazinePrintPage />
+        </MagazineRoute>
+      }
+    />
+    <Route
+      path="/magazine/print"
       element={
         <MagazineRoute>
           <MagazinePrintPage />

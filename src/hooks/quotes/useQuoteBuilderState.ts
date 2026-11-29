@@ -22,9 +22,6 @@ import { sanitizeError } from '@/lib/security/sanitize-error';
 import { formatCurrency as fmtCurrency } from '@/lib/format';
 import { validateQuoteForm, QUOTE_FIELD_LABELS } from '@/lib/validations';
 import { rascunhoRestauradoEValido } from '@/lib/quotes/quoteDraftRecovery';
-import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
-import { toStoredFreightPlan } from '@/lib/freight/planSchema';
-import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
@@ -114,15 +111,6 @@ export function useQuoteBuilderState() {
   const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
   const [shippingType, setShippingType] = useState('');
   const [shippingCost, setShippingCost] = useState(0);
-  const freightPlan = useFreightPlanOptions();
-  const {
-    freightMixMode,
-    setFreightMixMode,
-    showFreightPlanToClient,
-    setShowFreightPlanToClient,
-    resetFreightPlanOptions,
-  } = freightPlan;
-  const [freightPlanValue, setFreightPlanValue] = useState<FreightPlan | null>(null);
 
   // QBP-07 FIX: defer shippingType restore via state+useEffect com cleanup
   // Evita chamar setShippingType em componente desmontado (setTimeout sem cleanup)
@@ -283,8 +271,6 @@ export function useQuoteBuilderState() {
       deliveryTime,
       shippingType,
       shippingCost,
-      freightMixMode,
-      showFreightPlanToClient,
       notes,
       validUntil,
     },
@@ -312,8 +298,6 @@ export function useQuoteBuilderState() {
         setDeliveryDate,
         setPendingShippingTypeRestore,
         setShippingCost,
-        setFreightMixMode: freightPlan.setFreightMixMode,
-        setShowFreightPlanToClient: freightPlan.setShowFreightPlanToClient,
         setValidUntil,
         setValidityDays,
         setNotes,
@@ -349,9 +333,6 @@ export function useQuoteBuilderState() {
             setPaymentTerms,
             setShippingType,
             setShippingCost,
-            setFreightMixMode,
-            setShowFreightPlanToClient,
-            setFreightPlanValue,
             setDeliveryMode,
             setDeliveryDate,
             setDeliveryTime,
@@ -733,21 +714,23 @@ export function useQuoteBuilderState() {
           }
         }
 
-        // BUG-008 FIX: Validate status transition before hitting DB.
-        // Etapa 100 (ACH-087): o bypass local de pending -> pending_approval
-        // existia porque esse par faltava no mapa. O par entrou em
-        // QUOTE_VALID_TRANSITIONS (SSOT) e o bypass saiu: so o mapa decide.
+        // BUG-008 FIX: Validate status transition before hitting DB
+        const isApprovalRequestFromEditable =
+          status === 'pending_approval' &&
+          ['draft', 'pending', 'pending_approval'].includes(currentStatus ?? '');
         if (
           isEditMode &&
           quoteId &&
           currentStatus &&
           currentStatus !== status &&
-          !isValidQuoteTransition(currentStatus as QuoteStatus, status as QuoteStatus)
+          !isApprovalRequestFromEditable
         ) {
-          toast.error(
-            `Não é possível alterar o status de "${getQuoteStatusLabel(currentStatus)}" para "${getQuoteStatusLabel(status)}".`,
-          );
-          return;
+          if (!isValidQuoteTransition(currentStatus as QuoteStatus, status as QuoteStatus)) {
+            toast.error(
+              `Não é possível alterar o status de "${getQuoteStatusLabel(currentStatus)}" para "${getQuoteStatusLabel(status)}".`,
+            );
+            return;
+          }
         }
 
         // Bloqueio de fechamento: preços defasados precisam de confirmação
@@ -800,9 +783,6 @@ export function useQuoteBuilderState() {
           delivery_time: deliveryTime || undefined,
           shipping_type: shippingType || undefined,
           shipping_cost: shippingType === 'fob_pre' ? shippingCost || 0 : 0,
-          freight_plan: freightPlanValue ? toStoredFreightPlan(freightPlanValue) : null,
-          freight_mix_mode: freightMixMode,
-          show_freight_plan_to_client: showFreightPlanToClient,
         };
         let result;
         if (isEditMode && quoteId) {
@@ -895,9 +875,6 @@ export function useQuoteBuilderState() {
       deliveryTime,
       shippingType,
       shippingCost,
-      freightMixMode,
-      showFreightPlanToClient,
-      freightPlanValue,
       isEditMode,
       quoteId,
       currentStatus,
@@ -936,8 +913,6 @@ export function useQuoteBuilderState() {
     setDeliveryDate(undefined);
     setShippingType('');
     setShippingCost(0);
-    resetFreightPlanOptions();
-    setFreightPlanValue(null);
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
@@ -962,7 +937,6 @@ export function useQuoteBuilderState() {
     setExpandedItems,
     setActiveItemIndex,
     setCurrentStep,
-    resetFreightPlanOptions,
   ]);
 
   return {
@@ -1016,9 +990,6 @@ export function useQuoteBuilderState() {
     setShippingType: handleShippingTypeChange,
     shippingCost,
     setShippingCost,
-    freightPlanValue,
-    setFreightPlanValue,
-    ...freightPlan,
     productSearchOpen,
     setProductSearchOpen,
     productSearch,
