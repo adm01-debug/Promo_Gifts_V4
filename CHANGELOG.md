@@ -5,6 +5,51 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
+
+
+### Features
+
+* aba de classificacao sugerida em cadastros ([#4188](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4188)) ([ff88d65](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ff88d65a0dbd00e825f9669330e02f10ac069948))
+* aba Raio-x do acesso anon em seguranca e acesso ([#4186](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4186)) ([d15c74f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d15c74f976cd0d191d5cc682beeb263260628354))
+* **ci:** gate que compara headers de seguranca entre vercel.json e public/_headers ([#4206](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4206)) ([528d8e2](https://github.com/adm01-debug/Promo_Gifts_V4/commit/528d8e2de27d80ce514350fdd075d48cc012f6f1))
+* **docs:** auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) ([#4208](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4208)) ([79c5697](https://github.com/adm01-debug/Promo_Gifts_V4/commit/79c56979276d796e644eee50349d66fbc611d34f))
+* expõe colaboração de kit no cabeçalho do Kit Builder ([#4214](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4214)) ([b2cede3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b2cede3dff3843566943871be65a596c102a3baf))
+* **pdp:** histórico de preços do produto e religa o trigger de registro ([#4209](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4209)) ([04af132](https://github.com/adm01-debug/Promo_Gifts_V4/commit/04af1322a05509e0bc1ba98090cd2d9b66a35fdb))
+* **security:** gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas ([#4213](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4213)) ([0709571](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0709571ee05703cebe5171d9105353d6c00b8861))
+* tela de cota de IA por usuario no painel de consumo ([#4185](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4185)) ([99896cb](https://github.com/adm01-debug/Promo_Gifts_V4/commit/99896cb6c774dbf0aab49b4cfe55665ab050c743))
+* **test:** fabrica deterministica de dados de teste (Q24) ([#4211](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4211)) ([856a2ee](https://github.com/adm01-debug/Promo_Gifts_V4/commit/856a2ee88c2a12b7ed0208b30e7f3e91cc36215f))
+
+
+### Bug Fixes
+
+* bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix ([#4234](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4234)) ([16cc1bc](https://github.com/adm01-debug/Promo_Gifts_V4/commit/16cc1bc295f1aa8cc6e1325f44a9cf869ce197f8))
+* **ci:** destrava Gate 1 da main (referencias de migration + policies saved_stock_views) ([#4237](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4237)) ([cf2c6d9](https://github.com/adm01-debug/Promo_Gifts_V4/commit/cf2c6d90e34e22346222e87825baf12071de205a))
+* **ci:** splitter do drift nao fatia funcoes — E40 zera o residuo ([#4225](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4225)) ([20ace5e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/20ace5e9a5f660d031ca42828e06d0d7eafb05be))
+* corrige referencia a migration inexistente no doc de auditoria ([#4201](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4201)) ([f3557da](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f3557da29295941ef68441e97f72b52305636ef6))
+* **db:** substitui migration pendente que afrouxava RLS e trava catálogo e profiles ([#4227](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4227)) ([fdaba0a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/fdaba0a281c7e3c92022941112006e89d07591de))
+* **drift:** aplica ALTER FUNCTION ao texto do replay em vez de descartar a função ([#4216](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4216)) ([1647c3e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1647c3e3416731cd2a421422913f9526ed8a25ac))
+* **drift:** equipara SET x TO ao SET x = na comparacao de funcoes ([#4224](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4224)) ([1f35fd4](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1f35fd47e124b83066b9b106b81b2450a6f15dbc))
+* **dropbox:** tipo do invokeEdge em listFiles inclui cursor e has_more ([#4219](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4219)) ([118ea1d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/118ea1ddbd6bdd58a2a3581e9062d4b6152b52cc))
+* endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) ([#4222](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4222)) ([157b27a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/157b27a833773be3d90217f23c8a238775bb7639))
+* espelha no repo as funcoes mcp_kv_* aplicadas direto em producao ([#4221](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4221)) ([d44060d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d44060d9a9035643bd71b8875b1b3d09358ce492))
+* **ia:** funcoes de IA deixam de exigir LOVABLE_API_KEY para chamar o roteador ([#4232](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4232)) ([715c7c6](https://github.com/adm01-debug/Promo_Gifts_V4/commit/715c7c66c193b37a6ff52a6538c0f81815bb48b9))
+* **kit:** preço do orçamento validado no servidor contra o catálogo ([#4215](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4215)) ([39e7583](https://github.com/adm01-debug/Promo_Gifts_V4/commit/39e7583780f9608c8224b60747fffd9c5eb78836))
+* libera ELEVENLABS_API_KEY e RESEND_API_KEY na allowlist de credenciais ([#4207](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4207)) ([c8bac42](https://github.com/adm01-debug/Promo_Gifts_V4/commit/c8bac4210a48d333ac87dc89b0a98ed73ad99cb6))
+* preflight ignora CONCURRENTLY dentro de literal de string ([#4200](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4200)) ([dcd69be](https://github.com/adm01-debug/Promo_Gifts_V4/commit/dcd69bece163834135f8a00c453f9a3c25cb5e30))
+* remove leitura anônima do bucket privado component-media ([#4210](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4210)) ([b6ac208](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b6ac2085df1c8cdf2a572cb7de0d879fe3b54198))
+* remove pg_temp do search_path das 44 funções SECURITY DEFINER (P03) ([#4202](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4202)) ([7102cae](https://github.com/adm01-debug/Promo_Gifts_V4/commit/7102cae34090dc14dbf6b7545548105f1a88e5fe))
+* restaura TO authenticated nas policies de saved_stock_views ([#4236](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4236)) ([4fad8ec](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4fad8ec90122fcd95ef2d30d4f5c3975c1d6ac1c))
+* restaurar CONCURRENTLY no comentario de mv_product_compositions ([#4194](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4194)) ([e39d236](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e39d2360a15463f45c5740cfd36494e33d3cb46d))
+* restringe leitura do bucket mockup-assets ao dono ou supervisor ([#4233](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4233)) ([de29e34](https://github.com/adm01-debug/Promo_Gifts_V4/commit/de29e34a060d2202f3ca82305fa0cb0ed22a02ee))
+* tipa cursor/has_more do dropbox-list (corrige typecheck quebrado em main) ([#4218](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4218)) ([363a1b9](https://github.com/adm01-debug/Promo_Gifts_V4/commit/363a1b9148a03fa1bb5e54c810b80e635b65b255))
+
+
+### Performance Improvements
+
+* aplica InitPlan nas 5 policies que reavaliavam auth.uid() por linha ([#4212](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4212)) ([63cc306](https://github.com/adm01-debug/Promo_Gifts_V4/commit/63cc306b84c48ca120a9358c1c8a78ab18321828))
+* cria os 51 indices de suporte das FKs sem indice ([#4197](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4197)) ([2317a84](https://github.com/adm01-debug/Promo_Gifts_V4/commit/2317a849c5ffe1eedd0ebfbcb217f3910b2c8ad0))
+
 ## [1.24.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.23.0...gifts-store-v1.24.0) (2026-11-26)
 
 
