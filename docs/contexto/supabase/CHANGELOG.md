@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-29 02:23 UTC
+
+- **realtime** removido (1): `supabase_realtime_messages_publication:realtime.messages_2026_11_25`
+
 ## 2026-11-29 01:47 UTC
 
 - **functions** adicionado (1): `public.fn_profiles_guard_privileged_columns()`
