@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  FileText,
   LayoutGrid,
   Library,
   List,
@@ -31,7 +32,6 @@ import { KitCardSkeletonGrid } from '@/components/kit-library/KitCardSkeleton';
 import { KitLibraryFilters, type SortOption } from '@/components/kit-library/KitLibraryFilters';
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
-import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
 import {
   useCustomKitPersistence,
   useKitTemplates,
@@ -43,12 +43,7 @@ import { buildCustomKitInsert } from '@/lib/kit-library/buildCustomKitInsert';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { cn } from '@/lib/utils';
 
-// 'ready' e não 'published'/'shared': getPersistedKitStatus
-// (src/lib/kit-builder/persistence.ts:31) só grava 'draft' ou 'ready'. O filtro
-// "Publicados" casava com status que nunca existem e vinha sempre vazio, enquanto
-// um kit pronto não aparecia em filtro nenhum. 'archived' fica: persistence.ts:38
-// ainda rotula esse estado e ele é alcançável fora do fluxo de salvar.
-type KitStatusFilter = 'all' | 'archived' | 'draft' | 'ready';
+type KitStatusFilter = 'all' | 'archived' | 'draft' | 'published';
 type LibraryView = 'grid' | 'list';
 
 function getItemsCount(items: unknown): number {
@@ -267,7 +262,7 @@ export default function KitLibraryPage() {
     if (selectedTag && k.tag !== selectedTag) return false;
     if (selectedColor && k.color !== selectedColor) return false;
     if (statusFilter === 'draft' && k.status !== 'draft') return false;
-    if (statusFilter === 'ready' && k.status !== 'ready') return false;
+    if (statusFilter === 'published' && !['published', 'shared'].includes(k.status)) return false;
     if (statusFilter === 'archived' && k.status !== 'archived') return false;
     return true;
   };
@@ -386,7 +381,26 @@ export default function KitLibraryPage() {
         </Button>
       </div>
 
-      <KitLibraryStats kits={myKits} />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <LibraryStat
+          icon={<Library className="h-5 w-5" />}
+          label="Total de kits"
+          value={myKits.length}
+          detail="Seus projetos no Kit Maker"
+        />
+        <LibraryStat
+          icon={<FileText className="h-5 w-5" />}
+          label="Rascunhos"
+          value={myKits.filter((kit) => kit.status === 'draft').length}
+          detail="Em edição"
+        />
+        <LibraryStat
+          icon={<Star className="h-5 w-5" />}
+          label="Favoritos"
+          value={myKits.filter((kit) => kit.is_favorite).length}
+          detail="Acesso rápido"
+        />
+      </div>
 
       {/* Search */}
       <div className="relative max-w-md">
@@ -420,7 +434,7 @@ export default function KitLibraryPage() {
               [
                 ['all', 'Todos'],
                 ['draft', 'Rascunhos'],
-                ['ready', 'Prontos'],
+                ['published', 'Publicados'],
                 ['archived', 'Arquivados'],
               ] as const
             ).map(([value, label]) => (
@@ -608,14 +622,8 @@ export default function KitLibraryPage() {
           ) : filteredFavs.length === 0 ? (
             <EmptyState
               icon={<Star className="h-10 w-10" />}
-              title={
-                statusFilter !== 'all' ? 'Nenhum favorito neste filtro' : 'Sem favoritos ainda'
-              }
-              description={
-                statusFilter !== 'all'
-                  ? 'Tente outro status ou volte para "Todos".'
-                  : 'Marque seus kits favoritos com a estrela para acessá-los rapidamente.'
-              }
+              title={statusFilter !== 'all' ? 'Nenhum favorito neste filtro' : 'Sem favoritos ainda'}
+              description={statusFilter !== 'all' ? 'Tente outro status ou volte para "Todos".' : 'Marque seus kits favoritos com a estrela para acessá-los rapidamente.'}
             />
           ) : (
             <div
@@ -669,6 +677,31 @@ export default function KitLibraryPage() {
         testId="kit-library-delete-dialog"
       />
     </div>
+  );
+}
+
+function LibraryStat({
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+  detail: string;
+}) {
+  return (
+    <Card>
+      <CardContent className="flex items-center gap-3 p-4">
+        <div className="rounded-xl bg-primary/10 p-3 text-primary">{icon}</div>
+        <div>
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold">{value}</p>
+          <p className="text-xs text-muted-foreground">{detail}</p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

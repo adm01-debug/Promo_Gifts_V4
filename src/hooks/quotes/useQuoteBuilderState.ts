@@ -21,11 +21,6 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { formatCurrency as fmtCurrency } from '@/lib/format';
 import { validateQuoteForm, QUOTE_FIELD_LABELS } from '@/lib/validations';
-import { rascunhoRestauradoEValido } from '@/lib/quotes/quoteDraftRecovery';
-import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
-import { toStoredFreightPlan } from '@/lib/freight/planSchema';
-import type { FreightPlan } from '@/lib/freight';
-import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
 import { useDebounce } from '@/hooks/common';
@@ -114,15 +109,6 @@ export function useQuoteBuilderState() {
   const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
   const [shippingType, setShippingType] = useState('');
   const [shippingCost, setShippingCost] = useState(0);
-  const freightPlan = useFreightPlanOptions();
-  const {
-    freightMixMode,
-    setFreightMixMode,
-    showFreightPlanToClient,
-    setShowFreightPlanToClient,
-    resetFreightPlanOptions,
-  } = freightPlan;
-  const [freightPlanValue, setFreightPlanValue] = useState<FreightPlan | null>(null);
 
   // QBP-07 FIX: defer shippingType restore via state+useEffect com cleanup
   // Evita chamar setShippingType em componente desmontado (setTimeout sem cleanup)
@@ -283,43 +269,50 @@ export function useQuoteBuilderState() {
       deliveryTime,
       shippingType,
       shippingCost,
-      freightMixMode,
-      showFreightPlanToClient,
       notes,
       validUntil,
     },
-    // GUARD: rascunho do localStorage e validado antes de virar estado (ver
-    // validarRascunhoRestaurado em src/lib/quotes/quoteDraftRecovery.ts).
-    validate: (raw) =>
-      rascunhoRestauradoEValido(raw, (m) =>
-        logger.warn('[QuoteBuilder] rascunho invalido recusado', m),
-      ),
+
     onRestore: (saved) => {
-      if (isEditMode) return;
-      applyRestoredDraft(saved, {
-        setClientId,
-        setContactId,
-        setCompanyInfo,
-        setContactInfo,
-        setItems,
-        setDiscountType,
-        setDiscountValue,
-        setNegotiationMarkup,
-        setPaymentMethod,
-        setPaymentTerms,
-        setDeliveryTime,
-        setDeliveryMode,
-        setDeliveryDate,
-        setPendingShippingTypeRestore,
-        setShippingCost,
-        setFreightMixMode: freightPlan.setFreightMixMode,
-        setShowFreightPlanToClient: freightPlan.setShowFreightPlanToClient,
-        setValidUntil,
-        setValidityDays,
-        setNotes,
-        setDraftRestoredAt,
-        syncValidityDaysFromDate,
-      });
+      if (!isEditMode) {
+        if (saved.clientId) setClientId(saved.clientId);
+        if (saved.contactId) setContactId(saved.contactId);
+        if (saved.companyInfo) setCompanyInfo(saved.companyInfo);
+        if (saved.contactInfo) setContactInfo(saved.contactInfo);
+        if (saved.items) setItems(saved.items);
+        if (saved.discountType) setDiscountType(saved.discountType);
+        if (typeof saved.discountValue === 'number') setDiscountValue(saved.discountValue);
+        if (typeof saved.negotiationMarkup === 'number' && saved.negotiationMarkup > 0)
+          setNegotiationMarkup(saved.negotiationMarkup);
+        if (saved.paymentMethod) setPaymentMethod(saved.paymentMethod);
+        if (saved.paymentTerms) setPaymentTerms(saved.paymentTerms);
+        if (saved.deliveryTime) {
+          setDeliveryTime(saved.deliveryTime);
+          if (saved.deliveryTime.startsWith('date:')) {
+            setDeliveryMode('data');
+            try {
+              setDeliveryDate(new Date(`${saved.deliveryTime.slice(5)}T12:00:00`));
+            } catch (e) {
+              logger.warn('Failed to restore delivery date', e);
+            }
+          } else {
+            setDeliveryMode('prazo');
+          }
+        }
+        if (saved.shippingType) {
+          // QBP-07 FIX: usar state pendente + useEffect com cleanup (evita setState em desmontado)
+          setPendingShippingTypeRestore(saved.shippingType);
+        }
+        if (saved.shippingCost) setShippingCost(saved.shippingCost);
+        if (saved.validUntil) {
+          setValidUntil(saved.validUntil);
+          // QBP-12 FIX: sincronizar validityDays Select ao restaurar AutoSave
+          // Antes: o Select ficava em "Selecione" mesmo com data válida restaurada
+          setValidityDays(syncValidityDaysFromDate(saved.validUntil));
+        }
+        if (saved.notes) setNotes(saved.notes);
+        if (!saved.shippingType) setDraftRestoredAt(Date.now());
+      }
     },
   });
 
@@ -349,9 +342,6 @@ export function useQuoteBuilderState() {
             setPaymentTerms,
             setShippingType,
             setShippingCost,
-            setFreightMixMode,
-            setShowFreightPlanToClient,
-            setFreightPlanValue,
             setDeliveryMode,
             setDeliveryDate,
             setDeliveryTime,
@@ -733,21 +723,23 @@ export function useQuoteBuilderState() {
           }
         }
 
-        // BUG-008 FIX: Validate status transition before hitting DB.
-        // Etapa 100 (ACH-087): o bypass local de pending -> pending_approval
-        // existia porque esse par faltava no mapa. O par entrou em
-        // QUOTE_VALID_TRANSITIONS (SSOT) e o bypass saiu: so o mapa decide.
+        // BUG-008 FIX: Validate status transition before hitting DB
+        const isApprovalRequestFromEditable =
+          status === 'pending_approval' &&
+          ['draft', 'pending', 'pending_approval'].includes(currentStatus ?? '');
         if (
           isEditMode &&
           quoteId &&
           currentStatus &&
           currentStatus !== status &&
-          !isValidQuoteTransition(currentStatus as QuoteStatus, status as QuoteStatus)
+          !isApprovalRequestFromEditable
         ) {
-          toast.error(
-            `Não é possível alterar o status de "${getQuoteStatusLabel(currentStatus)}" para "${getQuoteStatusLabel(status)}".`,
-          );
-          return;
+          if (!isValidQuoteTransition(currentStatus as QuoteStatus, status as QuoteStatus)) {
+            toast.error(
+              `Não é possível alterar o status de "${getQuoteStatusLabel(currentStatus)}" para "${getQuoteStatusLabel(status)}".`,
+            );
+            return;
+          }
         }
 
         // Bloqueio de fechamento: preços defasados precisam de confirmação
@@ -800,9 +792,6 @@ export function useQuoteBuilderState() {
           delivery_time: deliveryTime || undefined,
           shipping_type: shippingType || undefined,
           shipping_cost: shippingType === 'fob_pre' ? shippingCost || 0 : 0,
-          freight_plan: freightPlanValue ? toStoredFreightPlan(freightPlanValue) : null,
-          freight_mix_mode: freightMixMode,
-          show_freight_plan_to_client: showFreightPlanToClient,
         };
         let result;
         if (isEditMode && quoteId) {
@@ -895,9 +884,6 @@ export function useQuoteBuilderState() {
       deliveryTime,
       shippingType,
       shippingCost,
-      freightMixMode,
-      showFreightPlanToClient,
-      freightPlanValue,
       isEditMode,
       quoteId,
       currentStatus,
@@ -936,8 +922,6 @@ export function useQuoteBuilderState() {
     setDeliveryDate(undefined);
     setShippingType('');
     setShippingCost(0);
-    resetFreightPlanOptions();
-    setFreightPlanValue(null);
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
@@ -962,7 +946,6 @@ export function useQuoteBuilderState() {
     setExpandedItems,
     setActiveItemIndex,
     setCurrentStep,
-    resetFreightPlanOptions,
   ]);
 
   return {
@@ -1016,9 +999,6 @@ export function useQuoteBuilderState() {
     setShippingType: handleShippingTypeChange,
     shippingCost,
     setShippingCost,
-    freightPlanValue,
-    setFreightPlanValue,
-    ...freightPlan,
     productSearchOpen,
     setProductSearchOpen,
     productSearch,

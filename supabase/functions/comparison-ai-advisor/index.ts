@@ -5,7 +5,7 @@ import { authenticateRequest, requireRole, authErrorResponse } from '../_shared/
 
 import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
-import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
+import { requireAiApiKey } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 
 const ProductSchema = z.object({
@@ -86,14 +86,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
-    // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
-    const { apiKey: LOVABLE_API_KEY } = await resolveAiApiKey('comparison-ai-advisor');
-    // Usa function calling (tool_choice), que o router ainda não propaga:
-    // sem chave do gateway a chamada retornaria 401 → 402/502. Falha clara em 503.
-    if (!LOVABLE_API_KEY) {
-      return aiNotConfiguredResponse(corsHeaders, 'comparison-ai-advisor', 'Análise comparativa por IA indisponível no momento.');
-    }
+    const ai = await requireAiApiKey(
+      'comparison-ai-advisor',
+      corsHeaders,
+      'Análise comparativa por IA indisponível no momento.',
+    );
+    if (!ai.apiKey) return ai.response!;
+    const LOVABLE_API_KEY = ai.apiKey;
 
     const products = parsed.data.products;
     const userPrompt = `Você é um especialista em brindes corporativos B2B.

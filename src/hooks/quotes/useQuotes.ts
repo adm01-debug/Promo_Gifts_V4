@@ -8,7 +8,6 @@ import { useSalesScope } from '@/lib/auth/visibility-scope';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
@@ -68,7 +67,7 @@ export function useQuotes() {
     // (GlobalErrorBoundary / ProtectedRoute). Um tópico único garante sempre um canal novo.
     const channelTopic = `quotes-realtime-${userId}-${Math.random().toString(36).slice(2)}-${Date.now()}`;
     const invalidateAll = () => {
-      invalidateQuoteCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
     };
     const channel = supabase
       .channel(channelTopic)
@@ -138,7 +137,7 @@ export function useQuotes() {
       return quoteService.createQuote(quote, items, userId, orgId, approvalSellerNotes);
     },
     onSuccess: (newQuote) => {
-      invalidateQuoteCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
       toast.success('Orçamento criado!', { description: `Número: ${newQuote.quote_number}` });
     },
     onError: (err: unknown) => {
@@ -166,7 +165,7 @@ export function useQuotes() {
       approvalSellerNotes?: string;
     }) => quoteService.updateQuote(quoteId, quote, items, expectedVersion, approvalSellerNotes),
     onSuccess: () => {
-      invalidateQuoteCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
       toast.success('Orçamento atualizado!');
     },
     onError: (err: unknown) => {
@@ -178,7 +177,7 @@ export function useQuotes() {
     mutationFn: ({ quoteId, status }: { quoteId: string; status: Quote['status'] }) =>
       quoteService.updateQuoteStatus(quoteId, status),
     onSuccess: () => {
-      invalidateQuoteCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
       toast.success('Status atualizado');
     },
     onError: () => {
@@ -189,7 +188,7 @@ export function useQuotes() {
   const deleteMutation = useMutation({
     mutationFn: (quoteId: string) => quoteService.deleteQuote(quoteId),
     onSuccess: () => {
-      invalidateQuoteCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
       // NÃO disparamos toast aqui — o caller (useQuotesListPage / QuoteViewPage)
       // é responsável por exibir `showUndoToast` COM botão de Desfazer usando
       // o snapshot capturado ANTES do DELETE. Emitir um `toast.success` aqui
@@ -323,9 +322,6 @@ export function useQuotes() {
           shipping_cost: original.shipping_cost,
           // BUG-NEW-01 FIX: preserve negotiation_markup_percent when duplicating.
           negotiation_markup_percent: original.negotiation_markup_percent ?? 0,
-          freight_plan: original.freight_plan,
-          freight_mix_mode: original.freight_mix_mode,
-          show_freight_plan_to_client: original.show_freight_plan_to_client,
           // internal_notes removido: campo descontinuado na UI (apenas observações vão na proposta).
           valid_until: original.valid_until,
         },
@@ -353,7 +349,7 @@ export function useQuotes() {
       toast.success('Sincronizado com Bitrix!', {
         description: `Deal ID: ${syncData?.bitrix_deal_id || 'N/A'}`,
       });
-      invalidateQuoteCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
       return true;
     } catch (err: unknown) {
       toast.error('Erro ao sincronizar', { description: getErrorMessage(err) });

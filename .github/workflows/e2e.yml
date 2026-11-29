@@ -6,7 +6,6 @@ name: E2E (Playwright)
 # Artefatos (relatório HTML, screenshots, vídeos, traces) são publicados.
 
 on:
-  # E2E fora dos PRs (14/11): os PRs apontavam o E2E para o Supabase de produção e sobrecarregavam o banco. Roda no merge em main, no agendamento ou manual.
   push:
     branches: [main]
     paths:
@@ -22,19 +21,21 @@ on:
       - 'vite.config.*'
       - '.github/workflows/e2e.yml'
       - '.github/scripts/e2e-relevance.mjs'
-      # Infra compartilhada do E2E: sem estes caminhos, mexer no classificador,
-      # na reusable de relevancia, nas composite actions ou nos scripts do smoke
-      # nao reexecuta este workflow - a mudanca entra sem ser exercitada.
-      - '.github/workflows/_e2e-relevance.yml'
-      - '.github/workflows/_secrets-check.yml'
-      - '.github/actions/e2e-setup/**'
-      - '.github/actions/check-min-tests/**'
-      - '.github/actions/setup-node-ci/**'
-      - 'scripts/check-playwright-min-executed.mjs'
-      - 'scripts/run-smoke-filtered.mjs'
-      - 'scripts/check-smoke-tags.mjs'
-      - 'scripts/e2e-smoke-coverage-doc.mjs'
-      - 'scripts/e2e-mock-auth-setup.mjs'
+  pull_request:
+    branches: [main]
+    paths:  # E14: evitar CI em PRs doc-only
+      - 'src/**'
+      - '!src/**/__tests__/**'
+      - '!src/**/*.test.*'
+      - '!src/**/*.spec.*'
+      - 'e2e/**'
+      - 'public/**'
+      - 'package*.json'
+      - '.nvmrc'
+      - 'playwright.config.*'
+      - 'vite.config.*'
+      - '.github/workflows/e2e.yml'
+      - '.github/scripts/e2e-relevance.mjs'
   workflow_dispatch:
 
 permissions:
@@ -91,8 +92,6 @@ jobs:
         env:
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
-          E2E_SELLER_EMAIL: ${{ secrets.E2E_SELLER_EMAIL || secrets.E2E_USER_EMAIL }}
-          E2E_SELLER_PASSWORD: ${{ secrets.E2E_SELLER_PASSWORD || secrets.E2E_USER_PASSWORD }}
           E2E_BASE_URL: http://localhost:8080
 
       # ─── HEADER STICKY GATE ────────────────────────────────────────────────
@@ -102,8 +101,6 @@ jobs:
         env:
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
-          E2E_SELLER_EMAIL: ${{ secrets.E2E_SELLER_EMAIL || secrets.E2E_USER_EMAIL }}
-          E2E_SELLER_PASSWORD: ${{ secrets.E2E_SELLER_PASSWORD || secrets.E2E_USER_PASSWORD }}
           E2E_BASE_URL: http://localhost:8080
         run: |
           npx playwright test \
@@ -128,8 +125,6 @@ jobs:
         env:
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
-          E2E_SELLER_EMAIL: ${{ secrets.E2E_SELLER_EMAIL || secrets.E2E_USER_EMAIL }}
-          E2E_SELLER_PASSWORD: ${{ secrets.E2E_SELLER_PASSWORD || secrets.E2E_USER_PASSWORD }}
           E2E_BASE_URL: http://localhost:8080
         run: |
           npx playwright test \
@@ -157,8 +152,6 @@ jobs:
         env:
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
-          E2E_SELLER_EMAIL: ${{ secrets.E2E_SELLER_EMAIL || secrets.E2E_USER_EMAIL }}
-          E2E_SELLER_PASSWORD: ${{ secrets.E2E_SELLER_PASSWORD || secrets.E2E_USER_PASSWORD }}
           E2E_BASE_URL: http://localhost:8080
         run: |
           npx playwright test \
@@ -181,8 +174,6 @@ jobs:
         env:
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
-          E2E_SELLER_EMAIL: ${{ secrets.E2E_SELLER_EMAIL || secrets.E2E_USER_EMAIL }}
-          E2E_SELLER_PASSWORD: ${{ secrets.E2E_SELLER_PASSWORD || secrets.E2E_USER_PASSWORD }}
           E2E_BASE_URL: http://localhost:8080
         run: |
           npx playwright test \
@@ -235,8 +226,6 @@ jobs:
         env:
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
-          E2E_SELLER_EMAIL: ${{ secrets.E2E_SELLER_EMAIL || secrets.E2E_USER_EMAIL }}
-          E2E_SELLER_PASSWORD: ${{ secrets.E2E_SELLER_PASSWORD || secrets.E2E_USER_PASSWORD }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
           E2E_BASE_URL: http://localhost:8080

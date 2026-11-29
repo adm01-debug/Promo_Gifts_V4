@@ -2926,27 +2926,6 @@ export type Database = {
         }
         Relationships: []
       }
-      business_calendar: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          day: string
-          description: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          day: string
-          description: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          day?: string
-          description?: string
-        }
-        Relationships: []
-      }
       cart_templates: {
         Row: {
           created_at: string
@@ -6961,36 +6940,6 @@ export type Database = {
         }
         Relationships: []
       }
-      endomarketing_themes: {
-        Row: {
-          created_at: string
-          display_order: number
-          id: string
-          is_active: boolean
-          name: string
-          slug: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          display_order?: number
-          id?: string
-          is_active?: boolean
-          name: string
-          slug: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          display_order?: number
-          id?: string
-          is_active?: boolean
-          name?: string
-          slug?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       enriched_contacts: {
         Row: {
           bitrix24_contact_id: number | null
@@ -7952,42 +7901,6 @@ export type Database = {
           seller_id?: string
           sent_at?: string | null
           title?: string | null
-        }
-        Relationships: []
-      }
-      freight_settings: {
-        Row: {
-          cubic_divisor_correios: number
-          cubic_divisor_rodoviario: number
-          default_fill_factor: number
-          id: boolean
-          internal_buffer_days: number
-          multi_personalization_rule: string
-          origin_cep: string
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          cubic_divisor_correios?: number
-          cubic_divisor_rodoviario?: number
-          default_fill_factor?: number
-          id?: boolean
-          internal_buffer_days?: number
-          multi_personalization_rule?: string
-          origin_cep?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          cubic_divisor_correios?: number
-          cubic_divisor_rodoviario?: number
-          default_fill_factor?: number
-          id?: boolean
-          internal_buffer_days?: number
-          multi_personalization_rule?: string
-          origin_cep?: string
-          updated_at?: string
-          updated_by?: string | null
         }
         Relationships: []
       }
@@ -17063,7 +16976,6 @@ export type Database = {
           max_width: number
           notes: string | null
           product_id: string
-          production_days: number | null
           shape: string
           tabela_preco_id: string
           technique_order: number
@@ -17082,7 +16994,6 @@ export type Database = {
           max_width: number
           notes?: string | null
           product_id: string
-          production_days?: number | null
           shape?: string
           tabela_preco_id: string
           technique_order?: number
@@ -17101,7 +17012,6 @@ export type Database = {
           max_width?: number
           notes?: string | null
           product_id?: string
-          production_days?: number | null
           shape?: string
           tabela_preco_id?: string
           technique_order?: number
@@ -20698,345 +20608,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "vw_xbz_produtos_sem_imagem"
             referencedColumns: ["product_id"]
-          },
-        ]
-      }
-      product_endomarketing: {
-        Row: {
-          created_at: string
-          id: string
-          is_active: boolean
-          product_id: string
-          source: string
-          theme_id: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          product_id: string
-          source?: string
-          theme_id: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          product_id?: string
-          source?: string
-          theme_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products_with_materials"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_cf_image_remediation"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_dimensions_source_divergence"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_kit_max_quantity"
-            referencedColumns: ["kit_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_kit_with_components"
-            referencedColumns: ["kit_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_product_active_badge"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_product_tokens"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_product_videos_cdn"
-            referencedColumns: ["prod_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_complete"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_dimensions_audit"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_images_summary"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_kit_builder"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_missing_primary_image"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_name_audit"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_pending_images"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_public_test"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_with_tags"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_without_images"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_products_without_video"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_site_products_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_variants_with_commemorative_dates"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "v_xbz_ficha_parse_queue"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_active_products_missing_gold_images"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_packagings_catalog"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_product_color_category_links"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_product_commemorative_dates"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_product_notebook_complete"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_product_packaging_options"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_ai_status"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_by_date"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_commercial_packing"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_min_quantity"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_packaging_info"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_pending_variants"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_seo_status"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_thermal_status"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_products_with_properties"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_produtos_sem_ncm"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_qa_products_missing_images"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_thermal_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "vw_xbz_produtos_sem_imagem"
-            referencedColumns: ["product_id"]
-          },
-          {
-            foreignKeyName: "product_endomarketing_theme_id_fkey"
-            columns: ["theme_id"]
-            isOneToOne: false
-            referencedRelation: "endomarketing_themes"
-            referencedColumns: ["id"]
           },
         ]
       }
@@ -32379,7 +31950,6 @@ export type Database = {
           shipping_notes: string | null
           shipping_weight_kg: number | null
           shipping_width_cm: number | null
-          ships_separately: boolean
           short_description: string | null
           sku: string
           sku_promo: string
@@ -32566,7 +32136,6 @@ export type Database = {
           shipping_notes?: string | null
           shipping_weight_kg?: number | null
           shipping_width_cm?: number | null
-          ships_separately?: boolean
           short_description?: string | null
           sku: string
           sku_promo: string
@@ -32753,7 +32322,6 @@ export type Database = {
           shipping_notes?: string | null
           shipping_weight_kg?: number | null
           shipping_width_cm?: number | null
-          ships_separately?: boolean
           short_description?: string | null
           sku?: string
           sku_promo?: string
@@ -35067,54 +34635,6 @@ export type Database = {
         }
         Relationships: []
       }
-      quote_comments: {
-        Row: {
-          content: string
-          created_at: string
-          id: string
-          is_edited: boolean
-          parent_id: string | null
-          quote_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          content: string
-          created_at?: string
-          id?: string
-          is_edited?: boolean
-          parent_id?: string | null
-          quote_id: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          content?: string
-          created_at?: string
-          id?: string
-          is_edited?: boolean
-          parent_id?: string | null
-          quote_id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "quote_comments_quote_id_fkey"
-            columns: ["quote_id"]
-            isOneToOne: false
-            referencedRelation: "quotes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "quote_comments_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       quote_drafts: {
         Row: {
           data: Json
@@ -36180,8 +35700,6 @@ export type Database = {
           discount_approved_at: string | null
           discount_percent: number | null
           estimated_delivery_days: number | null
-          freight_mix_mode: string | null
-          freight_plan: Json | null
           id: string
           internal_notes: string | null
           is_latest_version: boolean
@@ -36201,7 +35719,6 @@ export type Database = {
           shipping_cost: number | null
           shipping_method: string | null
           shipping_type: string | null
-          show_freight_plan_to_client: boolean
           stage: string | null
           status: string | null
           subtotal: number | null
@@ -36245,8 +35762,6 @@ export type Database = {
           discount_approved_at?: string | null
           discount_percent?: number | null
           estimated_delivery_days?: number | null
-          freight_mix_mode?: string | null
-          freight_plan?: Json | null
           id?: string
           internal_notes?: string | null
           is_latest_version?: boolean
@@ -36266,7 +35781,6 @@ export type Database = {
           shipping_cost?: number | null
           shipping_method?: string | null
           shipping_type?: string | null
-          show_freight_plan_to_client?: boolean
           stage?: string | null
           status?: string | null
           subtotal?: number | null
@@ -36310,8 +35824,6 @@ export type Database = {
           discount_approved_at?: string | null
           discount_percent?: number | null
           estimated_delivery_days?: number | null
-          freight_mix_mode?: string | null
-          freight_plan?: Json | null
           id?: string
           internal_notes?: string | null
           is_latest_version?: boolean
@@ -36331,7 +35843,6 @@ export type Database = {
           shipping_cost?: number | null
           shipping_method?: string | null
           shipping_type?: string | null
-          show_freight_plan_to_client?: boolean
           stage?: string | null
           status?: string | null
           subtotal?: number | null
@@ -37715,69 +37226,6 @@ export type Database = {
           redirect_type?: number
           source_path?: string
           target_path?: string
-        }
-        Relationships: []
-      }
-      shipping_boxes: {
-        Row: {
-          code: string
-          created_at: string
-          deleted_at: string | null
-          empty_weight_g: number
-          fill_factor: number
-          id: string
-          inner_height_cm: number | null
-          inner_length_cm: number | null
-          inner_width_cm: number | null
-          is_active: boolean
-          max_weight_g: number
-          name: string
-          outer_height_cm: number
-          outer_length_cm: number
-          outer_width_cm: number
-          sort_order: number
-          updated_at: string
-          wall_thickness_mm: number
-        }
-        Insert: {
-          code: string
-          created_at?: string
-          deleted_at?: string | null
-          empty_weight_g?: number
-          fill_factor?: number
-          id?: string
-          inner_height_cm?: number | null
-          inner_length_cm?: number | null
-          inner_width_cm?: number | null
-          is_active?: boolean
-          max_weight_g: number
-          name: string
-          outer_height_cm: number
-          outer_length_cm: number
-          outer_width_cm: number
-          sort_order?: number
-          updated_at?: string
-          wall_thickness_mm?: number
-        }
-        Update: {
-          code?: string
-          created_at?: string
-          deleted_at?: string | null
-          empty_weight_g?: number
-          fill_factor?: number
-          id?: string
-          inner_height_cm?: number | null
-          inner_length_cm?: number | null
-          inner_width_cm?: number | null
-          is_active?: boolean
-          max_weight_g?: number
-          name?: string
-          outer_height_cm?: number
-          outer_length_cm?: number
-          outer_width_cm?: number
-          sort_order?: number
-          updated_at?: string
-          wall_thickness_mm?: number
         }
         Relationships: []
       }

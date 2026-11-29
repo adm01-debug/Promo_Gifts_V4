@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { selectCrm } from '@/lib/crm-db';
-import { useQuotes, useQuoteFunnel, useQuoteViewedMap, type Quote } from '@/hooks/quotes';
+import { useQuotes } from '@/hooks/quotes';
 import { format, differenceInHours, startOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 // jsPDF + jspdf-autotable são carregados sob demanda (dynamic import) dentro de
@@ -24,9 +24,6 @@ const statusConfig = Object.fromEntries(
 
 export { statusConfig };
 
-/** Referência estável para o estado sem orçamentos (evita recalcular o funil). */
-const EMPTY_QUOTES: Quote[] = [];
-
 export function formatCurrency(value: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 }
@@ -44,12 +41,10 @@ export function useQuotesDashboard() {
   const [selectedClientId, setSelectedClientId] = useState<string>('all');
   const [clients, setClients] = useState<Client[]>([]);
   const [loadingClients, setLoadingClients] = useState(true);
-  const [clientsError, setClientsError] = useState<unknown>(null);
 
   useEffect(() => {
     (async () => {
       setLoadingClients(true);
-      setClientsError(null);
       try {
         const data = await selectCrm<Client>('companies', {
           select: 'id,nome_fantasia',
@@ -60,15 +55,7 @@ export function useQuotesDashboard() {
 
         setClients(data.map((c: Client) => ({ id: c.id, name: c.nome_fantasia || c.id })));
       } catch (err) {
-        // Sem contexto (qual tabela, qual filtro) o log não permitia reproduzir a
-        // falha: o painel cai no fallback de clientes vindos das próprias cotações.
-        logger.error('Falha ao carregar clientes do dashboard de orçamentos', {
-          table: 'companies',
-          filters: { is_customer: true },
-          limit: 200,
-          error: err,
-        });
-        setClientsError(err ?? new Error('Falha ao carregar clientes'));
+        logger.error('Error fetching clients:', err);
       }
       setLoadingClients(false);
     })();
@@ -110,7 +97,7 @@ export function useQuotesDashboard() {
           rejected: number;
           value: number;
         }[],
-        filteredQuotes: EMPTY_QUOTES,
+        conversionFunnel: [] as { stage: string; count: number; fill: string }[],
       };
 
     const now = new Date();
@@ -181,6 +168,19 @@ export function useQuotesDashboard() {
       return a;
     }, {});
 
+    const conversionFunnel = [
+      { stage: 'Criados', count: totalQuotes, fill: 'hsl(var(--primary))' },
+      {
+        stage: 'Enviados',
+        count: filtered.filter((q) =>
+          ['sent', 'viewed', 'approved', 'rejected', 'converted'].includes(q.status),
+        ).length,
+        fill: 'hsl(var(--info))',
+      },
+      { stage: 'Respondidos', count: responded.length, fill: 'hsl(var(--warning))' },
+      { stage: 'Aprovados', count: approved.length, fill: 'hsl(var(--success))' },
+    ];
+
     return {
       totalQuotes,
       totalValue,
@@ -192,16 +192,9 @@ export function useQuotesDashboard() {
       pendingQuotes: pending.length,
       statusDistribution,
       monthlyData: Object.values(monthlyGroups),
-      // Mesma lista recortada por período + cliente que alimenta as métricas:
-      // o funil tem de respeitar exatamente os filtros do header.
-      filteredQuotes: filtered,
+      conversionFunnel,
     };
   }, [quotes, selectedPeriod, selectedClientId]);
-
-  // Funil (tela + PDF) a partir de uma única fonte: useQuoteFunnel sobre as
-  // quotes já filtradas, com evidência real de visualização via tokens.
-  const viewedMap = useQuoteViewedMap();
-  const funnel = useQuoteFunnel(metrics.filteredQuotes, viewedMap);
 
   const exportToPdf = useCallback(async () => {
     const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
@@ -257,18 +250,14 @@ export function useQuotesDashboard() {
       });
     }
 
-    if (funnel.total > 0) {
+    if (metrics.conversionFunnel.length > 0) {
       const y = doc.lastAutoTable?.finalY || 120;
       doc.setFontSize(13);
       doc.text('Funil de Conversão', 14, y + 12);
       autoTable(doc, {
         startY: y + 16,
-        head: [['Etapa', 'Quantidade', 'Taxa da etapa anterior']],
-        body: funnel.stages.map((f) => [
-          f.label,
-          f.count.toString(),
-          f.rateFromPrev === null ? '-' : `${f.rateFromPrev.toFixed(1)}%`,
-        ]),
+        head: [['Etapa', 'Quantidade']],
+        body: metrics.conversionFunnel.map((f) => [f.stage, f.count.toString()]),
         theme: 'grid',
         headStyles: { fillColor: [245, 158, 11] },
         styles: { fontSize: 10 },
@@ -306,7 +295,7 @@ export function useQuotesDashboard() {
     }
 
     doc.save(`dashboard-orcamentos-${format(now, 'yyyy-MM-dd')}.pdf`);
-  }, [funnel, metrics, quotes, selectedPeriod, selectedClientName]);
+  }, [metrics, quotes, selectedPeriod, selectedClientName]);
 
   return {
     quotes,
@@ -319,10 +308,8 @@ export function useQuotesDashboard() {
     clients,
     quotesClients,
     loadingClients,
-    clientsError,
     selectedClientName,
     metrics,
-    funnel,
     exportToPdf,
   };
 }

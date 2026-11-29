@@ -170,16 +170,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'user',
   },
   {
-    path: '/simulador-frete',
-    label: 'Simulador de volumes de frete',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    category: 'user',
-    notes:
-      'Bloco F do plano de frete (etapas 54-57): simula caixas, pesos e volumes antes do orçamento.',
-  },
-  {
     path: '/inteligencia-comercial',
     label: 'Inteligência Comercial',
     guard: 'ProtectedRoute',
@@ -230,15 +220,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     guard: 'AdminRoute',
     role: 'admin',
     mfaAal2: true,
-    category: 'admin',
-  },
-  {
-    path: '/admin/frete',
-    label: 'Parâmetros de frete',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin',
     category: 'admin',
   },
   {
@@ -370,16 +351,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'ops',
   },
   {
-    path: '/admin/infra-ops',
-    label: 'Infra do Banco',
-    guard: 'DevRoute',
-    role: 'dev',
-    mfaAal2: true,
-    rlsHelper: 'can_view_telemetry',
-    notes: 'Telemetria ops.* via RPC dev-gated fn_dev_ops_infra_telemetry (E30/E33/E40)',
-    category: 'ops',
-  },
-  {
     path: '/admin/login-attempts',
     label: 'Tentativas de login',
     guard: 'DevRoute',
@@ -387,18 +358,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: true,
     rlsHelper: 'can_view_audit_logs',
     category: 'audit',
-  },
-  {
-    path: '/admin/vinculos-vendedor-crm',
-    label: 'Vínculos de vendedor (CRM)',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper:
-      'is_admin_or_above nas RPCs fn_admin_*_crm_seller*; tabela crm_seller_identity_links deny-all',
-    category: 'admin',
-    notes:
-      'cria/corrige/desfaz o mapeamento auth.users -> vendedor do CRM consumido pelo crm-db-bridge.',
   },
   {
     path: '/admin/sessoes',
