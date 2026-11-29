@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.mcp_kv_set(p_secret text, p_key text, p_value 
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO 'public'
 AS $function$
 begin
   if not public.mcp_kv_check_secret(p_secret) then

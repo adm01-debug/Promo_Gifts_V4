@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-29 06:26 UTC
+
+- **functions** adicionado (1): `public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)`
+- **functions** alterado (6): `public.create_kit_quote_transactional(_request_id uuid, _quote jsonb, _items jsonb)`, `public.fn_check_item_fits(p_packaging_id uuid, p_product_id uuid, p_current_used_liters numeric)`, `public.mcp_kv_check_secret(p_secret text)`, `public.mcp_kv_get(p_secret text, p_key text)`, `public.mcp_kv_set(p_secret text, p_key text, p_value jsonb)`, `public.mcp_kv_try_lock(p_secret text, p_key text, p_ttl_seconds integer)`
+- **migrations** adicionado (2): `20261128220000_kit_quote_server_authoritative_price`, `20261129030000_remove_pg_temp_mcp_kv`
+
 ## 2026-11-29 04:20 UTC
 
 - **functions** alterado (1): `public.is_supervisor_or_above(_user_id uuid)`

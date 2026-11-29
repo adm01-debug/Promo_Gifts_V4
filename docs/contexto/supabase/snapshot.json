@@ -147519,12 +147519,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Idempotent Kit Maker quote writer; persists Kit context, artwork URLs, the selected catalog variant and revalidates weight/fit server-side (KM2-099).",
+        "comment": "Idempotent Kit Maker quote writer; persists Kit context, artwork URLs and the selected catalog variant, and refuses payloads whose prices disagree with the product catalog.",
         "config": [
           "search_path=pg_catalog, public"
         ],
         "definition": null,
-        "definition_sha": "6bc684694a0c9656",
+        "definition_sha": "f3319505de268533",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -154011,9 +154011,7 @@
           ],
           "code_total_files": 3,
           "cron": [],
-          "db": [
-            "public.create_kit_quote_transactional"
-          ],
+          "db": [],
           "triggers": [],
           "views": []
         },
@@ -161715,6 +161713,43 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "_quote jsonb, _items jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.create_kit_quote_transactional"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public"
+        ],
+        "definition": null,
+        "definition_sha": "1c88ade2d384eb41",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_kit_quote_assert_server_price",
+        "owner": "postgres",
+        "returns": "numeric",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -188646,10 +188681,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=pg_catalog, vault, extensions, public, pg_temp"
+          "search_path=pg_catalog, vault, extensions, public"
         ],
         "definition": null,
-        "definition_sha": "a4fac46036130d6a",
+        "definition_sha": "a86255631d63ae62",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188689,10 +188724,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public, pg_temp"
+          "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0159465f65521e58",
+        "definition_sha": "60f6c27d99728d7e",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188719,10 +188754,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public, pg_temp"
+          "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "02dce11e1cbedf33",
+        "definition_sha": "eaa8e904cfc749ea",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188754,10 +188789,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public, pg_temp"
+          "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "2bcb89988c5a7f85",
+        "definition_sha": "ae5d5c79a4fb3f94",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -243112,6 +243147,11 @@
         "version": "20261128211500"
       },
       {
+        "name": "kit_quote_server_authoritative_price",
+        "statements": null,
+        "version": "20261128220000"
+      },
+      {
         "name": "rls_paridade_viva_e_trava_catalogo_profiles",
         "statements": null,
         "version": "20261129000600"
@@ -243125,6 +243165,11 @@
         "name": "saved_stock_views_role_authenticated",
         "statements": null,
         "version": "20261129020000"
+      },
+      {
+        "name": "remove_pg_temp_mcp_kv",
+        "statements": null,
+        "version": "20261129030000"
       }
     ],
     "policies": [
