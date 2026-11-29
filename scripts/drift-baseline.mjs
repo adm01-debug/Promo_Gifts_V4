@@ -1153,7 +1153,15 @@ function normalizeHeader(text) {
       i = j;
     }
   }
-  return out.trim();
+  const flat = out
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/\bsecurity invoker\b/g, '');
+  // Colapsa espacos duplos so no trecho de atributos (depois do `language`); o
+  // resto do cabecalho pode conter literal `$$…$$`/`'…'`, onde espaco e dado.
+  const lang = /\blanguage\b/.exec(flat);
+  return (lang ? `${flat.slice(0, lang.index)}${flat.slice(lang.index).replace(/ {2,}/g, ' ')}` : flat).trim();
 }
 
 // Colapsa o espaçamento do corpo SEM tocar em literais: 'a  b' e 'a b' são
@@ -1412,14 +1420,44 @@ function comparableFunctionText(text) {
   if (as < 0) return text.replace(/,\s*/g, ' ');
   // `SET search_path TO 'a', 'b'` (dump/ALTER) e `SET search_path = a, b` (migration)
   // sao a mesma clausula: o `pg_dump` sempre emite `TO`, o SQL escrito a mao usa `=`.
-  const head = sortHeaderAttributes(
-    text
-      .slice(0, as)
-      .replace(/,\s*/g, ' ')
-      .replace(/'/g, '')
-      .replace(/\bto\b/g, '='),
+  const head = dropDefaultSecurityInvoker(
+    dropRedundantReturnSchema(
+      sortHeaderAttributes(
+        text
+          .slice(0, as)
+          .replace(/,\s*/g, ' ')
+          .replace(/'/g, '')
+          .replace(/\bto\b/g, '='),
+      ),
+    ),
   );
   return `${head}${text.slice(as)}`;
+}
+
+// `RETURNS public.quotes` e `RETURNS quotes` são o mesmo tipo quando o schema
+// citado já está no `search_path` da função — e é o próprio schema dela.
+//
+// O catálogo guarda a forma que o `CREATE` usou: quando a função já existe, o
+// `CREATE OR REPLACE` reaproveita o retorno já resolvido e grava `quotes`; quando
+// a função é criada do zero (shadow DB do E40, tabela vazia), o texto original
+// sobrevive como `public.quotes`. Sem esta normalização o replay do baseline
+// (que traz `"public"."quotes"`, forma do `pg_dump`) e o `db diff` divergem para
+// sempre no mesmo objeto, sem nenhuma diferença real de tipo ou comportamento.
+// Só o schema `public` é removido: qualquer outro schema fora do `search_path`
+// continua sendo diferença de tipo.
+const PUBLIC_RETURN_QUALIFIER_RE = /(\breturns\b(?:\s+setof)?\s+)public\.(?=["a-z_]|$)/gm;
+function dropRedundantReturnSchema(head) {
+  if (!/\bsearch_path\b/i.test(head) && !/\bpublic\b/i.test(head)) return head;
+  return head.replace(PUBLIC_RETURN_QUALIFIER_RE, '$1');
+}
+
+// `SECURITY INVOKER` escrito na migration e omitido sao o mesmo estado: e o
+// default do `CREATE FUNCTION` e o `pg_dump`/`db diff` so emite `SECURITY` quando
+// e `DEFINER`. Normalizar os dois lados evita reprovar para sempre a funcao cujo
+// texto de origem declarou o default explicitamente.
+const SECURITY_INVOKER_RE = /\bsecurity\s+invoker\b/gi;
+function dropDefaultSecurityInvoker(head) {
+  return head.replace(SECURITY_INVOKER_RE, '').replace(/\s{2,}/g, ' ');
 }
 
 export function dropDumpLossyFunctions(diffSql, shadowSql) {

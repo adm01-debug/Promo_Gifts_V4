@@ -1039,6 +1039,86 @@ ${alter}`;
     });
   });
 
+  // Regressão do run 46230797617 (Gate E40 vermelho na PR #4239): a migration
+  // 20261128220000 declara `RETURNS public.quotes`; no shadow (função criada do
+  // zero) o texto fica qualificado, no banco vivo (CREATE OR REPLACE sobre a
+  // função existente) o catálogo grava `RETURNS quotes`. Mesmo tipo, sem drift.
+  describe('RETURNS qualificado com o schema no search_path', () => {
+    const corpo = ` LANGUAGE plpgsql
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+BEGIN
+  RETURN NULL;
+END;
+$function$
+;
+`;
+    const diffFn = `CREATE OR REPLACE FUNCTION public.f_wrapper(_request_id uuid) RETURNS quotes${corpo}`;
+    const shadowFn = `CREATE OR REPLACE FUNCTION public.f_wrapper(_request_id uuid) RETURNS public.quotes${corpo}`;
+
+    it('descarta a função quando só o schema do retorno difere', () => {
+      expect(dropDumpLossyFunctions(diffFn, shadowFn).dropped).toEqual(['public.f_wrapper(_request_id uuid)']);
+    });
+
+    it('mantém a função quando o retorno aponta para outro schema', () => {
+      const outro = shadowFn.replace('RETURNS public.quotes', 'RETURNS extensions.quotes');
+      expect(dropDumpLossyFunctions(diffFn, outro).dropped).toEqual([]);
+    });
+
+    it('mantém a função quando o tipo de retorno é outro dentro de public', () => {
+      const outro = shadowFn.replace('RETURNS public.quotes', 'RETURNS public.orders');
+      expect(dropDumpLossyFunctions(diffFn, outro).dropped).toEqual([]);
+    });
+  });
+
+  describe('assinatura escrita em várias linhas e SECURITY INVOKER explícito', () => {
+    const corpo = `AS $function$
+BEGIN
+  RETURN NULL;
+END;
+$function$
+;
+`;
+    const diffFn = `CREATE OR REPLACE FUNCTION public.f_kit(_a uuid, _b jsonb)
+ RETURNS quotes
+ LANGUAGE plpgsql
+ SET search_path TO 'pg_catalog', 'public'
+${corpo}`;
+    const shadowFn = `CREATE OR REPLACE FUNCTION public.f_kit(
+  _a uuid,
+  _b jsonb
+)
+RETURNS public.quotes
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = pg_catalog, public
+${corpo}`;
+
+    it('descarta quando so a quebra de linha dos argumentos difere', () => {
+      expect(dropDumpLossyFunctions(diffFn, shadowFn).dropped).toEqual(['public.f_kit(_a uuid, _b jsonb)']);
+    });
+
+    it('descarta quando a migration declarou SECURITY INVOKER e o diff omitiu o default', () => {
+      const semQuebra = `CREATE OR REPLACE FUNCTION public.f_kit(_a uuid, _b jsonb)
+RETURNS public.quotes
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = pg_catalog, public
+${corpo}`;
+      expect(dropDumpLossyFunctions(diffFn, semQuebra).dropped).toEqual(['public.f_kit(_a uuid, _b jsonb)']);
+    });
+
+    it('mantem quando a migration declara SECURITY DEFINER e o diff nao', () => {
+      const definer = shadowFn.replace('SECURITY INVOKER', 'SECURITY DEFINER');
+      expect(dropDumpLossyFunctions(diffFn, definer).dropped).toEqual([]);
+    });
+
+    it('mantem quando o tipo de um argumento difere', () => {
+      const outro = shadowFn.replace('_b jsonb', '_b text');
+      expect(dropDumpLossyFunctions(diffFn, outro).dropped).toEqual([]);
+    });
+  });
+
   it('usa a última definição do replay: migration posterior que mudou a função mantém o drift', () => {
     const later = shadow.replace('v := 1;', 'v := 9;');
     expect(dropDumpLossyFunctions(diff(), `${shadow}\n${later}`).dropped).toEqual([]);
