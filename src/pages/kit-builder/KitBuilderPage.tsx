@@ -302,6 +302,7 @@ export default function KitBuilderPage() {
             }}
             hasContent={!!state.kitState.box || state.kitState.items.length > 0}
             isExistingKit={!!(state.currentKitId || state.autoSavedKitId)}
+            kitQuantity={state.kitQuantity}
             canUndo={actions.canUndo}
             canRedo={actions.canRedo}
             identity={state.kitState.identity}

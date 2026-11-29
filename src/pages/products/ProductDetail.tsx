@@ -59,6 +59,7 @@ import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
+import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -84,6 +85,7 @@ export default function ProductDetail() {
 
   const { data, isLoading, isError } = useProduct(id || '');
   const product = data as Product | null | undefined;
+  const priceHistoryVariantId = selectedVariation?.id ?? product?.variations?.[0]?.id ?? null;
   const { data: supplierTrust } = useSupplierTrust(id);
   const { data: similarItems = [] } = useSimilarProducts(product);
 
@@ -421,6 +423,8 @@ export default function ProductDetail() {
             />
           </Suspense>
         </div>
+
+        <ProductPriceHistorySection variantId={priceHistoryVariantId} />
 
         <Suspense fallback={<ModalSkeleton />}>
           <SupplierComparisonModal

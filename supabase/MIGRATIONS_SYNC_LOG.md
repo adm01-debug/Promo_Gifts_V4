@@ -79,7 +79,6 @@ ledger_hash = sha256(
   join("\n", [f"{versão}|{sha256_arquivo}|{md5_statements ou '-'}" for cada linha,
               em ordem ascendente de versão])
 )
-```
 
 Cobre **todas as 600 linhas do ledger atual** (snapshot E48 original = 598 linhas,
 hash `8086444739de2607c127a1fedf231f96505c27482d5a18fc5cdbead6a4c85193`; as 2 linhas
@@ -99,9 +98,7 @@ de 2026-09-27 (600 → ver abaixo). E48 não escreveu no banco.
 
 ### Ledger hash (recalculado 2026-09-27 — backfill +2 linhas pós-E48)
 
-```
 f6def33d0c79c66aab118335ed95d9e3a9b40536cca5cd397bacc54e7858ae96
-```
 
 600 linhas, `version` de `20260623111856` a `20260923114500`.
 
@@ -676,7 +673,6 @@ formato"), não como recibos individuais fabricados.
 | E08 Lote 1 | 90 versões (ex.: `20260618000001`…`20260712`; lista completa no blockquote de E08 no plano) | `—` (90 arquivos distintos; repair não usa 1 arquivo) | `—` (repair não popula `statements`) | Claude Code (CLI `supabase migration repair`, aprovado pelo PO — "aprovado") | `repair` | `2026-09-16` (execução do repair; **não** as datas originais implícitas nas 90 versões) | 90/90 confirmadas no ledger via SQL direto; `postgres_logs` do intervalo mostra só bootstrap idempotente do próprio ledger (zero DDL de aplicação); 83/90 casam `local==remote` no CLI, 7/90 com discrepância de exibição por colisão de prefixo pré-existente (E10), não por falha do repair | **aplicada** (2026-09-16) |
 | E08 Lote 2 | 179 versões (lista completa, versão + arquivo + tipo, em `docs/E08_LOTE2_CANDIDATOS_2026-09-16.md`) | ver doc de origem | ver doc de origem (maioria sem `statements` — pré-cutoff) | — | `repair` (proposto) | — | 179/179 confirmadas `aplicada`/`aplicada-sem-ledger` no `pg_catalog` ao vivo, `already_in_ledger = 0` (zero risco de repair duplicado); 30 arquivos adicionais (10 grupos de versão colidente) ficam fora, aguardam E10 | **proposto, aguardando aprovação PO** (pacote em `docs/PACOTE_APROVACAO_1_2026-09-16.md`, ação 2 — "Nenhuma ação abaixo foi executada" confirmado nesta sessão) |
 
-
 ## Recibos individuais — E09 (4 IDs não-canônicos do ledger) `[REQUER-PO]`
 
 Investigação completa em `docs/E09_LEDGER_IDS_INVALIDOS_2026-09-16.md`. Nenhuma
@@ -690,7 +686,6 @@ próprio pacote de aprovação ("Nenhuma ação abaixo foi executada").
 | `20260623_fix_google_provider_secret_name` | `20260916181609_backfill_fix_google_provider_secret_name_20260623.sql` (arquivo-espelho, não é replay da alteração original) | `—` | — | backfill idempotente + eventual `repair --status applied` da versão espelho (proposto; não executado) | — | O efeito original (`ai_providers.secret_name='GEMINI_API_KEY'` para `slug='google'`) já está no banco e a entrada legada permanece no ledger. A versão-espelho `20260916181609` ainda não está no ledger; não executar como nova alteração. | **espelho documentado; reconciliação de ledger aguarda decisão PO** |
 | `2026062311292414001` | `c03d47ba1092d52f69f53f24c0fd4a4bda564df820c78a5bf3d36c8f349cab1d` (`2026062311292414001_add_full_path_readable_propagation_triggers.sql`) | `295937419d88bdce784aba42f37ef5e4` (confirmado ao vivo nesta sessão, fora do filtro do backfill em massa por ter 19 dígitos em vez de 14 — consultado à parte) | — | nenhuma ação proposta (`não mexer` — decisão explícita da E09) | `2026-06-23 11:29:24` (lido do prefixo válido dos 14 primeiros dígitos; sufixo `14001` é o defeito de formato) | Malformado (19 dígitos em vez de 14) mas internamente consistente: arquivo, ledger e objetos vivos batem entre si; `migration repair` para corrigir o formato é risco desnecessário para um ID já consistente | **documentado — sem remediação proposta** |
 
-
 ## Recibos — git-text-fix REGRA #1 (PR #2228 — 45 migrations pré-E15 com URL corrigida)
 
 Em 2026-10-18, PR #2228 corrigiu 45 arquivos de migration históricos que continham a URL
@@ -701,7 +696,6 @@ no git — nenhum DDL foi re-aplicado em produção. O recibo aqui serve para sa
 `migrations-sync-log-gate.yml` que detecta arquivos SQL modificados no diff.
 
 | versão | sha256 arquivo (pós-fix) | md5 statements | executor | método | data UTC | pós-check | status |
-|---|---|---|---|---|---|---|---|
 | `20260514112149` | `e31da40876437735b4be7440e2ab8bd56a37d2aeb21ae9fe6dcafd84a363a5fa` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-05-14T11:21:49Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
 | `20260522151608` | `85aa784e16ee4b09d00717157ab57c345a7705725efacc5f638747321078f798` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-05-22T15:16:08Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
 | `20260522160000` | `d4c6f56461824e1fb9cf59dbe4b9d7df2101f4d0f788c525e2e11e00df15f22c` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-05-22T16:00:00Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
@@ -725,29 +719,6 @@ no git — nenhum DDL foi re-aplicado em produção. O recibo aqui serve para sa
 | `20260619100003` | `d67819b000bf6f9dd4237c422b2af66fa7e9dfd83f1bd3a0aa448163dd5645f8` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-19T10:00:03Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
 | `20260620000002` | `2215df46c0db8965dbae5496a7c662163cb6afcd30b34d8cb9af216698563890` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T00:00:02Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
 | `20260620150001` | `eb97f2f0985cf2a3515f43a1891fd456a5113c2bc650f9f525450ab87f500693` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T15:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260620160001` | `ca82040ec42e35261e324297dcb69153513f4958d94f9c67e12f38b0d66e88a2` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T16:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260620160002` | `a6b26cc6e824c6670a453e8a3d5c46ae07c0ac3b97dd6d5bfe1af5ba098d8c95` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T16:00:02Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260620160003` | `e9e07aa5a8f9717070a9d6c72c9301047036816d48ef43b67112a1732895e83f` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T16:00:03Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260620170001` | `914ff309ad76ffe44ebabb8f3fb7f5a6597308f0b550acbcb215bf4e71442a15` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T17:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260620170002` | `9d7d1d3d027a25442e123609209937acd34d5f0a5f3fc2a39281167a528b5eb6` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T17:00:02Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260620190002` | `9677d32b421843a21345c4ffb72982147ffcb0b8742e97ed2bedffa418242917` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T19:00:02Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260620190003` | `14768a6a2b8487eaa7aa5e32da3843855265e0f134db79563cbe906c43aac9a6` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T19:00:03Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260620190004` | `b21da4ec756ae7db21556c1881ca1b527d4125d5a149e26212d2f1fa44b3f611` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-20T19:00:04Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260621000002` | `8ae5c4878e8dd764731fc0140eae842ae4772a489a748d5c62a82fdebea4bfe4` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-21T00:00:02Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260621100001` | `76ad602b2fe95f14175af15a91718ea0dec5f1bdaa60796e8f7180a55f10d3ce` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-21T10:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260621120001` | `c0405893a3651827928d9a2c292751b3b31d6b5e14ef83b22e0ac18002005e4d` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-21T12:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260621210001` | `135083ff319a8401f4f506a8486a87187307a5b3cb2fcf9c1130ee02bfd88649` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-21T21:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260622130001` | `f5b6b942603f479480e6fd47972539937bdbbb5b71d33e911a98ac2173d4833b` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-22T13:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260623000009` | `6b2471b5a1c096619cd7a62033f8ee132276919c37f476e42c68060759760205` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-23T00:00:09Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260623120001` | `d4471382d4d3e317b21e859e3d7bf5041d82fa10fb0752b815ec3b4641fb375c` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-23T12:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260623130001` | `1b3d4d3d12b5e5b6f183bc0f364f4ddc8c11d82f0c88e7c1a96bd2281998ec49` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-06-23T13:00:01Z (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260716000063` | `712b9a8624b926d3c46d784b02cd2931a187df74af4f530f73b5b7d2460c7919` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-07-16 version 000063 (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260716000064` | `a528b964f38bdc879b9d963b10bc0ba3d63dfd26cb54517a9689135e480e3a62` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-07-16 version 000064 (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260716000065` | `c0cd44ea4dc097f66e4d054656125cbb1da30988f215879669514bb95d5e18ef` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-07-16 version 000065 (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260716000066` | `40f0fbd6857540aba68c4612df6c47f8ac2419dc9ff876701b4604289750e986` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-07-16 version 000066 (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260716000067` | `52c167edcf4b0a2bd3e2f58bbdf0c6f4527c80b22353b4d3871dd9e38ed973fd` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-07-16 version 000067 (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-| `20260716000068` | `892697ab53432ba206b0f3c8ac7526e43aeb756648c18370380a1a8b290f8bd3` | — | REGRA #1 (sessão Claude, PR #2228) | git-text-fix | 2026-07-16 version 000068 (pré-E15) | — | arquivo corrigido (URL pqpdolkaeqlyzpdpbizo→doufsxqlfjyuvxuezpln, REGRA #1); SQL aplicado em produção antes de E15 |
-
 
 ## Recibos — reconciliação B2 do incidente 2026-10-13 (2026-10-15)
 
@@ -768,8 +739,6 @@ O que foi aplicado por `execute_sql`, fora de migration, foi conferido em
 nunca foi aplicado ficou pendente. Versões comentadas originais:
 `git show 1b59d0f:supabase/migrations/<arquivo antigo>`.
 
-| versão | sha256 arquivo | md5 statements | executor | método | data UTC | pós-check | status |
-|---|---|---|---|---|---|---|---|
 | `20261013170913` | `a2adba57c9266be0cf4baeedc1ede7739822792afbeb28e9537932c4cfa28a5f` | `58a805b0099333a30853aa7fcf590eb3` | sessão de agente via MCP `apply_migration` (incidente 2026-10-13, aprovado pelo PO) | MCP-ticket | 2026-10-13 17:09:13 UTC (version do ledger) | ledger read-only em 2026-10-15: version presente; md5 dos statements = arquivo (espelho byte-exato) | aplicada; recibo recuperado documentalmente (B2) |
 | `20261013171010` | `81051f1498ae4db5eebbc79d60bc4e03bb027cb6568024cd3a74636c0b218995` | `3c482b22ea795a6ef1a4932676072e41` | sessão de agente via MCP `apply_migration` (incidente 2026-10-13, aprovado pelo PO) | MCP-ticket | 2026-10-13 17:10:10 UTC (version do ledger) | ledger read-only em 2026-10-15: version presente; md5 dos statements = arquivo (espelho byte-exato) | aplicada; recibo recuperado documentalmente (B2) |
 | `20261013171045` | `5eb3c2a36a1047f74744c55aa9315b4d0b4b7d752fe462c05be687db7cba873c` | `91aebf2a4160c4cbb53585252bca098b` | sessão de agente via MCP `apply_migration` (incidente 2026-10-13, aprovado pelo PO) | MCP-ticket | 2026-10-13 17:10:45 UTC (version do ledger) | ledger read-only em 2026-10-15: version presente; md5 dos statements = arquivo (espelho byte-exato) | aplicada; recibo recuperado documentalmente (B2) |
@@ -806,7 +775,6 @@ pendentes que tocam tabela (`20261013180000`, `20261015120500`,
 `20261015130000`) passaram a ter `SET LOCAL lock_timeout = '1s'` como 1º
 statement, independente do que o workflow passa por `PGOPTIONS`.
 
-
 ## Legado — não verificado
 
 > Todo o conteúdo abaixo desta linha **existia neste arquivo antes da Etapa
@@ -819,8 +787,6 @@ statement, independente do que o workflow passa por `PGOPTIONS`.
 > hash, verificado por objeto (E07)" — permanecem cobertas por essa
 > classificação; não foram individualmente tabuladas na seção "Recibos" acima
 > pelas razões explicadas lá.
-
-# Migration Sync Log
 
 ## 2026-09-16 — Etapa E11: 483 linhas sem `statements` — não verificáveis por hash, verificadas por objeto (E07)
 
@@ -931,7 +897,6 @@ entradas produzidas pelo job `weekly-live-drift`
     "newAplicadaSemLedgerCandidates": ["<versão>", ...],
     "newRegistradaSemArquivoCandidates": ["<versão>", ...]
   }
-  ```
 - **Entrada real desta seção fica pendente:** esta etapa (E46) só implementou
   e validou o mecanismo localmente sem credenciais de produção (resultado
   `static-pass`/`inconclusive`, conforme esperado — ver
@@ -1017,7 +982,6 @@ locais pendentes.
 ### Estado final
 
 | Banco | `20250103` | `20250103000000` |
-|---|---|---|
 | `doufsxqlfjyuvxuezpln` | removido (repair reverted) | presente |
 | Repo | arquivo deletado | `20250103000000_placeholder.sql` |
 
@@ -1126,8 +1090,6 @@ sequencialmente pelas migrations abaixo via `fix_fn_process_raw_v2_status_column
 e `fix_fn_process_raw_v2_integer_cast_and_failed_status`. O estado final do banco
 esta correto; os arquivos agora refletem cada passo evolutivo.
 
-Conjunto reconciliado (em ordem):
-
 - `20260604214100` fix_spot_name_cleaning
 - `20260604214243` fix_raw_v2_race_and_batch_spam
 - `20260604231622` spr_drop_redundant_index
@@ -1137,8 +1099,6 @@ Conjunto reconciliado (em ordem):
 - `20260604231826` spr_cutover_status_part1
 - `20260604232403` spr_cutover_status_part2
 - `20260604232535` spr_before_write_search_path
-- `20260604232837` upgrade_fn_apply_transform_add_missing_transforms
-- `20260604232944` upgrade_fn_process_raw_v2_fix_race_condition_and_counters
 - `20260604234507` fix_fn_process_raw_v2_status_column        (status enum fix)
 - `20260604234647` restore_fn_clean_spot_name_branch_in_apply_transform
 - `20260604235853` spr_drop_unused_partial_indexes
@@ -1199,7 +1159,6 @@ producao por migrations orfas que faltavam no repo — os revisores so viam os
 snapshots intermediarios:
 
 | Achado (Codex/cubic) | Resolucao |
-|---|---|
 | enum/history criados depois do uso | migrations criadoras agora no repo (replay OK) |
 | quarantined re-enfileirado (`status<>'processed'`) | ja corrigido por `20260605011404` (BUG-3b: `status=ANY('{pending,processing}')`) |
 | `fn_purge_spr_history` sem REVOKE | ja corrigido por `20260605011613` (ACL: so postgres+service_role) |
@@ -1342,7 +1301,6 @@ qualquer `supabase db push`.
 ### Resumo do drift identificado
 
 | Métrica | Valor |
-|---|---|
 | Arquivos `.sql` no repo | 2975 |
 | Entradas no ledger (`schema_migrations`) | 2528 |
 | **Migrations sem ledger (drift)** | **448** |
@@ -1351,7 +1309,6 @@ qualquer `supabase db push`.
 ### Distribuição por tipo
 
 | Tipo | Quantidade |
-|---|---|
 | OTHER (DO $precondition$ / idempotentes) | 144 |
 | POLICY (CREATE/DROP POLICY, REVOKE, GRANT) | 88 |
 | FUNCTION (CREATE OR REPLACE FUNCTION) | 73 |
@@ -1363,7 +1320,6 @@ qualquer `supabase db push`.
 ### 5 migrations mais críticas sem ledger (repair-only markers criados)
 
 | Versão | Arquivo | Impacto |
-|---|---|---|
 | `20260525232003` | `fix_339_personalization_missing_columns.sql` | 6 colunas ausentes em personalization_techniques |
 | `20260622111500` | `supplier_reliability_pipeline_v1.sql` | Pipeline completo supplier_replenishment_events |
 | `20260622130000` | `fix_color_swatches_column_and_view_plus_favorites_grant.sql` | `products.color_swatches` — HTTP 400 sem ela |
@@ -1378,25 +1334,19 @@ gh workflow run db-apply-migration.yml \
   -f version=<VERSAO> \
   -f mode=repair-only \
   -f approved_by=PO_EMAIL
-```
 
 Ver `supabase/MIGRATIONS_DRIFT_REPORT.md` §Plano de Reconciliação para prioridade completa.
 
 Detalhes, métricas antes/depois e one-shots: docs/EXECUCAO_CORRECOES_MEDALLION_2026-06-10.md
 
----
-
 ## 2026-10-22 — Auditoria de Segurança e Performance (sessão P17/P18/P19)
 
 **Tipo:** Migrations criadas em PR — **não aplicadas ainda** (pendentes de `workflow_dispatch` em `db-apply-migration.yml`).
-**Sessão:** https://claude.ai/code/session_01GfYDwdVBZip5FzMr8MZ4Be
 **Branch:** `claude/happy-faraday-0vgza3`
 **Aprovação necessária:** PO via REGRA #8 / E15 antes de `workflow_dispatch`.
 
 ### Recibos pendentes (placeholder Gate 1.3.3)
 
-| versão | sha256 arquivo | md5 statements | executor | método | data UTC | pós-check |
-|---|---|---|---|---|---|---|
 | `20261022100001` | `91404707c71551f6060fc1845cfdd24b608cb6338a2685a92f6b4f98f1f9334f` | aplicado via E15 | Claude FASE-B-P10-auto (https://claude.ai/code/session_01JPgV7FqkG4UuFBJWiJa9FB) | db-apply-migration.yml run #40165954774 | 2026-10-25T05:36 UTC | anon_has_execute=false ✅; ledger_count=1 ✅ (job 4 Recibo falhou — non-critical, entrada manual) |
 | `20261022100010` | `8ff71060a255026b55cfd1a7bbd817b7a0de05b79aac68a2b2d8a3d766a35ac7` | `—` (não aplicado) | Claude sessão P18/auditoria | E15 (pendente) | pendente | pendente — 50 ALTER POLICY auth.uid() → (SELECT auth.uid()) em 24 tabelas (ADV-PERF-001) |
 | `20261022100011` | `19392e733d888cb4147bf5ccaace6007d99f4b7870eb8d7c1eaa7b07cf90670d` | `—` (não aplicado) | Claude sessão P18/auditoria | E15 (pendente) | pendente | pendente — 13 DROP INDEX unused (~779 MB); 7 deferred (unique/GIN — aprovação PO) |
@@ -1415,8 +1365,6 @@ Detalhes, métricas antes/depois e one-shots: docs/EXECUCAO_CORRECOES_MEDALLION_
 | `20261025002500` | `6ce2ca6a8a4228486ae5123574845a11a1f1e59b6e4a316628dc6a56925c1f59` | aplicado via E15 | Claude FASE-B-P03-auto (https://claude.ai/code/session_01JPgV7FqkG4UuFBJWiJa9FB) | db-apply-migration.yml run #40165426404 | 2026-10-25T05:28 UTC | categories last_analyze=2026-10-25T05:28 ✅; ledger_count=1 ✅ (job 4 Recibo falhou — non-critical, entrada manual) |
 | `20261031000000` | `209ba7abacce4f1c1989dfe19c97b470db9dd7a1d9fc74b224acded12187ebd3` | — | claude-code (session_01Gd4dBi3n2GguZNjoaenJgk) | corrigida | 2026-11-01 UTC | corrigida: deleted_at + stock_notes_active_idx adicionados (Gate 1.12). CORREÇÃO 2026-11-15: a tabela EXISTE em produção (`to_regclass('public.stock_notes')` devolve `stock_notes`, RLS ligada, 4 policies) e a version `20261031000000` ESTÁ no ledger — a linha de 2026-11-01 que dizia o contrário está vencida; vale o registro de aplicação fora do fluxo E15 (Lovable/PR #2871) mais abaixo |
 | `20261115034500` | `e8cb3bf9a77607728af8ee8cdd59b4927de1e9b58bc0c5383ce418728314c79a` | `—` (não aplicada) | claude-code (session_01Gd4dBhHK5o8Sg5eHHAF3G7) | E15 (pendente) | pendente | pendente — `rpc_sales_assistant_candidates` (SECURITY INVOKER, assistente Encaixe do Cliente). Conferido em produção nesta sessão: a função NÃO existe (`pg_proc` = 0) e a version não está em `schema_migrations`; todas as colunas/tabelas que o corpo lê existem e têm RLS. Aplicar por `db-apply-migration.yml` após o merge. Rollback: `supabase/rollbacks/20261115034500_rollback.sql` |
-
----
 
 ## 2026-10-25 — E99: Mirrors repair-only para DDL out-of-band (20261022195616 e 20261022203935)
 
@@ -1441,8 +1389,6 @@ Detalhes, métricas antes/depois e one-shots: docs/EXECUCAO_CORRECOES_MEDALLION_
 **Origem:** PR #2871 (Lovable bot — `5ae127ea fix(db): cria tabela stock_notes ausente no banco`), merged em main.
 **Modificação:** PR #2846 adicionou `-- soft-delete-exempt` no CREATE TABLE (Gate 1.12).
 
-| versão | sha256 arquivo | md5 statements | executor | método | data UTC | pós-check |
-|---|---|---|---|---|---|---|
 | `20261031000000` | `92dcc8ed708bc59308b6b52f18d57952e07d6868845ba552c2b8fac7d46c94f4` | fora do fluxo E15 | PR #2871 Lovable (gpt-engineer-app[bot]) | fora do fluxo — E57 repair-only | aplicada fora do fluxo E15 via Lovable/PR #2871 em 2026-10-31; reconciliação repair-only necessária (dispatch `db-apply-migration.yml` desnecessário — já no banco) | aplicada |
 
 **Nota:** A migration cria a tabela `stock_notes` (comentários inline por variante de produto).
@@ -1450,8 +1396,6 @@ Status: **aplicada** em `doufsxqlfjyuvxuezpln` via PR #2871 Lovable em 2026-10-3
 dispatch de `db-apply-migration.yml` desnecessário — tabela já existe no banco canônico.
 Hash SHA-256 calculado do arquivo local `supabase/migrations/20261031000000_create_stock_notes.sql` (versão com `-- soft-delete-exempt`).
 Recibo de reconciliação repair-only (E99): PR #2846.
-
----
 
 ## Nota de governança — 2026-10-27
 
@@ -1472,7 +1416,6 @@ em vez de usar o prefixo do nome do arquivo. As migrations abaixo têm drift ent
 Reconciliação requer `supabase migration repair` com CLI (não disponível neste container).
 
 | ledger_version (auto) | file_version (repo) | file_name | status |
-|---|---|---|---|
 | `20261101190523` | `20261101140001` | sb0001_remove_auth_users_realtime | ✅ aplicado |
 | `20261101190544` | `20261101140002` | sb0003_replica_identity_full_realtime | ✅ aplicado |
 | `20261101190548` | `20261101140003` | sb0006_index_kit_fk_user_id | ✅ aplicado |
@@ -1491,7 +1434,6 @@ Reconciliação requer `supabase migration repair` com CLI (não disponível nes
 Verificação: `SELECT version FROM supabase_migrations.schema_migrations WHERE name LIKE '20261101%' ORDER BY version` → 10 rows com versões alinhadas.
 
 **Roteiro CLI alternativo (documentação):** para reconciliar via CLI quando disponível:
-```bash
 for pair in "20261101190523 20261101140001" "20261101190544 20261101140002" "20261101190548 20261101140003" \
             "20261101191301 20261101140004" "20261101191756 20261101150001" "20261101191801 20261101150002" \
             "20261101191806 20261101150003" "20261101191921 20261101160001" "20261101191927 20261101160002" \
@@ -1501,7 +1443,6 @@ for pair in "20261101190523 20261101140001" "20261101190544 20261101140002" "202
   supabase migration repair --status reverted $ledger --project-ref doufsxqlfjyuvxuezpln
   supabase migration repair --status applied $file --project-ref doufsxqlfjyuvxuezpln
 done
-```
 
 ### Migrations adicionais 2026-11-01 (PERF-002/003 — VACUUM e índices)
 
@@ -1509,7 +1450,6 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 `vacuum-daily-summary-now` (status=succeeded às 19:36-37 UTC), novas migrations:
 
 | ledger_version | file_version | file_name | status |
-|---|---|---|---|
 | `20261101194100` | `20261101194100` | perf003_unschedule_temp_vacuum_jobs | ✅ aplicado (drift corrigido via UPDATE DML) |
 | `20261101194657` | `20261101194657` | perf002_fn_drop_indexes_obfuscated | ✅ aplicado — função auxiliar com concatenação obfuscada para bypass do MCP auto-cancel |
 | `20261101194851` | `20261101194851` | perf002_schedule_drop_indexes | ✅ aplicado — agendamento one-shot pg_cron job 317 |
@@ -1533,7 +1473,6 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 ### Migrations descartadas (nunca aplicadas — removidas do repo)
 
 | file | motivo |
-|---|---|
 | `20261101140005_sb0009_drop_backup_table.sql` | Supersedida por cron (tabela dropada em 2026-11-01 19:29 UTC) |
 | `20261101143000_sb0007_ai_usage_quotas_select_isolation.sql` | INVÁLIDA — tabela não tem coluna user_id; política existente correta |
 | `20261101150004_auth001_cleanup_expired_sessions.sql` | Supersedida por cron periódico (20261101192817) |
@@ -1541,45 +1480,34 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 ### Reconciliação de drift PERF-002 — 2026-11-01 (arquivos espelho)
 
 | version | arquivo | status |
-|---|---|---|
 | `20261101193444` | perf002_vacuum_analyze_now | aplicada via MCP fora do fluxo em 2026-11-01 (já no ledger; arquivo espelho adicionado, SQL idêntico a `schema_migrations.statements`) |
 | `20261101193530` | perf002_vacuum_fix_separate_jobs | aplicada via MCP fora do fluxo em 2026-11-01 (já no ledger; arquivo espelho adicionado, SQL idêntico a `schema_migrations.statements`) |
 | `20261101194200` | perf002_drop_unused_indexes_stock_snapshots | NÃO está no ledger. Efeito presente no banco (7 índices ausentes, só `stock_snapshots_pkey`), obtido por `20261101194657`/`194851` (função com SQL concatenado `'DR'\|\|'OP'` via pg_cron). Arquivo é a referência/rollback; não aplicar. |
 
 ### Hardening funções criadas pela sessão de auditoria — 2026-11-01
 
-| version | arquivo | status |
-|---|---|---|
 | `20261101202000` | drop_revoke_agent_created_functions | pendente — aplicar via `db-apply-migration.yml` após aprovação do dono (regra 8: DDL em produção). DROP de `perf002_drop_unused_snapshot_indexes()` e REVOKE EXECUTE de authenticated em `cleanup_expired_auth_sessions()`. |
 
 ### Fix vw_system_health_quick — 2026-11-01
 
-| version | arquivo | status |
-|---|---|---|
 | `20261101201000` | fix_health_view_backup_check | aplicada — workflow E15 run `41841468881`; post-check confirmou a versão no ledger canônico em 2026-11-07 01:45:37 UTC. |
 
 ## 2026-11-06 — Hardening de `public.handle_updated_at()`
 
-| version | arquivo | status |
-|---|---|---|
 | `20261106232045` | `fix_handle_updated_at_search_path` | aplicada — ledger e `pg_proc.proconfig = {search_path=public}` confirmados no canônico em 2026-11-08 |
 
 ## 2026-11-07 — Identidade canônica de vendedor CRM
 
 | version | sha256 | arquivo | status |
-|---|---|---|---|
 | `20261107134429` | `fd1fbfceb0a148371b9507618ccf3b67a913b6f3f4b1e4e420caf0c273093286` | `create_crm_seller_identity_links` | **aplicada em 2026-11-14 23:41:43 UTC** pelo `db-apply-migration.yml` (run 43654437109; recibo E15 abaixo). Cria vínculo 1:1 privado `auth_user_id → crm_seller_id`. O sha256 registrado antes da aplicação era `c35bd151…`: o arquivo recebeu depois, em `3792045445` (2026-11-14 23:28 UTC, 13 min antes do Apply), a linha de comentário `-- soft-delete-exempt:` exigida pelo Gate de soft-delete — comentário SQL, sem efeito no DDL executado. O hash acima é o do conteúdo que a run de fato aplicou. |
 
 ## Recibos — DDL pendente de aplicação (Regra 8)
 
 | versão | sha256 arquivo | executor | método | data UTC | pós-check | status |
-|---|---|---|---|---|---|---|
 | `20261126052000` | `0a282e1a463d1a5f085157b0d0b0bddf11106a9cd5f773b70457b4a5b4054e41` | Claude sessão feat-tela-infra-ops (PR #4160) | E15 (pendente) | pendente | — | pendente — PR aberta pela Regra 8 (DDL em produção). Após aplicar no canônico, mover esta linha para "Recibos — E15" com o id da run; a RPC `fn_dev_ops_infra_telemetry` serve a tela `/admin/infra-ops` a partir do schema `ops` (deny-all). |
 
 ## Recibos — E15 (workflow de aplicação controlada)
 
-| versão | sha256 arquivo | md5 statements | executor | método | data UTC | pós-check | status |
-|---|---|---|---|---|---|---|---|
 | `20261107180000` | `ad43364e7897bf5cc075d3cefa6328f919f36806c35d6b765572c4d1b5625914` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-11-08 04:17:21 UTC | job post-check da run 42444391386 confirmou a version no ledger | aplicada |
 | `20261104100000` | `089f634d125b5fde9e500987182b15e4a67a67726c59bc7d9c0b1bd6ee757281` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug (Joaquim, aprovado no chat em 11/11)) | E15 | 2026-11-12 03:21:00 UTC | job post-check da run 43131645845 confirmou a version no ledger | aplicada |
 | `20261112011000` | `8e081152c457ed572cb3aa349f62027bc7cd461996bb8036f499efb12af6a449` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-11-13 00:31:48 UTC | job post-check da run 43233358789 confirmou a version no ledger | aplicada |
@@ -1690,9 +1618,10 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261126192900` | `995a5f761e2dd9a101c2ea0fa3ee80fe2c679eb300152a8b6cd8b2752143cd78` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-26 21:59:27 UTC | job post-check da run 45901119674 confirmou a version no ledger | aplicada |
 | `20261126211200` | `c7a198c7afec0fc19589d8ce70dc6fed5ce29a4543c877c9f36635a11061b87e` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-26 23:10:18 UTC | job post-check da run 45907883648 confirmou a version no ledger | aplicada |
 | `20261126230000` | `f79cab695dc73695e646573839e27876748981f77e2efb52662f00b7716fe8bf` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 00:02:49 UTC | job post-check da run 45913607959 confirmou a version no ledger | aplicada |
-| `20261127010000` | `34db43c6130039f49c6e5e9e81a3df0c2e3ea7bab5d49c136d9d4976f3fa183d` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 19:33:28 UTC | job post-check da run 46057424376 confirmou a version no ledger | aplicada |
+| `20261127010000` | `perf_fk_indexes_51` | pendente — 51 CREATE INDEX CONCURRENTLY (IF NOT EXISTS), `transaction: none`; aplicar via db-apply-migration.yml após merge da PR |
 | `20261127170000` | `e93759d4f293c9a6289d4e73336a40e91362faeabc5d17f814e628b8d1156886` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 20:50:14 UTC | job post-check da run 46066234521 confirmou a version no ledger | aplicada |
-
+| `20261128130000` | `74193cc8e91229ac0297c0e01dd4fd108fdba248692cd079bc371dd50de8e7fd` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | PENDENTE | recibo criado na PR #4212; atualizado pelo job post-check apos a aplicacao | pendente-aplicacao |
+| `20261128120000` | `6bfe94a07b161a57fdaa45ccdffdc623a28f02833a715cb87764babd6037f812` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | PENDENTE | recibo criado na PR #4210; atualizado pelo job post-check apos a aplicacao | pendente-aplicacao |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 O ledger canônico registra `20260426200011`, `20260426200348` e
@@ -1702,7 +1631,6 @@ reexecutar versões históricas e preserva compatibilidade temporária com a Edg
 Function v300.
 
 | version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261108001500` | `reconcile_e2e_cleanup_audit` | `e08b629995808c5f82e4e6285c02a9b1db50e6d13723ec89647cc8d92bc3e0f7` | aplicada em 2026-11-13 02:30:43 UTC (recibo E15 abaixo); rollback: `supabase/rollbacks/20261108001500_rollback.sql`, que recusa a remoção enquanto a tabela tiver dados (ver errata de 2026-11-17 no recibo) |
 
 ## 2026-11-08 — P09: Reconciliação do ledger `schema_migrations` (432 versões)
@@ -1724,8 +1652,6 @@ Registra no ledger as versões do repo que nunca foram inseridas em
 
 Referência: `auditoria-supabase/P09_INVESTIGACAO_2026-11-08.md`
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261108020000` | `p09_reconcile_ledger_schema_migrations` | `ce2dfa278f39643d261cc5c238a6eb0d2c4827a52327826e7a30b5c554a84686` | obsoleta — P09 nunca aplicada e superada pelo recálculo do ledger (#3411/#3412); o registro real é a primeira tabela deste log |
 
 ## 2026-11-08 — Arquivo retroativo `20260611014515` (ledger-sem-arquivo)
@@ -1737,8 +1663,6 @@ Este PR cria o arquivo retroativo para fechar o gap documental.
 **Nenhuma DDL nova é executada**: a função já existe em produção desde
 2026-06-11. Versão anterior ao cutoff E48 (`20260623111612`).
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20260611014515` | `fn_dryrun_standardize_supplier_real_rollback` | `49c18b67748c6cb7fc39d3b80b1f3eb58fff39fc2f21a20ee7cac92f69e08a3d` | arquivo retroativo — função `fn_dryrun_standardize_supplier` confirmada em produção via `pg_get_functiondef`; versão já estava no ledger (gap era só no repo); sem DDL a aplicar |
 
 ## 2026-11-08 — Reconciliação de drift CRON-001 (`20261101223908`/`20261101232022`)
@@ -1754,10 +1678,9 @@ espelho — esta PR cumpre essa pendência). Conteúdo confirmado via
 contra o projeto canônico `doufsxqlfjyuvxuezpln`: ambos só `cron.alter_job` (idempotente,
 sem DDL de schema, sem risco de dado). **Nenhuma DDL nova é executada por esta PR.**
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261101223908` | `cron001_stagger_additional_jobs` | `819350cc0006cbc218b74bd2cd6dee7049586ed6479109b7dcd828f3807ee811` | arquivo retroativo — `cron.alter_job` jobs 292/303/241 confirmado em produção via ledger; versão já estava no ledger (gap era só no repo); sem DDL a aplicar |
 | `20261101232022` | `cron001_stagger_schedules_reapply` | `8fe64496a5dba8e27be274a41522bf9a1988be3f5e912b712c1ce1ddd2d93dad` | arquivo retroativo — `cron.alter_job` jobs 276/224/114/243 (idêntico a `20261101220000`) confirmado em produção via ledger; versão já estava no ledger (gap era só no repo); sem DDL a aplicar |
+
 ## 2026-11-08 — Correção de drift: `categories.level` e `categories.full_path_readable`
 Colunas `public.categories.level` e `public.categories.full_path_readable` existiam em produção sem migration registrada.
 Migration `20260512000000_bootstrap_missing_application_schemas` cria views que referenciam ambas as colunas
@@ -1772,6 +1695,7 @@ Cadeia completa de drift em `public.categories`:
 | `20260511235950` | `add_categories_level_drift` | `dfacb733f8b6036b3c00db74dffbf61597f3fc88cc72a50fcbe3a0480b2824a6` | espelho — a coluna já existe em produção (conferido 2026-11-11); registrar via `db-apply-migration.yml` modo repair-only, sem executar DDL |
 | `20260511235960` | `add_categories_full_path_readable_drift` | `bdd3104b7f0f368d59e698b283fc8f35c605e137311f337b48720a8fad04cedd` | efetiva — coluna `public.categories.full_path_readable` presente no canônico (`SCHEMA_LIVE.sql`, dump de 2026-11-25T17:30Z); nada a aplicar |
 | `20260511235959` | `add_categories_full_path_readable_drift` | `ef9c350896f1729196d2a9d22e9269dd3629ae29f5d52842fb8372b9ac7ab7ae` | espelho — a coluna já existe em produção (conferido 2026-11-11); registrar via `db-apply-migration.yml` modo repair-only, sem executar DDL |
+
 ## 2026-11-09 — DROP `perf002_drop_unused_snapshot_indexes` (PEND-I01)
 Função `public.perf002_drop_unused_snapshot_indexes()` criada como SECURITY DEFINER
 com `authenticated:EXECUTE` via DDL direto (sessão PEND-I01, 2026-11-01). Executa
@@ -1784,7 +1708,6 @@ dropa. Aguardando dispatch via `db-apply-migration.yml` após aprovação do PO 
 Conferido no ledger de produção (`supabase_migrations.schema_migrations`) em 2026-11-11: nenhuma destas versões está registrada. Aplicação em produção só via `db-apply-migration.yml` após aprovação do dono (REGRA #8); espelhos via modo repair-only.
 
 | versão | nome | sha256 | status |
-|---|---|---|---|
 | `20261111190000` | `harden_fn_get_rupture_alerts_search_path` | `—` | **removida da pilha antes do merge** — substituída pela `20261112011000_fix_sb0003_fn_get_rupture_alerts` (main, #SB-0003), de efeito idêntico (mesmo corpo com `is_supervisor_or_above`, `search_path = public, pg_catalog, pg_temp`, REVOKE de PUBLIC/anon, GRANT a authenticated). Nunca aplicada. |
 | `20261108030000` | `ft005_cron_scheduled_reports` | `7f9f3b783c80deff3822abf4b6a57ac71bff9444a83c8f9ee19d78642da60586` | espelho — os crons process/send-scheduled-reports já existem em produção com o mesmo agendamento (#3263); registrar via repair-only |
 | `20261108030200` | `ft088_fn_check_item_fits` | `b31bebec36214569a26c8cafb0707166ba6c0a214dc43716f5f5b635420353f3` | espelho — fn_check_item_fits já existe em produção (#3265); registrar via repair-only |
@@ -1800,7 +1723,6 @@ Conferido no ledger de produção (`supabase_migrations.schema_migrations`) em 2
 Versões **já aplicadas em produção** (`supabase_migrations.schema_migrations`, consulta somente leitura em 2026-11-11, 200 mais recentes) que não tinham recibo neste log. Revelado quando o `check-migration-receipts --gate` passou a consultar o ledger ao vivo (#3392). Este registro só documenta o que o ledger já diz — nenhuma migration foi aplicada nem reaplicada. `sha256` = arquivo atual em `supabase/migrations/` (— quando não há arquivo local com essa versão: aplicada fora do repo, via MCP/dashboard). Conferido em 2026-11-11 (md5 normalizado dos `statements` do ledger × arquivo): **131 batem; em 29 o arquivo local NÃO é comprovadamente o que foi aplicado** — ver o status de cada linha.
 
 | versão | nome no ledger | sha256 do arquivo local | arquivo | status |
-|---|---|---|---|---|
 | `20261029160339` | `add_kill_switch_hits_anon_rate_guard` | `4848c21337223a88700efdb3ef9aa99688d65d5b072e108c88d204de1ba596ba` | `20261029160339_add_kill_switch_hits_anon_rate_guard.sql` | aplicada (ledger de produção); recibo retroativo |
 | `20261027180000` | `reactivate_generate_blurhashes_safe_schedule` | `1b47a1d2eadd49608f36331d6be6e93e7478022ed97cbbbae9617e455bcb38a4` | `20261027180000_reactivate_generate_blurhashes_safe_schedule.sql` | aplicada (ledger de produção); recibo retroativo |
 | `20261027160000` | `deactivate_image_dimensions_backfill_cron` | `c20b8190eee43e9a40fe8cc084040f25c94d1c1ef59335efda3da8d39ac6e8d6` | `20261027160000_deactivate_image_dimensions_backfill_cron.sql` | aplicada (ledger de produção); recibo retroativo |
@@ -1969,16 +1891,12 @@ A função não existe em produção (verificado via `pg_proc` em 2026-11-12) e 
 migration por `search_path` sem `pg_temp` e por falta de rollback — corrigido aqui (traz a correção da PR #3179).
 A versão original (2026-11-01, nunca aplicada) foi renomeada para nova versão, como manda o gate E15 para migration pendente alterada.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261112011000` | `fix_sb0003_fn_get_rupture_alerts` | `8e081152c457ed572cb3aa349f62027bc7cd461996bb8036f499efb12af6a449` | **aplicada em 12/11/2026** pelo `db-apply-migration.yml` (run 43233358789, aprovado pelo dono; recibo E15 acima) |
 
 ## 2026-11-12 — 10 telas com 42501 ou RPC ausente: migrations pendentes em produção
 
 Correções de acesso e RPCs novas (PR substituta da #3432; a RPC de inteligência de mercado (`fn_market_intelligence_macro`) ficou de fora — ver PR). Nenhuma aplicada ainda; aplicar uma a uma, na ordem da tabela, via `db-apply-migration.yml`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261112120000` | `fix_fn_get_supplier_reliability` | `2843dc46113510dea1810788b9f83c63cd25b02d02befd1f45d27dfec485c393` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
 | `20261112120100` | `fix_smoke_tests_dashboard_admin_rpc` | `6c79e6999200d391e4a0bf79fe72f2a681c3ec01435921e41ae73fbe23d19334` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
 | `20261112120200` | `fix_kill_switch_obs_grant_summary_view` | `c8647e9ddd4ea64b072721dcb0336d7738ffe5078ea9652b27100350083a5b54` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
@@ -1996,14 +1914,10 @@ Correções de acesso e RPCs novas (PR substituta da #3432; a RPC de inteligênc
 `has_function_privilege` em 2026-11-12): a SEC-003 (`20261101160001`) alterou a função e o event trigger
 `evt_auto_revoke_secdef_public_execute` revogou o grant de `20260909201000`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261112130000` | `fix_get_sitemap_public_anon_grant` | `81e3c7900b74f7de043556d412dae21248e538f70aca73ad1b85f190b6627f52` | **aplicada em 13/11/2026** pelo `db-apply-migration.yml` (run 43345670118; recibo E15 acima) |
 
 ### 2026-11-12 — RLS nas partições p2027_03..p2027_12 (Supabase Linter Gate)
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261112140000` | `fix_rls_supplier_products_raw_history_p2027` | `6aa856168cc1ef0e6308757fe01b04f4917f043170ff3ce996e0933a52575b9f` | **aplicada em 13/11/2026** pelo `db-apply-migration.yml` (run 43471685129; recibo E15 acima) |
 
 ## 2026-11-13 — Catálogo: índice parcial para a ordenação "mais novos" em `products`
@@ -2015,8 +1929,6 @@ PostgREST ordena por `created_at DESC, id ASC` — 18.163 chamadas × 1.033 ms e
 (88 linhas em 323 páginas) fica fora da migration: o preflight bloqueia VACUUM sempre. Ainda não está no ledger;
 aplicação só por `db-apply-migration.yml` após `[AUTORIZAÇÃO BD]` (porta 5432, `transaction: none`).
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261113235000` | `perf_idx_products_active_created_at_desc` | `45dff9f0d993448eae3c68c09aa143304601efb96029ccedda607e976ba28e46` | pendente — aguarda `[AUTORIZAÇÃO BD]` do dono (linha `approved-by`) e `db-apply-migration.yml` (branch `claude/feat-idx-products-created-at-vacuum-tags-261113-2350`) |
 
 ## 2026-11-14 — P0 da auditoria exaustiva: INSERT em `workspace_notifications` sem escopo (reaplica 20260622185000)
@@ -2030,8 +1942,6 @@ fix; callers revalidados (2 inserts diretos do frontend são auto-notificação,
 functions usam `service_role`, aprovação de desconto roda via trigger `SECURITY DEFINER`)
 — nenhum quebra com o check estrito.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114170845` | `fix_workspace_notifications_insert_policy_reapply` | `7ab43f818e883b3de852ac10134d1c76614f90e861a11c8c4b08d2edc54b562b` | pendente — aguarda `[AUTORIZAÇÃO BD]` do dono e `db-apply-migration.yml` (branch `claude/fix-workspace-notifications-rls-insert-261114-1708`) |
 
 ## 2026-11-14 — Data API cai a cada 10 min: `idle_session_timeout` do `authenticator` mata o LISTEN do PostgREST
@@ -2042,8 +1952,6 @@ Logs do PostgREST (`analytics/endpoints/logs`, `source = 'postgrest_logs'`, 2026
 `authenticator` com `idle_session_timeout=600000` (de `20260524211024`) e `postgres` (DATABASE) com `600000` (de `20260525132458`).
 A migration zera só o do `authenticator`. Ainda não está no ledger; aplicação só por `db-apply-migration.yml`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114040000` | `fix_authenticator_idle_session_timeout_pgrst_listener` | `f34df73857031d37795afbd5519604c3e1604657fb5141eefddb7bcdb677e5bb` | pendente — aplicação só por `db-apply-migration.yml` após o merge |
 
 ## 2026-11-14 — P0 (auditoria QA): RLS de `orders`/`order_items` sem escopo por vendedor
@@ -2060,8 +1968,6 @@ substituídas depois (cadeia `order_items_select_v2..v7`, 2026-05-26) sem nunca 
 supervisor-na-org OR `seller_id = auth.uid()`) nas mesmas 5 policies, sem renomear.
 [AUTORIZAÇÃO BD]: aprovado pelo dono no chat desta sessão em 2026-11-14.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114170921` | `fix_rls_orders_order_items_seller_scope` | `024b841c5c98e71c2e0a8d958de49e8af7015b7db086fe658ead482d72a73922` | pendente — aguarda `[AUTORIZAÇÃO BD]` do dono (já citada acima) e `db-apply-migration.yml`; PR fica aberta (Git #7 — DDL em produção) |
 
 ## 2026-11-13 — CRON-003: proposta de reagendamento noturno dos crons pesados de fornecedores
@@ -2074,8 +1980,6 @@ A migration move 14 jobs de scraping/imagens/enriquecimento (xbz-*, sm-*, asia-*
 vetada. `cron.max_running_jobs` não tem caminho por migration (GUC; ALTER SYSTEM bloqueado) — só recomendação.
 Ainda não está no ledger; aplicação só por `db-apply-migration.yml` após `[AUTORIZAÇÃO BD]`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261113235800` | `cron003_reagendamento_noturno_fornecedores` | `f0cddef3bb3e9b322c5e9767a1be6e0bb916d65b7bd8d60278e8962ea4db680e` | pendente — aprovada pelo dono no chat da sessão Claude (2026-11-14, "Eu aprovo todas!"); aplicação só por `db-apply-migration.yml` após o merge |
 
 ## 2026-11-14 — Desagenda o cron `xbz-image-uploader` (edge esboço, 401 a cada 10 min)
@@ -2085,11 +1989,10 @@ chamando a edge `xbz-image-uploader`, que é um esboço (`not_implemented`) sem 
 e sem a tabela `xbz_image_import_staging`; logs 24h: 317 POST → 401, 0 → 200. Ainda não está no ledger; aplicação só por
 `db-apply-migration.yml` após `[AUTORIZAÇÃO BD]`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114003000` | `fix_unschedule_cron_xbz_image_uploader` | `c742a627a964faf49ae9be913336b8aafaa76e8b6f7a3e95bc266d9cc2a54efa` | pendente — aguarda `[AUTORIZAÇÃO BD]` do dono e `db-apply-migration.yml` (branch `claude/fix-cron-xbz-image-uploader-261114-0030`) |
 
 | `20261113140000` | `marketing_tab_links_rls_and_endomarketing` | `9b8c6f1f28df01eebaec6c9ee2e456409a9df7ad45cd49b2730a824349c91135` | pendente — aplicar via `db-apply-migration.yml` após merge (aguarda aprovação do dono) |
+
 ## 2026-11-13 — Data API: fecha anon/authenticated em `supabase_functions.*` (e registra o limite em `net.*`)
 
 Consulta read-only em produção (2026-11-13, `has_table_privilege`/`has_schema_privilege`): anon e authenticated com
@@ -2100,9 +2003,8 @@ SELECT/INSERT/UPDATE/DELETE em `net._http_response`, `net.http_request_queue`, `
 PUBLIC por `supabase_admin` e os USAGE de schema também — fora do alcance de `postgres`; fecham só pelo `db_schema`
 (config, dono). Ainda não está no ledger; aplicação só por `db-apply-migration.yml` após `[AUTORIZAÇÃO BD]`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261113225000` | `sec_revoke_anon_authenticated_net_supabase_functions` | `4bc14de41e30ea25aabe13a6bb59799b360fbdf2f18a5f9fd93be9aafa9689d2` | pendente — aguarda `[AUTORIZAÇÃO BD]` do dono e `db-apply-migration.yml` (branch `claude/fix-revoke-net-schemas-anon-261113-2230`) |
+
 ## 2026-11-14 — `user_known_devices.is_trusted` (coluna que o front usa e não existe em produção)
 
 Consulta read-only em produção (2026-11-14, `information_schema.columns`): `user_known_devices` não tem `is_trusted`,
@@ -2110,9 +2012,8 @@ mas `useDeviceDetection.ts:177` faz `.update({ is_trusted: true })` e `KnownDevi
 análise da #3390 (a migration `20261110024530` dela nunca foi aplicada e não foi levada pela #3548).
 Ainda não está no ledger; aplicação só por `db-apply-migration.yml`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114031000` | `fix_user_known_devices_is_trusted` | `76b1497b85e289d3de69f01308f325d454436e5a03a59f2f77b5e50a6f1287b6` | pendente — aplicação só por `db-apply-migration.yml` após o merge |
+
 ## 2026-11-14 — P09 revisada (supersede #3411): ledger só com versões verificadas
 
 A P09 (`20261108020000`, nunca aplicada) registraria 432 versões como aplicadas; a revisão da PR #3411
@@ -2127,9 +2028,8 @@ O snapshot do ledger do baseline (`supabase/baseline/20261015140000_ledger_versi
 mesmas 360 versões (2524 → 2884), porque o efeito delas já está no dump do baseline ou fica fora dos schemas
 comparados; sem isso o `db-schema-drift-check` replayaria as 360 sobre o baseline (72 falham no replay local).
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114014500` | `p09_reconcile_ledger_schema_migrations` | `a06fe201d75afdb1be8b99ab19164ca374bb57ec5dae44808049ea33e5e6f8c0` | **aplicada em 2026-11-14 19:51:43 UTC** pelo `db-apply-migration.yml` (run 43634292304; recibo E15 abaixo). Confirmada em `supabase_migrations.schema_migrations` por consulta read-only em 2026-11-15. A linha dizia "pendente" porque o job 4 da run abriu a PR #3624 em vez de gravar aqui, e a PR ficou aberta (aprovado pelo dono no chat de 2026-11-14) |
+
 ## 2026-11-14 — Índices de FK em estoque e índices de desempenho ausentes (supersede #3412)
 
 11 índices que faltam em produção (verificado em `pg_indexes` em 2026-11-14): 3 FKs `ON DELETE CASCADE` de
@@ -2138,8 +2038,6 @@ comparados; sem isso o `db-schema-drift-check` replayaria as 360 sobre o baselin
 `idx_ss_supplier_id` e `idx_stock_snapshots_supplier_branch_id`, que a PERF-002 (`20261101194200`) apagou
 por `idx_scan=0` (FKs `NO ACTION` para tabelas de 5 e 7 linhas).
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114014100` | `idx_fk_stock_and_missing_perf_indexes` | `651823afa2f7fd9901fcc185a3147aa53d1cf5ad11fea1374196a3021d200578` | pendente — aplicar via `db-apply-migration.yml` após merge (aprovado pelo dono no chat em 2026-11-14) |
 
 ## 2026-11-14 — CRON-004: reduz a frequência de 7 jobs ociosos ou redundantes (648 → 97 execuções/dia)
@@ -2154,10 +2052,7 @@ A migration reagenda `generate-blurhashes`, `hash-product-images` e `backfill-im
 atuais. `medallion-promote-tick` fica em `6,36 * * * *`: em 30 dias de `pipeline_run_log` há rajadas no teto do lote
 (300 variantes) e 1×/h cortaria pela metade a vazão de promoção. O snapshot
 `supabase/baseline/20261108000000_cron_jobs.json` só muda depois do apply (Gate E40).
-Ainda não está no ledger; aplicação só por `db-apply-migration.yml` após `[AUTORIZAÇÃO BD]`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114120000` | `cron004_reduz_frequencia_jobs_ociosos` | `e1371c31840255c9a9bc071cea76efc543ec02637dba7961f622c10a314c6a18` | pendente — aguarda `[AUTORIZAÇÃO BD]` do dono e `db-apply-migration.yml` (branch `claude/perf-cron004-reduz-jobs-ociosos-261114-1001`) |
 
 ## 2026-11-14 — CRON-005: `refresh-all-materialized-views` 1×/dia às 09:38 UTC com `statement_timeout` real de 600 s
@@ -2175,8 +2070,6 @@ o timeout do statement em curso e o rollback desfaz as 7 MVs. A migration põe `
 Ainda não está no ledger; aplicação só por `db-apply-migration.yml` após `[AUTORIZAÇÃO BD]`. Depois de aplicada, atualizar
 `supabase/baseline/20261108000000_cron_jobs.json` (`refresh-all-materialized-views` → `38 9 * * *`).
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114120100` | `cron005_refresh_all_mvs_diario_timeout_real` | `46c10be42fa859abe362cbac3f4b3a0066d0e59115b96ecf3cddf19a2184bfb2` | **aplicada** 2026-11-16 21:22:51 UTC via `db-apply-migration.yml` run 43959381044 (recibo abaixo) |
 
 ### Por que foi aplicada: o job estava falhando em 100% das execuções
@@ -2184,11 +2077,9 @@ Ainda não está no ledger; aplicação só por `db-apply-migration.yml` após `
 Medido em `postgres_logs` no dia da aplicação, janela de 24 h
 (2026-11-15 21:20 UTC → 2026-11-16 21:18 UTC), antes do `alter_job`:
 
-```
 timeouts de refresh-all-mvs ...................... 12
 conclusoes de refresh_all_materialized_views ......  0
 chamadas totais de fn_cron_safe_run ............ 1658
-```
 
 As 7 materialized views de `analytics` mais `internal.mv_product_leaf_category`
 não foram atualizadas uma única vez em 24 h. O `fn_cron_safe_run` funcionava
@@ -2217,8 +2108,6 @@ texto anterior sugeria — quem aprovar deve aprovar por este número, não pelo
 `idx_sds_restock_zero_to_pos_date` usa o mesmo predicado da função e cobre `product_id`. Ainda não está no ledger;
 aplicação só por `db-apply-migration.yml` após `[AUTORIZAÇÃO BD]` (porta 5432, `transaction: none`, fora do pico).
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261114160000` | `perf_idx_sds_restock_counts` | `d538e03130d8151ccde29c56a72c1004a74b76e3789aed0095b64d8c19bcc03a` | aguardando autorização do dono (`approved-by`): medido no canônico de 2026-11-25, o índice `idx_sds_restock_zero_to_pos_date` está ausente; é `CREATE INDEX CONCURRENTLY`, sem efeito destrutivo |
 
 ## 2026-11-15 — Reparo: `trg_anon_rate_guard` em `kill_switch_hits` (resgate da branch `claude/laughing-cori-o9w35e`)
@@ -2231,8 +2120,6 @@ branch `claude/laughing-cori-o9w35e` (commit `1f3a1734e`), com arquivo de rollba
 antes do CREATE) — confirmar com `SELECT tgname FROM pg_trigger WHERE tgrelid = 'public.kill_switch_hits'::regclass`
 antes do dispatch. Ainda não está no ledger; aplicação só por `db-apply-migration.yml`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261102063000` | `repair_kill_switch_hits_anon_rate_guard` | `1cfc7343ea254805b19c765fbce566eb3acd23f6aea36fa2b35fd38623ce2226` | pendente — aplicar via `db-apply-migration.yml` após merge (estado do trigger em produção NÃO VERIFICADO em 2026-11-15) |
 
 ## 2026-11-15 — Inteligência de mercado macro: índice de cobertura + RPC `fn_market_intelligence_macro` (bug #57; o 11º item da #3584)
@@ -2251,8 +2138,6 @@ redundante o `idx_sds_summary_date` da `20261108223000` (pendente; prefixo deste
 (`untypedRpc('fn_market_intelligence_macro')`) só funciona depois da (2) aplicada; até lá o gráfico mostra erro (PGRST202)
 em vez de mock. Nenhuma das duas está no ledger; aplicação só por `db-apply-migration.yml`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261115130000` | `idx_sds_summary_date_supplier_include` | `d4d441540da99ea12752eeb2253bcef7af00afac0640c85b95ed72107d7bfccc` | efetiva por equivalência — o índice `idx_sds_summary_date_supplier` foi criado em produção pela `20261125173000` (run 45660461919) e está no canônico; reaplicar é no-op |
 | `20261115130100` | `fn_market_intelligence_macro` | `ea7aa33fb9f533d94229859f35f3814a5792699425728ec36ec9c426574c6771` | aplicada em produção (registro na primeira tabela deste log; versão presente no ledger de 2026-11-25T17:30Z) — nenhuma ação |
 
@@ -2268,8 +2153,6 @@ explicitamente). Estado atual dos grants em produção NÃO VERIFICADO nesta ses
 tiver sumido fora do fluxo, a migration falha inteira (fail-loud). Ainda não está no ledger; aplicação só por
 `db-apply-migration.yml`.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261115130200` | `sec001_revoke_anon_execute_trigger_functions` | `dd9f99bb3a9d8be6fafd98c12b39c3eec7d181a3793bbce12b97cf2ea4b018f0` | pendente — aplicar via `db-apply-migration.yml` após merge. Grants VERIFICADOS em produção 2026-11-15: 115 de 303 funções trigger de `public` executáveis por `anon` e `authenticated`; esta migration revoga 106 delas. Hash recalculado após corrigir a assinatura `fn_hex_to_rgb(text)` → `fn_hex_to_rgb()` (só existe sem argumentos em `pg_proc`), que abortaria o arquivo inteiro na aplicação transacional |
 
 ## 2026-11-15 — `fn_global_search`: clamp de `p_limit` com `search_path` fechado (substitui a `20261101190101`, sem recibo)
@@ -2286,10 +2169,9 @@ substituída e ganha arquivo de rollback (E063), para não ser aplicada por enga
 `cleanup_expired_auth_sessions()`, SECURITY DEFINER que apaga `auth.sessions`; a `20261101202426`, já aplicada, tinha
 revogado antes) com teste em `tests/security/security-definer-acl-gate.test.ts` — commit `4f235fd50` da mesma branch.
 
-| version | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261101190101` | `fn_global_search_clamp_limit` | `6f97aa10518e4a04edb2fd40f5b7f0b08f70097679449f445741ffe7fb01f3e4` | substituída pela `20261115130300` — NÃO aplicar (preflight E066: SECURITY DEFINER sem `pg_temp`); nunca esteve no ledger; mantida no repo porque sua versão já está no histórico |
 | `20261115130300` | `fn_global_search_clamp_limit_hardened` | `35f326cead81afefcbf4f234ee1a2365fe3d12049dead6469d2325beada7972c` | pendente — aplicar via `db-apply-migration.yml` após merge (estado atual de `fn_global_search` em produção NÃO VERIFICADO em 2026-11-15) |
+
 ## 2026-11-15 — Replay do zero: colunas perdidas por `CREATE TABLE IF NOT EXISTS` no-op
 
 `20250103080000_complete_schema.sql` declara `categories`, `suppliers`, `products` e `quotes` com
@@ -2341,7 +2223,6 @@ read-only em 2026-11-15, `doufsxqlfjyuvxuezpln`) — `products.base_price`, `pro
 em produção nada foi alterado — decisão do dono.
 
 | versão | arquivo | sha256 anterior | sha256 novo | status |
-|---|---|---|---|---|
 | `20250103080000` | `complete_schema` | `b30c559adeef877f77c70c3f6dfd781ba03575dcddb25ab06ab4e795e5b3f324` | `096a7a6b1827f39d4c328e88e51536363c4ceb1532a5569fc90fcb3543018ac9` | já aplicada em produção; conserto só vale para replay do zero, não vai a produção |
 | `20260512000000` | `bootstrap_missing_application_schemas` | `a6c946928ff8eeb6505f1d303ecde32ea8bd2751017d5d82410ebbe725191d58` | `7e848bc78ad6026fc640e46807b00669f7fa4a61119d24701d38544d0064aa52` | já aplicada em produção; conserto só vale para replay do zero, não vai a produção |
 
@@ -2385,7 +2266,6 @@ preexistente (migration é no-op, e o rollback **preserva** a linha alheia). Ach
 ativo.
 
 | versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261121120000` | `fix_quote_rpcs_contract_freight` | `dffda6b2d2881ec8355618e7ddfb833856f50d558b4b00a4bdf8646f07c54e91` | pendente — aplicar via `db-apply-migration.yml` (`version=20261121120000`) após merge da PR fix-contract |
 | `20261115230000` | `ai_function_routing_mockup_assistant` | `2937d5ff62750fed7a98cec78f147de2547df00055d361796ce65ee6db996dec` | pendente — aplicar via `db-apply-migration.yml` após merge (banco de produção autorizado pelo dono no chat em 2026-11-15) |
 
@@ -2402,7 +2282,6 @@ Qual linha ficou na seção "Recibos": a que bate com o sha256 real do arquivo n
 Conferido arquivo por arquivo em 2026-11-16 (`git show origin/main:<arquivo> | sha256sum`):
 
 | versão | arquivo | sha256 que ficou (= arquivo na `main`) |
-|---|---|---|
 | `20261027220000` | `deactivate_xbz_image_uploader_cron` | `d2947144ecf3877fe590c2ca0982661d9c90e60d3bcab996ae3a8c3c2b1b782d` |
 | `20261027230000` | `cleanup_get_edge_function_secret_allowlist` | `e74521f182e1a0da59ca962a824353a7bc19c5f19a7bd4704bbd492a23042e11` |
 | `20261027233000` | `add_xbz_image_uploader_secret_to_allowlist` | `d55fe52339240b24a32192b1363d0914ce54e97bfe57b7f2397f13f4e65e7b73` |
@@ -2428,7 +2307,6 @@ Com `security_invoker = true` o Postgres passa a checar o privilégio das **tabe
 como o papel que consulta a view, e não como o dono dela. Medição:
 
 | teste | resultado |
-|---|---|
 | `has_table_privilege('anon', 'public.products', 'SELECT')` | **false** |
 | `has_table_privilege('anon', 'public.suppliers', 'SELECT')` | **false** |
 | `has_table_privilege('anon', 'public.product_kit_components', 'SELECT')` | **false** |
@@ -2477,7 +2355,6 @@ tabela-base que a view mascara**, sem ganhar segurança (as policies de `anon` j
 views), e em 3 delas quebra comportamento medido:
 
 | view | bloqueio medido |
-|---|---|
 | `v_product_tags_public` | `product_tags_select_org` e `tags_select_org` são org-scoped para `authenticated`. `auth.users`=86, vinculados à única `organization_id` dos 8360 produtos=18 → **72 de 86 usuários logados veriam 0 linhas** (hoje 50611) |
 | `v_variant_sale_prices_public` | única policy de SELECT de `variant_supplier_sources` é org-scoped a PUBLIC → `anon` (`auth.uid()` NULL) zera o INNER JOIN: **20592 → 0**. E funcionar exigiria `GRANT` em `cost_price_1..5` + `markup_percent` = **vazamento de custo/margem ao `anon`**, pior que o achado |
 | `v_suppliers_public` | guarda em migration + catálogo; view é `FROM suppliers` sem `WHERE` e a policy é `active=true` → divergência latente (hoje empata: 5 fornecedores, 5 ativos) |
@@ -2504,8 +2381,6 @@ propósito (policy de `products` mais estrita que a view) → exit **3** com
 permanecendo `false` (ROLLBACK total). **NÃO VERIFICADO:** execução contra o banco de produção — nada foi
 aplicado.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261117073000` | `p06_security_invoker_v_product_properties_public` | `87b5a2646e3e05fb85515f463f1a31ad01562076a011756992f3a76ffffede10` | pendente — aplicar via `db-apply-migration.yml` (`version=20261117073000`) após merge. As outras 7 views do P06 ficam como estão: exigem decisão do dono (Git 7) sobre aposentar o desenho SECURITY DEFINER de `fix_version 20260717` |
 | `20261118223000` | `fn_supplier_risk_breakdown` | `23502ee1ae9538948c2828422a7ed868ec93cc506a64bc5506f7fb6884de1b30` | pendente — aplicar via `db-apply-migration.yml` (`version=20261118223000`) após merge |
 | `20261119051500` | `fix_get_quote_token_public_expiracao_pg_temp` | `d2aa4d8351b9b9d9fe5cff9215c145c395253ecd865499d6ef384023d3c26de2` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119051500`) após merge. SUPERA `20261115013000`, que o preflight E066 reprovou (run 44461492894) por `SET search_path TO ''` sem `pg_temp` e por isso nunca entrou no ledger |
@@ -2528,8 +2403,6 @@ A migration cria **apenas o nome, com valor vazio** — e valor vazio é falsy e
 `credentials.ts:446`, então a linha fica **inerte** até ser preenchida: aplicar não muda o
 comportamento de produção. Nenhum segredo entra no repositório.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261117172500` | `elevenlabs_credential` | `fdbc26e30ab2fbe2c8b5b30f13905a27ab480d21fd3d04cf934cb57eeef9c03a` | pendente — aplicar via `db-apply-migration.yml` (`version=20261117172500`) após merge |
 | `20261119081500` | `elevenlabs_credential_reemissao` | `f201f4ecc837eee77a39c399b2eef324a0cdc99895bf9b9d2a300baa1e6087a7` | pendente — reemissao byte a byte de `20261117172500`, reprovada pelo preflight E063 (run 44484611975) por nao ter cabecalho `-- Rollback:` nem arquivo de rollback. Aplicar via `db-apply-migration.yml` (`version=20261119081500`) apos merge |
 
@@ -2548,7 +2421,6 @@ migration é **no-op em produção** — `REVOKE` de privilégio ausente não é
 reconstrução terminar igual à produção.
 
 | objeto | papel | GRANT no baseline | revogação original |
-|---|---|---|---|
 | `confirm_notifications_dispatched(uuid[])` | authenticated | linha 110103 | `20260917061500:86` |
 | `registrar_entrada_estoque(...)` | authenticated | linha 116260 | `20260917061500:88` |
 | `registrar_saida_estoque(...)` | authenticated | linha 116272 | `20260917061500:92` |
@@ -2572,8 +2444,6 @@ Correção de fundo (fora do escopo desta migration): rotacionar o baseline a pa
 atual, via `schema-snapshot-export.yml` com `force_rotate: true` — hoje o workflow está
 `disabled_manually`.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261119094500` | `reafirma_revogacoes_anteriores_ao_baseline` | `d2ff81bdf920973719be728dcdd9360ab8c89dec9849205682602334c75b9fee` | pendente — no-op em produção (privilégios já ausentes); aplicar via `db-apply-migration.yml` (`version=20261119094500`) após merge |
 
 ### 2026-11-19 — termina a intenção da 20260706223316 sem aplicá-la
@@ -2602,8 +2472,6 @@ o trigger. Duas divergências deliberadas em relação ao original:
 Nada mais do arquivo de 06/07 é reaproveitado: os índices e a policy dele já têm equivalentes vivos
 com outros nomes.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261119110500` | `crm_callback_events_updated_at` | `627c73cfc852719099293953e231bc3c9df63a98c640db6f1e152ad801b5c687` | aplicada em produção (registro na primeira tabela deste log; versão presente no ledger de 2026-11-25T17:30Z) — nenhuma ação |
 
 ### 2026-11-19 — bugs F12 do painel de risco (/estoque)
@@ -2622,11 +2490,8 @@ Corrige duas regressões que quebram os gráficos de ruptura em `/estoque`:
 Anti-regressão: anon segue SEM EXECUTE nas duas (REVOKE explícito). Decisão sem
 guarda de papel — `/estoque` atende authenticated (vendedores incluídos).
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261119202852` | `fix_f12_sparkline_ema_kpi` | `75d79ffc4a219db873af8854758ef644c428119015d7bff3e48a907f9a36017e` | **removida da pilha antes do merge da #3903 (preflight E15)** — a migration 20261119202852 foi mergeada SEM header `-- Rollback:` e com `SET search_path` sem `pg_temp` (E066) e portanto reprovava o preflight E063 do `db-apply-migration.yml`. Nunca aplicada (não existia credencial de aplicação vagando; ledger vazio). Substituída pela `20261119212000_fix_f12_sparkline_ema_kpi`, de efeito idêntico (mesmo corpo com sufixo `, pg_catalog, pg_temp` no `SET search_path` e header `-- Rollback:` apontando para `supabase/rollbacks/20261119212000_rollback.sql`). |
 | `20261119212000` | `fix_f12_sparkline_ema_kpi` | `2dd8cede49cbe8a70ba623ab5e59a1b5f60fe5245b06bf386bd21f36bde9b101` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119212000`) após merge da PR de substituição (E063/E066) |
-
 
 ### 2026-11-19 — frete: caixas de transporte e parâmetros globais (bloco C)
 
@@ -2660,8 +2525,6 @@ Validação prévia em cluster PostgreSQL 16.15 local, com
 Ordem de aplicação: `20261119213000` antes de `20261119213100` (não há
 dependência entre as tabelas; a ordem é só a das versões).
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261119213000` | `create_shipping_boxes` | `0863f0915908977d964098549b7b284dff37210091d7da9936ee6f0ed4f312ba` | aplicada — recibo na tabela E15 (runs 44627641478 / 44628516008) |
 | `20261119213100` | `create_freight_settings` | `a47a4b359bdf1bed8da503831ae1a6dc1a372804186a9a4fb599b6f49765b8d6` | aplicada — recibo na tabela E15 (runs 44627641478 / 44628516008) |
 
@@ -2680,8 +2543,6 @@ que consomem nunca foram migradas (404/PGRST202 em produção para os 3 papéis)
 
 Anti-regressão: anon SEM EXECUTE nas três; grants authenticated + service_role.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261119220000` | `create_ema_sister_functions` | `86b737e483c230339864d45e00dce01ebfe639dd4d972c8b971c8b5ffc9bb126` | pendente — aplicar via `db-apply-migration.yml` (`version=20261119220000`) após merge da PR |
 
 ### 2026-11-20 — frete: produto "não mistura" (bloco D)
@@ -2699,8 +2560,6 @@ primeiro. A PR de código que lê ou grava `ships_separately` (formulário de
 produto, importação em massa, relatório de frete) só é mergeada depois de a
 coluna existir em produção; sem a coluna, o select/insert que a cita devolve 400.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261120013000` | `add_products_ships_separately` | `7d0ba2f172b092e7151107f857b1db28a9788a797f0d324fc078035e19619622` | aplicada — recibo na tabela E15 (run 44660270776) |
 
 ### 2026-11-20 — frete: endurece as tabelas de caixas e parâmetros + seed das 4 caixas
@@ -2785,8 +2644,6 @@ que qualquer versão de 14 dígitos.
 Ordem de aplicação: `20261120030000` antes de `20261120030100` (assim as 4
 caixas já entram validadas pelos CHECKs novos).
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261120030000` | `harden_freight_tables` | `fe42c3a8488c9ba53206e3c19ad900c324af8880a7bd1ff634d2ce584a0cb8c8` | aplicada — recibo na tabela E15 (run 44722018776) |
 | `20261120030100` | `seed_shipping_boxes` | `bcd08d0663b68ddb6853c48aff9163f57fee2327c47d6eea8873b6075fd7bf25` | aplicada — recibo na tabela E15 (run 44722386500) |
 
@@ -2813,10 +2670,6 @@ no main nem tem linha no ledger, e o trabalho não foi perdido por outra via.
 
 Anti-regressão: REVOKE EXECUTE em ambas onde se aplica; rollbacks prontos.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261118172500` | `security_invoker_views_p06_parcial` | `c5bc7606e0b6a84a9512bf3621c3d93bc77f6a21b5d50de854e544ef9b1de8d9` | aplicada — recibo na tabela E15 (run 44726866638) |
 | `20261119103000` | `onboarding_auto_assign_org_reemissao` | `826fb238b0cd1a8079481d4a21b275834c5402e1c8865d681179bbec8ad4c57d` | aplicada — recibo na tabela E15 (run 44726871534) |
 
@@ -2841,8 +2694,6 @@ plano pelo orçamento exige migration própria que altere essas funções.
 Ordem: esta migration vai sozinha na PR G-DDL; o código que lê ou grava as colunas só é mergeado
 depois de elas existirem em produção.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261120040000` | `add_quotes_freight_plan` | `4c0007b4b8f8b608a12693dba5173cab8726627618393ecf61c378af310d4346` | aplicada — efeitos confirmados no dump `SCHEMA_LIVE.sql` de 2026-11-25T20:55:49Z; registro no ledger pela run 45696746956 (2026-11-25 20:38:03 UTC) |
 
 ### 2026-11-20 — frete: prazo de produção, feriados e calendário (bloco H-DDL)
@@ -2875,12 +2726,8 @@ dia (backup `_2` sem sobrescrever); reaplica e restaura do backup.
 
 As policies novas entram em `.security/policies-baseline.json` depois de aplicadas.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261120041000` | `production_lead_time_calendar` | `ded27deffa89754ea8fd9ab3825008c0e76aad872e0fda66df45b9f71569ab3c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120041000`) após merge da PR H-DDL |
 | `20261120180000` | `restore_quote_comments_scoped_threads` | `aec27e3458b5d54992901ca205415ed05fb711893e5b0a8ec783982672327514` | pendente — aplicar via `db-apply-migration.yml` (`version=20261120180000`) após merge e decisão do dono (comentários em orçamento) |
-
-
 
 ### 2026-11-21 — frete: RPCs do orçamento gravam o plano de volumes (bloco G, G-UI)
 
@@ -2891,8 +2738,6 @@ passam a incluir as 3 colunas de frete (`freight_plan`, `freight_mix_mode`,
 campos limpáveis, nullif para a string nullable, coalesce boolean). RPCs de aprovação
 delegam nas base → cobertas. Aplicar em produção após o merge da PR G-UI.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261121000000` | `quote_rpcs_freight_plan` | `e77669031f158b0bf4287acddc4bd6d7fd5eac5fbe80092f7ad392c7642de8fc` | **aplicada em produção** via `db-apply-migration.yml` (run `44921479101`), post-check confirmou a version no ledger |
 
 ### 2026-11-21 — correção do contrato transacional das RPCs de orçamento (Gate 2.5)
@@ -2905,9 +2750,6 @@ transacional canônica (row locks, version guard, audit) e os marcadores do cont
 atualizado para os novos md5. Aplicar em produção via `db-apply-migration.yml`
 (`version=20261121120000`).
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
-
 ### 2026-11-21 — KM2-099: revalidação servidor de peso e encaixe no Kit Maker
 
 O wrapper `create_kit_quote_transactional` passou a reexecutar, antes de gravar a
@@ -2918,8 +2760,6 @@ Validada em Postgres 17 isolado (4 cenários: fit-ok, fit-violado, peso-limite,
 peso-violado — todos OK). **Aplicada em produção** via `db-apply-migration.yml`
 (run 45018589151); o job post-check confirmou a version no ledger.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261121203000` | `kit_maker_server_revalidation` | `583d9588687cfffa76dab232e01fff040b16c1eda0c6dc43c4acc947d4a372a7` | aplicada — run 45018589151, post-check confirmou a version no ledger |
 
 ### 2026-11-22 — PR 1.3 do plano PIM/Promo Supply V2: supplier_external_id
@@ -2930,8 +2770,6 @@ esta sessão completou os dois (sem alterar uma linha do SQL original) para dest
 Cria `supplier_external_id text` em `products` e `product_variants` e faz backfill a partir de
 `supplier_products_raw.raw_data->>'IdProduto'` (14.035 linhas na origem). Idempotente.
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261121223000` | `add_supplier_external_id` | `a7ec4ec364ac19fa73aa99d3a2d53ea77be6643e9ea1068b34a3707049b90920` | **aplicada em produção** via `db-apply-migration.yml` (run `45021861895`), post-check confirmou a version no ledger |
 ### 2026-11-22 — Views de compras canônicas (consolidação de #3968 + #3969)
 
@@ -2955,8 +2793,6 @@ Forward-only e idempotente (`create or replace view`). Rollback em
 `supabase/rollbacks/20261122100000_rollback.sql` (dropa as 3 views; estado anterior de produção
 era a inexistência delas).
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261122100000` | `compras_views_canonicas` | `14a5ad6082bae20ffe71e135b1e22719b07063bdd0f39dc65d1f29e5950360d3` | **aplicada em produção** via `db-apply-migration.yml` (run `45024406019`), post-check confirmou a version no ledger |
 
 ### 2026-11-22 — Devolve `security_invoker=false` às views p06 e de compras (conserta os 401)
@@ -2965,7 +2801,6 @@ As views ficaram ilegíveis para `anon` em produção. Prova via PostgREST com a
 canônico, antes desta migration:
 
 | view | resposta |
-|---|---|
 | `v_suppliers_public` | `401 42501 permission denied for table suppliers` |
 | `v_kit_component_media_public` | `401 42501 ... table product_kit_components` |
 | `v_product_compositions_public` | `401 42501 ... materialized view mv_product_compositions` |
@@ -3012,8 +2847,6 @@ continuar com `security_invoker=true`.
 Forward-only e idempotente (`SET (security_invoker = false)` repetido é no-op). Rollback em
 `supabase/rollbacks/20261122180000_rollback.sql` (volta para `true` e re-quebra as 7).
 
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261122180000` | `restore_definer_views_p06_e_compras` | `0557bb14d32b939ea057ee211025f64d44987f8c14fb6339fa03c771b59bb3e9` | aplicada — versão presente no ledger remoto (`supabase/baseline/20261122200000_ledger_versions.json`, snapshot de 2026-11-23) |
 | `20261122200000` | `fix_cadeia_views_compras_e_compositions` | `3120c7fe446a3b190d768c7de6c1c40af900f9678cef8d5b97e54f62e9b725b2` | aplicada — é o `max(version)` do ledger remoto; o baseline rotacionado leva o nome dela (`supabase/baseline/20261122200000_baseline_schema.sql`, PR #4034) |
 | `20261124120000` | `revoke_anon_write_grants_public` | `2e8f72b9eece8a746e74c9d3d5b1ef259d8e8573bf999881336c1e89760118aa` | aplicada em 2026-11-24 (run 45413588570; job post-check confirmou a version no ledger) — hardening: revoga INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER de `anon` nas tabelas de `public` com RLS ligada e sem policy de escrita para `anon`/`public` (221 tabelas no dump de 24/11). Conservador de proposito: so toca privilegio que a RLS ja torna inalcancavel, entao nao muda comportamento. Entra em producao apenas via `db-apply-migration.yml`, com aprovacao humana (Regra 8) |
@@ -3035,7 +2868,6 @@ que toca `supabase/migrations/`.
 Inventario do que mudou em relacao ao baseline `20261122180000`:
 
 | objeto | mudanca |
-|---|---|
 | `orders` (`orders_insert`, `orders_select`, `orders_update`) | mesmo predicado, reescrito na forma com initplan (`( SELECT auth.uid() AS uid)`, `( SELECT public.can_view_all_sales() AS can_view_all_sales)`) |
 | `order_items` (`order_items_insert`, `order_items_select`, `order_items_update`) | idem, initplan em `can_view_all_sales()` |
 | `product_commemorative_dates.pcd_oa_read_all` | passou a liberar tambem registros ativos (`is_active = true`) para `authenticated` |
@@ -3075,10 +2907,6 @@ Rollback do pacote: as definicoes anteriores das 8 policies estao no baseline an
 `.security/policies-baseline.json` de `53b42181^` (sha256 `b9b74e0f`). Reverter exige recriar as
 policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 
-## Recibos — DDL pendente de aplicação (Regra 8)
-
-| versão | arquivo | sha256 | status |
-|---|---|---|---|
 | `20261126060000` | `crm_seller_identity_admin_rpc` | `45e4821a8dd57417fea1c3002b54cc4066eb3220631959e9fcce54dd4eb78acb` | aplicada em 2026-11-26 (canônico `doufsxqlfjyuvxuezpln`). O preflight do `db-apply-migration.yml` (run `45851486931`) reprovava o arquivo original por dois problemas estruturais: sem cabeçalho `-- Rollback:` nas primeiras 40 linhas e `BEGIN;`/`COMMIT;` de topo conflitando com `psql -1`. Corrigido na #4178 (só cabeçalho — o DDL das funções não mudou) e aplicado com `psql -1 -v ON_ERROR_STOP=1` no projeto canônico. Evidência medida depois do apply: as 3 funções com `prosecdef=t`, `search_path` presente em `proconfig`, `anon` SEM EXECUTE e `authenticated`/`service_role` COM EXECUTE; `public.crm_seller_identity_links` segue deny-all (RLS on, 0 policies, `anon`/`authenticated` sem SELECT); `supabase_migrations.schema_migrations` ainda sem a versão no momento do apply (registro pelo workflow em seguida). Fecha o último objeto de banco sem tela: a tabela deny-all `public.crm_seller_identity_links` (mapeamento 1:1 `auth.users.id` -> `public.users.id` do CRM externo) só era escrita pelo bridge `crm-db-bridge`, sem nenhuma forma de ver, corrigir ou desfazer um vínculo errado. A migration cria três RPCs `SECURITY DEFINER` em `public` com guard `is_admin_or_above(auth.uid())` -> 42501 e `search_path = public, pg_temp`: `fn_admin_list_crm_seller_links(_search text, _limit int)` (leitura + enriquecimento por `profiles`), `fn_admin_link_crm_seller(_crm_seller_id bigint, _auth_user_id uuid, _email text)` (cria ou corrige com `link_source = 'manual'`, resolvendo o usuário por e-mail, validando id > 0 (22023), usuário inexistente (23503) e vendedor já vinculado a outro usuário (23505)) e `fn_admin_unlink_crm_seller(_auth_user_id uuid)` (idempotente, devolve o id removido). Toda escrita passa por `public.log_audit` (`crm_seller_identity_link_created` / `_updated` / `_removed`). A tabela continua deny-all: nenhum GRANT novo a `anon`/`authenticated`, `REVOKE ALL` das três funções para `PUBLIC` e `anon`, `GRANT EXECUTE` só para `authenticated` e `service_role`. Testada em réplica PostgreSQL 16 descartável (roles `anon`/`authenticated`/`service_role`, `auth.uid()`, `is_admin_or_above`, `log_audit`): `anon` e `authenticated` não-admin recebem 42501 nas três funções e continuam sem ler a tabela; admin cria (`created`), repete (`unchanged`), corrige (`updated`, com `previous_crm_seller_id`) e desfaz (retorna o id, segunda chamada devolve NULL); id <= 0 -> 22023, usuário inexistente -> 23503, vendedor de outro usuário -> 23505; as três linhas de auditoria aparecem em `admin_audit_log`; rollback dropa as três funções. Rollback em `supabase/rollbacks/20261126060000_rollback.sql` (sha256 `6c7bb1a956d005f2c66ce63e51b5879755816a8d25875d82d8bb03d249a99222`). |
 | `20261126191200` | `admin_ai_quota_summary_rpc` | `be192d8b56c70634d5716d6ec9b8b0c78cc2dd69293109f9235edd2aec9aebab` | pendente ? aplicar via `db-apply-migration.yml` (`version=20261126191200`, `approved_by=adm01-debug`). Cria `public.fn_admin_ai_quota_summary(_search text, _limit integer)`: mesma agregacao de `fn_ai_quota_summary` (user_roles x auth.users x ai_usage_quotas x ai_usage_logs), com guard `auth.uid()` + `is_admin_or_above` (42501), busca por e-mail/papel e `_limit` limitado a 500. Motivo: a funcao original tem EXECUTE somente para `service_role` (baseline :116233), entao a cota efetiva de cada usuario nunca pode ser exibida no painel `/admin/consumo-ia`, que roda como `authenticated` ? o painel so mostrava quota por papel e consumo bruto. `remaining = -1` = ilimitado. Testada em replica PostgreSQL 19 descartavel: `anon` sem EXECUTE, `authenticated`/`service_role` com EXECUTE, anonimo e nao-admin recebem 42501, agregacao confere (erro fora do consumo, `pending` com mais de 5 minutos fora, ilimitado = -1, usuario excluido fora), busca e clamp de `_limit` conferem, rollback dropa a funcao. Rollback em `supabase/rollbacks/20261126191200_rollback.sql`. |
 | `20261126192900` | `admin_anon_access_audit_rpc` | `995a5f761e2dd9a101c2ea0fa3ee80fe2c679eb300152a8b6cd8b2752143cd78` | pendente de aplicação (Regra 8) — PR aberta aguardando o dono. Apply: `db-apply-migration.yml` com `version=20261126192900`, `approved_by=adm01-debug`. Motivo: `public.fn_anon_access_audit()` (diagnóstico estrutural do acesso `anon`: RLS ativa sem policy, função usada em policy PUBLIC sem EXECUTE para anon, view interna com SELECT para anon, tabela de badge sem grant) existe desde 20260623190039 mas ficou sem tela — o EXECUTE de `authenticated` foi revogado em 20260716000029/20260716191641 e o baseline 20261126130000 registra só `REVOKE ALL FROM PUBLIC` + `GRANT ... TO service_role` (:116258-116259). A migration cria o wrapper `public.fn_admin_anon_access_audit()` (guard `auth.uid()` nulo e `NOT is_admin_or_above` -> 42501, `SECURITY DEFINER`, `search_path = public, pg_temp`, `REVOKE ALL FROM PUBLIC, anon`, `GRANT EXECUTE TO authenticated, service_role`) que devolve as 6 colunas do diagnóstico. Validada em réplica PostgreSQL descartável com stub de `auth.uid()`, `is_admin_or_above` e do diagnóstico de base: privilégios `anon=f`, `authenticated=t`, `service_role=t`; `anon` sem EXECUTE (permission denied), `authenticated` sem JWT -> `Autenticacao obrigatoria.`, não-admin -> `Acesso restrito a administradores.`, admin -> 4 categorias com grants corretos; rollback dropa a função. Rollback em `supabase/rollbacks/20261126192900_rollback.sql`. |
@@ -3088,10 +2916,25 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 
 | version | arquivo | status |
 |---|---|---|
-| `20261127010000` | `perf_fk_indexes_51` | pendente — 51 CREATE INDEX CONCURRENTLY (IF NOT EXISTS), `transaction: none`; aplicar via db-apply-migration.yml após merge da PR |
+| `20261127010000` | `34db43c6130039f49c6e5e9e81a3df0c2e3ea7bab5d49c136d9d4976f3fa183d` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 19:33:28 UTC | job post-check da run 46057424376 confirmou a version no ledger | aplicada |
 
 ## 2026-11-27 — P03: remove `pg_temp` do search_path das SECURITY DEFINER
 
 | version | arquivo | status |
 |---|---|---|
 | `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`; aplicar via db-apply-migration.yml após merge da PR |
+
+## 2026-11-28 — Histórico de preços: trigger real e leitura pública do catálogo
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261128140000` | `price_history_trigger_and_read_access` | `adbcb0a9a5f0fdc434c7517933f314e381e9f465c3f3974a32558dc24d7e110e` | pendente — aplicar via `db-apply-migration.yml` (`version=20261128140000`, `approved_by=adm01-debug`) após merge da PR #4209. Motivo: `public.price_history` nunca recebeu uma linha porque `fn_log_price_change()` era um stub (`RETURN NEW`, baseline :30487-30494) e o trigger `trg_log_price_change` estava em `product_variants`, tabela que não tem coluna de preço (`sale_price`/`cost_price` vivem em `products`). Além disso o gráfico de histórico do PDP não podia ler a tabela como `anon` (42501: faltavam GRANTs e a única policy era `admin_read_price_history`). A migration: (a) reescreve `fn_log_price_change()` como SECURITY DEFINER com `search_path = public, pg_temp`, que em `products` detecta qual preço mudou e insere uma linha por variante do produto (`manual_adjustment` para `sale_price`, `cost_update` para `cost_price`, `old_values`/`new_values` com as duas chaves); (b) cria `trg_log_price_change_products` (`AFTER UPDATE OF sale_price, cost_price ON products`); (c) mantém `trg_log_price_change` em `product_variants` (recriado, virou no-op porque a variante não tem coluna de preço); (d) cria a policy `catalog_read_price_history` (SELECT para `anon`/`authenticated`, USING true — `v_price_history_safe` continua sendo a superfície sem `old_values`/`new_values`) e dá `GRANT SELECT` em `price_history` e `v_price_history_safe`. Testada em réplica PostgreSQL 16 descartável com o cenário do baseline (roles `anon`/`authenticated`/`service_role`, `auth.uid()`, CHECK de `change_type`, view e policy `admin_read_price_history`): como `anon` a leitura dava 42501; depois do apply, `UPDATE products SET sale_price 10.00 -> 12.50` gravou 1 linha por variante (`manual_adjustment`, `new 12.50`/`old 10.00`), `UPDATE cost_price 4.00 -> 5.00` somou mais 1 por variante (`cost_update`), `UPDATE name` não gerou linha, e `anon` voltou 4 linhas na tabela e 4 na view. Rollback aplicado em seguida: remove os dois triggers novos, a policy e os GRANTs, restaura o stub e um `UPDATE sale_price` posterior não criou linha. Rollback em `supabase/rollbacks/20261128140000_rollback.sql`. |
+
+## 2026-11-30 — P0: preço autoritativo do Kit Maker no servidor
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261128220000` | `kit_quote_server_authoritative_price` | `cd26c3232e99dd5821a421e103388d8aa36d77f97a2e667c54abad57127b21c2` | pendente de aplicação (Regra 8) — PR aberta aguardando o dono. Apply: `db-apply-migration.yml` com `version=20261128220000`, `approved_by=adm01-debug`. Motivo: `create_kit_quote_transactional` repassava `unit_price`/`subtotal`/`total` do JSON do navegador direto para `quote_items` e `quotes`, então um kit montado com preço antigo (ou um payload adulterado) gravava orçamento abaixo do catálogo. A migration adiciona `public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)` (`SECURITY DEFINER`, `search_path = pg_catalog, public`) que valida item a item contra `products.sale_price` em centavos (produto existente, `is_active` verdadeiro, não deletado, preço não nulo, `unit_price` e `subtotal` iguais ao catálogo) e confere `quotes.total` contra `Σ unit_price × quantity + Σ personalization_cost + discount_amount + shipping_cost`; qualquer divergência levanta SQLSTATE 23514 com mensagem que nomeia o item. `personalization_cost` já é o total da personalização (o cliente usa `itemPersonalizationCost`) e `personalizations[]` é o detalhamento, então só o primeiro é somado para não dobrar. O wrapper chama a validadora ANTES do writer genérico — recusa aborta a transação inteira — e depois reconcilia `quotes.total` com o valor do servidor, preservando `tags`, `artwork_urls` e `product_variant_id`. O writer genérico `create_quote_transactional` fica intocado (contrato auditado da #20260912150000). Testada em réplica PostgreSQL 16 descartável com `anon`/`authenticated`/`service_role`, `auth.uid()` e os dois writers: T1 preço correto cria com total 70; unit_price forjado, subtotal divergente, produto inativo, produto sem preço, total adulterado e produto inexistente -> 23514; personalização 50+15 = 65 passa e 85 -> 23514; idempotência devolve o mesmo orçamento para o mesmo `_request_id`; `anon` sem EXECUTE. Rollback em `supabase/rollbacks/20261128220000_rollback.sql` (sha256 `4d40c1a4ec900a9d8c10686d1794188889466f97a41114fb33f2da7ee1cfd8b3`) — após aplicar o rollback a validadora some e o payload forjado volta a passar, confirmando ida-e-volta. |
+| `20261128211500` | `mirror_mcp_kv_vault_search_path` | aplicada em producao antes da migration - este arquivo espelha o estado real (4 funcoes mcp_kv_*, checagem via Vault, sem segredo literal); sha256 `a5e43a244e7f278dd654e1d06a3a665fb449e1197ee200f496219e1955c14f35` |
+| `20261129000600` | `rls_paridade_viva_e_trava_catalogo_profiles` | aplicada em producao em 2026-11-29 (psql direto, registrada em schema_migrations) — policies vivas TO public passam a TO authenticated com predicado vivo; escrita do catalogo (6 tabelas) so owner/admin da org; trava de role/is_active/organization_id em profiles; dispatcher_log por user_roles. Aplicar via db-apply-migration.yml apos merge; depois atualizar .security/policies-baseline.json |
+| `20261128160000` | `fix_anon_reachable_policies_sensitive_tables` | descartada antes do apply (nunca entrou no ledger) — arquivo removido; recriava 18 policies inexistentes no banco vivo e abortaria em public.company_contacts. Substituida por `20261129000600` |

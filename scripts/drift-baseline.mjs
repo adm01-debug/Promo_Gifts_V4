@@ -1301,6 +1301,127 @@ function routineTargets(statement, single) {
   return targets;
 }
 
+// Estado vigente de uma função depois de `ALTER FUNCTION … <tail>`: o cabeçalho
+// normalizado (`head as $$ body $$trailing`) recebe os atributos do ALTER, que ou
+// substituem o mesmo atributo já presente (SET search_path), ou são anexados
+// (SECURITY DEFINER, STABLE, SET x = …). Só atributos depois do corpo: um ALTER
+// que mexe em argumentos/retorno já caiu antes no `routineTargets`/assinatura.
+function applyAlter(text, tail) {
+  const attrs = normalizeHeader(tail).replace(/^owner[ \t]+to[ \t].*$/, '').trim();
+  if (!attrs) return text;
+  // `text` já está no formato normalizado `head as $$ body $$trailing`: os
+  // atributos do CREATE vivem no `head`, depois de `returns …`. Só o trecho de
+  // atributos é reescrito — nome, argumentos e retorno ficam intactos.
+  const as = text.indexOf(' as $$');
+  if (as < 0) return text;
+  const head = text.slice(0, as);
+  const rest = text.slice(as);
+  const attrsStart = attributeSectionStart(head);
+  let merged = head.slice(attrsStart);
+  for (const part of alterClauses(attrs)) merged = mergeAttribute(merged, part);
+  return `${head.slice(0, attrsStart)}${merged}${rest}`;
+}
+
+// Posição onde começam os atributos do cabeçalho (`language`, `security`, `set`…),
+// logo após o tipo de retorno. Sem `language` no cabeçalho, anexa no fim.
+function attributeSectionStart(head) {
+  const m = /\blanguage\b/i.exec(head);
+  return m ? m.index : head.length;
+}
+
+// Cláusulas de um ALTER FUNCTION separadas por vírgula (`SET a = 'x,y', STABLE`):
+// a vírgula só separa quando o que vem depois abre uma nova cláusula.
+const ALTER_CLAUSE_START = /^[ \t]*(?:security[ \t]+(?:definer|invoker)|set[ \t]+[A-Za-z_]|stable|volatile|immutable|strict|leakproof|parallel[ \t]|cost[ \t]|rows[ \t]|window|language[ \t])/i;
+function alterClauses(text) {
+  const parts = [];
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === "'") i = quotedEnd(text, i);
+    else if (text[i] === ',' && ALTER_CLAUSE_START.test(text.slice(i + 1))) {
+      parts.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const last = text.slice(start).trim();
+  if (last) parts.push(last);
+  return parts.filter(Boolean);
+}
+
+// Identifica o atributo que cada cláusula do ALTER toca. `SET search_path = x` e
+// `SECURITY DEFINER` substituem o mesmo atributo já declarado no CREATE; os
+// demais (`STABLE`, `LEAKPROOF`…) são acrescentados.
+const SET_ATTR = /^set[ \t]+([A-Za-z_][A-Za-z0-9_]*)/i;
+
+// Remove do cabeçalho a cláusula textual do atributo que `part` substitui.
+// Varredura linear (sem regex com backtracking): acha `set <name>` e apaga até
+// a próxima palavra-chave de atributo ou o fim.
+const ATTR_KEYWORD = /\b(?:security[ \t]+(?:definer|invoker)|set[ \t]+[A-Za-z_]|stable|volatile|immutable|strict|leakproof|parallel[ \t]+[a-z]+|cost[ \t]+[0-9]+|rows[ \t]+[0-9]+|window|language[ \t]+[A-Za-z_]+)/gi;
+function dropAttribute(attrs, part) {
+  const clauses = splitAttrClauses(attrs);
+  const setM = SET_ATTR.exec(part.trim());
+  const isSecurity = /^security[ \t]+(?:definer|invoker)/i.test(part.trim());
+  if (!setM && !isSecurity) return attrs;
+  const key = setM ? `set ${setM[1]}`.toLowerCase() : 'security';
+  return clauses.filter((clause) => {
+    const c = clause.toLowerCase();
+    if (key === 'security') return !/^security[ \t]+(?:definer|invoker)/.test(c);
+    return !c.startsWith(key);
+  }).join(', ');
+}
+
+// Cláusulas do cabeçalho: cada palavra-chave de atributo inicia uma.
+function splitAttrClauses(attrs) {
+  const marks = [];
+  ATTR_KEYWORD.lastIndex = 0;
+  let m;
+  while ((m = ATTR_KEYWORD.exec(attrs)) !== null) marks.push(m.index);
+  if (marks.length === 0) return attrs.trim() ? [attrs.trim()] : [];
+  const out = [];
+  for (let i = 0; i < marks.length; i += 1) {
+    const from = marks[i];
+    const to = i + 1 < marks.length ? marks[i + 1] : attrs.length;
+    out.push(attrs.slice(from, to).replace(/[,\s]+$/, '').trim());
+  }
+  return out.filter(Boolean);
+}
+
+function mergeAttribute(current, part) {
+  const kept = current ? dropAttribute(current, part) : '';
+  return kept ? `${kept}, ${part.trim()}` : part.trim();
+}
+
+// A ordem dos atributos voláteis no cabeçalho não tem significado (`STABLE
+// SECURITY DEFINER` == `SECURITY DEFINER STABLE`), e o `ALTER` aplicado depois
+// do CREATE os deixa em ordem diferente. Ordena só o trecho de atributos; nome,
+// argumentos e tipo de retorno continuam na posição original.
+function sortHeaderAttributes(head) {
+  const m = /\blanguage\b/i.exec(head);
+  if (!m) return head;
+  const attrs = head.slice(m.index).trim().split(/\s+/).sort();
+  return `${head.slice(0, m.index)}${attrs.join(' ')}`;
+}
+
+// Forma comparável do texto normalizado de uma função. Remove o que o `ALTER`
+// FUNCTION` e o `pg_dump`/`db diff` escrevem diferente sem mudar o comportamento:
+// vírgula entre atributos (`language plpgsql, stable`) e as aspas em torno de
+// cada item de `SET x TO 'a', 'b'`. Nome, argumentos, retorno e corpo ficam
+// intactos — qualquer diferença real (SECURITY, outro search_path, corpo) sobra.
+function comparableFunctionText(text) {
+  if (!text) return text;
+  const as = text.indexOf(' as $$');
+  if (as < 0) return text.replace(/,\s*/g, ' ');
+  // `SET search_path TO 'a', 'b'` (dump/ALTER) e `SET search_path = a, b` (migration)
+  // sao a mesma clausula: o `pg_dump` sempre emite `TO`, o SQL escrito a mao usa `=`.
+  const head = sortHeaderAttributes(
+    text
+      .slice(0, as)
+      .replace(/,\s*/g, ' ')
+      .replace(/'/g, '')
+      .replace(/\bto\b/g, '='),
+  );
+  return `${head}${text.slice(as)}`;
+}
+
 export function dropDumpLossyFunctions(diffSql, shadowSql) {
   const current = new Map();
   for (const statement of extractFunctionStatements(shadowSql)) {
@@ -1328,9 +1449,19 @@ export function dropDumpLossyFunctions(diffSql, shadowSql) {
       // `ALTER … OWNER TO` é inócuo; qualquer outra forma tira o nome do mapa.
       if (isAlter && target.hasArgs && /^owner[ \t]+to[ \t]/i.test(target.tail.trimStart())) continue;
       // Sem lista de argumentos, o DROP vale para todas as sobrecargas do nome.
-      for (const signature of [...current.keys()]) {
-        if (signature.startsWith(`${name}(`) || signature.startsWith(`public.${name}(`)) current.delete(signature);
+      const targets = [...current.keys()].filter(
+        (signature) => signature.startsWith(`${name}(`) || signature.startsWith(`public.${name}(`),
+      );
+      if (isAlter) {
+        // `ALTER FUNCTION … SET search_path|SECURITY DEFINER|SET x` muda atributos que
+        // ficam no cabeçalho, DEPOIS do corpo. Se o diff (catálogo vivo) descreve a
+        // função com esses atributos e o replay só os aplicou por ALTER, comparar o
+        // texto do CREATE reprova o objeto para sempre. Reescreve o cabeçalho
+        // vigente juntando o CREATE ao ALTER, que é o estado que o banco tem.
+        for (const signature of targets) current.set(signature, applyAlter(current.get(signature), target.tail));
+        continue;
       }
+      for (const signature of targets) current.delete(signature);
     }
   }
   const dropped = [];
@@ -1338,7 +1469,7 @@ export function dropDumpLossyFunctions(diffSql, shadowSql) {
   let cursor = 0;
   for (const statement of extractFunctionStatements(diffSql)) {
     const norm = normalizeFunction(statement);
-    if (!norm || current.get(norm.signature) !== norm.text) continue;
+    if (!norm || comparableFunctionText(current.get(norm.signature)) !== comparableFunctionText(norm.text)) continue;
     out += diffSql.slice(cursor, statement.start);
     cursor = statement.end;
     dropped.push(norm.signature);
@@ -1529,12 +1660,15 @@ export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
 // primeira linha removida pela allowlist, deixando as continuações como ruído.
 export function splitDiffStatements(sql) {
   const stmts = [];
-  const lines = sql.split('\n');
+  // supabase db diff mistura LF e CRLF no mesmo dump; sem normalizar, o CR
+  // preso ao tag de fechamento impede o reconhecimento e o statement se parte.
+  const lines = sql.replace(/\r\n?/g, '\n').split('\n');
   let current = [];
   let dollarTag = null;
 
   for (const line of lines) {
     const t = line.trim();
+    let justOpened = false;
 
     // Fora de qualquer statement: pular linhas de ruído/cabeçalho
     if (!current.length) {
@@ -1551,19 +1685,19 @@ export function splitDiffStatements(sql) {
         const tagRe = new RegExp(tag.replace(/\$/g, '\\$'), 'g');
         const occurrences = (line.match(tagRe) ?? []).length;
         // Número ímpar = abre sem fechar nesta linha; par = função inline, sem estado
-        if (occurrences % 2 === 1) dollarTag = tag;
+        if (occurrences % 2 === 1) { dollarTag = tag; justOpened = true; }
       }
     }
 
     current.push(line);
 
-    if (dollarTag) {
+    if (dollarTag && !justOpened) {
       // Dentro de dollar-quote: esperar o fechamento
       const opens = (line.match(new RegExp(dollarTag.replace(/\$/g, '\\$'), 'g')) ?? []).length;
       // Se esta linha fecha o dollar-quote (número ímpar de ocorrências) E termina com ';'
       if (opens % 2 === 1 && current.length > 1) {
         dollarTag = null;
-        if (t.endsWith(';')) { stmts.push(current.join('\n')); current = []; }
+        if (t.endsWith(';') || t === ';') { stmts.push(current.join('\n')); current = []; }
       }
       continue;
     }

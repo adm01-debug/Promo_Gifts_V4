@@ -89,8 +89,29 @@ describe("P0 — RLS e integridade", () => {
   });
 
   // ─── orders / carts ───────────────────────────────────────────────────
-  it.skip("orders: anônimo NÃO consegue listar orders mesmo com URL direta", () => {
-    // TODO(P0): exige seed + execução real — vive em tests/rls/ quando habilitado.
+  // Q05 (2026-11-28): era `it.skip` sem corpo porque "exige seed". A garantia
+  // real é estrutural e cabe nas migrations — o gate
+  // scripts/check-sensitive-tables-rls.mjs faz a checagem completa por estado
+  // final (RLS habilitado + nenhuma policy de SELECT/escrita alcançável por
+  // anon). Aqui fica a asserção direta sobre o corpus, para que a remoção da
+  // policy apareça neste arquivo também.
+  it("orders: anônimo NÃO consegue listar orders mesmo com URL direta", () => {
+    expect(
+      /ALTER TABLE public\.orders ENABLE ROW LEVEL SECURITY/i.test(migrationCorpus),
+      "RLS desligado em public.orders",
+    ).toBe(true);
+    expect(
+      /DROP POLICY IF EXISTS orders_select ON public\.orders;[\s\S]{0,300}CREATE POLICY orders_select ON public\.orders FOR SELECT TO authenticated/i.test(
+        migrationCorpus,
+      ),
+      "orders_select não está restrita a authenticated",
+    ).toBe(true);
+    expect(
+      /DROP POLICY IF EXISTS "Sellers can view their own orders" ON public\.orders;/i.test(
+        migrationCorpus,
+      ),
+      '"Sellers can view their own orders" (fantasma, nao existe viva) nao e removida do corpus',
+    ).toBe(true);
   });
 
   it("seller_carts: existe policy de isolamento por seller_id", () => {
@@ -103,7 +124,32 @@ describe("P0 — RLS e integridade", () => {
   });
 
   // ─── companies (CRM) ──────────────────────────────────────────────────
-  it.skip("companies (external): RLS bloqueia acesso a CNPJ/contatos sem auth válida");
+  it("companies (external): RLS bloqueia acesso a CNPJ/contatos sem auth válida", () => {
+    for (const table of ["companies", "company_contacts"]) {
+      expect(
+        new RegExp(`ALTER TABLE public\\.${table} ENABLE ROW LEVEL SECURITY`, "i").test(migrationCorpus),
+        `RLS desligado em public.${table}`,
+      ).toBe(true);
+    }
+    expect(
+      /CREATE POLICY "Authenticated users can view companies"[\s\S]{0,120}FOR SELECT TO authenticated/i.test(
+        migrationCorpus,
+      ),
+      "companies: SELECT voltou a valer para PUBLIC",
+    ).toBe(true);
+    expect(
+      /CREATE POLICY "Authenticated users can view contacts"[\s\S]{0,120}FOR SELECT TO authenticated/i.test(
+        migrationCorpus,
+      ),
+      "company_contacts: SELECT voltou a valer para PUBLIC",
+    ).toBe(true);
+    expect(
+      /DROP POLICY IF EXISTS "Sellers can create companies" ON public\.companies;/i.test(
+        migrationCorpus,
+      ),
+      "companies: \"Sellers can create companies\" (fantasma) nao e removida do corpus",
+    ).toBe(true);
+  });
 
   // ─── mcp_keys (segurança crítica) ─────────────────────────────────────
   // 2026-06-11: a tabela mcp_keys foi REMOVIDA (fase 1.1, substituída por
