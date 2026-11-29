@@ -622,6 +622,7 @@ export function StockFilterToolbar({
             <Input
               type="number"
               placeholder="Preciso de X un..."
+              aria-label="Quantidade do pedido para comparar cobertura de estoque"
               value={quantityInput}
               onChange={(e) => setQuantityInput(e.target.value)}
               className="pl-9"
