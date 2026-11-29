@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "715c7c66c193b37a6ff52a6538c0f81815bb48b9",
+  "sha": "16cc1bc295f1aa8cc6e1325f44a9cf869ce197f8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 04:55 UTC",
-  "files_total": 11409,
-  "code_files": 9316,
-  "code_lines": 1326424
+  "generated_at": "2026-11-29 04:58 UTC",
+  "files_total": 11411,
+  "code_files": 9318,
+  "code_lines": 1326654
  },
  "version": "1.3.2",
- "facts_hash": "78dcfa8cdc750230",
+ "facts_hash": "dcd168284ef7b064",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1135,7 +1135,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3560,
-   ".ts": 3218,
+   ".ts": 3220,
    ".tsx": 2055,
    ".mjs": 464,
    ".py": 18,
@@ -162637,8 +162637,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 279,
-   "lines": 52108,
+   "files": 281,
+   "lines": 52338,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -162756,6 +162756,7 @@
     "request-id.ts: REQUEST_ID_HEADER, getIncomingRequestId, getOrCreateRequestId, makeRequestLogger, withRequestIdBody, withRequestIdHeader",
     "retry-backoff.ts: RetryOptions, RetryResult, isTransientError, nextDelayMs, retryWithBackoff, retrySupabaseCall",
     "security.ts: SECURITY_EVENT_TABLE, SecurityEventRow, SecurityEventClient, buildSecurityEventRow, writeSecurityEvent, logSecurityEvent",
+    "ssrf-guard.ts: isBlockedIPv4, isBlockedIPv6, isBlockedHostname, SsrfVerdict, SsrfOptions, assertSafeFetchTarget",
     "structured-logger.ts: LogLevel, StructuredLoggerInit, StructuredLogger, createStructuredLogger",
     "supabase-client-adapter.ts: ServiceClient, CompatibleSupabaseClient, assertServiceClient, castSupabaseClient, castRpcResult",
     "token-revocation.ts: decodeJwtPayload, getTokenIssuedAt, isTokenRevoked, clearRevocationCache, getCacheStats",
@@ -162765,8 +162766,7 @@
     "anthropic-native.ts: anthropicNativeAdapter",
     "google-genai.ts: googleGenaiAdapter",
     "index.ts: RouterCallResult, callAiForFunction, clearRouterCache",
-    "openai-bridge.ts: openaiBodyToUnified, unifiedToOpenaiResponse, callOpenAiViaRouter",
-    "openai-compatible.ts: openaiCompatibleAdapter"
+    "openai-bridge.ts: openaiBodyToUnified, unifiedToOpenaiResponse, callOpenAiViaRouter"
    ],
    "docs": [
     "ai-credentials.ts: supabase/functions/_shared/ai-credentials.ts SSOT para resolução da credencial de IA (LOVABLE_API_KEY) em edge functions. Problema que este módulo resolve -------------------------------- Várias edges liam `Deno.env.get('LOVABLE_API_KEY')` direto e, quando a chave não estava provisionada no projeto …",
@@ -162837,6 +162837,8 @@
     "supabase/functions/_shared/role-rank-parity.test.ts",
     "supabase/functions/_shared/security.ts",
     "supabase/functions/_shared/security_audit_test.ts",
+    "supabase/functions/_shared/ssrf-guard.test.ts",
+    "supabase/functions/_shared/ssrf-guard.ts",
     "supabase/functions/_shared/structured-logger.ts",
     "supabase/functions/_shared/supabase-client-adapter.ts",
     "supabase/functions/_shared/token-revocation.test.ts",
@@ -162876,9 +162878,7 @@
     "supabase/functions/_shared/contracts/schemas/webhook-inbound.ts",
     "supabase/functions/ai-recommendations/index.ts",
     "supabase/functions/ai-recommendations/kill_switch_contract_test.ts",
-    "supabase/functions/analyze-logo-colors/index.ts",
-    "supabase/functions/anonymize-user/index.ts",
-    "supabase/functions/asia-ingestion/credential-client.test.ts"
+    "supabase/functions/analyze-logo-colors/index.ts"
    ]
   },
   {
@@ -283796,6 +283796,50 @@
    {
     "file": "supabase/functions/_shared/role-rank-parity.test.ts",
     "name": "ROLE_RANK: cobre todos os papeis reais (vendedor, admin, dev)"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "isBlockedIPv4 - ranges privados/reservados"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "isBlockedIPv6 - loopback e escopo local"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "isBlockedHostname - nomes internos"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "assertSafeFetchTarget - recusa loopback, metadata e IP privado"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "assertSafeFetchTarget - exige https quando allowHttp=false"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "assertSafeFetchTarget - libera host publico https com allowHttp"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "assertSafeFetchTarget - DNS rebinding: host publico resolvendo para interno"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "assertSafeFetchTarget - um dos AAAA interno basta para recusar"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "assertSafeFetchTarget - host que nao resolve e recusado"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "assertSafeFetchTarget - IP publico literal passa sem DNS"
+   },
+   {
+    "file": "supabase/functions/_shared/ssrf-guard.test.ts",
+    "name": "assertSafeFetchTarget - protocolo nao suportado"
    },
    {
     "file": "supabase/functions/_shared/token-revocation.test.ts",
@@ -534616,7 +534660,7 @@
   },
   "supabase/functions/_shared/connection-test-runner.ts": {
    "path": "supabase/functions/_shared/connection-test-runner.ts",
-   "lines": 374,
+   "lines": 383,
    "exports": [
     "type TriggeredBy",
     "type ErrorKind",
@@ -535606,6 +535650,37 @@
    "lines": 80,
    "errors": [
     "Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}"
+   ]
+  },
+  "supabase/functions/_shared/ssrf-guard.test.ts": {
+   "path": "supabase/functions/_shared/ssrf-guard.test.ts",
+   "lines": 94,
+   "is_test": true,
+   "tests": [
+    "isBlockedIPv4 - ranges privados/reservados",
+    "isBlockedIPv6 - loopback e escopo local",
+    "isBlockedHostname - nomes internos",
+    "assertSafeFetchTarget - recusa loopback, metadata e IP privado",
+    "assertSafeFetchTarget - exige https quando allowHttp=false",
+    "assertSafeFetchTarget - libera host publico https com allowHttp",
+    "assertSafeFetchTarget - DNS rebinding: host publico resolvendo para interno",
+    "assertSafeFetchTarget - um dos AAAA interno basta para recusar",
+    "assertSafeFetchTarget - host que nao resolve e recusado",
+    "assertSafeFetchTarget - IP publico literal passa sem DNS",
+    "assertSafeFetchTarget - protocolo nao suportado"
+   ]
+  },
+  "supabase/functions/_shared/ssrf-guard.ts": {
+   "path": "supabase/functions/_shared/ssrf-guard.ts",
+   "lines": 127,
+   "exports": [
+    "function isBlockedIPv4",
+    "function isBlockedIPv6",
+    "function isBlockedHostname",
+    "type SsrfVerdict",
+    "interface SsrfOptions",
+    "function assertSafeFetchTarget",
+    "function allowHttpFromEnv"
    ]
   },
   "supabase/functions/_shared/structured-logger.ts": {
@@ -587024,10 +587099,21 @@
   }
  },
  "git": {
-  "sha": "715c7c66c193b37a6ff52a6538c0f81815bb48b9",
+  "sha": "16cc1bc295f1aa8cc6e1325f44a9cf869ce197f8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "16cc1bc",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "﻿fix: bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix (#4234)",
+    "files": [
+     "supabase/functions/_shared/connection-test-runner.ts",
+     "supabase/functions/_shared/ssrf-guard.test.ts",
+     "supabase/functions/_shared/ssrf-guard.ts"
+    ]
+   },
    {
     "sha": "715c7c6",
     "date": "2026-11-29",
@@ -587447,23 +587533,12 @@
      "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
      "supabase/migrations-snapshot/SNAPSHOT_META.json"
     ]
-   },
-   {
-    "sha": "2317a84",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "perf: cria os 51 indices de suporte das FKs sem indice (#4197)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261127010000_perf_fk_indexes_51.sql",
-     "supabase/rollbacks/20261127010000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    15
+    14
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -587534,11 +587609,11 @@
     2
    ],
    [
-    "supabase/functions/comparison-ai-advisor/index.ts",
+    "supabase/functions/_shared/connection-test-runner.ts",
     1
    ],
    [
-    "supabase/functions/expert-chat/index.ts",
+    "supabase/functions/_shared/ssrf-guard.test.ts",
     1
    ]
   ]

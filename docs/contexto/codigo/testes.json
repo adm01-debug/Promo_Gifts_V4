@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2751,
+ "total": 2752,
  "por_tipo": {
   "contrato": 70,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
-  "unit": 1978
+  "unit": 1979
  },
  "onde_ficam": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 155
+   "arquivos": 156
   },
   {
    "padrao": "outro",
@@ -13589,6 +13589,15 @@
    "casos": 2
   },
   {
+   "arquivo": "supabase/functions/_shared/ssrf-guard.test.ts",
+   "tipo": "unit",
+   "linhas": 94,
+   "testa": [
+    "supabase/functions/_shared/ssrf-guard.ts"
+   ],
+   "casos": 11
+  },
+  {
    "arquivo": "supabase/functions/_shared/token-revocation.test.ts",
    "tipo": "unit",
    "linhas": 194,
@@ -24629,6 +24638,7 @@
   "supabase/functions/_shared/kill_switch.ts": 1,
   "supabase/functions/_shared/rate-limiter.ts": 3,
   "supabase/functions/_shared/retry-backoff.ts": 1,
+  "supabase/functions/_shared/ssrf-guard.ts": 1,
   "supabase/functions/_shared/token-revocation.ts": 1,
   "supabase/functions/_shared/url-allowlist.ts": 1,
   "supabase/functions/asia-ingestion/index.ts": 1,

@@ -15909,7 +15909,8 @@
   ],
   "supabase/functions/_shared/connection-test-runner.ts": [
    "supabase/functions/_shared/connection-timeouts.ts",
-   "supabase/functions/_shared/credentials.ts"
+   "supabase/functions/_shared/credentials.ts",
+   "supabase/functions/_shared/ssrf-guard.ts"
   ],
   "supabase/functions/_shared/contracts/index.ts": [
    "supabase/functions/_shared/contracts/errors.ts",

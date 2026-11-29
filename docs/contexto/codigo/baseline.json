@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "715c7c66c193b37a6ff52a6538c0f81815bb48b9",
+  "commit": "16cc1bc295f1aa8cc6e1325f44a9cf869ce197f8",
   "branch": "main",
-  "data_commit": "2026-11-29T01:54:15-03:00",
+  "data_commit": "2026-11-29T01:54:21-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "16cc1bc",
+    "data": "2026-11-29",
+    "assunto": "﻿fix: bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix (#4234)"
+   },
    {
     "sha": "715c7c6",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "79c5697",
     "data": "2026-11-28",
     "assunto": "feat(docs): auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) (#4208)"
-   },
-   {
-    "sha": "c8bac42",
-    "data": "2026-11-28",
-    "assunto": "fix: libera ELEVENLABS_API_KEY e RESEND_API_KEY na allowlist de credenciais (#4207)"
    }
   ],
-  "arquivos_mudados_7d": 502,
+  "arquivos_mudados_7d": 505,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 78
+    "mudancas": 81
    },
    {
     "pasta": "src/components/ui",
@@ -301,18 +301,18 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 223
+    "commits": 224
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 77
+    "commits": 76
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11477,
-  "arquivos_codigo": 5757,
-  "linhas_codigo": 1092581,
+  "arquivos_total": 11479,
+  "arquivos_codigo": 5759,
+  "linhas_codigo": 1092811,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 536,
   "migrations": 3155,
   "cron_jobs": 122,
-  "testes": 2751,
+  "testes": 2752,
   "workflows": 89,
   "scripts": 289,
   "docs_md": 1579
@@ -2027,8 +2027,8 @@
    "linhas": 9260
   },
   "supabase/functions": {
-   "arquivos": 279,
-   "linhas": 52108
+   "arquivos": 281,
+   "linhas": 52338
   },
   "tailwind.config.ts": {
    "arquivos": 1,
