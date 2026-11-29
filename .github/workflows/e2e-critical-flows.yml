@@ -1,0 +1,101 @@
+name: E2E — Fluxos críticos (catálogo, kit, login, mockup)
+
+# POR QUE ESTE WORKFLOW EXISTE
+#
+# O único job que rodava `npm run test:e2e:critical` era o `critical-e2e` em
+# `ci.yml`, desativado à mão em 14/11 junto com 57 outros. Desde então:
+#
+#   - `catalog.spec.ts`       (7 testes) — navegação e busca do catálogo
+#   - `kit-builder.spec.ts`   (4 testes) — montagem de kit
+#   - `login.spec.ts`         (6 testes) — autenticação
+#   - `mockup-generate.spec.ts` (2 testes) — geração de mockup
+#
+# não têm nenhum executor. O Gate 3 (`deploy-gates.yml:e2e-smoke`) roda só
+# `--grep @smoke`, e nenhum desses 4 specs tem a tag: a venda pela vitrine,
+# a montagem de kit, o login e a geração de mockup estavam sem prova de runtime
+# em PR e em main.
+#
+# Por que não reativar o `ci.yml` inteiro: ele tem 12 jobs, 3 deles já
+# quebrados ou fora do orçamento (coverage sem summary, hooks sem worker,
+# theme-validation). Reativar tudo derrubaria o `main` e travaria as PRs.
+# Este arquivo cobre cirurgicamente o que ficou órfão.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'e2e/catalog.spec.ts'
+      - 'e2e/kit-builder.spec.ts'
+      - 'e2e/login.spec.ts'
+      - 'e2e/mockup-generate.spec.ts'
+      - 'e2e/fixtures/**'
+      - 'playwright.config.ts'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/e2e-critical-flows.yml'
+  pull_request:
+    paths:
+      - 'e2e/catalog.spec.ts'
+      - 'e2e/kit-builder.spec.ts'
+      - 'e2e/login.spec.ts'
+      - 'e2e/mockup-generate.spec.ts'
+      - 'e2e/fixtures/**'
+      - 'playwright.config.ts'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/e2e-critical-flows.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-critical-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  critical-flows:
+    name: Fluxos críticos (chromium-public)
+    runs-on: ubuntu-24.04
+    # E24: classe Full job ≤ 45 min. A execução real dos 19 testes leva ~5 min.
+    timeout-minutes: 30
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://doufsxqlfjyuvxuezpln.supabase.co' }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tjH5qAbZ0e5HTTd872NijQ_s9m6JvYU' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # E32
+
+      - name: Setup Node CI
+        uses: ./.github/actions/setup-node-ci
+
+      - name: Cache Playwright browsers
+        id: cache-playwright
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Browsers
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      # Os 4 specs rodam no projeto chromium-public (não chamam requireAuth),
+      # então não dependem das credenciais E2E_USER_* — só da URL pública.
+      - name: Fluxos críticos
+        run: npm run test:e2e:critical
+
+      - name: Upload do relatório
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-critical-flow-report
+          path: playwright-report/
+          retention-days: 14
