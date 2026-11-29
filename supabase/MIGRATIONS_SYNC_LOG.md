@@ -1620,8 +1620,8 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261126230000` | `f79cab695dc73695e646573839e27876748981f77e2efb52662f00b7716fe8bf` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 00:02:49 UTC | job post-check da run 45913607959 confirmou a version no ledger | aplicada |
 | `20261127010000` | `perf_fk_indexes_51` | pendente — 51 CREATE INDEX CONCURRENTLY (IF NOT EXISTS), `transaction: none`; aplicar via db-apply-migration.yml após merge da PR |
 | `20261127170000` | `e93759d4f293c9a6289d4e73336a40e91362faeabc5d17f814e628b8d1156886` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 20:50:14 UTC | job post-check da run 46066234521 confirmou a version no ledger | aplicada |
+| `20261128130000` | `74193cc8e91229ac0297c0e01dd4fd108fdba248692cd079bc371dd50de8e7fd` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | PENDENTE | recibo criado na PR #4212; atualizado pelo job post-check apos a aplicacao | pendente-aplicacao |
 | `20261128120000` | `6bfe94a07b161a57fdaa45ccdffdc623a28f02833a715cb87764babd6037f812` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | PENDENTE | recibo criado na PR #4210; atualizado pelo job post-check apos a aplicacao | pendente-aplicacao |
-
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 O ledger canônico registra `20260426200011`, `20260426200348` e
