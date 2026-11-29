@@ -7,8 +7,7 @@
     "method": "read-only pg_catalog",
     "relations": "pg_class + pg_namespace (schema public; relkind r/p/v/m/f)",
     "rpcs": "pg_proc + pg_namespace (schema public; prokind f)",
-    "supplemental_rpc_capture": "2026-09-09: seis RPCs magazine_*_atomic e quatorze RPCs magazine_*_v2 confirmadas via pg_catalog no projeto canônico após as migrations 20260909181000–20260909200000. 2026-09-11: save_custom_kit_atomic confirmada via pg_catalog após a migration 20260911130357. 2026-09-12: create_quote_transactional e create_kit_quote_transactional confirmadas via pg_catalog; ambas retornam quotes, são security invoker e têm EXECUTE para authenticated após a migration 20260911172000. 2026-09-12: set_custom_kit_pinned(uuid,boolean) confirmada via pg_catalog após a migration 20260912151000; é security invoker, tem EXECUTE para authenticated e opera com o índice parcial custom_kits_one_pinned_per_user_idx. 2026-09-23: v_kit_component_print_areas_public confirmada via pg_catalog (view em public, join de kit_component_print_areas + product_kit_components + products, is_active=true) — introduzida em src/hooks/kit-builder/useKitBuilderQueries.ts (etapa 12 do plano de finalização do Kit Maker). 2026-09-24: v_kit_component_print_areas_public removida do catalogo — nunca chegou a ser referenciada em codigo de producao; useKitBuilderQueries.ts (etapa 12) trocou para print_area_techniques por product_id ao descobrir, durante revisao, que kit_component_print_areas tem 0% de cobertura real no catalogo ativo (a view em si permanece no banco, security_invoker=true, sem risco, apenas orfa). 2026-11-09: fn_check_item_fits(p_packaging_id uuid, p_product_id uuid, p_current_used_liters numeric DEFAULT 0) confirmada via pg_catalog no projeto canônico; RPC do kit builder para validação de encaixe de itens. vw_products_min_quantity confirmada via pg_views no projeto canônico; view do kit builder para validação de quantidade mínima de produtos. 2026-11-18: quote_approval_tokens confirmada via pg_catalog no projeto canônico (pg_class.relkind='r', schema public, relrowsecurity=true, policy qatokens_select_scope); passou a ser referenciada por src/hooks/quotes/useQuoteViewedMap.ts, que lê viewed_at para a etapa Visualizado do funil de orçamentos. 2026-11-26: v_stock_velocity_safe promovida para relations. Evidencia: view definida em docs/db/BACKUP_SCHEMA_ONLY_2026-11-26.sql:92206 (CREATE OR REPLACE VIEW public.v_stock_velocity_safe, security_invoker=true) e registrada no dump vivo em supabase/migrations-snapshot/SCHEMA_LIVE.sql:91966; GRANT SELECT,MAINTAIN para authenticated em docs/db/BACKUP_SCHEMA_ONLY_2026-11-26.sql:125758 e anon sem SELECT (so MAINTAIN) em :125757. Passou a ter consumidor real em src/hooks/stock/useStockVelocity.ts, exibido pelo StockVelocityPanel em /estoque. 2026-11-26: fn_anon_catalog_grant_audit_run promovida para rpcs. Evidencia: CREATE OR REPLACE FUNCTION public.fn_anon_catalog_grant_audit_run() RETURNS integer em supabase/baseline/20261126130000_baseline_schema.sql:12631, owner postgres em :12656, REVOKE ALL FROM PUBLIC em :116262 e GRANT ALL para authenticated em :116263; SECURITY DEFINER com guard is_admin_or_above no corpo, que levanta 42501 para quem nao e admin. Passou a ter consumidor real em src/hooks/security/useAnonExposureAudit.ts (aba Exposicao anon de /admin/seguranca-acesso).",
-    "supplemental_relation_capture": "2026-11-26: stock_notes promovida de excecao para relations. Evidencia: CREATE TABLE \"public\".\"stock_notes\" em supabase/migrations-snapshot/SCHEMA_LIVE.sql:87469, RLS habilitada em :113125 com as quatro policies (select/insert/update/delete) em :113128-113140, FOREIGN KEY para product_variants/suppliers/auth.users em :107741-107752 e a migration 20261031000000_create_stock_notes.sql registrada em supabase/baseline/20261122200000_migration_hashes.json (sha256 fa2248e9...). A tabela passou a ter consumidor real em src/ (VariantStockNotesDialog via useStockNotes), fechando a condicao de remocao que a propria excecao exigia. 2026-11-26: anon_catalog_grant_audit_log promovida para relations. Evidencia: CREATE TABLE \"public\".\"anon_catalog_grant_audit_log\" em supabase/baseline/20261126130000_baseline_schema.sql:77517, RLS habilitada em :109650, policy anon_catalog_grant_audit_log_admin_read (SELECT para authenticated, USING is_admin_or_above) em :109653, policy anon_catalog_grant_audit_log_service_all em :109657, PRIMARY KEY :98393 e GRANT SELECT,MAINTAIN para authenticated em :123326. Passou a ter consumidor real em src/hooks/security/useAnonExposureAudit.ts (aba Exposicao anon de /admin/seguranca-acesso), que le o historico das verificacoes do contrato de leitura do anon.",
+    "supplemental_rpc_capture": "2026-09-09: seis RPCs magazine_*_atomic e quatorze RPCs magazine_*_v2 confirmadas via pg_catalog no projeto canônico após as migrations 20260909181000–20260909200000. 2026-09-11: save_custom_kit_atomic confirmada via pg_catalog após a migration 20260911130357. 2026-09-12: create_quote_transactional e create_kit_quote_transactional confirmadas via pg_catalog; ambas retornam quotes, são security invoker e têm EXECUTE para authenticated após a migration 20260911172000. 2026-09-12: set_custom_kit_pinned(uuid,boolean) confirmada via pg_catalog após a migration 20260912151000; é security invoker, tem EXECUTE para authenticated e opera com o índice parcial custom_kits_one_pinned_per_user_idx. 2026-09-23: v_kit_component_print_areas_public confirmada via pg_catalog (view em public, join de kit_component_print_areas + product_kit_components + products, is_active=true) — introduzida em src/hooks/kit-builder/useKitBuilderQueries.ts (etapa 12 do plano de finalização do Kit Maker). 2026-09-24: v_kit_component_print_areas_public removida do catalogo — nunca chegou a ser referenciada em codigo de producao; useKitBuilderQueries.ts (etapa 12) trocou para print_area_techniques por product_id ao descobrir, durante revisao, que kit_component_print_areas tem 0% de cobertura real no catalogo ativo (a view em si permanece no banco, security_invoker=true, sem risco, apenas orfa). 2026-11-09: fn_check_item_fits(p_packaging_id uuid, p_product_id uuid, p_current_used_liters numeric DEFAULT 0) confirmada via pg_catalog no projeto canônico; RPC do kit builder para validação de encaixe de itens. vw_products_min_quantity confirmada via pg_views no projeto canônico; view do kit builder para validação de quantidade mínima de produtos. 2026-11-18: quote_approval_tokens confirmada via pg_catalog no projeto canônico (pg_class.relkind='r', schema public, relrowsecurity=true, policy qatokens_select_scope); passou a ser referenciada por src/hooks/quotes/useQuoteViewedMap.ts, que lê viewed_at para a etapa Visualizado do funil de orçamentos.",
     "scope": "Somente nomes de objetos; nenhum dado de aplicação foi consultado."
   },
   "limitations": [
@@ -30,11 +29,9 @@
     "ai_usage_events",
     "ai_usage_logs",
     "ai_usage_quotas",
-    "anon_catalog_grant_audit_log",
     "art_file_attachments",
     "audit_log",
     "bot_detection_log",
-    "business_calendar",
     "cart_templates",
     "catalog_analytics",
     "categories",
@@ -67,7 +64,6 @@
     "favorite_lists",
     "file_scan_logs",
     "follow_up_reminders",
-    "freight_settings",
     "frontend_telemetry",
     "generated_mockups",
     "geo_allowed_countries",
@@ -143,7 +139,6 @@
     "public_token_failures",
     "query_telemetry",
     "quote_approval_tokens",
-    "quote_comments",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -165,15 +160,12 @@
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
-    "shipping_boxes",
     "simulator_wizard_drafts",
     "step_up_audit_log",
     "step_up_tokens",
     "stock_daily_summary",
-    "stock_notes",
     "supplier_branches",
     "supplier_products_raw",
-    "supplier_settings",
     "suppliers",
     "system_kill_switches",
     "system_settings",
@@ -199,7 +191,6 @@
     "v_products_public",
     "v_smoke_tests_latest_run",
     "v_smoke_tests_trend",
-    "v_stock_velocity_safe",
     "v_super_filtro_options",
     "variant_supplier_sources",
     "video_variant_links",
@@ -234,7 +225,6 @@
     "ensure_default_favorite_list",
     "execute_role_migration_batch",
     "fn_admin_sync_external_connections",
-    "fn_anon_catalog_grant_audit_run",
     "fn_apply_crm_callback",
     "fn_batch_update_cart_item_sort_order",
     "fn_check_item_fits",
@@ -364,14 +354,6 @@
   },
   "exceptions": [
     {
-      "kind": "rpc",
-      "name": "fn_dev_ops_infra_telemetry",
-      "file": "src/hooks/admin/useOpsInfraTelemetry.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261126052000_ops_infra_telemetry_dev_rpc.sql (SECURITY DEFINER, exige is_dev(auth.uid()) e levanta 42501 para os demais) que serve a tela /admin/infra-ops a partir do schema ops (deny-all, sem GRANT a anon/authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
       "kind": "relation",
       "name": "crm_seller_identity_links",
       "file": "supabase/functions/crm-db-bridge/index.ts",
@@ -386,6 +368,14 @@
       "occurrences": 1,
       "stage": 46,
       "reason": "RPC ausente com consumidores ativos; investigar equivalente antes de qualquer migration."
+    },
+    {
+      "kind": "relation",
+      "name": "stock_notes",
+      "file": "src/hooks/stock/useStockNotes.ts",
+      "occurrences": 3,
+      "stage": 51,
+      "reason": "Tabela ausente no canonico (confirmado via pg_catalog em 2026-11-02, zero linhas em pg_class; tambem ausente de supabase_migrations.schema_migrations). Existe migration pronta no repo (supabase/migrations/20261031000000_create_stock_notes.sql, criada apos a captura deste catalogo em 2026-09-12) que cria a tabela com RLS e trigger, mas nunca foi aplicada. useStockNotes.ts nao tem nenhum importador em src/ hoje (hook orfao) — nao quebra producao, mas aplicar a migration sem decisao do PO sobre a feature repetiria o problema. Remover esta excecao so apos o PO decidir: aplicar a migration + ligar a UI, ou remover o hook morto."
     },
     {
       "kind": "relation",
@@ -554,70 +544,6 @@
       "occurrences": 1,
       "stage": 115,
       "reason": "RPC versionada na migration 20261115034500 (assistente Encaixe do Cliente), ainda pendente do workflow E15 — conferido no canônico em 2026-11-15: pg_proc = 0 e version fora de schema_migrations. Remover esta exceção source-scoped e promover a RPC a `rpcs` somente após a aplicação por db-apply-migration.yml, verificação via pg_catalog e recaptura administrativa."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_list_crm_seller_links",
-      "file": "src/hooks/admin/useCrmSellerLinks.ts",
-      "occurrences": 1,
-      "stage": 105,
-      "reason": "RPC criada na migration 20261126060000 (tela /admin/vinculos-vendedor-crm), ainda pendente de aplicacao em producao por Regra 8. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e recaptura administrativa, com confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_link_crm_seller",
-      "file": "src/hooks/admin/useCrmSellerLinks.ts",
-      "occurrences": 1,
-      "stage": 105,
-      "reason": "RPC criada na migration 20261126060000 (tela /admin/vinculos-vendedor-crm), ainda pendente de aplicacao em producao por Regra 8. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e recaptura administrativa, com confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_unlink_crm_seller",
-      "file": "src/hooks/admin/useCrmSellerLinks.ts",
-      "occurrences": 1,
-      "stage": 105,
-      "reason": "RPC criada na migration 20261126060000 (tela /admin/vinculos-vendedor-crm), ainda pendente de aplicacao em producao por Regra 8. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e recaptura administrativa, com confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_ai_quota_summary",
-      "file": "src/hooks/admin/useAiQuotaSummary.ts",
-      "occurrences": 1,
-      "stage": 106,
-      "reason": "RPC criada na migration 20261126191200 (painel /admin/consumo-ia, aba de cota por usuario), ainda pendente de aplicacao em producao. Mesma natureza da 105 (fn_admin_* criada e nao aplicada): remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_anon_access_audit",
-      "file": "src/hooks/security/useAnonAccessAudit.ts",
-      "occurrences": 1,
-      "stage": 107,
-      "reason": "Wrapper admin criado na migration 20261126192900 (aba Raio-x do acesso anon em /admin/seguranca-acesso), pendente de aplicacao em producao por Regra 8. A funcao de base fn_anon_access_audit tem EXECUTE apenas para service_role no baseline 20261126130000; esta excecao source-scoped deve ser removida e promovida ao catalogo somente apos o apply via db-apply-migration.yml e confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_classification_summary",
-      "file": "src/hooks/admin/useClassificationAudit.ts",
-      "occurrences": 1,
-      "stage": 108,
-      "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais) que serve a aba Classificacao de /admin/cadastros a partir do schema classification_audit (deny-all). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_classification_suggestions",
-      "file": "src/hooks/admin/useClassificationAudit.ts",
-      "occurrences": 1,
-      "stage": 108,
-      "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais) que lista as sugestoes de categoria para a aba Classificacao de /admin/cadastros. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_classification_apply",
-      "file": "src/hooks/admin/useClassificationAudit.ts",
-      "occurrences": 1,
-      "stage": 108,
-      "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
@@ -777,9 +703,9 @@
       "kind": "relation",
       "file": "src/hooks/stock/useSavedStockViews.ts",
       "receiver": "client",
-      "occurrences": 5,
+      "occurrences": 3,
       "stage": 53,
-      "reason": "Despacho dinamico legado inventariado na etapa 053. Elevado de 3 para 5 em 2026-11-26 ao terminar a feature: o hook orfao ganhou UI (StockSavedViewsMenu em /estoque) e a tabela public.saved_stock_views foi criada em supabase/migrations/20261126130000_create_saved_stock_views.sql (RLS + 4 policies). Nao pode ir para `relations` antes do apply em producao; remover esta excecao e declarar a relation depois do apply."
+      "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
     },
     {
       "kind": "relation",

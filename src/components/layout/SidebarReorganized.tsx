@@ -36,8 +36,6 @@ import {
   ChevronsDownUp,
   Cloud,
   BookOpen,
-  UserCheck,
-  Database,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -47,10 +45,6 @@ import { SidebarBrandHeader } from './sidebar/SidebarBrandHeader';
 import { FocusTrap } from '@/components/ui/FocusTrap';
 import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 import { SidebarNavGroup, type NavGroup } from './sidebar/SidebarNavGroup';
-import {
-  PENDING_DISCOUNT_APPROVALS_QUERY_KEY,
-  withPendingApprovalBadge,
-} from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
@@ -197,12 +191,6 @@ const navGroups: NavGroup[] = [
         tooltip: 'Calcule o preço final com gravação e quantidade antes de enviar a proposta.',
       },
       {
-        icon: Boxes,
-        label: 'Simulador de Frete',
-        href: '/simulador-frete',
-        tooltip: 'Simule caixas, pesos e volumes do frete antes de fechar o orçamento.',
-      },
-      {
         icon: BarChart3,
         label: 'Preços por Tiragem',
         href: '/simulador-precos',
@@ -256,16 +244,8 @@ const navGroups: NavGroup[] = [
         icon: Users,
         label: 'Usuários',
         href: '/admin/usuarios',
-        badgeKey: 'pending-discount-approvals',
         adminOnly: true,
         tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
-      },
-      {
-        icon: UserCheck,
-        label: 'Vínculos CRM',
-        href: '/admin/vinculos-vendedor-crm',
-        adminOnly: true,
-        tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
       },
       {
         icon: Settings,
@@ -327,20 +307,7 @@ const navGroups: NavGroup[] = [
             href: '/admin/cadastros?tab=personalizacao',
             tooltip: 'Configure técnicas e cores de gravação para precificar a personalização.',
           },
-          {
-            icon: Boxes,
-            label: 'Caixas de transporte',
-            href: '/admin/cadastros?tab=caixas',
-            tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
-          },
         ],
-      },
-      {
-        icon: Truck,
-        label: 'Frete',
-        href: '/admin/frete',
-        adminOnly: true,
-        tooltip: 'Defina o CEP de origem e as regras usadas no cálculo de frete.',
       },
       {
         icon: Sparkles,
@@ -397,13 +364,6 @@ const navGroups: NavGroup[] = [
         href: '/admin/observabilidade',
         devOnly: true,
         tooltip: 'Acompanhe métricas de uso e identifique oportunidades de melhoria.',
-      },
-      {
-        icon: Database,
-        label: 'Infra do Banco',
-        href: '/admin/infra-ops',
-        devOnly: true,
-        tooltip: 'Veja o banco por dentro: crescimento, consultas caras e risco de parada.',
       },
       {
         icon: Cloud,
@@ -472,7 +432,7 @@ export const SidebarReorganized = React.memo(
     // page load. Sem esses flags, React Query v5 aborta o fetch em voo quando
     // enabled transita, e o browser loga "Falha ao carregar Buscar: HEAD".
     const { data: pendingApprovalCount } = useQuery({
-      queryKey: PENDING_DISCOUNT_APPROVALS_QUERY_KEY,
+      queryKey: ['pending-discount-approvals-count'],
       queryFn: async () => {
         const { count } = await supabase
           // rls-allow: admin-only badge query, guarded by `enabled: isAdmin`
@@ -485,10 +445,7 @@ export const SidebarReorganized = React.memo(
         return count || 0;
       },
       enabled: rolesLoaded && Boolean(isAdmin), // rolesLoaded garante JWT pronto — FIX 2026-06-18 BUG-DAR-401
-      // Etapa 090 / ACH-037: mesma chave e mesmas opcoes do DiscountApprovalHeaderBadge.
-      // Antes eram 30 s aqui e 60 s no header — mas com queryKey igual o React Query ja
-      // compartilha UM observer, entao o intervalo efetivo passa a ser o do header (60 s).
-      refetchInterval: 60_000,
+      refetchInterval: 30_000,
       staleTime: 15_000,
       retry: 0,
       retryOnMount: false,
@@ -496,10 +453,20 @@ export const SidebarReorganized = React.memo(
       refetchOnReconnect: false, // BUG-SIDEBAR-ABORT: evita abort extra ao reconectar
     });
 
-    const enrichedNavGroups = useMemo(
-      () => withPendingApprovalBadge(navGroups, pendingApprovalCount, Boolean(isAdmin)),
-      [isAdmin, pendingApprovalCount],
-    );
+    const enrichedNavGroups = useMemo(() => {
+      if (!isAdmin || !pendingApprovalCount) return navGroups;
+      return navGroups.map((group) => {
+        if (group.id !== 'admin') return group;
+        return {
+          ...group,
+          items: group.items.map((item) =>
+            item.href === '/admin/usuarios?tab=discounts'
+              ? { ...item, badge: pendingApprovalCount }
+              : item,
+          ),
+        };
+      });
+    }, [isAdmin, pendingApprovalCount]);
 
     const toggleCollapse = () => setIsCollapsed((c) => !c);
 

@@ -1,1 +1,0 @@
-export { RamosAtividadeManager } from './RamosAtividadeManager';

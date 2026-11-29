@@ -443,15 +443,7 @@ export function useKitBuilderQuote() {
       });
       const quote = data;
 
-      if (quoteError) {
-        // O servidor recusa (SQLSTATE 23514) quando algum preço enviado não
-        // confere com o catálogo; a mensagem já diz qual item mudou, então ela
-        // vai para o vendedor em vez do texto genérico.
-        if (quoteError.code === '23514') {
-          throw new KitQuoteValidationError(quoteError.message);
-        }
-        throw quoteError;
-      }
+      if (quoteError) throw quoteError;
       if (!quote?.id) throw new Error('A criação transacional não retornou o orçamento');
 
       retryableRequestRef.current = null;

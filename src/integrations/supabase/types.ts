@@ -2926,27 +2926,6 @@ export type Database = {
         }
         Relationships: []
       }
-      business_calendar: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          day: string
-          description: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          day: string
-          description: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          day?: string
-          description?: string
-        }
-        Relationships: []
-      }
       cart_templates: {
         Row: {
           created_at: string
@@ -7952,42 +7931,6 @@ export type Database = {
           seller_id?: string
           sent_at?: string | null
           title?: string | null
-        }
-        Relationships: []
-      }
-      freight_settings: {
-        Row: {
-          cubic_divisor_correios: number
-          cubic_divisor_rodoviario: number
-          default_fill_factor: number
-          id: boolean
-          internal_buffer_days: number
-          multi_personalization_rule: string
-          origin_cep: string
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          cubic_divisor_correios?: number
-          cubic_divisor_rodoviario?: number
-          default_fill_factor?: number
-          id?: boolean
-          internal_buffer_days?: number
-          multi_personalization_rule?: string
-          origin_cep?: string
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          cubic_divisor_correios?: number
-          cubic_divisor_rodoviario?: number
-          default_fill_factor?: number
-          id?: boolean
-          internal_buffer_days?: number
-          multi_personalization_rule?: string
-          origin_cep?: string
-          updated_at?: string
-          updated_by?: string | null
         }
         Relationships: []
       }
@@ -17063,7 +17006,6 @@ export type Database = {
           max_width: number
           notes: string | null
           product_id: string
-          production_days: number | null
           shape: string
           tabela_preco_id: string
           technique_order: number
@@ -17082,7 +17024,6 @@ export type Database = {
           max_width: number
           notes?: string | null
           product_id: string
-          production_days?: number | null
           shape?: string
           tabela_preco_id: string
           technique_order?: number
@@ -17101,7 +17042,6 @@ export type Database = {
           max_width?: number
           notes?: string | null
           product_id?: string
-          production_days?: number | null
           shape?: string
           tabela_preco_id?: string
           technique_order?: number
@@ -32379,7 +32319,6 @@ export type Database = {
           shipping_notes: string | null
           shipping_weight_kg: number | null
           shipping_width_cm: number | null
-          ships_separately: boolean
           short_description: string | null
           sku: string
           sku_promo: string
@@ -32566,7 +32505,6 @@ export type Database = {
           shipping_notes?: string | null
           shipping_weight_kg?: number | null
           shipping_width_cm?: number | null
-          ships_separately?: boolean
           short_description?: string | null
           sku: string
           sku_promo: string
@@ -32753,7 +32691,6 @@ export type Database = {
           shipping_notes?: string | null
           shipping_weight_kg?: number | null
           shipping_width_cm?: number | null
-          ships_separately?: boolean
           short_description?: string | null
           sku?: string
           sku_promo?: string
@@ -35067,54 +35004,6 @@ export type Database = {
         }
         Relationships: []
       }
-      quote_comments: {
-        Row: {
-          content: string
-          created_at: string
-          id: string
-          is_edited: boolean
-          parent_id: string | null
-          quote_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          content: string
-          created_at?: string
-          id?: string
-          is_edited?: boolean
-          parent_id?: string | null
-          quote_id: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          content?: string
-          created_at?: string
-          id?: string
-          is_edited?: boolean
-          parent_id?: string | null
-          quote_id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "quote_comments_quote_id_fkey"
-            columns: ["quote_id"]
-            isOneToOne: false
-            referencedRelation: "quotes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "quote_comments_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       quote_drafts: {
         Row: {
           data: Json
@@ -36180,8 +36069,6 @@ export type Database = {
           discount_approved_at: string | null
           discount_percent: number | null
           estimated_delivery_days: number | null
-          freight_mix_mode: string | null
-          freight_plan: Json | null
           id: string
           internal_notes: string | null
           is_latest_version: boolean
@@ -36201,7 +36088,6 @@ export type Database = {
           shipping_cost: number | null
           shipping_method: string | null
           shipping_type: string | null
-          show_freight_plan_to_client: boolean
           stage: string | null
           status: string | null
           subtotal: number | null
@@ -36245,8 +36131,6 @@ export type Database = {
           discount_approved_at?: string | null
           discount_percent?: number | null
           estimated_delivery_days?: number | null
-          freight_mix_mode?: string | null
-          freight_plan?: Json | null
           id?: string
           internal_notes?: string | null
           is_latest_version?: boolean
@@ -36266,7 +36150,6 @@ export type Database = {
           shipping_cost?: number | null
           shipping_method?: string | null
           shipping_type?: string | null
-          show_freight_plan_to_client?: boolean
           stage?: string | null
           status?: string | null
           subtotal?: number | null
@@ -36310,8 +36193,6 @@ export type Database = {
           discount_approved_at?: string | null
           discount_percent?: number | null
           estimated_delivery_days?: number | null
-          freight_mix_mode?: string | null
-          freight_plan?: Json | null
           id?: string
           internal_notes?: string | null
           is_latest_version?: boolean
@@ -36331,7 +36212,6 @@ export type Database = {
           shipping_cost?: number | null
           shipping_method?: string | null
           shipping_type?: string | null
-          show_freight_plan_to_client?: boolean
           stage?: string | null
           status?: string | null
           subtotal?: number | null
@@ -37715,69 +37595,6 @@ export type Database = {
           redirect_type?: number
           source_path?: string
           target_path?: string
-        }
-        Relationships: []
-      }
-      shipping_boxes: {
-        Row: {
-          code: string
-          created_at: string
-          deleted_at: string | null
-          empty_weight_g: number
-          fill_factor: number
-          id: string
-          inner_height_cm: number | null
-          inner_length_cm: number | null
-          inner_width_cm: number | null
-          is_active: boolean
-          max_weight_g: number
-          name: string
-          outer_height_cm: number
-          outer_length_cm: number
-          outer_width_cm: number
-          sort_order: number
-          updated_at: string
-          wall_thickness_mm: number
-        }
-        Insert: {
-          code: string
-          created_at?: string
-          deleted_at?: string | null
-          empty_weight_g?: number
-          fill_factor?: number
-          id?: string
-          inner_height_cm?: number | null
-          inner_length_cm?: number | null
-          inner_width_cm?: number | null
-          is_active?: boolean
-          max_weight_g: number
-          name: string
-          outer_height_cm: number
-          outer_length_cm: number
-          outer_width_cm: number
-          sort_order?: number
-          updated_at?: string
-          wall_thickness_mm?: number
-        }
-        Update: {
-          code?: string
-          created_at?: string
-          deleted_at?: string | null
-          empty_weight_g?: number
-          fill_factor?: number
-          id?: string
-          inner_height_cm?: number | null
-          inner_length_cm?: number | null
-          inner_width_cm?: number | null
-          is_active?: boolean
-          max_weight_g?: number
-          name?: string
-          outer_height_cm?: number
-          outer_length_cm?: number
-          outer_width_cm?: number
-          sort_order?: number
-          updated_at?: string
-          wall_thickness_mm?: number
         }
         Relationships: []
       }

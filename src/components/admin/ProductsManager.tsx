@@ -41,7 +41,6 @@ import {
   Boxes,
 } from 'lucide-react';
 import { BulkImportDialog } from './products/BulkImportDialog';
-import { ProductSkuTag } from './products/ProductSkuTag';
 import { cn } from '@/lib/utils';
 import { m as motion } from 'framer-motion';
 import { ProductFiltersBar } from './products/ProductFiltersBar';
@@ -322,7 +321,9 @@ export function ProductsManager() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <ProductSkuTag product={product} />
+                          <span className="rounded bg-muted/50 px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+                            {product.sku}
+                          </span>
                         </TableCell>
                         <TableCell>
                           <div className="max-w-[280px]">

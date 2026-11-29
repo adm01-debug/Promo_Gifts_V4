@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-11-29T03:11:35.656Z",
+  "generated_at": "2026-11-19T10:14:34.153Z",
   "project_ref": "doufsxqlfjyuvxuezpln",
   "schemas_checked": [
     "public",
@@ -11,10 +11,9 @@
     "classification_audit",
     "internal",
     "prod_audit",
-    "supplier_stricker",
-    "ops"
+    "supplier_stricker"
   ],
-  "sha256": "2f8096fb366a319622fe584cb06c0696d9e17a3b7282126cbdefad452f552a63",
+  "sha256": "44b075bf47ccefb85bf0e4f448e6332e7b3baef96a780ffc578b70b4b069a3f4",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -388,6 +387,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "ai_usage_quotas",
+      "policyname": "rls_restrictive_ai_usage_quotas",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "analytics_events",
       "policyname": "ae_delete_dev",
       "permissive": "PERMISSIVE",
@@ -521,9 +530,9 @@
       "tablename": "attribute_definitions",
       "policyname": "attribute_definitions_delete_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "DELETE",
-      "qual": "is_org_owner_or_admin(organization_id)",
+      "qual": "(organization_id IN ( SELECT attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
       "with_check": ""
     },
     {
@@ -531,10 +540,10 @@
       "tablename": "attribute_definitions",
       "policyname": "attribute_definitions_insert_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "with_check": "(organization_id IN ( SELECT attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
     },
     {
       "schemaname": "public",
@@ -551,10 +560,10 @@
       "tablename": "attribute_definitions",
       "policyname": "attribute_definitions_update_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "is_org_owner_or_admin(organization_id)",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "qual": "(organization_id IN ( SELECT attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -581,9 +590,9 @@
       "tablename": "attribute_groups",
       "policyname": "attribute_groups_delete_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "DELETE",
-      "qual": "is_org_owner_or_admin(organization_id)",
+      "qual": "(organization_id IN ( SELECT attribute_groups.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
       "with_check": ""
     },
     {
@@ -591,10 +600,10 @@
       "tablename": "attribute_groups",
       "policyname": "attribute_groups_insert_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "with_check": "(organization_id IN ( SELECT attribute_groups.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
     },
     {
       "schemaname": "public",
@@ -611,10 +620,10 @@
       "tablename": "attribute_groups",
       "policyname": "attribute_groups_update_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "is_org_owner_or_admin(organization_id)",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "qual": "(organization_id IN ( SELECT attribute_groups.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -815,46 +824,6 @@
       "cmd": "SELECT",
       "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
       "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "business_calendar",
-      "policyname": "business_calendar_delete_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "DELETE",
-      "qual": "is_admin()",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "business_calendar",
-      "policyname": "business_calendar_insert_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "is_admin()"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "business_calendar",
-      "policyname": "business_calendar_select_authenticated",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "business_calendar",
-      "policyname": "business_calendar_update_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "UPDATE",
-      "qual": "is_admin()",
-      "with_check": "is_admin()"
     },
     {
       "schemaname": "public",
@@ -2698,26 +2667,6 @@
     },
     {
       "schemaname": "public",
-      "tablename": "freight_settings",
-      "policyname": "freight_settings_select_authenticated",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "freight_settings",
-      "policyname": "freight_settings_update_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "UPDATE",
-      "qual": "is_admin()",
-      "with_check": "is_admin()"
-    },
-    {
-      "schemaname": "public",
       "tablename": "frontend_telemetry",
       "policyname": "frontend_telemetry_insert_anon",
       "permissive": "PERMISSIVE",
@@ -3024,6 +2973,16 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "(is_kit_owner(kit_id, ( SELECT auth.uid() AS uid)) OR (user_id = auth.uid()))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "kit_collaborators",
+      "policyname": "rls_restrictive_kit_collaborators",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
       "with_check": ""
     },
     {
@@ -4131,9 +4090,9 @@
       "tablename": "material_types",
       "policyname": "mt_delete",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "DELETE",
-      "qual": "is_org_owner_or_admin(organization_id)",
+      "qual": "(organization_id IN ( SELECT material_types.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
       "with_check": ""
     },
     {
@@ -4141,29 +4100,29 @@
       "tablename": "material_types",
       "policyname": "mt_insert",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "with_check": "(organization_id IN ( SELECT material_types.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
     },
     {
       "schemaname": "public",
       "tablename": "material_types",
       "policyname": "mt_update",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "is_org_owner_or_admin(organization_id)",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "qual": "(organization_id IN ( SELECT material_types.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
       "tablename": "material_variations",
       "policyname": "mv_delete",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "DELETE",
-      "qual": "is_org_owner_or_admin(organization_id)",
+      "qual": "(organization_id IN ( SELECT material_variations.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
       "with_check": ""
     },
     {
@@ -4171,10 +4130,10 @@
       "tablename": "material_variations",
       "policyname": "mv_insert",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "with_check": "(organization_id IN ( SELECT material_variations.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
     },
     {
       "schemaname": "public",
@@ -4191,10 +4150,10 @@
       "tablename": "material_variations",
       "policyname": "mv_update",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "is_org_owner_or_admin(organization_id)",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "qual": "(organization_id IN ( SELECT material_variations.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -4628,6 +4587,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "notification_preferences",
+      "policyname": "rls_restrictive_notification_preferences",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "notification_templates",
       "policyname": "notification_templates_delete",
       "permissive": "PERMISSIVE",
@@ -4744,7 +4713,7 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))))))))"
+      "with_check": "(can_view_all_sales() OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (has_role(auth.uid(), 'supervisor'::app_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(auth.uid()) AS get_user_org_ids)))))))))"
     },
     {
       "schemaname": "public",
@@ -4753,7 +4722,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{public}",
       "cmd": "SELECT",
-      "qual": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))))))))",
+      "qual": "(can_view_all_sales() OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (has_role(auth.uid(), 'supervisor'::app_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(auth.uid()) AS get_user_org_ids)))))))))",
       "with_check": ""
     },
     {
@@ -4763,15 +4732,15 @@
       "permissive": "PERMISSIVE",
       "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))))))))",
-      "with_check": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))))))))"
+      "qual": "(can_view_all_sales() OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (has_role(auth.uid(), 'supervisor'::app_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(auth.uid()) AS get_user_org_ids)))))))))",
+      "with_check": "(can_view_all_sales() OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (has_role(auth.uid(), 'supervisor'::app_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(auth.uid()) AS get_user_org_ids)))))))))"
     },
     {
       "schemaname": "public",
       "tablename": "orders",
       "policyname": "orders_delete",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "DELETE",
       "qual": "is_org_owner_or_admin(organization_id)",
       "with_check": ""
@@ -4784,16 +4753,16 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (seller_id = ( SELECT auth.uid() AS uid)))"
+      "with_check": "(can_view_all_sales() OR (seller_id = auth.uid()))"
     },
     {
       "schemaname": "public",
       "tablename": "orders",
       "policyname": "orders_select",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "SELECT",
-      "qual": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT auth.uid() AS uid)))",
+      "qual": "(can_view_all_sales() OR (has_role(auth.uid(), 'supervisor'::app_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(auth.uid()) AS get_user_org_ids)))) OR (seller_id = auth.uid()))",
       "with_check": ""
     },
     {
@@ -4801,10 +4770,10 @@
       "tablename": "orders",
       "policyname": "orders_update",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT auth.uid() AS uid)))",
-      "with_check": "(( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))) OR (seller_id = ( SELECT auth.uid() AS uid)))"
+      "qual": "(can_view_all_sales() OR (has_role(auth.uid(), 'supervisor'::app_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(auth.uid()) AS get_user_org_ids)))) OR (seller_id = auth.uid()))",
+      "with_check": "(can_view_all_sales() OR (has_role(auth.uid(), 'supervisor'::app_role) AND ((organization_id IS NULL) OR (organization_id IN ( SELECT get_user_org_ids(auth.uid()) AS get_user_org_ids)))) OR (seller_id = auth.uid()))"
     },
     {
       "schemaname": "public",
@@ -5308,6 +5277,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "product_ai_content",
+      "policyname": "rls_restrictive_product_ai_content",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "product_ai_history",
       "policyname": "auth_read_product_ai_history",
       "permissive": "PERMISSIVE",
@@ -5453,7 +5432,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "((is_active = true) OR (EXISTS ( SELECT 1\n   FROM products p\n  WHERE ((p.id = product_commemorative_dates.product_id) AND (p.organization_id IN ( SELECT uo.organization_id\n           FROM user_organizations uo\n          WHERE ((uo.user_id = ( SELECT auth.uid() AS uid)) AND (uo.role = ANY (ARRAY['owner'::org_role, 'admin'::org_role])))))))))",
+      "qual": "(EXISTS ( SELECT 1\n   FROM products p\n  WHERE ((p.id = product_commemorative_dates.product_id) AND (p.organization_id IN ( SELECT uo.organization_id\n           FROM user_organizations uo\n          WHERE ((uo.user_id = ( SELECT auth.uid() AS uid)) AND (uo.role = ANY (ARRAY['owner'::org_role, 'admin'::org_role]))))))))",
       "with_check": ""
     },
     {
@@ -5471,7 +5450,7 @@
       "tablename": "product_commemorative_dates",
       "policyname": "pcd_read_public",
       "permissive": "PERMISSIVE",
-      "roles": "{anon}",
+      "roles": "{anon,authenticated}",
       "cmd": "SELECT",
       "qual": "(is_active = true)",
       "with_check": ""
@@ -5705,6 +5684,16 @@
       "cmd": "ALL",
       "qual": "true",
       "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_fiscal",
+      "policyname": "rls_restrictive_product_fiscal",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -6348,6 +6337,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "product_seo",
+      "policyname": "rls_restrictive_product_seo",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "product_similarity_group_members",
       "policyname": "psgm_public_read",
       "permissive": "PERMISSIVE",
@@ -6385,6 +6384,16 @@
       "cmd": "ALL",
       "qual": "true",
       "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_supply",
+      "policyname": "rls_restrictive_product_supply",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -6761,10 +6770,10 @@
       "tablename": "profiles",
       "policyname": "profiles_insert",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "((( SELECT auth.uid() AS uid) = user_id) AND (( SELECT auth.uid() AS uid) = id))"
+      "with_check": "((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) AND (( SELECT ( SELECT auth.uid() AS uid) AS uid) = id))"
     },
     {
       "schemaname": "public",
@@ -6781,10 +6790,10 @@
       "tablename": "profiles",
       "policyname": "profiles_update",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "(( SELECT auth.uid() AS uid) = user_id)",
-      "with_check": "(( SELECT auth.uid() AS uid) = user_id)"
+      "qual": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)",
+      "with_check": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)"
     },
     {
       "schemaname": "public",
@@ -6855,6 +6864,16 @@
       "cmd": "UPDATE",
       "qual": "(( SELECT auth.uid() AS uid) = user_id)",
       "with_check": "(( SELECT auth.uid() AS uid) = user_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "push_subscriptions",
+      "policyname": "rls_restrictive_push_subscriptions",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -6965,46 +6984,6 @@
       "cmd": "UPDATE",
       "qual": "(can_view_all_sales() OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
       "with_check": "(can_view_all_sales() OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "quote_comments",
-      "policyname": "quote_comments_delete_own_visible_quote",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "DELETE",
-      "qual": "((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = quote_comments.quote_id))))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "quote_comments",
-      "policyname": "quote_comments_insert_own_visible_quote",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = quote_comments.quote_id))))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "quote_comments",
-      "policyname": "quote_comments_select_visible_quote",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((( SELECT auth.uid() AS uid) IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = quote_comments.quote_id))))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "quote_comments",
-      "policyname": "quote_comments_update_own_visible_quote",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "UPDATE",
-      "qual": "((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = quote_comments.quote_id))))",
-      "with_check": "((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = quote_comments.quote_id))))"
     },
     {
       "schemaname": "public",
@@ -7194,16 +7173,16 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid))))"
+      "with_check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
     },
     {
       "schemaname": "public",
       "tablename": "quotes",
       "policyname": "quotes_select_scope",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "SELECT",
-      "qual": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR (assigned_to = ( SELECT auth.uid() AS uid))))",
+      "qual": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
       "with_check": ""
     },
     {
@@ -7211,10 +7190,10 @@
       "tablename": "quotes",
       "policyname": "quotes_update_scope",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR (assigned_to = ( SELECT auth.uid() AS uid))))",
-      "with_check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR (assigned_to = ( SELECT auth.uid() AS uid))))"
+      "qual": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+      "with_check": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
     },
     {
       "schemaname": "public",
@@ -7334,6 +7313,16 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "(( SELECT auth.uid() AS uid) = user_id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "recently_viewed_products",
+      "policyname": "rls_restrictive_recently_viewed_products",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
       "with_check": ""
     },
     {
@@ -7575,46 +7564,6 @@
       "cmd": "UPDATE",
       "qual": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)",
       "with_check": "(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "saved_stock_views",
-      "policyname": "saved_stock_views_delete_own",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "DELETE",
-      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "saved_stock_views",
-      "policyname": "saved_stock_views_insert_own",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "saved_stock_views",
-      "policyname": "saved_stock_views_select_own",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "saved_stock_views",
-      "policyname": "saved_stock_views_update_own",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "UPDATE",
-      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
-      "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
     },
     {
       "schemaname": "public",
@@ -7875,36 +7824,6 @@
       "cmd": "SELECT",
       "qual": "true",
       "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "shipping_boxes",
-      "policyname": "shipping_boxes_insert_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "is_admin()"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "shipping_boxes",
-      "policyname": "shipping_boxes_select_authenticated",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((deleted_at IS NULL) OR is_admin())",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "shipping_boxes",
-      "policyname": "shipping_boxes_update_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "UPDATE",
-      "qual": "is_admin()",
-      "with_check": "is_admin()"
     },
     {
       "schemaname": "public",
@@ -8191,9 +8110,9 @@
       "tablename": "supplier_attribute_definitions",
       "policyname": "supplier_attribute_definitions_delete_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "DELETE",
-      "qual": "is_org_owner_or_admin(organization_id)",
+      "qual": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
       "with_check": ""
     },
     {
@@ -8201,10 +8120,10 @@
       "tablename": "supplier_attribute_definitions",
       "policyname": "supplier_attribute_definitions_insert_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "with_check": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))"
     },
     {
       "schemaname": "public",
@@ -8221,10 +8140,10 @@
       "tablename": "supplier_attribute_definitions",
       "policyname": "supplier_attribute_definitions_update_policy",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "is_org_owner_or_admin(organization_id)",
-      "with_check": "is_org_owner_or_admin(organization_id)"
+      "qual": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -8381,9 +8300,9 @@
       "tablename": "supplier_materials",
       "policyname": "sm_delete",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "DELETE",
-      "qual": "(supplier_id IN ( SELECT s.id\n   FROM suppliers s\n  WHERE is_org_owner_or_admin(s.organization_id)))",
+      "qual": "(supplier_id IN ( SELECT suppliers.id\n   FROM suppliers\n  WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id\n           FROM profiles\n          WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
       "with_check": ""
     },
     {
@@ -8391,10 +8310,10 @@
       "tablename": "supplier_materials",
       "policyname": "sm_insert",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(supplier_id IN ( SELECT s.id\n   FROM suppliers s\n  WHERE is_org_owner_or_admin(s.organization_id)))"
+      "with_check": "(supplier_id IN ( SELECT suppliers.id\n   FROM suppliers\n  WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id\n           FROM profiles\n          WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))"
     },
     {
       "schemaname": "public",
@@ -8411,10 +8330,10 @@
       "tablename": "supplier_materials",
       "policyname": "sm_update",
       "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
+      "roles": "{public}",
       "cmd": "UPDATE",
-      "qual": "(supplier_id IN ( SELECT s.id\n   FROM suppliers s\n  WHERE is_org_owner_or_admin(s.organization_id)))",
-      "with_check": "(supplier_id IN ( SELECT s.id\n   FROM suppliers s\n  WHERE is_org_owner_or_admin(s.organization_id)))"
+      "qual": "(supplier_id IN ( SELECT suppliers.id\n   FROM suppliers\n  WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id\n           FROM profiles\n          WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -8464,26 +8383,6 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "supplier_products_raw_history_default",
-      "policyname": "hist_all_service",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "ALL",
-      "qual": "true",
-      "with_check": "true"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "supplier_products_raw_history_default",
-      "policyname": "hist_select_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -9015,6 +8914,16 @@
       "cmd": "UPDATE",
       "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
       "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "system_kill_switches",
+      "policyname": "rls_restrictive_system_kill_switches",
+      "permissive": "RESTRICTIVE",
+      "roles": "{authenticated,service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -10063,7 +9972,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'dev'::app_role))",
+      "qual": "(EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (profiles.role = 'admin'::text))))",
       "with_check": ""
     },
     {

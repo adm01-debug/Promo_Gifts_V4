@@ -24,7 +24,6 @@ import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialo
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
-import type { FreightPlan } from '@/lib/freight';
 import type { KitMakerGuideChapterId } from '@/lib/kit-builder';
 
 const KitIsometricPreview = lazy(() =>
@@ -53,8 +52,8 @@ export default function KitBuilderPage() {
     state.wizardState.currentStep,
   );
 
-  const handleExportPDF = (freightPlan?: FreightPlan | null) => {
-    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, freightPlan });
+  const handleExportPDF = () => {
+    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity });
   };
 
   // Restore unsaved edits from beforeunload backup once hydration finishes.
@@ -302,7 +301,6 @@ export default function KitBuilderPage() {
             }}
             hasContent={!!state.kitState.box || state.kitState.items.length > 0}
             isExistingKit={!!(state.currentKitId || state.autoSavedKitId)}
-            kitQuantity={state.kitQuantity}
             canUndo={actions.canUndo}
             canRedo={actions.canRedo}
             identity={state.kitState.identity}
