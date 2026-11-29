@@ -1,6 +1,6 @@
 # Auditoria — o que foi planejado e não foi implementado (2026-11-28)
 
-> **Código auditado:** `main` em `79c569792` (2026-11-28), com snapshots do banco de produção (`doufsxqlfjyuvxuezpln`) e do código gerados no mesmo dia.
+> **Código auditado:** `main` em `110dc341f` (2026-11-28), com snapshots do banco de produção (`doufsxqlfjyuvxuezpln`) e do código gerados no mesmo dia.
 > **Modo:** somente leitura. Nenhum código, schema, workflow ou dado foi alterado.
 > **Segurança:** o repositório é público. Nos itens de segurança e nos P0, a evidência técnica (arquivo, linha, forma de exploração) foi omitida aqui e entregue ao dono num anexo privado, como na auditoria de 2026-10-11.
 
@@ -12,178 +12,126 @@
 
 ## Como foi feito
 
-1. **Localização.** 98 frentes leram integralmente as fontes de planejamento: planos de 20 a 300 etapas, roadmap, backlog FT-001…FT-416, anexos A01–A11 da auditoria de 2026-10-11, ADRs, ondas de hardening, propostas SQL, drafts de migration, auditorias com recomendações, resgates de branches e PRs, CHANGELOG, READMEs de código, issues e PRs abertas no GitHub. Outras frentes varreram o próprio sistema: tabelas e funções sem uso, crons, buckets, drift entre repositório e produção, telas com "em breve", botões sem ação, flags, testes pulados e workflows desligados.
+1. **Localização.** 119 frentes leram integralmente as fontes de planejamento: planos de 20 a 300 etapas, roadmap, backlog FT-001…FT-416, anexos A01–A11 da auditoria de 2026-10-11, ADRs, ondas de hardening, propostas SQL, drafts de migration, auditorias com recomendações, resgates de branches e PRs, CHANGELOG, READMEs de código, issues e PRs abertas no GitHub. Outras frentes varreram o próprio sistema: tabelas e funções sem uso, crons, buckets, drift entre repositório e produção, telas com "em breve", botões sem ação, flags, testes pulados e workflows desligados.
 2. **Verificação.** Cada item foi conferido no código, no banco de produção e no CI, com evidência `arquivo:linha` ou comando e resultado. Documento dizendo "feito" ou checkbox marcado não valeu como prova.
 3. **Refutação.** Um segundo agente, independente, tentou provar que cada pendência já estava implementada. Só ficou o que resistiu.
-4. **Revalidação no `main` atual.** A auditoria começou no commit `5ac27db` (2026-11-20). Como entraram 241 commits até `79c569792`, um terceiro agente reconferiu as pendências contra o `main` de hoje. Os itens resolvidos nesse intervalo saíram da lista e estão registrados no fim deste arquivo.
+4. **Revalidação no `main` atual.** A auditoria começou no commit `5ac27db` (2026-11-20). Como entraram 241 commits até `79c569792` (2026-11-28), um terceiro agente reconferiu cada pendência contra esse `main`. Depois, mais 30 commits entraram até `110dc341f` (2026-11-29) — vários deles corrigindo diretamente itens P0 desta própria auditoria (preço do Kit Maker, bucket `mockup-assets`, `auth_rls_initplan`, histórico de preço); esses 14 foram reconferidos um a um com evidência direta (migration aplicada, policy viva, `get_advisors`) e saíram da lista. Os itens resolvidos nos dois cortes saíram da lista e estão registrados no fim deste arquivo.
 5. **Completude.** Um agente crítico comparou as fontes auditadas com todos os arquivos do repositório e apontou o que ficou de fora. O resultado está em "Limites desta auditoria".
 
 ## Placar
 
 | Medida | Valor |
 |---|---|
-| Itens planejados extraídos das fontes | **22674** |
-| Confirmados implementados na localização | 15652 |
-| Apontados como pendentes na localização | 6269 |
-| Derrubados pela refutação ou pela revalidação | 318 |
-| ↳ resolvidos pelos 241 commits de 2026-11-20 a 2026-11-28 | 139 |
-| **Pendências confirmadas (linhas, com repetição entre planos)** | **5951** |
-| **Entregáveis pendentes após juntar repetições** | **5951** |
-| ↳ Não iniciado | 1744 |
-| ↳ Parcial | 2391 |
-| ↳ Órfão | 635 |
-| ↳ Abandonado | 209 |
-| ↳ Não verificável | 474 |
-| ↳ Superado | 498 |
-| Severidade P0 / P1 / P2 / P3 | 84 / 565 / 2387 / 2915 |
-| Pendências revalidadas no `main` de 2026-11-28 | 3464 de 5951 |
+| Itens planejados extraídos das fontes | **24024** |
+| Confirmados implementados na localização | 16498 |
+| Apontados como pendentes na localização | 6738 |
+| Derrubados pela refutação ou pela revalidação | 421 |
+| ↳ resolvidos pelos 241 commits de 2026-11-20 a 2026-11-28 | 204 |
+| **Pendências confirmadas (linhas, com repetição entre planos)** | **6317** |
+| **Entregáveis pendentes após juntar repetições** | **4277** |
+| ↳ Não iniciado | 1352 |
+| ↳ Parcial | 1674 |
+| ↳ Órfão | 376 |
+| ↳ Abandonado | 133 |
+| ↳ Não verificável | 312 |
+| ↳ Superado | 430 |
+| Severidade P0 / P1 / P2 / P3 | 52 / 381 / 1674 / 2170 |
+| Pendências revalidadas no `main` de 2026-11-28 | 5794 de 6317 |
 
 **Status.** Não iniciado: nenhum vestígio no código. Parcial: existe parte. Órfão: o código existe, mas nada o usa. Abandonado: foi construído e depois removido ou desligado. Não verificável: depende de algo fora do repositório, como painel, aceite humano ou sistema externo. Superado: uma decisão posterior tornou o item obsoleto e ele fica só para registro.
 
 **Severidade.** P0: risco de dinheiro, segurança ou dado em produção. P1: funcionalidade prometida ao usuário ausente ou quebrada. P2: qualidade, dívida técnica ou CI. P3: documentação ou cosmético.
 
-## Pendências P0 (84)
+## Pendências P0 (52)
 
 | # | Domínio | Item | Status | O que falta |
 |---|---|---|---|---|
-| 1 | Autenticação, permissões e segurança | 20DIM D2#3 (+Onda 3) — MFA para todos os usuários internos com período de graça | Não iniciado | Estender a todas as roles internas + migration/flag de graca |
-| 2 | Autenticação, permissões e segurança | Aplicar propostas 4-7 e rotacionar credencial commitada | Não iniciado | Aplicar 4-7 e confirmar rotação no painel |
-| 3 | Autenticação, permissões e segurança | Bucket (omitido) privado com URL assinada | Não iniciado | Obter do PO o bucket e conferir em (arquivo omitido) |
-| 4 | Autenticação, permissões e segurança | Contas de teste em producao (72 de 86 perfis) sem limpeza nem isolamento | Não iniciado | Isolar suites em projeto de teste ou job de limpeza de auth.users/profiles de teste; depois revalidar metricas |
-| 5 | Autenticação, permissões e segurança | Decisao PO: repositorio privado ou publico; aprovacao obrigatoria na main | Não iniciado | Decisao. |
-| 6 | Autenticação, permissões e segurança | Inventario do alcance da service_role vazada e plano de rotacao | Não iniciado | Documento de inventario e ordem de troca |
-| 7 | Autenticação, permissões e segurança | Issue #264 Etapa 1 'Privatizacao' nunca executada | Não iniciado | Decisao do PO e execucao da privatizacao (ou registro formal de aceite do risco). |
-| 8 | Autenticação, permissões e segurança | RLS e concorrencia com dois usuarios | Não iniciado | Specs com dois usuarios |
-| 9 | Autenticação, permissões e segurança | Remover leitura publica de art-files/quotes/% | Não iniciado | Migration + rollback depois da 029 |
-| 10 | Autenticação, permissões e segurança | Rotacionar a chave service_role de producao | Não iniciado | Rotacao em janela combinada com o dono, seguindo o doc da etapa 015 |
-| 11 | Autenticação, permissões e segurança | Traces e relatórios com senha E2E deixam de ir para artefatos públicos; rotação (P0) | Não iniciado | trace/video off no CI, login fora do trace, rotacionar senha, apagar artefatos antigos, proibir upload de test-results |
-| 12 | Autenticação, permissões e segurança | Alterar Role contorna auditoria (user_roles sem trigger) | Parcial | Trigger de auditoria em user_roles ou RPC auditada. |
-| 13 | Autenticação, permissões e segurança | Credenciais Asia apenas no Vault/n8n | Parcial | Remover valor do doc e rotacionar a chave Asia ((arquivo omitido) Seguranca). |
-| 14 | Autenticação, permissões e segurança | Gitleaks: secrets no historico — triagem/rotacao | Parcial | Baixar artifact, triar findings, rotacionar o que for valido, ajustar (arquivo omitido) via PR |
-| 15 | Autenticação, permissões e segurança | M1 — credencial SM sem hardcode | Parcial | Rotacionar a credencial SO MARCAS e remover o valor do doc/historico. |
-| 16 | Autenticação, permissões e segurança | Propriedade, compartilhamento e isolamento (RLS) | Parcial | Teste RLS com duas contas de teste (dono x outro vendedor) |
-| 17 | Autenticação, permissões e segurança | Repo privado vs publico; CodeQL fail-on high; aprovacao obrigatoria na main | Parcial | Decisao do PO sobre visibilidade e aprovacao >=1. |
-| 18 | Autenticação, permissões e segurança | Rotacionar service_role vazada no histórico | Parcial | Confirmar rotação e alerta fechado no GitHub. |
-| 19 | Autenticação, permissões e segurança | Triagem completa de #1341 (gitleaks) | Parcial | Categorizar achados (inclusive #2261) |
-| 20 | Autenticação, permissões e segurança | Anonimização LGPD — prova E2E | Não verificável | Execução E2E documentada em sandbox |
-| 21 | Autenticação, permissões e segurança | Aplicar 4–7 e rotacionar service_role de scripts/kit-enrichment | Não verificável | Confirmar rotação no painel; aplicar 4–7. |
-| 22 | Autenticação, permissões e segurança | Decisao PO: janela de rotacao da credencial de producao | Não verificável | Decisao registrada. |
-| 23 | Autenticação, permissões e segurança | Funcao que repassa (...) a qualquer host sem limite de carga | Não verificável | Acesso ao relatorio restrito do PO |
-| 24 | Autenticação, permissões e segurança | Incidente DDL fora do fluxo: PITR do backup apagado e rotacao de credenciais | Não verificável | Decisao de restauracao e prova de rotacao. |
-| 25 | Autenticação, permissões e segurança | Registrar e encerrar rotacao das credenciais vazadas (AQ-013/050, IN-072) | Não verificável | Recibos e fechamento. |
-| 26 | Autenticação, permissões e segurança | Remediar achados reais de #1341 | Não verificável | Categorizar e rotacionar |
-| 27 | Autenticação, permissões e segurança | Revogar/rotacionar secret historico achado pelo Gitleaks (issue #2261) | Não verificável | Confirmar rotacao do segredo e fechar #2261 com evidencia. |
-| 28 | Autenticação, permissões e segurança | Rotacao da chave service_role do Supabase | Não verificável | Dono marcar janela; rotacionar no Supabase e atualizar secrets GitHub/edge. |
-| 29 | Autenticação, permissões e segurança | Rotacao da service_role e segredos (0 em 90d) | Não verificável | Conferir painel e registrar rotacao. |
-| 30 | Autenticação, permissões e segurança | Rotacao das credenciais do .env exposto (issue #76, 5 sistemas) | Não verificável | Execucao da rotacao nos paineis externos pelo dono + registro + fechar #76; nao ha como ler os paineis |
-| 31 | Autenticação, permissões e segurança | Rotacao das credenciais expostas no incidente .env (abr/2026) | Não verificável | Registro datado da rotacao de cada credencial (recibo) e fechamento do incidente. |
-| 32 | Autenticação, permissões e segurança | Rotacionar PAT da VPS (commit fantasma) | Não verificável | Confirmacao do dono |
-| 33 | Autenticação, permissões e segurança | Rotacionar credencial de producao versionada no repo (MK-008) | Não verificável | Recibo de rotacao + gitleaks verde. |
-| 34 | Autenticação, permissões e segurança | Rotacionar segredo historico apontado pelo gitleaks (issue #2261) | Não verificável | Confirmar rotacao e fechar issue #2261. |
-| 35 | Autenticação, permissões e segurança | Rotacionar service_role vazada no historico git | Não verificável | Confirmacao de rotacao no painel/projeto. |
-| 36 | Autenticação, permissões e segurança | Rotacionar token Cloudflare Stream exposto em COMMENT ON | Não verificável | Rotacao no painel Cloudflare + registro |
-| 37 | Autenticação, permissões e segurança | Rotacionar/revogar chave do projeto legado pqpdolkaeqlyzpdpbizo | Não verificável | Confirmacao do dono no painel do projeto legado. |
-| 38 | Autenticação, permissões e segurança | Rotar a service_role do projeto canonico | Não verificável | Confirmacao escrita do PO da rotacao + linha datada em (arquivo omitido); sem isso a chave exposta em repo publico pode seguir valida ate 2036. |
-| 39 | Autenticação, permissões e segurança | Rotação de service_role exposta em commits históricos | Não verificável | Confirmar no painel Supabase se a chave foi regenerada e atualizar o secret no GitHub; remover a marca 'rotacao pendente' do (arquivo omitido). |
-| 40 | Autenticação, permissões e segurança | Runbook P0 de rotacao de credenciais | Não verificável | Acesso ao relatorio restrito + prova de rotacao |
-| 41 | Autenticação, permissões e segurança | Service_role do projeto legado vazada no historico git | Não verificável | Recibo de rotacao. |
-| 42 | Autenticação, permissões e segurança | enable_signup=false e anonymous=false no painel de producao | Não verificável | Conferir painel Auth de producao |
-| 43 | Banco de dados, migrations e RLS | Aplicar migration restritiva RPC-only apos autorizacao | Não iniciado | Promover draft para supabase/migrations e aplicar via workflow oficial com aprovacao. |
-| 44 | Banco de dados, migrations e RLS | Corrigir listagem ampla do bucket mockup-assets | Não iniciado | Aplicar a migration pendente; qualquer autenticado lista/lê arquivos de todos. |
-| 45 | Banco de dados, migrations e RLS | 122 migrations orfas (arquivo no repo sem recibo no ledger) e 78 rollbacks faltantes | Parcial | Decisao do dono (custo) + rollbacks/marcacao legado + aplicacao via db-apply-migration.yml |
-| 46 | Banco de dados, migrations e RLS | Aplicar 20261008230000 e 20260928212000/213000 | Parcial | Workflow E15 com recibo. |
-| 47 | Banco de dados, migrations e RLS | Auditar contratos e seguranca do banco do modulo | Parcial | Testes RLS negativos com duas contas em ambiente autorizado |
-| 48 | Banco de dados, migrations e RLS | ENG E7 Aplicar itens aprovados via db-apply-migration | Parcial | Aplicar as migrations restantes do Pacote #2 (inclui revoke de mcp_kv_get) |
-| 49 | Banco de dados, migrations e RLS | Permissoes legadas deixam caminho de escrita fora do CAS (membro da org apaga itens) | Parcial | Promover e aplicar draft via (arquivo omitido) com autorizacao do dono. |
-| 50 | Banco de dados, migrations e RLS | tests/p0/rls-data-integrity.test.ts: 5 casos P0 de RLS pendentes (2 skip + 3 todo) | Parcial | Implementar os 5 casos (exigem schema de teste com seeds, :9) |
-| 51 | Banco de dados, migrations e RLS | Confirmar PITR/backups no painel (status, retencao, RPO) | Não verificável | Acao humana no painel Supabase; ate la, sem rede de seguranca de dados conhecida. |
-| 52 | CI, workflows e gates | Bloquear fallback para Supabase de producao em workflows de teste | Parcial | Remover fallback dos 20 restantes e falhar/inconclusivo sem secret de teste |
-| 53 | CI, workflows e gates | Fechar bypass de admin no ruleset 16764622 | Parcial | bypass_mode mudou de 'always' para 'pull_request', mas o bypass segue e aprovacoes = 0 (criterio: bypass [] e aprov 1). Acao do PO. |
-| 54 | Clientes, CRM e integrações | tests/p0/webhooks-resilience.test.ts: 9 testes P0 de webhooks (6 skip + 3 todo) | Não iniciado | Escrever/destravar os 9 casos; idempotência e HMAC são risco de dado/segurança |
-| 55 | Edge functions | SSRF em connection-test-runner: validar URL de n8n/webhook com validateExternalUrl | Não iniciado | Chamar validateExternalUrl (com resolucao DNS) antes de cada fetch em pingN8n/pingWebhook e recusar http:// em producao. |
-| 56 | Edge functions | Exclusao das 6 edges orfas em producao | Não verificável | Listar edges publicadas com acesso Management API |
-| 57 | Estoque, fornecedores e frete | SPOT feed Stocks a cada 30 min | Parcial | Fetch real do feed Stocks parou; estoque mostrado ao vendedor tem ~5 meses. Reativar ingestao de Stocks e monitorar idade do stock_data. |
-| 58 | Infraestrutura, deploy e observabilidade | 20DIM D4#1 = D8#2 (+Top-10 #6) — Confirmar PITR/backups; restore teste trimestral | Não iniciado | PO confirmar PITR + script/workflow de restore em projeto efemero |
-| 59 | Infraestrutura, deploy e observabilidade | Deploys Vercel falhando de forma recorrente (issue-balde #1867) | Não iniciado | Diagnosticar e eliminar falhas de deploy de producao; fechar #1867. |
-| 60 | Infraestrutura, deploy e observabilidade | P50 #015 Provar backup, restauração e rollback | Parcial | Exercicio de restore com recibo |
-| 61 | Infraestrutura, deploy e observabilidade | Tema — Restore/PITR/rollback nunca exercitados (= PCB-015/060) | Parcial | Exercicio + relatorio |
-| 62 | Infraestrutura, deploy e observabilidade | VALIDACAO_BACKUP_ROLLBACK — backup lógico de dados, restore automatizado, PITR e rollback de Edge/canário | Parcial | Backup de dados + restore automatizado |
-| 63 | Infraestrutura, deploy e observabilidade | Comprovar backup/PITR e exercicio de restore | Não verificável | Drill executado e registrado. |
-| 64 | Infraestrutura, deploy e observabilidade | Confirmar PITR e retencao | Não verificável | Confirmacao do PO (PITR, retencao, ultimo backup, RPO) registrada. |
-| 65 | Infraestrutura, deploy e observabilidade | E03 — confirmar PITR/backup no painel Supabase | Não verificável | PO registrar PITR sim/não, retenção, último backup e RPO |
-| 66 | Infraestrutura, deploy e observabilidade | PITR/backup do banco de producao | Não verificável | Conferir Dashboard > Backups e registrar |
-| 67 | Kit Maker (montador de kits) | Preco autoritativo do Kit Maker no servidor | Não iniciado | Migration recalculando preco no servidor. |
-| 68 | Kit Maker (montador de kits) | 117 Calcular custo da personalização | Parcial | Falha de preço ≠ custo zero; revalidação no servidor |
-| 69 | Kit Maker (montador de kits) | 119 Confirmar configuração sem falso sucesso | Parcial | Campos obrigatórios, status invalidado por mudança |
-| 70 | Kit Maker (montador de kits) | 135 Revalidar preços antes do orçamento | Parcial | Validação autoritativa na transação, UX de confirmar |
-| 71 | Kit Maker (montador de kits) | 146 Implementar validações impeditivas e observações | Parcial | Categorias de validação, links de correção, personalização válida |
-| 72 | Kit Maker (montador de kits) | Aplicar precisão e arredondamento monetário | Parcial | Sub .01 utilitário único; .03 arredondamento por parcela; .04 paridade PG; .08 negativos/não finitos; .09 doc de centavos; .10 testes de soma extensa. |
-| 73 | Kit Maker (montador de kits) | Definir a fonte autoritativa de preço do Kit Maker | Parcial | Sub .09/.10 contrato documentado e remoção do fallback para base_price; .04 faixas; .06 unidade/condição; .08 vigência/moeda. |
-| 74 | Kit Maker (montador de kits) | Kit Maker: bloquear personalizacao sem preco e revalidar preco/minimo no servidor | Parcial | Revalidacao server-side de preco e minimo. |
-| 75 | Kit Maker (montador de kits) | Pedido mínimo, múltiplos, prazo, desconto | Parcial | Múltiplos, prazo, desconto e validação no servidor |
-| 76 | Kit Maker (montador de kits) | Revalidar preço no servidor antes do orçamento | Parcial | Recalcular preço na RPC (migration aprovada) |
-| 77 | Kit Maker (montador de kits) | Revalidar preços antes do orçamento | Parcial | Sub .01 revisão/momento da estimativa; .04 confirmação guiada do novo preço (hoje só erro); .07 validação no servidor/transação; .09 registrar valores aprovados; .10 teste de concorrência. |
-| 78 | Revista (Magazine) | Contrato RPC-only do Magazine (MR-001) | Órfão | Promover para supabase/migrations e aplicar via E15. |
-| 79 | Orçamentos | Comprovar orcamento ponta a ponta | Não iniciado | Orcamento real com usuario de teste e readback |
-| 80 | Orçamentos | Orcamento real ponta a ponta | Não iniciado | Executar e anexar consultas |
-| 81 | Orçamentos | Trigger BEFORE DELETE protegendo cotacao aprovada/convertida | Não iniciado | Migration + rollback (aprovacao DDL) |
-| 82 | Orçamentos | Confirmar preco e validade comercial | Parcial | Validacao no servidor; validade |
-| 83 | Orçamentos | Preco e validade comercial no servidor | Parcial | Revalidacao atomica no servidor, politica de desconto e validade da proposta |
-| 84 | Testes, QA e E2E | e2e/flows/p0/01..05: 15 fluxos P0 Playwright todos test.skip | Não iniciado | Implementar UX de degradação e destravar os 15 specs; 01/02 ainda navegam para /catalogo (rota inexistente), 05 para /admin/diagnostico (inexistente), 03 para /orcamento-publico (inexistente) |
+| 1 | Autenticação, permissões e segurança | Buckets mockup-assets e avatars continuam públicos, apesar de docs internos dizerem o contrário | Não iniciado | Tornar os buckets privados, trocar getPublicUrl por createSignedUrl ((arquivo omitido), generate-mockup) e corrigir/justificar (arquivo omitido), que afirma não haver bucket público. |
+| 2 | Autenticação, permissões e segurança | Contas de teste em producao (72 de 86 perfis) sem limpeza nem isolamento | Não iniciado | Isolar suites em projeto de teste ou job de limpeza de auth.users/profiles de teste; depois revalidar metricas |
+| 3 | Autenticação, permissões e segurança | MFA obrigatório prometido para todos os usuários internos, mas só vale para supervisor e acima | Não iniciado | Estender mfaRequired a vendedores/agentes com período de graça (decisão de segurança do dono); hoje quem não é supervisor+ nunca é obrigado a usar MFA. |
+| 4 | Autenticação, permissões e segurança | Nunca existiu uma suíte de teste real com 2 usuários / 2 organizações para provar isolamento de dados (RLS) | Não iniciado | Criar specs com duas contas de teste simultâneas (dono x outro vendedor) comprovando que RLS bloqueia acesso cruzado; hoje todos os projetos de e2e usam o mesmo (arquivo omitido)on. |
+| 5 | Autenticação, permissões e segurança | Remover leitura publica de art-files/quotes/% | Não iniciado | Migration + rollback depois da 029 |
+| 6 | Autenticação, permissões e segurança | Repositório segue público apesar de SECURITY.md dizer "sistema interno restrito" — decisão nunca tomada | Não iniciado | Decisão do dono (issue #264 aberta desde antes do delta): tornar privado ou ajustar a política declarada; hoje código, workflows e docs internos ficam expostos publicamente. |
+| 7 | Autenticação, permissões e segurança | Traces e relatórios com senha E2E deixam de ir para artefatos públicos; rotação (P0) | Não iniciado | trace/video off no CI, login fora do trace, rotacionar senha, apagar artefatos antigos, proibir upload de test-results |
+| 8 | Autenticação, permissões e segurança | Alterar Role contorna auditoria (user_roles sem trigger) | Parcial | Trigger de auditoria em user_roles ou RPC auditada. |
+| 9 | Autenticação, permissões e segurança | Credenciais Asia apenas no Vault/n8n | Parcial | Remover valor do doc e rotacionar a chave Asia ((arquivo omitido) Seguranca). |
+| 10 | Autenticação, permissões e segurança | M1 — credencial SM sem hardcode | Parcial | Rotacionar a credencial SO MARCAS e remover o valor do doc/historico. |
+| 11 | Autenticação, permissões e segurança | PR #4213 gate Q05 de RLS sensivel e fechamento do anon em 6 tabelas nao entregue | Parcial | Rebase (conflito em (arquivo omitido)), recibo no sync log, CI verde, aprovacao do dono e aplicacao da migration; efeito em producao NAO VERIFICADO pela propria PR |
+| 12 | Autenticação, permissões e segurança | Triagem completa do gitleaks (issue #1341) nunca foi concluída | Parcial | Categorizar todos os achados históricos do gitleaks e tratar cada um (rotacionar ou descartar); hoje só a issue #2261 segue aberta sem triagem fechada. |
+| 13 | Autenticação, permissões e segurança | Anonimização LGPD — prova E2E | Não verificável | Execução E2E documentada em sandbox |
+| 14 | Autenticação, permissões e segurança | Chave service_role de produção (e do projeto legado) exposta no histórico do Git — rotação nunca confirmada com recibo | Não verificável | Dono precisa: (1) marcar janela de rotação, (2) rotacionar no Supabase e atualizar o secret no GitHub/edges, (3) registrar a data em (arquivo omitido) e (4) fechar a issue #2261. É o item mais repetido de toda a auditoria (20 planos diferentes) e continua sem evidência de execução. |
+| 15 | Autenticação, permissões e segurança | Configuração real do Supabase Auth (signup desabilitado, HIBP, JWT expiry, rate limit, sessão) nunca foi confirmada no painel de produção | Não verificável | Ler a configuração via painel/Management API (hoje indisponível por SQL) e confirmar: enable_signup=false, enable_anonymous=false, verificação HIBP, expiração de JWT/sessão e rotação de refresh token. |
+| 16 | Autenticação, permissões e segurança | Credencial de produção commitada em scripts/kit-enrichment sem rotação confirmada | Não verificável | Confirmar no painel se a service_role usada nos scripts (arquivo omitido) foi rotacionada; sem isso a chave exposta pode seguir válida. |
+| 17 | Autenticação, permissões e segurança | Funcao que repassa (...) a qualquer host sem limite de carga | Não verificável | Acesso ao relatorio restrito do PO |
+| 18 | Autenticação, permissões e segurança | Incidente DDL fora do fluxo: PITR do backup apagado e rotacao de credenciais | Não verificável | Decisao de restauracao e prova de rotacao. |
+| 19 | Autenticação, permissões e segurança | Rotacao das credenciais do .env exposto (issue #76, 5 sistemas) | Não verificável | Execucao da rotacao nos paineis externos pelo dono + registro + fechar #76; nao ha como ler os paineis |
+| 20 | Autenticação, permissões e segurança | Rotacionar PAT da VPS (commit fantasma) | Não verificável | Confirmacao do dono |
+| 21 | Autenticação, permissões e segurança | Rotacionar token Cloudflare Stream exposto em COMMENT ON | Não verificável | Rotacao no painel Cloudflare + registro |
+| 22 | Banco de dados, migrations e RLS | Aplicar migration restritiva RPC-only apos autorizacao | Não iniciado | Promover draft para supabase/migrations e aplicar via workflow oficial com aprovacao. |
+| 23 | Banco de dados, migrations e RLS | Pacotes de Aprovacao #1/#2 (setembro/2026): REVOKE de zapp_catalog_stats() para authenticated nunca aplicado | Não iniciado | Decisao/aprovacao formal do dono por item ou pacote; reaplicar o REVOKE via migration (fluxo (arquivo omitido)) e reconciliar o ledger. |
+| 24 | Banco de dados, migrations e RLS | Aplicar 20261008230000 e 20260928212000/213000 | Parcial | Workflow E15 com recibo. |
+| 25 | Banco de dados, migrations e RLS | Aplicar o segundo pacote de correções de banco já aprovadas pelo dono | Parcial | Aplicar (ou descartar formalmente) as 6 migrations restantes desse pacote já aprovado, que continuam só no repositório sem chegar a produção. |
+| 26 | Banco de dados, migrations e RLS | Auditar contratos e seguranca do banco do modulo | Parcial | Testes RLS negativos com duas contas em ambiente autorizado |
+| 27 | Banco de dados, migrations e RLS | Mais de 100 migrations existem só no repositório, sem registro oficial, travando o processo de verificação | Parcial | Decisão do dono sobre o custo de regularizar essas ~112 migrations (das quais 88 sem plano de reversão): aplicar lote de regularização ou marcá-las formalmente como legado. |
+| 28 | Banco de dados, migrations e RLS | Permissoes legadas deixam caminho de escrita fora do CAS (membro da org apaga itens) | Parcial | Promover e aplicar draft via (arquivo omitido) com autorizacao do dono. |
+| 29 | Banco de dados, migrations e RLS | tests/p0/rls-data-integrity.test.ts: 5 casos P0 de RLS pendentes (2 skip + 3 todo) | Parcial | Implementar os 5 casos (exigem schema de teste com seeds, :9) |
+| 30 | Banco de dados, migrations e RLS | Confirmar PITR/backups no painel (status, retencao, RPO) | Não verificável | Acao humana no painel Supabase; ate la, sem rede de seguranca de dados conhecida. |
+| 31 | CI, workflows e gates | Ruleset da main permite bypass de admin e exige 0 aprovações humanas | Parcial | Zerar os bypass_actors do ruleset 16764622 e definir required_approving_review_count >= 1 (hoje é 0); decisão do dono. |
+| 32 | CI, workflows e gates | Testes/CI continuam caindo no banco de PRODUÇÃO (fallback hardcoded) | Parcial | Remover os fallbacks hardcoded para o banco de produção (doufsxqlfjyuvxuezpln) em ~20 workflows de teste/E2E e passar a usar um projeto de staging dedicado. |
+| 33 | Clientes, CRM e integrações | tests/p0/webhooks-resilience.test.ts: 9 testes P0 de webhooks (6 skip + 3 todo) | Não iniciado | Escrever/destravar os 9 casos; idempotência e HMAC são risco de dado/segurança |
+| 34 | Edge functions | Sem proteção contra SSRF (validateExternalUrl) nos fetches externos das edges | Não iniciado | Chamar validateExternalUrl (com resolução DNS, bloqueio de IP privado/metadata) antes de cada fetch em pingN8n/pingWebhook/pingBitrix em (arquivo omitido), e dentro do wrapper central (arquivo omitido)/fetchWithBreaker; hoje nenhum dos dois chama essa validação. |
+| 35 | Estoque, fornecedores e frete | Estoque da SPOT com ~5 meses de atraso (sync nunca retomado) | Abandonado | O job fast-sync roda e 'sucede', mas só relê supplier_products_raw.stock_data, que parou de ser atualizado há ~5 meses; reativar a ingestão real do feed Stocks da SPOT (não só o re-sync interno) e monitorar a idade do dado. |
+| 36 | Infraestrutura, deploy e observabilidade | Backup/PITR do banco de produção nunca foi confirmado nem testado de verdade | Não iniciado | Confirmar no painel Supabase se PITR/backup automático está ativo (retenção, último backup, RPO) e executar - não só agendar lembrete - um teste de restore trimestral com evidência registrada. |
+| 37 | Infraestrutura, deploy e observabilidade | Deploys Vercel falhando de forma recorrente (issue-balde #1867) | Não iniciado | Diagnosticar e eliminar falhas de deploy de producao; fechar #1867. |
+| 38 | Kit Maker (montador de kits) | Arredondamento monetário do kit sem política nem paridade com o banco | Parcial | Usa Math.round(x*100)/100 em número de ponto flutuante, sem política de arredondamento por parcela, sem paridade com o cálculo em Postgres e sem teste de soma longa — risco de diferença de centavos em escala. |
+| 39 | Kit Maker (montador de kits) | Checklist de validação do orçamento usa correspondência de texto, não regras tipadas | Parcial | hasError compara substring de mensagem de erro em vez de categorias de validação; faltam links de correção e sanitização explícita das observações do cliente. |
+| 40 | Kit Maker (montador de kits) | Configuração de personalização pode ser confirmada sem validação real (falso sucesso) | Parcial | Falta confirmação explícita separada da prévia, invalidação ao mudar técnica/área/versão e sincronização com o autosave após confirmar. |
+| 41 | Kit Maker (montador de kits) | Falha ao buscar preço da personalização é tratada como custo zero | Parcial | price-calculator.ts ainda retorna 0 quando falha a busca de preço da personalização, em vez de bloquear o fluxo; falta também revalidação no servidor. |
+| 42 | Kit Maker (montador de kits) | Mínimo, múltiplos, prazo e desconto do pedido não são validados no servidor | Parcial | Só o pedido mínimo é checado, e apenas no cliente; múltiplos comerciais, prazo e desconto (fixo em 0) continuam sem validação server-side. |
+| 43 | Kit Maker (montador de kits) | Pedido mínimo, múltiplos, prazo, desconto | Parcial | Múltiplos, prazo, desconto e validação no servidor |
+| 44 | Kit Maker (montador de kits) | Preço do kit ainda cai para base_price sem contrato único definido | Parcial | useKitBuilderTransformers.ts continua usando sale_price ?? base_price como fallback silencioso; falta decisão formal do dono sobre a fonte autoritativa de preço. |
+| 45 | Kit Maker (montador de kits) | Preço do kit nunca é revalidado no servidor antes do orçamento | Parcial | A RPC create_kit_quote_transactional continua sem recalcular preço/mínimo no servidor; a validação (validateKitPricesForQuote) existe só no cliente, abrindo brecha para o preço ser manipulado antes de chegar ao servidor. |
+| 46 | Revista (Magazine) | Banco ainda permite alterar revistas direto por SQL, driblando as regras do app (contrato RPC-only não aplicado) | Órfão | O draft de migration que bloqueia DELETE/INSERT/UPDATE direto em magazines/magazine_items (forçando uso só das RPCs *_v2) nunca foi promovido; as policies ainda liberam DML direto para o owner. Falta autorização do dono, aplicar via (arquivo omitido) e homologar o undo concorrente. |
+| 47 | Orçamentos | Banco aceita transições de status proibidas em orçamentos | Não iniciado | Criar migration com trigger que valide o par (de->para) de status, cobrindo as 54 transições hoje permitidas indevidamente (ex.: cancelled->approved). |
+| 48 | Orçamentos | Desconto acima da alçada do vendedor não aciona aprovação do gerente | Não iniciado | Ligar a coluna approval_required_above ao fluxo do builder (hoje nenhum uso fora de types.ts) e adicionar o campo da alçada na tela /admin/limites-desconto. |
+| 49 | Orçamentos | Orçamento de kit nunca executado ponta a ponta com usuário real | Não iniciado | Executar o fluxo de orçamento de kit com usuário de teste real e anexar o readback (SQL) comprovando a gravação; a tabela de produção segue vazia e nenhum E2E chama a RPC transacional. |
+| 50 | Orçamentos | Sem trava contra exclusão de orçamento já aprovado/convertido | Não iniciado | Criar migration com trigger BEFORE DELETE em public.quotes protegendo status approved/converted (hoje inexistente), auditar o ON DELETE CASCADE em quote_items e só então tratar a mensagem na exclusão em massa. |
+| 51 | Orçamentos | Preço do orçamento de kit validado só no cliente — PR de correção no servidor travada | Parcial | PR #4215 (preço validado no servidor) existe mas não foi mergeada; aplicar a migration 20261128160000 via (arquivo omitido). Até lá, um payload adulterado pode gravar orçamento abaixo do catálogo. |
+| 52 | Testes, QA e E2E | Os 15 testes E2E P0 (Playwright) de degradação estão todos pulados, sem nenhum ativo | Não iniciado | Implementar o comportamento de degradação esperado (cache com aviso, fila de retry, etc.) e destravar os 15 testes; parte deles ainda navega para rotas que não existem no sistema. |
 
 ## Resumo por domínio
 
 | Domínio | Pendentes | Não iniciado | Parcial | Órfão | Abandonado | Não verificável | Superado | P0 | P1 |
 |---|---|---|---|---|---|---|---|---|---|
-| [Banco de dados, migrations e RLS](dominios/banco-migrations-rls.md) | 698 | 211 | 317 | 6 | 15 | 27 | 122 | 9 | 66 |
-| [Testes, QA e E2E](dominios/testes-qa-e2e.md) | 564 | 174 | 265 | 23 | 22 | 42 | 38 | 1 | 41 |
-| [Documentação, governança e processo](dominios/docs-governanca-processo.md) | 555 | 225 | 198 | 1 | 17 | 44 | 70 | 0 | 3 |
-| [CI, workflows e gates](dominios/ci-workflows-gates.md) | 514 | 191 | 220 | 14 | 16 | 17 | 56 | 2 | 19 |
-| [Kit Maker (montador de kits)](dominios/kit-maker.md) | 430 | 61 | 310 | 50 | 1 | 4 | 4 | 11 | 79 |
-| [Autenticação, permissões e segurança](dominios/auth-rbac-seguranca.md) | 416 | 118 | 135 | 26 | 8 | 87 | 42 | 42 | 100 |
-| [Catálogo de produtos e pipeline Medallion](dominios/catalogo-produtos-medallion.md) | 416 | 116 | 108 | 115 | 33 | 12 | 32 | 0 | 24 |
-| [Interface, design, acessibilidade e mobile](dominios/ui-design-a11y-mobile.md) | 351 | 86 | 147 | 55 | 10 | 25 | 28 | 0 | 0 |
-| [Infraestrutura, deploy e observabilidade](dominios/infra-deploy-observabilidade.md) | 339 | 103 | 103 | 12 | 4 | 103 | 14 | 9 | 28 |
-| [Edge functions](dominios/edge-functions.md) | 288 | 79 | 119 | 46 | 13 | 19 | 12 | 2 | 30 |
-| [Orçamentos](dominios/orcamentos-quotes.md) | 278 | 100 | 72 | 63 | 13 | 3 | 27 | 5 | 56 |
-| [Mockup, Magic Up e IA](dominios/mockup-magicup-ia.md) | 224 | 69 | 93 | 47 | 5 | 3 | 7 | 0 | 35 |
-| [Estoque, fornecedores e frete](dominios/estoque-fornecedores-frete.md) | 190 | 47 | 70 | 28 | 17 | 18 | 10 | 1 | 32 |
-| [Clientes, CRM e integrações](dominios/clientes-crm-integracoes.md) | 172 | 42 | 53 | 26 | 13 | 29 | 9 | 1 | 25 |
-| [Outros](dominios/outro.md) | 163 | 24 | 29 | 79 | 6 | 17 | 8 | 0 | 2 |
-| [Revista (Magazine)](dominios/magazine-revista.md) | 134 | 38 | 57 | 16 | 10 | 7 | 6 | 1 | 6 |
-| [Notificações e comunicação](dominios/notificacoes-comunicacao.md) | 114 | 36 | 43 | 15 | 2 | 13 | 5 | 0 | 9 |
-| [BI, inteligência e relatórios](dominios/bi-inteligencia-relatorios.md) | 105 | 24 | 52 | 13 | 4 | 4 | 8 | 0 | 10 |
+| [Banco de dados, migrations e RLS](dominios/banco-migrations-rls.md) | 625 | 191 | 275 | 10 | 8 | 24 | 117 | 9 | 63 |
+| [Documentação, governança e processo](dominios/docs-governanca-processo.md) | 509 | 223 | 161 | 1 | 14 | 40 | 70 | 0 | 3 |
+| [CI, workflows e gates](dominios/ci-workflows-gates.md) | 419 | 162 | 178 | 9 | 10 | 8 | 52 | 2 | 15 |
+| [Testes, QA e E2E](dominios/testes-qa-e2e.md) | 393 | 136 | 167 | 20 | 17 | 30 | 23 | 1 | 28 |
+| [Kit Maker (montador de kits)](dominios/kit-maker.md) | 336 | 40 | 262 | 25 | 1 | 3 | 5 | 8 | 49 |
+| [Catálogo de produtos e pipeline Medallion](dominios/catalogo-produtos-medallion.md) | 319 | 93 | 89 | 66 | 30 | 10 | 31 | 0 | 19 |
+| [Interface, design, acessibilidade e mobile](dominios/ui-design-a11y-mobile.md) | 267 | 82 | 88 | 43 | 10 | 19 | 25 | 0 | 0 |
+| [Autenticação, permissões e segurança](dominios/auth-rbac-seguranca.md) | 256 | 78 | 81 | 18 | 6 | 44 | 29 | 21 | 66 |
+| [Infraestrutura, deploy e observabilidade](dominios/infra-deploy-observabilidade.md) | 221 | 73 | 59 | 10 | 4 | 62 | 13 | 2 | 13 |
+| [Orçamentos](dominios/orcamentos-quotes.md) | 191 | 77 | 51 | 38 | 5 | 2 | 18 | 5 | 42 |
+| [Edge functions](dominios/edge-functions.md) | 143 | 51 | 55 | 17 | 5 | 10 | 5 | 1 | 17 |
+| [Outros](dominios/outro.md) | 124 | 11 | 27 | 56 | 4 | 17 | 9 | 0 | 2 |
+| [Mockup, Magic Up e IA](dominios/mockup-magicup-ia.md) | 106 | 35 | 45 | 14 | 4 | 3 | 5 | 0 | 18 |
+| [Estoque, fornecedores e frete](dominios/estoque-fornecedores-frete.md) | 97 | 22 | 36 | 13 | 6 | 13 | 7 | 1 | 14 |
+| [Clientes, CRM e integrações](dominios/clientes-crm-integracoes.md) | 92 | 24 | 29 | 14 | 6 | 15 | 4 | 1 | 17 |
+| [BI, inteligência e relatórios](dominios/bi-inteligencia-relatorios.md) | 66 | 15 | 31 | 8 | 1 | 3 | 8 | 0 | 6 |
+| [Notificações e comunicação](dominios/notificacoes-comunicacao.md) | 60 | 25 | 15 | 8 | 1 | 7 | 4 | 0 | 6 |
+| [Revista (Magazine)](dominios/magazine-revista.md) | 53 | 14 | 25 | 6 | 1 | 2 | 5 | 1 | 3 |
 
 ## Limites desta auditoria
 
 O limite de uso dos agentes foi atingido duas vezes durante a execução. O que ficou de fora está listado aqui, sem omissão.
 
-- **Revalidação incompleta.** 34 de 76 lotes não foram reconferidos no `main` de 2026-11-28, somando 2708 pendências. Elas continuam valendo pela verificação dupla feita em `5ac27db` (2026-11-20). A coluna "Verificado em" de cada tabela diz qual foi a data. Lotes: `catalogo-produtos-medallion-05`, `ci-workflows-gates-02`, `ci-workflows-gates-03`, `ci-workflows-gates-04`, `ci-workflows-gates-05`, `ci-workflows-gates-06`, `docs-governanca-processo-01`, `docs-governanca-processo-02`, `docs-governanca-processo-03`, `docs-governanca-processo-04`, `docs-governanca-processo-05`, `docs-governanca-processo-06`, `docs-governanca-processo-07`, `edge-functions-01`, `edge-functions-02`, `edge-functions-03`, `edge-functions-04`, `infra-deploy-observabilidade-02`, `infra-deploy-observabilidade-03`, `kit-maker-01`, `kit-maker-02`, `kit-maker-03`, `kit-maker-04`, `kit-maker-05`, `magazine-revista-01`, `magazine-revista-02`, `mockup-magicup-ia-02`, `testes-qa-e2e-01`, `testes-qa-e2e-02`, `testes-qa-e2e-03`, `testes-qa-e2e-05`, `testes-qa-e2e-07`, `ui-design-a11y-mobile-01`, `ui-design-a11y-mobile-02`.
-- **Fontes novas não auditadas.** O agente crítico apontou 23 fontes que nenhuma frente cobriu. 3 foram auditadas e entraram nas tabelas. As 20 restantes ficaram de fora:
-  - `w3-qa300-onda2`: Onda 2 (fluxos principais quebrados) do plano QA de 2026-11-23, nao coberto. Arquivos: docs/qa/04-PLANO.md (linhas 1836-2649: ONDA 2, Blocos 2.A-2.G, etapas 063-092), docs/qa/05-PROGRESSO.md (linhas 97-225 + Evidencias das etapas 063-092), docs/qa/03-ACHADOS.md (ACH-022, ACH-027..ACH-029, ACH-033..ACH-035, ACH-046..ACH-048, ACH-084), docs/qa/telas-sem-estado-de-erro.md
-  - `w3-qa300-onda3`: Onda 3 do plano QA (integridade e regras de negocio), nao coberta. Arquivos: docs/qa/04-PLANO.md (linhas 2650-4134: ONDA 3, Blocos 3.A-3.E, etapas 093-148), docs/qa/05-PROGRESSO.md (linhas 226-434 + Evidencias 141-146 em 690-732), docs/qa/03-ACHADOS.md (ACH-039, ACH-076, ACH-086..ACH-096, ACH-101, ACH-102), docs/qa/02-CENARIOS.md
-  - `w3-qa300-onda4`: Onda 4 (funcionalidades incompletas) do plano QA, nao coberta; e exatamente o tipo planejado x implementado. Arquivos: docs/qa/04-PLANO.md (linhas 4135-4888: ONDA 4, Blocos 4.A-4.E, etapas 149-176), docs/qa/05-PROGRESSO.md (linhas 435-465), docs/qa/03-ACHADOS.md (ACH-049..ACH-051, ACH-062..ACH-064, ACH-072, ACH-097)
-  - `w3-qa300-onda5`: Onda 5 do plano QA, nao coberta; inclui 2 docs auxiliares novos (2026-11-23) com listas de achados. Arquivos: docs/qa/04-PLANO.md (linhas 4889-6193: ONDA 5, Blocos 5.A-5.J, etapas 177-226), docs/qa/05-PROGRESSO.md (linhas 466-524 + Evidencias 182-187, 194, 203 em 633-781), docs/qa/corridas-de-estado.md, docs/qa/querykeys-sem-invalidacao.md
-  - `w3-qa300-onda6-7`: Ondas 6 e 7 do plano QA de 300 etapas, nao cobertas. Arquivos: docs/qa/04-PLANO.md (linhas 6194-7293: ONDA 6 Performance etapas 227-246 e ONDA 7 Experiencia de uso etapas 247-268), docs/qa/05-PROGRESSO.md (linhas 525-572)
-  - `w3-qa-achados-inventario`: Auditoria QA de 2026-11-23 (103 achados) nao coberta; garante que achados fora do plano nao se percam. Arquivos: docs/qa/00-RESUMO.md, docs/qa/01-INVENTARIO.md, docs/qa/03-ACHADOS.md (completo, 103 achados ACH-001..ACH-103), docs/qa/04-PLANO.md (linhas 1-75 e 8189-8204: instrucoes, ondas, encerramento)
-  - `w3-auditoria-supabase-secoes-a`: Arquivos auxiliares da auditoria Supabase com achados proprios, declarados NAO COBERTOS pelo localizador. Arquivos: auditoria-supabase/secao2_drift.md, auditoria-supabase/secao3_seguranca.md, auditoria-supabase/secao4_integridade.md, auditoria-supabase/secao5_performance.md, auditoria-supabase/secao6_crons.md, auditoria-supabase/inventario/secao1_inventario.md, auditoria-supabase/inventario/01_tabelas.md, auditor…
-  - `w3-auditoria-supabase-secoes-b`: Segunda metade dos auxiliares da auditoria Supabase, NAO COBERTOS; inclui A5_VALIDATION e auditoria do ledger SHA256 de 2026-11-16. Arquivos: auditoria-supabase/secao7_db_functions.md, auditoria-supabase/secao8_edge_functions.md, auditoria-supabase/secao9_auth_storage_realtime.md, auditoria-supabase/secao10_logs.md, auditoria-supabase/secao11_rls.md, auditoria-supabase/inventario/03_edges.md, auditoria-supabase/inventario/04_realtime.md, …
-  - `w3-analise-prs-relatorios`: 10 relatorios de analise-prs fora da lista coberta (so clusters, VEREDITOS_FINAIS, RELATORIO_DEFINITIVO, RESGATE, regras, VALIDACAO estavam). Arquivos: analise-prs/MISSAO.md, analise-prs/RELATORIO_DOSSIES.md, analise-prs/RELATORIO_FINAL_META.md, analise-prs/RELATORIO_META_CUMPRIDA.md, analise-prs/RELATORIO_META_CUMPRIDA_v2.md, analise-prs/RELATORIO_META_CUMPRIDA_v3.md, analise-prs/RELATORIO_PRS.md, analise-prs/auditorias-anteriores.md, analise-prs/…
-  - `w3-governanca-pos-1120`: Docs de governanca criados apos a onda w2 (2026-11-20..27), ausentes da lista coberta. Arquivos: docs/agentes/resgates/2026-11-24-auditoria-branches-restantes.md, docs/agentes/resgates/2026-11-27-auditoria-110-branches.md, docs/coordenacao/auditoria-prs-fechadas.md, docs/pendencias/_achados.md, docs/pendencias/_ordem.md, docs/pendencias/_linha-de-base.md, docs/pendencias/_regras-de-negocio.md, …
-  - `w3-plano-frete`: Programa de frete executado em ~25 PRs (11-19..11-22) com plano fora do repo; w2-readmes-codigo registrou 'o plano A-I nao esta no repo' sem auditar. Arquivos: docs/frete/contrato-cotacao-loggi.md, docs/frete/colunas-legadas.md, src/lib/freight/README.md (diff desde 2026-11-20), scripts/freight/README.md (diff desde 2026-11-20)
-  - `w3-reconciliacao-ledger-1125`: Reconciliacao das 125 migrations fora do ledger feita em 2026-11-25, depois da onda w2; nao coberta. Arquivos: supabase/MIGRATIONS_RECONCILIACAO_20261125.md, supabase/MIGRATIONS_SYNC_LOG.md (so entradas datadas de 2026-11-20 em diante)
-  - `w3-varredura-backend-ui`: Medicao backend->UI nova (11-26) com itens planejados e 11 telas criadas apos a onda w2. Arquivos: docs/estado/15_VARREDURA_BACKEND_UI.md
-  - `w3-lovable-memoria`: Diretorio .lovable/ nunca auditado (0 mencoes na COBERTURA) e contem 3 roadmaps explicitos e uma spec mestre de cotacao. Arquivos: .lovable/plan.md, .lovable/memory/features/business-intelligence-module.md, .lovable/memory/features/collections-public-share-system.md, .lovable/memory/features/collections-roadmap.md, .lovable/memory/features/favorites-roadmap.md, .lovable/memory/features/kit-library-system.md, .lovable/memory/fea…
-  - `w3-kit-revisao-100`: Unico doc de docs/audits/ do Kit Maker fora das fontes cobertas (km-correcoes50-final20 listou outros 3 audits do kit, nao este). Arquivos: docs/audits/KIT_MAKER_REVISAO_100_ETAPAS_2026-09-12.md
-  - `w3-seguranca-docs-allowlists`: 4 docs de docs/security e AUDIT_REPORT fora da cobertura; allowlists .security/*.json (fora da lista total) registram excecoes pendentes nunca auditadas. Arquivos: docs/security/2026-11-14-schema-net-exposto.md, docs/security/RLS_AUDIT_REPORT.md, docs/security/SELLER_SCOPE_CHECKER.md, docs/security/DEPENDENCY_RISK_IMAGE_SIZE_2026-09-09.md, docs/audits/AUDIT_REPORT.md, .security/anon-select-allowlist.json, .security/anon-tables-baseline.json, .security/edge-fun…
-  - `w3-divida-codigo-deprecated`: Angulo (d) nao varrido: varredura-codigo cobriu TODO/stub, mas nao @deprecated nem as metas de ratchet. Arquivos: src/**/*.ts(x) com @deprecated (69 marcadores em ~30 arquivos: grep -rn '@deprecated' src --include=*.ts --include=*.tsx, excluindo testes), .todo-baseline.json, .any-type-baseline.json, .as-unknown-baseline.json, .eslint-disable-baseline.json, .file-size-baseline.json
-  - `w3-drift-colunas`: Lacuna explicitamente declarada como NAO COBERTA por dois localizadores w2. Arquivos: src/integrations/supabase/types.ts, (snapshot de contexto)/docs/contexto/supabase/tables/public/ (todos), (snapshot de contexto)/docs/contexto/codigo/banco.json
-  - `w3-github-delta`: Angulo (c): a varredura do GitHub vivo parou em 2026-11-20; houve ~240 commits e dezenas de PRs depois. Arquivos: 
-  - `w3-testes-lacunas`: Trecho declarado NAO COBERTO + 4 artefatos de teste fora da lista total (artifacts/, tests/sql novos, quality-rounds). Arquivos: docs/estado/10_TESTES.md (secoes C.1-C.7 e D.1-D.4), artifacts/route-test-matrix.md, tests/sql/quote-status-transitions/README.md, tests/sql/quote-discount-invariant/README.md, tests/sql/quote-comments/README.md, qa/quality-rounds/latest.md
-- **Agrupamento de repetições.** Não foi executado. Cada linha das tabelas por domínio corresponde a um item de uma fonte; o mesmo entregável pode aparecer mais de uma vez, com IDs diferentes, quando vários planos o citam.
+- **Revalidação incompleta.** 29 de 76 lotes não foram reconferidos no `main` de 2026-11-28, somando 2327 pendências. Elas continuam valendo pela verificação dupla feita em `5ac27db` (2026-11-20). A coluna "Verificado em" de cada tabela diz qual foi a data. Lotes: `catalogo-produtos-medallion-05`, `ci-workflows-gates-02`, `ci-workflows-gates-03`, `ci-workflows-gates-04`, `ci-workflows-gates-06`, `docs-governanca-processo-01`, `docs-governanca-processo-02`, `docs-governanca-processo-03`, `docs-governanca-processo-05`, `docs-governanca-processo-06`, `docs-governanca-processo-07`, `edge-functions-01`, `edge-functions-02`, `edge-functions-03`, `infra-deploy-observabilidade-02`, `infra-deploy-observabilidade-03`, `kit-maker-01`, `kit-maker-02`, `kit-maker-03`, `kit-maker-04`, `kit-maker-05`, `magazine-revista-02`, `mockup-magicup-ia-02`, `testes-qa-e2e-01`, `testes-qa-e2e-02`, `testes-qa-e2e-05`, `testes-qa-e2e-07`, `ui-design-a11y-mobile-01`, `ui-design-a11y-mobile-02`.
+- **Fontes novas não auditadas.** O agente crítico apontou 23 fontes que nenhuma frente cobriu. 23 foram auditadas e entraram nas tabelas. As 0 restantes ficaram de fora:
+- **Agrupamento de repetições.** Feito por domínio.
 - **Estado fora do repositório.** Painéis do Vercel e do Supabase Auth, n8n, Cloudflare e aceite humano não são legíveis daqui. Esses itens estão como "Não verificável", com o que faltou para conferir.
 
-## Resolvidos entre 2026-11-20 e 2026-11-28 (139)
+## Resolvidos entre 2026-11-20 e 2026-11-28 (204)
 
 Estavam pendentes no início da auditoria e foram entregues pelos commits mais recentes.
 
@@ -210,124 +158,189 @@ Estavam pendentes no início da auditoria e foram entregues pelos commits mais r
 | 19 | Reconciliar migrations pendentes com o canonico (supplier_stricker e cron/secret do xbz-image-uploader) | analise-prs:PR-2714 | 31d96d8d3 |
 | 20 | Indice summary_date em stock_daily_summary (timeout do cron diario) | analise-prs:PR-3250 | 4107894fc |
 | 21 | Remover cron quebrado image-dimensions-backfill | analise-prs:PR-3251 | b389b08f0 |
-| 22 | Índice não-parcial em magazines.owner_id (FK para auth.users) | arquivo-09-10:E20-MAG | 2317a849c |
-| 23 | Aplicar 20261101205400 (DROP 64 índices não usados) | auditoria-supabase-dir:PERF-005 | e61dc37ee |
-| 24 | Policies rls_restrictive_* USING(true) em 11 tabelas | auditoria-supabase-dir:SB-0007 | aacb9e534 |
-| 25 | Aplicar 20261101210000 (DROP 10 policies rls_restrictive_* noop) | auditoria-supabase-dir:SB0007-MIG | aacb9e534 |
-| 26 | Aplicar migration E40 ops.pgss_history | audits-20dim:D20-OBS-01 | c25a77988 |
-| 27 | Cron image-dimensions-backfill chama edge run-script inexistente | backlog-func-3:FT-235 | b389b08f0 |
-| 28 | P01_rls_restrictive | backlog-infra:DB-P01r | aacb9e534 |
-| 29 | Criacao automatica de particoes de supplier_products_raw_history | db-docs:DBDOCS-41 | f7c5a7dec |
-| 30 | Particao DEFAULT + alerta em supplier_products_raw_history | dba50:E25 | f7c5a7dec |
-| 31 | Seis aplicacoes 20261027* sem prova final | estado-12-14:RV-DIV3 | 99c6a415f |
-| 32 | variant_supplier_sources sem CREATE TABLE no repo | estado-codigo:DAD-02 | — |
-| 33 | Schema analytics sem CREATE SCHEMA | estado-codigo:DAD-04 | — |
-| 34 | Snapshot de migrations desatualizado | estado-codigo:DAD-06 | 3f21c0131 |
-| 35 | Acordar os 3 monitores de banco (wraparound, SLO, capacidade) | p200-1018-b:P200-E177 | d2f3c85c9 |
-| 36 | Partições de supplier_products_raw_history 2028 | p200-261104-a:E024 | 3b588910d |
-| 37 | Rotacionar baseline do drift-check após migrations | p200-261104-a:E026 | 918511e68 |
-| 38 | RFC pg_partman para supplier_products_raw_history | p200-261104-b:E157 | 3b588910d |
-| 39 | RLS por schema | p200-261104-b:E165 | 35b870441 |
-| 40 | Partições E25 sem RLS (fn_ensure_history_partitions) | readme-status:RS-42 | 3b588910d |
-| 41 | RLS em classification_audit.category_suggestions | readme-status:RS-44 | 35b870441 |
-| 42 | RLS em prod_audit.category_keywords | readme-status:RS-45 | 35b870441 |
-| 43 | RLS em prod_audit.category_suggestions | readme-status:RS-46 | 35b870441 |
-| 44 | RLS em prod_audit.classification_rules | readme-status:RS-47 | 35b870441 |
-| 45 | Monitor ops.table_size_history (20260916211500) | reconciliacao:EX-02 | d2f3c85c9 |
-| 46 | Monitor ops.pgss_history (20260917150000) | reconciliacao:EX-03 | c25a77988 |
-| 47 | Validar snapshot consolidado (ALL_IN_ONE reprodutível) | reconciliacao:R15-E19 | 0a339aa99 |
-| 48 | Separar divergência de ledger da de schema | reconciliacao:R22-20 | 6aad5367e |
-| 49 | Revalidar SCHEMA_LIVE.sql | reconciliacao:R22-28 | 0a339aa99 |
-| 50 | Atualizar snapshot versionado por fluxo gerador | reconciliacao:R22-30 | 0a339aa99 |
-| 51 | Regenerar ALL_IN_ONE.sql e reconciliar blocos | reconciliacao:R22-31 | 3f21c0131 |
-| 52 | Gatilho que impede vendedor de alterar preco unitario de item de orcamento | reports-sessoes:RS-01 | 939d6fd5a |
-| 53 | Indice 20261115130000 (stock_daily_summary summary_date,supplier_id) | reports-sessoes:RS-05 | 4107894fc |
-| 54 | Indice parcial de reposicao 20261114160000 | reports-sessoes:RS-07 | 036e217de |
-| 55 | Remover cron quebrado image-dimensions-backfill (20261108230000) | reports-sessoes:RS-10 | b389b08f0 |
-| 56 | Policy org_members_view_quote_comments (quote_comments) | roadmap:POL-37 | 36e7b1c25 |
-| 57 | Policy org_members_create_quote_comments (quote_comments) | roadmap:POL-38 | 36e7b1c25 |
-| 58 | Cron image-dimensions-backfill (P01 auth header) esta desativado e sem execucoes | w2-changelog-a:W2CA-05 | b389b08f0 |
-| 59 | Cron image-dimensions-backfill com auth header (P01) | w2-changelog-b:W2CB-30 | b389b08f0 |
-| 60 | Migration 20261101205400 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261101205400 | e61dc37ee |
-| 61 | Resgatar migrations orfas (security_invoker views P06 + onboarding auto-assign org) | w2-github-live:GH-PR3914 | c2e99f6eb |
-| 62 | Recibo E15 da aplicacao 20261120013000 (products.ships_separately) | w2-github-live:GH-PR3921 | 38a84ba15 |
-| 63 | Migration 20261110022404 restore_quote_comments_scoped_threads (tabela, FORCE RLS, trigger enforce_quote_comment_mutation, notificacoes workspace_notifications) | w2-quote-comments:QC-04 | 36e7b1c25 |
-| 64 | Rollback 20261110022404_rollback.sql em supabase/rollbacks | w2-quote-comments:QC-05 | 36e7b1c25 |
-| 65 | Recibo da migration em supabase/MIGRATIONS_SYNC_LOG.md | w2-quote-comments:QC-06 | 3f273fe91 |
-| 66 | Regenerar types.ts com Tables<'quote_comments'> | w2-quote-comments:QC-07 | cfd7f833b |
-| 67 | Aplicar fn_market_intelligence_macro (+ indice 20261115130000) em producao | w2-resgates-nov-a:W2A-01 | 4107894fc |
-| 68 | Indices de performance em stock_daily_summary (idx_sds_summary_date, idx_sds_restock_counts) nao aplicados | w2-sql-legacy-rollbacks:W2SL-06 | 036e217de |
-| 69 | Remocao do cron quebrado image-dimensions-backfill (jobid 235) nao aplicada | w2-sql-legacy-rollbacks:W2SL-07 | b389b08f0 |
-| 70 | Indices FK de 20260602_001 parcialmente ausentes (12 de 56) | w2-sql-legacy-rollbacks:W2SL-18 | 2317a849c |
-| 71 | Desativacao do cron xbz-image-uploader (20261027220000) nunca registrada | w2-supabase-dir:SB-006 | 31d96d8d3 |
-| 72 | Remocao do cron inativo image-dimensions-backfill nao aplicada (20261108230000) | w2-supabase-dir:SB-007 | b389b08f0 |
-| 73 | Indice idx_sds_summary_date (20261108223000) nao aplicado | w2-supabase-dir:SB-009 | 31d96d8d3 |
-| 74 | Indice perf idx_sds_restock_counts (20261114160000) aguardando autorizacao | w2-supabase-dir:SB-010 | 036e217de |
-| 75 | PERF-005 drop de ~30 indices nao usados (20261101205400) nao aplicado | w2-supabase-dir:SB-012 | e61dc37ee |
-| 76 | e25 automacao de particoes de supplier_products_raw_history (20260916193000) | w2-supabase-dir:SB-023 | 3b588910d |
-| 77 | Metas de vendas (SalesGoalsCard/useSalesGoals) | A01:RP-019 | 47346c1f8 |
-| 78 | Metas de vendas | backlog-func-3:FT-401 | 47346c1f8 |
-| 79 | Metas de vendas (SalesGoalsCard/useSalesGoals) | estado-12-14:N07 | 47346c1f8 |
-| 80 | Card de Metas SalesGoalsCard | func-b:FUNCB-14 | 47346c1f8 |
-| 81 | Hook useSalesGoals | func-b:FUNCB-15 | 47346c1f8 |
-| 82 | RPC fn_market_intelligence_macro (grafico de inteligencia de mercado) | reports-sessoes:RS-06 | 5c65a1802 |
-| 83 | Componente orfao SalesGoalsCard | varredura-codigo:VC-COMP-24 | 47346c1f8 |
-| 84 | Migration 20261115130000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261115130000 | 4107894fc |
-| 85 | Migration 20261115130100 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261115130100 | 5c65a1802 |
-| 86 | Indice 20261115130000 + RPC fn_market_intelligence_macro (20261115130100): grafico de inteligencia de mercado vazio | w2-resgates-nov-b:NOVB-05 | 5c65a1802 |
-| 87 | RPC fn_market_intelligence_macro + indice idx_sds_summary_date_supplier_include nao aplicados, mas hook do front ja chama a RPC | w2-sql-legacy-rollbacks:W2SL-05 | 5c65a1802 |
-| 88 | fn_market_intelligence_macro + indice idx_sds_summary_date_supplier_include nao aplicados (20261115130000/130100) | w2-supabase-dir:SB-001 | 5c65a1802 |
-| 89 | Zerar o baseline de any | p200-1018-b:P200-E127 | 2ae346399 |
-| 90 | Hooks de escrita de Ramos/Segmentos sem tela | backlog-func-1:FT-020 (A10-CD-052) | a895096aa |
-| 91 | Migration 20261119110500 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261119110500 | 5c65a1802 |
-| 92 | Coluna updated_at em crm_callback_events nao aplicada | w2-sql-legacy-rollbacks:W2SL-09 | 5c65a1802 |
-| 93 | crm_callback_events.updated_at + trigger nao aplicados (20261119110500) | w2-supabase-dir:SB-003 | 5c65a1802 |
-| 94 | E25 — automação de partições supplier_products_raw_history | A06:DB-019 | 3b588910d |
-| 95 | Automação de partições de supplier_products_raw_history (função, DEFAULT e 2 crons) | arquivo-09-10:E25-01 | 3b588910d |
-| 96 | useSavedStockViews escreve em tabela inexistente | estado-codigo:HK-14 | caba55243 |
-| 97 | Frete sem transformar estimativa em promessa | km-correcoes50-final20:KM50-044 | 94a724adf |
-| 98 | Hook/modulo orfao useSavedStockViews | varredura-codigo:VC-HOOK-04 | caba55243 |
-| 99 | Motor de frete/empacotamento (Bloco A base + Bloco B empacotamento) nao esta ligado a nenhuma tela | w2-changelog-a:W2CA-01 | 96508a5f2 |
-| 100 | Tabela shipping_boxes usada no codigo mas com 0 linhas em producao | w2-db-tabelas-funcoes:B47 | 96508a5f2 |
-| 101 | Migration 20260916193000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260916193000 | 3b588910d |
-| 102 | Migration 20261114160000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261114160000 | 036e217de |
-| 103 | Frete: admin de caixas e parametros — 2a rodada (duplo clique, rolagem, limites do banco) | w2-github-live:GH-PR3924 | 347131701 |
-| 104 | Colunas do plano de volumes em quotes (frete Bloco G, etapa 61) | w2-github-live:GH-PR3926 | e54228abc |
-| 105 | Prazo de personalizacao por tecnica + calendario de feriados (frete Bloco H, etapa 71) | w2-github-live:GH-PR3927 | a499d8419 |
-| 106 | Plano de volumes (Bloco E) sem tela consumidora: FreightPlanPanel/useFreightPlan orfaos | w2-readmes-codigo:W2RC-01 | 96508a5f2 |
-| 107 | Coluna print_area_techniques.production_days inexistente | w2-readmes-codigo:W2RC-08 | a499d8419 |
-| 108 | Indices de estoque 20261114160000 e 20261108223000 nao aplicados | w2-resgates-nov-b:NOVB-06 | 036e217de |
-| 109 | Coluna products.ships_separately nao criada (20261120013000) | w2-supabase-dir:SB-002 | 96508a5f2 |
-| 110 | Schema ops + ops.table_size_history + cron table-size-history-daily | arquivo-09-10:E30-01 | d2f3c85c9 |
-| 111 | ops.wraparound_monitor_log + cron wraparound-toast-sequence-monitor | arquivo-09-10:E33-01 | ea1788cfc |
-| 112 | Workflow wraparound-monitor-report | arquivo-09-10:E33-02 | ea1788cfc |
-| 113 | ops.pgss_history + cron (SLO por RPC) — 20260917150000 | arquivo-09-10:E40-01 | c25a77988 |
-| 114 | Versao de release coerente com tags | reports-sessoes:RS-58 | cbe7b2d8b |
-| 115 | Cron 235 image-dimensions-backfill inativo e chama edge inexistente run-script | w2-db-cron-storage-queues:CRON-235 | b389b08f0 |
-| 116 | Migration 20260916211500 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260916211500 | d2f3c85c9 |
-| 117 | Migration 20260917150000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260917150000 | c25a77988 |
-| 118 | Migration 20260917160000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260917160000 | ea1788cfc |
-| 119 | Migration 20261108230000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261108230000 | b389b08f0 |
-| 120 | Observabilidade ops: table_size_history, pgss_history, wraparound_monitor (20260916211500, 20260917150000, 20260917160000) | w2-supabase-dir:SB-024 | c3f747f0d |
-| 121 | Proteção de preço em quote_items (trg_prevent_non_admin_quote_item_price_change ausente) | arquivo-09-10:R67-P1a | 48fa6b5b2 |
-| 122 | Provisionar seller_discount_limits ao promover vendedor | backlog-func-3:FT-312 | — |
-| 123 | Trigger de seguranca de preco em quote_items (trg_prevent_non_admin_quote_item_price_change) | dba50:E07-QI | 939d6fd5a |
-| 124 | BulkAddToCartModal passa onCreated no-op (B-8) | estado-codigo:COM-04 | — |
-| 125 | Trigger trg_set_quote_sent_at | reports-sessoes:RS-20 | 7221b0b8b |
-| 126 | Comentarios em orcamento (quote_comments) | varredura-codigo:VC-MISC-06 | cfd7f833b |
-| 127 | quote_comments (comentarios em orcamento) | w2-analise-branches:W2AB-19 | cfd7f833b |
-| 128 | Migration 20260620190001 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260620190001 | 0ab1b7ad5 |
-| 129 | Migration 20260629142224 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260629142224 | 939d6fd5a |
-| 130 | Trigger anti-fraude trg_prevent_non_admin_quote_item_price_change em producao | w2-qa-drafts-bugs:QA-Q01 | 939d6fd5a |
-| 131 | Hook useQuoteComments em src/hooks | w2-quote-comments:QC-01 | cfd7f833b |
-| 132 | Componente QuoteCommentsSection (threads 1 nivel, editar/excluir, '(editado)', limite 5000) | w2-quote-comments:QC-02 | cfd7f833b |
-| 133 | Montagem de QuoteCommentsSection em src/pages/quotes/QuoteViewPage.tsx | w2-quote-comments:QC-03 | cfd7f833b |
-| 134 | Feature de comentarios em orcamento (quote_comments) | w2-resgates-nov-a:W2A-43 | cfd7f833b |
-| 135 | Trigger trg_prevent_non_admin_quote_item_price_change ausente (vendedor altera preco unitario via PATCH) | w2-resgates-nov-b:NOVB-03 | 939d6fd5a |
-| 136 | Trigger trg_set_quote_sent_at ausente | w2-resgates-nov-b:NOVB-15 | 0ab1b7ad5 |
-| 137 | Módulo lib sem importador: types/infrastructure/* | estado-codigo:LIB-05 | — |
-| 138 | Scripts graphify: mapa SQL agrupado e enriquecimento tipo-a-tipo | w2-analise-branches:W2AB-45 | 6f0bd2fc5 |
-| 139 | data-testid mockup-generate-button no CTA vivo | reports-sessoes:RS-32 | 2cf026384 |
+| 22 | Corrigir auth_rls_initplan em todas as policies | arquitetura-medallion:PP-17 | 63cc306b8 |
+| 23 | Índice não-parcial em magazines.owner_id (FK para auth.users) | arquivo-09-10:E20-MAG | 2317a849c |
+| 24 | Aplicar 20261101205400 (DROP 64 índices não usados) | auditoria-supabase-dir:PERF-005 | e61dc37ee |
+| 25 | Policies rls_restrictive_* USING(true) em 11 tabelas | auditoria-supabase-dir:SB-0007 | aacb9e534 |
+| 26 | Aplicar 20261101210000 (DROP 10 policies rls_restrictive_* noop) | auditoria-supabase-dir:SB0007-MIG | aacb9e534 |
+| 27 | auth_rls_initplan: (select auth.uid()) | audits-20dim:C200-PERF-1 | 63cc306b8 |
+| 28 | Aplicar migration E40 ops.pgss_history | audits-20dim:D20-OBS-01 | c25a77988 |
+| 29 | Cron image-dimensions-backfill chama edge run-script inexistente | backlog-func-3:FT-235 | b389b08f0 |
+| 30 | P01_rls_restrictive | backlog-infra:DB-P01r | aacb9e534 |
+| 31 | P14 initplan RLS (auth.uid() em subselect) | backlog-infra:DB-P14 | 63cc306b8 |
+| 32 | Criacao automatica de particoes de supplier_products_raw_history | db-docs:DBDOCS-41 | f7c5a7dec |
+| 33 | Particao DEFAULT + alerta em supplier_products_raw_history | dba50:E25 | f7c5a7dec |
+| 34 | Seis aplicacoes 20261027* sem prova final | estado-12-14:RV-DIV3 | 99c6a415f |
+| 35 | variant_supplier_sources sem CREATE TABLE no repo | estado-codigo:DAD-02 | — |
+| 36 | Schema analytics sem CREATE SCHEMA | estado-codigo:DAD-04 | — |
+| 37 | Snapshot de migrations desatualizado | estado-codigo:DAD-06 | 3f21c0131 |
+| 38 | Corrigir listagem ampla do bucket mockup-assets | mockup-magicup:MK-02 | de29e34a0 |
+| 39 | Acordar os 3 monitores de banco (wraparound, SLO, capacidade) | p200-1018-b:P200-E177 | d2f3c85c9 |
+| 40 | Partições de supplier_products_raw_history 2028 | p200-261104-a:E024 | 3b588910d |
+| 41 | Rotacionar baseline do drift-check após migrations | p200-261104-a:E026 | 918511e68 |
+| 42 | RFC pg_partman para supplier_products_raw_history | p200-261104-b:E157 | 3b588910d |
+| 43 | RLS por schema | p200-261104-b:E165 | 35b870441 |
+| 44 | Partições E25 sem RLS (fn_ensure_history_partitions) | readme-status:RS-42 | 3b588910d |
+| 45 | RLS em classification_audit.category_suggestions | readme-status:RS-44 | 35b870441 |
+| 46 | RLS em prod_audit.category_keywords | readme-status:RS-45 | 35b870441 |
+| 47 | RLS em prod_audit.category_suggestions | readme-status:RS-46 | 35b870441 |
+| 48 | RLS em prod_audit.classification_rules | readme-status:RS-47 | 35b870441 |
+| 49 | Monitor ops.table_size_history (20260916211500) | reconciliacao:EX-02 | d2f3c85c9 |
+| 50 | Monitor ops.pgss_history (20260917150000) | reconciliacao:EX-03 | c25a77988 |
+| 51 | Validar snapshot consolidado (ALL_IN_ONE reprodutível) | reconciliacao:R15-E19 | 0a339aa99 |
+| 52 | Separar divergência de ledger da de schema | reconciliacao:R22-20 | 6aad5367e |
+| 53 | Revalidar SCHEMA_LIVE.sql | reconciliacao:R22-28 | 0a339aa99 |
+| 54 | Atualizar snapshot versionado por fluxo gerador | reconciliacao:R22-30 | 0a339aa99 |
+| 55 | Regenerar ALL_IN_ONE.sql e reconciliar blocos | reconciliacao:R22-31 | 3f21c0131 |
+| 56 | Gatilho que impede vendedor de alterar preco unitario de item de orcamento | reports-sessoes:RS-01 | 939d6fd5a |
+| 57 | Indice 20261115130000 (stock_daily_summary summary_date,supplier_id) | reports-sessoes:RS-05 | 4107894fc |
+| 58 | Indice parcial de reposicao 20261114160000 | reports-sessoes:RS-07 | 036e217de |
+| 59 | Remover cron quebrado image-dimensions-backfill (20261108230000) | reports-sessoes:RS-10 | b389b08f0 |
+| 60 | Policy org_members_view_quote_comments (quote_comments) | roadmap:POL-37 | 36e7b1c25 |
+| 61 | Policy org_members_create_quote_comments (quote_comments) | roadmap:POL-38 | 36e7b1c25 |
+| 62 | PERF-001/DB-02: auth.uid() sem subselect em policies + gate de CI | w2-audit-dir:W2AD-06 | 63cc306b8 |
+| 63 | Cron image-dimensions-backfill (P01 auth header) esta desativado e sem execucoes | w2-changelog-a:W2CA-05 | b389b08f0 |
+| 64 | Cron image-dimensions-backfill com auth header (P01) | w2-changelog-b:W2CB-30 | b389b08f0 |
+| 65 | auth_rls_initplan: 6 policies de orders/order_items reavaliam auth.uid() por linha (+1 em storage mockup assets) | w2-db-cron-storage-queues:ADV-PERF-INITPLAN | 63cc306b8 |
+| 66 | Migration 20261101205400 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261101205400 | e61dc37ee |
+| 67 | Resgatar migrations orfas (security_invoker views P06 + onboarding auto-assign org) | w2-github-live:GH-PR3914 | c2e99f6eb |
+| 68 | Recibo E15 da aplicacao 20261120013000 (products.ships_separately) | w2-github-live:GH-PR3921 | 38a84ba15 |
+| 69 | Migration 20261110022404 restore_quote_comments_scoped_threads (tabela, FORCE RLS, trigger enforce_quote_comment_mutation, notificacoes workspace_notifications) | w2-quote-comments:QC-04 | 36e7b1c25 |
+| 70 | Rollback 20261110022404_rollback.sql em supabase/rollbacks | w2-quote-comments:QC-05 | 36e7b1c25 |
+| 71 | Recibo da migration em supabase/MIGRATIONS_SYNC_LOG.md | w2-quote-comments:QC-06 | 3f273fe91 |
+| 72 | Regenerar types.ts com Tables<'quote_comments'> | w2-quote-comments:QC-07 | cfd7f833b |
+| 73 | Aplicar fn_market_intelligence_macro (+ indice 20261115130000) em producao | w2-resgates-nov-a:W2A-01 | 4107894fc |
+| 74 | Indices de performance em stock_daily_summary (idx_sds_summary_date, idx_sds_restock_counts) nao aplicados | w2-sql-legacy-rollbacks:W2SL-06 | 036e217de |
+| 75 | Remocao do cron quebrado image-dimensions-backfill (jobid 235) nao aplicada | w2-sql-legacy-rollbacks:W2SL-07 | b389b08f0 |
+| 76 | Indices FK de 20260602_001 parcialmente ausentes (12 de 56) | w2-sql-legacy-rollbacks:W2SL-18 | 2317a849c |
+| 77 | Desativacao do cron xbz-image-uploader (20261027220000) nunca registrada | w2-supabase-dir:SB-006 | 31d96d8d3 |
+| 78 | Remocao do cron inativo image-dimensions-backfill nao aplicada (20261108230000) | w2-supabase-dir:SB-007 | b389b08f0 |
+| 79 | Indice idx_sds_summary_date (20261108223000) nao aplicado | w2-supabase-dir:SB-009 | 31d96d8d3 |
+| 80 | Indice perf idx_sds_restock_counts (20261114160000) aguardando autorizacao | w2-supabase-dir:SB-010 | 036e217de |
+| 81 | PERF-005 drop de ~30 indices nao usados (20261101205400) nao aplicado | w2-supabase-dir:SB-012 | e61dc37ee |
+| 82 | e25 automacao de particoes de supplier_products_raw_history (20260916193000) | w2-supabase-dir:SB-023 | 3b588910d |
+| 83 | Metas de vendas (SalesGoalsCard/useSalesGoals) | A01:RP-019 | 47346c1f8 |
+| 84 | Metas de vendas | backlog-func-3:FT-401 | 47346c1f8 |
+| 85 | Metas de vendas (SalesGoalsCard/useSalesGoals) | estado-12-14:N07 | 47346c1f8 |
+| 86 | Card de Metas SalesGoalsCard | func-b:FUNCB-14 | 47346c1f8 |
+| 87 | Hook useSalesGoals | func-b:FUNCB-15 | 47346c1f8 |
+| 88 | RPC fn_market_intelligence_macro (grafico de inteligencia de mercado) | reports-sessoes:RS-06 | 5c65a1802 |
+| 89 | Componente orfao SalesGoalsCard | varredura-codigo:VC-COMP-24 | 47346c1f8 |
+| 90 | Migration 20261115130000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261115130000 | 4107894fc |
+| 91 | Migration 20261115130100 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261115130100 | 5c65a1802 |
+| 92 | Indice 20261115130000 + RPC fn_market_intelligence_macro (20261115130100): grafico de inteligencia de mercado vazio | w2-resgates-nov-b:NOVB-05 | 5c65a1802 |
+| 93 | RPC fn_market_intelligence_macro + indice idx_sds_summary_date_supplier_include nao aplicados, mas hook do front ja chama a RPC | w2-sql-legacy-rollbacks:W2SL-05 | 5c65a1802 |
+| 94 | fn_market_intelligence_macro + indice idx_sds_summary_date_supplier_include nao aplicados (20261115130000/130100) | w2-supabase-dir:SB-001 | 5c65a1802 |
+| 95 | Histórico de preço no produto | backlog-func-1:FT-039 (A01-RP-031) | 04af1322a |
+| 96 | Produtos: historico de precos | roadmap:RM-23 | 04af1322a |
+| 97 | Reduzir progressivamente o baseline ESLint | analise-branches-qa:QA-04 | de7e7c9f2 |
+| 98 | Main verde (Gate Final SUCCESS) depois de liberar os runners | analise-prs:ANPR-02 | — |
+| 99 | Rodar schema-snapshot-export force_rotate após PERF-005 | auditoria-supabase-dir:POS-PERF005 | a85fea698 |
+| 100 | Sprint de queima da dívida de lint | audits-20dim:D20-QC-03 | de7e7c9f2 |
+| 101 | Reduzir divida do .eslint-baseline.json (Etapas 14-16: top arquivos ESLint) | audits-maio:EXA-ESL | de7e7c9f2 |
+| 102 | Primeira execucao live do detector DDL out-of-band | db-docs:DBDOCS-14 | — |
+| 103 | Regras de seguranca ativas (secret scanning/push protection/branch protection) | feat-docs-c:ENV-03 | — |
+| 104 | Cron jitter residual (e2e-focused em :00) | integracao-branches300:E247 | 4d25f2d41 |
+| 105 | Corrigir erros de tipo (#691) | melhorias50-matriz-eng50:M17-E24 | — |
+| 106 | Zerar o baseline de any | p200-1018-b:P200-E127 | 2ae346399 |
+| 107 | Reativar workflow schema-snapshot-export.yml | reports-sessoes:RS-12 | 0a339aa99 |
+| 108 | Entradas orfas no .eslint-baseline.json | reports-sessoes:RS-52 | de7e7c9f2 |
+| 109 | Limpeza ESLint F5-3.3 (1571 erros) | reports-sessoes:RS-80 | de7e7c9f2 |
+| 110 | Baseline do schema-snapshot (bot/schema-snapshot) e workflow desligado | w2-analise-branches:W2AB-50 | 0a339aa99 |
+| 111 | Burn-down do baseline ESLint (F5-3.3 e ondas 5-11) | w2-docs-restantes:W2D-020 | de7e7c9f2 |
+| 112 | schema-snapshot-export desligado manualmente | w2-resgates-nov-a:W2A-38 | 0a339aa99 |
+| 113 | Workflow regenerador schema-snapshot-export.yml desligado | w2-resgates-nov-b:NOVB-09 | 0a339aa99 |
+| 114 | Snapshot SCHEMA_LIVE/ALL_IN_ONE semanal parado desde 2026-10-19 | w2-supabase-dir:SB-031 | 0a339aa99 |
+| 115 | Hooks de escrita de Ramos/Segmentos sem tela | backlog-func-1:FT-020 (A10-CD-052) | a895096aa |
+| 116 | Migration 20261119110500 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261119110500 | 5c65a1802 |
+| 117 | Coluna updated_at em crm_callback_events nao aplicada | w2-sql-legacy-rollbacks:W2SL-09 | 5c65a1802 |
+| 118 | crm_callback_events.updated_at + trigger nao aplicados (20261119110500) | w2-supabase-dir:SB-003 | 5c65a1802 |
+| 119 | Auto-gerar numeros do STATUS.md no CI | audits-maio:BKD-MNT-02 | 79c569792 |
+| 120 | Fechar branches salvo/* restantes | reports-sessoes:RS-92 | — |
+| 121 | Release gifts-store 1.14.0 (release-please) | w2-github-live:GH-PR3916 | e9a62d400 |
+| 122 | Decisao do dono: reverter cancelamento e destino da trava check-no-quote-comments (passos 1 e 7) | w2-quote-comments:QC-11 | cfd7f833b |
+| 123 | Branches salvo/codex e salvo/pr3517 aguardando fila de decisoes | w2-resgates-nov-a:W2A-44 | — |
+| 124 | Branches salvo/* e ruleset 27365809: so 3 restam | w2-resgates-nov-b:NOVB-23 | — |
+| 125 | Entradas do ledger sem arquivo: 20261027200000 e P09 original 20261108020000 | w2-supabase-dir:SB-022 | 31d96d8d3 |
+| 126 | Exclusao das 6 edges orfas em producao | A02:FD-176 | — |
+| 127 | kit-identity-suggest consome IA sem JWT | estado-codigo:EDG-02 | b934d2562 |
+| 128 | edge-authz-manifest sem enforcement | estado-codigo:EDG-23 | 6f0bd2fc5 |
+| 129 | E25 — automação de partições supplier_products_raw_history | A06:DB-019 | 3b588910d |
+| 130 | Automação de partições de supplier_products_raw_history (função, DEFAULT e 2 crons) | arquivo-09-10:E25-01 | 3b588910d |
+| 131 | useSavedStockViews escreve em tabela inexistente | estado-codigo:HK-14 | caba55243 |
+| 132 | Frete sem transformar estimativa em promessa | km-correcoes50-final20:KM50-044 | 94a724adf |
+| 133 | Hook/modulo orfao useSavedStockViews | varredura-codigo:VC-HOOK-04 | caba55243 |
+| 134 | Motor de frete/empacotamento (Bloco A base + Bloco B empacotamento) nao esta ligado a nenhuma tela | w2-changelog-a:W2CA-01 | 96508a5f2 |
+| 135 | Tabela shipping_boxes usada no codigo mas com 0 linhas em producao | w2-db-tabelas-funcoes:B47 | 96508a5f2 |
+| 136 | Migration 20260916193000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260916193000 | 3b588910d |
+| 137 | Migration 20261114160000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261114160000 | 036e217de |
+| 138 | Frete: admin de caixas e parametros — 2a rodada (duplo clique, rolagem, limites do banco) | w2-github-live:GH-PR3924 | 347131701 |
+| 139 | Colunas do plano de volumes em quotes (frete Bloco G, etapa 61) | w2-github-live:GH-PR3926 | e54228abc |
+| 140 | Prazo de personalizacao por tecnica + calendario de feriados (frete Bloco H, etapa 71) | w2-github-live:GH-PR3927 | a499d8419 |
+| 141 | Plano de volumes (Bloco E) sem tela consumidora: FreightPlanPanel/useFreightPlan orfaos | w2-readmes-codigo:W2RC-01 | 96508a5f2 |
+| 142 | Coluna print_area_techniques.production_days inexistente | w2-readmes-codigo:W2RC-08 | a499d8419 |
+| 143 | Indices de estoque 20261114160000 e 20261108223000 nao aplicados | w2-resgates-nov-b:NOVB-06 | 036e217de |
+| 144 | Coluna products.ships_separately nao criada (20261120013000) | w2-supabase-dir:SB-002 | 96508a5f2 |
+| 145 | Schema ops + ops.table_size_history + cron table-size-history-daily | arquivo-09-10:E30-01 | d2f3c85c9 |
+| 146 | ops.wraparound_monitor_log + cron wraparound-toast-sequence-monitor | arquivo-09-10:E33-01 | ea1788cfc |
+| 147 | Workflow wraparound-monitor-report | arquivo-09-10:E33-02 | ea1788cfc |
+| 148 | ops.pgss_history + cron (SLO por RPC) — 20260917150000 | arquivo-09-10:E40-01 | c25a77988 |
+| 149 | e40 ops_pgss_history | backlog-infra:DB-I11 | c25a77988 |
+| 150 | e33 ops_wraparound_monitor | backlog-infra:DB-I12 | ea1788cfc |
+| 151 | Saturacao do banco / job startup timeout | backlog-infra:SB-005 | — |
+| 152 | ops.table_size_history + cron de capacidade | dba50:E30 | d2f3c85c9 |
+| 153 | Monitor de wraparound/TOAST/sequencias | dba50:E33 | ea1788cfc |
+| 154 | Recibo de publicacao: commit d449783 em origin/main e Vercel /api/health com o mesmo SHA | km200-a:KM200A-H02 | d449783 |
+| 155 | Remover branches obsoletas de agentes | p200-raiz-b:P200-176 | 53f9c0481 |
+| 156 | Monitor ops.wraparound_monitor_log (20260917160000) | reconciliacao:EX-04 | ea1788cfc |
+| 157 | Versao de release coerente com tags | reports-sessoes:RS-58 | cbe7b2d8b |
+| 158 | Cron 235 image-dimensions-backfill inativo e chama edge inexistente run-script | w2-db-cron-storage-queues:CRON-235 | b389b08f0 |
+| 159 | Migration 20260916211500 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260916211500 | d2f3c85c9 |
+| 160 | Migration 20260917150000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260917150000 | c25a77988 |
+| 161 | Migration 20260917160000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260917160000 | ea1788cfc |
+| 162 | Migration 20261108230000 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20261108230000 | b389b08f0 |
+| 163 | Observabilidade ops: table_size_history, pgss_history, wraparound_monitor (20260916211500, 20260917150000, 20260917160000) | w2-supabase-dir:SB-024 | c3f747f0d |
+| 164 | Sugestao de identidade do kit com IA | A01:RP-056 | b934d2562 |
+| 165 | 135 Revalidar preços antes do orçamento | A03:KM2-135 | 39e758378;b81de5008 |
+| 166 | Semantica de Publicado | A04:KMM-075 | 912bfae1a |
+| 167 | Semantica da biblioteca | A04:KMX-037 | 912bfae1a |
+| 168 | Sugestão de identidade por IA do Kit | A05:IA-004 | b934d2562 |
+| 169 | Sugestao de identidade do kit | arquivo-06-08:PR-25 | b934d2562 |
+| 170 | Revalidar preço no servidor antes do orçamento | backlog-func-1:FT-078 (KM2-135, KMC-084) | 39e758378;b81de5008 |
+| 171 | Revalidar encaixe/peso no servidor | backlog-func-1:FT-088 (KM2-099) | cd04fc225 |
+| 172 | IdentitySuggestionButton (IA-004) | backlog-func-2:FT-226 | b934d2562 |
+| 173 | Kit builder fail-explicit | backlog-func-3:FT-321 | — |
+| 174 | Preco autoritativo do Kit Maker no servidor | estado-12-14:RV-P0-KIT | 39e758378;b81de5008 |
+| 175 | Botao de sugestao de identidade IA do kit nao montado | ia-ferramentas:IAF-03 | b934d2562 |
+| 176 | Semantica da biblioteca (ready != publicado) | km-correcoes50-final20:KM50-037 | 912bfae1a |
+| 177 | Revalidar preços antes do orçamento | km200-c:KM-135 | 39e758378;b81de5008 |
+| 178 | Componente orfao IdentitySuggestionButton | varredura-codigo:VC-COMP-30 | b934d2562 |
+| 179 | Bucket mockup-assets permite listar | audits-20dim:C200-P2-3 | de29e34a0 |
+| 180 | Proteção de preço em quote_items (trg_prevent_non_admin_quote_item_price_change ausente) | arquivo-09-10:R67-P1a | 48fa6b5b2 |
+| 181 | Provisionar seller_discount_limits ao promover vendedor | backlog-func-3:FT-312 | — |
+| 182 | Trigger de seguranca de preco em quote_items (trg_prevent_non_admin_quote_item_price_change) | dba50:E07-QI | 939d6fd5a |
+| 183 | BulkAddToCartModal passa onCreated no-op (B-8) | estado-codigo:COM-04 | — |
+| 184 | Preco e validade comercial no servidor | km-corretivo100:KM100-084 | 39e758378;b81de5008 |
+| 185 | Trigger trg_set_quote_sent_at | reports-sessoes:RS-20 | 7221b0b8b |
+| 186 | Comentarios em orcamento (quote_comments) | varredura-codigo:VC-MISC-06 | cfd7f833b |
+| 187 | quote_comments (comentarios em orcamento) | w2-analise-branches:W2AB-19 | cfd7f833b |
+| 188 | Migration 20260620190001 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260620190001 | 0ab1b7ad5 |
+| 189 | Migration 20260629142224 nao aplicada/registrada | w2-drift-edges-migrations:MIG-20260629142224 | 939d6fd5a |
+| 190 | Trigger anti-fraude trg_prevent_non_admin_quote_item_price_change em producao | w2-qa-drafts-bugs:QA-Q01 | 939d6fd5a |
+| 191 | Hook useQuoteComments em src/hooks | w2-quote-comments:QC-01 | cfd7f833b |
+| 192 | Componente QuoteCommentsSection (threads 1 nivel, editar/excluir, '(editado)', limite 5000) | w2-quote-comments:QC-02 | cfd7f833b |
+| 193 | Montagem de QuoteCommentsSection em src/pages/quotes/QuoteViewPage.tsx | w2-quote-comments:QC-03 | cfd7f833b |
+| 194 | Feature de comentarios em orcamento (quote_comments) | w2-resgates-nov-a:W2A-43 | cfd7f833b |
+| 195 | Trigger trg_prevent_non_admin_quote_item_price_change ausente (vendedor altera preco unitario via PATCH) | w2-resgates-nov-b:NOVB-03 | 939d6fd5a |
+| 196 | Trigger trg_set_quote_sent_at ausente | w2-resgates-nov-b:NOVB-15 | 0ab1b7ad5 |
+| 197 | Módulo lib sem importador: types/infrastructure/* | estado-codigo:LIB-05 | — |
+| 198 | Scripts graphify: mapa SQL agrupado e enriquecimento tipo-a-tipo | w2-analise-branches:W2AB-45 | 6f0bd2fc5 |
+| 199 | smoke_tests_monthly nunca executou | estado-codigo:RUN-05 | — |
+| 200 | data-testid mockup-generate-button no CTA vivo | reports-sessoes:RS-32 | 2cf026384 |
+| 201 | Testes unitarios (tests/hooks/useQuoteComments.test.ts, tests/components/QuoteCommentsSection.test.tsx) | w2-quote-comments:QC-08 | cfd7f833b |
+| 202 | data-testid mockup-generate-button no CTA vivo | w2-resgates-nov-a:W2A-19 | 2cf026384 |
+| 203 | tests/e2e/*.spec.ts (10 specs Playwright) fora do testDir do Playwright | w2-tests-skipped:TS-28 | 0c2d7c638 |
+| 204 | Eliminar warnings react-hooks/exhaustive-deps aceitas no baseline (stale closure) | audits-maio:BUG23-B9 | de7e7c9f2 |
 
 ## Cobertura por fonte
 
@@ -346,6 +359,7 @@ Cada linha é uma frente da auditoria. "Não coberto" é o que o próprio agente
 | A09 | 329 | 112 | 217 | Nao reverificados um a um os itens ja marcados ✅ pela propria fonte (98: 21 da 20DIM, 1 JEV, 14 CONS, 42 C100, 8 A100, 2 ONDA0, 3 r3, 6 r2, 1 gap SIM #9) — contados como implementados sem nova prova. PC-022 e PCB-019 tem detalhe omitido na fonte (seguranca). Itens externos (GitHub rulesets/apps, Vercel, Cloudflare, N8N, painel Supabase Auth/PITR) nao consultados via MCP: PC-018, PC-084, PC-123, PC-125, PC-138, PC-140, PC-141, PCB-008, 009, 010, 058, 063, 067, 068. Drifts RBAC D-1..D-4 do MAPA_ROTA e falha de coleta magazine-templates-gallery-visual nao reavaliados. Linhas que hoje considerei IMPLEMENTADAS (14, nao listadas): PC-010 (baseline semeado pending_seed:false + Gate 1.13), PC-045/PC… |
 | A10 | 67 | 9 | 58 | CD-041 e CD-060 tem detalhes omitidos na fonte publica (por seguranca); avaliados so pela parte visivel. Estado de deploy de edges (CD-004/059/060) NAO VERIFICADO: snapshot edge-functions.md sem Management API. Implementados (nao listados): CD-007 (useProductIntelligenceBadges.ts:17-18 sem mock), CD-012 (useQuickSuggestions.ts dinamico por categorias), CD-023 (Simulation.tsx:23 latencyPercentile real), CD-026 (SmartRecommendationsMock removido), CD-032 (MagazineErrorBoundary montado em tools-routes.tsx:41), CD-033 (CartHeaderActions removido), CD-034 (.tmp removido: git ls-files sem .tmp), CD-056 (14 RPCs agora em types.ts exceto check_auth_config_status, sem chamador), CD-058 (AnonymizeAcco… |
 | A11 | 117 | 18 | 99 | Listas de itens que a propria fonte ja dava como concluidos (13.1 #1811/#691 e os blocos 'Conferido e dado como ✅' de 13.2-13.7, ~45 acoes) nao foram reverificados um a um; contados como implementados apenas #1811 e #691 (spot-check da fonte). Itens com detalhe omitido na fonte (AQ-012/013/014/050, CD-060, MK-008, MG-001) avaliados so pelo que e observavel (repo publico, issue #2261, segredos). Paineis Vercel/Supabase Auth/PITR e code-scanning (403) inacessiveis. |
+| _min | 45 | 9 | 36 | Verificacao feita no HEAD d99349a29 (o checkout local esta em d99349a29, nao em 79c569792 citado na tarefa). Nao revalidados caso a caso: C.1 os 52 espelhos completos (so os ~15 nomeados), C.3d (255 toBeDefined / 94 toBeGreaterThanOrEqual(0)), C.3e (274 isVisible().catch), C.7 os 196 test.skip condicionais por dados (contagem bruta de 'test.skip(true' hoje = 41 linhas, sem separar condicionais), 8 test.fixme. D.1-D.3 recalculado com testes.json/cobertura_por_arquivo do snapshot de contexto (metodo do gerador pode diferir do metodo do 10_TESTES, que incluia vi.mock). Secoes A, B, E de 10_TESTES fora do escopo pedido (C.1-C.7, D.1-D.4). Nenhum teste executado; resultado verde/vermelho dos work… |
 | adrs | 130 | 63 | 67 | ADR_WEBHOOK_INBOUND secoes 4-12 (as-is historico e matriz de respostas) avaliadas via criterios de aceite secao 16 e decisoes D1-D7, nao linha a linha. ADR_CHECKS 'Plano minimo dos lotes seguintes' itens 1-8 mapeados nos itens CHK-* (nao duplicados). ADR-001 garantias 1-8 e clamps de dominio aceitos como implementados por existencia de CHECK chk_spr_no_processed_with_errors, sweep em process_pending_batches e fn_dryrun_standardize_supplier, sem testar comportamento. ADR 0002 'policies validam auth.uid()' nao auditado policy a policy. Edge deploys conferidos so por MCP list_edge_functions (versao/ACTIVE), sem diff de codigo deployado x repo. |
 | analise-branches-qa | 154 | 66 | 88 | analise-branches: os ~170 dossies (dossies/*.md), RELATORIO-BRANCHES-COMPLETO.md (1142 linhas, itens "resgatar" branch a branch), auditoria-261115/VEREDITOS_165_BRANCHES.md, VEREDITO_106_APAGADAS.md, veredito_grupo00-11 e veredito_lote00-05, PROVA-RESIDUO-OBJETOS-261116.md e dados/*.tsv NAO foram avaliados item a item (milhares de linhas); a adjudicacao posterior esta em docs/agentes/resgates/2026-11-17..19 (fechamento-da-reconciliacao). As propostas P01..P19 citadas em analise-branches/cruzamento-supabase.md:104-133 pertencem a fonte da auditoria Supabase e nao foram reavaliadas aqui. docs/estado/10_TESTES.md: avaliadas so as 8 constatacoes do sumario; secoes C.1-C.7 e D.1-D.4 (listas de ar… |
 | analise-prs | 160 | 143 | 17 | Nao avaliei as 8 afirmacoes da secao 'Nao reconfirmado' de regras-de-negocio.md (a propria fonte ja as rejeita). Das regras §12-18 conferi por amostragem (useKitBuilderQuote:355-363, useKitMinQuantityValidation:30, useKitFitsValidation:42, price-calculator:95-97, deploy-gates Gate 1.13.2/5.5), nao linha a linha. Migrations do #2603 alem das 4 citadas (195959/200000/233000/234500) nao foram enumeradas uma a uma. Os 267 arquivos do RESGATE foram conferidos so por existencia em HEAD (git cat-file), nao por conteudo. |
@@ -430,6 +444,26 @@ Cada linha é uma frente da auditoria. "Não coberto" é o que o próprio agente
 | w2-sql-legacy-rollbacks | 197 | 156 | 21 | sql-legacy: objetos verificados por nome (funcoes, tabelas, colunas, constraints, indices, triggers, cron, grants) no snapshot e via SELECT; arquivos so de COMMENT/UPDATE de dados (products_*comments*, products_ncm_6, products_cleanup_7, gravacao_fix1/fix5, bronze_stalled_cleanup, 20260615_fix_asia_product_names_cleanup, icon_semantic_improvements, vpp_4c, vss_2) nao tiveram conteudo de dados/comentario conferido linha a linha - contados como implementados por haver migration canonica cobrindo o objeto. Rollbacks: so verificado se a migration correspondente esta no ledger supabase_migrations.schema_migrations (MCP SELECT 2026-11-20); nao foi verificado se algum rollback foi executado manualm… |
 | w2-supabase-dir | 3043 | 2998 | 45 | EDGE_FUNCTIONS_DEPLOY_LOG.md: recibos individuais (957 linhas) nao conferidos contra versoes vivas (Management API indisponivel no snapshot; nao usei MCP get_edge_function). Migrations do grupo P09 (71) classificadas pela verificacao pg_catalog de 2026-11-12/14 registrada no cabecalho da 20261114014500, nao revalidadas objeto a objeto hoje (amostra de 2 mostrou efeito parcial). Rollbacks: nao verificado se algum foi executado em producao (sem log de execucao). baseline/20261108000000_event_triggers.json nao comparado com triggers de evento vivos. implementados_total = 2984 versoes do repo presentes no ledger + 14 itens de doc/infra conferidos (job ledger E66, check-edge-authorization, manife… |
 | w2-tests-skipped | 56 | 21 | 35 | (a) arquivos com skip condicional agrupados em TS-26 em vez de 1 linha cada (lista completa no campo evidencia); o motivo individual de cada skip condicional não foi lido. tests/components/mockup/acceptance/grupo3.acceptance.test.tsx, tests/p0/README.md e src/tests/skeleton-integrity.test.ts só mencionam skip em comentário (falso positivo). (b) só page.goto com string literal; rotas montadas por variável/template (ex.: gotoAndSettle com const) não comparadas; intencionais (404, sub-rotas inexistentes em reports-bi-module.spec.ts:406-448, rbac-crud-uploads.spec.ts:35) excluídas. (e) testes.json não lista cobertura por edge (sem_teste.edges=0) — aceito como gerado. (f) imports verificados em 1… |
+| w3-analise-prs-relatorios | 120 | 94 | 13 | Deduplicados contra finder/analise-prs.json e w2-dossies-prs-a/b e NAO repetidos aqui (14): run zumbi 39698009932 (ANPR-01); Achado C = MIG-20261022100011 (13 DROP INDEX); Achados M/N + PR #2714/#2823 (supplier_stricker RLS e cron/secret do xbz-image-uploader; nota: hoje as 17 tabelas de supplier_stricker ja tem RLS ligado, mas a migration 20261027195959 nao esta no ledger); #2717/#2824 (Vite CI); #3250, #3251, #3279 (mergeadas em 13/11, mas migrations nao aplicadas); #3127/#3129; #3179; #3247; #2315; #2747. Nao re-auditado arquivo a arquivo: conteudo das 46 PRs da #3400 (amostra: #3375, #3389, #3397, #3137, #3382, #3277 conferidas e presentes em main); #3390 (draft de 368 arquivos, fechada,… |
+| w3-auditoria-supabase-secoes-a | 30 | 18 | 12 | Deduplicados contra auditoria-supabase-dir.json e por isso não relistados (cerca de 29 recomendações): D-M01/D-M02, que são migrations out-of-band ou pendentes, como 20260712_fix_rls_policies_critical, 20260623_bugalert1 e 2026062311292414001, presentes em migrations.md e ausentes de supabase/migrations (já em P09); D-EF01 (A2-EDGE-DIV); verify_jwt (SEC-001/002); pg_temp (SEC-003; snapshot functions.md mostra 0 SECURITY DEFINER com pg_temp); views security_definer A-V01 (SEC-005/P06); grants anon A-G01 (C1); buckets públicos (C7/P04); crons inativos (SB-0010); ANALYZE (P03_analyze); backup table (SB-0009); user_organizations seq scan (C5); fn_cron_safe_run lento (PERF-004); v_super_filtro_op… |
+| w3-auditoria-supabase-secoes-b | 31 | 16 | 15 | Fiz a deduplicação contra auditoria-supabase-dir.json, w3-auditoria-supabase-secoes-a.json e w2-supabase-dir.json. Por isso não relistei, nem contei no total, estes itens: EF-005 staging (GAP-005); EF-008 e send-notification sem idempotência (P08); ST-001 e RLS-004 sobre component-media público (P04); ST-003 e S3 sobre recibos sem WITH CHECK (P07); ST-004 sobre mockup-assets público (C7); RT-001 e R1, auth.users no realtime (SB-0001); REPLICA IDENTITY (SB-0003); NET-001 e LOG-003, falha de pg_net, retry e alerta (P16/A12-ALERTAS); missing sub claim e tendência de refresh token (SB-0011); FK para auth.users (INT-001); 28.997 sessões (AUTH-001 cron); drift de edges não verificado em 03_edges (… |
+| w3-divida-codigo-deprecated | 43 | 5 | 38 | HEAD local é d99349a29 (2026-11-28 18:04), não 79c569792 citado na tarefa. Não verifiquei uso dinâmico/por string dos símbolos nem testes que dependem deles; contagem de consumidores por grep (pode haver falso-negativo com re-export via barrel @/hooks/simulation). Implementados (5): meta TODO (alvo 30, atual 6), contagem TODO 6, meta any (0), contagem any 0, Gate 1.9 em deploy-gates.yml:322-330 rodando todo/as-unknown/file-size/eslint-disable. Observação: os 6 TODO contados são falsos positivos (palavra 'TODO' = 'todo' em PT em comentários). Contexto de main 'origin/contexto' não lido. |
+| w3-drift-colunas | 251 | 234 | 17 | Relacoes acessadas por nome dinamico (dbInvoke/rest-native aliases, constantes TABLE, template strings) so foram cobertas parcialmente: o scan de .select/.eq/.order cobriu chamadas .from('lit')/untypedFrom('lit') com string literal; selects com ${...}, embeds aninhados e colunas de tabelas estrangeiras (foreignTable) nao foram validados. Edge functions (supabase/functions) nao entraram no cruzamento de colunas. Tipos de dado/nullability por coluna nao comparados (so nomes). Schemas nao-public (analytics, ops, prod_audit etc.) fora do escopo do types.ts. HEAD local e d99349a29 (types.ts identico ao de 79c569792). Implementados = 153 tabelas/views usadas no front com Row identico ao banco + 81… |
+| w3-github-delta | 51 | 34 | 17 | Issues abertas criadas antes de 2026-11-20 (22 abertas, nenhuma criada apos 2026-11-20: search 'is:issue created:>=2026-11-20' -> issueCount 0), ex. #1871 P0 auth, #2261 gitleaks, #2583 ddl-out-of-band, ficam fora deste delta. Branch claude/jolly-ptolemy-q3ndl5 (sem PR) e o proprio branch desta auditoria, excluida. Comentarios de dependabot 'ignore this major version' em grupos development-all (#4109) sem identificar quais pacotes: NAO VERIFICADO. Logs de CI das falhas (Gate 1/Static checks) nao abertos; causa citada so pelo corpo das PRs. Estado vivo do GitHub muda durante a auditoria (#4216 foi mergeada e #4217 aberta durante a coleta). |
+| w3-governanca-pos-1120 | 22 | 5 | 17 | Nao reverifiquei item a item as ~23 resolucoes do ledger de conflitos (docs/coordenacao/conflitos-semanticos.md) anteriores a 2026-11-20, nem as branches do inventario de 2026-10-24 (RELATORIO_INVENTARIO.md), usados so como cruzamento historico por instrucao da tarefa. Os achados A08 (CI/engenharia) e A11 tem evidencia reservada ao dono (anexo privado) nos documentos publicos de 2026-11-28 que usei para corroborar; reportei 'Pacotes de Aprovacao #1/#2' com evidencia propria (grant live de zapp_catalog_stats), mas nao abri o anexo privado para os demais itens desse pacote (mcp_kv_get, fix_004). Nao foi verificado detalhadamente cada uma das 7 pecas orfas de CD-043/044/045/047/048 individualme… |
+| w3-kit-revisao-100 | 64 | 53 | 12 | Matriz §5 (etapas 001-100, L120-225) NAO reavaliada aqui: deduplicada contra finder/km-corretivo100.json (KM100-003..100), que ja cobre cada etapa P/V. G01-G13 (§4) nao viraram linhas proprias: o 'resultado atual' foi checado no codigo e cada 'limite remanescente' foi incorporado as pendencias §8 (G01/G08/G09/G10 -> WKR-03; G04/G06/G13 -> WKR-01/02; G05/G07 -> WKR-07/08; G11 -> WKR-06; G12 -> WKR-05); so G02 (geometria) e G03 (casos comerciais) viraram linhas separadas. R01-R38 e F01-F03 contados como implementados por amostragem (F01/F02 useKitStockValidation.ts:81-123; F03/R01 useKitAutoSave.ts:97-213; R02 useKitBuilderQuote.ts:212; R09 :140-143; R13 snapshot/read-draft.ts; R16/R25 :255-28… |
+| w3-lovable-memoria | 243 | 189 | 31 | Verificacao superficial (existencia + 1 consumidor) para itens de hardening-roadmap Ondas 1-6 (optimistic locking, MFA TOTP, Web Vitals, bundle analyzer, Zod URL guard anti-SSRF, coverage 60%, ADRs, docs ONBOARDING/DATA_DICTIONARY/PERFORMANCE_AUDIT/POSTMORTEM): considerados implementados por existencia de artefato, sem auditar conteudo. Estado das edge functions implantadas NAO_VERIFICAVEL (snapshot supabase/edge-functions.md sem Management API). Config de Auth (HIBP/disable_signup) indisponivel no snapshot. Nao verificado: confetti na aprovacao inline da lista, auto-registro de external_connections no 1o teste, retencao 200/conexao de connection_test_history, OG image/SEO (superado junto co… |
+| w3-plano-frete | 59 | 40 | 19 | O plano 'Ferramenta de Frete (Peso, Volume, Empacotamento, Prazo e Cotacao)' de 19/11/2026 (100 etapas) nao esta no repo; foi reconstruido por commits e corpos das PRs #3896, #3900, #3902, #3915, #3918-#3928, #3933, #3936, #3951, #3954-#3959, #3972 (GitHub GraphQL, leitura). Nao li os corpos de #3898, #3910, #3911, #3917, #3922, #3923, #3924, #3925, #3939, #3955, #3965 (so a mensagem do commit). O conteudo das etapas 24-28, 30-31, 40, 50, 64, 70, 80, 82-84 e 87-100 nao aparece em nenhum commit/PR e nao pode ser checado item a item. Nao rodei build, testes nem e2e (modo somente leitura); o erro do e2e do simulador foi visto por leitura do arquivo, nao por execucao. Comportamento em tela (Verc… |
+| w3-qa-achados-inventario | 9 | 0 | 9 | Os 103 achados (ACH-001..ACH-103) aparecem todos em ao menos uma linha 'Achados resolvidos:' do 04-PLANO (loop grep por ACH-NNN = 0 faltantes; 300 etapas), então todos viraram etapa e ficam para as units w3-qa300-*. Os IDs ED-15 e INF-CTX-1 do 01-INVENTARIO não são citados no plano, mas são os mesmos problemas de ACH-081 e ACH-079, que têm etapa. As lacunas da §12 do 01-INVENTARIO e de 'O que NÃO cobriu' do 00-RESUMO (build, E2E, 1.087 policies, 1.360 funções, 89 workflows, carga, J5/J6/J8, Cloudflare/Roboflow/ElevenLabs, a11y, CRM externo) são a etapa 300, também fora desta unit (docs/qa/06-REAUDITORIA.md ainda não existe). Lacunas do 03-ACHADOS com etapa: round-trip de cotação (etapas 108/… |
 | w3-qa300-onda1a | 40 | 3 | 37 | Implementados (contados, nao listados): 004 (revogacao anon em v_compras_precos_variante + elos, migration 20261124140000 aplicada, ledger MIGRATIONS_SYNC_LOG.md:1665; grants.md sem anon), 005 (#4049 810bfd164: scripts/check-public-views-drift.mjs:152-158 descoberta relkind v/m/r/p + anon-select-allowlist; deploy-gates.yml:501 --require-live), 008 (#4059 ddd8488f0 + #4065/#4075: anon-tables-baseline.json 29 tabelas, migration 20261125120000 aplicada ledger :1669; 05-PROGRESSO.md:41 ainda marca [ ] - desatualizado). Fora do escopo 001-040: as etapas 041-062 listadas em 05-PROGRESSO.md:73-96 (ACH-009 url-allowlist = etapas 043/044) nao foram auditadas. Nao executei curl/PostgREST com chave ano… |
 | w3-qa300-onda1b | 24 | 2 | 22 | Não executei os testes de verificação ao vivo das etapas (curl em ?op=ping sem token, invocar e2e-cleanup ou webhook-dispatcher), porque o modo é somente leitura. Não consultei get_advisors (contagens pg_graphql_*_table_exposed): usei has_table_privilege como aproximação. Não rodei gitleaks (etapa 062). Não conferi o rate limit interno de request_password_reset e check_login_rate_limit (armadilha da etapa 054). Não verifiquei se cron/net/storage com SELECT para anon (2/2/7 objetos) também têm USAGE de schema. As Evidências do 05-PROGRESSO não têm seção para as etapas 041-062; não existe evidência registrada para nenhuma delas. |
+| w3-qa300-onda2 | 33 | 23 | 10 | Não verifiquei o deploy Vercel das etapas de front (067/068, 072-082, 084-085, 089-091). Considerei que o merge em main publica automaticamente. Não rodei testes nem build (modo somente leitura): os testes citados existem no repo, mas não foram executados aqui. Na 065 não fiz a consulta de cotações afetadas. Das etapas 199 e 203-206, citadas como dependentes, só registrei a menção, sem avaliar. |
+| w3-qa300-onda3 | 57 | 19 | 38 | Implementados (19, não listados): 095, 096, 098, 099, 100, 101, 103, 113, 114, 131, 132, 133, 134, 135, 141, 142, 144, 145, 146. Não rodei nenhum teste (modo somente leitura): o status de 093/108 (testes SQL vermelhos por desenho), 136 (drift-baseline) e dos 3 arquivos residuais do ACH-101 foi inferido pelo código e pelo git log, não pela execução. A telemetria do alarme (etapa 110) e as contagens em produção (etapas 102, 120, 148) não foram consultadas via MCP. Em 02-CENARIOS.md, as linhas que não pertencem à Onda 3 (DB-01, UI-xx, ED-xx) ficam com as outras unidades. Os ACH-039/076/086-096/101/102 entraram pelas etapas que os resolvem; nenhum deles traz recomendação fora das etapas 093-148. |
+| w3-qa300-onda4 | 30 | 0 | 30 | ACH-049..051/062..064/072/097 lidos so como contexto das etapas (nao viraram linhas separadas). Etapa 166 desdobrada em 3 blocos (166a/b/c) + 167/168 por bloco = 30 linhas para 28 etapas. Nao lidos: logs de invocacao 30d das edges (query_logs) e cron.job por slug individual (feita so busca agregada: hits smoke_tests_monthly, connections-auto-test, fix_price_verified_drift_daily, connections-health-check); nao verificado se o passo CORS snapshot freshness esta vermelho no main (sem consulta aos runs); acesso MCP Vercel nao medivel nesta sessao. HEAD real lido: d99349a29 (nao 79c569792). |
+| w3-qa300-onda5 | 57 | 10 | 47 | Implementados (10): 182,183,184,185 (race tests + requestTokenRef/useMountedRef), 186,187,194 (quoteCacheInvalidation.ts + doc), 203 (logger com contexto em useQuotesDashboard.ts:61-69), 215 (kit-builder sem achados na lista da 092: telas-sem-estado-de-erro.md tabela 'cobertos'), 218 (indice uniq_dar_quote_pending existe em producao + dedup em useDiscountApproval.ts:122-179; so falta registrar no progresso). Nao executados: medicoes em ambiente de teste (217-220), ferramentas de a11y (.a11y), npm test/gates (modo somente leitura). Commits #4030/#4031 nao inspecionados individualmente; verificacao feita pelo estado do codigo em HEAD d99349a29 (o HEAD local difere do 79c569792 citado). Listas … |
+| w3-qa300-onda6-7 | 42 | 8 | 34 | Implementados (8, nao listados): 233 idx_business_calendar_created_by e 234 idx_freight_settings_updated_by (snapshot tables/public/*.md); 235 policies orders/order_items ja com (SELECT auth.uid()); 238 paginacao ordenada em useStockHistory.ts:100-117 e useSparklineSales.tsx:120-140; 240 idx_daily_product_date (product_id, summary_date DESC) existe (EXPLAIN antes/depois nao anexado, NAO VERIFICADO); 242 deploy-gates.yml:826-833 npm run build (chunk-cycles) + check-bundle-size --check-ratchet no job build, que esta em needs do deploy-ready; 243 roles.md anon statement_timeout=3s, authenticated=30s; 250 badge por badgeKey (pending-approval-badge.ts:10-29), unico contador do menu. Nao medido: m… |
 | w3-qa300-onda8 | 33 | 0 | 33 | Backlog do Encerramento (converter ~95 edges ao helper de erro uma a uma; fechar 477 itens GraphQL ACH-057; ~138 policies de leitura livre ACH-056; etapas derivadas das varreduras 092/159/184/187/211/222/228/252) nao avaliado item a item. Nao rodei build/testes (somente leitura). Envs da Vercel (DSN Sentry) e destino de alertas nao verificaveis. Causa da falha do E40 em main de 2026-11-27 nao lida. Nao conferi o consumo das views de saude pelas telas /admin/observabilidade e /admin/status. |
+| w3-reconciliacao-ledger-1125 | 59 | 48 | 11 | Nao reli as 57 migrations 'sem alvo' nem as 23 'ausentes' restantes uma a uma contra o dump (a decisao por versao ja esta nos itens MIG-* de w2-drift-edges-migrations, com o mesmo status); a analise aqui e por classe, mais as versoes que mudaram de classe. Nao verifiquei se o ELEVENLABS_API_KEY existe como secret de ambiente das edges (resolveCredential pode cair no env). O job 'Drift gate antes de girar o baseline / Schema drift check' do schema-snapshot-export.yml falhou nas runs 46059640004 (2026-11-27) e 45859951403 (2026-11-26); nenhuma das fontes promete corrigir isso, entao ficou fora da lista. Nao conferi se a UI de comentarios de orcamento usa a 20261120180000 (aplicada). |
+| w3-seguranca-docs-allowlists | 42 | 23 | 19 | Nao verificados com evidencia: AUDIT_REPORT 'color dots acessiveis por teclado', 'Dual-Mode Bridge verificado', limiar exato de 12s do watchdog (AuthContext.tsx:281-332 tem watchdog com toast, valor nao conferido) e chunk recovery do EnhancedErrorBoundary; as 114 entradas de lint-0029 foram triadas por palavras-chave (pendente/futuro/revisao/gap), entradas com reason de design nao foram auditadas individualmente; policies-baseline.json, public-views-columns.json, anon-insert-rate-guard-manifest.json, anon-write-grants-allowlist.json e edge-zod-ratchet.json nao estavam na lista da unidade. Policies SELECT/INSERT das tabelas com padrao tautologico (W3SEC-04) nao foram checadas. |
+| w3-testes-lacunas | 45 | 9 | 36 | Verificacao feita no HEAD d99349a29 (o checkout local esta em d99349a29, nao em 79c569792 citado na tarefa). Nao revalidados caso a caso: C.1 os 52 espelhos completos (so os ~15 nomeados), C.3d (255 toBeDefined / 94 toBeGreaterThanOrEqual(0)), C.3e (274 isVisible().catch), C.7 os 196 test.skip condicionais por dados (contagem bruta de 'test.skip(true' hoje = 41 linhas, sem separar condicionais), 8 test.fixme. D.1-D.3 recalculado com testes.json/cobertura_por_arquivo do snapshot de contexto (metodo do gerador pode diferir do metodo do 10_TESTES, que incluia vi.mock). Secoes A, B, E de 10_TESTES fora do escopo pedido (C.1-C.7, D.1-D.4). Nenhum teste executado; resultado verde/vermelho dos work… |
+| w3-varredura-backend-ui | 17 | 9 | 8 | Nao verificado: (1) se as ~300 RPCs sem consumidor no repo sao chamadas por sistemas externos (n8n, CRM, MCP, outros repos); (2) logs da edge crm-db-bridge para explicar os 0 vinculos vendedor-CRM; (3) comportamento das telas em producao (nenhum clique/E2E executado - modo somente leitura); (4) se RPCs de troca de papel gravam admin_audit_log por outro caminho. Implementados (contados, nao listados): #4165+#4178 /admin/vinculos-vendedor-crm (rota admin-routes.tsx:72, menu SidebarReorganized.tsx:266, hook useCrmSellerLinks, 3 RPCs no snapshot, migration 20261126060000 no snapshot); #4180 aba ramos (AdminCadastrosPage.tsx:132/187, 22/108 linhas medidas hoje); #4182 aba Exposicao anon (AdminSeg… |
