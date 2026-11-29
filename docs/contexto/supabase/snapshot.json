@@ -162020,9 +162020,13 @@
             {
               "file": "supabase/migrations/20260605113702_fix_security_rls_and_search_paths.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
+              "hits": 5
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
@@ -256223,6 +256227,11 @@
           "publication": "supabase_realtime_messages_publication",
           "schema": "realtime",
           "table": "messages_2026_12_01"
+        },
+        {
+          "publication": "supabase_realtime_messages_publication",
+          "schema": "realtime",
+          "table": "messages_2026_12_02"
         }
       ]
     },
