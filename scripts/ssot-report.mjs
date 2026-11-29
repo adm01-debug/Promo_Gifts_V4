@@ -63,12 +63,7 @@ const summary = {
 };
 
 if (OUT_PATH) {
-  try {
-    writeFileSync(OUT_PATH, JSON.stringify(summary, null, 2));
-  } catch (err) {
-    process.stderr.write(`Erro ao escrever --out=${OUT_PATH}: ${err.message}\n`);
-    process.exit(1);
-  }
+  writeFileSync(OUT_PATH, JSON.stringify(summary, null, 2));
 }
 
 if (JSON_ONLY) {

@@ -1,12 +1,9 @@
-import { useState } from 'react';
-import { Heart, Share2, Users, FileText, Monitor } from 'lucide-react';
+import { Heart, Share2, Users, FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FavoritesSortBar, type FavoritesSort } from './FavoritesSortBar';
 import { FavoritesHeatmap } from './FavoritesHeatmap';
-import { FavoritePresentationLauncher } from './FavoritePresentationLauncher';
-import { ExportFavoritesButton } from './ExportFavoritesButton';
 import { formatCurrency } from '@/lib/format';
 import type { FavoriteList, FavoriteListItem } from '@/hooks/favorites';
 import type { Product } from '@/types/product-catalog';
@@ -37,13 +34,9 @@ export function FavoritesViewHeader({
   onTogglePriceDrops,
   priceDropCount,
   products = [],
-  rawItems,
+  rawItems: _rawItems,
 }: Props) {
   const navigate = useNavigate();
-  // O modo apresentacao vive aqui (e nao na pagina) porque FavoritesPage ja esta
-  // acima do limite do gate de tamanho de arquivo; PresentationMode e um overlay
-  // fixed inset-0 z-[9999], entao a posicao na arvore nao muda o layout.
-  const [apresentando, setApresentando] = useState(false);
   const color = list?.color ?? 'hsl(var(--destructive))';
   const name = list?.name ?? fallbackTitle ?? 'Favoritos';
 
@@ -52,21 +45,14 @@ export function FavoritesViewHeader({
 
   const handleGenerateQuote = () => {
     if (products.length === 0) return;
-    const params = new URLSearchParams();
-    products.slice(0, 50).forEach((p) => {
-      params.append(
-        'items[]',
-        JSON.stringify({
-          product_id: p.id,
-          product_name: p.name,
-          product_sku: p.sku || '',
-          product_price: p.price,
-          product_image: p.images?.[0] || '',
-          quantity: 1,
-        }),
-      );
-    });
-    if (list?.client_id) params.set('clientId', list.client_id);
+    const items = products
+      .slice(0, 50)
+      .map((p) => `${p.id}:1`)
+      .join(',');
+    const params = new URLSearchParams({ items });
+    if (list?.id) params.set('list_id', list.id);
+    if (list?.client_id) params.set('client_id', list.client_id);
+    if (list?.client_name) params.set('client_name', list.client_name);
     navigate(`/orcamentos/novo?${params.toString()}`);
   };
 
@@ -127,19 +113,6 @@ export function FavoritesViewHeader({
               <FileText className="h-3.5 w-3.5" />
               Gerar Orçamento
             </Button>
-            <Button
-              onClick={() => setApresentando(true)}
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-            >
-              <Monitor className="h-3.5 w-3.5" />
-              Apresentar lista
-            </Button>
-            {/* RESGATE: exportar a lista em CSV/JSON/PDF. O botao existia aqui e foi
-                removido pelo bot do Lovable sem substituto; `rawItems` continuava
-                chegando nesta tela e sendo descartado. */}
-            <ExportFavoritesButton products={products} rawItems={rawItems} listName={name} />
             <div className="text-xs text-muted-foreground">
               Valor potencial:{' '}
               <span className="font-semibold text-foreground">
@@ -151,14 +124,6 @@ export function FavoritesViewHeader({
             <FavoritesHeatmap />
           </div>
         </div>
-      )}
-
-      {apresentando && products.length > 0 && (
-        <FavoritePresentationLauncher
-          products={products}
-          listName={name}
-          onClose={() => setApresentando(false)}
-        />
       )}
     </div>
   );

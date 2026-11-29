@@ -20,6 +20,7 @@ import {
   Images,
   Sparkles,
   HelpCircle,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
@@ -46,54 +47,13 @@ import {
   type KitItemPersonalization,
 } from '@/lib/kit-builder';
 import { useProductCustomizationOptions } from '@/hooks/products';
-import {
-  buildKitMockupRequest,
-  medidasAutoritativas,
-  recusaPorMedidasAusentes,
-  type MedidasProdutoCm,
-} from '@/components/kit-builder/kitMockupDimensions';
-
-/**
- * Switching the print area is independent of the technique grid, but a technique
- * only applies to the area it was priced for — if the newly chosen area doesn't
- * match the currently selected technique's area, the stale technique/price must
- * be cleared rather than silently kept against a mismatched area.
- */
-export function reconcilePersonalizationForArea(
-  personalization: KitItemPersonalization,
-  area: FlatArea,
-  currentTechniqueLocationCode?: string,
-): KitItemPersonalization {
-  const techniqueMatchesArea = currentTechniqueLocationCode === area.code;
-  return {
-    ...personalization,
-    positionCode: area.code,
-    positionName: area.name,
-    position: area.name,
-    ...(techniqueMatchesArea
-      ? {}
-      : {
-          techniqueId: undefined,
-          techniqueName: undefined,
-          techniqueCode: undefined,
-          estimatedPrice: undefined,
-          pricedQuantity: undefined,
-          setupCost: undefined,
-          totalPrice: undefined,
-          generatedMockupUrl: undefined,
-        }),
-  };
-}
-
-// Reexport: o payload do mockup mora em kitMockupDimensions.ts (gate de tamanho),
-// mas os consumidores historicos importam daqui — e este arquivo tambem o usa.
-export { buildKitMockupRequest };
-import { SwapItemBanner } from '@/components/kit-builder/SwapItemBanner';
 import { useKitComponentPrintAreas } from '@/hooks/kit-builder/useKitBuilderQueries';
 import { useCustomizationPriceReactive } from '@/hooks/simulation';
 import type { GravacaoLocation } from '@/types/customization';
-import { generateMockupApi } from '@/hooks/mockup/mockupGenerationService';
-import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
+import {
+  generateMockupApi,
+  type GenerateMockupParams,
+} from '@/hooks/mockup/mockupGenerationService';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
@@ -107,8 +67,6 @@ interface PersonalizationConfigProps {
   onItemPersonalizationChange: (itemId: string, config: KitItemPersonalization) => void;
   /** Navigates back to the items step, preserving state. */
   onEditItems?: () => void;
-  /** Navigates to the items step to substitute a specific item (line ID). */
-  onReplaceItem?: (itemId: string) => void;
   /** Reopens the shared Kit Maker onboarding tour. */
   onOpenGuide?: () => void;
 }
@@ -172,6 +130,74 @@ export interface FlatArea {
   name: string;
 }
 
+/**
+ * Switching the print area is independent of the technique grid, but a technique
+ * only applies to the area it was priced for — if the newly chosen area doesn't
+ * match the currently selected technique's area, the stale technique/price must
+ * be cleared rather than silently kept against a mismatched area.
+ */
+export function reconcilePersonalizationForArea(
+  personalization: KitItemPersonalization,
+  area: FlatArea,
+  currentTechniqueLocationCode?: string,
+): KitItemPersonalization {
+  const techniqueMatchesArea = currentTechniqueLocationCode === area.code;
+  return {
+    ...personalization,
+    positionCode: area.code,
+    positionName: area.name,
+    position: area.name,
+    ...(techniqueMatchesArea
+      ? {}
+      : {
+          techniqueId: undefined,
+          techniqueName: undefined,
+          techniqueCode: undefined,
+          estimatedPrice: undefined,
+          pricedQuantity: undefined,
+          setupCost: undefined,
+          totalPrice: undefined,
+          generatedMockupUrl: undefined,
+        }),
+  };
+}
+
+export function buildKitMockupRequest(
+  displayName: string,
+  imageUrl: string | null,
+  personalization: KitItemPersonalization,
+): GenerateMockupParams | null {
+  if (
+    !imageUrl ||
+    !personalization.enabled ||
+    !personalization.techniqueName ||
+    !personalization.artworkUrl
+  ) {
+    return null;
+  }
+
+  return {
+    productImage: imageUrl,
+    productName: displayName,
+    technique: {
+      id: personalization.techniqueId || personalization.techniqueName,
+      name: personalization.techniqueName,
+      code: personalization.techniqueCode || null,
+    },
+    areas: [
+      {
+        id: globalThis.crypto.randomUUID(),
+        name: personalization.positionName || personalization.position || 'Frente',
+        positionX: 50,
+        positionY: 50,
+        logoWidth: personalization.width || 5,
+        logoHeight: personalization.height || 5,
+        logoPreview: personalization.artworkUrl,
+      },
+    ],
+  };
+}
+
 function kitMockupInputFingerprint(
   displayName: string,
   imageUrl: string | null,
@@ -228,7 +254,6 @@ interface ItemPersonalizationCardProps {
   isBox?: boolean;
   kitQuantity: number;
   showInlinePreview?: boolean;
-  dimensoes?: MedidasProdutoCm;
 }
 
 function ItemPersonalizationCard({
@@ -240,7 +265,6 @@ function ItemPersonalizationCard({
   isBox = false,
   kitQuantity,
   showInlinePreview = true,
-  dimensoes,
 }: ItemPersonalizationCardProps) {
   const [isOpen, setIsOpen] = useState(personalization.enabled);
 
@@ -320,10 +344,6 @@ function ItemPersonalizationCard({
     priceData?.setup_total,
     priceData?.success,
     priceData?.total_cobrado,
-    personalization.estimatedPrice,
-    personalization.setupCost,
-    personalization.totalPrice,
-    personalization.pricedQuantity,
   ]);
 
   const handleToggle = (enabled: boolean) => {
@@ -713,7 +733,6 @@ function ItemPersonalizationCard({
                 <PersonalizationPreview
                   displayName={displayName}
                   imageUrl={imageUrl}
-                  dimensoes={dimensoes}
                   personalization={personalization}
                   onChange={onChange}
                 />
@@ -791,8 +810,6 @@ function PersonalizationPriceSynchronizer({
 interface PersonalizationPreviewProps {
   displayName: string;
   imageUrl: string | null;
-  /** Medidas reais do produto (cm); ausentes quando o cadastro nao as tem. */
-  dimensoes?: MedidasProdutoCm;
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   savedArtworkUrls?: string[];
@@ -801,7 +818,6 @@ interface PersonalizationPreviewProps {
 function PersonalizationPreview({
   displayName,
   imageUrl,
-  dimensoes,
   personalization,
   onChange,
   savedArtworkUrls = [],
@@ -810,7 +826,6 @@ function PersonalizationPreview({
   const [zoom, setZoom] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const { isBlocked: mockupBlocked } = useMockupKillSwitch();
   const generationRef = useRef(0);
   const personalizationRef = useRef(personalization);
 
@@ -819,18 +834,9 @@ function PersonalizationPreview({
   }, [personalization]);
 
   const handleGenerateMockup = async () => {
-    const request = buildKitMockupRequest(displayName, imageUrl, personalization, dimensoes);
+    const request = buildKitMockupRequest(displayName, imageUrl, personalization);
     if (!request) {
       toast.error('Selecione a técnica e envie uma arte antes de gerar a prévia.');
-      return;
-    }
-
-    // GUARD: a edge recusa com 422 missing_dimensions quando o produto nao tem
-    // medida real cadastrada (geometry.ts -> checkProductDimensions). Recusar aqui
-    // evita a ida ate a edge e troca a mensagem de API pela que o vendedor entende.
-    const semMedidas = recusaPorMedidasAusentes(dimensoes);
-    if (semMedidas) {
-      toast.error('Produto sem medidas cadastradas', { description: semMedidas.descricao });
       return;
     }
 
@@ -982,13 +988,10 @@ function PersonalizationPreview({
         </div>
       </div>
 
-      <MockupSwitchNotice />
-
       <Button
         type="button"
         className="w-full"
         disabled={
-          mockupBlocked ||
           isGenerating ||
           !personalization.enabled ||
           !personalization.techniqueName ||
@@ -1114,13 +1117,10 @@ function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarg
                   target.personalization.estimatedPrice > 0 && (
                     <p className="truncate text-xs text-muted-foreground">
                       + R${' '}
-                      {(target.personalization.totalPrice! / target.quantity).toLocaleString(
-                        'pt-BR',
-                        {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        },
-                      )}{' '}
+                      {(target.personalization.totalPrice! / target.quantity).toLocaleString('pt-BR', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}{' '}
                       / unidade
                     </p>
                   )}
@@ -1163,7 +1163,6 @@ export function PersonalizationConfig({
   onBoxPersonalizationChange,
   onItemPersonalizationChange,
   onEditItems,
-  onReplaceItem,
   onOpenGuide,
 }: PersonalizationConfigProps) {
   const targets = [
@@ -1174,7 +1173,6 @@ export function PersonalizationConfig({
             productId: box.id,
             displayName: box.name,
             imageUrl: box.imageUrl,
-            dimensoes: medidasAutoritativas(box, box.internalWidth, box.internalHeight),
             personalization: boxPersonalization,
             onChange: onBoxPersonalizationChange,
             isBox: true,
@@ -1189,7 +1187,6 @@ export function PersonalizationConfig({
         productId: item.id,
         displayName: item.name,
         imageUrl: item.imageUrl,
-        dimensoes: medidasAutoritativas(item, item.width, item.height),
         personalization: itemPersonalizations[lineId] ??
           itemPersonalizations[item.id] ?? { enabled: false },
         onChange: (config: KitItemPersonalization) => onItemPersonalizationChange(lineId, config),
@@ -1357,11 +1354,23 @@ export function PersonalizationConfig({
             </Card>
 
             <div className="min-w-0 space-y-2">
-              {(onEditItems || onReplaceItem) && !activeTarget.isBox && (
-                <SwapItemBanner
-                  displayName={activeTarget.displayName}
-                  onSwap={() => (onReplaceItem ? onReplaceItem(activeTarget.key) : onEditItems?.())}
-                />
+              {onEditItems && !activeTarget.isBox && (
+                <div className="flex items-center justify-between rounded-lg border border-dashed px-3 py-2">
+                  <span className="truncate text-sm text-muted-foreground">
+                    Configurando:{' '}
+                    <strong className="text-foreground">{activeTarget.displayName}</strong>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto shrink-0 gap-1.5 px-2 py-1 text-xs"
+                    onClick={onEditItems}
+                  >
+                    <ArrowLeftRight className="h-3 w-3" />
+                    Trocar item
+                  </Button>
+                </div>
               )}
               <ItemPersonalizationCard
                 key={activeTarget.key}
@@ -1373,7 +1382,6 @@ export function PersonalizationConfig({
                 isBox={activeTarget.isBox}
                 kitQuantity={activeTarget.quantity}
                 showInlinePreview={false}
-                dimensoes={activeTarget.dimensoes}
               />
             </div>
 
@@ -1381,7 +1389,6 @@ export function PersonalizationConfig({
               key={activeTarget.key}
               displayName={activeTarget.displayName}
               imageUrl={activeTarget.imageUrl}
-              dimensoes={activeTarget.dimensoes}
               personalization={activeTarget.personalization}
               onChange={activeTarget.onChange}
               savedArtworkUrls={savedArtworkUrls}

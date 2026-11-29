@@ -443,28 +443,12 @@ export function useKitBuilderQuote() {
       });
       const quote = data;
 
-      if (quoteError) {
-        // O servidor recusa (SQLSTATE 23514) quando algum preço enviado não
-        // confere com o catálogo; a mensagem já diz qual item mudou, então ela
-        // vai para o vendedor em vez do texto genérico.
-        if (quoteError.code === '23514') {
-          throw new KitQuoteValidationError(quoteError.message);
-        }
-        throw quoteError;
-      }
+      if (quoteError) throw quoteError;
       if (!quote?.id) throw new Error('A criação transacional não retornou o orçamento');
 
       retryableRequestRef.current = null;
       clearRetryReceipt(operation.fingerprint);
       toast.success(`Orçamento criado com sucesso!`);
-      // O payload grava o placeholder `Cliente a definir` quando nenhum cliente
-      // foi escolhido. Sem este aviso no momento do salvamento, o vendedor só
-      // descobre depois, na lista, sem saber de qual orçamento se trata.
-      if (!client.client_name?.trim()) {
-        toast.warning(
-          'Orçamento salvo sem cliente definido. Edite o orçamento para associar um cliente.',
-        );
-      }
       navigate(`/orcamentos/${quote.id}`);
     } catch (err) {
       logger.error('[Kit Quote] Error creating quote:', err);

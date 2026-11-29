@@ -88,19 +88,13 @@ function main() {
 
   const block = `${BEGIN}\n${table}\n${END}`;
 
-  let current;
-  try {
-    current = readFileSync(README, 'utf8');
-  } catch (err) {
-    console.error(`[drafts] não consegui ler ${README}: ${err.code || err.message}`);
-    process.exit(1);
-  }
+  const current = readFileSync(README, 'utf8');
   const re = new RegExp(`${BEGIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?${END}`, 'm');
   if (!re.test(current)) {
     console.error('[drafts] marcadores BEGIN/END não encontrados no README.');
     process.exit(1);
   }
-  const next = current.replace(re, () => block) // função: `$&`/`$$` no texto de um draft não pode ser interpretado como padrão de replace;
+  const next = current.replace(re, block);
 
   if (check) {
     // Compara ignorando a linha de timestamp `_Atualizado em ..._`, senão

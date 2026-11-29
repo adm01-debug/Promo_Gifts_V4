@@ -135,16 +135,18 @@ describe('E2E Auth — Role Mapping', () => {
   it('admin is a valid role', () => expect(roles).toContain('admin'));
   it('manager is a valid role', () => expect(roles).toContain('manager'));
   it('vendedor is a valid role', () => expect(roles).toContain('vendedor'));
-  const canManage = (role: (typeof roles)[number]) => role === 'admin' || role === 'manager';
   
   it('canManage is true for admin', () => {
-    expect(canManage('admin')).toBe(true);
+    const role = 'admin';
+    expect(role === 'admin' || role === 'manager').toBe(true);
   });
   it('canManage is true for manager', () => {
-    expect(canManage('manager')).toBe(true);
+    const role = 'manager';
+    expect(role === 'admin' || role === 'manager').toBe(true);
   });
   it('canManage is false for vendedor', () => {
-    expect(canManage('vendedor')).toBe(false);
+    const role = 'vendedor';
+    expect(role === 'admin' || role === 'manager').toBe(false);
   });
 });
 

@@ -41,7 +41,6 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { QuotesFunnelChart } from '@/components/quotes/QuotesFunnelChart';
 import {
   useQuotesDashboard,
   statusConfig,
@@ -115,15 +114,7 @@ export default function QuotesDashboardPage() {
             {p === 'month' ? 'Mês' : p === 'quarter' ? 'Trimestre' : 'Ano'}
           </Button>
         ))}
-        {/* GUARD: o header é renderizado também em loading/erro; sem este disabled
-            o export gera um PDF com métricas zeradas, que o usuário lê como real. */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={s.exportToPdf}
-          disabled={s.isLoading || Boolean(s.error)}
-          className="gap-1.5"
-        >
+        <Button variant="outline" size="sm" onClick={s.exportToPdf} className="gap-1.5">
           <Download className="h-4 w-4" />
           PDF
         </Button>
@@ -319,7 +310,37 @@ export default function QuotesDashboardPage() {
             </CardContent>
           </Card>
 
-          <QuotesFunnelChart data={s.funnel} />
+          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+            <CardHeader>
+              <CardTitle className="text-lg">Funil de Conversão</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {s.metrics.conversionFunnel.length > 0 ? (
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={s.metrics.conversionFunnel}
+                      layout="vertical"
+                      margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                    >
+                      <XAxis type="number" />
+                      <YAxis dataKey="stage" type="category" width={100} />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                        {s.metrics.conversionFunnel.map((e, i) => (
+                          <Cell key={i} fill={e.fill} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="flex h-64 items-center justify-center text-muted-foreground">
+                  Nenhum dado disponível
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {s.metrics.monthlyData.length > 0 && (
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm lg:col-span-2">
@@ -374,6 +395,7 @@ export default function QuotesDashboardPage() {
                   onClick={() => navigate(`/orcamentos/${quote.id}`)}
                   aria-label={`Ver orçamento ${quote.quote_number}`}
                 >
+
                   <div className="flex items-center gap-3">
                     {quote.status === 'approved' ? (
                       <CheckCircle className="h-5 w-5 text-success" />
