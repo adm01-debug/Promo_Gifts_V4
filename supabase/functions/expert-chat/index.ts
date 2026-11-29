@@ -15,7 +15,7 @@ import { resolveCredential, getCredential } from '../_shared/credentials.ts';
 import { extractAndParseAIJSON, safeJson } from '../_shared/json-parser.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { assertSwitchEnabled } from '../_shared/kill_switch.ts';
-import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
+import { requireAiApiKey } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 
 // ============================================
@@ -685,15 +685,13 @@ Deno.serve(async (req) => {
       hasPersonalization: Boolean(hasPersonalization),
     };
 
-    // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
-    // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
-    const { apiKey: LOVABLE_API_KEY } = await resolveAiApiKey('expert-chat');
-    // O router é pulado quando stream=true (ai-usage.ts: canUseRouter = !stream),
-    // então sem chave do gateway a chamada sai com "Bearer null" → 401.
-    // Falha clara em 503 em vez de erro genérico no chat.
-    if (!LOVABLE_API_KEY) {
-      return aiNotConfiguredResponse(corsHeaders, 'expert-chat', 'Assistente de IA indisponível no momento. Tente novamente mais tarde.');
-    }
+    const ai = await requireAiApiKey(
+      'expert-chat',
+      corsHeaders,
+      'Assistente de IA indisponível no momento. Tente novamente mais tarde.',
+    );
+    if (!ai.apiKey) return ai.response!;
+    const LOVABLE_API_KEY = ai.apiKey;
 
     const supabase = auth.localServiceClient;
 
@@ -735,19 +733,16 @@ Deno.serve(async (req) => {
       const CRM_URL = urlRes.value;
       const CRM_KEY = svcRes.value ?? anonRes.value;
 
-      const crmOwnerScoped = !auth.userRoles.some((r) => ['dev', 'supervisor', 'admin'].includes(r));
-
       if (CRM_URL && CRM_KEY) {
         const crmClient = createClient(CRM_URL, CRM_KEY);
 
-        let companyQuery = crmClient
+        const { data: company, error: companyError } = await crmClient
           .from('companies')
           .select(
             'id, razao_social, nome_fantasia, title, ramo_atividade, cnpj, logo_url, cidade, estado, website, instagram, is_customer, is_supplier',
           )
-          .eq('id', clientId);
-        if (crmOwnerScoped) companyQuery = companyQuery.eq('owner_id', userId);
-        const { data: company, error: companyError } = await companyQuery.single();
+          .eq('id', clientId)
+          .single();
 
         if (companyError) {
           console.error('Error fetching CRM company:', safeErrorFields(companyError));
@@ -768,43 +763,35 @@ Deno.serve(async (req) => {
           console.log('CRM company data loaded');
         }
 
-        if (!crmOwnerScoped || company) {
-          const { data: customer, error: customerError } = await crmClient
-            .from('customers')
-            .select(
-              'cliente_ativado, data_primeira_compra, data_ultima_compra, total_pedidos, valor_total_compras, ticket_medio, poder_compra, perfil_preco, vendedor_nome, sobre, observacoes',
-            )
-            .eq('company_id', clientId)
-            .single();
+        const { data: customer, error: customerError } = await crmClient
+          .from('customers')
+          .select(
+            'cliente_ativado, data_primeira_compra, data_ultima_compra, total_pedidos, valor_total_compras, ticket_medio, poder_compra, perfil_preco, vendedor_nome, sobre, observacoes',
+          )
+          .eq('company_id', clientId)
+          .single();
 
-          if (!customerError && customer) {
-            customerData = customer;
-            console.log('CRM customer data loaded', {
-              hasOrdersTotal: customerData?.total_pedidos !== undefined,
-            });
-          }
-
-          const { data: contacts } = await crmClient
-            .from('contacts')
-            .select('first_name, last_name, cargo, departamento')
-            .eq('company_id', clientId)
-            .is('deleted_at', null)
-            .limit(5);
-
-          if (contacts?.length) console.log('CRM contacts loaded', { count: contacts.length });
+        if (!customerError && customer) {
+          customerData = customer;
+          console.log('CRM customer data loaded', {
+            hasOrdersTotal: customerData?.total_pedidos !== undefined,
+          });
         }
+
+        const { data: contacts } = await crmClient
+          .from('contacts')
+          .select('first_name, last_name, cargo, departamento')
+          .eq('company_id', clientId)
+          .is('deleted_at', null)
+          .limit(5);
+
+        if (contacts?.length) console.log('CRM contacts loaded', { count: contacts.length });
       } else {
         console.warn('CRM env vars not set, skipping CRM data');
       }
 
-      const userScopedClient = createClient(
-        Deno.env.get('SUPABASE_URL')!,
-        Deno.env.get('SUPABASE_ANON_KEY')!,
-        { global: { headers: { Authorization: req.headers.get('Authorization')! } } },
-      );
-
       let quoteProductHistory: any[] = [];
-      const { data: clientQuotes, error: quotesError } = await userScopedClient
+      const { data: clientQuotes, error: quotesError } = await supabase
         .from('quotes')
         .select(
           `id, quote_number, status, total, created_at, valid_until, sent_at, client_response,
@@ -820,7 +807,7 @@ Deno.serve(async (req) => {
       }
 
       let clientOrders: OrderData[] = [];
-      const { data: orders, error: ordersError } = await userScopedClient
+      const { data: orders, error: ordersError } = await supabase
         .from('orders')
         .select('id, order_number, status, total, created_at, client_name, fulfillment_status')
         .eq('client_id', clientId)

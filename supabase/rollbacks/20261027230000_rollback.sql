@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION public.get_edge_function_secret(_name text)
 RETURNS text
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = vault, public, pg_temp
+SET search_path = public, vault
 AS $$
 DECLARE
   _secret text;

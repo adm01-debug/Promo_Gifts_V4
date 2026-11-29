@@ -51,20 +51,6 @@ const REVIEWED_SECURITY_DEFINER_VIEWS = new Set([
   "public.v_suppliers_public",
   "public.v_tabela_preco_gravacao_oficial_public",
   "public.v_variant_sale_prices_public",
-  // Revisadas em 2026-11-29 (gate live vermelho por 8 ERROR nao revisados).
-  // Criterio medido: nenhuma expoe anon, exceto mv_product_compositions, que e
-  // o catalogo publico por design (migration 20261125160000) e so revela o
-  // organization_id do proprio dono. As demais exigem authenticated.
-  // security_invoker=true quebraria as projecoes: as matviews-base em
-  // analytics.* nao suportam RLS.
-  "public.mv_stock_velocity",
-  "public.categories_tree_visual",
-  "public.mv_product_intelligence",
-  "public.v_compras_precos_variante",
-  "public.v_compras_catalogo",
-  "public.v_compras_precos_faixa",
-  "public.mv_product_compositions",
-  "public.mv_product_cards",
 ]);
 
 export function runCatalogChecks({ spawn = spawnSync, logger = console } = {}) {

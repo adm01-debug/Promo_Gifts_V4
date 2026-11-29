@@ -2,7 +2,7 @@
  * Hook to manage QuoteViewPage state and data fetching.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useQuotes, type Quote } from '@/hooks/quotes';
 import { useAuth } from '@/contexts/AuthContext';
@@ -10,7 +10,6 @@ import { selectCrmById } from '@/lib/crm-db';
 import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
-import { parseStoredFreightPlan } from '@/lib/freight';
 import {
   formatCurrency as formatCurrencyHelper,
   calcPersTotal,
@@ -161,7 +160,7 @@ export function useQuoteViewData(id: string | undefined) {
         ? format(new Date(quote.created_at), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
         : '',
       validUntil: quote.valid_until
-        ? format(parseISO(quote.valid_until), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
+        ? format(new Date(quote.valid_until), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
         : '30 dias',
       client: {
         name: quote.client_company || quote.client_name || 'Não especificado',
@@ -214,8 +213,6 @@ export function useQuoteViewData(id: string | undefined) {
       notes: quote.notes || undefined,
       paymentTerms: quote.payment_terms || undefined,
       deliveryTime: quote.delivery_time || undefined,
-      freightPlan: quote.freight_plan ? parseStoredFreightPlan(quote.freight_plan) : null,
-      showFreightPlanToClient: quote.show_freight_plan_to_client === true,
     };
   }, [quote, user, profile, clientCnpj]);
 
@@ -260,7 +257,7 @@ export function useQuoteViewData(id: string | undefined) {
     ];
     if (quote?.valid_until) {
       lines.push(
-        `📅 Válida até: ${format(parseISO(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
+        `📅 Válida até: ${format(new Date(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
       );
     }
     lines.push('', 'Qualquer dúvida, estou à disposição! 😊');

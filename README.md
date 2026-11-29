@@ -124,7 +124,7 @@ Para cada projeto Supabase você precisa de:
    npx supabase link --project-ref <seu-project-ref>
    npx supabase migration up
    ```
-   > ⚠️ **Nunca rode comandos destrutivos de sincronização de schema contra o banco de produção.** O repo tem <!-- counts:migrations -->3.147<!-- /counts:migrations --> migrations versionadas — divergência histórica. Para qualquer mudança no banco principal, ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+   > ⚠️ **Nunca rode comandos destrutivos de sincronização de schema contra o banco de produção.** O repo tem 332 migrations vs 209 aplicadas no banco — divergência histórica. Para qualquer mudança no banco principal, ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 4. Deployar as edge functions (opcional em dev — feito via CI):
    ```bash
    npx supabase functions deploy --project-ref <seu-project-ref>
@@ -341,7 +341,7 @@ supabase/
 │   ├── expert-chat/  # Assistente IA
 │   ├── external-db-bridge/ # Bridge para banco externo
 │   └── ...
-├── migrations/       # <!-- counts:migrations -->3.147<!-- /counts:migrations --> arquivos SQL versionados (SSOT de schema) — ver supabase/MIGRATIONS_README.md
+├── migrations/       # 1.564 arquivos SQL versionados (SSOT de schema) — ver supabase/MIGRATIONS_README.md
 └── migrations-snapshot/  # Snapshots consolidados (ALL_IN_ONE.sql, SCHEMA_LIVE.sql) — auditoria read-only
 ```
 
@@ -423,7 +423,7 @@ supabase/
 ### Supabase (Interno)
 - **269 tabelas** em `public`, **100% com RLS ativo** (662 policies, ~2.5 por tabela)
 - **112 funções `SECURITY DEFINER`**, 100% com `search_path` setado (gate de CI bloqueia regressão)
-- **<!-- counts:migrations -->3.147<!-- /counts:migrations --> migrations** versionadas em `supabase/migrations/` (diretório padrão do Supabase CLI — sem override em `config.toml`); status de reconciliação em [`supabase/MIGRATIONS_README.md`](supabase/MIGRATIONS_README.md)
+- **1.564 migrations** versionadas em `supabase/migrations/` (diretório padrão do Supabase CLI — sem override em `config.toml`); status de reconciliação em [`supabase/MIGRATIONS_README.md`](supabase/MIGRATIONS_README.md)
 - Tipos gerados automaticamente (`supabase gen types`)
 - Connection pooling via Supabase pooler
 - 17 cron jobs ativos via `pg_cron` (autenticados por secret no vault)
@@ -438,7 +438,7 @@ supabase/
 
 ## ⚡ Edge Functions
 
-**<!-- counts:edge_functions -->112<!-- /counts:edge_functions --> Edge Functions** (Deno) organizadas em categorias. **24 marcadas `verify_jwt = false`** em `supabase/config.toml` — todas com defesa interna validada (vault secret, `x-mcp-key`, `x-dispatcher-secret`, `runBotProtection`, ou `authenticateRequest`). Para inventário completo veja [`docs/EDGE_FUNCTIONS.md`](docs/EDGE_FUNCTIONS.md).
+**81 Edge Functions** (Deno) organizadas em categorias. **24 marcadas `verify_jwt = false`** em `supabase/config.toml` — todas com defesa interna validada (vault secret, `x-mcp-key`, `x-dispatcher-secret`, `runBotProtection`, ou `authenticateRequest`). Para inventário completo veja [`docs/EDGE_FUNCTIONS.md`](docs/EDGE_FUNCTIONS.md).
 
 | Categoria | Funções |
 |---|---|

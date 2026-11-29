@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { type PersonalizationArea } from '@/components/mockup/MultiAreaManager';
-import type { MockupSelectionSnapshot } from '@/hooks/mockup/mockupSelectionSnapshot';
 import type { Json } from '@/integrations/supabase/types';
 
 import { logger } from '@/lib/logger';
@@ -60,14 +59,6 @@ export interface MockupDraftData {
   clientName: string | null;
   personalizationAreas: PersonalizationArea[];
   updatedAt: string;
-  /**
-   * Seleção exata do vendedor (variante + foto) para remontar a seleção ao
-   * reabrir o rascunho. `mockup_drafts` não tem coluna para isso e o schema
-   * está congelado (REGRA #8), então o campo viaja só na cópia local do
-   * rascunho — como a logo em data-URL — e é re-hidratado do localStorage
-   * quando o registro do backend vence a checagem de recência.
-   */
-  selection?: MockupSelectionSnapshot | null;
 }
 
 interface UseMockupDraftOptions {
@@ -297,35 +288,19 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
       }
 
       if (data) {
-        const isAreaRecord = (item: unknown): item is Record<string, unknown> =>
-          typeof item === 'object' && item !== null && !Array.isArray(item);
-        const numberOrNull = (value: unknown): number | null =>
-          typeof value === 'number' && Number.isFinite(value) ? value : null;
-        // jsonb aceita qualquer forma: um campo numerico pode voltar como texto
-        // de uma linha antiga. Sem isto, 'bad' chega a geometria da logo.
-        const numberOr = (value: unknown, fallback: number): number =>
-          typeof value === 'number' && Number.isFinite(value) ? value : fallback;
         const areas = Array.isArray(data.personalization_areas)
-          ? (data.personalization_areas as unknown[]).filter(isAreaRecord).map((a) => {
+          ? (data.personalization_areas as unknown[]).map((item) => {
+              const a = item as Record<string, unknown>;
               return {
                 id: (a.id as string | undefined) || crypto.randomUUID(),
                 name: (a.name as string | undefined) || 'Frente',
-                positionX: numberOr(a.positionX, 50),
-                positionY: numberOr(a.positionY, 50),
-                logoWidth: numberOr(a.logoWidth, 5),
-                logoHeight: numberOr(a.logoHeight, 3),
-                logoRotation: numberOr(a.logoRotation, 0),
-                logoScale: numberOr(a.logoScale, 100),
+                positionX: (a.positionX as number | undefined) ?? 50,
+                positionY: (a.positionY as number | undefined) ?? 50,
+                logoWidth: (a.logoWidth as number | undefined) ?? 5,
+                logoHeight: (a.logoHeight as number | undefined) ?? 3,
+                logoRotation: (a.logoRotation as number | undefined) ?? 0,
+                logoScale: (a.logoScale as number | undefined) ?? 100,
                 logoPreview: (a.logoPreview as string | undefined) || null,
-                // O save grava a área inteira (spread `...a`); a leitura precisa
-                // devolver os limites de gravação, ou o rodapé do AreaCard e a
-                // validação de encaixe da logo somem ao reabrir o rascunho.
-                maxWidthCm: numberOrNull(a.maxWidthCm),
-                maxHeightCm: numberOrNull(a.maxHeightCm),
-                maxColors: numberOrNull(a.maxColors),
-                isCurved: a.isCurved === true,
-                // PersonalizationArea declara techniquesAvailable?: number (sem null)
-                techniquesAvailable: numberOrNull(a.techniquesAvailable) ?? undefined,
               };
             })
           : [];
@@ -387,22 +362,7 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
       if (local && backendData) {
         const localDate = new Date(local.updatedAt || 0);
         const backendDate = new Date(backendData.updatedAt || 0);
-        // Desempate IDÊNTICO ao anterior (`backendDate > localDate ? backend : local`):
-        // com data inválida em qualquer ponta a comparação é falsa e a cópia LOCAL
-        // vence — quem está na frente do vendedor não é descartado por um updatedAt
-        // que não parseia.
-        if (!(backendDate > localDate)) return local;
-        // Mesma razão das logos acima: `selection` não existe em mockup_drafts
-        // (schema congelado), então a seleção (variante + foto) continua vindo
-        // da cópia local quando o backend vence a recência — SÓ quando as duas
-        // pontas falam do MESMO produto. Backend mais novo com outro produto
-        // (vendedor trocou de produto em outro dispositivo) descarta a seleção
-        // local: colar variante/foto do produto antigo no produto novo faria o
-        // mockup ser GERADO sobre a foto errada (getProductImage → edge).
-        const sameProduct = !!local.productId && local.productId === backendData.productId;
-        return local.selection && sameProduct
-          ? { ...backendData, selection: local.selection }
-          : backendData;
+        return backendDate > localDate ? backendData : local;
       }
 
       return backendData || local;
@@ -424,48 +384,27 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
       saveTimeoutRef.current = null;
     }
 
-    // B F-10 FIX: cancelar o temporizador não alcança um save JÁ em voo (timer
-    // disparado, logo subindo ou upsert enviado) — ele resolveria depois do delete
-    // e recriaria a linha, fazendo o rascunho reaparecer. O delete entra na mesma
-    // ordem dos saves: o bump de saveSeqRef supera quem ainda não gravou
-    // (saveToBackend desiste em `seq !== saveSeqRef.current`) e aguardar a cadeia
-    // espera o upsert que já está no ar. Assim o delete é a ÚLTIMA escrita.
-    const clearSeq = ++saveSeqRef.current;
-    let releaseChain: () => void = () => undefined;
-    await upsertChainRef.current;
-    upsertChainRef.current = new Promise<void>((resolve) => {
-      releaseChain = resolve;
-    });
-
     try {
-      try {
-        const key = `${LOCAL_STORAGE_KEY}_${user?.id || 'anonymous'}_${draftKey}`;
-        localStorage.removeItem(key);
-      } catch (err) {
-        logger.error('Erro ao limpar localStorage:', err);
-      }
-
-      if (user) {
-        try {
-          const { error: deleteError } = await supabase
-            .from('mockup_drafts')
-            .delete()
-            .eq('user_id', user.id)
-            .eq('draft_key', draftKey);
-          if (deleteError) throw deleteError;
-        } catch (err) {
-          logger.error('Erro ao limpar rascunho do backend:', err);
-        }
-      }
-
-      setLastSaved(null);
-    } finally {
-      releaseChain();
-      // O save superado não limpa `isSaving` (a guarda de seq é dele), então o
-      // clear que o superou desliga o indicador — a menos que já exista um save
-      // mais novo, que cuidará do próprio estado.
-      if (clearSeq === saveSeqRef.current) setIsSaving(false);
+      const key = `${LOCAL_STORAGE_KEY}_${user?.id || 'anonymous'}_${draftKey}`;
+      localStorage.removeItem(key);
+    } catch (err) {
+      logger.error('Erro ao limpar localStorage:', err);
     }
+
+    if (user) {
+      try {
+        const { error: deleteError } = await supabase
+          .from('mockup_drafts')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('draft_key', draftKey);
+        if (deleteError) throw deleteError;
+      } catch (err) {
+        logger.error('Erro ao limpar rascunho do backend:', err);
+      }
+    }
+
+    setLastSaved(null);
   }, [user, draftKey]);
 
   useEffect(() => {
