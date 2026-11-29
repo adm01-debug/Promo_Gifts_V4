@@ -48,7 +48,8 @@
 
 | Doc | Para quê |
 |---|---|
-| `audits/AUDITORIA_20DIM_2026-10-02.md` | **Auditoria técnica 20-dimensões — mais recente** |
+| `auditoria-planejado-nao-implementado-2026-11-28/README.md` | **Planejado × implementado — o que os docs prometeram e o código não entrega (mais recente)** |
+| `audits/AUDITORIA_20DIM_2026-10-02.md` | Auditoria técnica 20-dimensões |
 | `audits/` | Relatórios históricos movidos da raiz |
 
 ## Estado e execução
