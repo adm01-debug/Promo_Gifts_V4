@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)",
    "fix: restaura TO authenticated nas policies de saved_stock_views (#4236)",
    "fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)",
    "docs(auditoria): planejado × implementado em 2026-11-28 (#4231)",
-   "chore: registra apply da 20261129000600 em producao no sync log (#4230)",
-   "chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)"
+   "chore: registra apply da 20261129000600 em producao no sync log (#4230)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

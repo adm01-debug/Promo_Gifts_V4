@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4fad8ec90122fcd95ef2d30d4f5c3975c1d6ac1c",
+  "sha": "cf2c6d90e34e22346222e87825baf12071de205a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 04:06 UTC",
+  "generated_at": "2026-11-29 04:43 UTC",
   "files_total": 11409,
   "code_files": 9316,
-  "code_lines": 1326417
+  "code_lines": 1326419
  },
  "version": "1.3.2",
- "facts_hash": "f2e4660beec2fbc5",
+ "facts_hash": "e3474d4af61eca70",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -160772,7 +160772,7 @@
   {
    "module": "scripts",
    "files": 305,
-   "lines": 67074,
+   "lines": 67076,
    "tables": [
     "a",
     "b",
@@ -458934,7 +458934,7 @@
   },
   "scripts/check-migration-path-references.mjs": {
    "path": "scripts/check-migration-path-references.mjs",
-   "lines": 225,
+   "lines": 227,
    "params": [
     {
      "name": "SELF",
@@ -587024,10 +587024,24 @@
   }
  },
  "git": {
-  "sha": "4fad8ec90122fcd95ef2d30d4f5c3975c1d6ac1c",
+  "sha": "cf2c6d90e34e22346222e87825baf12071de205a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cf2c6d9",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)",
+    "files": [
+     ".migration-refs-baseline.json",
+     "docs/arquivo/2026-06/FAXINA_DB_2026-06-20_TIER3B.md",
+     "docs/arquivo/2026-06/FAXINA_DB_2026-06-20_TIER3b.md",
+     "scripts/check-migration-path-references.mjs",
+     "scripts/migration-ledger-remote-only-allowlist.json",
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "4fad8ec",
     "date": "2026-11-29",
@@ -587442,21 +587456,12 @@
      "scripts/preflight-migration-apply.mjs",
      "tests/scripts/preflight-migration-apply.test.mjs"
     ]
-   },
-   {
-    "sha": "f3557da",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: corrige referencia a migration inexistente no doc de auditoria (#4201)",
-    "files": [
-     "docs/agentes/resgates/2026-11-27-auditoria-110-branches.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    14
+    15
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -587485,6 +587490,10 @@
    [
     "src/hooks/intelligence/useDropboxFiles.ts",
     3
+   ],
+   [
+    "scripts/check-migration-path-references.mjs",
+    2
    ],
    [
     ".security/policies-baseline.json",
@@ -587523,15 +587532,11 @@
     2
    ],
    [
-    "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
+    ".migration-refs-baseline.json",
     1
    ],
    [
-    "supabase/rollbacks/20261129020000_rollback.sql",
-    1
-   ],
-   [
-    "scripts/check-migration-path-references.mjs",
+    "docs/arquivo/2026-06/FAXINA_DB_2026-06-20_TIER3B.md",
     1
    ]
   ]

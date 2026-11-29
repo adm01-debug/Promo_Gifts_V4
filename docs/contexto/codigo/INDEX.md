@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4fad8ec90122fcd95ef2d30d4f5c3975c1d6ac1c` (2026-11-29T01:05:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cf2c6d90e34e22346222e87825baf12071de205a` (2026-11-29T01:42:57-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11477 |
 | arquivos_codigo | 5757 |
-| linhas_codigo | 1092574 |
+| linhas_codigo | 1092576 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,8 +601,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51853 nós · 87952 arestas · 2916 comunidades · grafo do commit `4fad8ec9`
-- comunidades maiores: vitest (1013), ref_components (733), ref_integrations (702), react-router-dom (562), ref_node_child_process (525), ref_hooks (435), @tanstack/react-query (421), ref_types (392), ref_utils (386), ref_node_fs (374), react (371), sonner (358)
+- 51864 nós · 87964 arestas · 2947 comunidades · grafo do commit `cf2c6d90`
+- comunidades maiores: react (567), ref_node_child_process (557), @tanstack/react-query (488), lucide-react (420), vitest (397), ref_hooks (388), ref_integrations (387), ref_node_fs (375), @testing-library/react (370), cors.ts (335), sonner (332), ref_types (327)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -1205,6 +1205,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.24.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.23.0...gifts-store-v1.24.0) (2026-11-26)
 
 ## Últimos commits
+- 2026-11-29 `cf2c6d9` fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)
 - 2026-11-29 `4fad8ec` fix: restaura TO authenticated nas policies de saved_stock_views (#4236)
 - 2026-11-29 `de29e34` fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)
 - 2026-11-28 `1638c8f` docs(auditoria): planejado × implementado em 2026-11-28 (#4231)
@@ -1219,7 +1220,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `20ace5e` fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)
 - 2026-11-28 `1f35fd4` fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)
 - 2026-11-28 `0709571` feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)
-- 2026-11-28 `157b27a` fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

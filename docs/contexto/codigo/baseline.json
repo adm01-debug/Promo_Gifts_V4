@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4fad8ec90122fcd95ef2d30d4f5c3975c1d6ac1c",
+  "commit": "cf2c6d90e34e22346222e87825baf12071de205a",
   "branch": "main",
-  "data_commit": "2026-11-29T01:05:14-03:00",
+  "data_commit": "2026-11-29T01:42:57-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cf2c6d9",
+    "data": "2026-11-29",
+    "assunto": "fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)"
+   },
    {
     "sha": "4fad8ec",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "528d8e2",
     "data": "2026-11-28",
     "assunto": "feat(ci): gate que compara headers de seguranca entre vercel.json e public/_headers (#4206)"
-   },
-   {
-    "sha": "26a3135",
-    "data": "2026-11-27",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261127170000 (#4205)"
    }
   ],
-  "arquivos_mudados_7d": 495,
+  "arquivos_mudados_7d": 499,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11477,
   "arquivos_codigo": 5757,
-  "linhas_codigo": 1092574,
+  "linhas_codigo": 1092576,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1256,7 +1256,7 @@
   },
   "scripts/check-migration-path-references.mjs": {
    "arquivos": 1,
-   "linhas": 225
+   "linhas": 227
   },
   "scripts/check-migration-receipts.mjs": {
    "arquivos": 1,
