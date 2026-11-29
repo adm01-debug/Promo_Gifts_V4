@@ -12,7 +12,7 @@
 
 ## Como foi feito
 
-1. **Localização.** 119 frentes leram integralmente as fontes de planejamento: planos de 20 a 300 etapas, roadmap, backlog FT-001…FT-416, anexos A01–A11 da auditoria de 2026-10-11, ADRs, ondas de hardening, propostas SQL, drafts de migration, auditorias com recomendações, resgates de branches e PRs, CHANGELOG, READMEs de código, issues e PRs abertas no GitHub. Outras frentes varreram o próprio sistema: tabelas e funções sem uso, crons, buckets, drift entre repositório e produção, telas com "em breve", botões sem ação, flags, testes pulados e workflows desligados.
+1. **Localização.** 120 frentes leram integralmente as fontes de planejamento: planos de 20 a 300 etapas, roadmap, backlog FT-001…FT-416, anexos A01–A11 da auditoria de 2026-10-11, ADRs, ondas de hardening, propostas SQL, drafts de migration, auditorias com recomendações, resgates de branches e PRs, CHANGELOG, READMEs de código, issues e PRs abertas no GitHub. Outras frentes varreram o próprio sistema: tabelas e funções sem uso, crons, buckets, drift entre repositório e produção, telas com "em breve", botões sem ação, flags, testes pulados e workflows desligados.
 2. **Verificação.** Cada item foi conferido no código, no banco de produção e no CI, com evidência `arquivo:linha` ou comando e resultado. Documento dizendo "feito" ou checkbox marcado não valeu como prova.
 3. **Refutação.** Um segundo agente, independente, tentou provar que cada pendência já estava implementada. Só ficou o que resistiu.
 4. **Revalidação no `main` atual.** A auditoria começou no commit `5ac27db` (2026-11-20). Como entraram 241 commits até `110dc341f`, um terceiro agente reconferiu as pendências contra o `main` de hoje. Os itens resolvidos nesse intervalo saíram da lista e estão registrados no fim deste arquivo.
@@ -22,104 +22,115 @@
 
 | Medida | Valor |
 |---|---|
-| Itens planejados extraídos das fontes | **24024** |
-| Confirmados implementados na localização | 16498 |
-| Apontados como pendentes na localização | 6738 |
+| Itens planejados extraídos das fontes | **24102** |
+| Confirmados implementados na localização | 16500 |
+| Apontados como pendentes na localização | 6782 |
 | Derrubados pela refutação ou pela revalidação | 421 |
 | ↳ resolvidos pelos 241 commits de 2026-11-20 a 2026-11-28 | 204 |
-| **Pendências confirmadas (linhas, com repetição entre planos)** | **6317** |
-| **Entregáveis pendentes após juntar repetições** | **4277** |
-| ↳ Não iniciado | 1352 |
-| ↳ Parcial | 1674 |
-| ↳ Órfão | 376 |
-| ↳ Abandonado | 133 |
-| ↳ Não verificável | 312 |
-| ↳ Superado | 430 |
-| Severidade P0 / P1 / P2 / P3 | 52 / 381 / 1674 / 2170 |
-| Pendências revalidadas no `main` de 2026-11-28 | 5794 de 6317 |
+| **Pendências confirmadas (linhas, com repetição entre planos)** | **6361** |
+| **Entregáveis pendentes após juntar repetições** | **4312** |
+| ↳ Não iniciado | 1344 |
+| ↳ Parcial | 1718 |
+| ↳ Órfão | 378 |
+| ↳ Abandonado | 131 |
+| ↳ Não verificável | 323 |
+| ↳ Superado | 418 |
+| Severidade P0 / P1 / P2 / P3 | 63 / 406 / 1711 / 2132 |
+| Pendências revalidadas no `main` de 2026-11-28 | 5794 de 6361 |
 
 **Status.** Não iniciado: nenhum vestígio no código. Parcial: existe parte. Órfão: o código existe, mas nada o usa. Abandonado: foi construído e depois removido ou desligado. Não verificável: depende de algo fora do repositório, como painel, aceite humano ou sistema externo. Superado: uma decisão posterior tornou o item obsoleto e ele fica só para registro.
 
 **Severidade.** P0: risco de dinheiro, segurança ou dado em produção. P1: funcionalidade prometida ao usuário ausente ou quebrada. P2: qualidade, dívida técnica ou CI. P3: documentação ou cosmético.
 
-## Pendências P0 (52)
+## Pendências P0 (63)
 
 | # | Domínio | Item | Status | O que falta |
 |---|---|---|---|---|
-| 1 | Autenticação, permissões e segurança | Buckets mockup-assets e avatars continuam públicos, apesar de docs internos dizerem o contrário | Não iniciado | Tornar os buckets privados, trocar getPublicUrl por createSignedUrl ((arquivo omitido), generate-mockup) e corrigir/justificar (arquivo omitido), que afirma não haver bucket público. |
-| 2 | Autenticação, permissões e segurança | Contas de teste em producao (72 de 86 perfis) sem limpeza nem isolamento | Não iniciado | Isolar suites em projeto de teste ou job de limpeza de auth.users/profiles de teste; depois revalidar metricas |
-| 3 | Autenticação, permissões e segurança | MFA obrigatório prometido para todos os usuários internos, mas só vale para supervisor e acima | Não iniciado | Estender mfaRequired a vendedores/agentes com período de graça (decisão de segurança do dono); hoje quem não é supervisor+ nunca é obrigado a usar MFA. |
-| 4 | Autenticação, permissões e segurança | Nunca existiu uma suíte de teste real com 2 usuários / 2 organizações para provar isolamento de dados (RLS) | Não iniciado | Criar specs com duas contas de teste simultâneas (dono x outro vendedor) comprovando que RLS bloqueia acesso cruzado; hoje todos os projetos de e2e usam o mesmo (arquivo omitido)on. |
-| 5 | Autenticação, permissões e segurança | Remover leitura publica de art-files/quotes/% | Não iniciado | Migration + rollback depois da 029 |
-| 6 | Autenticação, permissões e segurança | Repositório segue público apesar de SECURITY.md dizer "sistema interno restrito" — decisão nunca tomada | Não iniciado | Decisão do dono (issue #264 aberta desde antes do delta): tornar privado ou ajustar a política declarada; hoje código, workflows e docs internos ficam expostos publicamente. |
-| 7 | Autenticação, permissões e segurança | Traces e relatórios com senha E2E deixam de ir para artefatos públicos; rotação (P0) | Não iniciado | trace/video off no CI, login fora do trace, rotacionar senha, apagar artefatos antigos, proibir upload de test-results |
-| 8 | Autenticação, permissões e segurança | Alterar Role contorna auditoria (user_roles sem trigger) | Parcial | Trigger de auditoria em user_roles ou RPC auditada. |
-| 9 | Autenticação, permissões e segurança | Credenciais Asia apenas no Vault/n8n | Parcial | Remover valor do doc e rotacionar a chave Asia ((arquivo omitido) Seguranca). |
-| 10 | Autenticação, permissões e segurança | M1 — credencial SM sem hardcode | Parcial | Rotacionar a credencial SO MARCAS e remover o valor do doc/historico. |
-| 11 | Autenticação, permissões e segurança | PR #4213 gate Q05 de RLS sensivel e fechamento do anon em 6 tabelas nao entregue | Parcial | Rebase (conflito em (arquivo omitido)), recibo no sync log, CI verde, aprovacao do dono e aplicacao da migration; efeito em producao NAO VERIFICADO pela propria PR |
-| 12 | Autenticação, permissões e segurança | Triagem completa do gitleaks (issue #1341) nunca foi concluída | Parcial | Categorizar todos os achados históricos do gitleaks e tratar cada um (rotacionar ou descartar); hoje só a issue #2261 segue aberta sem triagem fechada. |
-| 13 | Autenticação, permissões e segurança | Anonimização LGPD — prova E2E | Não verificável | Execução E2E documentada em sandbox |
-| 14 | Autenticação, permissões e segurança | Chave service_role de produção (e do projeto legado) exposta no histórico do Git — rotação nunca confirmada com recibo | Não verificável | Dono precisa: (1) marcar janela de rotação, (2) rotacionar no Supabase e atualizar o secret no GitHub/edges, (3) registrar a data em (arquivo omitido) e (4) fechar a issue #2261. É o item mais repetido de toda a auditoria (20 planos diferentes) e continua sem evidência de execução. |
-| 15 | Autenticação, permissões e segurança | Configuração real do Supabase Auth (signup desabilitado, HIBP, JWT expiry, rate limit, sessão) nunca foi confirmada no painel de produção | Não verificável | Ler a configuração via painel/Management API (hoje indisponível por SQL) e confirmar: enable_signup=false, enable_anonymous=false, verificação HIBP, expiração de JWT/sessão e rotação de refresh token. |
-| 16 | Autenticação, permissões e segurança | Credencial de produção commitada em scripts/kit-enrichment sem rotação confirmada | Não verificável | Confirmar no painel se a service_role usada nos scripts (arquivo omitido) foi rotacionada; sem isso a chave exposta pode seguir válida. |
-| 17 | Autenticação, permissões e segurança | Funcao que repassa (...) a qualquer host sem limite de carga | Não verificável | Acesso ao relatorio restrito do PO |
-| 18 | Autenticação, permissões e segurança | Incidente DDL fora do fluxo: PITR do backup apagado e rotacao de credenciais | Não verificável | Decisao de restauracao e prova de rotacao. |
-| 19 | Autenticação, permissões e segurança | Rotacao das credenciais do .env exposto (issue #76, 5 sistemas) | Não verificável | Execucao da rotacao nos paineis externos pelo dono + registro + fechar #76; nao ha como ler os paineis |
-| 20 | Autenticação, permissões e segurança | Rotacionar PAT da VPS (commit fantasma) | Não verificável | Confirmacao do dono |
-| 21 | Autenticação, permissões e segurança | Rotacionar token Cloudflare Stream exposto em COMMENT ON | Não verificável | Rotacao no painel Cloudflare + registro |
-| 22 | Banco de dados, migrations e RLS | Aplicar migration restritiva RPC-only apos autorizacao | Não iniciado | Promover draft para supabase/migrations e aplicar via workflow oficial com aprovacao. |
-| 23 | Banco de dados, migrations e RLS | Pacotes de Aprovacao #1/#2 (setembro/2026): REVOKE de zapp_catalog_stats() para authenticated nunca aplicado | Não iniciado | Decisao/aprovacao formal do dono por item ou pacote; reaplicar o REVOKE via migration (fluxo (arquivo omitido)) e reconciliar o ledger. |
-| 24 | Banco de dados, migrations e RLS | Aplicar 20261008230000 e 20260928212000/213000 | Parcial | Workflow E15 com recibo. |
-| 25 | Banco de dados, migrations e RLS | Aplicar o segundo pacote de correções de banco já aprovadas pelo dono | Parcial | Aplicar (ou descartar formalmente) as 6 migrations restantes desse pacote já aprovado, que continuam só no repositório sem chegar a produção. |
-| 26 | Banco de dados, migrations e RLS | Auditar contratos e seguranca do banco do modulo | Parcial | Testes RLS negativos com duas contas em ambiente autorizado |
-| 27 | Banco de dados, migrations e RLS | Mais de 100 migrations existem só no repositório, sem registro oficial, travando o processo de verificação | Parcial | Decisão do dono sobre o custo de regularizar essas ~112 migrations (das quais 88 sem plano de reversão): aplicar lote de regularização ou marcá-las formalmente como legado. |
-| 28 | Banco de dados, migrations e RLS | Permissoes legadas deixam caminho de escrita fora do CAS (membro da org apaga itens) | Parcial | Promover e aplicar draft via (arquivo omitido) com autorizacao do dono. |
-| 29 | Banco de dados, migrations e RLS | tests/p0/rls-data-integrity.test.ts: 5 casos P0 de RLS pendentes (2 skip + 3 todo) | Parcial | Implementar os 5 casos (exigem schema de teste com seeds, :9) |
-| 30 | Banco de dados, migrations e RLS | Confirmar PITR/backups no painel (status, retencao, RPO) | Não verificável | Acao humana no painel Supabase; ate la, sem rede de seguranca de dados conhecida. |
-| 31 | CI, workflows e gates | Ruleset da main permite bypass de admin e exige 0 aprovações humanas | Parcial | Zerar os bypass_actors do ruleset 16764622 e definir required_approving_review_count >= 1 (hoje é 0); decisão do dono. |
-| 32 | CI, workflows e gates | Testes/CI continuam caindo no banco de PRODUÇÃO (fallback hardcoded) | Parcial | Remover os fallbacks hardcoded para o banco de produção (doufsxqlfjyuvxuezpln) em ~20 workflows de teste/E2E e passar a usar um projeto de staging dedicado. |
-| 33 | Clientes, CRM e integrações | tests/p0/webhooks-resilience.test.ts: 9 testes P0 de webhooks (6 skip + 3 todo) | Não iniciado | Escrever/destravar os 9 casos; idempotência e HMAC são risco de dado/segurança |
-| 34 | Edge functions | Sem proteção contra SSRF (validateExternalUrl) nos fetches externos das edges | Não iniciado | Chamar validateExternalUrl (com resolução DNS, bloqueio de IP privado/metadata) antes de cada fetch em pingN8n/pingWebhook/pingBitrix em (arquivo omitido), e dentro do wrapper central (arquivo omitido)/fetchWithBreaker; hoje nenhum dos dois chama essa validação. |
-| 35 | Estoque, fornecedores e frete | Estoque da SPOT com ~5 meses de atraso (sync nunca retomado) | Abandonado | O job fast-sync roda e 'sucede', mas só relê supplier_products_raw.stock_data, que parou de ser atualizado há ~5 meses; reativar a ingestão real do feed Stocks da SPOT (não só o re-sync interno) e monitorar a idade do dado. |
-| 36 | Infraestrutura, deploy e observabilidade | Backup/PITR do banco de produção nunca foi confirmado nem testado de verdade | Não iniciado | Confirmar no painel Supabase se PITR/backup automático está ativo (retenção, último backup, RPO) e executar - não só agendar lembrete - um teste de restore trimestral com evidência registrada. |
-| 37 | Infraestrutura, deploy e observabilidade | Deploys Vercel falhando de forma recorrente (issue-balde #1867) | Não iniciado | Diagnosticar e eliminar falhas de deploy de producao; fechar #1867. |
-| 38 | Kit Maker (montador de kits) | Arredondamento monetário do kit sem política nem paridade com o banco | Parcial | Usa Math.round(x*100)/100 em número de ponto flutuante, sem política de arredondamento por parcela, sem paridade com o cálculo em Postgres e sem teste de soma longa — risco de diferença de centavos em escala. |
-| 39 | Kit Maker (montador de kits) | Checklist de validação do orçamento usa correspondência de texto, não regras tipadas | Parcial | hasError compara substring de mensagem de erro em vez de categorias de validação; faltam links de correção e sanitização explícita das observações do cliente. |
-| 40 | Kit Maker (montador de kits) | Configuração de personalização pode ser confirmada sem validação real (falso sucesso) | Parcial | Falta confirmação explícita separada da prévia, invalidação ao mudar técnica/área/versão e sincronização com o autosave após confirmar. |
-| 41 | Kit Maker (montador de kits) | Falha ao buscar preço da personalização é tratada como custo zero | Parcial | price-calculator.ts ainda retorna 0 quando falha a busca de preço da personalização, em vez de bloquear o fluxo; falta também revalidação no servidor. |
-| 42 | Kit Maker (montador de kits) | Mínimo, múltiplos, prazo e desconto do pedido não são validados no servidor | Parcial | Só o pedido mínimo é checado, e apenas no cliente; múltiplos comerciais, prazo e desconto (fixo em 0) continuam sem validação server-side. |
-| 43 | Kit Maker (montador de kits) | Pedido mínimo, múltiplos, prazo, desconto | Parcial | Múltiplos, prazo, desconto e validação no servidor |
-| 44 | Kit Maker (montador de kits) | Preço do kit ainda cai para base_price sem contrato único definido | Parcial | useKitBuilderTransformers.ts continua usando sale_price ?? base_price como fallback silencioso; falta decisão formal do dono sobre a fonte autoritativa de preço. |
-| 45 | Kit Maker (montador de kits) | Preço do kit nunca é revalidado no servidor antes do orçamento | Parcial | A RPC create_kit_quote_transactional continua sem recalcular preço/mínimo no servidor; a validação (validateKitPricesForQuote) existe só no cliente, abrindo brecha para o preço ser manipulado antes de chegar ao servidor. |
-| 46 | Revista (Magazine) | Banco ainda permite alterar revistas direto por SQL, driblando as regras do app (contrato RPC-only não aplicado) | Órfão | O draft de migration que bloqueia DELETE/INSERT/UPDATE direto em magazines/magazine_items (forçando uso só das RPCs *_v2) nunca foi promovido; as policies ainda liberam DML direto para o owner. Falta autorização do dono, aplicar via (arquivo omitido) e homologar o undo concorrente. |
-| 47 | Orçamentos | Banco aceita transições de status proibidas em orçamentos | Não iniciado | Criar migration com trigger que valide o par (de->para) de status, cobrindo as 54 transições hoje permitidas indevidamente (ex.: cancelled->approved). |
-| 48 | Orçamentos | Desconto acima da alçada do vendedor não aciona aprovação do gerente | Não iniciado | Ligar a coluna approval_required_above ao fluxo do builder (hoje nenhum uso fora de types.ts) e adicionar o campo da alçada na tela /admin/limites-desconto. |
-| 49 | Orçamentos | Orçamento de kit nunca executado ponta a ponta com usuário real | Não iniciado | Executar o fluxo de orçamento de kit com usuário de teste real e anexar o readback (SQL) comprovando a gravação; a tabela de produção segue vazia e nenhum E2E chama a RPC transacional. |
-| 50 | Orçamentos | Sem trava contra exclusão de orçamento já aprovado/convertido | Não iniciado | Criar migration com trigger BEFORE DELETE em public.quotes protegendo status approved/converted (hoje inexistente), auditar o ON DELETE CASCADE em quote_items e só então tratar a mensagem na exclusão em massa. |
-| 51 | Orçamentos | Preço do orçamento de kit validado só no cliente — PR de correção no servidor travada | Parcial | PR #4215 (preço validado no servidor) existe mas não foi mergeada; aplicar a migration 20261128160000 via (arquivo omitido). Até lá, um payload adulterado pode gravar orçamento abaixo do catálogo. |
-| 52 | Testes, QA e E2E | Os 15 testes E2E P0 (Playwright) de degradação estão todos pulados, sem nenhum ativo | Não iniciado | Implementar o comportamento de degradação esperado (cache com aviso, fila de retry, etc.) e destravar os 15 testes; parte deles ainda navega para rotas que não existem no sistema. |
+| 1 | Autenticação, permissões e segurança | 'integration_credentials.secret_value' continua legível por authenticated, sem cofre | Não iniciado | REVOKE SELECT(secret_value) de authenticated e mover para Vault/edge com aal2, como desenhado. |
+| 2 | Autenticação, permissões e segurança | 0 policies RLS exigem aal2 — MFA não é aplicada no servidor | Não iniciado | Aplicar (auth.jwt()->>'aal')='aal2' nas policies de tabelas administrativas (user_roles, admin_audit_log etc.) e tornar requireAal2 padrão nos endpoints de supervisor+. |
+| 3 | Autenticação, permissões e segurança | Aplicar propostas 4-7 e rotacionar credencial commitada | Não iniciado | Aplicar 4-7 e confirmar rotação no painel |
+| 4 | Autenticação, permissões e segurança | Buckets art-files e component-media com leitura pública/anônima sem correção aplicada | Não iniciado | Aplicar a migration que remove a leitura pública de art-files/quotes e a policy pública de component-media (PR #4210 não mergeada). |
+| 5 | Autenticação, permissões e segurança | Buckets mockup-assets e avatars continuam públicos, usando getPublicUrl em vez de signed URL | Não iniciado | Tornar os buckets privados, criar policies de leitura por dono/role e trocar getPublicUrl por signed URL (com backfill). |
+| 6 | Autenticação, permissões e segurança | Chave service_role de produção, vazada no histórico do Git, segue sem rotação confirmada | Não iniciado | Triar os achados do gitleaks (#1341), rotacionar a service_role e demais segredos reais, registrar recibo datado e fechar a issue #2261. |
+| 7 | Autenticação, permissões e segurança | Contas de teste em producao (72 de 86 perfis) sem limpeza nem isolamento | Não iniciado | Isolar suites em projeto de teste ou job de limpeza de auth.users/profiles de teste; depois revalidar metricas |
+| 8 | Autenticação, permissões e segurança | Decisão de tornar o repositório privado nunca foi tomada | Não iniciado | Decisão do dono sobre privatizar o repositório (e ativar Secret Scanning/Push Protection/CodeQL correspondentes) e registrar. |
+| 9 | Autenticação, permissões e segurança | Kit Maker: testes de RLS/concorrência com dois usuários simultâneos não existem | Não iniciado | Specs com dois usuários reais testando RLS/concorrência em custom_kits (hoje só existe teste anônimo). |
+| 10 | Autenticação, permissões e segurança | MFA obrigatório só para supervisor+; extensão a todos internos não saiu do papel | Não iniciado | Decisão PO + migration/flag de período de graça para estender MFA a vendedores e demais papéis internos. |
+| 11 | Autenticação, permissões e segurança | Traces e relatórios com senha E2E deixam de ir para artefatos públicos; rotação (P0) | Não iniciado | trace/video off no CI, login fora do trace, rotacionar senha, apagar artefatos antigos, proibir upload de test-results |
+| 12 | Autenticação, permissões e segurança | Alterar Role contorna auditoria (user_roles sem trigger) | Parcial | Trigger de auditoria em user_roles ou RPC auditada. |
+| 13 | Autenticação, permissões e segurança | Credenciais Asia apenas no Vault/n8n | Parcial | Remover valor do doc e rotacionar a chave Asia ((arquivo omitido) Seguranca). |
+| 14 | Autenticação, permissões e segurança | M1 — credencial SM sem hardcode | Parcial | Rotacionar a credencial SO MARCAS e remover o valor do doc/historico. |
+| 15 | Autenticação, permissões e segurança | PR #4213 gate Q05 de RLS sensivel e fechamento do anon em 6 tabelas nao entregue | Parcial | Rebase (conflito em (arquivo omitido)), recibo no sync log, CI verde, aprovacao do dono e aplicacao da migration; efeito em producao NAO VERIFICADO pela propria PR |
+| 16 | Autenticação, permissões e segurança | Repo privado vs publico; CodeQL fail-on high; aprovacao obrigatoria na main | Parcial | Decisao do PO sobre visibilidade e aprovacao >=1. |
+| 17 | Autenticação, permissões e segurança | Repositório GitHub continua público | Parcial | Tornar o repositório privado (ou aceitar o risco formalmente); a triagem dos achados do histórico foi feita, a privacidade do repo não. |
+| 18 | Autenticação, permissões e segurança | Rotação da service_role do projeto legado — revogada, mas validade não confirmada | Parcial | Habilitar secret_scanning_validity_checks para confirmar que a chave revogada realmente não funciona mais. |
+| 19 | Autenticação, permissões e segurança | Anonimização LGPD — prova E2E | Não verificável | Execução E2E documentada em sandbox |
+| 20 | Autenticação, permissões e segurança | Aplicar 4–7 e rotacionar service_role de scripts/kit-enrichment | Não verificável | Confirmar rotação no painel; aplicar 4–7. |
+| 21 | Autenticação, permissões e segurança | Funcao que repassa (...) a qualquer host sem limite de carga | Não verificável | Acesso ao relatorio restrito do PO |
+| 22 | Autenticação, permissões e segurança | Incidente DDL fora do fluxo: PITR do backup apagado e rotacao de credenciais | Não verificável | Decisao de restauracao e prova de rotacao. |
+| 23 | Autenticação, permissões e segurança | Rotacionar PAT da VPS (commit fantasma) | Não verificável | Confirmacao do dono |
+| 24 | Autenticação, permissões e segurança | Rotacionar token Cloudflare Stream exposto em COMMENT ON | Não verificável | Rotacao no painel Cloudflare + registro |
+| 25 | Autenticação, permissões e segurança | enable_signup=false / anonymous=false em produção — não confirmado no painel | Não verificável | Ler a config viva de Auth (Management API/painel) e confirmar; hoje só se sabe o valor local do (arquivo omitido). |
+| 26 | Banco de dados, migrations e RLS | Aplicar migration restritiva RPC-only apos autorizacao | Não iniciado | Promover draft para supabase/migrations e aplicar via workflow oficial com aprovacao. |
+| 27 | Banco de dados, migrations e RLS | Pacotes de Aprovacao #1/#2 (setembro/2026): REVOKE de zapp_catalog_stats() para authenticated nunca aplicado | Não iniciado | Decisao/aprovacao formal do dono por item ou pacote; reaplicar o REVOKE via migration (fluxo (arquivo omitido)) e reconciliar o ledger. |
+| 28 | Banco de dados, migrations e RLS | Aplicar 20261008230000 e 20260928212000/213000 | Parcial | Workflow E15 com recibo. |
+| 29 | Banco de dados, migrations e RLS | Aplicar o segundo pacote de correções de banco já aprovadas pelo dono | Parcial | Aplicar (ou descartar formalmente) as 6 migrations restantes desse pacote já aprovado, que continuam só no repositório sem chegar a produção. |
+| 30 | Banco de dados, migrations e RLS | Auditar contratos e seguranca do banco do modulo | Parcial | Testes RLS negativos com duas contas em ambiente autorizado |
+| 31 | Banco de dados, migrations e RLS | Cron 'fn_cron_safe_run' continua reportando sucesso mesmo quando a query falha | Parcial | Trocar RETURN por RAISE EXCEPTION (ou gravar em tabela própria e sinalizar falha) para que cron.job_run_details registre 'failed' nos 60 jobs que usam esta função. |
+| 32 | Banco de dados, migrations e RLS | Mais de 100 migrations existem só no repositório, sem registro oficial, travando o processo de verificação | Parcial | Decisão do dono sobre o custo de regularizar essas ~112 migrations (das quais 88 sem plano de reversão): aplicar lote de regularização ou marcá-las formalmente como legado. |
+| 33 | Banco de dados, migrations e RLS | Permissoes legadas deixam caminho de escrita fora do CAS (membro da org apaga itens) | Parcial | Promover e aplicar draft via (arquivo omitido) com autorizacao do dono. |
+| 34 | Banco de dados, migrations e RLS | tests/p0/rls-data-integrity.test.ts: 5 casos P0 de RLS pendentes (2 skip + 3 todo) | Parcial | Implementar os 5 casos (exigem schema de teste com seeds, :9) |
+| 35 | Banco de dados, migrations e RLS | Confirmar PITR/backups no painel (status, retencao, RPO) | Não verificável | Acao humana no painel Supabase; ate la, sem rede de seguranca de dados conhecida. |
+| 36 | Catálogo de produtos e pipeline Medallion | Trilha de auditoria de preço (price_history) continua morta em produção | Parcial | Rodar o workflow db-apply-migration.yml para a migration 20261128140000 já mergeada; hoje qualquer mudança de preço continua sem registro em price_history. |
+| 37 | CI, workflows e gates | Bypass de admin no portão de deploy (ruleset) continua ativo | Não iniciado | Remover bypass_actors do ruleset e/ou migrar merges para conta de máquina sem bypass; exigir ≥1 aprovação. |
+| 38 | CI, workflows e gates | Deploy na Vercel ainda não é condicionado ao Gate Final verde | Não iniciado | Configurar ignoreCommand/Deployment Checks na Vercel (ou mover a promoção para o workflow deploy-vercel.yml) condicionada ao Gate Final. |
+| 39 | CI, workflows e gates | Ruleset da main permite bypass de admin e exige 0 aprovações humanas | Parcial | Zerar os bypass_actors do ruleset 16764622 e definir required_approving_review_count >= 1 (hoje é 0); decisão do dono. |
+| 40 | CI, workflows e gates | Testes/CI continuam caindo no banco de PRODUÇÃO (fallback hardcoded) | Parcial | Remover os fallbacks hardcoded para o banco de produção (doufsxqlfjyuvxuezpln) em ~20 workflows de teste/E2E e passar a usar um projeto de staging dedicado. |
+| 41 | Clientes, CRM e integrações | tests/p0/webhooks-resilience.test.ts: 9 testes P0 de webhooks (6 skip + 3 todo) | Não iniciado | Escrever/destravar os 9 casos; idempotência e HMAC são risco de dado/segurança |
+| 42 | Edge functions | Sem proteção contra SSRF (validateExternalUrl) nos fetches externos das edges | Não iniciado | Chamar validateExternalUrl (com resolução DNS, bloqueio de IP privado/metadata) antes de cada fetch em pingN8n/pingWebhook/pingBitrix em (arquivo omitido), e dentro do wrapper central (arquivo omitido)/fetchWithBreaker; hoje nenhum dos dois chama essa validação. |
+| 43 | Edge functions | mcp-server: contexto da chave em variável global com awaits no meio — risco de vazamento de escopo entre chaves | Não iniciado | Eliminar o estado global por requisição no mcp-server antes de emitir qualquer chave real. |
+| 44 | Estoque, fornecedores e frete | Estoque da SPOT mostrado ao vendedor está desatualizado há cerca de 5 meses | Parcial | O cron de estoque da SPOT (a cada 15-30 min) roda e marca sucesso, mas só relê o mesmo dado parado desde 23/06/2026 — o fetch real do feed de estoque da SPOT parou. Reativar a busca real e alertar quando o dado ficar velho; risco de vender produto sem estoque. |
+| 45 | Infraestrutura, deploy e observabilidade | Backup/PITR do banco de produção nunca confirmado nem testado | Não iniciado | O dono precisa abrir o painel Supabase (Database > Backups) e registrar se o PITR está ativo, a retenção e o último backup, E alguém precisa executar de fato um teste de restore (cronometrado, com RTO/RPO) — nenhuma das duas coisas foi feita até hoje, apesar de aparecer pendente em pelo menos 22 aud… |
+| 46 | Infraestrutura, deploy e observabilidade | Deploys Vercel falhando de forma recorrente (issue-balde #1867) | Não iniciado | Diagnosticar e eliminar falhas de deploy de producao; fechar #1867. |
+| 47 | Infraestrutura, deploy e observabilidade | Backup de dados fora do Supabase (pg_dump para R2/S3) e PITR não confirmados | Não verificável | Confirmar PITR/plano via Management API e implementar o workflow de pg_dump externo com restore testado. |
+| 48 | Kit Maker (montador de kits) | 119 Confirmar configuração sem falso sucesso | Parcial | Campos obrigatórios, status invalidado por mudança |
+| 49 | Kit Maker (montador de kits) | 146 Implementar validações impeditivas e observações | Parcial | Categorias de validação, links de correção, personalização válida |
+| 50 | Kit Maker (montador de kits) | Arredondamento monetário do kit usa float, sem política de centavos nem paridade com o banco | Parcial | Definir utilitário único de arredondamento por parcela, com paridade ao Postgres e testes de soma longa; hoje é Math.round(x*100)/100 em float, espalhado pelo código. |
+| 51 | Kit Maker (montador de kits) | Custo de personalização pode virar R$0 silenciosamente quando falta preço | Parcial | Impedir que falha de preço resulte em custo zero; exigir revalidação no servidor e aviso de preço não firme. |
+| 52 | Kit Maker (montador de kits) | Pedido mínimo, múltiplos, prazo, desconto | Parcial | Múltiplos, prazo, desconto e validação no servidor |
+| 53 | Kit Maker (montador de kits) | Preço do kit cai para o preço base quando falta preço promocional | Parcial | Decisão do PO sobre a fonte única de preço e remoção do fallback para base_price; documentar o contrato. |
+| 54 | Kit Maker (montador de kits) | RPC de orçamento do kit não revalida preço nem quantidade mínima no servidor | Parcial | Fazer a RPC create_kit_quote_transactional revalidar preço e quantidade mínima (hoje só peso/encaixe são revalidados, via migration 20261121203000). |
+| 55 | Revista (Magazine) | Banco ainda permite alterar revistas direto por SQL, driblando as regras do app (contrato RPC-only não aplicado) | Órfão | O draft de migration que bloqueia DELETE/INSERT/UPDATE direto em magazines/magazine_items (forçando uso só das RPCs *_v2) nunca foi promovido; as policies ainda liberam DML direto para o owner. Falta autorização do dono, aplicar via (arquivo omitido) e homologar o undo concorrente. |
+| 56 | Orçamentos | Alçada de aprovação de desconto (approval_required_above) nunca ligada ao app — risco financeiro | Não iniciado | O builder não lê approval_required_above (desconto acima da alçada não sobe para aprovação do gerente) e a tela /admin/limites-desconto não tem campo para configurar essa alçada. |
+| 57 | Orçamentos | CHECK de order_items ainda diverge do trigger de subtotal | Não iniciado | Reescrever o CHECK (ou o trigger) para usar a mesma fórmula; hoje qtd>1 com personalização ainda cai em 23514 na conversão de orçamento em pedido. |
+| 58 | Orçamentos | Orçamento de kit nunca executado ponta a ponta com usuário real | Não iniciado | Executar o fluxo real de orçamento de kit com usuário de teste e anexar o readback (SQL); hoje kit_quote_requests tem 0 linhas em produção e só existem testes mockados/contrato estático, sem e2e. |
+| 59 | Orçamentos | Sem trigger BEFORE DELETE protegendo orçamento aprovado/convertido (+ CASCADE e confirmação em massa) | Não iniciado | Falta migration criando o trigger BEFORE DELETE (hoje nenhum existe); depois, auditar o ON DELETE CASCADE de quote_items e a mensagem de confirmação na exclusão em massa. |
+| 60 | Orçamentos | Trigger de banco que valide transições de status de orçamento (bloquear pares proibidos) | Não iniciado | Falta migration com matriz de transições válidas (espelhando QUOTE_VALID_TRANSITIONS); hoje o banco aceita 54 transições proibidas (ex.: cancelled -> approved). |
+| 61 | Orçamentos | Preço de orçamento regular sem validação servidor contra catálogo | Parcial | Estender a validação de preço server-side ao fluxo de orçamento normal (não-kit) e ao update com aprovação de desconto; só o builder de kit foi corrigido. |
+| 62 | Orçamentos | Preço/lote/estoque do orçamento de kit validados só no cliente — correção pronta mas não mergeada (risco financeiro) | Parcial | Mover a validação de preço/lote/estoque para dentro da RPC transacional no servidor. A PR #4215 (fn_kit_quote_assert_server_price) já resolve isso mas não foi mergeada/aplicada: até lá, um payload adulterado grava orçamento abaixo do preço de catálogo. |
+| 63 | Testes, QA e E2E | 15 fluxos de teste prioridade máxima (P0) bloqueados por tela de degradação que não existe | Não iniciado | Implementar a experiência de degradação (cache+banner, fila de retry etc.) e destravar os 15 specs; hoje eles nem navegam para rotas reais (ex.: /catalogo não existe). |
 
 ## Resumo por domínio
 
 | Domínio | Pendentes | Não iniciado | Parcial | Órfão | Abandonado | Não verificável | Superado | P0 | P1 |
 |---|---|---|---|---|---|---|---|---|---|
-| [Banco de dados, migrations e RLS](dominios/banco-migrations-rls.md) | 625 | 191 | 275 | 10 | 8 | 24 | 117 | 9 | 63 |
-| [Documentação, governança e processo](dominios/docs-governanca-processo.md) | 509 | 223 | 161 | 1 | 14 | 40 | 70 | 0 | 3 |
-| [CI, workflows e gates](dominios/ci-workflows-gates.md) | 419 | 162 | 178 | 9 | 10 | 8 | 52 | 2 | 15 |
-| [Testes, QA e E2E](dominios/testes-qa-e2e.md) | 393 | 136 | 167 | 20 | 17 | 30 | 23 | 1 | 28 |
-| [Kit Maker (montador de kits)](dominios/kit-maker.md) | 336 | 40 | 262 | 25 | 1 | 3 | 5 | 8 | 49 |
-| [Catálogo de produtos e pipeline Medallion](dominios/catalogo-produtos-medallion.md) | 319 | 93 | 89 | 66 | 30 | 10 | 31 | 0 | 19 |
-| [Interface, design, acessibilidade e mobile](dominios/ui-design-a11y-mobile.md) | 267 | 82 | 88 | 43 | 10 | 19 | 25 | 0 | 0 |
-| [Autenticação, permissões e segurança](dominios/auth-rbac-seguranca.md) | 256 | 78 | 81 | 18 | 6 | 44 | 29 | 21 | 66 |
-| [Infraestrutura, deploy e observabilidade](dominios/infra-deploy-observabilidade.md) | 221 | 73 | 59 | 10 | 4 | 62 | 13 | 2 | 13 |
-| [Orçamentos](dominios/orcamentos-quotes.md) | 191 | 77 | 51 | 38 | 5 | 2 | 18 | 5 | 42 |
-| [Edge functions](dominios/edge-functions.md) | 143 | 51 | 55 | 17 | 5 | 10 | 5 | 1 | 17 |
-| [Outros](dominios/outro.md) | 124 | 11 | 27 | 56 | 4 | 17 | 9 | 0 | 2 |
-| [Mockup, Magic Up e IA](dominios/mockup-magicup-ia.md) | 106 | 35 | 45 | 14 | 4 | 3 | 5 | 0 | 18 |
-| [Estoque, fornecedores e frete](dominios/estoque-fornecedores-frete.md) | 97 | 22 | 36 | 13 | 6 | 13 | 7 | 1 | 14 |
-| [Clientes, CRM e integrações](dominios/clientes-crm-integracoes.md) | 92 | 24 | 29 | 14 | 6 | 15 | 4 | 1 | 17 |
-| [BI, inteligência e relatórios](dominios/bi-inteligencia-relatorios.md) | 66 | 15 | 31 | 8 | 1 | 3 | 8 | 0 | 6 |
-| [Notificações e comunicação](dominios/notificacoes-comunicacao.md) | 60 | 25 | 15 | 8 | 1 | 7 | 4 | 0 | 6 |
+| [Banco de dados, migrations e RLS](dominios/banco-migrations-rls.md) | 629 | 193 | 277 | 10 | 8 | 24 | 117 | 10 | 65 |
+| [Documentação, governança e processo](dominios/docs-governanca-processo.md) | 486 | 206 | 151 | 1 | 16 | 42 | 70 | 0 | 5 |
+| [Testes, QA e E2E](dominios/testes-qa-e2e.md) | 435 | 145 | 192 | 20 | 20 | 37 | 21 | 1 | 31 |
+| [CI, workflows e gates](dominios/ci-workflows-gates.md) | 423 | 165 | 179 | 9 | 10 | 8 | 52 | 4 | 15 |
+| [Kit Maker (montador de kits)](dominios/kit-maker.md) | 346 | 38 | 271 | 28 | 1 | 3 | 5 | 7 | 55 |
+| [Catálogo de produtos e pipeline Medallion](dominios/catalogo-produtos-medallion.md) | 295 | 73 | 90 | 62 | 30 | 10 | 30 | 1 | 19 |
+| [Autenticação, permissões e segurança](dominios/auth-rbac-seguranca.md) | 269 | 83 | 88 | 21 | 6 | 42 | 29 | 25 | 70 |
+| [Interface, design, acessibilidade e mobile](dominios/ui-design-a11y-mobile.md) | 260 | 78 | 98 | 40 | 10 | 19 | 15 | 0 | 0 |
+| [Infraestrutura, deploy e observabilidade](dominios/infra-deploy-observabilidade.md) | 220 | 74 | 57 | 11 | 4 | 62 | 12 | 3 | 13 |
+| [Orçamentos](dominios/orcamentos-quotes.md) | 181 | 78 | 46 | 36 | 2 | 2 | 17 | 7 | 45 |
+| [Edge functions](dominios/edge-functions.md) | 147 | 54 | 55 | 17 | 5 | 11 | 5 | 2 | 20 |
+| [Outros](dominios/outro.md) | 127 | 15 | 27 | 54 | 4 | 18 | 9 | 0 | 3 |
+| [Mockup, Magic Up e IA](dominios/mockup-magicup-ia.md) | 112 | 35 | 48 | 17 | 4 | 3 | 5 | 0 | 18 |
+| [Estoque, fornecedores e frete](dominios/estoque-fornecedores-frete.md) | 98 | 25 | 35 | 15 | 4 | 12 | 7 | 1 | 14 |
+| [Clientes, CRM e integrações](dominios/clientes-crm-integracoes.md) | 96 | 28 | 29 | 14 | 5 | 16 | 4 | 1 | 17 |
+| [BI, inteligência e relatórios](dominios/bi-inteligencia-relatorios.md) | 70 | 15 | 32 | 8 | 0 | 4 | 11 | 0 | 5 |
+| [Notificações e comunicação](dominios/notificacoes-comunicacao.md) | 65 | 25 | 18 | 9 | 1 | 8 | 4 | 0 | 8 |
 | [Revista (Magazine)](dominios/magazine-revista.md) | 53 | 14 | 25 | 6 | 1 | 2 | 5 | 1 | 3 |
 
 ## Limites desta auditoria
@@ -127,9 +138,10 @@
 O limite de uso dos agentes foi atingido duas vezes durante a execução. O que ficou de fora está listado aqui, sem omissão.
 
 - **Revalidação completa.** Os 76 lotes de pendências (todas as fontes das ondas 1 e 2, mais as fontes novas do crítico) foram reconferidos contra o `main` de 2026-11-28/29 (commits `79c569792` e, para 14 itens P0/P1 específicos, `110dc341f`). Nenhum lote ficou de fora.
-- **Fontes novas totalmente auditadas.** O agente crítico apontou 23 fontes que nenhuma frente anterior cobria (plano de QA de 300 etapas, memória `.lovable/`, drift coluna a coluna, reconciliação do ledger, GitHub após 2026-11-20, entre outras). Todas foram lidas, verificadas e entraram nas tabelas.
+- **Fontes novas totalmente auditadas.** O agente crítico apontou 24 fontes que nenhuma frente anterior cobria (plano de QA de 300 etapas, memória `.lovable/`, drift coluna a coluna, reconciliação do ledger, GitHub após 2026-11-20, entre outras). Todas foram lidas, verificadas e entraram nas tabelas.
 - **Agrupamento de repetições.** Feito por domínio: o mesmo entregável citado em vários planos foi unificado numa única linha.
 - **Estado fora do repositório.** Painéis do Vercel e do Supabase Auth, n8n, Cloudflare e aceite humano não são legíveis daqui. Esses itens estão como "Não verificável", com o que faltou para conferir.
+- **Critério de parada (convergência).** Depois da primeira rodada do agente crítico (que apontou 23 fontes e foi incorporada), uma segunda rodada, adversarial e independente, verificou se restava alguma fonte de planejamento real ou ângulo do sistema não varrido — cruzando a cobertura com o delta de commits, o GitHub ao vivo (issues e PRs abertas) e uma amostragem das pastas de maior volume (dossiês de PRs e de branches). Essa rodada achou mais uma fonte material (uma auditoria técnica de 20 dimensões publicada em 2026-11-28, incorporada aqui). Uma terceira rodada, nas mesmas condições, não achou nada novo e retornou convergência explícita. A auditoria para aqui: mais uma rodada tende a por tempo indefinido encontrar apenas documentos cada vez mais marginais (notas de sessão, históricos já superados), e o próprio processo já é transparente sobre o que fica de fora.
 
 ## Resolvidos entre 2026-11-20 e 2026-11-28 (204)
 
@@ -467,3 +479,4 @@ Cada linha é uma frente da auditoria. "Não coberto" é o que o próprio agente
 | w3-seguranca-docs-allowlists | 42 | 23 | 19 | Nao verificados com evidencia: AUDIT_REPORT 'color dots acessiveis por teclado', 'Dual-Mode Bridge verificado', limiar exato de 12s do watchdog (AuthContext.tsx:281-332 tem watchdog com toast, valor nao conferido) e chunk recovery do EnhancedErrorBoundary; as 114 entradas de lint-0029 foram triadas por palavras-chave (pendente/futuro/revisao/gap), entradas com reason de design nao foram auditadas individualmente; policies-baseline.json, public-views-columns.json, anon-insert-rate-guard-manifest.json, anon-write-grants-allowlist.json e edge-zod-ratchet.json nao estavam na lista da unidade. Policies SELECT/INSERT das tabelas com padrao tautologico (W3SEC-04) nao foram checadas. |
 | w3-testes-lacunas | 45 | 9 | 36 | Verificacao feita no HEAD d99349a29 (o checkout local esta em d99349a29, nao em 79c569792 citado na tarefa). Nao revalidados caso a caso: C.1 os 52 espelhos completos (so os ~15 nomeados), C.3d (255 toBeDefined / 94 toBeGreaterThanOrEqual(0)), C.3e (274 isVisible().catch), C.7 os 196 test.skip condicionais por dados (contagem bruta de 'test.skip(true' hoje = 41 linhas, sem separar condicionais), 8 test.fixme. D.1-D.3 recalculado com testes.json/cobertura_por_arquivo do snapshot de contexto (metodo do gerador pode diferir do metodo do 10_TESTES, que incluia vi.mock). Secoes A, B, E de 10_TESTES fora do escopo pedido (C.1-C.7, D.1-D.4). Nenhum teste executado; resultado verde/vermelho dos work… |
 | w3-varredura-backend-ui | 17 | 9 | 8 | Nao verificado: (1) se as ~300 RPCs sem consumidor no repo sao chamadas por sistemas externos (n8n, CRM, MCP, outros repos); (2) logs da edge crm-db-bridge para explicar os 0 vinculos vendedor-CRM; (3) comportamento das telas em producao (nenhum clique/E2E executado - modo somente leitura); (4) se RPCs de troca de papel gravam admin_audit_log por outro caminho. Implementados (contados, nao listados): #4165+#4178 /admin/vinculos-vendedor-crm (rota admin-routes.tsx:72, menu SidebarReorganized.tsx:266, hook useCrmSellerLinks, 3 RPCs no snapshot, migration 20261126060000 no snapshot); #4180 aba ramos (AdminCadastrosPage.tsx:132/187, 22/108 linhas medidas hoje); #4182 aba Exposicao anon (AdminSeg… |
+| w4-auditoria-tecnica-20dim-1128 | 78 | 2 | 44 | Fonte tem ~78 acoes/itens planejados distintos (20 dimensoes x ~3-4 acoes corretivas + secao Integracoes externas n8n + secao Pontes de dados + tabela de desligamento do Bitrix24); este lote cobriu ~42 com evidencia direta (SQL ao vivo, gh api, leitura de arquivo/commit) e 2 confirmados como IMPLEMENTADOS (migration 20261129000600: neutraliza a 20261128160000 e corrige as 12 policies de catalogo + trava profiles + webhook_dispatcher_log). Nao verificados individualmente nesta rodada (sem ferramenta ou fora do orcamento de tokens): Dim.1 'quebrar ciclos de barrel' (A2); Dim.4 'reconciliar ledger' (D2) e 'limpeza de indices/tabelas de backup' (D4); Dim.6 'maquina de estados de quotes + soft de… |

@@ -1,6 +1,6 @@
 # Anexo bruto — Infraestrutura, deploy e observabilidade — parte 1 de 2
 
-[Voltar ao índice](../README.md) · 343 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 347 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
 Partes: [1](infra-deploy-observabilidade.md) · [2](infra-deploy-observabilidade-parte-2.md)
 
