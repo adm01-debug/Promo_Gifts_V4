@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)",
    "docs(auditoria): planejado × implementado em 2026-11-28 (#4231)",
    "chore: registra apply da 20261129000600 em producao no sync log (#4230)",
    "chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)",
-   "fix: remove leitura anônima do bucket privado component-media (#4210)",
-   "fix(db): substitui migration pendente que afrouxava RLS e trava catálogo e profiles (#4227)"
+   "fix: remove leitura anônima do bucket privado component-media (#4210)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

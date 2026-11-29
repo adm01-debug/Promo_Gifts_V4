@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1638c8fcccbec2584d1234fe5e815c7b428aee48",
+  "sha": "de29e34a060d2202f3ca82305fa0cb0ed22a02ee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 03:19 UTC",
-  "files_total": 11405,
-  "code_files": 9312,
-  "code_lines": 1326338
+  "generated_at": "2026-11-29 03:31 UTC",
+  "files_total": 11407,
+  "code_files": 9314,
+  "code_lines": 1326391
  },
  "version": "1.3.2",
- "facts_hash": "7f1e3fba6d9e72e2",
+ "facts_hash": "9208d0eababbaa7b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1134,7 +1134,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3556,
+   ".sql": 3558,
    ".ts": 3218,
    ".tsx": 2055,
    ".mjs": 464,
@@ -49413,16 +49413,6 @@
     "src": "supabase/migrations/20260916193000_e25_supplier_history_partition_automation.sql"
    },
    {
-    "name": "Authenticated users can view mockup assets",
-    "table": "storage.objects",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "bucket_id = 'mockup-assets' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text",
-    "check": "",
-    "src": "supabase/migrations/20261008230000_restringir_anon_mockup_approval_links.sql"
-   },
-   {
     "name": "anon_catalog_grant_audit_log_admin_read",
     "table": "anon_catalog_grant_audit_log",
     "cmd": "SELECT",
@@ -50731,6 +50721,16 @@
     "using": "(EXISTS ( SELECT 1 FROM profiles WHERE ((profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (profiles.role = 'admin'::text))))",
     "check": "",
     "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "Authenticated users can view mockup assets",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'mockup-assets' AND name IS NOT NULL AND length(name) > 0",
+    "check": "",
+    "src": "supabase/rollbacks/20261129010000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -93673,6 +93673,7 @@
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+   "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93838,6 +93839,7 @@
    "supabase/rollbacks/20261128211500_rollback.sql",
    "supabase/rollbacks/20261128220000_rollback.sql",
    "supabase/rollbacks/20261129000600_rollback.sql",
+   "supabase/rollbacks/20261129010000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -160768,7 +160770,7 @@
   {
    "module": "scripts",
    "files": 305,
-   "lines": 67068,
+   "lines": 67074,
    "tables": [
     "a",
     "b",
@@ -162879,8 +162881,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3152,
-   "lines": 230662,
+   "files": 3153,
+   "lines": 230698,
    "tables": [
     "...",
     "admin_audit_log",
@@ -162978,8 +162980,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 166,
-   "lines": 6185,
+   "files": 167,
+   "lines": 6196,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -339318,16 +339320,6 @@
     "src": "supabase/migrations/20260916193000_e25_supplier_history_partition_automation.sql"
    },
    {
-    "name": "Authenticated users can view mockup assets",
-    "table": "storage.objects",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "bucket_id = 'mockup-assets' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text",
-    "check": "",
-    "src": "supabase/migrations/20261008230000_restringir_anon_mockup_approval_links.sql"
-   },
-   {
     "name": "anon_catalog_grant_audit_log_admin_read",
     "table": "anon_catalog_grant_audit_log",
     "cmd": "SELECT",
@@ -340636,6 +340628,16 @@
     "using": "(EXISTS ( SELECT 1 FROM profiles WHERE ((profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (profiles.role = 'admin'::text))))",
     "check": "",
     "src": "supabase/rollbacks/20261129000600_rollback.sql"
+   },
+   {
+    "name": "Authenticated users can view mockup assets",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'mockup-assets' AND name IS NOT NULL AND length(name) > 0",
+    "check": "",
+    "src": "supabase/rollbacks/20261129010000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -458930,7 +458932,7 @@
   },
   "scripts/check-migration-path-references.mjs": {
    "path": "scripts/check-migration-path-references.mjs",
-   "lines": 219,
+   "lines": 225,
    "params": [
     {
      "name": "SELF",
@@ -560527,6 +560529,10 @@
    "lines": 237,
    "uses_service_role": true
   },
+  "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql": {
+   "path": "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
+   "lines": 36
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -561212,6 +561218,10 @@
   "supabase/rollbacks/20261129000600_rollback.sql": {
    "path": "supabase/rollbacks/20261129000600_rollback.sql",
    "lines": 165
+  },
+  "supabase/rollbacks/20261129010000_rollback.sql": {
+   "path": "supabase/rollbacks/20261129010000_rollback.sql",
+   "lines": 11
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -587004,10 +587014,22 @@
   }
  },
  "git": {
-  "sha": "1638c8fcccbec2584d1234fe5e815c7b428aee48",
+  "sha": "de29e34a060d2202f3ca82305fa0cb0ed22a02ee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "de29e34",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)",
+    "files": [
+     "scripts/check-migration-path-references.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
+     "supabase/rollbacks/20261129010000_rollback.sql"
+    ]
+   },
    {
     "sha": "1638c8f",
     "date": "2026-11-28",
@@ -587414,26 +587436,12 @@
     "files": [
      "docs/agentes/resgates/2026-11-27-auditoria-110-branches.md"
     ]
-   },
-   {
-    "sha": "f60668c",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "chore: gate que cruza RPC service_role-only com consumidor em src/ (#4189)",
-    "files": [
-     ".github/workflows/ci.yml",
-     ".security/service-role-rpc-consumers-allowlist.json",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/check-service-role-rpc-consumers.mjs",
-     "tests/scripts/check-service-role-rpc-consumers.test.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    13
    ],
    [
     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
@@ -587444,19 +587452,19 @@
     5
    ],
    [
-    "package.json",
-    4
-   ],
-   [
-    "scripts/automation.config.json",
-    4
-   ],
-   [
     "scripts/drift-baseline.mjs",
     3
    ],
    [
     "tests/scripts/drift-baseline.test.mjs",
+    3
+   ],
+   [
+    "package.json",
+    3
+   ],
+   [
+    "scripts/automation.config.json",
     3
    ],
    [
@@ -587496,19 +587504,19 @@
     2
    ],
    [
+    "scripts/check-migration-path-references.mjs",
+    1
+   ],
+   [
+    "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261129010000_rollback.sql",
+    1
+   ],
+   [
     "docs/INDEX.md",
-    1
-   ],
-   [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    1
-   ],
-   [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca-parte-2.md",
-    1
-   ],
-   [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca.md",
     1
    ]
   ]

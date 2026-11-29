@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1638c8fcccbec2584d1234fe5e815c7b428aee48",
+  "commit": "de29e34a060d2202f3ca82305fa0cb0ed22a02ee",
   "branch": "main",
-  "data_commit": "2026-11-28T23:24:28-03:00",
+  "data_commit": "2026-11-29T00:29:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "de29e34",
+    "data": "2026-11-29",
+    "assunto": "fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)"
+   },
    {
     "sha": "1638c8f",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "7102cae",
     "data": "2026-11-27",
     "assunto": "fix: remove pg_temp do search_path das 44 funções SECURITY DEFINER (P03) (#4202)"
-   },
-   {
-    "sha": "3f21c01",
-    "data": "2026-11-27",
-    "assunto": "chore(schema-snapshot): snapshot semanal 2026-W48 (#4204)"
    }
   ],
-  "arquivos_mudados_7d": 490,
+  "arquivos_mudados_7d": 493,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11473,
+  "arquivos_total": 11475,
   "arquivos_codigo": 5757,
-  "linhas_codigo": 1092568,
+  "linhas_codigo": 1092574,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 656,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3153,
+  "migrations": 3154,
   "cron_jobs": 122,
   "testes": 2751,
   "workflows": 89,
@@ -1256,7 +1256,7 @@
   },
   "scripts/check-migration-path-references.mjs": {
    "arquivos": 1,
-   "linhas": 219
+   "linhas": 225
   },
   "scripts/check-migration-receipts.mjs": {
    "arquivos": 1,
