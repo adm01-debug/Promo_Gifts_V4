@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-29 04:20 UTC
+
+- **functions** alterado (1): `public.is_supervisor_or_above(_user_id uuid)`
+
 ## 2026-11-29 03:20 UTC
 
 - **lints** removido (5): `policy_auth_fn_not_wrapped:public.saved_stock_views.saved_stock_views_delete_own`, `policy_auth_fn_not_wrapped:public.saved_stock_views.saved_stock_views_insert_own`, `policy_auth_fn_not_wrapped:public.saved_stock_views.saved_stock_views_select_own`, `policy_auth_fn_not_wrapped:public.saved_stock_views.saved_stock_views_update_own`, `policy_auth_fn_not_wrapped:storage.objects.Users can upload their own mockup assets`
