@@ -1,6 +1,6 @@
 # Anexo bruto — Testes, QA e E2E — parte 2 de 3
 
-[Voltar ao índice](../README.md) · 599 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 600 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
 Partes: [1](testes-qa-e2e.md) · [2](testes-qa-e2e-parte-2.md) · [3](testes-qa-e2e-parte-3.md)
 

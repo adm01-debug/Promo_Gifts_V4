@@ -1,6 +1,6 @@
 # Anexo bruto — Documentação, governança e processo — parte 2 de 3
 
-[Voltar ao índice](../README.md) · 578 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 583 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
 Partes: [1](docs-governanca-processo.md) · [2](docs-governanca-processo-parte-2.md) · [3](docs-governanca-processo-parte-3.md)
 

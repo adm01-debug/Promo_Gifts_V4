@@ -1,6 +1,6 @@
 # Anexo bruto — Edge functions — parte 1 de 2
 
-[Voltar ao índice](../README.md) · 314 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 318 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
 Partes: [1](edge-functions.md) · [2](edge-functions-parte-2.md)
 

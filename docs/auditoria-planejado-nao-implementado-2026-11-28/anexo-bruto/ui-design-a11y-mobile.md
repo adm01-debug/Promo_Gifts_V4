@@ -1,6 +1,6 @@
 # Anexo bruto — Interface, design, acessibilidade e mobile — parte 1 de 2
 
-[Voltar ao índice](../README.md) · 373 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 375 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
 Partes: [1](ui-design-a11y-mobile.md) · [2](ui-design-a11y-mobile-parte-2.md)
 
