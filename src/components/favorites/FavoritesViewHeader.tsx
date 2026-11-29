@@ -1,12 +1,9 @@
-import { useState } from 'react';
-import { Heart, Share2, Users, FileText, Monitor } from 'lucide-react';
+import { Heart, Share2, Users, FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FavoritesSortBar, type FavoritesSort } from './FavoritesSortBar';
 import { FavoritesHeatmap } from './FavoritesHeatmap';
-import { FavoritePresentationLauncher } from './FavoritePresentationLauncher';
-import { ExportFavoritesButton } from './ExportFavoritesButton';
 import { formatCurrency } from '@/lib/format';
 import type { FavoriteList, FavoriteListItem } from '@/hooks/favorites';
 import type { Product } from '@/types/product-catalog';
@@ -37,13 +34,9 @@ export function FavoritesViewHeader({
   onTogglePriceDrops,
   priceDropCount,
   products = [],
-  rawItems,
+  rawItems: _rawItems,
 }: Props) {
   const navigate = useNavigate();
-  // O modo apresentacao vive aqui (e nao na pagina) porque FavoritesPage ja esta
-  // acima do limite do gate de tamanho de arquivo; PresentationMode e um overlay
-  // fixed inset-0 z-[9999], entao a posicao na arvore nao muda o layout.
-  const [apresentando, setApresentando] = useState(false);
   const color = list?.color ?? 'hsl(var(--destructive))';
   const name = list?.name ?? fallbackTitle ?? 'Favoritos';
 
@@ -127,19 +120,6 @@ export function FavoritesViewHeader({
               <FileText className="h-3.5 w-3.5" />
               Gerar Orçamento
             </Button>
-            <Button
-              onClick={() => setApresentando(true)}
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-            >
-              <Monitor className="h-3.5 w-3.5" />
-              Apresentar lista
-            </Button>
-            {/* RESGATE: exportar a lista em CSV/JSON/PDF. O botao existia aqui e foi
-                removido pelo bot do Lovable sem substituto; `rawItems` continuava
-                chegando nesta tela e sendo descartado. */}
-            <ExportFavoritesButton products={products} rawItems={rawItems} listName={name} />
             <div className="text-xs text-muted-foreground">
               Valor potencial:{' '}
               <span className="font-semibold text-foreground">
@@ -151,14 +131,6 @@ export function FavoritesViewHeader({
             <FavoritesHeatmap />
           </div>
         </div>
-      )}
-
-      {apresentando && products.length > 0 && (
-        <FavoritePresentationLauncher
-          products={products}
-          listName={name}
-          onClose={() => setApresentando(false)}
-        />
       )}
     </div>
   );

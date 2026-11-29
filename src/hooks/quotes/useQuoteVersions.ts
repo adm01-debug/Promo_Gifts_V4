@@ -10,18 +10,13 @@ export interface QuoteVersion {
   id: string;
   quote_number: string;
   version: number;
-  // Nullable no schema real (types.ts, bloco `quotes`): a coluna tem default, mas
-  // aceita NULL. Coagir `status` para 'draft' e `total` para 0 mostrava "rascunho"
-  // e "R$ 0,00" como se fossem o valor gravado — a tela passa a dizer "—".
-  status: string | null;
-  total: number | null;
-  subtotal: number | null;
-  discount_amount: number | null;
-  discount_percent: number | null;
-  // Colunas nullable no schema real (src/integrations/supabase/types.ts, bloco `quotes`).
-  // Coagir para '' fazia `new Date('')` => Invalid Date e `format()` derrubava o render.
-  created_at: string | null;
-  updated_at: string | null;
+  status: string;
+  total: number;
+  subtotal: number;
+  discount_amount: number;
+  discount_percent: number;
+  created_at: string;
+  updated_at: string;
   is_latest_version: boolean;
   parent_quote_id: string | null;
   items_count?: number;
@@ -87,13 +82,15 @@ export function useQuoteVersions(quoteId?: string) {
           countMap.set(item.quote_id, (countMap.get(item.quote_id) || 0) + 1);
         });
 
-        // Nenhum `?? 0` / `?? 'draft'` aqui: valor que o banco nao tem chega como
-        // null e a tela mostra "—". Inventar 0 fazia o vendedor ler "R$ 0,00" como
-        // se o orcamento tivesse esse valor.
         const versionsWithCounts: QuoteVersion[] = (data || []).map((v) => ({
           ...v,
-          created_at: v.created_at ?? null,
-          updated_at: v.updated_at ?? null,
+          status: v.status ?? 'draft',
+          total: v.total ?? 0,
+          subtotal: v.subtotal ?? 0,
+          discount_amount: v.discount_amount ?? 0,
+          discount_percent: v.discount_percent ?? 0,
+          created_at: v.created_at ?? '',
+          updated_at: v.updated_at ?? '',
           items_count: countMap.get(v.id) || 0,
         }));
 
@@ -129,8 +126,7 @@ export function useQuoteVersions(quoteId?: string) {
           .select('version, parent_quote_id')
           .eq('id', sourceQuoteId)
           .single();
-        if (versionCtxErr)
-          logger.warn('Failed to fetch version context, defaulting:', versionCtxErr);
+        if (versionCtxErr) logger.warn('Failed to fetch version context, defaulting:', versionCtxErr);
 
         const _parentId2 = currentData?.parent_quote_id ?? null;
         const rootId =
@@ -148,8 +144,7 @@ export function useQuoteVersions(quoteId?: string) {
           .or(`id.eq.${rootId},parent_quote_id.eq.${rootId}`)
           .order('version', { ascending: false })
           .limit(1);
-        if (maxVersionErr)
-          logger.warn('Failed to fetch max version, defaulting to currentVersion:', maxVersionErr);
+        if (maxVersionErr) logger.warn('Failed to fetch max version, defaulting to currentVersion:', maxVersionErr);
 
         // BUG-033: use ?? not || so version=0 (impossible but defensive) doesn't
         // fall back to currentVersion and produce a duplicate version number.
@@ -217,9 +212,6 @@ export function useQuoteVersions(quoteId?: string) {
             delivery_time: original.delivery_time,
             shipping_type: original.shipping_type,
             shipping_cost: original.shipping_cost,
-            freight_plan: original.freight_plan,
-            freight_mix_mode: original.freight_mix_mode,
-            show_freight_plan_to_client: original.show_freight_plan_to_client,
             // internal_notes removido: campo descontinuado (apenas notes vai na proposta).
             valid_until: original.valid_until,
           },

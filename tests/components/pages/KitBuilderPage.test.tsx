@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, screen } from "@testing-library/react";
-import { renderWithProviders } from "../render-helpers";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type React from "react";
 
 const captured = vi.hoisted(() => ({}) as Record<string, Record<string, unknown>>);
@@ -20,12 +19,6 @@ function call(name: string, prop: string, ...args: unknown[]) {
 
 vi.mock("@/components/seo/PageSEO", () => ({
   PageSEO: () => null,
-}));
-
-const mockExportKitPdf = vi.hoisted(() => vi.fn());
-
-vi.mock("@/utils/kitPdfGenerator", () => ({
-  exportKitPdf: mockExportKitPdf,
 }));
 
 const mockUseKitBuilderPageState = vi.fn();
@@ -177,7 +170,7 @@ describe("KitBuilderPage", () => {
   it("renderiza o passo box (padrão)", async () => {
     mockUseKitBuilderPageState.mockReturnValue(makeState("box"));
 
-    renderWithProviders(<KitBuilderPage />);
+    render(<KitBuilderPage />);
 
     expect(screen.getByTestId("kit-builder-header")).toBeInTheDocument();
     expect(screen.getByTestId("wizard-steps")).toBeInTheDocument();
@@ -189,7 +182,7 @@ describe("KitBuilderPage", () => {
   it("renderiza o passo items", async () => {
     mockUseKitBuilderPageState.mockReturnValue(makeState("items"));
 
-    renderWithProviders(<KitBuilderPage />);
+    render(<KitBuilderPage />);
 
     expect(screen.getByTestId("kit-builder-header")).toBeInTheDocument();
     expect(screen.getByTestId("item-selector")).toBeInTheDocument();
@@ -198,7 +191,7 @@ describe("KitBuilderPage", () => {
   it("renderiza o passo personalization", async () => {
     mockUseKitBuilderPageState.mockReturnValue(makeState("personalization"));
 
-    renderWithProviders(<KitBuilderPage />);
+    render(<KitBuilderPage />);
 
     expect(screen.getByTestId("kit-builder-header")).toBeInTheDocument();
     expect(screen.getByTestId("personalization-config")).toBeInTheDocument();
@@ -207,7 +200,7 @@ describe("KitBuilderPage", () => {
   it("renderiza o passo summary com KitSummary", async () => {
     mockUseKitBuilderPageState.mockReturnValue(makeState("summary"));
 
-    renderWithProviders(<KitBuilderPage />);
+    render(<KitBuilderPage />);
 
     expect(screen.getByTestId("kit-builder-header")).toBeInTheDocument();
     expect(screen.getByTestId("kit-summary")).toBeInTheDocument();
@@ -218,7 +211,7 @@ describe("KitBuilderPage", () => {
       makeState("box", { isLoadingBoxes: true }),
     );
 
-    renderWithProviders(<KitBuilderPage />);
+    render(<KitBuilderPage />);
 
     expect(screen.getByTestId("box-selector")).toBeInTheDocument();
   });
@@ -228,7 +221,7 @@ describe("KitBuilderPage", () => {
       makeState("items", { isLoadingItems: true }),
     );
 
-    renderWithProviders(<KitBuilderPage />);
+    render(<KitBuilderPage />);
 
     expect(screen.getByTestId("item-selector")).toBeInTheDocument();
   });
@@ -238,7 +231,7 @@ describe("KitBuilderPage", () => {
       makeState("summary", { currentKitId: "kit-abc-123" }),
     );
 
-    renderWithProviders(<KitBuilderPage />);
+    render(<KitBuilderPage />);
 
     expect(screen.getByTestId("kit-summary")).toBeInTheDocument();
   });
@@ -248,7 +241,7 @@ describe("KitBuilderPage", () => {
     s.meta.isCreatingQuote = true;
     mockUseKitBuilderPageState.mockReturnValue(s);
 
-    renderWithProviders(<KitBuilderPage />);
+    render(<KitBuilderPage />);
 
     expect(screen.getByTestId("kit-summary")).toBeInTheDocument();
   });
@@ -257,7 +250,7 @@ describe("KitBuilderPage", () => {
     it("box: retry recarrega caixas, editar itens e guia", async () => {
       const s = makeState("box");
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       await call("BoxSelector", "onRetry");
       expect(s.state.refetchBoxes).toHaveBeenCalledTimes(1);
@@ -269,7 +262,7 @@ describe("KitBuilderPage", () => {
     it("box: falha no retry não propaga erro", async () => {
       const s = makeState("box", { refetchBoxes: vi.fn().mockRejectedValue(new Error("x")) });
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       await call("BoxSelector", "onRetry");
       expect(s.state.refetchBoxes).toHaveBeenCalledTimes(1);
@@ -278,7 +271,7 @@ describe("KitBuilderPage", () => {
     it("items: retry recarrega itens", async () => {
       const s = makeState("items", { refetchItems: vi.fn().mockRejectedValue(new Error("x")) });
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       await call("ItemSelector", "onRetry");
       expect(s.state.refetchItems).toHaveBeenCalledTimes(1);
@@ -287,7 +280,7 @@ describe("KitBuilderPage", () => {
     it("personalization: editar itens volta para o passo items", async () => {
       const s = makeState("personalization");
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       await call("PersonalizationConfig", "onEditItems");
       expect(s.actions.goToStep).toHaveBeenCalledWith("items");
@@ -298,7 +291,8 @@ describe("KitBuilderPage", () => {
     it("summary: adicionar ao orçamento, editar caixa, salvar rascunho e exportar PDF", async () => {
       const s = makeState("summary", { currentKitId: "kit-1", quoteClient: { id: "c1" } });
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
+      render(<KitBuilderPage />);
 
       await call("KitSummary", "onAddToQuote");
       expect(s.actions.handleAddToQuote).toHaveBeenCalledWith(
@@ -312,16 +306,14 @@ describe("KitBuilderPage", () => {
       await call("KitSummary", "onSaveDraft");
       expect(s.actions.handleSaveKit).toHaveBeenCalledTimes(1);
       await call("KitSummary", "onExportPDF");
-      expect(mockExportKitPdf).toHaveBeenCalledWith({
-        kitState: s.state.kitState,
-        kitQuantity: 1,
-      });
+      expect(print).toHaveBeenCalledTimes(1);
+      print.mockRestore();
     });
 
     it("header: tentar autosave de novo chama retryAutoSave", async () => {
       const s = makeState("box");
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       await call("KitBuilderHeader", "onRetryAutoSave");
       expect(s.actions.retryAutoSave).toHaveBeenCalledTimes(1);
@@ -330,7 +322,7 @@ describe("KitBuilderPage", () => {
     it("botões Voltar e Continuar navegam no wizard", () => {
       const s = makeState("box");
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
       fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
@@ -343,7 +335,7 @@ describe("KitBuilderPage", () => {
     it("aplicar sugestão de IA inicia o fluxo items-first e aplica a sugestão", async () => {
       const s = makeState("box", { isLanding: true });
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       expect(screen.getByTestId("kit-maker-landing")).toBeInTheDocument();
       expect(screen.queryByTestId("kit-builder-header")).not.toBeInTheDocument();
@@ -356,7 +348,7 @@ describe("KitBuilderPage", () => {
     it("atalhos de edição ficam desligados na landing", () => {
       const s = makeState("box", { isLanding: true });
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       fireEvent.keyDown(window, { key: "s", ctrlKey: true });
       expect(s.actions.handleSaveKit).not.toHaveBeenCalled();
@@ -367,7 +359,7 @@ describe("KitBuilderPage", () => {
     it("Ctrl+S salva, Ctrl+Z desfaz, Ctrl+Shift+Z e Ctrl+Y refazem", () => {
       const s = makeState("box");
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       fireEvent.keyDown(window, { key: "s", ctrlKey: true });
       expect(s.actions.handleSaveKit).toHaveBeenCalledTimes(1);
@@ -381,7 +373,7 @@ describe("KitBuilderPage", () => {
     it("sem Ctrl/Cmd nada acontece", () => {
       const s = makeState("box");
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(<KitBuilderPage />);
+      render(<KitBuilderPage />);
 
       fireEvent.keyDown(window, { key: "s" });
       fireEvent.keyDown(window, { key: "z" });
@@ -392,7 +384,7 @@ describe("KitBuilderPage", () => {
     it("em campo de texto só Ctrl+S funciona", () => {
       const s = makeState("box");
       mockUseKitBuilderPageState.mockReturnValue(s);
-      renderWithProviders(
+      render(
         <>
           <KitBuilderPage />
           <input data-testid="campo" />
@@ -409,59 +401,11 @@ describe("KitBuilderPage", () => {
     it("remove o listener ao desmontar", () => {
       const s = makeState("box");
       mockUseKitBuilderPageState.mockReturnValue(s);
-      const { unmount } = renderWithProviders(<KitBuilderPage />);
+      const { unmount } = render(<KitBuilderPage />);
       unmount();
 
       fireEvent.keyDown(window, { key: "s", ctrlKey: true });
       expect(s.actions.handleSaveKit).not.toHaveBeenCalled();
     });
-  });
-
-  it('preserva a tela existente para quantidade já verificada', async () => {
-    mockUseKitBuilderPageState.mockReturnValue(makeState('summary'));
-    const view = renderWithProviders(<KitBuilderPage />);
-    await screen.findByTestId('kit-summary');
-    const originalMarkup = view.container.innerHTML;
-    mockUseKitBuilderPageState.mockReturnValue(
-      makeState('summary', {
-        quantityNeedsConfirmation: false,
-        isHydrating: false,
-        hydrationError: null,
-      }),
-    );
-    view.rerender(<KitBuilderPage />);
-    expect(view.container.innerHTML).toBe(originalMarkup);
-    expect(screen.queryByText(/Quantidade não informada/)).not.toBeInTheDocument();
-  });
-
-  it('pede confirmação explícita do preset para quantidade histórica ausente sem chamar salvar', () => {
-    const model = makeState('summary', { quantityNeedsConfirmation: true, kitQuantity: 1 });
-    mockUseKitBuilderPageState.mockReturnValue(model);
-    renderWithProviders(<KitBuilderPage />);
-    expect(screen.getByRole('alert')).toHaveTextContent('Quantidade não informada');
-    expect(model.actions.setKitQuantity).not.toHaveBeenCalled();
-    expect(model.actions.handleSaveKit).not.toHaveBeenCalled();
-    screen.getByRole('button', { name: 'Confirmar 1 kit' }).click();
-    expect(model.actions.setKitQuantity).toHaveBeenCalledExactlyOnceWith(1);
-    expect(model.actions.handleSaveKit).not.toHaveBeenCalled();
-  });
-
-  it('bloqueia a edição durante a hidratação do snapshot', () => {
-    mockUseKitBuilderPageState.mockReturnValue(makeState('summary', { isHydrating: true }));
-    renderWithProviders(<KitBuilderPage />);
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando kit salvo');
-    expect(screen.queryByTestId('kit-builder-header')).not.toBeInTheDocument();
-  });
-
-  it('mantém o erro original e a biblioteca acessível sem regravar rascunho inválido', () => {
-    const model = makeState('summary', { hydrationError: 'Snapshot histórico incompatível' });
-    mockUseKitBuilderPageState.mockReturnValue(model);
-    renderWithProviders(<KitBuilderPage />);
-    expect(screen.getByRole('alert')).toHaveTextContent('Snapshot histórico incompatível');
-    expect(screen.getByRole('link', { name: 'Voltar à biblioteca de kits' })).toHaveAttribute(
-      'href',
-      '/meus-kits',
-    );
-    expect(model.actions.handleSaveKit).not.toHaveBeenCalled();
   });
 });

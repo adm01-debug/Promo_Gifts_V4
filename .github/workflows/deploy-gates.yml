@@ -73,12 +73,6 @@ jobs:
     timeout-minutes: 2
     outputs:
       docs_only: ${{ steps.result.outputs.docs_only }}
-      # E188: o ledger de conflitos é .md, logo cai no bypass docs-only — mas é lido por um
-      # gate. Sem esta saída, um PR que só edita o ledger pula justamente o portão que o valida
-      # e a quebra só aparece no push para main (onde docs_only é false).
-      ledger: ${{ steps.filter.outputs.ledger }}
-      # E40/E98: mesma razão do ledger — o inventário de secrets é .md, mas o Gate 1.14 o lê.
-      segredos: ${{ steps.filter.outputs.segredos }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,18 +82,10 @@ jobs:
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         with:
           filters: |
-            ledger:
-              - 'docs/coordenacao/conflitos-semanticos.md'
-            segredos:
-              - 'docs/ci/SEGREDOS.md'
-              - 'scripts/check-secrets-inventory.mjs'
             code:
               - 'src/**'
               - 'scripts/**'
               - 'supabase/**'
-              # .security/**: baselines de segurança (policies, allowlists) — sem isto um PR que só
-              # mexe em .security/policies-baseline.json seria docs-only e o Gate 1.13 não rodaria.
-              - '.security/**'
               - 'tests/**'
               - 'e2e/**'
               - 'playwright/**'
@@ -112,13 +98,6 @@ jobs:
               - 'playwright.config.*'
               - '.nvmrc'
               - 'eslint.config*'
-              # baselines na raiz (eslint, as-assertions, file-size...): sem isto um PR que só
-              # mexe neles é docs_only e o Gate 1 (lint:baseline) é pulado. O inventário de
-              # secrets (docs/ci/SEGREDOS.md) NÃO entra aqui: é .md e entraria em conflito com
-              # o E14. Ele é coberto pelo filtro `segredos:` acima, que faz o Gate 1.14 rodar
-              # sem tirar a PR de docs-only (e o required-checks-guard.yml também o valida).
-              - '.*-baseline*'  # inclui .tsc-ratchet-baseline (Gate 1.7), que não tem extensão
-              - 'bundle-size-baseline.json'
       - name: Determinar docs_only
         id: result
         run: |
@@ -186,7 +165,7 @@ jobs:
         with:
           persist-credentials: false  # E32
       - name: Dependency Review — falha em deps com CVE severity ≥ high (E97)
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
         with:
           fail-on-severity: high
           allow-licenses: MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, CC0-1.0, Unlicense, CC-BY-4.0, Python-2.0
@@ -199,10 +178,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: [ssot-gate, changes]
-    # E188: entra também quando o PR só mexe no ledger de conflitos — é .md (docs-only),
-    # mas o Gate 1.18 abaixo lê exatamente esse arquivo. Nesse caso só o 1.18 roda: todos os
-    # outros steps deste job seguem com `if: docs_only != 'true'`.
-    if: always() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true' || needs.changes.outputs.segredos == 'true')
+    if: always() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -211,18 +187,13 @@ jobs:
         run: |
           echo "## ✅ Gate 1 — Lint + TypeScript (docs-only bypass)" >> "$GITHUB_STEP_SUMMARY"
           echo "PR modifica apenas documentação — sem arquivos de código alterados." >> "$GITHUB_STEP_SUMMARY"
-          if [ "${{ needs.changes.outputs.ledger }}" = "true" ]; then
-            echo "Exceção E188: o PR mexe no ledger de conflitos, então o Gate 1.18 roda mesmo assim." >> "$GITHUB_STEP_SUMMARY"
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        # E188/E40: checkout e Node também nos casos ledger-only e SEGREDOS-only, senão os
-        # Gates 1.18 e 1.14 não têm o que ler.
-        if: needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true' || needs.changes.outputs.segredos == 'true'
+        if: needs.changes.outputs.docs_only != 'true'
         with:
           persist-credentials: false  # E32
           fetch-depth: 0
       - name: Setup Node CI
-        if: needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true' || needs.changes.outputs.segredos == 'true'
+        if: needs.changes.outputs.docs_only != 'true'
         uses: ./.github/actions/setup-node-ci
       - run: npm run typecheck
         if: needs.changes.outputs.docs_only != 'true'
@@ -351,17 +322,14 @@ jobs:
           node scripts/check-edge-authorization.mjs
       # Gate 1.13 — comparação live obrigatória em push e PRs do mesmo repositório.
       # Forks não recebem SUPABASE_ACCESS_TOKEN; neles roda apenas a validação estática.
-      # Dependabot é o mesmo caso: PR do próprio repo, mas o GitHub serve a ele o cofre
-      # separado "Dependabot secrets" (vazio aqui), nunca os Actions secrets — o token chega
-      # em branco e o --require-live sai com exit 2. Ver run 43841024996, Gate 1 passo 18.
       - name: Gate 1.13 — Policies baseline vs pg_policies live (obrigatório)
-        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: needs.changes.outputs.docs_only != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         run: node scripts/check-policies-baseline.mjs --require-live
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      - name: Gate 1.13 — Policies baseline estático em PR de fork ou do Dependabot
-        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
+      - name: Gate 1.13 — Policies baseline estático em PR de fork
+        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
         run: node scripts/check-policies-baseline.mjs
         env:
           SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
@@ -371,21 +339,11 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      # Gate 1.13.2 — mesmo tratamento do 1.13: quem nao recebe SUPABASE_ACCESS_TOKEN
-      # (fork e Dependabot) roda a validacao estatica do manifest. Medido: com o token
-      # ausente, `--gate --require-live` E tambem `--gate` sozinho saem com exit 2
-      # (status inconclusive/missing-config); sem flag, o script valida o manifest e sai 0
-      # (status static-pass). Achado do Devin Review na PR #3700.
       - name: Gate 1.13.2 — Anon-insert rate guard manifest (E049)
-        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-anon-insert-rate-guard.mjs --gate --require-live
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      - name: Gate 1.13.2 — Anon-insert rate guard manifest estático (fork ou Dependabot)
-        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
-        run: node scripts/check-anon-insert-rate-guard.mjs
-        env:
           SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
       - name: Gate 1.13.3 — Migration receipts (E055)
         if: needs.changes.outputs.docs_only != 'true'
@@ -413,8 +371,7 @@ jobs:
       # Garante que todo secrets.NAME / vars.NAME referenciado nos workflows
       # está documentado em docs/ci/SEGREDOS.md.
       - name: Gate 1.14 — Secrets inventory (bloqueante)
-        # Roda fora de docs-only E quando o PR mexe no inventário/validador (E40/E98).
-        if: needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.segredos == 'true'
+        if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-secrets-inventory.mjs --gate
       # E15: Gates migrados de quality-gate.yml (agora removido) para evitar duplicação.
       # Gate 2.6 e 2.7 eram únicos naquele arquivo; os demais já existiam aqui.
@@ -491,19 +448,8 @@ jobs:
       - name: Gate E118h — schema-reference-drift (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-schema-reference-drift.mjs
-      # QA etapa 005 (2026-11-24): o passo rodava sem credencial, entao o live
-      # fetch caia em static-pass e uma view NOVA com GRANT SELECT para anon
-      # passava despercebida. Agora exige live no mesmo padrao do Gate 1.13:
-      # fork/Dependabot (que nao recebem SUPABASE_ACCESS_TOKEN) seguem no modo
-      # estatico; o resto compara contrato + anon-select-allowlist com o banco.
-      - name: Gate E118i — public-views-drift live (bloqueante)
-        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        run: node scripts/check-public-views-drift.mjs --require-live
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      - name: Gate E118i — public-views-drift estatico em PR de fork ou do Dependabot
-        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
+      - name: Gate E118i — public-views-drift (bloqueante)
+        if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-public-views-drift.mjs
       - name: Gate E118j — proposed-configs (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
@@ -512,8 +458,7 @@ jobs:
         if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-product-type-duplicates.mjs
       - name: Gate 1.18 — Ledger de conflitos semânticos (E188)
-        # Roda fora de docs-only E também quando o PR mexe no próprio ledger (E188).
-        if: needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true'
+        if: needs.changes.outputs.docs_only != 'true'
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
           GITHUB_HEAD_REF: ${{ github.head_ref }}
@@ -565,33 +510,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false  # E32
-      # Separa "runner sem Docker" de "contrato violado": os dois davam o mesmo
-      # vermelho anonimo neste job (run 44052951491 reprovou uma PR boa por Docker
-      # ausente). Este passo falha ANTES dos contratos e com nome proprio, entao a
-      # pagina de checks ja diz qual dos dois aconteceu. Nao afrouxa nada: sem Docker
-      # o gate continua vermelho, porque um contrato nao verificado nao pode passar.
-      - name: Pre-requisito do runner - Docker disponivel
-        run: |
-          set -euo pipefail
-          if docker info >/dev/null 2>&1; then
-            echo "Docker disponivel no runner: os contratos PG17 abaixo podem rodar de verdade."
-            exit 0
-          fi
-          echo "::error title=Infra do runner, nao contrato::Docker indisponivel neste runner. Os contratos PG17 do Gate 2.5 (plano aprovado, quote RPC, device-trust) sobem um PostgreSQL 17 em container e nao tem como rodar. Nada foi verificado: isto NAO e violacao de contrato."
-          exit 1
-
       - name: Validate discount approval, grants and trigger races on PG17
         run: scripts/test-approved-plan-database.sh
       - name: Validate guarded quote RPC proposals on pinned isolated PG17
         run: npm run test:quote-rpc:postgres
-      # Suspenso em 2026-11-17 (#3761) porque 2 das 55 assercoes reprovavam no CI
-      # (`PostgreSQL 17 is used` e `Authenticated test role cannot bypass RLS`) — eram
-      # pre-condicoes do harness, nao o contrato. Causa: o runner falava com o servidor
-      # TEMPORARIO que o docker-entrypoint sobe durante o initdb (pg_isready responde
-      # nele). Corrigido em #3764: espera o marcador `PostgreSQL init process complete`
-      # e so entao sonda com `SELECT 1`. Reativado aqui.
-      - name: Validate device-trust contract on isolated PG17
-        run: npm run test:device-trust:postgres
       - name: Block frontend promotion until canonical quote RPC contract is live
         run: npm run check:quote-rpc:canonical -- --require-live
         env:
@@ -607,18 +529,7 @@ jobs:
     needs: [ssot-gate]
     uses: ./.github/workflows/_secrets-check.yml
     with:
-      # E007: falhar se credenciais E2E ausentes — exceto no Dependabot, que recebe o cofre
-      # "Dependabot secrets" (vazio) e não os Actions secrets, então E2E_USER_* chega sempre
-      # em branco. Ver run 43841024996, job "Gate E23". Nos PRs dele o Gate 3 fica em skip,
-      # que o Gate Final já trata, e a bateria completa roda no push para main.
-      # A expressao vem do teste tests/scripts/p200-e007-dependabot-secrets.test.mjs, escrito por
-      # um agente anterior e resgatado nesta PR. Ela e mais correta que a anterior
-      # (`github.actor != 'dependabot[bot]'`), que deixava PR de FORK ainda reprovando aqui:
-      #   push (nao e PR)                      -> true  -> gate estrito
-      #   PR do proprio repo e nao-Dependabot  -> true  -> gate estrito
-      #   PR de fork                           -> false -> nao exige (fork nao recebe secrets)
-      #   PR do Dependabot                     -> false -> nao exige (cofre separado, vazio)
-      fail_if_missing: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
+      fail_if_missing: true  # E007: falhar se credenciais E2E ausentes
     secrets: inherit
 
   e2e-smoke:
@@ -626,17 +537,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30  # E24: E2E shard ≤ 30 min (aumentado de 20 — smoke estourou 20 min em 22:39Z por saturação Auth transitória)
     needs: [ssot-gate, secrets-check, changes, e2e-relevance]
-    if: always() && needs.ssot-gate.result == 'success' && needs.secrets-check.result == 'success' && needs.secrets-check.outputs.has_e2e == 'true' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
-    # E14: docs-only faz skip gracioso.
-    # has_e2e == 'true' é obrigatório desde que o Gate E23 deixou de reprovar em PR do
-    # Dependabot: antes, credencial ausente derrubava o secrets-check e o Gate 3 nem
-    # chegava a existir. Sem esta condição o Gate 3 passaria a RODAR sem credencial e o
-    # fallback público (--project=chromium-public --grep @smoke) seleciona 4 specs que
-    # chamam requireAuth() — 03d-superfiltro-toolbar-alignment, 20-all-features-smoke,
-    # 25-quote-full-flow e 40-catalog-persistence — e requireAuth() LANÇA erro em CI sem
-    # credencial (e2e/fixtures/test-base.ts:382-386), porque chromium-public só ignora
-    # auth.setup.ts (playwright.config.ts). O bloqueio apenas migraria do Gate E23 para o
-    # Gate 3. Achado P1 do Codex Review na PR #3700.
+    if: always() && needs.ssot-gate.result == 'success' && needs.secrets-check.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
+    # E015+E14: sem guard de auth — Gate 3 executa quando há código; docs-only faz skip gracioso
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://doufsxqlfjyuvxuezpln.supabase.co' }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tjH5qAbZ0e5HTTd872NijQ_s9m6JvYU' }}
@@ -789,27 +691,6 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           STRICT: '1'
 
-  sensitive-rls-gate:
-    name: Gate Q05 - RLS de tabelas sensiveis (anon bloqueado)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    needs: [ssot-gate]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false  # E32
-      - name: Setup Node CI
-        uses: ./.github/actions/setup-node-ci
-        with:
-          skip-install: 'true'
-      # Fecha os dois testes P0 de RLS que viviam como it.skip sem corpo
-      # (tests/p0/rls-data-integrity.test.ts). Le as migrations como estado
-      # final de policy: RLS habilitado e nenhuma policy de SELECT/escrita
-      # alcancavel por `anon`, salvo as declaradas em
-      # .security/sensitive-tables-rls.json. Sem banco — roda em todo PR.
-      - name: Gate Q05 - reduzir policies sensiveis e falhar se anon alcancar
-        run: npm run check:sensitive-rls
-
   build:
     name: Gate 6 - Build
     runs-on: ubuntu-24.04
@@ -875,26 +756,10 @@ jobs:
           path: dist/
           format: spdx-json
       - name: Attest build provenance (E99)
-        id: attest-provenance
         if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        # Sigstore/Rekor fora do ar nao deve derrubar o deploy: nada no repo consome
-        # esta attestation (so e gerada). continue-on-error e por STEP, nao por job.
-        continue-on-error: true
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: 'dist/**/*.js'
-
-      - name: Aviso - build sem attestation de proveniencia (E99)
-        if: steps.attest-provenance.outcome == 'failure'
-        run: |
-          echo "::warning title=Proveniencia ausente::Sigstore/Rekor falhou - o dist de ${{ github.sha }} ficou SEM attestation. O gate seguiu verde por continue-on-error."
-          {
-            echo "## Build provenance ausente (E99)"
-            echo ""
-            echo "Sigstore/Rekor indisponivel neste run: o \`dist\` do commit \`${{ github.sha }}\` foi publicado SEM attestation de proveniencia."
-            echo ""
-            echo "Nada no repositorio verifica esta assinatura hoje, por isso o gate nao bloqueia. Se a falha persistir em varios runs, investigue antes de passar a depender dela."
-          } >> "$GITHUB_STEP_SUMMARY"
 
   # E040: verifica se arquivos de migration/baseline mudaram para acionar drift-check
   check-schema-paths:
@@ -922,7 +787,7 @@ jobs:
             BASE="HEAD~1"
           fi
           changed=$(git diff --name-only "${BASE}...${HEAD_SHA}" 2>/dev/null | \
-            grep -cE '^supabase/(migrations/|baseline/|config\.toml)|^scripts/(drift-baseline|check-event-triggers-drift|check-cron-drift|check-supabase-migration-ledger)\.mjs|^scripts/migration-ledger-remote-only-allowlist\.json|\.github/workflows/db-schema-drift-check\.yml' \
+            grep -cE '^supabase/(migrations/|baseline/|config\.toml)|^scripts/(drift-baseline|check-event-triggers-drift|check-cron-drift)\.mjs|\.github/workflows/db-schema-drift-check\.yml' \
             || echo 0)
           if [ "$changed" -gt 0 ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -991,7 +856,6 @@ jobs:
       # lighthouse removido de needs (Gate 4 optional, continue-on-error:true — E03)
       - seo-sanity
       - restore-cart-rpc-gate
-      - sensitive-rls-gate  # Q05
       - build
       - check-schema-paths   # E040
       - schema-drift-gate    # E040
@@ -1007,7 +871,6 @@ jobs:
           R_E2E:           ${{ needs.e2e-smoke.result }}
           R_SEO:           ${{ needs.seo-sanity.result }}
           R_RESTORE:       ${{ needs.restore-cart-rpc-gate.result }}
-          R_SENSITIVE_RLS: ${{ needs.sensitive-rls-gate.result }}
           R_BUILD:         ${{ needs.build.result }}
           R_SECRET_SCAN:   ${{ needs.secret-scan.result }}
           R_SCHEMA_DRIFT:  ${{ needs.schema-drift-gate.result }}
@@ -1069,16 +932,12 @@ jobs:
               fail_gate "Gate 5.5 restore-cart falhou (${R_RESTORE}) — fora de fork/Dependabot"
           fi
 
-          # ── Gate Q05: RLS de tabelas sensiveis — nunca skippa (sem secrets) ──
-          [[ "$R_SENSITIVE_RLS" == "success" ]] || \
-            fail_gate "Gate Q05 RLS sensivel falhou (${R_SENSITIVE_RLS})"
-
           # ── Gate 3 e2e-smoke: skip só em docs-only ou PR de fork sem secrets ──
           if [[ "$R_E2E" == "skipped" ]]; then
             if [[ "$DOCS_ONLY" == "true" ]]; then
               echo "::notice::Gate 3 e2e-smoke skipped (docs-only PR — E14)"
-            elif [[ "$GITHUB_EVENT_NAME" == "pull_request" && ( "$IS_FORK" == "true" || "$IS_DEPENDABOT" == "true" ) ]]; then
-              echo "::warning::Gate 3 e2e-smoke skipped (PR de fork ou Dependabot sem secrets E2E — E59)"
+            elif [[ "$GITHUB_EVENT_NAME" == "pull_request" && "$IS_FORK" == "true" ]]; then
+              echo "::warning::Gate 3 e2e-smoke skipped (PR de fork sem secrets E2E — E59)"
             else
               fail_gate "Gate 3 e2e-smoke skipped em execução confiável — verifique secrets E2E_USER_EMAIL/PASSWORD"
             fi

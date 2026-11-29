@@ -27,7 +27,7 @@
 
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { join, relative, extname, sep } from 'node:path';
+import { join, relative, extname } from 'node:path';
 
 const ROOT = process.cwd();
 const BASELINE_PATH = join(ROOT, '.migration-refs-baseline.json');
@@ -45,28 +45,7 @@ const IGNORE_DIRS = new Set([
 // Todo o graphify-out/ é conteúdo derivado (grafo, wiki, manifesto, cache).
 // Ele pode reter paths históricos de migrations já reconciliadas e não deve
 // fazer o gate falhar por texto derivado (E13.3).
-// analise-branches/ é o mesmo caso (E13.3): são dossiês e relatórios SOBRE branches
-// que nunca entraram na main. Eles citam, de propósito, o nome do arquivo de migration
-// que cada branch criou — arquivo que por definição não existe na main. Varrer essa
-// pasta fazia o gate reprovar 43 referências corretas e travava todo PR não-docs-only
-// (Gate 1 passo 9 → Gate Final), inclusive na própria main.
-const IGNORE_RELATIVE_DIRS = new Set([
-  'graphify-out/cache',
-  'graphify-out',
-  'analise-branches',
-  // analise-prs/ é o mesmo caso de analise-branches/: dossiês SOBRE PRs, muitas delas
-  // nunca mergeadas, que citam de propósito o nome do arquivo de migration que cada PR
-  // criou — arquivo que por definição não existe na main. Sem isto, resgatar os dossiês
-  // faz o gate reprovar 23 referências corretas.
-  'analise-prs',
-  // docs/auditoria-planejado-nao-implementado-*/ é o mesmo caso (E13.3): auditoria
-  // recuperada dos agentes que lista, de propósito, cada migration citada em
-  // branch/PR nunca mergeada — caminho que por definição não existe na main.
-  // Escopo exato da pasta: docs/ de auditoria continuam sendo documentos históricos,
-  // e o restante de docs/ segue varrido normalmente.
-  'docs/auditoria-planejado-nao-implementado-2026-11-28',
-  'docs/auditoria-planejado-nao-executado-2026-10-11',
-]);
+const IGNORE_RELATIVE_DIRS = new Set(['graphify-out/cache', 'graphify-out']);
 // Arquivos que só falam de paths (README/snapshot meta), varremos normal —
 // mas ignoramos o próprio SELF para não recursivar em exemplos.
 const SELF = 'scripts/check-migration-path-references.mjs';
@@ -81,7 +60,7 @@ const SELF = 'scripts/check-migration-path-references.mjs';
 // Só não casa quando o char anterior é [A-Za-z0-9_] (ex.: `xsupabase/...`),
 // que é o caso que o delimitador existe para proteger.
 const PATH_RE =
-  /(?:^|[^\w])((?:supabase\/migrations(?:-snapshot)?|qa\/migrations-draft)\/[A-Za-z0-9_./*-]+)/g;
+  /(?:^|[^\w])(supabase\/migrations(?:-snapshot)?\/[A-Za-z0-9_./*-]+|qa\/migrations-draft\/[A-Za-z0-9_./*-]+)/g;
 
 // Referências "base" que sempre existem se o dir existir — não são citação de arquivo.
 const BASE_PATHS = new Set([
@@ -113,11 +92,11 @@ function walk(dir) {
     let st;
     try { st = statSync(full); } catch { continue; }
     if (st.isDirectory()) {
-      const rel = relative(ROOT, full).split(sep).join('/');
+      const rel = relative(ROOT, full);
       if (IGNORE_DIRS.has(entry) || IGNORE_RELATIVE_DIRS.has(rel)) continue;
       walk(full);
     } else if (st.isFile()) {
-      const rel = relative(ROOT, full).split(sep).join('/');
+      const rel = relative(ROOT, full);
       if (rel === SELF) continue;
       if (!TRACKED.has(rel)) continue;
       if (!EXT_ALLOW.has(extname(entry))) continue;
@@ -144,7 +123,6 @@ function scanFile(full, rel) {
     while ((m = PATH_RE.exec(line)) !== null) {
       const raw = m[1].replace(/[.,;:)`"'\]>]+$/, '');
       if (BASE_PATHS.has(raw) || BASE_PATHS.has(raw + '/')) continue;
-      if (raw.includes('...') || raw.includes('\u2026')) continue;   // truncado
       if (raw.includes('*') || raw.includes('**')) continue;         // glob
       if (/\{[^}]+\}/.test(raw)) continue;                            // template
       if (/<[^>]+>/.test(raw)) continue;                              // placeholder

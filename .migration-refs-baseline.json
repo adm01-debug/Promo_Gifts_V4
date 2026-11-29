@@ -18,6 +18,26 @@
       "ref": "supabase/migrations-snapshot/SCHEMA_DRIFT.sql"
     },
     {
+      "file": "analise-prs/2026-11-12/prs.json",
+      "ref": "supabase/migrations/20261101150000_fix_sb0003_fn_get_rupture_alerts.sql"
+    },
+    {
+      "file": "analise-prs/2026-11-12/prs.json",
+      "ref": "supabase/migrations/20261108230000_cron002_fix_residual_collisions.sql"
+    },
+    {
+      "file": "analise-prs/dossies/PR-2426.md",
+      "ref": "qa/migrations-draft/probe_e184_legacy_refs.sql"
+    },
+    {
+      "file": "analise-prs/dossies/PR-2432.md",
+      "ref": "qa/migrations-draft/probe_e184_legacy_refs.sql"
+    },
+    {
+      "file": "analise-prs/dossies/PR-2714.md",
+      "ref": "supabase/migrations/20261027200000_supplier_stricker_rls_deny_all.sql"
+    },
+    {
       "file": "CHANGELOG.md",
       "ref": "supabase/migrations/x6"
     },
@@ -36,6 +56,14 @@
     {
       "file": "docs/arquivo/2026-06/AUDITORIA_GAPS_CRITICOS_fn_process_raw_v2_2026-06-04.md",
       "ref": "supabase/migrations/20260604T000000Z_fix_raw_v2_product_type_and_overflows.sql"
+    },
+    {
+      "file": "docs/arquivo/2026-06/FAXINA_DB_2026-06-20_TIER3b.md",
+      "ref": "supabase/migrations/20260620190000_faxina_tier3b_b1_archive_dead_fns_views.sql"
+    },
+    {
+      "file": "docs/arquivo/2026-06/FAXINA_DB_2026-06-20_TIER3B.md",
+      "ref": "supabase/migrations/20260620190000_faxina_tier3b_b1_archive_dead_fns_views.sql"
     },
     {
       "file": "docs/arquivo/2026-08/MANIFESTO_LEDGER_CANONICO_SANITIZADO_2026-08-28.json",
@@ -1754,6 +1782,18 @@
       "ref": "supabase/migrations/20251228_audit_trail.sql"
     },
     {
+      "file": "docs/auditoria-planejado-nao-executado-2026-10-11/A07_integracoes_infra.md",
+      "ref": "supabase/migrations/cron_p0_disable_webhook_outbox_missing_secret_20260623.sql"
+    },
+    {
+      "file": "docs/estado/07_EDGE_FUNCTIONS.md",
+      "ref": "supabase/migrations/20260419130037_...sql"
+    },
+    {
+      "file": "docs/estado/07_EDGE_FUNCTIONS.md",
+      "ref": "supabase/migrations/20260424154125_...sql"
+    },
+    {
       "file": "docs/estado/08_DADOS_SCHEMA.md",
       "ref": "supabase/migrations/20260602_002_fix_cron_jobs_never_ran.sql"
     },
@@ -1800,6 +1840,10 @@
     {
       "file": "docs/estado/11_INTEGRACOES.md",
       "ref": "supabase/migrations/20260620150000_fix_catalog_critical_bugs.sql"
+    },
+    {
+      "file": "docs/estado/14_LACUNAS_COBERTURA.md",
+      "ref": "supabase/migrations/20260619150603_...sql"
     },
     {
       "file": "docs/historico/RECOVERY_PLAN.md",
@@ -1980,6 +2024,10 @@
     {
       "file": "tests/scripts/tools-batch3.test.mjs",
       "ref": "qa/migrations-draft/PR_COMMENT.md"
+    },
+    {
+      "file": "tests/security/restore-seller-cart-rpc.test.ts",
+      "ref": "supabase/migrations/20260713101342_...sql"
     }
   ]
 }
