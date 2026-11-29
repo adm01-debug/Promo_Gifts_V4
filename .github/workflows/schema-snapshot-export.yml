@@ -1,8 +1,8 @@
 name: schema-snapshot-export
 
 # =============================================================================
-# Roda o script `scripts/export-schema-snapshot.mjs` no agendamento semanal e
-# no dispatch, publicando os artefatos gerados em `supabase/migrations-snapshot/`
+# Roda o script `scripts/export-schema-snapshot.mjs` em toda PR e no push para
+# `main`, publicando os artefatos gerados em `supabase/migrations-snapshot/`
 # (ALL_IN_ONE.sql, SCHEMA_LIVE.sql, SNAPSHOT_META.json) e o baseline do
 # db-schema-drift-check em `supabase/baseline/`.
 #
@@ -22,16 +22,24 @@ name: schema-snapshot-export
 # 2026-09-27: paths filter em PR e push — 12min de snapshot só quando schema muda.
 # 2026-10-02: E84 — no-op guard em schedule + branch fixa bot/schema-snapshot.
 # Schedule semanal mantém varredura incondicional (segunda 06:36 UTC).
-# 2026-11-16: export deixava de rodar (skipped) quando o drift-gate era cancelado, mesmo
-#   com force_rotate — o !cancelled() do job barrava. Resgatado de claude/fix-schema-
-#   snapshot-export-cancelled-skip-261101-2344 (run 41363217079 como evidência).
 # =============================================================================
 
-# 2026-11-13 (wf-consolida): saíram pull_request e push. Sem credenciais (que PR/push nunca
-# recebem desde 2026-10-15) o script só concatena supabase/migrations em ALL_IN_ONE.sql e sobe
-# um artifact que ninguém consome — nada é validado, nenhum gate depende dele. A validação de
-# migrations em PR é do deploy-gates.yml (Gate 1.3 contratos + E40 drift via workflow_call).
 on:
+  pull_request:
+    branches: [main]
+    # 2026-09-27: paths filter — 12min de snapshot só quando schema/migrations muda
+    # E68: removido supabase/functions/** — snapshot de schema não depende de edge functions
+    paths:
+      - 'supabase/migrations/**'
+      - 'package.json'
+      - '.github/workflows/schema-snapshot-export.yml'
+  push:
+    branches: [main]
+    # E68: removido supabase/functions/** — paths só supabase/migrations/**
+    paths:
+      - 'supabase/migrations/**'
+      - 'package.json'
+      - '.github/workflows/schema-snapshot-export.yml'
   schedule:
     - cron: '36 6 * * 1' # semanal, segunda 06:36 UTC (03:36 BRT) — E89: ≥20min after wraparound-monitor (06:15)
   workflow_dispatch:
@@ -47,13 +55,9 @@ on:
 permissions:
   contents: read
 
-# 2026-11-26 — mesmo grupo do db-apply-migration (ver comentário lá): o dump
-# segura AccessShareLock por minutos e derruba o ACCESS EXCLUSIVE do apply.
-# cancel-in-progress fixo em false: o grupo também contém o apply, e cancelar um
-# apply no meio do DDL seria pior que esperar.
 concurrency:
-  group: db-ddl-serial
-  cancel-in-progress: false
+  group: schema-snapshot-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 
 defaults:
@@ -82,13 +86,8 @@ jobs:
     timeout-minutes: 30  # supabase db dump --linked > 388 tabelas leva >10min (run #40480567522 cancelado)
     # E27: SUPABASE_ACCESS_TOKEN não deve chegar a PRs de forks.
     # drift-gate: skipped em PR/push; em schedule/dispatch tem de passar, salvo force_rotate.
-    # drift-gate cancelado deixava este job em 'skipped' e a rotação do baseline não
-    # acontecia, mesmo com force_rotate (observado na run 41363217079:
-    # drift-gate=cancelled, export=skipped). O bloqueio era o `!cancelled()`, que o
-    # cancelled() do drift-gate propaga; a cláusula de force_rotate logo abaixo já
-    # libera o job sem olhar o result, então basta não ser barrado aqui.
     if: >-
-      (inputs.force_rotate == true || !cancelled()) &&
+      !cancelled() &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (needs.drift-gate.result == 'success' || needs.drift-gate.result == 'skipped' ||
        (github.event_name == 'workflow_dispatch' && inputs.force_rotate))
@@ -101,18 +100,6 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.SUPABASE_ACCESS_TOKEN || '' }}
       SUPABASE_DB_PASSWORD: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.SUPABASE_DB_PASSWORD || '' }}
       SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
-      # E037: o host direto db.<ref>.supabase.co e IPv6-only e o runner nao tem
-      # rota IPv6 (run 45697871384: "Network is unreachable"), entao os snapshots
-      # de cron/event triggers nunca eram gerados e o drift de cron ficava
-      # impossivel de zerar. Os secrets PG* (Supavisor, IPv4, porta 5432) sao os
-      # mesmos que db-apply-migration.yml usa com sucesso.
-      PGHOST: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.PGHOST || '' }}
-      PGUSER: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.PGUSER || '' }}
-      PGPASSWORD: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.PGPASSWORD || '' }}
-      PGDATABASE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.PGDATABASE || '' }}
-      PGPORT: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.PGPORT || '5432' }}
-      PGSSLMODE: require
-      PGCONNECT_TIMEOUT: '15'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,7 +112,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Install Supabase CLI
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v2
+        uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v2
         with:
           version: 2.101.0
 
@@ -156,7 +143,7 @@ jobs:
         run: node scripts/export-schema-snapshot.mjs
 
       - name: Export event triggers snapshot (E036)
-        if: env.PGHOST != ''
+        if: env.SUPABASE_DB_PASSWORD != ''
         continue-on-error: true  # psql direto via IPv6 pode falhar do runner — snapshot é observacional
         run: |
           set -euo pipefail
@@ -168,7 +155,10 @@ jobs:
           fi
           fname="${bases[0]##*/}"
           B="${fname%_baseline_schema.sql}"
-          psql -X -w \
+          PGPASSWORD="${SUPABASE_DB_PASSWORD}" psql \
+            -h "db.${SUPABASE_PROJECT_REF}.supabase.co" \
+            -U postgres \
+            -d postgres \
             -t -A -c \
             "SELECT COALESCE(json_agg(t ORDER BY t.evtname),'[]'::json) FROM (SELECT evtname,evtevent,evtenabled,evtfoid::regproc::text AS evtfunc FROM pg_event_trigger) t;" \
             | tr -d '\n' > /tmp/event_triggers.json
@@ -178,7 +168,7 @@ jobs:
           echo "::notice::${count} event trigger(s) exportados → ${B}_event_triggers.json"
 
       - name: Export cron jobs snapshot (E037)
-        if: env.PGHOST != ''
+        if: env.SUPABASE_DB_PASSWORD != ''
         continue-on-error: true  # psql direto via IPv6 pode falhar do runner — snapshot é observacional
         run: |
           set -euo pipefail
@@ -191,7 +181,10 @@ jobs:
           fname="${bases[0]##*/}"
           B="${fname%_baseline_schema.sql}"
           # E037: cron.job (pg_cron) — falha silenciosa se extensão ausente
-          psql -X -w \
+          PGPASSWORD="${SUPABASE_DB_PASSWORD}" psql \
+            -h "db.${SUPABASE_PROJECT_REF}.supabase.co" \
+            -U postgres \
+            -d postgres \
             -t -A -c \
             "SELECT COALESCE(json_agg(t ORDER BY t.jobname),'[]'::json) FROM (SELECT jobid::text,jobname,schedule,command,nodename,active FROM cron.job) t;" \
             2>/tmp/cron_err.txt | tr -d '\n' > /tmp/cron_jobs.json || {
@@ -212,7 +205,7 @@ jobs:
       # artifact separado (não misturar com supabase/baseline/ para não mudar o
       # common-prefix do artifact principal e quebrar os cp existentes).
       - name: Export recovery dump (E072)
-        if: env.PGHOST != ''
+        if: env.SUPABASE_DB_PASSWORD != ''
         continue-on-error: true  # psql direto via IPv6 pode falhar do runner — recovery dump é observacional
         run: |
           set -euo pipefail
@@ -229,8 +222,11 @@ jobs:
           cp "${bases[0]}" "$RECOVERY_STAGING/BACKUP_SCHEMA_ONLY_${TODAY}.sql"
           # Ledger de migrations. Grava em staging para nunca publicar arquivo
           # parcial/vazio quando o runner não alcança o host IPv6 do Postgres.
-          psql -X -w \
-            -c "COPY (SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version) TO STDOUT WITH CSV HEADER;" \
+          PGPASSWORD="${SUPABASE_DB_PASSWORD}" psql \
+            -h "db.${SUPABASE_PROJECT_REF}.supabase.co" \
+            -U postgres \
+            -d postgres \
+            -c "COPY (SELECT version, inserted_at FROM supabase_migrations.schema_migrations ORDER BY version) TO STDOUT WITH CSV HEADER;" \
             > "$RECOVERY_STAGING/LEDGER_DATA_${TODAY}.sql"
           test -s "$RECOVERY_STAGING/LEDGER_DATA_${TODAY}.sql"
           test "$(wc -l < "$RECOVERY_STAGING/LEDGER_DATA_${TODAY}.sql")" -gt 1
@@ -268,14 +264,8 @@ jobs:
   commit-snapshot:
     name: Commit snapshot to bot/schema-snapshot
     needs: export
-    # A mesma exceção do job `export`: cancelled() é do workflow inteiro, então um
-    # drift-gate cancelado deixava ESTE job em 'skipped' mesmo com force_rotate — o
-    # export gerava os artefatos e a rotação não chegava à branch nem à PR do bot,
-    # que é o que de fato gira o baseline. Liberar só o export não completava nada.
-    # `needs.export.result == 'success'` continua exigido: nada é publicado sem um
-    # export que terminou bem.
     if: >-
-      (inputs.force_rotate == true || !cancelled()) &&
+      !cancelled() &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
       needs.export.result == 'success'
     runs-on: ubuntu-24.04
@@ -466,7 +456,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Install Supabase CLI
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v2
+        uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v2
         with:
           version: 2.101.0
       - name: Check ledger manifest drift

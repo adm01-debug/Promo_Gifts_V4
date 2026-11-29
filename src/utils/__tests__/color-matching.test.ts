@@ -1,15 +1,3 @@
-/**
- * RESGATE: este arquivo é trabalho de outro agente de IA, que estava parado em
- * `recovery/src-legacy/src/utils/__tests__/color-matching.test.ts` — dentro do
- * repositório, mas fora de qualquer runner. `src/utils/color-matching.ts`
- * (rgbToLab, hexToRgb, deltaE, findNearestPantone, getBestPantoneMatch) não
- * tinha nenhum teste na main.
- *
- * Restaurado em 2026-11-18 sem uma linha de adaptação: os 9 casos passam contra
- * a implementação atual. O que ele protege é o casamento de cor Pantone da logo
- * no simulador e no mockup — um erro de conversão RGB→Lab aqui passaria calado
- * e sairia como cor errada na arte enviada ao cliente.
- */
 import { describe, it, expect } from 'vitest';
 import { findNearestPantone, getBestPantoneMatch } from '../color-matching';
 

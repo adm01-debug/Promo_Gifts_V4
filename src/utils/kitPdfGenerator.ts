@@ -5,63 +5,64 @@
  */
 
 import jsPDF from 'jspdf';
-import autoTable, { type CellHookData } from 'jspdf-autotable';
-import { toast } from 'sonner';
+import autoTable from 'jspdf-autotable';
 import {
-  calculateTotalKitPrice,
-  formatCurrency,
-  formatDimensions,
-  formatVolume,
-  generatePriceBreakdown,
-  type KitIdentity,
   type KitState,
+  formatCurrency,
+  formatVolume,
+  formatDimensions,
+  generatePriceBreakdown,
+  calculateTotalKitPrice,
 } from '@/lib/kit-builder';
-import {
-  formatKitLinePrice,
-  hasKnownKitPrices,
-  KIT_UNKNOWN_PRICE_MESSAGE,
-} from '@/lib/kit-builder/pricing-availability';
-import { formatPlanForClient, type FreightPlan } from '@/lib/freight';
-import {
-  GRAY_500,
-  GRAY_800,
-  hexToRgb,
-  PERSONALIZATION,
-  PRIMARY,
-  resolveItemPersonalization,
-  setFill,
-  setText,
-  WHITE,
-} from './kitPdfPrimitives';
-import { drawFooter } from './kitPdfFooter';
 
 interface KitPdfOptions {
   kitState: KitState;
   kitQuantity: number;
-  /** Defaults to `kitState.name` when omitted. */
-  kitName?: string;
+  kitName: string;
   orgName?: string;
-  /** Plano de volumes do frete, quando calculado: entra no PDF como total ao cliente. */
-  freightPlan?: FreightPlan | null;
+  orgLogoUrl?: string;
 }
 
-function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: KitIdentity): number {
+// Brand colors
+const PRIMARY = [30, 64, 175] as const; // blue-700
+const GRAY_800 = [31, 41, 55] as const;
+const GRAY_500 = [107, 114, 128] as const;
+const _GRAY_200 = [229, 231, 235] as const;
+const WHITE = [255, 255, 255] as const;
+const _GREEN = [16, 185, 129] as const;
+
+function hexToRgb(hex?: string): readonly [number, number, number] | null {
+  if (!hex) return null;
+  const m = hex.replace('#', '').match(/^([0-9a-f]{6})$/i);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
+}
+
+function drawHeader(
+  doc: jsPDF,
+  kitName: string,
+  y: number,
+  orgName?: string,
+  orgLogoUrl?: string,
+  identity?: { color?: string; tag?: string | null; icon?: string },
+): number {
   const accent = hexToRgb(identity?.color) ?? PRIMARY;
 
   // Identity color stripe (top 2mm) — reflects kit identity color
-  setFill(doc, accent);
+  doc.setFillColor(...accent);
   doc.rect(0, 0, 210, 2, 'F');
 
   // Main header bar
-  setFill(doc, PRIMARY);
+  doc.setFillColor(...PRIMARY);
   doc.rect(0, 2, 210, 34, 'F');
 
   const textStartX = 14;
 
-  setText(doc, WHITE);
+  doc.setTextColor(...WHITE);
   doc.setFontSize(18);
   doc.setFont('helvetica', 'bold');
-  doc.text(kitName, textStartX, 18);
+  doc.text(kitName || 'Kit Personalizado', textStartX, 18);
 
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
@@ -74,17 +75,17 @@ function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: Ki
 
   // Identity tag pill (right side, above the badge)
   if (identity?.tag) {
-    setFill(doc, accent);
+    doc.setFillColor(...accent);
     const tagText = identity.tag.toUpperCase();
     doc.setFontSize(7);
     const tagW = doc.getTextWidth(tagText) + 6;
     doc.roundedRect(196 - tagW, 10, tagW, 6, 1.5, 1.5, 'F');
-    setText(doc, WHITE);
+    doc.setTextColor(...WHITE);
     doc.text(tagText, 196 - tagW / 2, 14.2, { align: 'center' });
   }
 
   // Right-aligned badge
-  setText(doc, WHITE);
+  doc.setTextColor(...WHITE);
   doc.setFontSize(8);
   doc.text('FICHA DO KIT', 196, 22, { align: 'right' });
 
@@ -94,11 +95,11 @@ function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: Ki
 function drawSectionTitle(doc: jsPDF, title: string, y: number): number {
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  setText(doc, GRAY_800);
+  doc.setTextColor(...GRAY_800);
   doc.text(title, 14, y);
 
   // Underline
-  doc.setDrawColor(PRIMARY[0], PRIMARY[1], PRIMARY[2]);
+  doc.setDrawColor(...PRIMARY);
   doc.setLineWidth(0.6);
   doc.line(14, y + 2, 60, y + 2);
 
@@ -110,10 +111,10 @@ function drawKpiCards(doc: jsPDF, kitState: KitState, kitQuantity: number, y: nu
   const totalItems = items.reduce((s, i) => s + i.quantity, 0);
   const personalizedCount =
     (personalization.box.enabled ? 1 : 0) +
-    items.filter((item) => resolveItemPersonalization(personalization, item)?.enabled).length;
+    Object.values(personalization.items).filter((p) => p.enabled).length;
 
   const cards = [
-    { label: 'Embalagem', value: '1', sub: box?.name ?? '-' },
+    { label: 'Embalagem', value: '1', sub: box?.name || '-' },
     { label: 'Itens', value: String(totalItems), sub: `${items.length} diferentes` },
     {
       label: 'Personalizações',
@@ -140,13 +141,13 @@ function drawKpiCards(doc: jsPDF, kitState: KitState, kitQuantity: number, y: nu
     // Value
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    setText(doc, GRAY_800);
+    doc.setTextColor(...GRAY_800);
     doc.text(card.value, x + cardW / 2, y + 12, { align: 'center' });
 
     // Label
     doc.setFontSize(7);
     doc.setFont('helvetica', 'normal');
-    setText(doc, GRAY_500);
+    doc.setTextColor(...GRAY_500);
     doc.text(card.label, x + cardW / 2, y + 18, { align: 'center' });
 
     // Sub
@@ -160,30 +161,30 @@ function drawKpiCards(doc: jsPDF, kitState: KitState, kitQuantity: number, y: nu
 function drawCompositionTable(doc: jsPDF, kitState: KitState, y: number): number {
   const { box, items, personalization } = kitState;
 
-  const rows: string[][] = [];
+  const rows: (string | number)[][] = [];
 
-  // `formatKitLinePrice` prints the unavailable-price marker instead of a fake
-  // R$ 0,00 whenever `priceKnown === false`.
+  // Box row
   if (box) {
     rows.push([
-      `Caixa: ${box.name}`,
+      '📦 ' + box.name,
       box.sku || '-',
-      box.material ?? '-',
+      box.material || '-',
       '1',
-      formatKitLinePrice(box),
-      personalization.box.enabled ? (personalization.box.techniqueName ?? 'Sim') : '-',
+      formatCurrency(box.price),
+      personalization.box.enabled ? personalization.box.techniqueName || 'Sim' : '-',
     ]);
   }
 
+  // Item rows
   items.forEach((item) => {
-    const itemP = resolveItemPersonalization(personalization, item);
+    const itemP = personalization.items[item.id];
     rows.push([
-      `${item.name}${item.isOptional ? ' (Opcional)' : ''}`,
+      '🎁 ' + item.name + (item.isOptional ? ' (Opcional)' : ''),
       item.sku || '-',
-      item.material ?? '-',
+      item.material || '-',
       String(item.quantity),
-      formatKitLinePrice(item),
-      itemP?.enabled ? (itemP.techniqueName ?? 'Sim') : '-',
+      formatCurrency(item.price),
+      itemP?.enabled ? itemP.techniqueName || 'Sim' : '-',
     ]);
   });
 
@@ -193,14 +194,14 @@ function drawCompositionTable(doc: jsPDF, kitState: KitState, y: number): number
     body: rows,
     theme: 'striped',
     headStyles: {
-      fillColor: PRIMARY,
-      textColor: WHITE,
+      fillColor: PRIMARY as unknown as number[],
+      textColor: WHITE as unknown as number[],
       fontSize: 8,
       fontStyle: 'bold',
     },
     bodyStyles: {
       fontSize: 7.5,
-      textColor: GRAY_800,
+      textColor: GRAY_800 as unknown as number[],
     },
     alternateRowStyles: {
       fillColor: [248, 250, 252],
@@ -221,17 +222,17 @@ function drawPersonalizationDetails(doc: jsPDF, kitState: KitState, y: number): 
   const { personalization, box, items } = kitState;
 
   const entries: {
+    name: string;
+    technique: string;
     colors: string;
     dimensions: string;
-    name: string;
     price: string;
-    technique: string;
   }[] = [];
 
   if (personalization.box.enabled && box) {
     entries.push({
       name: `Caixa: ${box.name}`,
-      technique: personalization.box.techniqueName ?? '-',
+      technique: personalization.box.techniqueName || '-',
       colors: personalization.box.colors ? `${personalization.box.colors} cor(es)` : '-',
       dimensions:
         personalization.box.width && personalization.box.height
@@ -244,14 +245,14 @@ function drawPersonalizationDetails(doc: jsPDF, kitState: KitState, y: number): 
   }
 
   items.forEach((item) => {
-    const p = resolveItemPersonalization(personalization, item);
+    const p = personalization.items[item.id];
     if (p?.enabled) {
       entries.push({
         name: item.name,
-        technique: p.techniqueName ?? '-',
+        technique: p.techniqueName || '-',
         colors: p.colors ? `${p.colors} cor(es)` : '-',
         dimensions: p.width && p.height ? `${p.width}x${p.height}cm` : '-',
-        price: p.estimatedPrice ? `${formatCurrency(p.estimatedPrice)}/un` : '-',
+        price: p.estimatedPrice ? formatCurrency(p.estimatedPrice) + '/un' : '-',
       });
     }
   });
@@ -266,14 +267,14 @@ function drawPersonalizationDetails(doc: jsPDF, kitState: KitState, y: number): 
     body: entries.map((e) => [e.name, e.technique, e.colors, e.dimensions, e.price]),
     theme: 'grid',
     headStyles: {
-      fillColor: PERSONALIZATION,
-      textColor: WHITE,
+      fillColor: [99, 102, 241] as number[],
+      textColor: WHITE as unknown as number[],
       fontSize: 8,
       fontStyle: 'bold',
     },
     bodyStyles: {
       fontSize: 7.5,
-      textColor: GRAY_800,
+      textColor: GRAY_800 as unknown as number[],
     },
     margin: { left: 14, right: 14 },
   });
@@ -288,36 +289,17 @@ function drawPriceBreakdown(
   y: number,
 ): number {
   const { box, items, personalization } = kitState;
-
-  y = drawSectionTitle(doc, 'Detalhamento de Preços', y);
-
-  // A single unavailable catalog price makes every total below it fiction —
-  // the screen hides the numbers (KitPricingCard) and so does the PDF.
-  if (!hasKnownKitPrices(kitState)) {
-    doc.setFontSize(8);
-    doc.setFont('helvetica', 'normal');
-    setText(doc, GRAY_500);
-    const lines: string[] = doc.splitTextToSize(KIT_UNKNOWN_PRICE_MESSAGE, 182);
-    doc.text(lines, 14, y);
-    return y + lines.length * 4 + 6;
-  }
-
   const breakdown = generatePriceBreakdown(box, items, personalization, kitQuantity);
   const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
 
-  const rows = breakdown.map((item) => {
-    // `label` already carries the "↳ Gravação:" marker on personalization rows.
-    const label = item.isPersonalization ? `   ${item.label}` : item.label;
-    const setupFloor = item.setupFloor ?? 0;
-    return [
-      setupFloor > 0
-        ? `${label}\n   Piso/setup considerado: ${formatCurrency(setupFloor)} (não aditivo)`
-        : label,
-      item.quantity ? String(item.quantity) : '-',
-      formatCurrency(item.unitPrice),
-      formatCurrency(item.totalPrice),
-    ];
-  });
+  y = drawSectionTitle(doc, 'Detalhamento de Preços', y);
+
+  const rows = breakdown.map((item) => [
+    item.isPersonalization ? `   ↳ ${item.label}` : item.label,
+    item.quantity ? String(item.quantity) : '-',
+    formatCurrency(item.unitPrice),
+    formatCurrency(item.totalPrice),
+  ]);
 
   autoTable(doc, {
     startY: y,
@@ -325,14 +307,14 @@ function drawPriceBreakdown(
     body: rows,
     theme: 'striped',
     headStyles: {
-      fillColor: GRAY_800,
-      textColor: WHITE,
+      fillColor: GRAY_800 as unknown as number[],
+      textColor: WHITE as unknown as number[],
       fontSize: 8,
       fontStyle: 'bold',
     },
     bodyStyles: {
       fontSize: 7.5,
-      textColor: GRAY_800,
+      textColor: GRAY_800 as unknown as number[],
     },
     columnStyles: {
       1: { halign: 'center', cellWidth: 18 },
@@ -340,11 +322,19 @@ function drawPriceBreakdown(
       3: { halign: 'right', cellWidth: 26 },
     },
     margin: { left: 14, right: 14 },
-    didParseCell: (data: CellHookData) => {
-      // Destaca as linhas indentadas de personalização
-      if (data.section === 'body' && String(data.cell.raw).startsWith('   ↳')) {
-        data.cell.styles.textColor = PERSONALIZATION;
-        data.cell.styles.fontStyle = 'italic';
+    didParseCell: (data: {
+      cell: { raw: unknown; styles: Record<string, unknown> };
+      column: { index: number };
+      row: { index: number };
+      section: string;
+    }) => {
+      // Indent personalization rows
+      if (data.section === 'body') {
+        const text = String(data.cell.raw);
+        if (text.startsWith('   ↳')) {
+          data.cell.styles.textColor = [99, 102, 241];
+          data.cell.styles.fontStyle = 'italic';
+        }
       }
     },
   });
@@ -358,68 +348,49 @@ function drawPriceBreakdown(
 
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
-  setText(doc, GRAY_500);
-  // `pricing.subtotal` inclui a personalizacao (linha propria logo abaixo);
-  // `pricing.productsPrice` e o que a linha de produtos deve mostrar.
-  // `pricing.subtotal` ja inclui a personalizacao (linha propria logo abaixo);
-  // `pricing.productsPrice` e o que a linha de produtos deve mostrar.
-  doc.text(`Produtos (${kitQuantity} kit${kitQuantity > 1 ? 's' : ''})`, 114, totalBoxY + 7);
-  doc.text(formatCurrency(pricing.productsPrice), 192, totalBoxY + 7, { align: 'right' });
+  doc.setTextColor(...GRAY_500);
+  doc.text(`Subtotal (${kitQuantity} kit${kitQuantity > 1 ? 's' : ''})`, 114, totalBoxY + 7);
+  doc.text(formatCurrency(pricing.subtotal), 192, totalBoxY + 7, { align: 'right' });
 
   if (pricing.personalizationPrice > 0) {
     doc.text('Personalização', 114, totalBoxY + 13);
-    setText(doc, PERSONALIZATION);
+    doc.setTextColor(99, 102, 241);
     doc.text(formatCurrency(pricing.personalizationPrice), 192, totalBoxY + 13, { align: 'right' });
   }
 
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
-  setText(doc, PRIMARY);
+  doc.setTextColor(...PRIMARY);
   doc.text('TOTAL', 114, totalBoxY + 21);
   doc.text(formatCurrency(pricing.total), 192, totalBoxY + 21, { align: 'right' });
 
   // Unit price
   doc.setFontSize(7);
   doc.setFont('helvetica', 'normal');
-  setText(doc, GRAY_500);
+  doc.setTextColor(...GRAY_500);
   doc.text(`(${formatCurrency(pricing.unitPrice)}/kit)`, 140, totalBoxY + 21);
 
   return totalBoxY + 30;
 }
 
-/**
- * Linha de volumes do frete no PDF, só o total que o cliente vê na balança:
- * `Volumes para transporte: 4 volumes · 18,4 kg · 0,21 m³` (formatPlanForClient).
- * Nada de código de caixa, ocupação, peso cubado ou avisos — conversa interna
- * fica fora do PDF. Sem plano calculado a linha não aparece.
- */
-function drawFreightSummary(
-  doc: jsPDF,
-  freightPlan: FreightPlan | null | undefined,
-  y: number,
-): number {
-  const clientText = freightPlan ? formatPlanForClient(freightPlan) : '';
-  if (!clientText) return y;
-
-  if (y > 210) {
-    doc.addPage();
-    y = 20;
-  }
-
-  y = drawSectionTitle(doc, 'Volumes para transporte', y);
-  doc.setFontSize(9);
+function drawFooter(doc: jsPDF) {
+  const pageHeight = doc.internal.pageSize.getHeight();
+  doc.setFontSize(7);
   doc.setFont('helvetica', 'normal');
-  setText(doc, GRAY_800);
-  doc.text(clientText, 14, y);
-  return y + 8;
+  doc.setTextColor(...GRAY_500);
+  doc.text(
+    'Valores estimados, sujeitos a confirmação. Preços de personalização podem variar conforme arte final.',
+    14,
+    pageHeight - 10,
+  );
+  doc.text(`Página 1`, 196, pageHeight - 10, { align: 'right' });
 }
 
 export function generateKitPDF(options: KitPdfOptions): Blob {
-  const { kitState, kitQuantity } = options;
-  const kitName = options.kitName?.trim() || kitState.name.trim() || 'Kit Personalizado';
+  const { kitState, kitQuantity, kitName } = options;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-  let y = drawHeader(doc, kitName, options.orgName, kitState.identity);
+  let y = drawHeader(doc, kitName, 0, options.orgName, options.orgLogoUrl, kitState.identity);
 
   // KPI cards
   y = drawKpiCards(doc, kitState, kitQuantity, y);
@@ -432,7 +403,7 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
   if (kitState.box) {
     doc.setFontSize(7);
     doc.setFont('helvetica', 'normal');
-    setText(doc, GRAY_500);
+    doc.setTextColor(...GRAY_500);
     doc.text(
       `Caixa: ${formatDimensions(kitState.box.internalWidth, kitState.box.internalHeight, kitState.box.internalDepth)} | Volume: ${formatVolume(kitState.box.internalVolume)} | Ocupação: ${kitState.volumeUsagePercent.toFixed(0)}%`,
       14,
@@ -444,16 +415,16 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
   // Personalization details
   y = drawPersonalizationDetails(doc, kitState, y);
 
-  // Freight summary (client-facing total, only when the plan was calculated)
-  y = drawFreightSummary(doc, options.freightPlan, y);
-
   // Check if we need a new page for price breakdown
   if (y > 210) {
     doc.addPage();
     y = 20;
   }
 
-  drawPriceBreakdown(doc, kitState, kitQuantity, y);
+  // Price breakdown
+  y = drawPriceBreakdown(doc, kitState, kitQuantity, y);
+
+  // Footer
   drawFooter(doc);
 
   return doc.output('blob');
@@ -461,28 +432,12 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
 
 export function downloadKitPDF(options: KitPdfOptions): void {
   const blob = generateKitPDF(options);
-  const fileName = options.kitName?.trim() || options.kitState.name.trim() || 'personalizado';
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `kit-${fileName.replace(/\s+/g, '-').toLowerCase()}.pdf`;
+  a.download = `kit-${(options.kitName || 'personalizado').replace(/\s+/g, '-').toLowerCase()}.pdf`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-}
-
-/**
- * Entry point used by the Kit Builder button: downloads the file and reports
- * the outcome. The failure toast never carries the raw error text.
- */
-export function exportKitPdf(options: KitPdfOptions): void {
-  try {
-    downloadKitPDF(options);
-    toast.success('PDF do kit gerado');
-  } catch {
-    toast.error('Não foi possível gerar o PDF do kit', {
-      description: 'Tente novamente ou revise os dados do kit.',
-    });
-  }
 }

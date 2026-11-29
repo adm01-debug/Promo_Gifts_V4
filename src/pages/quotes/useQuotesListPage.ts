@@ -7,8 +7,6 @@ import Fuse from 'fuse.js';
 import { useQuotes, type Quote, type QuoteItem } from '@/hooks/quotes';
 import { QUOTE_CHIP_MATCHERS } from '@/components/quotes/QuotesStatusChips';
 import { useListUrlState } from '@/hooks/common/useListUrlState';
-import { parseISO } from 'date-fns';
-import { computeExpiration } from '@/lib/quotes/expiration';
 
 export type SortOption = 'expiring' | 'highest' | 'lowest' | 'newest' | 'oldest';
 
@@ -103,10 +101,6 @@ export function useQuotesListPage() {
       results = results.filter((q) => {
         if (q.status === 'expired') return false;
         if (!q.valid_until) return false; // sem data não há "vencimento próximo"
-        if (/^\d{4}-\d{2}-\d{2}$/.test(q.valid_until)) {
-          const diffDays = computeExpiration(q.valid_until).diffDays;
-          return diffDays !== null && diffDays >= 0;
-        }
         const t = new Date(q.valid_until).getTime();
         return Number.isFinite(t) && t >= now;
       });
@@ -123,8 +117,8 @@ export function useQuotesListPage() {
         case 'lowest':
           return (a.total || 0) - (b.total || 0);
         case 'expiring': {
-          const aDate = a.valid_until ? parseISO(a.valid_until).getTime() : Infinity;
-          const bDate = b.valid_until ? parseISO(b.valid_until).getTime() : Infinity;
+          const aDate = a.valid_until ? new Date(a.valid_until).getTime() : Infinity;
+          const bDate = b.valid_until ? new Date(b.valid_until).getTime() : Infinity;
           return aDate - bDate;
         }
         default:
@@ -214,9 +208,6 @@ export function useQuotesListPage() {
    *  - snapshot pré-delete (para suportar "Desfazer" via toast por 8s);
    *  - progresso done/total (UI mostra feedback enquanto roda);
    *  - tolerância a falhas parciais (cada delete é independente);
-   *  - cotações aprovadas/convertidas são ignoradas (exibidas no dialog
-   *    antes da confirmação — etapa 040 ACH-098); o banco as rejeitaria de
-   *    qualquer forma após a etapa 038 (trigger BEFORE DELETE);
    *  - se TUDO falhar, mantém `bulkDeleteIds` e seleção visual (não emite
    *    `quotes:bulk-delete-confirmed`) para o usuário tentar de novo;
    *  - se ≥1 sucesso, emite `quotes:bulk-delete-confirmed` que limpa a
@@ -226,31 +217,12 @@ export function useQuotesListPage() {
     const ids = [...bulkDeleteIds];
     if (ids.length === 0) return;
 
-    // QA Etapa 040 (ACH-098): particiona entre apagáveis e ignorados.
-    // Cotações aprovadas/convertidas são históricas — o trigger (etapa 038)
-    // as rejeitaria; a UI as pula e informa o usuário.
-    const PROTECTED_STATUSES = ['approved', 'converted'] as const;
-    const toDelete = ids.filter((id) => {
-      const q = quotes.find((quote) => quote.id === id);
-      return !q || !PROTECTED_STATUSES.includes(q.status as (typeof PROTECTED_STATUSES)[number]);
-    });
-    const skippedCount = ids.length - toDelete.length;
-
-    if (toDelete.length === 0) {
-      // Todos selecionados são protegidos — nada a fazer.
-      toast.info(
-        `${skippedCount} orçamento${skippedCount === 1 ? '' : 's'} ignorado${skippedCount === 1 ? '' : 's'}: aprovado${skippedCount === 1 ? '' : 's'} ou convertido${skippedCount === 1 ? '' : 's'} não podem ser excluídos.`,
-      );
-      setBulkDeleteIds([]);
-      return;
-    }
-
     setIsBulkDeleting(true);
-    setBulkDeleteProgress({ done: 0, total: toDelete.length });
+    setBulkDeleteProgress({ done: 0, total: ids.length });
 
     // 1) snapshot completo (quote + items) ANTES do delete — necessário p/ Desfazer.
     const snapshots: Quote[] = [];
-    for (const id of toDelete) {
+    for (const id of ids) {
       try {
         const full = await fetchQuote(id);
         if (full) snapshots.push(full);
@@ -262,19 +234,19 @@ export function useQuotesListPage() {
     // 2) delete sequencial com contagem.
     const failed: string[] = [];
     let done = 0;
-    for (const id of toDelete) {
+    for (const id of ids) {
       const ok = await deleteQuote(id);
       done += 1;
-      setBulkDeleteProgress({ done, total: toDelete.length });
+      setBulkDeleteProgress({ done, total: ids.length });
       if (!ok) failed.push(id);
     }
 
     setIsBulkDeleting(false);
-    const successCount = toDelete.length - failed.length;
+    const successCount = ids.length - failed.length;
 
     if (successCount === 0) {
       // Tudo falhou: preserva bulkDeleteIds e seleção visual para retry.
-      toast.error(`Não foi possível excluir os ${toDelete.length} orçamentos. Tente novamente.`);
+      toast.error(`Não foi possível excluir os ${ids.length} orçamentos. Tente novamente.`);
       setBulkDeleteProgress({ done: 0, total: 0 });
       return;
     }
@@ -286,15 +258,10 @@ export function useQuotesListPage() {
       window.dispatchEvent(new CustomEvent('quotes:bulk-delete-confirmed'));
     }
 
-    if (failed.length > 0 || skippedCount > 0) {
-      const parts: string[] = [];
-      if (failed.length > 0)
-        parts.push(`${failed.length} falhou(aram) — tente novamente para os pendentes`);
-      if (skippedCount > 0)
-        parts.push(
-          `${skippedCount} ignorado${skippedCount === 1 ? '' : 's'} (aprovado${skippedCount === 1 ? '' : 's'}/convertido${skippedCount === 1 ? '' : 's'})`,
-        );
-      toast.warning(`${successCount} excluído(s). ${parts.join('; ')}.`);
+    if (failed.length > 0) {
+      toast.warning(
+        `${successCount} excluído(s), ${failed.length} falhou(aram). Tente novamente para os pendentes.`,
+      );
     }
 
     // 3) toast com "Desfazer" — restaura via createQuote.
@@ -337,7 +304,7 @@ export function useQuotesListPage() {
         }
       },
     });
-  }, [bulkDeleteIds, deleteQuote, fetchQuote, createQuote, quotes]);
+  }, [bulkDeleteIds, deleteQuote, fetchQuote, createQuote]);
 
   /** Fecha o dialog SEM limpar a seleção visual — atende ao requisito do PO. */
   const cancelBulkDelete = useCallback(() => {
