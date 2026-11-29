@@ -1,8 +1,8 @@
-# Anexo bruto — Banco de dados, migrations e RLS — parte 1 de 3
+# Anexo bruto — Banco de dados, migrations e RLS — parte 1 de 4
 
-[Voltar ao índice](../README.md) · 698 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 757 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
-Partes: [1](banco-migrations-rls.md) · [2](banco-migrations-rls-parte-2.md) · [3](banco-migrations-rls-parte-3.md)
+Partes: [1](banco-migrations-rls.md) · [2](banco-migrations-rls-parte-2.md) · [3](banco-migrations-rls-parte-3.md) · [4](banco-migrations-rls-parte-4.md)
 
 | Fonte | ID | Item | Status | Sev | Origem | O que foi planejado | Evidência | O que falta | Verificado em |
 |---|---|---|---|---|---|---|---|---|---|

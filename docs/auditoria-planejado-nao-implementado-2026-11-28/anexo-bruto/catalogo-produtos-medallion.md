@@ -1,6 +1,6 @@
 # Anexo bruto — Catálogo de produtos e pipeline Medallion — parte 1 de 2
 
-[Voltar ao índice](../README.md) · 416 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 435 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
 Partes: [1](catalogo-produtos-medallion.md) · [2](catalogo-produtos-medallion-parte-2.md)
 

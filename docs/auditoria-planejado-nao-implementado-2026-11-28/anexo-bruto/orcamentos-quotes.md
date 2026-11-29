@@ -1,6 +1,6 @@
 # Anexo bruto — Orçamentos — parte 1 de 2
 
-[Voltar ao índice](../README.md) · 278 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 328 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
 Partes: [1](orcamentos-quotes.md) · [2](orcamentos-quotes-parte-2.md)
 
