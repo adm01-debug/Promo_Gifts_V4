@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `16cc1bc295f1aa8cc6e1325f44a9cf869ce197f8` (2026-11-29T01:54:21-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `53a23a5d4440f4f1c4c6ceac0cad402ae753b4bb` (2026-11-29T01:59:25-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,17 +601,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51864 nós · 87984 arestas · 2935 comunidades · grafo do commit `16cc1bc2`
-- comunidades maiores: vitest (1054), ref_components (896), ref_integrations (636), react-router-dom (468), ref_node_child_process (462), @tanstack/react-query (414), ref_types (392), ref_hooks (381), gotoAndSettle (366), react (361), sonner (348), cors.ts (321)
+- 51868 nós · 87988 arestas · 2975 comunidades · grafo do commit `53a23a5d`
+- comunidades maiores: vitest (964), ref_components (844), ref_integrations (681), ref_node_child_process (505), @tanstack/react-query (453), ref_hooks (416), gotoAndSettle (398), ref_types (373), react (369), react-router-dom (368), ref_node_fs (362), sonner (335)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (121)
+- package.json (32)
 - docs/qa/05-PROGRESSO.md (31)
-- package.json (31)
-- package-lock.json (25)
-- CHANGELOG.md (22)
+- package-lock.json (26)
+- CHANGELOG.md (23)
 - audit/supabase-reference-catalog.temporary.json (14)
 - docs/coordenacao/conflitos-semanticos.md (13)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (11)
@@ -1037,7 +1037,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/PULL_REQUEST_TEMPLATE.md` (112 linhas)
 - `.github/SENTINEL_CHANGELOG.md` — Sentinel Changelog (188 linhas)
 - `AGENTS.md` — AGENTS.md — Promo Gifts V4 (111 linhas)
-- `CHANGELOG.md` — Changelog (2694 linhas)
+- `CHANGELOG.md` — Changelog (2739 linhas)
 - `CI_PROVA_P33.md` — CI_PROVA_P33.md — Prova Final de Conclusão CI (Sessão P33, 2026-10-30) (97 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CONTRIBUTING.md` — Guia de Contribuição (299 linhas)
@@ -1202,9 +1202,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/notifications-module-audit.md` — Auditoria — Módulo "Notificações de Estoque" (sino do header) (110 linhas)
 - `docs/prod-readiness.md` — Prontidão para produção — inventário e prova (1148 linhas)
 - subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (65), docs/agentes (28), docs/estado (27), docs/redeploy (27), docs/plans (24), docs/db (14), docs/qa (14), docs/audits (12), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/architecture (9), docs/runbooks (8), docs/bugs (6), docs/security (6), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/operations (4), docs/pendencias (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/reports (3), docs/INCIDENTS (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/e2e (1), docs/graphify (1), docs/incidents (1), docs/migrations (1), docs/pipelines (1), docs/postmortems (1), docs/promo-champions (1), docs/storage (1), docs/workflows (1)
-- CHANGELOG topo: [1.24.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.23.0...gifts-store-v1.24.0) (2026-11-26)
+- CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-11-29 `53a23a5` chore(main): release gifts-store 1.25.0 (#4187)
 - 2026-11-29 `16cc1bc` ﻿fix: bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix (#4234)
 - 2026-11-29 `715c7c6` fix(ia): funcoes de IA deixam de exigir LOVABLE_API_KEY para chamar o roteador (#4232)
 - 2026-11-29 `cf2c6d9` fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)
@@ -1219,7 +1220,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `04af132` feat(pdp): histórico de preços do produto e religa o trigger de registro (#4209)
 - 2026-11-28 `1bb73b8` docs: auditoria técnica de 20 dimensões (2026-11-28) (#4226)
 - 2026-11-28 `39e7583` fix(kit): preço do orçamento validado no servidor contra o catálogo (#4215)
-- 2026-11-28 `20ace5e` fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

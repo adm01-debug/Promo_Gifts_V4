@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "16cc1bc295f1aa8cc6e1325f44a9cf869ce197f8",
+  "commit": "53a23a5d4440f4f1c4c6ceac0cad402ae753b4bb",
   "branch": "main",
-  "data_commit": "2026-11-29T01:54:21-03:00",
+  "data_commit": "2026-11-29T01:59:25-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "53a23a5",
+    "data": "2026-11-29",
+    "assunto": "chore(main): release gifts-store 1.25.0 (#4187)"
+   },
    {
     "sha": "16cc1bc",
     "data": "2026-11-29",
@@ -126,11 +131,6 @@
     "sha": "1647c3e",
     "data": "2026-11-28",
     "assunto": "fix(drift): aplica ALTER FUNCTION ao texto do replay em vez de descartar a função (#4216)"
-   },
-   {
-    "sha": "79c5697",
-    "data": "2026-11-28",
-    "assunto": "feat(docs): auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) (#4208)"
    }
   ],
   "arquivos_mudados_7d": 505,
@@ -202,20 +202,20 @@
     "mudancas": 121
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 32
+   },
+   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 31
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 31
-   },
-   {
     "arquivo": "package-lock.json",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 224
+    "commits": 223
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 76
+    "commits": 77
    }
   ]
  },

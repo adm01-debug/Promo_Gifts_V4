@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "16cc1bc295f1aa8cc6e1325f44a9cf869ce197f8",
+  "sha": "53a23a5d4440f4f1c4c6ceac0cad402ae753b4bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 04:58 UTC",
+  "generated_at": "2026-11-29 05:02 UTC",
   "files_total": 11411,
   "code_files": 9318,
   "code_lines": 1326654
@@ -587099,10 +587099,22 @@
   }
  },
  "git": {
-  "sha": "16cc1bc295f1aa8cc6e1325f44a9cf869ce197f8",
+  "sha": "53a23a5d4440f4f1c4c6ceac0cad402ae753b4bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "53a23a5",
+    "date": "2026-11-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release gifts-store 1.25.0 (#4187)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "16cc1bc",
     "date": "2026-11-29",
@@ -587514,25 +587526,6 @@
      "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
      "supabase/rollbacks/20261127170000_rollback.sql"
     ]
-   },
-   {
-    "sha": "3f21c01",
-    "date": "2026-11-27",
-    "author": "github-actions[bot]",
-    "subject": "chore(schema-snapshot): snapshot semanal 2026-W48 (#4204)",
-    "files": [
-     "docs/db/BACKUP_CHECKSUMS_2026-11-26.txt",
-     "docs/db/BACKUP_CHECKSUMS_2026-11-27.txt",
-     "docs/db/BACKUP_SCHEMA_ONLY_2026-11-27.sql",
-     "docs/db/LEDGER_DATA_2026-11-27.sql",
-     "supabase/baseline/20261127010000_baseline_schema.sql",
-     "supabase/baseline/20261127010000_cron_jobs.json",
-     "supabase/baseline/20261127010000_event_triggers.json",
-     "supabase/baseline/20261127010000_ledger_versions.json",
-     "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-     "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-     "supabase/migrations-snapshot/SNAPSHOT_META.json"
-    ]
    }
   ],
   "hot_files": [
@@ -587549,15 +587542,15 @@
     5
    ],
    [
+    "package.json",
+    4
+   ],
+   [
     "scripts/drift-baseline.mjs",
     3
    ],
    [
     "tests/scripts/drift-baseline.test.mjs",
-    3
-   ],
-   [
-    "package.json",
     3
    ],
    [
@@ -587609,11 +587602,11 @@
     2
    ],
    [
-    "supabase/functions/_shared/connection-test-runner.ts",
+    ".release-please-manifest.json",
     1
    ],
    [
-    "supabase/functions/_shared/ssrf-guard.test.ts",
+    "CHANGELOG.md",
     1
    ]
   ]

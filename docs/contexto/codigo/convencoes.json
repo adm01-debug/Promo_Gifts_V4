@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix: bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix (#4234)",
+   "chore(main): release gifts-store 1.25.0 (#4187)",
+   "﻿fix: bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix (#4234)",
    "fix(ia): funcoes de IA deixam de exigir LOVABLE_API_KEY para chamar o roteador (#4232)",
    "fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)",
-   "fix: restaura TO authenticated nas policies de saved_stock_views (#4236)",
-   "fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)"
+   "fix: restaura TO authenticated nas policies de saved_stock_views (#4236)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
