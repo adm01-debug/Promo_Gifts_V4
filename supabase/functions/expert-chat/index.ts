@@ -15,7 +15,7 @@ import { resolveCredential, getCredential } from '../_shared/credentials.ts';
 import { extractAndParseAIJSON, safeJson } from '../_shared/json-parser.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { assertSwitchEnabled } from '../_shared/kill_switch.ts';
-import { requireAiApiKey } from '../_shared/ai-credentials.ts';
+import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 
 // ============================================
@@ -685,13 +685,15 @@ Deno.serve(async (req) => {
       hasPersonalization: Boolean(hasPersonalization),
     };
 
-    const ai = await requireAiApiKey(
-      'expert-chat',
-      corsHeaders,
-      'Assistente de IA indisponível no momento. Tente novamente mais tarde.',
-    );
-    if (!ai.apiKey) return ai.response!;
-    const LOVABLE_API_KEY = ai.apiKey;
+    // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
+    // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
+    const { apiKey: LOVABLE_API_KEY } = await resolveAiApiKey('expert-chat');
+    // O router é pulado quando stream=true (ai-usage.ts: canUseRouter = !stream),
+    // então sem chave do gateway a chamada sai com "Bearer null" → 401.
+    // Falha clara em 503 em vez de erro genérico no chat.
+    if (!LOVABLE_API_KEY) {
+      return aiNotConfiguredResponse(corsHeaders, 'expert-chat', 'Assistente de IA indisponível no momento. Tente novamente mais tarde.');
+    }
 
     const supabase = auth.localServiceClient;
 
