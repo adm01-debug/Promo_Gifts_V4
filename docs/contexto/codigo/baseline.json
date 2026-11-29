@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "110dc341f0a5344b7b28e841a6f19d5d41c631b7",
+  "commit": "fa1c836f69d580dd887cc5a96fc7c03cc7168c7a",
   "branch": "main",
-  "data_commit": "2026-11-29T07:27:27-03:00",
+  "data_commit": "2026-11-29T11:49:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "fa1c836",
+    "data": "2026-11-29",
+    "assunto": "docs(auditoria): planejado × implementado — versão completa (2026-11-28/29) (#4248)"
+   },
    {
     "sha": "110dc34",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "157b27a",
     "data": "2026-11-28",
     "assunto": "fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)"
-   },
-   {
-    "sha": "d44060d",
-    "data": "2026-11-28",
-    "assunto": "fix: espelha no repo as funcoes mcp_kv_* aplicadas direto em producao (#4221)"
    }
   ],
-  "arquivos_mudados_7d": 508,
+  "arquivos_mudados_7d": 499,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -301,16 +301,16 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 223
+    "commits": 224
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 77
+    "commits": 76
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11481,
+  "arquivos_total": 11476,
   "arquivos_codigo": 5759,
   "linhas_codigo": 1092995,
   "rotas": 143,
@@ -327,7 +327,7 @@
   "testes": 2752,
   "workflows": 89,
   "scripts": 289,
-  "docs_md": 1579
+  "docs_md": 1574
  },
  "por_pasta": {
   ".github/scripts": {

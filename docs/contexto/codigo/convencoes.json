@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(auditoria): planejado × implementado — versão completa (2026-11-28/29) (#4248)",
    "fix(ci): registra as 8 views SECURITY DEFINER revisadas no gate do linter (#4246)",
    "chore(p0): ativa as 3 ultimas guardas de RLS como assercao de contrato (#4243)",
    "fix(e40): normaliza RETURNS public.* no filtro de drift (#4240)",
-   "fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)",
-   "infra: registra aplicacao da 20261128220000 (preco autoritativo do Kit Maker) (#4238)"
+   "fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

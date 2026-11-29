@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "110dc341f0a5344b7b28e841a6f19d5d41c631b7",
+  "sha": "fa1c836f69d580dd887cc5a96fc7c03cc7168c7a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 11:14 UTC",
-  "files_total": 11413,
+  "generated_at": "2026-11-29 15:14 UTC",
+  "files_total": 11408,
   "code_files": 9320,
   "code_lines": 1326942
  },
@@ -587111,10 +587111,84 @@
   }
  },
  "git": {
-  "sha": "110dc341f0a5344b7b28e841a6f19d5d41c631b7",
+  "sha": "fa1c836f69d580dd887cc5a96fc7c03cc7168c7a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "fa1c836",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): planejado × implementado — versão completa (2026-11-28/29) (#4248)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-3.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-4.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/bi-inteligencia-relatorios.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/catalogo-produtos-medallion-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/catalogo-produtos-medallion.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates-parte-3.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/clientes-crm-integracoes.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo-parte-3.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/edge-functions-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/edge-functions.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/estoque-fornecedores-frete.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/infra-deploy-observabilidade-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/infra-deploy-observabilidade.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/kit-maker-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/kit-maker.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/magazine-revista.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/mockup-magicup-ia.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/notificacoes-comunicacao.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/orcamentos-quotes-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/orcamentos-quotes.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/outro.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/testes-qa-e2e-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/testes-qa-e2e-parte-3.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/testes-qa-e2e.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ui-design-a11y-mobile-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ui-design-a11y-mobile.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/auth-rbac-seguranca-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/auth-rbac-seguranca.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/banco-migrations-rls-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/banco-migrations-rls-parte-3.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/banco-migrations-rls.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/bi-inteligencia-relatorios.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/catalogo-produtos-medallion-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/catalogo-produtos-medallion.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ci-workflows-gates-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ci-workflows-gates.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/clientes-crm-integracoes.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/docs-governanca-processo-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/docs-governanca-processo.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/edge-functions-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/edge-functions.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/estoque-fornecedores-frete.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/infra-deploy-observabilidade-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/infra-deploy-observabilidade.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/kit-maker-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/kit-maker.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/magazine-revista.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/mockup-magicup-ia.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/notificacoes-comunicacao.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/orcamentos-quotes-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/orcamentos-quotes.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/outro.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/testes-qa-e2e-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/testes-qa-e2e-parte-3.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/testes-qa-e2e.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile-parte-2.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile.md"
+    ]
+   },
    {
     "sha": "110dc34",
     "date": "2026-11-29",
@@ -587512,16 +587586,6 @@
      "src/pages/tools/DropboxBrowserPage.tsx",
      "tests/components/kit-builder/KitBuilderHeader.test.tsx"
     ]
-   },
-   {
-    "sha": "1647c3e",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(drift): aplica ALTER FUNCTION ao texto do replay em vez de descartar a função (#4216)",
-    "files": [
-     "scripts/drift-baseline.mjs",
-     "tests/scripts/drift-baseline.test.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -587534,15 +587598,15 @@
     6
    ],
    [
+    "tests/p0/rls-data-integrity.test.ts",
+    3
+   ],
+   [
     "scripts/drift-baseline.mjs",
-    4
+    3
    ],
    [
     "tests/scripts/drift-baseline.test.mjs",
-    4
-   ],
-   [
-    "tests/p0/rls-data-integrity.test.ts",
     3
    ],
    [
@@ -587554,56 +587618,56 @@
     3
    ],
    [
-    "package.json",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     2
    ],
    [
-    "scripts/check-migration-path-references.mjs",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca-parte-2.md",
     2
    ],
    [
-    ".security/policies-baseline.json",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca.md",
     2
    ],
    [
-    "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-2.md",
     2
    ],
    [
-    ".security/sensitive-tables-rls.json",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-3.md",
     2
    ],
    [
-    "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls.md",
     2
    ],
    [
-    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/bi-inteligencia-relatorios.md",
     2
    ],
    [
-    "scripts/check-supabase-linter.mjs",
-    1
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/catalogo-produtos-medallion-parte-2.md",
+    2
    ],
    [
-    "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
-    1
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/catalogo-produtos-medallion.md",
+    2
    ],
    [
-    "supabase/rollbacks/20261129030000_rollback.sql",
-    1
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates-parte-2.md",
+    2
    ],
    [
-    ".release-please-manifest.json",
-    1
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates-parte-3.md",
+    2
    ],
    [
-    "CHANGELOG.md",
-    1
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates.md",
+    2
    ],
    [
-    "package-lock.json",
-    1
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/clientes-crm-integracoes.md",
+    2
    ]
   ]
  }
