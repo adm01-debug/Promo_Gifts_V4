@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf2c6d90e34e22346222e87825baf12071de205a",
+  "commit": "715c7c66c193b37a6ff52a6538c0f81815bb48b9",
   "branch": "main",
-  "data_commit": "2026-11-29T01:42:57-03:00",
+  "data_commit": "2026-11-29T01:54:15-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "715c7c6",
+    "data": "2026-11-29",
+    "assunto": "fix(ia): funcoes de IA deixam de exigir LOVABLE_API_KEY para chamar o roteador (#4232)"
+   },
    {
     "sha": "cf2c6d9",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "c8bac42",
     "data": "2026-11-28",
     "assunto": "fix: libera ELEVENLABS_API_KEY e RESEND_API_KEY na allowlist de credenciais (#4207)"
-   },
-   {
-    "sha": "528d8e2",
-    "data": "2026-11-28",
-    "assunto": "feat(ci): gate que compara headers de seguranca entre vercel.json e public/_headers (#4206)"
    }
   ],
-  "arquivos_mudados_7d": 499,
+  "arquivos_mudados_7d": 502,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11477,
   "arquivos_codigo": 5757,
-  "linhas_codigo": 1092576,
+  "linhas_codigo": 1092581,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2028,7 +2028,7 @@
   },
   "supabase/functions": {
    "arquivos": 279,
-   "linhas": 52103
+   "linhas": 52108
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2354,7 +2354,7 @@
   },
   {
    "arquivo": "supabase/functions/expert-chat/index.ts",
-   "linhas": 1480
+   "linhas": 1482
   },
   {
    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",

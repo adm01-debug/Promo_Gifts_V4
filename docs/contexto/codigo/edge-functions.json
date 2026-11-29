@@ -709,7 +709,7 @@
    "nome": "comparison-ai-advisor",
    "entrada": "supabase/functions/comparison-ai-advisor/index.ts",
    "arquivos": 1,
-   "linhas": 168,
+   "linhas": 169,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1265,7 +1265,7 @@
    "nome": "expert-chat",
    "entrada": "supabase/functions/expert-chat/index.ts",
    "arquivos": 1,
-   "linhas": 1480,
+   "linhas": 1482,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1835,7 +1835,7 @@
    "nome": "kit-ai-builder",
    "entrada": "supabase/functions/kit-ai-builder/index.ts",
    "arquivos": 1,
-   "linhas": 255,
+   "linhas": 256,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1868,7 +1868,7 @@
    "nome": "kit-identity-suggest",
    "entrada": "supabase/functions/kit-identity-suggest/index.ts",
    "arquivos": 1,
-   "linhas": 153,
+   "linhas": 154,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
