@@ -34,7 +34,7 @@
     },
     {
       "table": "profiles",
-      "reason": "Perfil com nome, e-mail e telefone do usuario. As policies profiles_select/update/insert foram recriadas com TO public em 20260522021541 e voltaram a ser TO authenticated em 20261128160000.",
+      "reason": "Perfil com nome, e-mail e telefone do usuario. As policies profiles_select/update/insert foram recriadas com TO public em 20260522021541 e voltaram a ser TO authenticated em 20261129000600 (substitui 20261128160000, removida antes do apply).",
       "anon_token_select_policies": [],
       "anon_write_policies": []
     },
