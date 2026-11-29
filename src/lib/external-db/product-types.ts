@@ -148,7 +148,6 @@ export interface PromobrindProduct {
   allows_personalization?: boolean | null;
   has_gift_box?: boolean | null;
   has_optional_packaging?: boolean | null;
-  ships_separately?: boolean | null;
   // Fiscal
   ncm_code?: string | null;
   ean?: string | null;
@@ -203,15 +202,11 @@ export interface PromobrindProduct {
   has_colors?: boolean | null;
 }
 
-export function getProductImageUrl(
-  product: Partial<Pick<PromobrindProduct, 'image_url' | 'images' | 'primary_image_url'>>,
-): string | null {
+export function getProductImageUrl(product: PromobrindProduct): string | null {
   return product.primary_image_url || product.image_url || (product.images?.[0] ?? null);
 }
 
-export function getProductPrice(
-  product: Pick<PromobrindProduct, 'base_price' | 'sale_price'>,
-): number {
+export function getProductPrice(product: PromobrindProduct): number {
   return product.sale_price ?? product.base_price ?? 0;
 }
 

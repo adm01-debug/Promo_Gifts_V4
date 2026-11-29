@@ -62,8 +62,6 @@ export interface ImportRow {
   is_new?: boolean | null;
   is_on_sale?: boolean | null;
   is_kit?: boolean | null;
-  /** Só vai na linha quando a planilha tem a coluna (ver BulkImportDialog). */
-  ships_separately?: boolean;
   // Outros
   gender?: string | null;
   dimensions?: string | null;
@@ -79,18 +77,9 @@ export function sanitizeImportRow(row: ImportRow): Record<string, unknown> {
   // Fold the phantom `image_url` into `primary_image_url` (products has no image_url
   // column → PGRST204) AND inject organization_id, which the products RLS INSERT policy
   // is_org_owner_or_admin(organization_id) requires — without it every row is rejected.
-  const {
-    image_url,
-    active: _active,
-    dimensions,
-    ...rest
-  } = row as ImportRow & {
-    image_url?: unknown;
-  };
+  const { image_url, ...rest } = row as ImportRow & { image_url?: unknown };
   const out: Record<string, unknown> = { ...rest, organization_id: ORGANIZATION_ID };
   if (image_url && !out.primary_image_url) out.primary_image_url = String(image_url);
-  if (dimensions && !out.dimensions_display)
-    out.dimensions_display = String(dimensions).slice(0, 255);
   return out;
 }
 
@@ -157,20 +146,7 @@ export async function executeBatchImport(
   mode: ImportMode,
   onProgress?: (progress: BatchImportProgress) => void,
 ): Promise<BatchImportResult> {
-  // Um pedido de upsert/insert em lote exige as mesmas chaves em todas as linhas. Lotes são
-  // faixas contíguas da planilha: abre-se um novo quando a presença de `ships_separately`
-  // muda ou o lote chega a CHUNK_SIZE. Assim a ordem da planilha vale entre pedidos.
-  const chunks: ImportRow[][] = [];
-  for (const row of rows) {
-    const atual = chunks[chunks.length - 1];
-    const mesmaForma =
-      atual !== undefined &&
-      atual.length < CHUNK_SIZE &&
-      (atual[0].ships_separately !== undefined) === (row.ships_separately !== undefined);
-    if (mesmaForma) atual.push(row);
-    else chunks.push([row]);
-  }
-  const totalChunks = chunks.length;
+  const totalChunks = Math.ceil(rows.length / CHUNK_SIZE);
   const progress: BatchImportProgress = {
     total: rows.length,
     processed: 0,
@@ -187,8 +163,9 @@ export async function executeBatchImport(
     insertedIds: [],
   };
 
-  let i = 0;
-  for (const [chunkIndex, chunk] of chunks.entries()) {
+  for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
+    const chunk = rows.slice(i, i + CHUNK_SIZE);
+    const chunkIndex = Math.floor(i / CHUNK_SIZE);
     progress.currentChunk = chunkIndex + 1;
 
     try {
@@ -239,7 +216,6 @@ export async function executeBatchImport(
     }
 
     progress.processed += chunk.length;
-    i += chunk.length;
     onProgress?.({ ...progress });
   }
 

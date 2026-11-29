@@ -14,7 +14,7 @@ import {
   callerSelectIsHeavy,
   resolveProductsSelect,
   HEAVY_PRODUCT_COLUMNS,
-} from "../tests/external-db-bridge/legacy-contracts.ts";
+} from "./legacy-contracts.ts";
 
 // ────────────────────────────────────────────────────────────────────────────
 // extractBaseColumn — tokenização

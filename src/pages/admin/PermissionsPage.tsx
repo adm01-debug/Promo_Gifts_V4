@@ -32,7 +32,7 @@ import { useToast } from '@/hooks/ui';
 import { Key, Plus, Edit, Trash2 } from 'lucide-react';
 import { BackButton } from '@/components/common/BackButton';
 import { PageSEO } from '@/components/seo/PageSEO';
-import { RlsDeniedError, sanitizeError } from '@/lib/security/sanitize-error';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 
 interface Permission {
   code: string;
@@ -102,15 +102,11 @@ export default function PermissionsPage() {
   const handleSubmit = async () => {
     try {
       if (editingPermission) {
-        const { data: updated, error } = await supabase
+        const { error } = await supabase
           .from('permissions')
           .update(formData)
-          .eq('code', editingPermission.code)
-          .select('code');
+          .eq('code', editingPermission.code);
         if (error) throw error;
-        if (!updated || updated.length === 0) {
-          throw new RlsDeniedError('Sem permissão para alterar permissões (somente dev).');
-        }
         toast({ title: 'Permissão atualizada com sucesso' });
       } else {
         const { error } = await supabase.from('permissions').insert(formData);
@@ -143,15 +139,8 @@ export default function PermissionsPage() {
 
   const handleDelete = async (code: string) => {
     try {
-      const { data: deleted, error } = await supabase
-        .from('permissions')
-        .delete()
-        .eq('code', code)
-        .select('code');
+      const { error } = await supabase.from('permissions').delete().eq('code', code);
       if (error) throw error;
-      if (!deleted || deleted.length === 0) {
-        throw new RlsDeniedError('Sem permissão para excluir permissões (somente dev).');
-      }
       toast({ title: 'Permissão excluída com sucesso' });
       fetchPermissions();
     } catch (error: unknown) {

@@ -1,0 +1,29 @@
+{
+  "cookies": [
+    {
+      "name": "e2e-mock-auth",
+      "value": "1",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1794515197,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:8090",
+      "localStorage": [
+        {
+          "name": "sb-doufsxqlfjyuvxuezpln-auth-token",
+          "value": "{\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRoZW50aWNhdGVkIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtZTJlMGUyZTBlMmUwIiwiZW1haWwiOiJlMmUtbW9ja0Bwcm9tb2dpZnRzLmxvY2FsIiwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJpYXQiOjE3OTQ0Mjg3OTcsImV4cCI6MTc5NDUxNTE5NywiYWFsIjoiYWFsMSIsImFtciI6W3sibWV0aG9kIjoicGFzc3dvcmQiLCJ0aW1lc3RhbXAiOjE3OTQ0Mjg3OTd9XX0.mock-signature-not-verified\",\"refresh_token\":\"mock-refresh-token\",\"expires_in\":86400,\"expires_at\":1794515197,\"token_type\":\"bearer\",\"user\":{\"id\":\"00000000-0000-0000-0000-e2e0e2e0e2e0\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"e2e-mock@promogifts.local\",\"email_confirmed_at\":\"2026-11-11T20:26:37.270Z\",\"created_at\":\"2026-11-11T20:26:37.271Z\",\"updated_at\":\"2026-11-11T20:26:37.271Z\",\"app_metadata\":{\"provider\":\"email\",\"providers\":[\"email\"]},\"user_metadata\":{\"e2e_mock\":true},\"identities\":[]}}"
+        },
+        {
+          "name": "e2e-mock-auth",
+          "value": "1"
+        }
+      ]
+    }
+  ]
+}

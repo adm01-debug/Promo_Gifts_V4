@@ -2,29 +2,70 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/ui';
-import type { TablesInsert, TablesUpdate, Json } from '@/integrations/supabase/types';
+import type { Tables, TablesInsert, TablesUpdate, Json } from '@/integrations/supabase/types';
 
 import { logger } from '@/lib/logger';
-// Tipos publicos moram em ./quoteTemplateTypes.ts (ratchet de tamanho de arquivo).
-import type {
-  CreateTemplateInput,
-  QuoteTemplate,
-  QuoteTemplateItem,
-  QuoteTemplateRow,
-} from './quoteTemplateTypes';
-import { validateTemplateItems } from './quoteTemplateItemGuard';
+// ============================================
+// Types
+// ============================================
 
-export type { CreateTemplateInput, QuoteTemplate, QuoteTemplateItem, QuoteTemplateRow };
+type QuoteTemplateRow = Tables<'quote_templates'>;
 
-const templateSourceRows = new WeakMap<QuoteTemplate, QuoteTemplateRow>();
+export interface QuoteTemplateItem {
+  productId?: string;
+  productSku?: string;
+  productName: string;
+  productImageUrl?: string;
+  quantity: number;
+  unitPrice: number;
+  colorName?: string;
+  colorHex?: string;
+  personalizations?: {
+    techniqueId: string;
+    techniqueName: string;
+    colorsCount?: number;
+    positionsCount?: number;
+    unitCost?: number;
+    setupCost?: number;
+  }[];
+}
+
+export interface QuoteTemplate {
+  id: string;
+  seller_id: string;
+  name: string;
+  description?: string;
+  is_default: boolean;
+  template_data: Record<string, unknown>;
+  items: QuoteTemplateItem[];
+  discount_percent: number;
+  discount_amount: number;
+  notes?: string;
+  internal_notes?: string;
+  payment_terms?: string;
+  delivery_time?: string;
+  validity_days: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateTemplateInput {
+  name: string;
+  description?: string;
+  is_default?: boolean;
+  items?: QuoteTemplateItem[];
+  discount_percent?: number;
+  discount_amount?: number;
+  notes?: string;
+  internal_notes?: string;
+  payment_terms?: string;
+  delivery_time?: string;
+  validity_days?: number;
+}
 
 function transformTemplates(data: QuoteTemplateRow[]): QuoteTemplate[] {
-  // Sem `as unknown as` no objeto inteiro: o unico cast que resta e em `items`
-  // (jsonb), que preserva o gravado, com o original em `raw_items`.
-  const templates: QuoteTemplate[] = (data || []).map((item) => ({
+  return (data || []).map((item) => ({
     ...item,
-    raw_items: item.items,
-    raw_template_data: item.template_data,
     is_default: item.is_default ?? false,
     items: Array.isArray(item.items) ? (item.items as unknown as QuoteTemplateItem[]) : [],
     template_data:
@@ -34,42 +75,7 @@ function transformTemplates(data: QuoteTemplateRow[]): QuoteTemplate[] {
     discount_percent: item.discount_percent ?? 0,
     discount_amount: item.discount_amount ?? 0,
     validity_days: item.validity_days ?? 30,
-  }));
-  templates.forEach((template, index) => {
-    const source = data[index];
-    if (source) templateSourceRows.set(template, source);
-  });
-  return templates;
-}
-
-function templateCopyPayload(
-  template: QuoteTemplate,
-  creatorId: string,
-  sellerId: string,
-  name: string,
-): TablesInsert<'quote_templates'> {
-  const source = templateSourceRows.get(template);
-  if (!source)
-    throw new Error('Dados originais do template indisponíveis. Recarregue antes de copiar.');
-  const {
-    id: _id,
-    created_by: _createdBy,
-    created_at: _createdAt,
-    updated_at: _updatedAt,
-    seller_id: _sellerId,
-    name: _name,
-    is_default: _isDefault,
-    ...data
-  } = source;
-  return {
-    ...structuredClone(data),
-    created_by: creatorId,
-    seller_id: sellerId,
-    name,
-    is_default: false,
-    // A cópia é um template novo: não herda o contador de uso da origem.
-    ...('usage_count' in data ? { usage_count: 0 } : {}),
-  };
+  })) as unknown as QuoteTemplate[];
 }
 
 // ============================================
@@ -131,8 +137,6 @@ export function useQuoteTemplates() {
       setAllTemplates(transformTemplates(data || []));
     } catch (err) {
       logger.error('Error fetching all templates:', err);
-      // Etapa 079: usa o MESMO estado de erro de fetchTemplates (sem criar errorAll).
-      setError('Erro ao carregar templates');
     }
   }, [user, isAdmin]);
 
@@ -177,24 +181,6 @@ export function useQuoteTemplates() {
         return null;
       }
 
-      // GUARD: item invalido nao entra no banco. `items` e jsonb sem contrato, e
-      // antes daqui o payload ia com `as unknown as Json`, sem olhar o conteudo
-      // — um `unitPrice` string ou `quantity` ausente so aparecia depois, no
-      // total do orcamento. Resgatado de
-      // salvo/codex-fix-gate1-kit-pdf-types-261109-2252. Aborta ANTES do reset
-      // de is_default, para uma gravacao recusada nao deixar o vendedor sem
-      // template padrao.
-      const validacao = validateTemplateItems(input.items ?? []);
-      if (validacao.items_error) {
-        setError(validacao.items_error);
-        toast({
-          title: 'Template não salvo',
-          description: validacao.items_error,
-          variant: 'destructive',
-        });
-        return null;
-      }
-
       try {
         if (input.is_default) {
           const resetPayload: TablesUpdate<'quote_templates'> = { is_default: false };
@@ -207,7 +193,6 @@ export function useQuoteTemplates() {
 
         const insertPayload: TablesInsert<'quote_templates'> = {
           seller_id: user.id,
-          created_by: user.id,
           name: input.name,
           description: input.description || null,
           is_default: input.is_default || false,
@@ -228,17 +213,13 @@ export function useQuoteTemplates() {
           .select('*');
 
         if (insErr) throw new Error(insErr.message);
-        if (!inserted?.[0]) throw new Error('O banco não confirmou a gravação do template.');
 
         toast({
           title: 'Template criado',
           description: `Template "${input.name}" salvo com sucesso`,
         });
         await fetchTemplates();
-        // Normaliza igual ao updateTemplate: sem isto o mesmo hook devolvia a row
-        // crua do banco aqui e o QuoteTemplate normalizado la, entao `items` saia
-        // em duas formas e `seller_id` vinha como string|null.
-        return inserted?.[0] ? transformTemplates([inserted[0]])[0] : null;
+        return inserted?.[0] || null;
       } catch (err) {
         logger.error('Error creating template:', err);
         toast({
@@ -255,21 +236,6 @@ export function useQuoteTemplates() {
   const updateTemplate = useCallback(
     async (id: string, updates: Partial<CreateTemplateInput>) => {
       if (!user) return null;
-
-      // Mesma guarda do create. So valida quando `items` veio no update: um
-      // update que mexe so no nome nao precisa revalidar o que ja esta gravado.
-      if (updates.items !== undefined) {
-        const validacao = validateTemplateItems(updates.items);
-        if (validacao.items_error) {
-          setError(validacao.items_error);
-          toast({
-            title: 'Template não salvo',
-            description: validacao.items_error,
-            variant: 'destructive',
-          });
-          return null;
-        }
-      }
 
       try {
         if (updates.is_default) {
@@ -296,8 +262,6 @@ export function useQuoteTemplates() {
           .select('*');
 
         if (updErr) throw new Error(updErr.message);
-        if (!result?.[0])
-          throw new Error('Nenhum template foi atualizado. Verifique sua permissão de edição.');
 
         toast({ title: 'Template atualizado', description: 'Alterações salvas com sucesso' });
         await fetchTemplates();
@@ -320,14 +284,8 @@ export function useQuoteTemplates() {
       if (!user) return false;
 
       try {
-        const { data: deleted, error: delErr } = await supabase
-          .from('quote_templates')
-          .delete()
-          .eq('id', id)
-          .select('id');
+        const { error: delErr } = await supabase.from('quote_templates').delete().eq('id', id);
         if (delErr) throw new Error(delErr.message);
-        if (!deleted?.length)
-          throw new Error('Nenhum template foi excluído. Verifique sua permissão de exclusão.');
 
         toast({ title: 'Template excluído', description: 'Template removido com sucesso' });
         await fetchTemplates();
@@ -356,37 +314,22 @@ export function useQuoteTemplates() {
     async (id: string) => {
       const template = templates.find((t) => t.id === id);
       if (!template) return null;
-      if (!user) {
-        toast({
-          title: 'Erro',
-          description: 'Você precisa estar logado para criar templates',
-          variant: 'destructive',
-        });
-        return null;
-      }
-      const name = `${template.name} (Cópia)`;
-      try {
-        const insertPayload = templateCopyPayload(template, user.id, user.id, name);
-        const { data: inserted, error: insErr } = await supabase
-          .from('quote_templates')
-          .insert(insertPayload)
-          .select('*');
-        if (insErr) throw new Error(insErr.message);
-        if (!inserted?.[0]) throw new Error('O banco não confirmou a gravação do template.');
-        toast({ title: 'Template criado', description: `Template "${name}" salvo com sucesso` });
-        await fetchTemplates();
-        return inserted?.[0] || null;
-      } catch (err) {
-        logger.error('Error creating quote template:', err);
-        toast({
-          title: 'Erro',
-          description: 'Não foi possível criar o template',
-          variant: 'destructive',
-        });
-        return null;
-      }
+
+      return createTemplate({
+        name: `${template.name} (Cópia)`,
+        description: template.description,
+        is_default: false,
+        items: template.items,
+        discount_percent: template.discount_percent,
+        discount_amount: template.discount_amount,
+        notes: template.notes,
+        internal_notes: template.internal_notes,
+        payment_terms: template.payment_terms,
+        delivery_time: template.delivery_time,
+        validity_days: template.validity_days,
+      });
     },
-    [templates, user, toast, fetchTemplates],
+    [templates, createTemplate],
   );
 
   const cloneTemplateToSeller = useCallback(
@@ -407,21 +350,21 @@ export function useQuoteTemplates() {
       }
 
       try {
-        const insertPayload = templateCopyPayload(
-          template,
-          user.id,
-          targetSellerId,
-          `${template.name} (Clonado)`,
-        );
-        if (targetSellerId !== user.id && insertPayload.is_active !== true) {
-          toast({
-            title: 'O vendedor não terá acesso à cópia',
-            description:
-              'O template não está ativo. A política atual permite que somente o autor veja essa cópia. Nenhuma cópia foi criada.',
-            variant: 'destructive',
-          });
-          return null;
-        }
+        const insertPayload: TablesInsert<'quote_templates'> = {
+          seller_id: targetSellerId,
+          name: `${template.name} (Clonado)`,
+          description: template.description || null,
+          is_default: false,
+          items: structuredClone(template.items ?? []) as unknown as Json,
+          template_data: structuredClone(template.template_data ?? {}) as unknown as Json,
+          discount_percent: template.discount_percent || 0,
+          discount_amount: template.discount_amount || 0,
+          notes: template.notes || null,
+          internal_notes: template.internal_notes || null,
+          payment_terms: template.payment_terms || null,
+          delivery_time: template.delivery_time || null,
+          validity_days: template.validity_days || 30,
+        };
 
         const { data: inserted, error: insErr } = await supabase
           .from('quote_templates')
@@ -429,7 +372,6 @@ export function useQuoteTemplates() {
           .select('*');
 
         if (insErr) throw new Error(insErr.message);
-        if (!inserted?.[0]) throw new Error('O banco não confirmou a gravação do template.');
 
         const targetSeller = sellers.find((s) => s.id === targetSellerId);
         toast({

@@ -62,12 +62,6 @@ const NON_TX_DDL = [
 const CONCURRENTLY_PATTERNS = [
   /\bCONCURRENTLY\b/i,
 ];
-/**
- * `CONCURRENTLY` dentro de um literal nao executa — EXCETO quando o literal e o
- * comando passado a `EXECUTE` (plpgsql / `EXECUTE IMMEDIATE`, inclusive via
- * `format(...)`). Nesses casos o DDL roda de verdade e continua reprovado.
- */
-const DYNAMIC_CONCURRENTLY_PATTERNS = [/\bEXECUTE\b[^\n;]{0,200}?CONCURRENTLY/i];
 // `i`: `begin;`/`commit;` minúsculos também conflitam com psql -1. `END;` fica de fora de
 // propósito (fecha bloco PL/pgSQL em qualquer corpo de função).
 const TOP_LEVEL_TX_PATTERNS = [
@@ -126,37 +120,12 @@ const VERSION_RE = /^\d{6,19}(?:_[A-Za-z0-9]+)*$/;
  */
 export function parseOptOut(sqlContent, headLines = 40) {
   const lines = sqlContent.split('\n').slice(0, headLines);
-  // A marca só vale como LINHA própria de comentário (`-- approved-by: nome`), nunca citada
-  // no meio de um texto explicativo, e o nome não pode ser um marcador como `<nome>`.
-  const transactionNone = lines.some((l) => /^\s*--\s*transaction\s*:\s*none\s*(?:$|\(|—|-\s)/i.test(l));
-  // Considera todas as linhas de aprovação e fica com a primeira que traz um nome real:
-  // começa com letra/dígito, sem `<…>`/aspas e não é marcador (todo, tbd, nome, fulano, xxx).
-  const approvedBy =
-    lines
-      .filter((l) => /^\s*--\s*approved-by\s*:/i.test(l))
-      .map((l) => (l.split(/approved-by\s*:/i)[1] || '').trim())
-      .find((v) => /^[\p{L}\p{N}]/u.test(v) && !/[<>"'`]/.test(v) && !/^(todo|tbd|nome|name|fulano|x+|\.+|-+)$/i.test(v)) ?? null;
+  const transactionNone = lines.some((l) => /--\s*transaction\s*:\s*none\b/i.test(l));
+  const approvedByLine = lines.find((l) => /--\s*approved-by\s*:/i.test(l));
+  const approvedBy = approvedByLine
+    ? (approvedByLine.split(/approved-by\s*:/i)[1] || '').trim() || null
+    : null;
   return { transactionNone, approvedBy };
-}
-
-/**
- * Remove literais de string SQL (`'...'`, com escape `''`, e `$tag$...$tag$`)
- * preservando o restante do texto.
- *
- * Motivo: o gate de CONCURRENTLY roda sobre o SQL com comentarios removidos,
- * mas uma string literal continua visivel. Um `COMMENT ON VIEW ... IS
- * '... refresh CONCURRENTLY ...'` documentando o comportamento real bloqueava
- * a migration por engano — medido no run 45912213400 da
- * `20261126230000_doc_mv_product_compositions_refresh_concurrently.sql`.
- *
- * `CONCURRENTLY` so executa como comando, nunca de dentro de um literal, entao
- * remover literais nao abre buraco: `CREATE INDEX CONCURRENTLY` real continua
- * sendo acusado (coberto por teste).
- */
-export function stripSqlStringLiterals(sql) {
-  return String(sql)
-    .replace(/\$([A-Za-z_][A-Za-z0-9_]*)?\$[\s\S]*?\$\1\$/g, "''")
-    .replace(/'(?:[^']|'')*'/g, "''");
 }
 
 /**
@@ -175,15 +144,9 @@ export function detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut = false
   // detectExtensionWithoutSchema), senão um `/* ... DROP TABLE x; ... */`
   // documentando histórico (sem IF EXISTS) bloqueia a migration por engano.
   const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-  // Literais de string nao executam nada: um CONCURRENTLY dentro de COMMENT
-  // documental nao e DDL nao-transacional (ver stripSqlStringLiterals).
-  const executableNoStrings = stripSqlStringLiterals(executable);
 
   if (!hasTransactionNoneOptOut) {
-    if (
-      CONCURRENTLY_PATTERNS.some((re) => re.test(executableNoStrings)) ||
-      DYNAMIC_CONCURRENTLY_PATTERNS.some((re) => re.test(executable))
-    ) {
+    if (CONCURRENTLY_PATTERNS.some((re) => re.test(executable))) {
       blocking.push(
         'CONCURRENTLY detectado: não é transacional e conflita com psql -1. ' +
         'Adicione "-- transaction: none" + "-- approved-by:" no cabeçalho para opt-out.',

@@ -44,9 +44,8 @@ interface ProductFormFullscreenProps {
   initialData?: Partial<ProductFormData>;
   productImages?: string[];
   productId?: string;
-  onSubmit: (data: ProductFormData, images: string[]) => Promise<boolean | undefined>;
+  onSubmit: (data: ProductFormData, images: string[]) => Promise<void>;
   onCancel: () => void;
-  initialUpdatedAt?: string | null;
   isSaving: boolean;
   isEdit: boolean;
   /** BUG-03: ref populated by ProductEngravingSection with flushLocalAreas */
@@ -139,7 +138,6 @@ export function ProductFormFullscreen({
   isEdit,
   engravingFlushRef,
   lastPriceUpdate,
-  initialUpdatedAt,
 }: ProductFormFullscreenProps) {
   const [images, setImages] = useState<string[]>(initialImages);
   const [skuManuallyEdited, setSkuManuallyEdited] = useState(isEdit);
@@ -163,8 +161,7 @@ export function ProductFormFullscreen({
     watch,
     trigger,
     getValues,
-    reset,
-    formState: { errors, isDirty },
+    formState: { errors },
   } = useForm<ProductFormData>({
     resolver: zodResolver(productFormSchema) as unknown as Resolver<ProductFormData>,
     defaultValues: { ...defaultFormValues, ...initialData },
@@ -220,8 +217,6 @@ export function ProductFormFullscreen({
     stepIndex,
     setImages,
     setStepIndex,
-    isDirty,
-    initialUpdatedAt,
   );
 
   useEffect(() => {
@@ -336,13 +331,10 @@ export function ProductFormFullscreen({
       if (firstBadStep >= 0 && firstBadStep !== stepIndex) goStep(firstBadStep);
       return;
     }
+    clearDraft();
     handleSubmit(async (data) => {
       if (skuStatus === 'duplicate' || skuStatus === 'checking') return;
-      const saved = await onSubmit(data as ProductFormData, images);
-      if (saved) {
-        clearDraft();
-        reset(getValues());
-      }
+      await onSubmit(data as ProductFormData, images);
     })(e);
   };
 
@@ -534,15 +526,7 @@ export function ProductFormFullscreen({
                   {isEdit ? 'Salvar produto' : 'Criar produto'}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  clearDraft();
-                  onCancel();
-                }}
-              >
+              <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
                 Cancelar
               </Button>
             </div>
@@ -636,15 +620,7 @@ export function ProductFormFullscreen({
                 {isEdit ? 'Salvar' : 'Criar'}
               </Button>
             )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                clearDraft();
-                onCancel();
-              }}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
               <X className="h-4 w-4" />
             </Button>
           </div>

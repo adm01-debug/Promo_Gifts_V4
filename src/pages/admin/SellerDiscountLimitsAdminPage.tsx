@@ -75,18 +75,10 @@ export default function SellerDiscountLimitsAdminPage() {
     enabled: rolesLoaded && Boolean(isAdmin),
     retry: 0,
     queryFn: async (): Promise<SellerRow[]> => {
-      const { data: roleRows, error: rErr } = await supabase
-        .from('user_roles')
-        .select('user_id')
-        .eq('role', 'vendedor');
-      if (rErr) throw rErr;
-      const sellerIds = (roleRows ?? []).map((r) => r.user_id);
-      if (!sellerIds.length) return [];
-
       const { data: profiles, error: pErr } = await supabase
         .from('profiles')
         .select('user_id, full_name, email, role, is_active')
-        .in('user_id', sellerIds)
+        .eq('role', 'vendedor')
         .eq('is_active', true)
         .order('full_name');
       if (pErr) throw pErr;
@@ -215,8 +207,6 @@ export default function SellerDiscountLimitsAdminPage() {
       });
       qc.invalidateQueries({ queryKey: ['admin-seller-discount-limits'] });
       qc.invalidateQueries({ queryKey: ['admin-discount-impact'] });
-      // Mesmo limite lido pelo builder de orçamento (useSellerDiscountLimits).
-      qc.invalidateQueries({ queryKey: ['seller-discount-limits'] });
     },
     onError: (e: unknown) => toast.error(sanitizeError(e)),
   });

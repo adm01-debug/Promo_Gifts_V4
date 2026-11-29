@@ -59,7 +59,6 @@ export const QuotesDashboardPage = lazyWithRetry(
 export const QuoteBuilderPage = lazyWithRetry(() => import('@/pages/quotes/QuoteBuilderPage'));
 export const QuoteViewPage = lazyWithRetry(() => import('@/pages/quotes/QuoteViewPage'));
 export const QuotesKanbanPage = lazyWithRetry(() => import('@/pages/quotes/QuotesKanbanPage'));
-export const QuoteTemplatesPage = lazyWithRetry(() => import('@/pages/quotes/QuoteTemplatesPage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Admin (supervisor + dev)
@@ -74,9 +73,6 @@ export const AdminPromoverUsuarioPage = lazyWithRetry(
 );
 export const AdminSegurancaPage = lazyWithRetry(() => import('@/pages/admin/AdminSegurancaPage'));
 export const AdminCadastrosPage = lazyWithRetry(() => import('@/pages/admin/AdminCadastrosPage'));
-export const AdminFreteSettingsPage = lazyWithRetry(
-  () => import('@/pages/admin/AdminFreteSettingsPage'),
-);
 export const AdminPromptsIAPage = lazyWithRetry(() => import('@/pages/admin/AdminPromptsIAPage'));
 export const AdminProductFormPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProductFormPage'),
@@ -89,9 +85,6 @@ export const AdminV4CallbacksPage = lazyWithRetry(
 
 export const AdminClientPerformancePage = lazyWithRetry(
   () => import('@/pages/admin/AdminClientPerformancePage'),
-);
-export const AdminCrmSellerLinksPage = lazyWithRetry(
-  () => import('@/pages/admin/AdminCrmSellerLinksPage'),
 );
 export const AdminDesignTokensPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDesignTokensPage'),
@@ -138,7 +131,6 @@ export const AdminConexoesStatusPage = lazyWithRetry(
 export const ObservabilityDashboardPage = lazyWithRetry(
   () => import('@/pages/admin/ObservabilityDashboard'),
 );
-export const AdminInfraOpsPage = lazyWithRetry(() => import('@/pages/admin/AdminInfraOpsPage'));
 export const AdminRbacRoutesPage = lazyWithRetry(() => import('@/pages/admin/AdminRbacRoutesPage'));
 export const SellerDiscountLimitsAdminPage = lazyWithRetry(
   () => import('@/pages/admin/SellerDiscountLimitsAdminPage'),
@@ -159,9 +151,6 @@ export const SimuladorWizard = lazyWithRetry(() => import('@/pages/tools/Simulad
 export const MockupGenerator = lazyWithRetry(() => import('@/pages/mockups/MockupGenerator'));
 export const MagicUp = lazyWithRetry(() => import('@/pages/tools/MagicUp'));
 export const PriceSimulatorPage = lazyWithRetry(() => import('@/pages/tools/PriceSimulatorPage'));
-export const FreightSimulatorPage = lazyWithRetry(
-  () => import('@/pages/freight/FreightSimulatorPage'),
-);
 export const StockDashboardPage = lazyWithRetry(() => import('@/pages/admin/StockDashboardPage'));
 export const AdvancedPriceSearchPage = lazyWithRetry(
   () => import('@/pages/tools/AdvancedPriceSearchPage'),
@@ -236,3 +225,5 @@ export const RolePermissionsPage = lazyWithRetry(() => import('@/pages/admin/Rol
 export const QAPage = lazyWithRetry(() => import('@/pages/QAPage'));
 export const SidebarQAPage = lazyWithRetry(() => import('@/pages/SidebarQAPage'));
 export const AuditSuitePage = lazyWithRetry(() => import('@/components/audit/AuditReport'));
+export const PromoFlixPlayground = lazyWithRetry(() => import('@/pages/PromoFlixPlayground'));
+export const OptimizedImageDemo = lazyWithRetry(() => import('@/pages/tools/OptimizedImageDemo'));
