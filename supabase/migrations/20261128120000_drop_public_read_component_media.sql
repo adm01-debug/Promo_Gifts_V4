@@ -1,0 +1,26 @@
+﻿-- Migration: 20261128120000_drop_public_read_component_media
+-- P04 -- remove a policy que expunha o bucket privado component-media.
+--
+-- Causa: o bucket component-media esta como public = false (storage.buckets),
+-- mas existia a policy Anyone can read component media com roles {public}
+-- e qual apenas ucket_id = 'component-media' -- sem filtro de objeto. Ou seja,
+-- qualquer portador da chave anon lia TODO o bucket, contrariando
+-- docs/storage/PUBLIC_BUCKETS.md:18 ("uploads e leitura por authenticated").
+--
+-- Redundancia medida em pg_policies: a leitura legitima ja e coberta por
+--   * Authenticated direct read component-media  roles {authenticated}
+--   * Admins can list protected buckets          roles {public} + is_supervisor_or_above
+--   * Service role full access protected buckets roles {service_role}
+-- Remover a policy publica nao tira acesso de nenhum consumidor atual.
+-- Medido em storage.objects: 0 arquivos no bucket, entao a remocao nao quebra
+-- nenhuma URL em uso hoje e impede que uploads futuros fiquem publicos.
+--
+-- Rollback: supabase/rollbacks/20261128120000_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificacao pos-apply (deve retornar 0 linhas):
+--   SELECT policyname FROM pg_policies
+--   WHERE schemaname='storage' AND tablename='objects'
+--     AND policyname='Anyone can read component media';
+
+DROP POLICY IF EXISTS "Anyone can read component media" ON storage.objects;
