@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "53a23a5d4440f4f1c4c6ceac0cad402ae753b4bb",
+  "commit": "b81de50081f123b65d306c0e00313f39bd78f3c7",
   "branch": "main",
-  "data_commit": "2026-11-29T01:59:25-03:00",
+  "data_commit": "2026-11-29T02:48:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b81de50",
+    "data": "2026-11-29",
+    "assunto": "infra: registra aplicacao da 20261128220000 (preco autoritativo do Kit Maker) (#4238)"
+   },
    {
     "sha": "53a23a5",
     "data": "2026-11-29",
@@ -126,11 +131,6 @@
     "sha": "b2cede3",
     "data": "2026-11-28",
     "assunto": "feat: expõe colaboração de kit no cabeçalho do Kit Builder (#4214)"
-   },
-   {
-    "sha": "1647c3e",
-    "data": "2026-11-28",
-    "assunto": "fix(drift): aplica ALTER FUNCTION ao texto do replay em vez de descartar a função (#4216)"
    }
   ],
   "arquivos_mudados_7d": 505,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "arquivo": "package.json",

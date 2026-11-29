@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "53a23a5d4440f4f1c4c6ceac0cad402ae753b4bb",
+  "sha": "b81de50081f123b65d306c0e00313f39bd78f3c7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 05:02 UTC",
+  "generated_at": "2026-11-29 05:54 UTC",
   "files_total": 11411,
   "code_files": 9318,
   "code_lines": 1326654
@@ -587099,10 +587099,19 @@
   }
  },
  "git": {
-  "sha": "53a23a5d4440f4f1c4c6ceac0cad402ae753b4bb",
+  "sha": "b81de50081f123b65d306c0e00313f39bd78f3c7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b81de50",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "infra: registra aplicacao da 20261128220000 (preco autoritativo do Kit Maker) (#4238)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "53a23a5",
     "date": "2026-11-29",
@@ -587514,17 +587523,6 @@
     "subject": "docs(migrations-log): recibo E15 — aplicação de 20261127170000 (#4205)",
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "7102cae",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix: remove pg_temp do search_path das 44 funções SECURITY DEFINER (P03) (#4202)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
-     "supabase/rollbacks/20261127170000_rollback.sql"
     ]
    }
   ],
