@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3151,
+ "migrations": 3152,
  "seeds": [],
  "avisos": [
   "325 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -41700,25 +41700,25 @@
     {
      "nome": "saved_stock_views_delete_own",
      "comando": "delete",
-     "para": "authenticated",
+     "para": "public",
      "tipo": "permissive"
     },
     {
      "nome": "saved_stock_views_insert_own",
      "comando": "insert",
-     "para": "authenticated",
+     "para": "public",
      "tipo": "permissive"
     },
     {
      "nome": "saved_stock_views_select_own",
      "comando": "select",
-     "para": "authenticated",
+     "para": "public",
      "tipo": "permissive"
     },
     {
      "nome": "saved_stock_views_update_own",
      "comando": "update",
-     "para": "authenticated",
+     "para": "public",
      "tipo": "permissive"
     }
    ],

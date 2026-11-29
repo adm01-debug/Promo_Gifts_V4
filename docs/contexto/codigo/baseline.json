@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "04af1322a05509e0bc1ba98090cd2d9b66a35fdb",
+  "commit": "63cc306b84c48ca120a9358c1c8a78ab18321828",
   "branch": "main",
-  "data_commit": "2026-11-28T20:31:11-03:00",
+  "data_commit": "2026-11-29T00:09:50Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "63cc306",
+    "data": "2026-11-29",
+    "assunto": "perf: aplica InitPlan nas 5 policies que reavaliavam auth.uid() por linha (#4212)"
+   },
    {
     "sha": "04af132",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "f60668c",
     "data": "2026-11-26",
     "assunto": "chore: gate que cruza RPC service_role-only com consumidor em src/ (#4189)"
-   },
-   {
-    "sha": "0f3c644",
-    "data": "2026-11-26",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261126230000 (#4198)"
    }
   ],
-  "arquivos_mudados_7d": 418,
+  "arquivos_mudados_7d": 420,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -218,11 +218,11 @@
     "mudancas": 22
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 14
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 15
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 14
    },
    {
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11403,
+  "arquivos_total": 11405,
   "arquivos_codigo": 5757,
   "linhas_codigo": 1092568,
   "rotas": 143,
@@ -322,7 +322,7 @@
   "hooks": 656,
   "edge_functions": 112,
   "tabelas": 534,
-  "migrations": 3151,
+  "migrations": 3152,
   "cron_jobs": 122,
   "testes": 2751,
   "workflows": 89,

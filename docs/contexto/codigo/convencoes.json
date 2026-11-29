@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "perf: aplica InitPlan nas 5 policies que reavaliavam auth.uid() por linha (#4212)",
    "feat(pdp): histórico de preços do produto e religa o trigger de registro (#4209)",
    "docs: auditoria técnica de 20 dimensões (2026-11-28) (#4226)",
    "fix(kit): preço do orçamento validado no servidor contra o catálogo (#4215)",
-   "fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)",
-   "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)"
+   "fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
