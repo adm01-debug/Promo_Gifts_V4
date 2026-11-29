@@ -19,11 +19,11 @@
  *
  * NÃO executa nenhum DDL nem DML — apenas SELECT em catálogo + agregações.
  */
-import { execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 
 const q = (sql) => {
   try {
-    return execFileSync('psql', ['-At', '-F', '|', '-c', sql], {
+    return execSync(`psql -At -F '|' -c ${JSON.stringify(sql)}`, {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();

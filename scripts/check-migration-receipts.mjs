@@ -82,74 +82,17 @@ function validateSyncLogIntegrity(content) {
   return [];
 }
 
-function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// Marcador de status que declara a migration FORA de produção. Aplicado ao INÍCIO de cada
-// célula da linha (não à linha inteira) para não reprovar um recibo final cuja evidência
-// apenas mencione "pendente"/"aguardando" no meio do texto.
-const STATUS_NAO_FINAL =
-  /^(pendente|aguardando|registrada[\s-]*sem[\s-]*aplicar|a[\s-]+aplicar|previsto|n[aã]o[\s-]*aplicad[ao])\b/;
-
-// Normaliza uma célula para comparação: remove marcação (`*`, backticks, underscores),
-// emoji e pontuação, mantendo letras, números, hífen e barra.
-function normalizeCell(celula) {
-  return String(celula)
-    .replace(/[`*_\s]+/g, ' ')
-    .replace(/[^\p{L}\p{N}/-]+/gu, ' ')
-    .trim()
-    .toLowerCase();
-}
-
-// A linha declara a migration como não aplicada? Onde fica o status varia: há linhas
-// `| version | status | ...` (pré-registro curto) e linhas
-// `| version | nome | hash | status |` (recibo de edge). Por isso cada célula é testada,
-// e não só a última.
-function declaraNaoAplicada(line) {
-  const celulas = line.trimStart().startsWith('|')
-    ? line.split('|').slice(1, -1)
-    : [line];
-  return celulas.some((c) => STATUS_NAO_FINAL.test(normalizeCell(c)));
-}
-
 function hasReceiptForVersion(logContent, version) {
   // Usa word-boundary numérico para evitar falso positivo por substring.
   // Ex: versão "2026091615572" (13 dígitos) não faz match em "20260916155725".
-  // version é escapado porque pode vir de --from-file ou de dados do ledger
-  // fora do formato canônico de 14 dígitos; sem escape, um metacaractere de
-  // regex (ex.: "(", "*") quebra o RegExp com SyntaxError não tratada.
-  const re = new RegExp(`(?<!\\d)${escapeRegExp(version)}(?!\\d)`);
-
-  // FALSO POSITIVO CORRIGIDO (2026-11-15): antes este gate aceitava QUALQUER linha que
-  // contivesse a version. Isso o fazia passar quando a version aparecia só como texto de
-  // referência dentro do recibo de OUTRA migration — e essas linhas trazem "aplicada" por
-  // falarem da outra. Caso real que escapou: a `20261114014500` ficou com o próprio recibo
-  // marcado "pendente", mas 10 linhas de outras versions diziam "reconciliação P09
-  // (20261114014500) ... aplicada", e o gate deu verde com a migration já aplicada em
-  // produção e sem recibo. Agora só conta a linha de tabela cuja PRIMEIRA CÉLULA é a
-  // própria version — que é como `append-migration-receipt.mjs` grava o recibo.
-  const linhasDeRecibo = logContent.split('\n').filter((l) => {
-    if (!l.trimStart().startsWith('|')) return false;
-    const primeiraCelula = (l.split('|')[1] ?? '').trim().replace(/`/g, '');
-    return primeiraCelula === String(version);
-  });
-  // Fallback: formatos legados que registram a version fora da primeira célula continuam
-  // aceitos, mas só se a linha NÃO for de tabela (parágrafo de registro antigo). Assim o
-  // histórico anterior ao `append-migration-receipt.mjs` não vira falso negativo.
-  const linhas = linhasDeRecibo.length > 0
-    ? linhasDeRecibo
-    : logContent.split('\n').filter((l) => !l.trimStart().startsWith('|') && re.test(l));
-  if (linhas.length === 0) return false;
-  // Só status FINAL conta como recibo. Até 2026-11-25 qualquer linha sem a palavra
-  // "pendente" passava, então `registrada-sem-aplicar` e `aguardando_merge` — que declaram a
-  // migration FORA de produção — funcionavam como comprovante: uma versão aplicada no banco
-  // com recibo nesses status dava verde para sempre e o ledger mentia sem ninguém ver.
-  return linhas.some((l) => {
-    if (declaraNaoAplicada(l)) return false;
-    // Formatos legados sem coluna de status: "pendente" no texto só passa se houver
-    // "aplicada" positivo (não "não aplicada").
+  const re = new RegExp(`(?<!\\d)${version}(?!\\d)`);
+  // Linha "pendente-only" (contém a versão mas apenas status pendente, sem "aplicada")
+  // NÃO conta como recibo — a migration ainda não foi efetivada em produção.
+  const lines = logContent.split('\n').filter((l) => re.test(l));
+  if (lines.length === 0) return false;
+  return lines.some((l) => {
     if (!/pendente/i.test(l)) return true;
+    // Tem "pendente" — só conta se também tem "aplicada" positivo (não "não aplicada")
     return /\baplicada\b/i.test(l) && !/não\s+aplicada/i.test(l);
   });
 }

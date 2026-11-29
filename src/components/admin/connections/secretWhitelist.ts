@@ -23,11 +23,6 @@ export const ALLOWED_SECRET_NAMES: ReadonlySet<string> = new Set([
   'GITHUB_TOKEN',
   'GITHUB_REPO',
   'GITHUB_DEFAULT_BRANCH',
-  // Edge functions resolvem estas via resolveCredential() (DB-first). Sem a
-  // entrada aqui o campo nem aparece em /admin/conexoes, então a chave fica
-  // impossível de cadastrar e o serviço responde 503 "not configured".
-  'ELEVENLABS_API_KEY',
-  'RESEND_API_KEY',
 ]);
 
 export const ALLOWED_SECRET_PREFIXES: readonly string[] = [

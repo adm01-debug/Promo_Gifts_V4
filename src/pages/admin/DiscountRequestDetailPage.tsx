@@ -25,7 +25,6 @@ import {
   assertDiscountApprovalTransition,
   darDecisionTarget,
 } from '@/lib/discount-approval-status-config';
-import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 
 interface RequestRow {
   id: string;
@@ -97,20 +96,14 @@ export default function DiscountRequestDetailPage() {
           admin_id: u.user?.id ?? null,
           admin_notes: adminNotes || null,
           responded_at: new Date().toISOString(),
-          valid_until: approved
-            ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
-            : null,
         })
         .eq('id', id);
       if (error) throw error;
-      // Etapa 098 (ACH-086): a escrita de status do orçamento vinculado passa
-      // pelo caminho único, que lê o status atual, valida o par no mapa do FE e
-      // só então faz o UPDATE (erro do banco vira mensagem legível no toast).
-      await updateQuoteStatusSafely({
-        quoteId: data.quote_id,
-        to: approved ? 'pending' : 'draft',
-        source: 'ui',
-      });
+      const { error: quoteError } = await supabase
+        .from('quotes') // rls-allow: admin (admin-routes); atualiza status do orçamento vinculado; RLS admin policy
+        .update({ status: approved ? 'pending' : 'draft' })
+        .eq('id', data.quote_id);
+      if (quoteError) throw quoteError;
     },
     onSuccess: () => {
       toast.success('Decisão registrada');

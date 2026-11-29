@@ -54,23 +54,10 @@ const IGNORE_FILE_PATHS = new Set([
 ]);
 
 function walk(dir, out = []) {
-  let entries;
-  try {
-    entries = readdirSync(dir);
-  } catch (err) {
-    console.warn(`⚠️  [seller-scope] Não foi possível ler diretório ${dir}: ${err.code ?? err.message}`);
-    return out;
-  }
-  for (const entry of entries) {
+  for (const entry of readdirSync(dir)) {
     if (IGNORE_DIR.has(entry)) continue;
     const full = join(dir, entry);
-    let st;
-    try {
-      st = statSync(full);
-    } catch (err) {
-      console.warn(`⚠️  [seller-scope] Não foi possível inspecionar ${full}: ${err.code ?? err.message}`);
-      continue;
-    }
+    const st = statSync(full);
     if (st.isDirectory()) walk(full, out);
     else if (/\.(ts|tsx)$/.test(entry)) out.push(full);
   }
@@ -83,7 +70,7 @@ function isIgnored(relPath) {
 }
 
 function findTableRefs(lines, table) {
-  const re = new RegExp(`\\.from\\(\\s*["'\`]${table}["'\`]\\s*\\)`);
+  const re = new RegExp(`\\.from\\(\\s*["']${table}["']\\s*\\)`);
   const refs = [];
   for (let i = 0; i < lines.length; i++) {
     if (re.test(lines[i])) refs.push(i);
@@ -116,13 +103,7 @@ const violations = [];
 for (const file of walk(SRC)) {
   const rel = relative(ROOT, file).replaceAll("\\", "/");
   if (isIgnored(rel)) continue;
-  let src;
-  try {
-    src = readFileSync(file, "utf8");
-  } catch (err) {
-    console.warn(`⚠️  [seller-scope] Não foi possível ler ${rel}: ${err.code ?? err.message}`);
-    continue;
-  }
+  const src = readFileSync(file, "utf8");
   const lines = src.split("\n");
   for (const table of TABLES) {
     for (const idx of findTableRefs(lines, table)) {

@@ -3,8 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Package, Truck, ShoppingCart, Search, X, Copy, Building2, Tag } from 'lucide-react';
 import { getSupplierColors, getSupplierBadgeClasses } from '@/lib/supplier-colors';
-import { toast } from 'sonner';
-import { useStockSelection, buildQuoteParam, fetchQuoteSalePrices } from './useStockSelection';
+import { useStockSelection, buildQuoteParam } from './useStockSelection';
 import { StockBulkActionBar } from './StockBulkActionBar';
 import { BulkAddToCollectionModal, type BulkCollectionRow } from './BulkAddToCollectionModal';
 import { useSelectionShortcut } from './useSelectionShortcut';
@@ -151,14 +150,11 @@ function FlatVariantRow({
       variant.imageUrl,
     ],
   );
-  const handleAddToQuote = async () => {
+  const handleAddToQuote = () => {
     try {
-      const prices = await fetchQuoteSalePrices([product.productId]);
-      navigate(
-        `/orcamentos/novo?${buildQuoteParam({ product, variant }, prices.get(product.productId))}`,
-      );
+      navigate(`/orcamentos/novo?${buildQuoteParam({ product, variant })}`);
     } catch {
-      toast.error('Não foi possível abrir o orçamento. Tente novamente.');
+      /* noop — toast já é tratado no fluxo de cotação */
     }
   };
   return (
@@ -317,7 +313,11 @@ function FlatVariantRow({
               variant="ghost"
               size="icon"
               className="h-7 w-7"
-              onClick={handleAddToQuote}
+              onClick={() =>
+                navigate(
+                  `/orcamentos/novo?productId=${product.productId}&variantId=${variant.variantId}&productName=${encodeURIComponent(product.productName)}`,
+                )
+              }
               aria-label={`Criar orçamento para ${product.productName} ${variant.colorName ?? ''}`}
             >
               <ShoppingCart className="h-3 w-3" />

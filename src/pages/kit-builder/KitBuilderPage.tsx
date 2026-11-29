@@ -1,10 +1,6 @@
-import { hasKnownKitPrices } from '@/lib/kit-builder/pricing-availability';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useKitBuilderPageState } from '@/hooks/kit-builder';
-import { useKitItemReplaceTarget } from '@/hooks/kit-builder/useKitItemReplaceTarget';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,8 +19,6 @@ import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
 import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
-import { exportKitPdf } from '@/utils/kitPdfGenerator';
-import type { FreightPlan } from '@/lib/freight';
 import type { KitMakerGuideChapterId } from '@/lib/kit-builder';
 
 const KitIsometricPreview = lazy(() =>
@@ -48,13 +42,8 @@ export default function KitBuilderPage() {
   const usesFullWorkspace = ['items', 'personalization', 'summary'].includes(
     state.wizardState.currentStep,
   );
-  const { replaceTarget, setReplaceItemTarget } = useKitItemReplaceTarget(
-    state.kitState.items,
-    state.wizardState.currentStep,
-  );
-
-  const handleExportPDF = (freightPlan?: FreightPlan | null) => {
-    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, freightPlan });
+  const handleExportPDF = () => {
+    window.print();
   };
 
   // Restore unsaved edits from beforeunload backup once hydration finishes.
@@ -107,12 +96,8 @@ export default function KitBuilderPage() {
         // If on landing, transition to editor first so the restored content
         // is immediately visible. startFlow must run before loadKit to avoid
         // startNewFlow clearing the data that restoreFromBackup just loaded.
-        if (state.isLanding) {
-          actions.startFlow('items-first', 'manual');
-          actions.restoreFromBackup(backup.fullState, 'items-first');
-        } else {
-          actions.restoreFromBackup(backup.fullState);
-        }
+        if (state.isLanding) actions.startFlow('items-first', 'manual');
+        actions.restoreFromBackup(backup.fullState);
         toast.info('Alterações restauradas', {
           description: 'Suas edições não salvas foram recuperadas automaticamente.',
           duration: 5_000,
@@ -157,17 +142,10 @@ export default function KitBuilderPage() {
       },
       duration: 10_000,
     });
-  }, [
-    state.isHydrating,
-    state.currentKitId,
-    state.autoSavedKitId,
-    state.currentRevision,
-    state.isLanding,
-    actions,
-  ]);
+  }, [state.isHydrating, state.currentKitId, state.autoSavedKitId, state.isLanding, actions]);
 
   useKitWizardShortcuts({
-    enabled: !state.isLanding && !state.isHydrating && !state.hydrationError,
+    enabled: !state.isLanding,
     canProceed: state.wizardState.canProceed,
     currentStep: state.wizardState.currentStep,
     completedSteps: state.wizardState.completedSteps,
@@ -179,7 +157,7 @@ export default function KitBuilderPage() {
 
   useEffect(() => {
     const handleEditorShortcut = (event: KeyboardEvent) => {
-      if (state.isLanding || state.isHydrating || state.hydrationError) return;
+      if (state.isLanding) return;
       if (!event.metaKey && !event.ctrlKey) return;
       const key = event.key.toLowerCase();
       const target = event.target as HTMLElement | null;
@@ -200,19 +178,7 @@ export default function KitBuilderPage() {
     };
     window.addEventListener('keydown', handleEditorShortcut);
     return () => window.removeEventListener('keydown', handleEditorShortcut);
-  }, [handleSaveKit, redo, state.isLanding, state.isHydrating, state.hydrationError, undo]);
-
-  if (state.isHydrating) {
-    return (
-      <div
-        data-testid="kit-builder-container"
-        role="status"
-        className="flex min-h-[50vh] items-center justify-center gap-2"
-      >
-        <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Carregando kit salvo...
-      </div>
-    );
-  }
+  }, [handleSaveKit, redo, state.isLanding, undo]);
 
   return (
     <div
@@ -255,40 +221,6 @@ export default function KitBuilderPage() {
         />
       ) : (
         <>
-          {state.hydrationError && (
-            <div
-              role="alert"
-              className="container my-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
-            >
-              <p className="font-semibold">Não foi possível carregar este rascunho</p>
-              <p className="mt-1 text-sm">{state.hydrationError}</p>
-              <Link
-                to="/meus-kits"
-                className="mt-2 inline-block text-sm font-semibold text-primary underline"
-              >
-                Voltar à biblioteca de kits
-              </Link>
-            </div>
-          )}
-          {state.quantityNeedsConfirmation && (
-            <div
-              role="alert"
-              className="container my-4 rounded-lg border border-warning/30 bg-warning/5 p-4"
-            >
-              <p className="text-sm">
-                Quantidade não informada: defina a quantidade antes de salvar ou criar orçamento.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="mt-2"
-                onClick={() => actions.setKitQuantity(state.kitQuantity)}
-              >
-                Confirmar {state.kitQuantity} kit{state.kitQuantity === 1 ? '' : 's'}
-              </Button>
-            </div>
-          )}
           <KitBuilderHeader
             kitName={state.kitState.name}
             onKitNameChange={actions.setKitName}
@@ -302,7 +234,6 @@ export default function KitBuilderPage() {
             }}
             hasContent={!!state.kitState.box || state.kitState.items.length > 0}
             isExistingKit={!!(state.currentKitId || state.autoSavedKitId)}
-            kitQuantity={state.kitQuantity}
             canUndo={actions.canUndo}
             canRedo={actions.canRedo}
             identity={state.kitState.identity}
@@ -383,14 +314,6 @@ export default function KitBuilderPage() {
                         volumeUsagePercent={state.kitState.volumeUsagePercent}
                         onNext={actions.nextStep}
                         canProceed={state.wizardState.canProceed}
-                        replaceTarget={replaceTarget}
-                        onReplaceItem={(oldItemId, newItem) => {
-                          actions.removeItem(oldItemId);
-                          const result = actions.addItem(newItem);
-                          setReplaceItemTarget(null);
-                          actions.goToStep('personalization');
-                          return result;
-                        }}
                       />
                     )}
                     {state.wizardState.currentStep === 'personalization' && (
@@ -403,10 +326,6 @@ export default function KitBuilderPage() {
                         onBoxPersonalizationChange={actions.setBoxPersonalization}
                         onItemPersonalizationChange={actions.setItemPersonalization}
                         onEditItems={() => actions.goToStep('items')}
-                        onReplaceItem={(itemId) => {
-                          setReplaceItemTarget(itemId);
-                          actions.goToStep('items');
-                        }}
                         onOpenGuide={() => openGuide('personalization')}
                       />
                     )}
@@ -435,9 +354,10 @@ export default function KitBuilderPage() {
                         notes={state.kitState.notes}
                         onNotesChange={actions.setNotes}
                         onEditBox={() => actions.goToStep('box')}
-                        onSaveDraft={actions.handleSaveKit}
+                        onSaveDraft={() => {
+                          void actions.handleSaveKit();
+                        }}
                         isSavingDraft={meta.isSaving}
-                        priceRefresh={meta.priceRefresh}
                       />
                     )}
 
@@ -446,11 +366,7 @@ export default function KitBuilderPage() {
                         <Button variant="outline" onClick={actions.prevStep}>
                           Voltar
                         </Button>
-                        <Button
-                          data-testid="wizard-next"
-                          onClick={actions.nextStep}
-                          disabled={!state.wizardState.canProceed}
-                        >
+                        <Button onClick={actions.nextStep} disabled={!state.wizardState.canProceed}>
                           {state.wizardState.currentStep === 'personalization'
                             ? 'Revisar kit'
                             : 'Continuar'}
@@ -464,7 +380,6 @@ export default function KitBuilderPage() {
               {!usesFullWorkspace && (
                 <div className="space-y-6 lg:col-span-1">
                   <KitHeroPricingCard
-                    pricesKnown={hasKnownKitPrices(state.kitState)}
                     unitPrice={meta.pricing.unitPrice}
                     total={meta.pricing.total}
                     kitQuantity={state.kitQuantity}
@@ -482,7 +397,6 @@ export default function KitBuilderPage() {
           </div>
           <KitMobileSummaryBar kitState={state.kitState} kitQuantity={state.kitQuantity}>
             <KitHeroPricingCard
-              pricesKnown={hasKnownKitPrices(state.kitState)}
               unitPrice={meta.pricing.unitPrice}
               total={meta.pricing.total}
               kitQuantity={state.kitQuantity}

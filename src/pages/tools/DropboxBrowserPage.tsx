@@ -3,7 +3,7 @@ import { useDropboxFiles } from '@/hooks/intelligence';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Folder, File, ArrowUp, Image, RefreshCw, Cloud, Loader2, ChevronDown } from 'lucide-react';
+import { Folder, File, ArrowUp, Image, RefreshCw, Cloud } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { EdgeFallback } from '@/components/shared/EdgeFallback';
@@ -17,9 +17,6 @@ export default function DropboxBrowserPage() {
     error,
     checkConnection,
     listFiles,
-    loadMore,
-    hasMore,
-    isLoadingMore,
     navigateToFolder,
     navigateUp,
     retry,
@@ -191,26 +188,6 @@ export default function DropboxBrowserPage() {
                     )}
                   </div>
                 ))}
-              {hasMore && (
-                <div className="flex justify-center pt-3">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      void loadMore();
-                    }}
-                    disabled={isLoadingMore}
-                    data-testid="dropbox-load-more"
-                  >
-                    {isLoadingMore ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <ChevronDown className="mr-2 h-4 w-4" />
-                    )}
-                    Carregar mais arquivos
-                  </Button>
-                </div>
-              )}
             </div>
           )}
         </CardContent>

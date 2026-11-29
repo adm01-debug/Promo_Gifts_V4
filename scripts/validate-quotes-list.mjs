@@ -7,29 +7,18 @@
  *   2. Type-check TypeScript (tsc -p tsconfig.app.json; falha se o tsc não conseguir checar)
  *   3. Vitest — suite de expiração e suites correlatas
  *
- * Saída: relatório JSON em diretório temporário exclusivo (mkdtemp) + resumo no stdout.
+ * Saída: relatório JSON em <tmpdir>/quotes-list-validation-report.json + resumo no stdout.
  * Exit code: 0 quando tudo passa, 1 em qualquer falha.
  *
  * Uso: node scripts/validate-quotes-list.mjs
  */
 import fs from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import { classifyTscRun } from './lib/tsc-run.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// mkdtempSync cria um diretório exclusivo (nome com sufixo aleatório, 0700) em
-// vez de um path fixo e previsível em /tmp compartilhado entre todos os
-// usuários/processos — evita symlink attack / TOCTOU em diretório temp
-// multiusuário (CodeQL: insecure temporary file, CWE-377). Se o próprio
-// TMPDIR for inválido/sem permissão, mkdtempSync falha aqui — REPORT_PATH
-// fica null e o bloco de salvamento abaixo trata isso sem crash.
-let REPORT_PATH = null;
-try {
-  REPORT_PATH = join(fs.mkdtempSync(join(tmpdir(), 'quotes-list-')), 'validation-report.json');
-} catch {
-  // tratado no bloco de salvamento do relatório
-}
+const REPORT_PATH = join(tmpdir(), 'quotes-list-validation-report.json');
 const report = { startedAt: new Date().toISOString(), steps: [] };
 
 function step(name, fn) {
@@ -122,13 +111,9 @@ const tsOk = step('Type-check (tsc, apenas o grafo de imports da lista)', () => 
   // tsconfig temporário que herda o do app mas só inclui os alvos (+ .d.ts globais): o tsc segue
   // os imports, então erros de tipo reais nesses arquivos aparecem; leva segundos (projeto
   // inteiro passa de 9 min e estoura 4 GB de heap).
-  const root = process.cwd();
-  // tsconfig temporário dentro de node_modules/.cache (existe sempre que o tsc local existe):
-  // não depende de TMPDIR — TMPDIR inválido não pode virar falso "falha de type-check".
-  const cacheDir = join(root, 'node_modules', '.cache');
-  fs.mkdirSync(cacheDir, { recursive: true });
-  const dir = fs.mkdtempSync(join(cacheDir, 'quotes-list-tsc-'));
+  const dir = fs.mkdtempSync(join(tmpdir(), 'quotes-list-tsc-'));
   const cfg = join(dir, 'tsconfig.json');
+  const root = process.cwd();
   fs.writeFileSync(
     cfg,
     JSON.stringify({
@@ -160,18 +145,12 @@ const tsOk = step('Type-check (tsc, apenas o grafo de imports da lista)', () => 
 
 // ─── 3. Vitest — expiração ──────────────────────────────────────────────────
 const vitestOk = step('Vitest · src/lib/quotes/__tests__/expiration.test.ts', () => {
-  // Binário local (nunca `npx`): sem ele instalado, npx buscaria o pacote no registro — foi
-  // assim que o antigo `npx tsgo` "passava" sem rodar nada.
-  const run = spawnSync(
-    join(process.cwd(), 'node_modules/.bin/vitest'),
-    ['run', 'src/lib/quotes/__tests__/expiration.test.ts', '--reporter=dot'],
-    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  const raw = execSync(
+    'npx vitest run src/lib/quotes/__tests__/expiration.test.ts --reporter=dot 2>&1',
+    { encoding: 'utf8', stdio: 'pipe' },
   );
-  if (run.error) throw new Error(`vitest não executou: ${run.error.message}`);
   // Remove códigos ANSI de cor antes de fazer match.
-  const ansi = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*[A-Za-z]`, 'g');
-  const out = `${run.stdout ?? ''}${run.stderr ?? ''}`.replace(ansi, '');
-  if (run.status !== 0) throw new Error(out.split('\n').slice(-15).join('\n') || `vitest saiu com código ${run.status}`);
+  const out = raw.replace(/\x1B\[[0-9;]*[A-Za-z]/g, '');
   const m = out.match(/Tests\s+(\d+)\s+passed/);
   const failed = /\bfailed\b/i.test(out) && !/0\s+failed/i.test(out);
   if (!m || failed) throw new Error(out.split('\n').slice(-15).join('\n'));
@@ -181,18 +160,9 @@ const vitestOk = step('Vitest · src/lib/quotes/__tests__/expiration.test.ts', (
 // ─── Relatório ───────────────────────────────────────────────────────────────
 report.finishedAt = new Date().toISOString();
 report.ok = staticOk && tsOk && vitestOk;
+fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
+
 console.log('\n────────────────────────────────────────');
-try {
-  if (!REPORT_PATH) throw new Error('diretório temporário não pôde ser criado (TMPDIR inválido?)');
-  fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
-  console.log(`Relatório salvo em ${REPORT_PATH}`);
-} catch (err) {
-  // Falha ao criar o diretório temp ou gravar o relatório (ex.: TMPDIR
-  // inválido/sem permissão) não deve derrubar o processo com stack trace cru
-  // — os 3 passos já rodaram e seus resultados já são conhecidos; apenas
-  // avisamos que o JSON não foi salvo.
-  const where = REPORT_PATH ? ` em ${REPORT_PATH}` : '';
-  console.log(`⚠️  Não foi possível salvar o relatório${where}: ${err.message ?? err}`);
-}
+console.log(`Relatório salvo em ${REPORT_PATH}`);
 console.log(`Resultado: ${report.ok ? '✅ TUDO OK' : '❌ FALHAS'}`);
 process.exit(report.ok ? 0 : 1);

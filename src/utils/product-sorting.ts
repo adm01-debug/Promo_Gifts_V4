@@ -51,10 +51,7 @@ export function sortProducts(
   sortBy: string,
   options?: {
     promoSalesMap?: Map<string, number>;
-    supplierSalesMap?: ReadonlyMap<
-      string,
-      Pick<SupplierSalesEntry, 'turnoverScore' | 'velocity7d'>
-    >;
+    supplierSalesMap?: Map<string, SupplierSalesEntry>;
     skipSort?: boolean;
   },
 ): Product[] {

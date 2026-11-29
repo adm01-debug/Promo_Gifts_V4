@@ -7,10 +7,9 @@ import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import type { Quote } from '@/hooks/quotes';
 import { toast } from 'sonner';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { logger } from '@/lib/logger';
-import { normalizeBitrixQuoteId } from './QuoteBitrixSync';
 import { isValidQuoteTransition } from '@/lib/quote-status-config';
 import type { QuoteStatus } from '@/types/quote';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
@@ -53,7 +52,7 @@ export function buildWhatsAppUrl(quote: Quote, approvalLink: string | null): str
   ];
   if (quote.valid_until) {
     lines.push(
-      `📅 Válida até: ${format(parseISO(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
+      `📅 Válida até: ${format(new Date(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
     );
   }
   if (approvalLink) {
@@ -176,7 +175,9 @@ export async function handleSyncBitrix(params: {
   if (error || !data?.ok) throw new Error(data?.error || error?.message || 'Erro desconhecido');
 
   const result = data.result;
-  const bitrixQuoteIdFromResponse = normalizeBitrixQuoteId(result?.quote_id);
+  const parsedBitrixId = result?.quote_id ? Number(result.quote_id) : null;
+  const bitrixQuoteIdFromResponse =
+    parsedBitrixId && !isNaN(parsedBitrixId) ? String(parsedBitrixId) : null;
 
   // Only transition to 'sent' if the current status allows it — guard against
   // silently resetting terminal states (converted, cancelled) via Bitrix sync.
