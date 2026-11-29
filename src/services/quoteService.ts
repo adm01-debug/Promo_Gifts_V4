@@ -51,7 +51,7 @@ export const quoteService = {
       // rls-allow: escopo aplicado condicionalmente abaixo (self → seller_id; admin scope=all sem filtro); RLS reforça
       .from('quotes')
       .select(
-        'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,discount_approval_status,discount_approved_at,freight_plan,freight_mix_mode,show_freight_plan_to_client',
+        'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,discount_approval_status,discount_approved_at',
       )
       .order('created_at', { ascending: false })
       .limit(500);
@@ -74,7 +74,7 @@ export const quoteService = {
         // rls-allow: lookup por id; RLS (can_access_quote) valida ownership
         .from('quotes')
         .select(
-          'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,version,negotiation_markup_percent,real_subtotal,real_discount_percent,discount_approval_status,discount_approved_at,freight_plan,freight_mix_mode,show_freight_plan_to_client',
+          'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,version,negotiation_markup_percent,real_subtotal,real_discount_percent,discount_approval_status,discount_approved_at',
         )
         .eq('id', quoteId)
         .single(),
@@ -507,10 +507,9 @@ export const quoteService = {
   },
 
   async deleteQuote(quoteId: string) {
-    // rls-allow: DELETE por id; RLS (org_admins_delete_quotes) valida permissão
-    const { data, error } = await supabase.from('quotes').delete().eq('id', quoteId).select('id');
+    // rls-allow: DELETE por id; RLS (can_access_quote) valida ownership
+    const { error } = await supabase.from('quotes').delete().eq('id', quoteId);
     if (error) throw error;
-    if (!data?.length) throw new Error('Sem permissão para excluir este orçamento');
   },
 
   async fetchTechniques(): Promise<PersonalizationTechnique[]> {

@@ -1,7 +1,7 @@
 -- ==============================================================
 -- SCHEMA_LIVE.sql — dump do schema do projeto canônico
 -- Projeto: doufsxqlfjyuvxuezpln
--- Gerado em: 2026-11-27T20:01:05.127Z
+-- Gerado em: 2026-10-15T15:48:25.900Z
 -- Fonte: supabase db dump --linked
 -- ==============================================================
 
@@ -25,7 +25,7 @@ CREATE SCHEMA IF NOT EXISTS "analytics";
 ALTER SCHEMA "analytics" OWNER TO "postgres";
 
 
-COMMENT ON SCHEMA "analytics" IS 'Schema interno de objetos analíticos e materialized views. Não destinado à exposição direta pelo PostgREST; acesso conforme os privilégios do banco e as views/RPCs de consumo autorizadas.';
+COMMENT ON SCHEMA "analytics" IS 'Materialized views internas/analíticas. Não exposto via PostgREST. Acesso via views wrapper em public ou via service_role. Criado em T20 do redeploy 2026-05.';
 
 
 
@@ -35,17 +35,15 @@ CREATE SCHEMA IF NOT EXISTS "api";
 ALTER SCHEMA "api" OWNER TO "postgres";
 
 
-COMMENT ON SCHEMA "api" IS 'Namespace para objetos de banco específicos da camada API do projeto. Revisar privilégios e exposição via PostgREST antes de adicionar ou publicar objetos.';
-
-
-
 CREATE SCHEMA IF NOT EXISTS "cf_recon";
 
 
 ALTER SCHEMA "cf_recon" OWNER TO "postgres";
 
 
-COMMENT ON SCHEMA "cf_recon" IS 'Schema de reconciliação entre o inventário do Cloudflare Images e os metadados mantidos no banco. Contém mirror de imagens, execuções de crawl, métricas, fila de verificações e trilha de ações/remediações.';
+COMMENT ON SCHEMA "cf_recon" IS 'Schema de reconciliação Cloudflare Images × DB. Criado 2026-06-16 durante auditoria forense.
+Contém: cf_image (mirror CF), crawl_run (histórico de crawls), cf_ghost_check_queue (IDs suspeitos),
+action_log (log imutável de decisões), remediation (plano de remediações), metric_snapshot (KPIs).';
 
 
 
@@ -53,10 +51,6 @@ CREATE SCHEMA IF NOT EXISTS "classification_audit";
 
 
 ALTER SCHEMA "classification_audit" OWNER TO "postgres";
-
-
-COMMENT ON SCHEMA "classification_audit" IS 'Área de auditoria das sugestões de classificação de categorias. Guarda candidatos, sinais, pontuações e resultados intermediários para revisão; não substitui os vínculos canônicos em public.product_category_assignments.';
-
 
 
 CREATE EXTENSION IF NOT EXISTS "pg_cron" WITH SCHEMA "pg_catalog";
@@ -72,24 +66,10 @@ CREATE SCHEMA IF NOT EXISTS "internal";
 ALTER SCHEMA "internal" OWNER TO "postgres";
 
 
-COMMENT ON SCHEMA "internal" IS 'Namespace reservado para objetos internos específicos do projeto. Não tratar como contrato público da aplicação; revisar privilégios e dependências antes de expor ou alterar objetos neste schema.';
-
-
-
 CREATE EXTENSION IF NOT EXISTS "pg_net" WITH SCHEMA "extensions";
 
 
 
-
-
-
-CREATE SCHEMA IF NOT EXISTS "ops";
-
-
-ALTER SCHEMA "ops" OWNER TO "postgres";
-
-
-COMMENT ON SCHEMA "ops" IS 'Telemetria operacional interna (série histórica de tamanho, monitores de manutenção). Nunca exposta à API pública — criado em 20260916211500 para E30 do PLANO_DBA_CORRECOES_MELHORIAS_50_ETAPAS_2026-09-16.md.';
 
 
 
@@ -99,11 +79,7 @@ CREATE SCHEMA IF NOT EXISTS "prod_audit";
 ALTER SCHEMA "prod_audit" OWNER TO "postgres";
 
 
-COMMENT ON SCHEMA "prod_audit" IS 'Área de auditoria e suporte à classificação de produtos. Contém evidências de testes, regras e projeções de atributos/categorias usadas para revisar resultados de classificação; não é a fonte de verdade do catálogo de produção.';
-
-
-
-COMMENT ON SCHEMA "public" IS 'Schema principal da aplicação Promo Brindes. Contém o catálogo Gold, organizações, cotações, pedidos, usuários de aplicação e módulos operacionais. Tabelas acessadas pela API conforme configuração do PostgREST e políticas RLS; consultar os comentários de cada tabela/coluna para a semântica específica.';
+COMMENT ON SCHEMA "public" IS '@graphql({"max_rows": 30, "inflect_names": false})';
 
 
 
@@ -120,7 +96,7 @@ CREATE SCHEMA IF NOT EXISTS "supplier_stricker";
 ALTER SCHEMA "supplier_stricker" OWNER TO "postgres";
 
 
-COMMENT ON SCHEMA "supplier_stricker" IS 'Área de integração com o catálogo da Stricker/SPOT. Contém espelhos sincronizados da API do fornecedor, estruturas de staging, categorias externas e tabelas de apoio para mapear produtos, variantes, estoque, cores e personalização para o modelo canônico da aplicação.';
+COMMENT ON SCHEMA "supplier_stricker" IS 'Dados brutos sincronizados da API Stricker (SPOT Gifts Brasil)';
 
 
 
@@ -1023,154 +999,6 @@ $$;
 ALTER FUNCTION "public"."acquire_ai_quota"("_user_id" "uuid", "_function_name" "text", "_model" "text") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."admin_active_sessions"() RETURNS TABLE("user_id" "uuid", "email" "text", "session_id" "uuid", "session_created_at" timestamp with time zone, "session_updated_at" timestamp with time zone, "refreshed_at" timestamp with time zone, "not_after" timestamp with time zone, "ip" "text", "user_agent" "text", "live_refresh_token" boolean)
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
-    AS $$
-BEGIN
-  IF NOT public.has_role(auth.uid(), 'dev'::public.app_role) THEN
-    RAISE EXCEPTION 'insufficient_privilege: requer role dev'
-      USING ERRCODE = '42501';
-  END IF;
-
-  -- Espelha mfaAal2 da rota: claim aal do JWT já verificado pelo PostgREST.
-  IF coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' THEN
-    RAISE EXCEPTION 'insufficient_privilege: requer sessão AAL2'
-      USING ERRCODE = '42501';
-  END IF;
-
-  RETURN QUERY
-  SELECT
-    u.id,
-    u.email::text,
-    s.id,
-    s.created_at,
-    s.updated_at,
-    s.refreshed_at::timestamptz,
-    s.not_after,
-    s.ip::text,
-    s.user_agent,
-    (
-      EXISTS (
-        SELECT 1
-        FROM auth.refresh_tokens rt
-        WHERE rt.session_id = s.id
-          AND rt.revoked IS NOT TRUE
-      )
-      -- Refresh tokens v2 vivem na própria sessão (hmac_key + counter),
-      -- sem linha em auth.refresh_tokens.
-      OR s.refresh_token_hmac_key IS NOT NULL
-    ) AS live_refresh_token
-  FROM auth.users u
-  JOIN auth.sessions s ON s.user_id = u.id
-  WHERE s.not_after IS NULL OR s.not_after > now()
-  ORDER BY s.updated_at DESC NULLS LAST;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."admin_active_sessions"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."admin_active_sessions"() IS 'Lista sessões ativas de auth.users (dev + aal2). Painel: /admin/sessoes.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."admin_execute_role_migration_batch"("_label" "text", "_reason" "text", "_items" "jsonb", "_dry_run" boolean DEFAULT false) RETURNS "uuid"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
-    AS $$
-BEGIN
-  IF NOT public.has_role(auth.uid(), 'dev'::public.app_role) THEN
-    RAISE EXCEPTION 'insufficient_privilege: requer role dev'
-      USING ERRCODE = '42501';
-  END IF;
-
-  -- Espelha mfaAal2 da rota: claim aal do JWT já verificado pelo PostgREST.
-  IF coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' THEN
-    RAISE EXCEPTION 'insufficient_privilege: requer sessão AAL2'
-      USING ERRCODE = '42501';
-  END IF;
-
-  RETURN public.execute_role_migration_batch(_label, _reason, _items, _dry_run);
-END;
-$$;
-
-
-ALTER FUNCTION "public"."admin_execute_role_migration_batch"("_label" "text", "_reason" "text", "_items" "jsonb", "_dry_run" boolean) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."admin_execute_role_migration_batch"("_label" "text", "_reason" "text", "_items" "jsonb", "_dry_run" boolean) IS 'Executa lote de migração de papéis (dev + aal2) via execute_role_migration_batch. Tela: /admin/seguranca/migracao-papeis.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."admin_revoke_user_sessions"("_user_id" "uuid") RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
-    AS $_$
-BEGIN
-  IF NOT public.has_role(auth.uid(), 'dev'::public.app_role) THEN
-    RAISE EXCEPTION 'insufficient_privilege: requer role dev'
-      USING ERRCODE = '42501';
-  END IF;
-  IF coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' THEN
-    RAISE EXCEPTION 'insufficient_privilege: requer sessão AAL2'
-      USING ERRCODE = '42501';
-  END IF;
-
-  -- Paridade com o 400 da edge manage-users (revoke_sessions): a RPC
-  -- revoga TODAS as sessões do alvo, incluindo a do próprio chamador —
-  -- quem quer derrubar só as outras sessões deve usar o logout normal.
-  IF _user_id = auth.uid() THEN
-    RAISE EXCEPTION 'self_revocation_denied: use o logout em outros dispositivos'
-      USING ERRCODE = '42501';
-  END IF;
-
-  UPDATE auth.refresh_tokens rt
-     SET revoked = true
-    FROM auth.sessions s
-   WHERE rt.session_id = s.id
-     AND s.user_id = _user_id;
-
-  UPDATE auth.sessions
-     SET refresh_token_hmac_key = NULL
-   WHERE user_id = _user_id;
-
-  PERFORM public.revoke_all_user_tokens(_user_id);
-
-  -- Trilha no DB: a edge audita a camada de aplicação (source distinto),
-  -- aqui fica a evidência da revogação efetiva, cobrindo também chamada
-  -- direta via PostgREST. Falha não aborta a revogação.
-  BEGIN
-    INSERT INTO public.admin_audit_log
-      (user_id, action, resource_type, resource_id, status, source,
-       details, ip_address)
-    VALUES (
-      auth.uid(),
-      'session.revoke_all',
-      'auth',
-      _user_id::text,
-      'success',
-      'db:admin_revoke_user_sessions',
-      jsonb_build_object('target_user_id', _user_id, 'scope', 'global'),
-      btrim(substring(
-        NULLIF(current_setting('request.headers', true), '')::jsonb
-          ->> 'x-forwarded-for'
-        from '([^,]+)$')));
-  EXCEPTION WHEN OTHERS THEN
-    RAISE WARNING 'admin_revoke_user_sessions: audit insert failed: %', SQLERRM;
-  END;
-END;
-$_$;
-
-
-ALTER FUNCTION "public"."admin_revoke_user_sessions"("_user_id" "uuid") OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."admin_revoke_user_sessions"("_user_id" "uuid") IS 'Revoga refresh tokens + marca revogação (dev + aal2, sem self, com auditoria no DB). Painel: /admin/sessoes.';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."apply_transform"("p_value" "text", "p_transform_type" character varying, "p_transform_config" "jsonb" DEFAULT NULL::"jsonb") RETURNS "text"
     LANGUAGE "plpgsql" IMMUTABLE
     SET "search_path" TO 'public'
@@ -1709,9 +1537,6 @@ CREATE OR REPLACE FUNCTION "public"."audit_security_definer_acl"() RETURNS TABLE
            ) OR (
              p.proname = 'get_sitemap_public'
              AND pg_get_function_identity_arguments(p.oid) = 'p_limit integer, p_offset integer'
-           ) OR (
-             p.proname = 'request_password_reset'
-             AND pg_get_function_identity_arguments(p.oid) = 'p_email text'
            )) AS public_intent,
            (p.proname IN (
              'fn_video_queue_next','fn_xbz_enqueue_videos','fn_xbz_link_video',
@@ -1751,13 +1576,10 @@ CREATE OR REPLACE FUNCTION "public"."audit_security_definer_acl"() RETURNS TABLE
   acl_expanded AS (
     SELECT d.oid, d.proname, d.args, d.is_trigger,
            d.public_intent, d.anon_pipeline, d.anon_edge, d.anon_mcp, d.catalog_intent,
-           CASE WHEN a.grantee = 0 THEN '-'
-                ELSE pg_get_userbyid(a.grantee)
-           END AS grantee
+           a.grantee::regrole::text AS grantee
     FROM defs d
     LEFT JOIN LATERAL (SELECT (aclexplode(d.proacl)).grantee) a ON true
     WHERE a.grantee IS NOT NULL
-      AND (a.grantee = 0 OR EXISTS (SELECT 1 FROM pg_catalog.pg_roles r WHERE r.oid = a.grantee))
   )
   SELECT proname, args, 'PUBLIC has EXECUTE'::text, 'PUBLIC'::text
   FROM acl_expanded
@@ -1779,7 +1601,7 @@ $$;
 ALTER FUNCTION "public"."audit_security_definer_acl"() OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."audit_security_definer_acl"() IS 'Retorna funções SECURITY DEFINER em public acessíveis por roles indevidos. Cast seguro via pg_get_userbyid() — tolera roles removidas sem lançar exceção.';
+COMMENT ON FUNCTION "public"."audit_security_definer_acl"() IS 'Read-only SECURITY DEFINER ACL audit; exact-signature public endpoint allowlist aligned 2026-09-09.';
 
 
 
@@ -2543,7 +2365,7 @@ ALTER FUNCTION "public"."check_auth_throttling"("_email" "text", "_ip" "text") O
 
 CREATE OR REPLACE FUNCTION "public"."check_edge_rate_limit"("p_key" "text", "p_window_ms" integer, "p_max_requests" integer) RETURNS TABLE("allowed" boolean, "remaining" integer, "reset_at" timestamp with time zone)
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
     v_now TIMESTAMP WITH TIME ZONE := now();
@@ -2714,7 +2536,7 @@ ALTER FUNCTION "public"."check_ip_access"("_ip" "text") OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."check_login_rate_limit"("_email" "text", "_ip" "text" DEFAULT NULL::"text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'extensions'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   _max_failures int := 5;
@@ -3144,26 +2966,19 @@ CREATE TABLE IF NOT EXISTS "public"."optimization_queue" (
 ALTER TABLE "public"."optimization_queue" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."optimization_queue" IS 'Fila de propostas de otimização operacional, com prioridade, categoria, status, guardrail e resultado/erro da execução.';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."claim_next_optimization"() RETURNS "public"."optimization_queue"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
+    SET "search_path" TO 'public'
     AS $$
 DECLARE
   claimed public.optimization_queue;
 BEGIN
-  IF NOT public.is_dev((SELECT auth.uid())) THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  IF NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'forbidden';
   END IF;
-
-  -- Bloqueia se já existe um running
   IF EXISTS (SELECT 1 FROM public.optimization_queue WHERE status = 'running') THEN
     RETURN NULL;
   END IF;
-
   UPDATE public.optimization_queue
      SET status = 'running', started_at = now()
    WHERE id = (
@@ -3174,17 +2989,12 @@ BEGIN
       FOR UPDATE SKIP LOCKED
    )
    RETURNING * INTO claimed;
-
   RETURN claimed;
 END;
 $$;
 
 
 ALTER FUNCTION "public"."claim_next_optimization"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."claim_next_optimization"() IS 'Fila de otimização (UI dev /admin/telemetria). Guarda interna is_dev(); EXECUTE: authenticated, service_role. Ver 20261112120500.';
-
 
 
 CREATE OR REPLACE FUNCTION "public"."claim_webhook_delivery"("p_webhook_id" "uuid", "p_payload_hash" "text") RETURNS boolean
@@ -7793,19 +7603,6 @@ $$;
 ALTER FUNCTION "public"."cleanup_discount_test_data"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."cleanup_expired_auth_sessions"() RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-BEGIN
-  DELETE FROM auth.sessions WHERE created_at < NOW() - INTERVAL '30 days';
-END;
-$$;
-
-
-ALTER FUNCTION "public"."cleanup_expired_auth_sessions"() OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."cleanup_expired_collection_trash"() RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -7819,7 +7616,7 @@ ALTER FUNCTION "public"."cleanup_expired_collection_trash"() OWNER TO "postgres"
 
 CREATE OR REPLACE FUNCTION "public"."cleanup_expired_edge_rate_limits"() RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 BEGIN
     DELETE FROM public.edge_rate_limits WHERE reset_at < now();
@@ -8441,20 +8238,18 @@ ALTER FUNCTION "public"."compare_quote_versions"("_quote_id" "uuid", "_version_a
 
 CREATE OR REPLACE FUNCTION "public"."complete_optimization"("_id" "uuid", "_status" "text", "_notes" "text" DEFAULT NULL::"text", "_guardrail_status" "text" DEFAULT NULL::"text", "_result" "jsonb" DEFAULT NULL::"jsonb", "_error" "text" DEFAULT NULL::"text") RETURNS "public"."optimization_queue"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
+    SET "search_path" TO 'public'
     AS $$
 DECLARE
   updated public.optimization_queue;
-  duration integer;
+  duration int;
 BEGIN
-  IF NOT public.is_dev((SELECT auth.uid())) THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  IF NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'forbidden';
   END IF;
-
-  IF _status NOT IN ('done', 'failed', 'skipped', 'blocked') THEN
+  IF _status NOT IN ('done','failed','skipped','blocked') THEN
     RAISE EXCEPTION 'invalid status: %', _status;
   END IF;
-
   UPDATE public.optimization_queue
      SET status = _status,
          finished_at = now(),
@@ -8463,26 +8258,18 @@ BEGIN
          guardrail_status = COALESCE(_guardrail_status, guardrail_status)
    WHERE id = _id
    RETURNING * INTO updated;
-
   IF updated.id IS NULL THEN
     RAISE EXCEPTION 'optimization not found';
   END IF;
-
   duration := EXTRACT(EPOCH FROM (updated.finished_at - COALESCE(updated.started_at, updated.finished_at))) * 1000;
-
   INSERT INTO public.optimization_queue_runs (queue_id, status, notes, guardrail_status, duration_ms, executed_by)
-  VALUES (_id, _status, _notes, _guardrail_status, duration, (SELECT auth.uid()));
-
+  VALUES (_id, _status, _notes, _guardrail_status, duration, auth.uid());
   RETURN updated;
 END;
 $$;
 
 
 ALTER FUNCTION "public"."complete_optimization"("_id" "uuid", "_status" "text", "_notes" "text", "_guardrail_status" "text", "_result" "jsonb", "_error" "text") OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."complete_optimization"("_id" "uuid", "_status" "text", "_notes" "text", "_guardrail_status" "text", "_result" "jsonb", "_error" "text") IS 'Fila de otimização (UI dev /admin/telemetria). Guarda interna is_dev(); EXECUTE: authenticated, service_role. Ver 20261112120500.';
-
 
 
 CREATE OR REPLACE FUNCTION "public"."complete_xbz_image_import"("p_staging_id" "uuid", "p_cloudflare_id" character varying, "p_product_id" "uuid" DEFAULT NULL::"uuid", "p_variant_id" "uuid" DEFAULT NULL::"uuid") RETURNS "uuid"
@@ -8955,12 +8742,7 @@ CREATE TABLE IF NOT EXISTS "public"."quotes" (
     "contact_id" "uuid",
     "discount_approval_status" "text",
     "discount_approved_at" timestamp with time zone,
-    "freight_plan" "jsonb",
-    "freight_mix_mode" "text",
-    "show_freight_plan_to_client" boolean DEFAULT false NOT NULL,
     CONSTRAINT "chk_quotes_discount_approval_status" CHECK ((("discount_approval_status" IS NULL) OR ("discount_approval_status" = ANY (ARRAY['pending'::"text", 'approved'::"text", 'rejected'::"text", 'expired'::"text"])))),
-    CONSTRAINT "quotes_freight_mix_mode_check" CHECK ((("freight_mix_mode" IS NULL) OR ("freight_mix_mode" = ANY (ARRAY['misturar'::"text", 'separar'::"text"])))),
-    CONSTRAINT "quotes_freight_plan_shape_check" CHECK ((("freight_plan" IS NULL) OR (("jsonb_typeof"("freight_plan") = 'object'::"text") AND ("pg_column_size"("freight_plan") < 262144)))),
     CONSTRAINT "valid_discount_amount_nonnegative" CHECK ((("discount_amount" IS NULL) OR ("discount_amount" >= (0)::numeric))),
     CONSTRAINT "valid_discount_percent_range" CHECK ((("discount_percent" IS NULL) OR (("discount_percent" >= (0)::numeric) AND ("discount_percent" <= (100)::numeric)))),
     CONSTRAINT "valid_negotiation_markup_range" CHECK ((("negotiation_markup_percent" IS NULL) OR (("negotiation_markup_percent" >= (0)::numeric) AND ("negotiation_markup_percent" <= (50)::numeric)))),
@@ -8980,71 +8762,23 @@ ALTER TABLE ONLY "public"."quotes" REPLICA IDENTITY FULL;
 ALTER TABLE "public"."quotes" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."quotes" IS 'Orçamentos comerciais e seu ciclo de vida: status operacional, etapa de funil, itens, condições, aprovação de desconto e conversão em pedido. Os itens ficam em public.quote_items. Subtotais reais e apresentados diferenciam markup interno; frete e impostos são campos separados.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."stage" IS 'Etapa comercial recomendada do funil, distinta de quotes.status (estado operacional). Vocabulário recomendado: elaboration (preparação; valor padrão atual), internal_approval (aprovação interna), sent_to_client (enviado ao cliente), negotiation (negociação/revisões), won (ganho; normalmente aprovado ou convertido em pedido) e lost (encerrado sem conversão). Documentação apenas: a coluna não possui CHECK e valores adicionais não são bloqueados pelo banco.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."subtotal" IS 'Subtotal comercial dos produtos/itens do orçamento em BRL (reais, com centavos; não centavos inteiros). Exclui frete e impostos, registrados separadamente. O subtotal apresentado pode refletir negotiation_markup_percent; real_subtotal registra a base interna sem esse markup. Convenção documental: subtotal antes do desconto global do orçamento.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."discount_amount" IS 'Valor monetário do desconto global do orçamento, em BRL (reais com centavos), separado de discount_percent. Convention: subtrair do subtotal ao obter o total; não inclui frete nem impostos.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."shipping_cost" IS 'Custo de frete do orçamento em BRL (reais com centavos), mantido separado do subtotal dos produtos.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."tax_amount" IS 'Valor total de impostos do orçamento em BRL (reais com centavos), mantido separado do subtotal dos produtos e do frete.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."total" IS 'Total comercial recomendado em BRL (reais com centavos): subtotal - discount_amount + shipping_cost + tax_amount. Documentação da regra de negócio; a coluna não é gerada nem possui constraint que imponha essa fórmula.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."payment_terms" IS 'Condição comercial de pagamento em texto livre. Formatos recomendados: avista, N dias, N/N/... dias (ex.: 30/60/90 dias) ou sob consulta. Manter condições negociadas legíveis; não é um enum e não possui CHECK.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."converted_to_order_id" IS 'Referência lógica ao pedido criado a partir deste orçamento. O schema atual não declara FK para converted_to_order_id; não presumir integridade referencial imposta pelo banco.';
-
-
-
 COMMENT ON COLUMN "public"."quotes"."seller_id" IS '[Etapa 7] Espelho de created_by. Hook applySellerScope filtra por seller_id por padrão. Sincronizado via trigger.';
 
 
 
-COMMENT ON COLUMN "public"."quotes"."discount_percent" IS 'Percentual de desconto comercial apresentado ao cliente (0–100), aplicado sobre a base comercial do orçamento; distinto do valor monetário discount_amount e do markup interno negotiation_markup_percent.';
+COMMENT ON COLUMN "public"."quotes"."discount_percent" IS 'Desconto exposto ao cliente (% sobre subtotal). Coexiste com discount_percentage legacy — código novo usa discount_percent.';
 
 
 
-COMMENT ON COLUMN "public"."quotes"."negotiation_markup_percent" IS 'Percentual de markup interno de negociação. Pode elevar o subtotal apresentado; é interno, não deve ser exposto ao cliente nem confundido com imposto ou desconto.';
+COMMENT ON COLUMN "public"."quotes"."negotiation_markup_percent" IS 'Markup INTERNO 0–50%. Infla subtotal apresentado para criar margem psicológica de desconto. NUNCA exposto ao cliente.';
 
 
 
-COMMENT ON COLUMN "public"."quotes"."real_subtotal" IS 'Subtotal real dos produtos em BRL, antes de qualquer markup de negociação. Campo interno calculado pela aplicação/trigger; não inclui frete nem impostos.';
+COMMENT ON COLUMN "public"."quotes"."real_subtotal" IS 'Subtotal real (sem markup de negociação). Calculado por trigger no cutover. Read-only.';
 
 
 
-COMMENT ON COLUMN "public"."quotes"."real_discount_percent" IS 'Percentual de desconto efetivo calculado em relação a real_subtotal; campo interno usado na validação da alçada do vendedor, distinto do desconto mostrado ao cliente.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."delivery_time" IS 'Prazo estimado/prometido para exibição em texto: imediato, N dias úteis, N a M dias úteis ou sob consulta. Para prazo numérico usar estimated_delivery_days; não confundir com estimated_delivery_date do pedido.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."shipping_type" IS 'Modalidade/responsabilidade do frete. Valores permitidos pelo CHECK desta coluna: cif, fob, fob_pre (FOB com custo pré-negociado). Não confundir com shipping_method.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."shipping_method" IS 'Meio de transporte recomendado: correios, transportadora, retirada, motoboy, entrega_propria ou outro. Descreve como será a entrega; shipping_type descreve a responsabilidade/modalidade do frete.';
+COMMENT ON COLUMN "public"."quotes"."real_discount_percent" IS 'Desconto efetivo real vs real_subtotal. Validado contra alçada do vendedor. Read-only.';
 
 
 
@@ -9056,23 +8790,7 @@ COMMENT ON COLUMN "public"."quotes"."is_latest_version" IS 'Wave 3.2.C 2026-05-2
 
 
 
-COMMENT ON COLUMN "public"."quotes"."payment_method" IS 'Forma de pagamento recomendada: pix, boleto, credit_card, bank_transfer, cash ou other; usar códigos minúsculos. Documentação apenas: coluna text sem CHECK, portanto não é enum fechado.';
-
-
-
 COMMENT ON COLUMN "public"."quotes"."contact_id" IS 'ID do contato no CRM externo (pgxfvjmuubtbowutlide). Sem FK — banco externo.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."freight_plan" IS 'Plano de volumes do frete calculado no orÃ§amento (objeto JSON com version, itemsHash, computedAt, caixas e totais). NULL = orÃ§amento sem plano calculado. Objeto com menos de 256 KB.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."freight_mix_mode" IS 'Escolha do vendedor para o frete: misturar produtos na mesma caixa ou separar. NULL = sem escolha. Produto marcado como "nÃ£o mistura" vence esta escolha.';
-
-
-
-COMMENT ON COLUMN "public"."quotes"."show_freight_plan_to_client" IS 'true = o bloco "Volumes estimados para transporte" aparece no PDF e na proposta do cliente. PadrÃ£o false: o plano Ã© interno.';
 
 
 
@@ -9095,20 +8813,6 @@ DECLARE
   _product_id uuid;
   _artwork_urls jsonb;
   _updated_count integer;
-  -- KM2-099: revalidação servidor
-  _box_id uuid;
-  _box_max_weight_kg numeric;
-  _items_weight_g bigint := 0;
-  _item_weight_g integer;
-  _used_liters numeric := 0;
-  _fit record;
-  _line_volume numeric;
-  _line_product_id uuid;
-  _line_name text;
-  _line_qty integer;
-  _violations text[] := '{}';
-  _it jsonb;
-  _idx integer;
 BEGIN
   IF _actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote'
@@ -9162,80 +8866,6 @@ BEGIN
     RETURN _quote_result;
   END IF;
 
-  -- ------------------------------------------------------------------
-  -- KM2-099: revalidação física do kit montado.
-  -- A caixa entra como linha com product_type='packaging' (sort_order=0 no
-  -- front); os itens vêm em seguida. Espelha a semântica de peso
-  -- (summarizeKitWeight) e de encaixe (validateKitFitsForQuote) que o
-  -- front aplica antes de chamar a RPC.
-  -- ------------------------------------------------------------------
-
-  -- 1) Identifica a caixa (primeira linha packaging) e sua carga útil.
-  SELECT p.id, p.box_weight_kg
-    INTO _box_id, _box_max_weight_kg
-    FROM jsonb_array_elements(_items) AS j(item)
-    JOIN public.products p ON p.id = nullif(j.item->>'product_id','')::uuid
-   WHERE p.product_type = 'packaging'
-   ORDER BY coalesce(nullif(j.item->>'sort_order','')::integer, 0)
-   LIMIT 1;
-
-  -- 2) Acumula peso e encaixe linha a linha, na ordem do payload.
-  FOR _it, _idx IN
-    SELECT value, ordinality
-    FROM jsonb_array_elements(_items) WITH ORDINALITY
-  LOOP
-    _line_product_id := nullif(_it->>'product_id','')::uuid;
-    _line_name := coalesce(_it->>'product_name','Item');
-    _line_qty := greatest(1, coalesce(nullif(_it->>'quantity','')::integer, 1));
-    IF _line_product_id IS NULL THEN
-      CONTINUE;
-    END IF;
-
-    -- Peso: a caixa é o limite, não soma. Só soma peso conhecido (>0).
-    IF _line_product_id IS DISTINCT FROM _box_id THEN
-      SELECT max(p.weight_g)
-        INTO _item_weight_g
-        FROM public.products p
-       WHERE p.id = _line_product_id;
-      IF _item_weight_g IS NOT NULL AND _item_weight_g > 0 THEN
-        _items_weight_g := _items_weight_g + (_item_weight_g::bigint * _line_qty::bigint);
-      END IF;
-    END IF;
-
-    -- Encaixe: mesmo loop sequencial do cliente; falha comprovada bloqueia.
-    IF _box_id IS NOT NULL AND _line_product_id IS DISTINCT FROM _box_id THEN
-      SELECT * INTO _fit
-        FROM public.fn_check_item_fits(_box_id, _line_product_id, _used_liters);
-      _line_volume := coalesce(_fit.product_volume, 0) * _line_qty;
-      IF _fit.fits = FALSE
-         OR (_line_qty > 1 AND _fit.fits IS NOT NULL
-             AND (_used_liters + _line_volume) > coalesce(_fit.packaging_volume, 0)) THEN
-        _violations := array_append(_violations,
-          format('%s (cabe: %s, volume: %sL)',
-                 _line_name,
-                 coalesce(_fit.fits::text, 'sem dados'),
-                 round(coalesce(_line_volume,0), 2)));
-      END IF;
-      _used_liters := _used_liters + _line_volume;
-    END IF;
-  END LOOP;
-
-  -- Violação comprovada de encaixe: rejeita (fail-closed p/ violação
-  -- determinística; dados ausentes seguem fail-open como no front).
-  IF _box_id IS NOT NULL AND cardinality(_violations) > 0 THEN
-    RAISE EXCEPTION 'Kit nao cabe fisicamente na embalagem selecionada (KM2-099): %',
-      array_to_string(_violations, '; ')
-      USING ERRCODE = 'P0001';
-  END IF;
-
-  -- Sobrepeso comprovado (maxWeight = box_weight_kg*1000, mesma regra do front).
-  IF _box_max_weight_kg IS NOT NULL
-     AND _items_weight_g > floor(_box_max_weight_kg * 1000)::bigint THEN
-    RAISE EXCEPTION 'Peso dos itens (% kg) excede a carga util da caixa (% kg) (KM2-099)',
-      round(_items_weight_g / 1000.0, 1), round(_box_max_weight_kg, 1)
-      USING ERRCODE = 'P0001';
-  END IF;
-
   SELECT * INTO _quote_result
   FROM public.create_quote_transactional(_quote, _items);
 
@@ -9275,13 +8905,13 @@ BEGIN
     SET artwork_urls = _artwork_urls,
         product_variant_id = _variant_id
     WHERE quote_id = _quote_result.id
-      AND sort_order = coalesce(nullif(_item->>'sort_order','')::integer, _ordinality::integer - 1)
+      AND sort_order = coalesce(nullif(_item->>'sort_order', '')::integer, _ordinality::integer - 1)
       AND product_id IS NOT DISTINCT FROM _product_id;
 
     GET DIAGNOSTICS _updated_count = ROW_COUNT;
     IF _updated_count <> 1 THEN
       RAISE EXCEPTION 'Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)',
-        coalesce(nullif(_item->>'sort_order','')::integer, _ordinality::integer - 1),
+        coalesce(nullif(_item->>'sort_order', '')::integer, _ordinality::integer - 1),
         _product_id
         USING ERRCODE = '23505';
     END IF;
@@ -9298,7 +8928,7 @@ $$;
 ALTER FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") IS 'Idempotent Kit Maker quote writer; persists Kit context, artwork URLs, the selected catalog variant and revalidates weight/fit server-side (KM2-099).';
+COMMENT ON FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") IS 'Idempotent Kit Maker quote writer; persists Kit context, artwork URLs and the selected catalog variant.';
 
 
 
@@ -9627,7 +9257,6 @@ BEGIN
     seller_id, created_by, organization_id, status,
     subtotal, discount_percent, discount_amount, total, negotiation_markup_percent,
     payment_method, payment_terms, delivery_time, shipping_type, shipping_cost,
-    freight_plan, freight_mix_mode, show_freight_plan_to_client,
     notes, internal_notes, valid_until
   )
   VALUES (
@@ -9653,9 +9282,6 @@ BEGIN
     _quote->>'delivery_time',
     _quote->>'shipping_type',
     coalesce((_quote->>'shipping_cost')::numeric, 0),
-    CASE WHEN _quote ? 'freight_plan' THEN nullif(_quote->>'freight_plan', '')::jsonb END,
-    nullif(_quote->>'freight_mix_mode', ''),
-    coalesce((_quote->>'show_freight_plan_to_client')::boolean, false),
     _quote->>'notes',
     _quote->>'internal_notes',
     nullif(_quote->>'valid_until', '')::date
@@ -10375,51 +10001,6 @@ $$;
 ALTER FUNCTION "public"."enforce_password_reset_rate_limit"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."enforce_quote_comment_mutation"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $$
-DECLARE
-  parent_parent_id uuid;
-BEGIN
-  NEW.content := pg_catalog.btrim(NEW.content, E' \t\n\r\v\f' || U&'\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF');
-  IF TG_OP = 'INSERT' THEN
-    NEW.created_at := pg_catalog.statement_timestamp();
-    NEW.updated_at := NEW.created_at;
-    NEW.is_edited := false;
-    IF NEW.parent_id IS NOT NULL THEN
-      SELECT c.parent_id INTO parent_parent_id
-      FROM public.quote_comments c
-      WHERE c.id = NEW.parent_id AND c.quote_id = NEW.quote_id;
-      IF NOT FOUND THEN
-        RAISE EXCEPTION 'Parent comment is not visible in this quote'
-          USING ERRCODE = '23503', CONSTRAINT = 'quote_comments_parent_quote_fkey';
-      END IF;
-      IF parent_parent_id IS NOT NULL THEN
-        RAISE EXCEPTION 'Replies must reference a root comment'
-          USING ERRCODE = '23514', CONSTRAINT = 'quote_comments_root_parent_check';
-      END IF;
-    END IF;
-  ELSE
-    IF NEW.id IS DISTINCT FROM OLD.id
-      OR NEW.quote_id IS DISTINCT FROM OLD.quote_id
-      OR NEW.user_id IS DISTINCT FROM OLD.user_id
-      OR NEW.parent_id IS DISTINCT FROM OLD.parent_id
-      OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
-      RAISE EXCEPTION 'Comment identity, author, quote and thread cannot be changed'
-        USING ERRCODE = '23514', CONSTRAINT = 'quote_comments_immutable_fields_check';
-    END IF;
-    NEW.updated_at := pg_catalog.statement_timestamp();
-    NEW.is_edited := OLD.is_edited OR (NEW.content IS DISTINCT FROM OLD.content);
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."enforce_quote_comment_mutation"() OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."enforce_seller_cart_limit"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
@@ -10471,29 +10052,23 @@ ALTER FUNCTION "public"."enforce_user_id_owner"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."enqueue_optimization"("_title" "text", "_description" "text" DEFAULT NULL::"text", "_category" "text" DEFAULT 'performance'::"text", "_priority" integer DEFAULT 100) RETURNS "uuid"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
+    SET "search_path" TO 'public'
     AS $$
 DECLARE
   new_id uuid;
 BEGIN
-  IF NOT public.is_dev((SELECT auth.uid())) THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  IF NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'forbidden';
   END IF;
-
   INSERT INTO public.optimization_queue (title, description, category, priority, created_by)
-  VALUES (_title, _description, COALESCE(_category, 'performance'), COALESCE(_priority, 100), (SELECT auth.uid()))
+  VALUES (_title, _description, COALESCE(_category,'performance'), COALESCE(_priority,100), auth.uid())
   RETURNING id INTO new_id;
-
   RETURN new_id;
 END;
 $$;
 
 
 ALTER FUNCTION "public"."enqueue_optimization"("_title" "text", "_description" "text", "_category" "text", "_priority" integer) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."enqueue_optimization"("_title" "text", "_description" "text", "_category" "text", "_priority" integer) IS 'Fila de otimização (UI dev /admin/telemetria). Guarda interna is_dev(); EXECUTE: authenticated, service_role. Ver 20261112120500.';
-
 
 
 CREATE OR REPLACE FUNCTION "public"."ensure_default_favorite_list"("_user_id" "uuid") RETURNS "uuid"
@@ -11955,526 +11530,15 @@ Uso: SELECT fn_adicionar_mapeamento_fornecedor(
 
 
 
-CREATE OR REPLACE FUNCTION "public"."fn_admin_ai_quota_summary"("_search" "text" DEFAULT NULL::"text", "_limit" integer DEFAULT 200) RETURNS TABLE("user_id" "uuid", "email" "text", "role" "text", "monthly_limit" integer, "is_unlimited" boolean, "used_this_month" integer, "remaining" integer, "success_month" integer, "error_month" integer, "pending_count" integer, "last_activity" timestamp with time zone)
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-DECLARE
-  v_limit integer := LEAST(GREATEST(COALESCE(_limit, 200), 1), 500);
-  v_search text := NULLIF(btrim(COALESCE(_search, '')), '');
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501';
-  END IF;
-
-  IF NOT public.is_admin_or_above(auth.uid()) THEN
-    RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501';
-  END IF;
-
-  RETURN QUERY
-  WITH resumo AS (
-    SELECT
-      ur.user_id,
-      u.email::text AS email,
-      ur.role::text AS role,
-      COALESCE(aq.monthly_limit, 0)              AS monthly_limit,
-      COALESCE(aq.is_unlimited, false)           AS is_unlimited,
-      COALESCE(SUM(
-        CASE WHEN al.status != 'error'
-                  AND al.created_at >= date_trunc('month', NOW())
-                  AND (al.status != 'pending' OR al.created_at >= NOW() - INTERVAL '5 minutes')
-             THEN 1 ELSE 0 END
-      ), 0)::int                                 AS used_this_month,
-      CASE
-        WHEN COALESCE(aq.is_unlimited, false) THEN -1
-        ELSE GREATEST(0, COALESCE(aq.monthly_limit, 0) -
-          COALESCE(SUM(
-            CASE WHEN al.status != 'error'
-                      AND al.created_at >= date_trunc('month', NOW())
-                      AND (al.status != 'pending' OR al.created_at >= NOW() - INTERVAL '5 minutes')
-                 THEN 1 ELSE 0 END
-          ), 0)::int)
-      END                                        AS remaining,
-      COALESCE(SUM(
-        CASE WHEN al.status = 'success'
-                  AND al.created_at >= date_trunc('month', NOW())
-             THEN 1 ELSE 0 END
-      ), 0)::int                                 AS success_month,
-      COALESCE(SUM(
-        CASE WHEN al.status = 'error'
-                  AND al.created_at >= date_trunc('month', NOW())
-             THEN 1 ELSE 0 END
-      ), 0)::int                                 AS error_month,
-      COALESCE(SUM(
-        CASE WHEN al.status = 'pending' THEN 1 ELSE 0 END
-      ), 0)::int                                 AS pending_count,
-      MAX(al.updated_at)                         AS last_activity
-    FROM public.user_roles ur
-    JOIN auth.users u ON u.id = ur.user_id AND u.deleted_at IS NULL
-    LEFT JOIN public.ai_usage_quotas aq ON aq.role = ur.role
-    LEFT JOIN public.ai_usage_logs al ON al.user_id = ur.user_id
-    GROUP BY ur.user_id, u.email, ur.role, aq.monthly_limit, aq.is_unlimited
-  )
-  SELECT
-    r.user_id, r.email, r.role, r.monthly_limit, r.is_unlimited, r.used_this_month,
-    r.remaining, r.success_month, r.error_month, r.pending_count, r.last_activity
-  FROM resumo r
-  WHERE v_search IS NULL
-     OR r.email ILIKE '%' || v_search || '%'
-     OR r.role ILIKE '%' || v_search || '%'
-  ORDER BY r.used_this_month DESC NULLS LAST, r.email
-  LIMIT v_limit;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_ai_quota_summary"("_search" "text", "_limit" integer) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_ai_quota_summary"("_search" "text", "_limit" integer) IS 'Cota de IA por usuario para o painel /admin/consumo-ia. Guard: auth.uid() + is_admin_or_above (SQLSTATE 42501). Mesma agregacao de fn_ai_quota_summary (user_roles x auth.users x ai_usage_quotas x ai_usage_logs). remaining = -1 significa cota ilimitada; _search filtra e-mail/papel; _limit e limitado a 500.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_anon_access_audit"() RETURNS TABLE("categoria" "text", "objeto" "text", "anon_grant" boolean, "auth_grant" boolean, "severidade" "text", "descricao" "text")
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501';
-  END IF;
-
-  IF NOT public.is_admin_or_above(auth.uid()) THEN
-    RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501';
-  END IF;
-
-  -- O diagnostico de base e VOLATILE (le catalogos e privilegios do momento),
-  -- por isso o wrapper nao se declara STABLE.
-  RETURN QUERY
-  SELECT a.categoria, a.objeto, a.anon_grant, a.auth_grant, a.severidade, a.descricao
-  FROM public.fn_anon_access_audit() AS a;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_anon_access_audit"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_anon_access_audit"() IS 'Wrapper admin (guard 42501) do diagnostico fn_anon_access_audit: RLS sem policy, funcao em policy sem EXECUTE para anon, view sensivel exposta a anon e tabela de badge sem grant. Alimenta a aba "Raio-x do acesso anon" em /admin/seguranca-acesso.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_classification_apply"("_dry_run" boolean DEFAULT true, "_min_matches" integer DEFAULT 4) RETURNS TABLE("acao" "text", "product_id" "uuid", "sku" "text", "produto" "text", "categoria" "text", "matches" integer, "score" integer)
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'classification_audit'
-    AS $$
-DECLARE
-  v_dry boolean := coalesce(_dry_run, true);
-  v_min integer := coalesce(_min_matches, 4);
-  v_candidatos integer := 0;
-  v_antes integer := 0;
-  v_depois integer := 0;
-  v_inseridas integer := 0;
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501';
-  END IF;
-
-  IF NOT public.is_admin_or_above(auth.uid()) THEN
-    RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501';
-  END IF;
-
-  IF v_min < 1 OR v_min > 20 THEN
-    RAISE EXCEPTION 'Parametro _min_matches fora da faixa 1..20 (recebido %).', v_min
-      USING ERRCODE = '22023';
-  END IF;
-
-  SELECT count(*)::integer
-    INTO v_candidatos
-    FROM classification_audit.category_suggestions AS s
-    JOIN public.products AS p ON p.id = s.product_id AND p.is_active
-    WHERE NOT s.already_assigned AND s.matches >= v_min;
-
-  IF NOT v_dry THEN
-    SELECT count(*)::integer
-      INTO v_antes
-      FROM public.product_category_assignments AS pca
-      WHERE (pca.product_id, pca.category_id) IN (
-        SELECT s.product_id, s.category_id
-        FROM classification_audit.category_suggestions AS s
-        JOIN public.products AS p ON p.id = s.product_id AND p.is_active
-        WHERE NOT s.already_assigned AND s.matches >= v_min
-      );
-
-    PERFORM 1 FROM classification_audit.apply_high_confidence_suggestions(false, v_min);
-
-    SELECT count(*)::integer
-      INTO v_depois
-      FROM public.product_category_assignments AS pca
-      WHERE (pca.product_id, pca.category_id) IN (
-        SELECT s.product_id, s.category_id
-        FROM classification_audit.category_suggestions AS s
-        JOIN public.products AS p ON p.id = s.product_id AND p.is_active
-        WHERE NOT s.already_assigned AND s.matches >= v_min
-      );
-
-    v_inseridas := v_depois - v_antes;
-  END IF;
-
-  RETURN QUERY
-  SELECT
-    CASE
-      WHEN v_dry THEN 'DRY-RUN'::text
-      WHEN v_inseridas > 0 THEN 'APLICADO'::text
-      ELSE 'SEM MUDANCA'::text
-    END AS acao,
-    a.product_id,
-    p.sku,
-    a.produto,
-    a.categoria,
-    a.matches,
-    a.score
-  FROM classification_audit.apply_high_confidence_suggestions(true, v_min) AS a
-  LEFT JOIN public.products AS p ON p.id = a.product_id;
-
-  IF NOT v_dry AND v_inseridas > 0 THEN
-    PERFORM public.log_audit(
-      'classification_suggestions_applied',
-      'classification_audit.category_suggestions',
-      v_min::text,
-      jsonb_build_object(
-        'min_matches', v_min,
-        'candidatos', v_candidatos,
-        'atribuicoes_criadas', v_inseridas
-      )
-    );
-  END IF;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_classification_apply"("_dry_run" boolean, "_min_matches" integer) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_classification_apply"("_dry_run" boolean, "_min_matches" integer) IS 'Executa classification_audit.apply_high_confidence_suggestions em nome de um administrador (dry-run ou aplicacao real). Retorna acao = DRY-RUN | APLICADO | SEM MUDANCA (SEM MUDANCA quando nenhuma atribuicao foi criada, caso em que nada e auditado). Registra em public.log_audit somente quando cria atribuicao. Consumida pela aba Classificacao de /admin/cadastros.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_classification_suggestions"("_search" "text" DEFAULT NULL::"text", "_somente_gaps" boolean DEFAULT false, "_min_matches" integer DEFAULT 2, "_limit" integer DEFAULT 200) RETURNS TABLE("id" bigint, "product_id" "uuid", "sku" "text", "produto" "text", "is_kit" boolean, "categoria_sugerida" "text", "nivel" integer, "matches" integer, "score" integer, "tokens_matched" "text", "already_assigned" boolean, "categorias_atuais" "text", "material_conflict" boolean, "type_conflict" boolean, "approved_auto" boolean, "computed_at" timestamp with time zone)
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'classification_audit'
-    AS $$
-DECLARE
-  v_search text := nullif(btrim(coalesce(_search, '')), '');
-  v_min integer := coalesce(_min_matches, 2);
-  v_limit integer := least(greatest(coalesce(_limit, 200), 1), 500);
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501';
-  END IF;
-
-  IF NOT public.is_admin_or_above(auth.uid()) THEN
-    RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501';
-  END IF;
-
-  IF v_min < 1 OR v_min > 20 THEN
-    RAISE EXCEPTION 'Parametro _min_matches fora da faixa 1..20 (recebido %).', v_min
-      USING ERRCODE = '22023';
-  END IF;
-
-  RETURN QUERY
-  SELECT
-    s.id,
-    s.product_id,
-    p.sku,
-    p.name AS produto,
-    p.is_kit,
-    c.full_path_readable AS categoria_sugerida,
-    s.category_level AS nivel,
-    s.matches,
-    s.score,
-    s.tokens_matched,
-    s.already_assigned,
-    (
-      SELECT string_agg(c2.name, ' + ' ORDER BY c2.level)
-      FROM public.product_category_assignments AS pca2
-      JOIN public.categories AS c2 ON c2.id = pca2.category_id
-      WHERE pca2.product_id = s.product_id AND c2.level >= 2
-    ) AS categorias_atuais,
-    coalesce(s.material_conflict, false),
-    coalesce(s.type_conflict, false),
-    coalesce(s.approved_auto, false),
-    s.computed_at
-  FROM classification_audit.category_suggestions AS s
-  JOIN public.products AS p ON p.id = s.product_id AND p.is_active
-  LEFT JOIN public.categories AS c ON c.id = s.category_id
-  WHERE s.matches >= v_min
-    AND (NOT _somente_gaps OR NOT s.already_assigned)
-    AND (
-      v_search IS NULL
-      OR p.sku ILIKE '%' || v_search || '%'
-      OR p.name ILIKE '%' || v_search || '%'
-      OR coalesce(c.full_path_readable, '') ILIKE '%' || v_search || '%'
-    )
-  ORDER BY s.matches DESC, s.score DESC, p.sku
-  LIMIT v_limit;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_classification_suggestions"("_search" "text", "_somente_gaps" boolean, "_min_matches" integer, "_limit" integer) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_classification_suggestions"("_search" "text", "_somente_gaps" boolean, "_min_matches" integer, "_limit" integer) IS 'Lista a trilha de classificacao (classification_audit.category_suggestions) com produto, categoria sugerida, categorias atuais e flags de conflito. Filtros: termo, somente gaps e minimo de matches. Consumida pela aba Classificacao de /admin/cadastros.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_classification_summary"() RETURNS TABLE("total_sugestoes" bigint, "nao_atribuidas" bigint, "kits_para_revisao" bigint, "conflitos" bigint, "alta_confianca" bigint, "ultima_analise" timestamp with time zone)
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'classification_audit'
-    AS $$
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501';
-  END IF;
-
-  IF NOT public.is_admin_or_above(auth.uid()) THEN
-    RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501';
-  END IF;
-
-  RETURN QUERY
-  SELECT
-    count(*)::bigint AS total_sugestoes,
-    count(*) FILTER (WHERE NOT s.already_assigned)::bigint AS nao_atribuidas,
-    count(*) FILTER (
-      WHERE NOT s.already_assigned
-        AND s.matches >= 3
-        AND (p.is_kit OR p.name ILIKE '%KIT%' OR p.name ILIKE '%CONJ%')
-    )::bigint AS kits_para_revisao,
-    count(*) FILTER (
-      WHERE coalesce(s.material_conflict, false) OR coalesce(s.type_conflict, false)
-    )::bigint AS conflitos,
-    count(*) FILTER (WHERE NOT s.already_assigned AND s.matches >= 4)::bigint AS alta_confianca,
-    max(s.computed_at) AS ultima_analise
-  FROM classification_audit.category_suggestions AS s
-  JOIN public.products AS p ON p.id = s.product_id AND p.is_active;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_classification_summary"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_classification_summary"() IS 'KPIs da trilha de classificacao (classification_audit.category_suggestions) para administradores. Consumida pela aba Classificacao de /admin/cadastros.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_link_crm_seller"("_crm_seller_id" bigint, "_auth_user_id" "uuid" DEFAULT NULL::"uuid", "_email" "text" DEFAULT NULL::"text") RETURNS TABLE("action" "text", "previous_crm_seller_id" bigint, "auth_user_id" "uuid", "email" "text")
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-DECLARE
-  v_previous bigint;
-  v_user_id uuid;
-  v_email text;
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501';
-  END IF;
-  IF NOT public.is_admin_or_above(auth.uid()) THEN
-    RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501';
-  END IF;
-  IF _crm_seller_id IS NULL OR _crm_seller_id <= 0 THEN
-    RAISE EXCEPTION 'O id do vendedor no CRM deve ser um inteiro positivo.' USING ERRCODE = '22023';
-  END IF;
-
-  IF _auth_user_id IS NULL THEN
-    IF NULLIF(btrim(COALESCE(_email, '')), '') IS NULL THEN
-      RAISE EXCEPTION 'Informe o e-mail ou o id do usuario a vincular.' USING ERRCODE = '22023';
-    END IF;
-    SELECT u.id, u.email INTO v_user_id, v_email
-      FROM auth.users u
-     WHERE lower(u.email) = lower(btrim(_email));
-    IF v_user_id IS NULL THEN
-      RAISE EXCEPTION 'Nenhum usuario cadastrado com o e-mail %.', btrim(_email) USING ERRCODE = '22023';
-    END IF;
-  ELSE
-    SELECT u.id, u.email INTO v_user_id, v_email FROM auth.users u WHERE u.id = _auth_user_id;
-    IF v_user_id IS NULL THEN
-      RAISE EXCEPTION 'Usuario % nao existe em auth.users.', _auth_user_id USING ERRCODE = '23503';
-    END IF;
-  END IF;
-
-  IF EXISTS (
-    SELECT 1 FROM public.crm_seller_identity_links l
-     WHERE l.crm_seller_id = _crm_seller_id AND l.auth_user_id <> v_user_id
-  ) THEN
-    RAISE EXCEPTION 'O vendedor % ja esta vinculado a outro usuario. Desfaca o vinculo anterior primeiro.', _crm_seller_id
-      USING ERRCODE = '23505';
-  END IF;
-
-  SELECT l.crm_seller_id INTO v_previous
-    FROM public.crm_seller_identity_links l
-   WHERE l.auth_user_id = v_user_id;
-
-  IF v_previous IS NULL THEN
-    BEGIN
-      INSERT INTO public.crm_seller_identity_links (auth_user_id, crm_seller_id, link_source)
-      VALUES (v_user_id, _crm_seller_id, 'manual');
-    EXCEPTION WHEN unique_violation THEN
-      RAISE EXCEPTION 'O vendedor % ou o usuario ja possui vinculo (corrida detectada). Recarregue a tela.', _crm_seller_id
-        USING ERRCODE = '23505';
-    END;
-    PERFORM public.log_audit(
-      'crm_seller_identity_link_created',
-      'crm_seller_identity_links',
-      v_user_id::text,
-      jsonb_build_object('crm_seller_id', _crm_seller_id, 'link_source', 'manual', 'email', v_email)
-    );
-    RETURN QUERY SELECT 'created'::text, NULL::bigint, v_user_id, v_email;
-  ELSIF v_previous = _crm_seller_id THEN
-    RETURN QUERY SELECT 'unchanged'::text, v_previous, v_user_id, v_email;
-  ELSE
-    BEGIN
-      UPDATE public.crm_seller_identity_links l
-         SET crm_seller_id = _crm_seller_id,
-             link_source = 'manual'
-       WHERE l.auth_user_id = v_user_id;
-    EXCEPTION WHEN unique_violation THEN
-      RAISE EXCEPTION 'O vendedor % ja esta vinculado a outro usuario (corrida detectada). Recarregue a tela.', _crm_seller_id
-        USING ERRCODE = '23505';
-    END;
-    PERFORM public.log_audit(
-      'crm_seller_identity_link_updated',
-      'crm_seller_identity_links',
-      v_user_id::text,
-      jsonb_build_object('previous_crm_seller_id', v_previous, 'crm_seller_id', _crm_seller_id, 'link_source', 'manual', 'email', v_email)
-    );
-    RETURN QUERY SELECT 'updated'::text, v_previous, v_user_id, v_email;
-  END IF;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_link_crm_seller"("_crm_seller_id" bigint, "_auth_user_id" "uuid", "_email" "text") OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_link_crm_seller"("_crm_seller_id" bigint, "_auth_user_id" "uuid", "_email" "text") IS 'Cria ou corrige o vinculo auth.users -> vendedor do CRM externo com link_source=manual (aceita e-mail ou auth_user_id), audita em admin_audit_log e rejeita id invalido, usuario inexistente ou vendedor ja vinculado (23505).';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_list_crm_seller_links"("_search" "text" DEFAULT NULL::"text", "_limit" integer DEFAULT 200) RETURNS TABLE("auth_user_id" "uuid", "crm_seller_id" bigint, "link_source" "text", "created_at" timestamp with time zone, "full_name" "text", "email" "text")
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-DECLARE
-  v_limit integer := LEAST(GREATEST(COALESCE(_limit, 200), 1), 500);
-  v_search text := NULLIF(btrim(COALESCE(_search, '')), '');
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501';
-  END IF;
-  IF NOT public.is_admin_or_above(auth.uid()) THEN
-    RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501';
-  END IF;
-
-  RETURN QUERY
-  SELECT l.auth_user_id,
-         l.crm_seller_id,
-         l.link_source,
-         l.created_at,
-         p.full_name,
-         p.email
-    FROM public.crm_seller_identity_links l
-    LEFT JOIN public.profiles p ON p.user_id = l.auth_user_id
-   WHERE v_search IS NULL
-      OR p.email ILIKE '%' || v_search || '%'
-      OR p.full_name ILIKE '%' || v_search || '%'
-      OR l.crm_seller_id::text = v_search
-   ORDER BY l.created_at DESC
-   LIMIT v_limit;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_list_crm_seller_links"("_search" "text", "_limit" integer) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_list_crm_seller_links"("_search" "text", "_limit" integer) IS 'Lista os vinculos auth.users -> vendedor do CRM externo para a tela /admin/vinculos-vendedor-crm. Guard is_admin_or_above, le a tabela deny-all crm_seller_identity_links e enriquece com profiles.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_run_smoke_tests"() RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
-    AS $$
-BEGIN
-  IF NOT coalesce(public.is_admin_or_above((SELECT auth.uid())), false) THEN
-    RAISE EXCEPTION 'not authorized' USING ERRCODE = '42501';
-  END IF;
-
-  -- Executa como owner (postgres); a guarda interna de fn_run_and_persist_smoke_tests
-  -- (role do JWT + is_admin_or_above) continua valendo.
-  PERFORM public.fn_run_and_persist_smoke_tests();
-END
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_run_smoke_tests"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_run_smoke_tests"() IS 'Execucao manual dos smoke tests pelo dashboard admin. Exige is_admin_or_above e delega para fn_run_and_persist_smoke_tests(), que segue sem EXECUTE para authenticated.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_smoke_tests_dashboard"() RETURNS "jsonb"
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
-    AS $$
-BEGIN
-  IF NOT coalesce(public.is_admin_or_above((SELECT auth.uid())), false) THEN
-    RAISE EXCEPTION 'not authorized' USING ERRCODE = '42501';
-  END IF;
-
-  RETURN jsonb_build_object(
-    'latest', coalesce((
-      SELECT jsonb_agg(
-               to_jsonb(l)
-               ORDER BY CASE
-                          WHEN l.result LIKE '%FAIL%' THEN 0
-                          WHEN l.result LIKE '%WARN%' THEN 1
-                          ELSE 2
-                        END,
-                        l.test_name
-             )
-      FROM public.v_smoke_tests_latest_run AS l
-    ), '[]'::jsonb),
-    'trend', coalesce((
-      SELECT jsonb_agg(to_jsonb(t) ORDER BY t.ran_at DESC)
-      FROM public.v_smoke_tests_trend AS t
-    ), '[]'::jsonb)
-  );
-END
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_smoke_tests_dashboard"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_smoke_tests_dashboard"() IS 'Dashboard de smoke tests (/admin/observabilidade): {latest, trend} de v_smoke_tests_latest_run e v_smoke_tests_trend. Exige is_admin_or_above; as views seguem revogadas para authenticated (20260716192234).';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."fn_admin_sync_external_connections"() RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
+    SET "search_path" TO ''
     AS $$
 BEGIN
-  IF NOT (public.is_dev((SELECT auth.uid()))
-          OR public.has_role((SELECT auth.uid()), 'admin'::public.app_role)) THEN
+  IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
   END IF;
-  RETURN public.sync_external_connections_from_credentials(NULL::text, 'manual'::text, (SELECT auth.uid()));
+  RETURN public.sync_external_connections_from_credentials();
 END;
 $$;
 
@@ -12483,50 +11547,6 @@ ALTER FUNCTION "public"."fn_admin_sync_external_connections"() OWNER TO "postgre
 
 
 COMMENT ON FUNCTION "public"."fn_admin_sync_external_connections"() IS 'Wrapper admin-gated do sync manual de external_connections. Chamado pela UI admin (LastSyncRunPanel). A função interna permanece sem EXECUTE para clientes.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_admin_unlink_crm_seller"("_auth_user_id" "uuid") RETURNS bigint
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-DECLARE
-  v_previous bigint;
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501';
-  END IF;
-  IF NOT public.is_admin_or_above(auth.uid()) THEN
-    RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501';
-  END IF;
-  IF _auth_user_id IS NULL THEN
-    RAISE EXCEPTION 'Informe o usuario (auth_user_id) a desvincular.' USING ERRCODE = '22023';
-  END IF;
-
-  DELETE FROM public.crm_seller_identity_links l
-   WHERE l.auth_user_id = _auth_user_id
-  RETURNING l.crm_seller_id INTO v_previous;
-
-  IF v_previous IS NULL THEN
-    RETURN NULL;
-  END IF;
-
-  PERFORM public.log_audit(
-    'crm_seller_identity_link_removed',
-    'crm_seller_identity_links',
-    _auth_user_id::text,
-    jsonb_build_object('crm_seller_id', v_previous)
-  );
-
-  RETURN v_previous;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_admin_unlink_crm_seller"("_auth_user_id" "uuid") OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_admin_unlink_crm_seller"("_auth_user_id" "uuid") IS 'Desfaz o vinculo auth.users -> vendedor do CRM externo (o bridge volta a resolver por e-mail no proximo acesso), audita em admin_audit_log e e idempotente.';
 
 
 
@@ -12941,27 +11961,16 @@ COMMENT ON FUNCTION "public"."fn_anon_access_audit"() IS 'Auditoria de acesso an
 
 CREATE OR REPLACE FUNCTION "public"."fn_anon_catalog_grant_audit_run"() RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public'
+    SET "search_path" TO 'public'
     AS $$
-DECLARE
-  v jsonb;
-  c int;
+DECLARE v jsonb; c int;
 BEGIN
-  IF auth.uid() IS NOT NULL
-     AND NOT COALESCE(public.is_admin_or_above(auth.uid()), false) THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
-  END IF;
-
-  SELECT COALESCE(jsonb_agg(to_jsonb(t)), '[]'::jsonb), count(*)
-    INTO v, c
+  SELECT coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb), count(*) INTO v, c
   FROM public.fn_verify_anon_catalog_grants() t;
-
   INSERT INTO public.anon_catalog_grant_audit_log(violation_count, violations)
   VALUES (c, CASE WHEN c > 0 THEN v ELSE NULL END);
-
   RETURN c;
-END;
-$$;
+END $$;
 
 
 ALTER FUNCTION "public"."fn_anon_catalog_grant_audit_run"() OWNER TO "postgres";
@@ -12969,7 +11978,7 @@ ALTER FUNCTION "public"."fn_anon_catalog_grant_audit_run"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."fn_anon_insert_rate_guard"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_role  text;
@@ -15634,7 +14643,7 @@ COMMENT ON FUNCTION "public"."fn_assert_public_contract"() IS 'Guarda do contrat
 
 CREATE OR REPLACE FUNCTION "public"."fn_audit_and_fix_grants"("p_source" "text" DEFAULT 'cron'::"text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE r record; v_fixed int := 0;
 BEGIN
@@ -15894,27 +14903,6 @@ ALTER FUNCTION "public"."fn_audit_row_change"() OWNER TO "postgres";
 
 COMMENT ON FUNCTION "public"."fn_audit_row_change"() IS 'Trigger genérica de auditoria → admin_audit_log com redação de PII/segredos (Onda 4).';
 
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_auto_assign_org_on_profile"() RETURNS "trigger"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-DECLARE
-  _org constant uuid := '5db5aee1-064b-4ef4-9193-345dcd8274ea'; -- unica org real (Promo Brindes)
-BEGIN
-  IF EXISTS (SELECT 1 FROM public.organizations WHERE id = _org) THEN
-    INSERT INTO public.user_organizations (organization_id, user_id)
-    VALUES (_org, NEW.id) ON CONFLICT (organization_id, user_id) DO NOTHING;
-    INSERT INTO public.organization_members (organization_id, user_id)
-    VALUES (_org, NEW.id) ON CONFLICT (organization_id, user_id) DO NOTHING;
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_auto_assign_org_on_profile"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_auto_classify_kit_product"() RETURNS "trigger"
@@ -21936,7 +20924,7 @@ ALTER FUNCTION "public"."fn_cron_guard"("p_key" bigint, "p_sql" "text") OWNER TO
 
 CREATE OR REPLACE FUNCTION "public"."fn_cron_safe_run"("p_key" bigint, "p_sql" "text", "p_timeout_ms" integer DEFAULT 45000, "p_job_label" "text" DEFAULT 'cron'::"text") RETURNS "text"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public'
+    SET "search_path" TO 'public'
     AS $$
 DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int;
 BEGIN
@@ -21949,12 +20937,9 @@ BEGIN
   RETURN format('[%s] OK: %sms', p_job_label, v_duration_ms);
 EXCEPTION
   WHEN query_canceled THEN
-    RAISE WARNING 'fn_cron_safe_run [%] TIMEOUT após %ms (limite=%ms)', p_job_label,
-      EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms;
     RETURN format('[%s] TIMEOUT após %sms (limite=%sms)', p_job_label,
       EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms);
   WHEN OTHERS THEN
-    RAISE WARNING 'fn_cron_safe_run [%] ERRO: %', p_job_label, SQLERRM;
     RETURN format('[%s] ERRO: %s', p_job_label, SQLERRM);
 END; $$;
 
@@ -22766,141 +21751,6 @@ $$;
 ALTER FUNCTION "public"."fn_detecta_familia_cor"("p_r" integer, "p_g" integer, "p_b" integer) OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."fn_dev_medallion_health"() RETURNS "jsonb"
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-DECLARE
-  v_uid uuid := (SELECT auth.uid());
-BEGIN
-  IF v_uid IS NULL OR NOT public.is_dev(v_uid) THEN
-    RAISE EXCEPTION 'forbidden: requer papel dev' USING ERRCODE = '42501';
-  END IF;
-
-  RETURN jsonb_build_object(
-    'coverage',
-    COALESCE(
-      (SELECT jsonb_agg(to_jsonb(c) ORDER BY c.fornecedor, c.camada)
-         FROM public.vw_medallion_coverage c),
-      '[]'::jsonb
-    ),
-    'progress',
-    COALESCE(
-      (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.fase)
-         FROM public.v_pipeline_progress p),
-      '[]'::jsonb
-    )
-  );
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_dev_medallion_health"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_dev_medallion_health"() IS 'Saúde do pipeline Medallion para o MedallionPipelineCard (/admin/status, DevRoute): {coverage: vw_medallion_coverage[], progress: v_pipeline_progress[]}. Só papel dev (42501 para os demais). As views seguem sem SELECT para authenticated (20260716192234).';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_dev_ops_infra_telemetry"("_days" integer DEFAULT 30, "_top" integer DEFAULT 15) RETURNS "jsonb"
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-DECLARE
-  v_uid uuid := (SELECT auth.uid());
-  v_days integer := GREATEST(LEAST(COALESCE(_days, 30), 365), 1);
-  v_top integer := GREATEST(LEAST(COALESCE(_top, 15), 50), 1);
-  v_since timestamptz := now() - make_interval(days => v_days);
-  v_size_at timestamptz;
-  v_pgss_at timestamptz;
-  v_wrap_at timestamptz;
-BEGIN
-  IF v_uid IS NULL OR NOT public.is_dev(v_uid) THEN
-    RAISE EXCEPTION 'forbidden: requer papel dev' USING ERRCODE = '42501';
-  END IF;
-
-  SELECT max(captured_at) INTO v_size_at FROM ops.table_size_history;
-  SELECT max(captured_at) INTO v_pgss_at FROM ops.pgss_history;
-  SELECT max(captured_at) INTO v_wrap_at FROM ops.wraparound_monitor_log;
-
-  RETURN jsonb_build_object(
-    'window_days', v_days,
-    'captured_at', jsonb_build_object(
-      'table_size', to_jsonb(v_size_at),
-      'pgss', to_jsonb(v_pgss_at),
-      'wraparound', to_jsonb(v_wrap_at)
-    ),
-    'table_growth', COALESCE((
-      SELECT jsonb_agg(to_jsonb(g) ORDER BY g.delta_bytes DESC)
-      FROM (
-        SELECT l.schema_name, l.table_name,
-               f.total_bytes AS first_bytes,
-               l.total_bytes AS last_bytes,
-               (l.total_bytes - f.total_bytes) AS delta_bytes,
-               l.live_tup,
-               f.captured_at AS first_captured_at,
-               l.captured_at AS last_captured_at
-        FROM (
-          SELECT DISTINCT ON (h.schema_name, h.table_name)
-                 h.schema_name, h.table_name, h.total_bytes, h.captured_at
-          FROM ops.table_size_history h
-          WHERE h.captured_at >= v_since
-          ORDER BY h.schema_name, h.table_name, h.captured_at ASC
-        ) f
-        JOIN (
-          SELECT DISTINCT ON (h.schema_name, h.table_name)
-                 h.schema_name, h.table_name, h.total_bytes, h.live_tup, h.captured_at
-          FROM ops.table_size_history h
-          WHERE h.captured_at >= v_since
-          ORDER BY h.schema_name, h.table_name, h.captured_at DESC
-        ) l USING (schema_name, table_name)
-        ORDER BY (l.total_bytes - f.total_bytes) DESC
-        LIMIT v_top
-      ) g
-    ), '[]'::jsonb),
-    'pgss_summary', COALESCE((
-      SELECT jsonb_build_object(
-        'labels', count(DISTINCT COALESCE(p.fn_name, 'queryid ' || p.queryid::text)),
-        'calls', COALESCE(sum(p.calls), 0),
-        'total_exec_time', COALESCE(sum(p.total_exec_time), 0)
-      )
-      FROM ops.pgss_history p
-      WHERE p.captured_at = v_pgss_at
-    ), '{}'::jsonb),
-    'pgss_top', COALESCE((
-      SELECT jsonb_agg(to_jsonb(p) ORDER BY p.total_exec_time DESC)
-      FROM (
-        SELECT COALESCE(p.fn_name, 'queryid ' || p.queryid::text) AS label,
-               p.fn_name, p.queryid, p.calls, p.total_exec_time,
-               p.mean_exec_time, p.max_exec_time
-        FROM ops.pgss_history p
-        WHERE p.captured_at = v_pgss_at
-        ORDER BY p.total_exec_time DESC
-        LIMIT v_top
-      ) p
-    ), '[]'::jsonb),
-    'wraparound', COALESCE((
-      SELECT jsonb_agg(to_jsonb(w) ORDER BY w.metric, w.value_pct DESC NULLS LAST, w.object_name)
-      FROM (
-        SELECT DISTINCT ON (w.metric, w.object_name)
-               w.metric, w.object_name, w.value_numeric, w.value_pct, w.unit
-        FROM ops.wraparound_monitor_log w
-        WHERE w.captured_at = v_wrap_at
-        ORDER BY w.metric, w.object_name, w.captured_at DESC
-      ) w
-    ), '[]'::jsonb)
-  );
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_dev_ops_infra_telemetry"("_days" integer, "_top" integer) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_dev_ops_infra_telemetry"("_days" integer, "_top" integer) IS 'Telemetria operacional interna (schema ops: E30 table_size_history, E40 pgss_history, E33 wraparound_monitor_log) para a tela /admin/infra-ops. Só papel dev (42501 para os demais). O schema ops segue deny-all e sem GRANT a anon/authenticated; esta RPC devolve apenas agregados (top _top itens na janela de _days dias).';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."fn_display_product_name"("p_name" "text") RETURNS "text"
     LANGUAGE "plpgsql" IMMUTABLE PARALLEL SAFE
     SET "search_path" TO 'public'
@@ -23111,40 +21961,6 @@ ALTER FUNCTION "public"."fn_dryrun_standardize_supplier"("p_supplier_id" "uuid",
 
 COMMENT ON FUNCTION "public"."fn_dryrun_standardize_supplier"("p_supplier_id" "uuid", "p_limit" integer) IS 'Dry-run REAL do Bronze->Silver: executa fn_standardize_supplier numa subtransação, coleta preview (contagens + amostra de rejeitados) e REVERTE tudo via exceção sentinela. 2026-06-11: antes escrevia no Silver apesar do nome.';
 
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_ema_coverage_stats"() RETURNS TABLE("metric" "text", "valor" numeric, "unidade" "text", "status" "text")
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-  WITH base AS (
-    SELECT a.ema_diaria, a.confidence_level, a.anomalia_spike
-    FROM public.mv_stock_rupture_alert a
-  )
-  SELECT 'pct_cobertura_ema'::text AS metric,
-         ROUND(100.0 * COUNT(*) FILTER (WHERE base.ema_diaria > 0.01) / NULLIF(COUNT(*), 0), 1),
-         'pct'::text,
-         CASE WHEN COUNT(*) FILTER (WHERE base.ema_diaria > 0.01) = 0
-              THEN 'WARN'::text ELSE 'OK'::text END
-  FROM base
-  UNION ALL
-  SELECT 'pct_alta_confianca'::text,
-         ROUND(100.0 * COUNT(*) FILTER (WHERE base.confidence_level = 'ALTA') / NULLIF(COUNT(*), 0), 1),
-         'pct'::text,
-         CASE WHEN COUNT(*) FILTER (WHERE base.confidence_level = 'ALTA') = 0
-              THEN 'WARN'::text ELSE 'OK'::text END
-  FROM base
-  UNION ALL
-  SELECT 'spikes_ativos'::text,
-         COUNT(*) FILTER (WHERE base.anomalia_spike)::numeric,
-         'un'::text,
-         CASE WHEN COUNT(*) FILTER (WHERE base.anomalia_spike) > 0
-              THEN 'WARN'::text ELSE 'OK'::text END
-  FROM base;
-$$;
-
-
-ALTER FUNCTION "public"."fn_ema_coverage_stats"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean DEFAULT true) RETURNS TABLE("nivel_alerta" "text", "prioridade" integer, "total_variantes" bigint, "avg_cobertura" numeric, "min_cobertura" numeric)
@@ -24019,49 +22835,6 @@ ALTER FUNCTION "public"."fn_enrich_properties_batch"("p_supplier_code" "text", "
 
 COMMENT ON FUNCTION "public"."fn_enrich_properties_batch"("p_supplier_code" "text", "p_batch_size" integer, "p_force" boolean) IS 'v3 (jun/2026): suporte XBZ via Nome+Descricao concat. 
 STRICKER usa Properties. XBZ usa Nome+Descricao. Filtra propriedades custom XBZ no check de existência.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_ensure_history_partitions"("p_months_ahead" integer DEFAULT 3) RETURNS integer
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-DECLARE
-  v_created integer := 0;
-  v_i integer;
-  v_month date;
-  v_name text;
-BEGIN
-  FOR v_i IN 0..p_months_ahead LOOP
-    v_month := (date_trunc('month', now()) + make_interval(months => v_i))::date;
-    v_name := 'supplier_products_raw_history_p' || to_char(v_month, 'YYYY_MM');
-
-    IF NOT EXISTS (
-      SELECT 1 FROM pg_class WHERE relname = v_name AND relnamespace = 'public'::regnamespace
-    ) THEN
-      EXECUTE format(
-        'CREATE TABLE public.%I PARTITION OF public.supplier_products_raw_history FOR VALUES FROM (%L) TO (%L)',
-        v_name, v_month, (v_month + interval '1 month')::date
-      );
-      -- RLS é por relação e NÃO é herdada: a partição nasce protegida, com as mesmas
-      -- duas policies das irmãs (paridade 2026-09-03). Sem isto, cada mês o cron
-      -- reabriria o achado `rls_disabled_in_public` do Supabase.
-      EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', v_name);
-      EXECUTE format('CREATE POLICY hist_all_service ON public.%I FOR ALL TO service_role USING (true) WITH CHECK (true)', v_name);
-      EXECUTE format('CREATE POLICY hist_select_admin ON public.%I FOR SELECT TO authenticated USING (public.is_admin_or_above((SELECT auth.uid())))', v_name);
-      v_created := v_created + 1;
-    END IF;
-  END LOOP;
-
-  RETURN v_created;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_ensure_history_partitions"("p_months_ahead" integer) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_ensure_history_partitions"("p_months_ahead" integer) IS 'Cria partições mensais faltantes de supplier_products_raw_history (chave: captured_at), do mês atual até p_months_ahead meses à frente. Idempotente. Criada em 20260916193000 para E25 do PLANO_DBA_CORRECOES_MELHORIAS_50_ETAPAS_2026-09-16.md. Chamada diariamente via cron supplier-history-partition-maintenance (job separado supplier-history-default-partition-alert cobre o caso de falha desta manutenção).';
 
 
 
@@ -28682,914 +27455,6 @@ $$;
 ALTER FUNCTION "public"."fn_get_repressed_demand"("p_user_id" "uuid", "p_days" integer, "p_limit" integer) OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "public"."stock_daily_summary" (
-    "id" bigint NOT NULL,
-    "variant_supplier_source_id" "uuid" NOT NULL,
-    "supplier_id" "uuid" NOT NULL,
-    "supplier_branch_id" "uuid",
-    "variant_id" "uuid" NOT NULL,
-    "product_id" "uuid" NOT NULL,
-    "summary_date" "date" NOT NULL,
-    "stock_open" integer,
-    "stock_close" integer,
-    "stock_min" integer,
-    "stock_max" integer,
-    "net_change" integer,
-    "units_depleted" integer DEFAULT 0,
-    "units_restocked" integer DEFAULT 0,
-    "restock_detected" boolean DEFAULT false,
-    "restock_quantity" integer DEFAULT 0,
-    "restock_count" smallint DEFAULT 0,
-    "cost_price_open" numeric(12,4),
-    "cost_price_close" numeric(12,4),
-    "price_changed" boolean DEFAULT false,
-    "sync_count" smallint DEFAULT 0,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "restock_zero_to_positive" boolean DEFAULT false NOT NULL
-)
-WITH ("autovacuum_vacuum_scale_factor"='0.05', "autovacuum_analyze_scale_factor"='0.05', "autovacuum_vacuum_threshold"='50', "autovacuum_analyze_threshold"='50');
-
-
-ALTER TABLE "public"."stock_daily_summary" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."stock_daily_summary" IS 'Camada 2: Resumo diário de movimentação de estoque e preço por variante/fornecedor. Retenção permanente. Gerado automaticamente por job noturno via pg_cron.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."id" IS 'Identificador sequencial do resumo diário.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."variant_supplier_source_id" IS 'Registro de variante e fornecedor resumido.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."supplier_id" IS 'Fornecedor associado ao resumo diário.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."supplier_branch_id" IS 'Filial do fornecedor associada ao resumo, quando informada.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."variant_id" IS 'Variante associada ao resumo diário.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."product_id" IS 'Produto associado à variante resumida.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."summary_date" IS 'Data a que se refere o resumo.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."stock_open" IS 'Estoque no início do dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."stock_close" IS 'Estoque no fim do dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."stock_min" IS 'Estoque mínimo observado durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."stock_max" IS 'Estoque máximo observado durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."net_change" IS 'Variação líquida do estoque durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."units_depleted" IS 'Unidades removidas do estoque durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."units_restocked" IS 'Unidades adicionadas ao estoque durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."restock_detected" IS 'Indica se foi detectado aumento de estoque durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."restock_quantity" IS 'Quantidade total associada às reposições detectadas durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."restock_count" IS 'Número de reposições detectadas durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."cost_price_open" IS 'Custo unitário no início do dia, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."cost_price_close" IS 'Custo unitário no fim do dia, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."price_changed" IS 'Indica se o custo unitário mudou durante o dia.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."sync_count" IS 'Quantidade de sincronizações consideradas no resumo diário.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."created_at" IS 'Data e hora de criação do resumo diário.';
-
-
-
-COMMENT ON COLUMN "public"."stock_daily_summary"."restock_zero_to_positive" IS 'TRUE se em qualquer snapshot do dia o stock_total_old=0 E stock_total_new>0 (transição real de zero-para-positivo). Diferente de restock_detected que marca qualquer delta positivo — este campo é semanticamente correto para o módulo Reposição.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."variant_supplier_sources" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "organization_id" "uuid" NOT NULL,
-    "variant_id" "uuid" NOT NULL,
-    "supplier_id" "uuid" NOT NULL,
-    "quantity" integer DEFAULT 0,
-    "source" character varying(50) DEFAULT 'manual'::character varying,
-    "last_synced_at" timestamp with time zone,
-    "sync_status" character varying(50) DEFAULT 'synced'::character varying,
-    "sync_error" "text",
-    "updated_at" timestamp with time zone DEFAULT "now"(),
-    "next_quantity_1" integer,
-    "next_date_1" "date",
-    "next_quantity_2" integer,
-    "next_date_2" "date",
-    "next_quantity_3" integer,
-    "next_date_3" "date",
-    "supplier_sku" character varying(100),
-    "supplier_color_code" character varying(50),
-    "supplier_color_name" character varying(100),
-    "cost_price" numeric(10,4),
-    "list_price" numeric(10,4),
-    "cost_price_1" numeric(10,4),
-    "min_qty_1" integer,
-    "cost_price_2" numeric(10,4),
-    "min_qty_2" integer,
-    "cost_price_3" numeric(10,4),
-    "min_qty_3" integer,
-    "cost_price_4" numeric(10,4),
-    "min_qty_4" integer,
-    "cost_price_5" numeric(10,4),
-    "min_qty_5" integer,
-    "lead_time_days" integer,
-    "min_order_qty" integer DEFAULT 1,
-    "pack_quantity" integer DEFAULT 1,
-    "sale_multiplier" integer DEFAULT 1,
-    "is_preferred" boolean DEFAULT false,
-    "priority" integer DEFAULT 99,
-    "is_active" boolean DEFAULT true,
-    "supplier_images" "jsonb" DEFAULT '[]'::"jsonb",
-    "supplier_videos" "jsonb" DEFAULT '[]'::"jsonb",
-    "supplier_thumbnail" character varying(500),
-    "removed_from_api" boolean DEFAULT false,
-    "removed_at" timestamp with time zone,
-    "raw_data" "jsonb",
-    "stock_main_warehouse" integer DEFAULT 0 NOT NULL,
-    "stock_other_warehouses" integer DEFAULT 0 NOT NULL,
-    "supplier_availability_status" character varying(20),
-    "supplier_ipi_rate" numeric(5,2),
-    "supplier_branch_id" "uuid",
-    "icms_rate" numeric(5,2),
-    "pis_rate" numeric(5,4),
-    "cofins_rate" numeric(5,4),
-    "cfop" character varying(4),
-    "csosn" character varying(4),
-    "cest" character varying(7),
-    "cst" character varying(3),
-    "operation_nature" character varying(100),
-    "price_updated_at" timestamp with time zone,
-    "next_quantity_4" integer,
-    "next_quantity_5" integer,
-    "next_quantity_6" integer,
-    "next_date_4" "date",
-    "next_date_5" "date",
-    "next_date_6" "date",
-    "your_price" numeric,
-    CONSTRAINT "chk_vss_cost_price_not_zero" CHECK ((("cost_price" IS NULL) OR ("cost_price" > (0)::numeric))),
-    CONSTRAINT "chk_vss_priority_positive" CHECK ((("priority" IS NULL) OR ("priority" > 0))),
-    CONSTRAINT "chk_vss_quantity_positive" CHECK ((("quantity" IS NULL) OR ("quantity" >= 0))),
-    CONSTRAINT "variant_stocks_quantity_check" CHECK (("quantity" >= 0))
-)
-WITH ("autovacuum_analyze_scale_factor"='0.005', "autovacuum_vacuum_cost_delay"='2', "autovacuum_vacuum_scale_factor"='0.03');
-ALTER TABLE ONLY "public"."variant_supplier_sources" ALTER COLUMN "variant_id" SET STATISTICS 1000;
-ALTER TABLE ONLY "public"."variant_supplier_sources" ALTER COLUMN "supplier_id" SET STATISTICS 500;
-
-ALTER TABLE ONLY "public"."variant_supplier_sources" REPLICA IDENTITY FULL;
-
-
-ALTER TABLE "public"."variant_supplier_sources" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."variant_supplier_sources" IS 'Registro de fornecimento no grão variante × fornecedor. Mantém estoque, disponibilidade, origem e preços por faixa de quantidade; product_variants identifica a variante e suppliers identifica a fonte comercial. É fonte operacional para preço/estoque por fornecedor; snapshots e resumos históricos ficam em tabelas próprias.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."id" IS 'Identificador UUID do registro de estoque e preço da variante por fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."organization_id" IS 'Organização à qual pertence este registro de variante e fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."variant_id" IS 'Variante do produto associada a este registro.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_id" IS 'Fornecedor que disponibiliza a variante.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."quantity" IS 'Quantidade em estoque deste fornecedor para esta variante. Trigger sincroniza cache em products.stock_quantity.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."source" IS 'Origem dos dados de estoque e preço deste registro.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."last_synced_at" IS 'Data e hora da última sincronização bem-sucedida com o fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."sync_status" IS 'Estado da sincronização deste registro com o fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."sync_error" IS 'Detalhes do erro da última sincronização, quando houver.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."updated_at" IS 'Data e hora da última atualização do registro.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_1" IS 'Data prevista para a reposição indicada no slot 1.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_2" IS 'Data prevista para a reposição indicada no slot 2.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_3" IS 'Data prevista para a reposição indicada no slot 3.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_sku" IS 'SKU/código desta variante no sistema do fornecedor.
-Ex: XBZ usa "01320-AZ", SPOT usa "22900-105"';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_color_code" IS 'Código da cor no sistema do fornecedor.
-Ex: SPOT usa "104" para Azul, XBZ usa "AZ"';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_color_name" IS 'Nome da cor como o fornecedor chama.
-Ex: "Azul Royal", "Azul Marinho", "Navy Blue"';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price" IS 'Custo unitário atual de compra (menor faixa ou preço base)';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."list_price" IS 'Preço de tabela/lista do fornecedor (antes de descontos por quantidade)';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_1" IS 'Preço de custo faixa 1 (menor quantidade). cost_price_2/3/4/5 para faixas maiores.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_1" IS 'Quantidade mínima para faixa 1';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_2" IS 'Custo unitário faixa 2';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_2" IS 'Quantidade mínima para faixa 2';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_3" IS 'Custo unitário faixa 3';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_3" IS 'Quantidade mínima para faixa 3';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_4" IS 'Custo unitário faixa 4';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_4" IS 'Quantidade mínima para faixa 4';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_5" IS 'Custo unitário faixa 5 (maior quantidade = melhor preço)';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_5" IS 'Quantidade mínima para faixa 5';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."lead_time_days" IS 'Prazo de entrega em dias úteis para este fornecedor';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."min_order_qty" IS 'Quantidade mínima para fazer pedido neste fornecedor';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."pack_quantity" IS 'Quantidade de unidades por embalagem/pack';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."sale_multiplier" IS 'Deve comprar em múltiplos de X unidades';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."is_preferred" IS 'Marca este VSS como preferencial para a variante. 100% das variantes têm exatamente 1 preferred.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."priority" IS 'Prioridade para seleção automática (1 = maior prioridade).
-Usado quando há empate em outros critérios';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."is_active" IS 'Se este fornecedor está ativo para venda desta variante';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_images" IS 'Array de URLs de imagens enviadas pelo fornecedor.
-Formato: ["https://...", "https://..."]';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_videos" IS 'Array de URLs de vídeos enviados pelo fornecedor.
-Formato: ["https://...", "https://..."]';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_thumbnail" IS 'URL da imagem principal/thumbnail deste fornecedor';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."removed_from_api" IS 'TRUE se o item não aparece mais na API do fornecedor.
-Mantemos o registro para histórico, mas não oferecemos para venda';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."removed_at" IS 'Data/hora em que foi detectada a remoção da API';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."raw_data" IS 'Backup dos dados brutos recebidos da API do fornecedor.
-Útil para debug e reprocessamento';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."stock_main_warehouse" IS 'Estoque no depósito principal do fornecedor (pronta entrega). XBZ: QuantidadeDisponivelEstoquePrincipal';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."stock_other_warehouses" IS 'Estoque em depósitos secundários/trânsito (prazo de transferência). XBZ: QuantidadeDisponivel - EstoquePrincipal';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_availability_status" IS 'Status de disponibilidade do fornecedor (SIM, CONSULTE, INDISPONÍVEL). Fonte: API /ruiz/consultaEstoque campo Disponivel';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_ipi_rate" IS 'Alíquota de IPI informada pelo fornecedor para este SKU. Fonte XBZ: campo IpiTaxa da API /ruiz/consultaEstoque. NULL = fornecedor não informou.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_branch_id" IS 'Filial do fornecedor que fatura este item. Define UF de origem para calculo de ICMS.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."icms_rate" IS 'Aliquota ICMS desta operacao. Depende da UF da filial (supplier_branch) x UF destino.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."cfop" IS 'CFOP da operacao. Ex: 5102 (venda interna), 6102 (venda interestadual).';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."csosn" IS 'CSOSN fiscal. Hoje 0 registros. 7 refs frontend. DROP requer sprint fiscal dedicada.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."cst" IS 'Código de Situação Tributária. Ex: 100 (importado tributado), 060 (nacional ST), 500 (nacional produção)';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."operation_nature" IS 'Natureza da operação fiscal. Ex: Venda de Merc. Adquirida de Terceiros, Venda de Produção, Venda com ST';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_quantity_4" IS 'Restock slot 4. Hoje 0 registros. API Spot não retorna 4+ slots. DROP requer refatoração coordenada (5 funções + frontend).';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_quantity_5" IS 'Restock slot 5. Hoje 0 registros. DROP requer refatoração coordenada.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_quantity_6" IS 'Restock slot 6. Hoje 0 registros. DROP requer refatoração coordenada.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_4" IS 'Data restock slot 4. Hoje 0 registros. DROP requer refatoração coordenada.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_5" IS 'Data restock slot 5. Hoje 0 registros.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_6" IS 'Data restock slot 6. Hoje 0 registros.';
-
-
-
-COMMENT ON COLUMN "public"."variant_supplier_sources"."your_price" IS 'Valor registrado no campo your_price para a variante e o fornecedor, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON CONSTRAINT "chk_vss_cost_price_not_zero" ON "public"."variant_supplier_sources" IS 'cost_price nunca 0 em variant_supplier_sources. Usar NULL para preço desconhecido.';
-
-
-
-CREATE MATERIALIZED VIEW "analytics"."mv_stock_velocity" AS
- WITH "latest_per_vss" AS (
-         SELECT DISTINCT ON ("sd"."variant_supplier_source_id") "sd"."variant_supplier_source_id",
-            "sd"."supplier_id",
-            "sd"."supplier_branch_id",
-            "sd"."variant_id",
-            "sd"."product_id",
-            "sd"."stock_close" AS "current_stock",
-            "sd"."cost_price_close" AS "current_price",
-            "sd"."summary_date" AS "last_update_date"
-           FROM "public"."stock_daily_summary" "sd"
-          WHERE ("sd"."sync_count" > 0)
-          ORDER BY "sd"."variant_supplier_source_id", "sd"."summary_date" DESC
-        ), "agg_7d" AS (
-         SELECT "sd"."variant_supplier_source_id",
-            "sum"(GREATEST(0, (- COALESCE("sd"."net_change", 0)))) AS "depleted",
-            "sum"(GREATEST(0, COALESCE("sd"."net_change", 0))) AS "restocked",
-            "count"(*) FILTER (WHERE ("sd"."sync_count" > 0)) AS "active_days"
-           FROM "public"."stock_daily_summary" "sd"
-          WHERE ("sd"."summary_date" >= (CURRENT_DATE - 7))
-          GROUP BY "sd"."variant_supplier_source_id"
-        ), "agg_30d" AS (
-         SELECT "sd"."variant_supplier_source_id",
-            "sum"(GREATEST(0, (- COALESCE("sd"."net_change", 0)))) AS "depleted",
-            "sum"(GREATEST(0, COALESCE("sd"."net_change", 0))) AS "restocked",
-            "count"(*) FILTER (WHERE ("sd"."sync_count" > 0)) AS "active_days",
-            "count"(*) FILTER (WHERE ("sd"."restock_zero_to_positive" = true)) AS "restock_events",
-            "count"(*) FILTER (WHERE "sd"."price_changed") AS "price_changes"
-           FROM "public"."stock_daily_summary" "sd"
-          WHERE ("sd"."summary_date" >= (CURRENT_DATE - 30))
-          GROUP BY "sd"."variant_supplier_source_id"
-        ), "agg_90d" AS (
-         SELECT "sd"."variant_supplier_source_id",
-            "sum"(GREATEST(0, (- COALESCE("sd"."net_change", 0)))) AS "depleted",
-            "count"(*) FILTER (WHERE ("sd"."sync_count" > 0)) AS "active_days"
-           FROM "public"."stock_daily_summary" "sd"
-          WHERE ("sd"."summary_date" >= (CURRENT_DATE - 90))
-          GROUP BY "sd"."variant_supplier_source_id"
-        )
- SELECT "l"."variant_supplier_source_id",
-    "l"."supplier_id",
-    "l"."supplier_branch_id",
-    "l"."variant_id",
-    "l"."product_id",
-    "l"."current_stock",
-    "l"."current_price",
-    "l"."last_update_date",
-    COALESCE("a7"."depleted", (0)::bigint) AS "total_depleted_7d",
-    COALESCE("a30"."depleted", (0)::bigint) AS "total_depleted_30d",
-    COALESCE("a90"."depleted", (0)::bigint) AS "total_depleted_90d",
-    "a7"."active_days" AS "active_days_7d",
-    "a30"."active_days" AS "active_days_30d",
-    "a90"."active_days" AS "active_days_90d",
-    "round"(COALESCE((("a7"."depleted")::numeric / (NULLIF("a7"."active_days", 0))::numeric), (0)::numeric), 2) AS "avg_daily_depletion_7d",
-    "round"(COALESCE((("a30"."depleted")::numeric / (NULLIF("a30"."active_days", 0))::numeric), (0)::numeric), 2) AS "avg_daily_depletion_30d",
-    "round"(COALESCE((("a90"."depleted")::numeric / (NULLIF("a90"."active_days", 0))::numeric), (0)::numeric), 2) AS "avg_daily_depletion_90d",
-        CASE
-            WHEN (COALESCE((("a30"."depleted")::numeric / (NULLIF("a30"."active_days", 0))::numeric), (0)::numeric) > (0)::numeric) THEN "round"((COALESCE((("a7"."depleted")::numeric / (NULLIF("a7"."active_days", 0))::numeric), (0)::numeric) / (("a30"."depleted")::numeric / ("a30"."active_days")::numeric)), 2)
-            ELSE NULL::numeric
-        END AS "velocity_trend",
-        CASE
-            WHEN (COALESCE((("a7"."depleted")::numeric / (NULLIF("a7"."active_days", 0))::numeric), (0)::numeric) > (0)::numeric) THEN "round"((("l"."current_stock")::numeric / (("a7"."depleted")::numeric / ("a7"."active_days")::numeric)), 1)
-            ELSE NULL::numeric
-        END AS "days_to_stockout",
-    COALESCE("a30"."restocked", (0)::bigint) AS "total_restocked_30d",
-    COALESCE("a30"."restock_events", (0)::bigint) AS "restock_events_30d",
-        CASE
-            WHEN (COALESCE("a30"."restock_events", (0)::bigint) > 1) THEN "round"((30.0 / ("a30"."restock_events")::numeric), 1)
-            ELSE NULL::numeric
-        END AS "avg_days_between_restocks",
-    COALESCE("a30"."price_changes", (0)::bigint) AS "price_changes_30d",
-    "now"() AS "refreshed_at"
-   FROM (((("latest_per_vss" "l"
-     JOIN "public"."variant_supplier_sources" "vss" ON ((("vss"."id" = "l"."variant_supplier_source_id") AND ("vss"."is_active" = true))))
-     LEFT JOIN "agg_7d" "a7" ON (("a7"."variant_supplier_source_id" = "l"."variant_supplier_source_id")))
-     LEFT JOIN "agg_30d" "a30" ON (("a30"."variant_supplier_source_id" = "l"."variant_supplier_source_id")))
-     LEFT JOIN "agg_90d" "a90" ON (("a90"."variant_supplier_source_id" = "l"."variant_supplier_source_id")))
-  WITH NO DATA;
-
-
-ALTER MATERIALIZED VIEW "analytics"."mv_stock_velocity" OWNER TO "postgres";
-
-
-CREATE TABLE IF NOT EXISTS "public"."suppliers" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "name" "text" NOT NULL,
-    "code" "text" NOT NULL,
-    "cnpj" "text",
-    "contact_name" "text",
-    "email" "text",
-    "phone" "text",
-    "address" "text",
-    "active" boolean DEFAULT true,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "website" "text",
-    "contact_person" "text",
-    "payment_terms" "text",
-    "delivery_time_days" integer,
-    "minimum_order_value" numeric(10,2),
-    "notes" "text",
-    "updated_at" timestamp with time zone DEFAULT "now"(),
-    "organization_id" "uuid",
-    "trading_name" character varying(255),
-    "api_type" character varying(20),
-    "api_base_url" "text",
-    "api_credentials" "jsonb",
-    "min_order_value" numeric(10,2),
-    "shipping_terms" "text",
-    "default_markup_percent" numeric(5,2) DEFAULT 50.00,
-    "is_product_supplier" boolean DEFAULT true,
-    "is_engraving_supplier" boolean DEFAULT false,
-    "sync_enabled" boolean DEFAULT true,
-    "sync_interval_minutes" integer DEFAULT 240,
-    "last_full_sync_at" timestamp with time zone,
-    "last_sync_status" character varying(50),
-    "last_sync_error" "text",
-    "api_rate_limit_per_hour" integer DEFAULT 100,
-    "priority" integer DEFAULT 99,
-    "api_requests_current_hour" integer DEFAULT 0,
-    "api_requests_reset_at" timestamp with time zone DEFAULT "now"(),
-    "state_uf" character varying(2),
-    "tax_regime" character varying(30),
-    "inscricao_estadual" character varying(20),
-    "phone2" character varying(30),
-    "logo_url" "text",
-    "low_stock_threshold" integer DEFAULT 10 NOT NULL,
-    CONSTRAINT "chk_low_stock_threshold_positive" CHECK (("low_stock_threshold" > 0)),
-    CONSTRAINT "suppliers_cnpj_digits_only_chk" CHECK ((("cnpj" IS NULL) OR ("cnpj" ~ '^[0-9]+$'::"text"))),
-    CONSTRAINT "suppliers_cnpj_length_chk" CHECK ((("cnpj" IS NULL) OR ("length"("cnpj") = 14)))
-);
-
-
-ALTER TABLE "public"."suppliers" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."suppliers" IS 'Cadastro de fornecedores de produtos e serviços, com dados comerciais, contatos, condições de compra e configurações de integração e sincronização.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."id" IS 'Identificador UUID do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."name" IS 'Nome do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."code" IS 'Código interno único usado para identificar o fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."cnpj" IS 'CNPJ do fornecedor, armazenado sem pontuação quando preenchido.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."contact_name" IS 'Nome do contato principal do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."email" IS 'E-mail de contato do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."phone" IS 'Telefone de contato do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."address" IS 'Endereço do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."active" IS 'Indica se o fornecedor está ativo.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."created_at" IS 'Data e hora de criação do cadastro do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."website" IS 'Endereço do site do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."contact_person" IS 'Pessoa de contato do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."payment_terms" IS 'Condições de pagamento oferecidas pelo fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."delivery_time_days" IS 'Prazo de entrega informado pelo fornecedor, em dias.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."minimum_order_value" IS 'Valor mínimo de pedido registrado para o fornecedor, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."notes" IS 'Observações internas sobre o fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."updated_at" IS 'Data e hora da última atualização do cadastro do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."organization_id" IS 'Organização à qual o fornecedor pertence.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."trading_name" IS 'Nome fantasia do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."api_type" IS 'Tipo de integração de API configurado para o fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."api_base_url" IS 'URL base da API do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."api_credentials" IS 'Configurações de autenticação da integração do fornecedor. Evite armazenar segredos em texto claro; prefira referências a secrets gerenciados.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."min_order_value" IS 'Valor mínimo de pedido registrado para o fornecedor, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."shipping_terms" IS 'Condições de frete oferecidas ou exigidas pelo fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."default_markup_percent" IS 'Markup padrão em % para produtos deste fornecedor. Ex: 50 = preço venda é 1.5x o custo';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."is_product_supplier" IS 'Indica se o fornecedor fornece produtos para revenda';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."is_engraving_supplier" IS 'Indica se o fornecedor oferece serviços de gravação/personalização';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."sync_enabled" IS 'Habilitar sincronização automática com API do fornecedor';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."sync_interval_minutes" IS 'Intervalo entre sincronizações em minutos (padrão: 240 = 4 horas)';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."last_full_sync_at" IS 'Data/hora da última sincronização completa bem-sucedida';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."last_sync_status" IS 'Status da última sync: success, error, in_progress, partial';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."last_sync_error" IS 'Mensagem de erro detalhada se last_sync_status = error';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."api_rate_limit_per_hour" IS 'Limite máximo de requisições à API por hora';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."priority" IS 'Prioridade do fornecedor para escolha automática (1 = maior prioridade)';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."api_requests_current_hour" IS 'Contador de requisições na hora atual (resetado a cada hora)';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."api_requests_reset_at" IS 'Timestamp do último reset do contador de requisições';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."state_uf" IS 'UF da matriz do fornecedor. Para filiais especificas, usar supplier_branches.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."tax_regime" IS 'Regime tributário informado para o fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."inscricao_estadual" IS 'IE principal do fornecedor (da matriz). Para IE de filiais, usar supplier_branches.inscricao_estadual';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."phone2" IS 'Telefone fixo secundário';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."logo_url" IS 'URL do logo do fornecedor';
-
-
-
-COMMENT ON COLUMN "public"."suppliers"."low_stock_threshold" IS 'Threshold de estoque baixo para o badge "Estoque Baixo" no catálogo. Padrão 10 unidades. Configurável por fornecedor pois volumes variam muito (XBZ/Spot: pequenos lotes, Asia Import: grandes volumes).';
-
-
-
-CREATE MATERIALIZED VIEW "public"."mv_stock_rupture_alert" AS
- WITH "ema_raw" AS (
-         SELECT "sv"."variant_supplier_source_id" AS "vss_id",
-            "sv"."variant_id",
-            "sv"."supplier_id",
-            "sv"."velocity_trend",
-            "sv"."active_days_30d",
-            "sv"."days_to_stockout",
-            (GREATEST(0.01,
-                CASE
-                    WHEN (("sv"."avg_daily_depletion_7d" > (0)::numeric) AND ("sv"."avg_daily_depletion_30d" > (0)::numeric)) THEN ((("sv"."avg_daily_depletion_7d" * 0.50) + ("sv"."avg_daily_depletion_30d" * 0.35)) + (COALESCE("sv"."avg_daily_depletion_90d", "sv"."avg_daily_depletion_30d") * 0.15))
-                    WHEN ("sv"."avg_daily_depletion_30d" > (0)::numeric) THEN (("sv"."avg_daily_depletion_30d" * 0.70) + (COALESCE("sv"."avg_daily_depletion_90d", "sv"."avg_daily_depletion_30d") * 0.30))
-                    WHEN ("sv"."avg_daily_depletion_90d" > (0)::numeric) THEN "sv"."avg_daily_depletion_90d"
-                    ELSE 0.01
-                END))::numeric(10,4) AS "ema_bruta"
-           FROM ("analytics"."mv_stock_velocity" "sv"
-             JOIN "public"."variant_supplier_sources" "vss_chk" ON ((("vss_chk"."id" = "sv"."variant_supplier_source_id") AND ("vss_chk"."is_active" = true) AND ("vss_chk"."removed_from_api" IS DISTINCT FROM true))))
-        ), "base" AS (
-         SELECT "e"."vss_id",
-            "e"."variant_id",
-            "e"."supplier_id",
-            "e"."velocity_trend",
-            "e"."active_days_30d",
-            "e"."days_to_stockout",
-            "s"."name" AS "supplier_name",
-            "vss"."supplier_sku",
-            COALESCE("vss"."is_preferred", false) AS "is_preferred",
-            (COALESCE("vss"."stock_main_warehouse", 0) + COALESCE("vss"."stock_other_warehouses", 0)) AS "stock_live",
-            COALESCE("vss"."lead_time_days", "s"."delivery_time_days", 7) AS "lead_time_efetivo",
-            COALESCE("vss"."cost_price", "vss"."your_price", (0)::numeric) AS "unit_cost",
-            (
-                CASE
-                    WHEN (((COALESCE("vss"."stock_main_warehouse", 0) + COALESCE("vss"."stock_other_warehouses", 0)) <= 10) AND ("e"."ema_bruta" > (GREATEST(((COALESCE("vss"."stock_main_warehouse", 0) + COALESCE("vss"."stock_other_warehouses", 0)))::numeric, 0.001) * (500)::numeric))) THEN 0.01
-                    ELSE "e"."ema_bruta"
-                END)::numeric(10,4) AS "ema_diaria"
-           FROM (("ema_raw" "e"
-             JOIN "public"."variant_supplier_sources" "vss" ON (("vss"."id" = "e"."vss_id")))
-             JOIN "public"."suppliers" "s" ON (("s"."id" = "e"."supplier_id")))
-        ), "enriched" AS (
-         SELECT "b"."vss_id",
-            "b"."variant_id",
-            "b"."supplier_id",
-            "b"."velocity_trend",
-            "b"."active_days_30d",
-            "b"."days_to_stockout",
-            "b"."supplier_name",
-            "b"."supplier_sku",
-            "b"."is_preferred",
-            "b"."stock_live",
-            "b"."lead_time_efetivo",
-            "b"."unit_cost",
-            "b"."ema_diaria",
-                CASE
-                    WHEN ("b"."stock_live" = 0) THEN 0.0
-                    WHEN ("b"."ema_diaria" > 0.01) THEN "round"((("b"."stock_live")::numeric / "b"."ema_diaria"), 1)
-                    ELSE COALESCE("b"."days_to_stockout", 9999.0)
-                END AS "cobertura_dias"
-           FROM "base" "b"
-        ), "classified" AS (
-         SELECT "e"."vss_id",
-            "e"."variant_id",
-            "e"."supplier_id",
-            "e"."velocity_trend",
-            "e"."active_days_30d",
-            "e"."days_to_stockout",
-            "e"."supplier_name",
-            "e"."supplier_sku",
-            "e"."is_preferred",
-            "e"."stock_live",
-            "e"."lead_time_efetivo",
-            "e"."unit_cost",
-            "e"."ema_diaria",
-            "e"."cobertura_dias",
-                CASE
-                    WHEN ("e"."stock_live" = 0) THEN 'RUPTURA'::"text"
-                    WHEN ("e"."cobertura_dias" < ("e"."lead_time_efetivo")::numeric) THEN 'CRÍTICO'::"text"
-                    WHEN ("e"."cobertura_dias" < (("e"."lead_time_efetivo")::numeric * 1.5)) THEN 'ALERTA'::"text"
-                    WHEN ("e"."cobertura_dias" < (("e"."lead_time_efetivo")::numeric * 2.0)) THEN 'ATENÇÃO'::"text"
-                    ELSE 'OK'::"text"
-                END AS "nivel_alerta",
-                CASE
-                    WHEN ("e"."stock_live" = 0) THEN 1
-                    WHEN ("e"."cobertura_dias" < ("e"."lead_time_efetivo")::numeric) THEN 2
-                    WHEN ("e"."cobertura_dias" < (("e"."lead_time_efetivo")::numeric * 1.5)) THEN 3
-                    WHEN ("e"."cobertura_dias" < (("e"."lead_time_efetivo")::numeric * 2.0)) THEN 4
-                    ELSE 5
-                END AS "prioridade"
-           FROM "enriched" "e"
-        )
- SELECT "vss_id",
-    "variant_id",
-    "supplier_id",
-    "supplier_name",
-    "supplier_sku",
-    "is_preferred",
-    "ema_diaria",
-    "lead_time_efetivo",
-    "stock_live" AS "stock_total",
-    "cobertura_dias",
-    "nivel_alerta",
-    "prioridade",
-    (LEAST((100)::numeric, GREATEST((0)::numeric,
-        CASE
-            WHEN ("nivel_alerta" = 'RUPTURA'::"text") THEN 100.0
-            WHEN ("nivel_alerta" = 'CRÍTICO'::"text") THEN LEAST(99.99, (75.0 + (25.0 * GREATEST(0.0, (1.0 - ("cobertura_dias" / NULLIF(("lead_time_efetivo")::numeric, (0)::numeric)))))))
-            WHEN ("nivel_alerta" = 'ALERTA'::"text") THEN (50.0 + (25.0 * GREATEST(0.0, (1.0 - (("cobertura_dias" - ("lead_time_efetivo")::numeric) / NULLIF((("lead_time_efetivo")::numeric * 0.5), (0)::numeric))))))
-            WHEN ("nivel_alerta" = 'ATENÇÃO'::"text") THEN (25.0 + (25.0 * GREATEST(0.0, (1.0 - (("cobertura_dias" - (("lead_time_efetivo")::numeric * 1.5)) / NULLIF((("lead_time_efetivo")::numeric * 0.5), (0)::numeric))))))
-            ELSE GREATEST(0.0, (25.0 - LEAST(25.0, ("cobertura_dias" / 40.0))))
-        END)))::numeric(5,2) AS "score_composto",
-        CASE
-            WHEN (COALESCE("active_days_30d", (0)::bigint) >= 20) THEN 'ALTA'::"text"
-            WHEN (COALESCE("active_days_30d", (0)::bigint) >= 12) THEN 'MÉDIA'::"text"
-            WHEN (COALESCE("active_days_30d", (0)::bigint) >= 5) THEN 'BAIXA'::"text"
-            ELSE 'INSUFICIENTE'::"text"
-        END AS "confidence_level",
-    COALESCE(("velocity_trend" > 1.5), false) AS "anomalia_spike",
-    (GREATEST((0)::numeric, "ceil"((((("lead_time_efetivo")::numeric * 2.0) * "ema_diaria") - ("stock_live")::numeric))))::integer AS "gap_unidades",
-    "round"((("stock_live")::numeric * "unit_cost"), 2) AS "valor_estoque_reais"
-   FROM "classified" "c"
-  ORDER BY ((LEAST((100)::numeric, GREATEST((0)::numeric,
-        CASE
-            WHEN ("nivel_alerta" = 'RUPTURA'::"text") THEN 100.0
-            WHEN ("nivel_alerta" = 'CRÍTICO'::"text") THEN LEAST(99.99, (75.0 + (25.0 * GREATEST(0.0, (1.0 - ("cobertura_dias" / NULLIF(("lead_time_efetivo")::numeric, (0)::numeric)))))))
-            WHEN ("nivel_alerta" = 'ALERTA'::"text") THEN (50.0 + (25.0 * GREATEST(0.0, (1.0 - (("cobertura_dias" - ("lead_time_efetivo")::numeric) / NULLIF((("lead_time_efetivo")::numeric * 0.5), (0)::numeric))))))
-            WHEN ("nivel_alerta" = 'ATENÇÃO'::"text") THEN (25.0 + (25.0 * GREATEST(0.0, (1.0 - (("cobertura_dias" - (("lead_time_efetivo")::numeric * 1.5)) / NULLIF((("lead_time_efetivo")::numeric * 0.5), (0)::numeric))))))
-            ELSE GREATEST(0.0, (25.0 - LEAST(25.0, ("cobertura_dias" / 40.0))))
-        END)))::numeric(5,2)) DESC NULLS LAST
-  WITH NO DATA;
-
-
-ALTER MATERIALIZED VIEW "public"."mv_stock_rupture_alert" OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_get_rupture_alerts"() RETURNS SETOF "public"."mv_stock_rupture_alert"
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-  SELECT * FROM public.mv_stock_rupture_alert
-  WHERE public.is_supervisor_or_above((SELECT auth.uid()))
-$$;
-
-
-ALTER FUNCTION "public"."fn_get_rupture_alerts"() OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."fn_get_similar_products"("p_product_id" "uuid", "p_limit" integer DEFAULT 50, "p_offset" integer DEFAULT 0) RETURNS TABLE("similar_product_id" "uuid", "direction" "text")
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'public'
@@ -29758,204 +27623,9 @@ COMMENT ON FUNCTION "public"."fn_get_supplier_mappings"("p_supplier_code" "text"
 
 
 
-CREATE TABLE IF NOT EXISTS "public"."supplier_replenishment_events" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "source_id" "uuid" NOT NULL,
-    "supplier_id" "uuid" NOT NULL,
-    "variant_id" "uuid" NOT NULL,
-    "slot" smallint NOT NULL,
-    "promised_date" "date" NOT NULL,
-    "promised_quantity" integer NOT NULL,
-    "observed_at" timestamp with time zone NOT NULL,
-    "resolution" "text" DEFAULT 'pending'::"text" NOT NULL,
-    "actual_date" "date",
-    "actual_quantity" integer,
-    "delay_days" integer GENERATED ALWAYS AS (
-CASE
-    WHEN ("actual_date" IS NULL) THEN NULL::integer
-    ELSE ("actual_date" - "promised_date")
-END) STORED,
-    "fulfillment_ratio" numeric(5,4) GENERATED ALWAYS AS (
-CASE
-    WHEN (("actual_quantity" IS NULL) OR ("promised_quantity" = 0)) THEN NULL::numeric
-    ELSE LEAST(1.0, (("actual_quantity")::numeric / ("promised_quantity")::numeric))
-END) STORED,
-    "resolved_at" timestamp with time zone,
-    "arrival_snapshot_id" bigint,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "supplier_replenishment_events_actual_quantity_check" CHECK ((("actual_quantity" IS NULL) OR ("actual_quantity" >= 0))),
-    CONSTRAINT "supplier_replenishment_events_promised_quantity_check" CHECK (("promised_quantity" > 0)),
-    CONSTRAINT "supplier_replenishment_events_resolution_check" CHECK (("resolution" = ANY (ARRAY['pending'::"text", 'fulfilled'::"text", 'expired'::"text", 'superseded'::"text"]))),
-    CONSTRAINT "supplier_replenishment_events_slot_check" CHECK ((("slot" >= 1) AND ("slot" <= 6)))
-);
-
-
-ALTER TABLE "public"."supplier_replenishment_events" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_replenishment_events" IS 'Append-only ledger de eventos de reposição de estoque. Cada linha representa uma promessa de chegada (promised_date + promised_quantity) capturada de variant_supplier_sources (slots 1-6), e opcionalmente casada com um delta positivo real em stock_snapshots. resolution: pending → fulfilled/expired/superseded. Criado: 2026-06-22. Arquitetura: Gold layer (read-only para app).';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."id" IS 'PK UUID gerado. Imutável após criação.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."source_id" IS 'FK lógica para variant_supplier_sources.id (sem FK física para evitar cascade delete). Identifica a linha de estoque que gerou a promessa.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."supplier_id" IS 'Desnormalizado de variant_supplier_sources.supplier_id para queries sem JOIN.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."variant_id" IS 'Desnormalizado de variant_supplier_sources.variant_id para queries sem JOIN.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."slot" IS 'Posição 1-6 correspondente a next_date_N/next_quantity_N em variant_supplier_sources.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."promised_date" IS 'Data de chegada prometida pelo fornecedor (variant_supplier_sources.next_date_N).';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."promised_quantity" IS 'Quantidade prometida (variant_supplier_sources.next_quantity_N). Sempre > 0.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."observed_at" IS 'Timestamp em que a promessa foi capturada (= variant_supplier_sources.updated_at no momento da captura).';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."resolution" IS 'Estado do ciclo de vida: pending = aguardando confirmação; fulfilled = chegada confirmada via delta positivo em stock_snapshots; expired = data passou + 15 dias sem confirmação (fn_expire_pending_promises); superseded = promessa substituída por nova promessa no mesmo slot antes de vencer.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."actual_date" IS 'Data em que o estoque real chegou (capturada de stock_snapshots.captured_at::date).';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."actual_quantity" IS 'Delta de estoque observado (stock_main_delta + stock_other_delta) no snapshot casado.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."delay_days" IS 'GENERATED: actual_date - promised_date. Negativo = chegou antes. NULL se não fulfilled.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."fulfillment_ratio" IS 'GENERATED: LEAST(1.0, actual_quantity / promised_quantity). NULL se não fulfilled. Capped em 1.0 para evitar superscore em recebimentos maiores que o prometido.';
-
-
-
-COMMENT ON COLUMN "public"."supplier_replenishment_events"."arrival_snapshot_id" IS 'ID (bigint) do stock_snapshots que confirmou o fulfillment. NOTA: stock_snapshots.id é bigint, não UUID. FK lógica sem constraint física porque stock_snapshots é purgado a cada 14 dias.';
-
-
-
-CREATE MATERIALIZED VIEW "public"."mv_supplier_reliability" AS
- WITH "events_base" AS (
-         SELECT "supplier_replenishment_events"."supplier_id",
-            "supplier_replenishment_events"."resolution",
-            "supplier_replenishment_events"."promised_date",
-            "supplier_replenishment_events"."delay_days",
-            "supplier_replenishment_events"."fulfillment_ratio",
-            GREATEST((0)::numeric, (1.0 - (GREATEST((0)::numeric, (COALESCE("supplier_replenishment_events"."delay_days", 0))::numeric) / 14.0))) AS "pontuality_score",
-            LEAST(1.0, COALESCE("supplier_replenishment_events"."fulfillment_ratio", (0)::numeric)) AS "fulfillment_score"
-           FROM "public"."supplier_replenishment_events"
-          WHERE ("supplier_replenishment_events"."resolution" = ANY (ARRAY['fulfilled'::"text", 'expired'::"text", 'pending'::"text"]))
-        ), "so" AS (
-         SELECT "events_base"."supplier_id",
-            "count"(*) AS "total_promises",
-            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")) AS "matched_count",
-            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'expired'::"text")) AS "expired_count",
-            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'pending'::"text")) AS "pending_count",
-            COALESCE(("round"(((100)::numeric * ((0.6 * "avg"("events_base"."pontuality_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text"))) + (0.4 * "avg"("events_base"."fulfillment_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")))))))::integer, 0) AS "overall_score",
-            "round"("avg"("events_base"."pontuality_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")), 4) AS "overall_pontuality",
-            "round"("avg"("events_base"."fulfillment_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")), 4) AS "overall_fulfillment",
-            "round"("avg"("events_base"."delay_days") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")), 1) AS "overall_avg_delay_days"
-           FROM "events_base"
-          GROUP BY "events_base"."supplier_id"
-        ), "s30" AS (
-         SELECT "events_base"."supplier_id",
-            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")) AS "matched_30d",
-            COALESCE(("round"(((100)::numeric * ((0.6 * "avg"("events_base"."pontuality_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text"))) + (0.4 * "avg"("events_base"."fulfillment_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")))))))::integer, 0) AS "score_30d"
-           FROM "events_base"
-          WHERE ("events_base"."promised_date" >= (CURRENT_DATE - 30))
-          GROUP BY "events_base"."supplier_id"
-        ), "s90" AS (
-         SELECT "events_base"."supplier_id",
-            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")) AS "matched_90d",
-            COALESCE(("round"(((100)::numeric * ((0.6 * "avg"("events_base"."pontuality_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text"))) + (0.4 * "avg"("events_base"."fulfillment_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")))))))::integer, 0) AS "score_90d"
-           FROM "events_base"
-          WHERE ("events_base"."promised_date" >= (CURRENT_DATE - 90))
-          GROUP BY "events_base"."supplier_id"
-        ), "np" AS (
-         SELECT DISTINCT ON ("supplier_replenishment_events"."supplier_id") "supplier_replenishment_events"."supplier_id",
-            "supplier_replenishment_events"."promised_date" AS "next_promise_date",
-            "supplier_replenishment_events"."promised_quantity" AS "next_promise_quantity"
-           FROM "public"."supplier_replenishment_events"
-          WHERE (("supplier_replenishment_events"."resolution" = 'pending'::"text") AND ("supplier_replenishment_events"."promised_date" >= CURRENT_DATE))
-          ORDER BY "supplier_replenishment_events"."supplier_id", "supplier_replenishment_events"."promised_date"
-        )
- SELECT "so"."supplier_id",
-    "s"."name" AS "supplier_name",
-    "so"."total_promises",
-    "so"."matched_count",
-    "so"."expired_count",
-    "so"."pending_count",
-    "so"."overall_score",
-    "so"."overall_pontuality",
-    "so"."overall_fulfillment",
-    "so"."overall_avg_delay_days",
-    COALESCE("s30"."score_30d", 0) AS "score_30d",
-    COALESCE("s30"."matched_30d", (0)::bigint) AS "matched_30d",
-    COALESCE("s90"."score_90d", 0) AS "score_90d",
-    COALESCE("s90"."matched_90d", (0)::bigint) AS "matched_90d",
-    "np"."next_promise_date",
-    "np"."next_promise_quantity",
-        CASE
-            WHEN ("so"."matched_count" = 0) THEN 'unknown'::"text"
-            WHEN ("so"."overall_score" >= 85) THEN 'high'::"text"
-            WHEN ("so"."overall_score" >= 60) THEN 'medium'::"text"
-            ELSE 'low'::"text"
-        END AS "band",
-    "now"() AS "refreshed_at"
-   FROM (((("so"
-     JOIN "public"."suppliers" "s" ON (("s"."id" = "so"."supplier_id")))
-     LEFT JOIN "s30" ON (("s30"."supplier_id" = "so"."supplier_id")))
-     LEFT JOIN "s90" ON (("s90"."supplier_id" = "so"."supplier_id")))
-     LEFT JOIN "np" ON (("np"."supplier_id" = "so"."supplier_id")))
-  WITH NO DATA;
-
-
-ALTER MATERIALIZED VIEW "public"."mv_supplier_reliability" OWNER TO "postgres";
-
-
-COMMENT ON MATERIALIZED VIEW "public"."mv_supplier_reliability" IS 'Agregado de confiabilidade por fornecedor para consumo direto do frontend. Score 0-100 = 60% pontualidade + 40% cumprimento de quantidade. Banda: high>=85, medium>=60, low<60, unknown se sem histórico. Refresh: CONCURRENTLY a cada 15 min via pg_cron job refresh-mv-supplier-reliability. Índice único em supplier_id habilitado para REFRESH CONCURRENTLY.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_get_supplier_reliability"() RETURNS SETOF "public"."mv_supplier_reliability"
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-  SELECT * FROM public.mv_supplier_reliability
-  WHERE public.is_supervisor_or_above((SELECT auth.uid()))
-$$;
-
-
-ALTER FUNCTION "public"."fn_get_supplier_reliability"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_get_supplier_reliability"() IS 'Aba Confiabilidade de Fornecedores (/estoque). SECURITY DEFINER sobre mv_supplier_reliability (MV admin only, sem SELECT para anon/authenticated desde 20260716191641). Retorna linhas so para is_supervisor_or_above(auth.uid()); demais papeis recebem vazio. EXECUTE: authenticated, service_role; anon/PUBLIC nao.';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."fn_global_search"("p_term" "text", "p_limit" integer DEFAULT 12, "p_types" "text"[] DEFAULT ARRAY['product'::"text", 'quote'::"text"]) RETURNS TABLE("result_id" "text", "result_type" "text", "result_title" "text", "result_description" "text", "result_url" "text", "result_image_url" "text", "result_metadata" "jsonb", "result_relevance" numeric)
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'extensions'
+    SET "search_path" TO 'public', 'extensions'
     AS $_$
 DECLARE
   v_term_norm text;
@@ -29965,7 +27635,7 @@ BEGIN
   IF p_term IS NULL OR length(trim(p_term)) < 2 THEN RETURN; END IF;
   IF p_limit IS NULL OR p_limit <= 0 THEN RETURN; END IF;
   v_term_norm := lower(unaccent(trim(p_term)));
-  v_lim_each  := GREATEST(1, LEAST(p_limit, 100) / GREATEST(array_length(p_types, 1), 1));
+  v_lim_each  := GREATEST(1, p_limit / GREATEST(array_length(p_types, 1), 1));
   BEGIN
     v_tsquery := websearch_to_tsquery('portuguese', unaccent(trim(p_term)));
   EXCEPTION WHEN OTHERS THEN v_tsquery := NULL;
@@ -31905,33 +29575,6 @@ $$;
 ALTER FUNCTION "public"."fn_inherit_techniques_from_material"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."fn_insights_cache_count"("p_function_name" "text", "p_since" timestamp with time zone) RETURNS bigint
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public'
-    AS $$
-BEGIN
-  IF NOT COALESCE(public.can_view_telemetry((SELECT auth.uid())), false) THEN
-    RAISE EXCEPTION 'fn_insights_cache_count: acesso negado'
-      USING ERRCODE = '42501';
-  END IF;
-
-  RETURN (
-    SELECT count(*)
-    FROM public.dashboard_insights_cache c
-    WHERE (p_function_name IS NULL OR c.function_name = p_function_name)
-      AND c.created_at >= COALESCE(p_since, '-infinity'::timestamptz)
-  );
-END;
-$$;
-
-
-ALTER FUNCTION "public"."fn_insights_cache_count"("p_function_name" "text", "p_since" timestamp with time zone) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_insights_cache_count"("p_function_name" "text", "p_since" timestamp with time zone) IS 'Contagem agregada de dashboard_insights_cache por function_name e periodo (created_at >= p_since). Restrita a can_view_telemetry() (dev/supervisor+); devolve so o numero, nunca payload. Consumidor: src/pages/admin/ai-usage/MarketIntelInsightsUsagePanel.tsx (/admin/consumo-ia).';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."fn_is_admin_user"("p_user_id" "uuid" DEFAULT NULL::"uuid") RETURNS boolean
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'public'
@@ -33093,45 +30736,6 @@ ALTER FUNCTION "public"."fn_mark_removed_from_spot"("p_current_skus" "text"[]) O
 
 
 COMMENT ON FUNCTION "public"."fn_mark_removed_from_spot"("p_current_skus" "text"[]) IS 'Marca como removidos os SKUs que não estão mais na API SPOT.';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_market_intelligence_macro"("p_days" integer DEFAULT 30, "p_supplier_id" "uuid" DEFAULT NULL::"uuid") RETURNS "jsonb"
-    LANGUAGE "sql" STABLE
-    SET "search_path" TO ''
-    AS $$
-  SELECT COALESCE(
-    jsonb_agg(
-      jsonb_build_object(
-        'summary_date', a.summary_date,
-        'supplier_id', a.supplier_id,
-        'stock_close', a.stock_close,
-        'units_depleted', a.units_depleted,
-        'units_restocked', a.units_restocked
-      )
-      ORDER BY a.summary_date, a.supplier_id
-    ),
-    '[]'::jsonb
-  )
-  FROM (
-    SELECT
-      s.summary_date,
-      s.supplier_id,
-      SUM(COALESCE(s.stock_close, 0))::bigint     AS stock_close,
-      SUM(COALESCE(s.units_depleted, 0))::bigint  AS units_depleted,
-      SUM(COALESCE(s.units_restocked, 0))::bigint AS units_restocked
-    FROM public.stock_daily_summary s
-    WHERE s.summary_date >= CURRENT_DATE - LEAST(GREATEST(COALESCE(p_days, 30), 1), 366)
-      AND (p_supplier_id IS NULL OR s.supplier_id = p_supplier_id)
-    GROUP BY s.summary_date, s.supplier_id
-  ) a
-$$;
-
-
-ALTER FUNCTION "public"."fn_market_intelligence_macro"("p_days" integer, "p_supplier_id" "uuid") OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_market_intelligence_macro"("p_days" integer, "p_supplier_id" "uuid") IS 'Inteligencia de mercado macro: stock_daily_summary somado por (summary_date, supplier_id) nos ultimos p_days (1..366), filtro opcional por fornecedor. SECURITY INVOKER (respeita RLS). Consumida por useMarketIntelligenceMacro.';
 
 
 
@@ -37486,7 +35090,7 @@ COMMENT ON FUNCTION "public"."fn_process_webhook_outbox_batch"("_batch_size" int
 
 CREATE OR REPLACE FUNCTION "public"."fn_product_active_for_rls"("p_id" "uuid") RETURNS boolean
     LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'extensions'
+    SET "search_path" TO 'public'
     AS $$
   SELECT EXISTS(
     SELECT 1 FROM products
@@ -39441,7 +37045,7 @@ ALTER FUNCTION "public"."fn_purge_old_stock_snapshots"("p_retention_days" intege
 
 CREATE OR REPLACE FUNCTION "public"."fn_purge_spr_history"("p_keep_days" integer DEFAULT 90) RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_cutoff   timestamptz := now() - make_interval(days => GREATEST(p_keep_days, 30));
@@ -39552,34 +37156,21 @@ ALTER FUNCTION "public"."fn_qa_alert_on_activate_without_image"() OWNER TO "post
 
 CREATE OR REPLACE FUNCTION "public"."fn_qa_check_image_coverage"() RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public'
+    SET "search_path" TO 'public'
     AS $$
-DECLARE
-  v_crit int;
-  v_semnorm int;
-  v_sample jsonb;
+DECLARE v_crit int; v_semnorm int; v_sample jsonb;
 BEGIN
-  IF auth.uid() IS NOT NULL
-     AND NOT COALESCE(public.is_admin_or_above(auth.uid()), false) THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
-  END IF;
-
-  SELECT count(*) FILTER (WHERE severidade = 'CRITICO'),
-         count(*) FILTER (WHERE severidade = 'SEM_NORMALIZACAO')
+  SELECT count(*) FILTER (WHERE severidade='CRITICO'),
+         count(*) FILTER (WHERE severidade='SEM_NORMALIZACAO')
     INTO v_crit, v_semnorm
   FROM public.vw_qa_products_missing_images;
 
-  SELECT jsonb_agg(x) INTO v_sample
-  FROM (
-    SELECT sku, name, supplier_id
-    FROM public.vw_qa_products_missing_images
-    WHERE severidade = 'CRITICO'
-    LIMIT 20
-  ) x;
+  SELECT jsonb_agg(x) INTO v_sample FROM (
+    SELECT sku, name, supplier_id FROM public.vw_qa_products_missing_images
+    WHERE severidade='CRITICO' LIMIT 20) x;
 
-  INSERT INTO public.qa_image_coverage_log
-    (critico_count, sem_normalizacao_count, sample)
-  VALUES (v_crit, v_semnorm, COALESCE(v_sample, '[]'::jsonb));
+  INSERT INTO public.qa_image_coverage_log(critico_count, sem_normalizacao_count, sample)
+  VALUES (v_crit, v_semnorm, COALESCE(v_sample,'[]'::jsonb));
 
   RETURN jsonb_build_object('ran_at', now(), 'critico', v_crit, 'sem_normalizacao', v_semnorm);
 END;
@@ -39591,70 +37182,49 @@ ALTER FUNCTION "public"."fn_qa_check_image_coverage"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."fn_qa_scan_imageless_products"() RETURNS TABLE("total_violacoes" bigint, "alertas_novos" bigint, "alertas_resolvidos" bigint)
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public'
+    SET "search_path" TO 'public'
     AS $$
 DECLARE
-  v_novos bigint := 0;
-  v_resolvidos bigint := 0;
-  v_total bigint := 0;
+  v_novos bigint := 0; v_resolvidos bigint := 0; v_total bigint := 0;
 BEGIN
-  IF auth.uid() IS NOT NULL
-     AND NOT COALESCE(public.is_admin_or_above(auth.uid()), false) THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
-  END IF;
-
+  -- 1. Auto-resolver alertas: produto tem imagem agora, OU foi desativado/deletado
   WITH resolvidos AS (
-    UPDATE public.product_qa_image_alerts qa
-    SET is_resolved = true,
-        resolved_at = now(),
+    UPDATE product_qa_image_alerts qa
+    SET is_resolved = true, resolved_at = now(),
         resolution_notes = CASE
           WHEN COALESCE(p.is_deleted, false) THEN 'produto deletado'
           WHEN NOT COALESCE(p.is_active, false) THEN 'produto desativado'
           ELSE 'imagem detectada na varredura automática'
         END
-    FROM public.products p
-    WHERE qa.product_id = p.id
-      AND qa.is_resolved = false
+    FROM products p
+    WHERE qa.product_id = p.id AND qa.is_resolved = false
       AND (
-        COALESCE(p.is_deleted, false)
-        OR NOT COALESCE(p.is_active, false)
-        OR EXISTS (
-          SELECT 1 FROM public.product_images pi
-          WHERE pi.product_id = p.id AND pi.is_active = true
-        )
-        OR COALESCE(p.primary_image_url, '') <> ''
-        OR (jsonb_typeof(p.images) = 'array' AND jsonb_array_length(p.images) > 0)
+        COALESCE(p.is_deleted, false)              -- deletado → resolver
+        OR NOT COALESCE(p.is_active, false)        -- desativado → resolver
+        OR EXISTS (SELECT 1 FROM product_images pi WHERE pi.product_id=p.id AND pi.is_active=true)
+        OR COALESCE(p.primary_image_url,'') <> ''
+        OR (jsonb_typeof(p.images)='array' AND jsonb_array_length(p.images)>0)
       )
     RETURNING qa.id
   )
   SELECT count(*) INTO v_resolvidos FROM resolvidos;
 
+  -- 2. Detectar novos violadores (apenas ativos e não-deletados)
   WITH novos AS (
-    INSERT INTO public.product_qa_image_alerts
-      (product_id, supplier_id, sku_promo, product_name, alert_type)
-    SELECT p.id, p.supplier_id, COALESCE(p.sku_promo, p.sku), left(p.name, 200), 'active_without_image'
-    FROM public.products p
-    WHERE COALESCE(p.is_active, false)
-      AND NOT COALESCE(p.is_deleted, false)
-      AND NOT EXISTS (
-        SELECT 1 FROM public.product_images pi
-        WHERE pi.product_id = p.id AND pi.is_active = true
-      )
-      AND COALESCE(p.primary_image_url, '') = ''
-      AND NOT (jsonb_typeof(p.images) = 'array' AND jsonb_array_length(p.images) > 0)
-      AND NOT EXISTS (
-        SELECT 1 FROM public.product_qa_image_alerts qa
-        WHERE qa.product_id = p.id AND qa.is_resolved = false
-      )
+    INSERT INTO product_qa_image_alerts (product_id, supplier_id, sku_promo, product_name, alert_type)
+    SELECT p.id, p.supplier_id, COALESCE(p.sku_promo, p.sku), left(p.name,200), 'active_without_image'
+    FROM products p
+    WHERE COALESCE(p.is_active,false) AND NOT COALESCE(p.is_deleted,false)
+      AND NOT EXISTS (SELECT 1 FROM product_images pi WHERE pi.product_id=p.id AND pi.is_active=true)
+      AND COALESCE(p.primary_image_url,'') = ''
+      AND NOT (jsonb_typeof(p.images)='array' AND jsonb_array_length(p.images)>0)
+      AND NOT EXISTS (SELECT 1 FROM product_qa_image_alerts qa WHERE qa.product_id=p.id AND qa.is_resolved=false)
     ON CONFLICT DO NOTHING
     RETURNING id
   )
   SELECT count(*) INTO v_novos FROM novos;
 
-  SELECT count(*) INTO v_total
-  FROM public.product_qa_image_alerts
-  WHERE is_resolved = false;
-
+  SELECT count(*) INTO v_total FROM product_qa_image_alerts WHERE is_resolved=false;
   RETURN QUERY SELECT v_total, v_novos, v_resolvidos;
 END;
 $$;
@@ -42356,49 +39926,6 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_run_smoke_tests"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_ruptura_forecast_7_15_30"() RETURNS TABLE("horizonte_dias" integer, "novos_ruptura" bigint, "com_restock" bigint, "net_ruptura" bigint, "score_medio" numeric, "gap_total_un" bigint)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-  WITH alert AS (
-    SELECT a.vss_id, a.cobertura_dias, a.score_composto, a.gap_unidades
-    FROM public.mv_stock_rupture_alert a
-  ),
-  restock AS (
-    SELECT vss.id AS vss_id,
-           ARRAY[vss.next_quantity_1, vss.next_quantity_2, vss.next_quantity_3,
-                 vss.next_quantity_4, vss.next_quantity_5, vss.next_quantity_6] AS qtys,
-           ARRAY[vss.next_date_1, vss.next_date_2, vss.next_date_3,
-                 vss.next_date_4, vss.next_date_5, vss.next_date_6] AS dates
-    FROM public.variant_supplier_sources vss
-  )
-  SELECT h.horizonte_dias,
-         c.novos_ruptura,
-         c.com_restock,
-         GREATEST(c.novos_ruptura - c.com_restock, 0) AS net_ruptura,
-         c.score_medio,
-         c.gap_total_un
-  FROM (VALUES (7), (15), (30)) AS h(horizonte_dias)
-  CROSS JOIN LATERAL (
-    SELECT COUNT(*)::bigint AS novos_ruptura,
-           COUNT(*) FILTER (WHERE EXISTS (
-             SELECT 1 FROM restock r, generate_subscripts(r.qtys, 1) AS s(i)
-             WHERE r.vss_id = alert.vss_id
-               AND r.qtys[s.i] > 0
-               AND r.dates[s.i] BETWEEN CURRENT_DATE AND CURRENT_DATE + h.horizonte_dias
-           ))::bigint AS com_restock,
-           ROUND(AVG(alert.score_composto), 1) AS score_medio,
-           COALESCE(SUM(alert.gap_unidades), 0)::bigint AS gap_total_un
-    FROM alert
-    WHERE alert.cobertura_dias <= h.horizonte_dias
-  ) c
-  ORDER BY h.horizonte_dias;
-$$;
-
-
-ALTER FUNCTION "public"."fn_ruptura_forecast_7_15_30"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_rupture_anomalia_report"("p_threshold" numeric DEFAULT 1.5) RETURNS TABLE("vss_id" "uuid", "supplier_name" "text", "supplier_sku" "text", "nivel_alerta" "text", "velocity_trend" numeric, "ema_diaria" numeric, "stock_total" integer, "cobertura_dias" numeric, "gap_unidades" integer, "score_composto" numeric, "descricao_anomalia" "text")
@@ -48919,7 +46446,7 @@ COMMENT ON FUNCTION "public"."fn_standardize_variant"("p_raw_id" "uuid") IS 'Bro
 
 CREATE OR REPLACE FUNCTION "public"."fn_super_filtro"("p_search_term" "text" DEFAULT NULL::"text", "p_category_slug" "text" DEFAULT NULL::"text", "p_category_id" "uuid" DEFAULT NULL::"uuid", "p_brands" "text"[] DEFAULT NULL::"text"[], "p_only_in_stock" boolean DEFAULT false, "p_min_price" numeric DEFAULT NULL::numeric, "p_max_price" numeric DEFAULT NULL::numeric, "p_target_audiences" "text"[] DEFAULT NULL::"text"[], "p_is_kit" boolean DEFAULT NULL::boolean, "p_is_textil" boolean DEFAULT NULL::boolean, "p_is_thermal" boolean DEFAULT NULL::boolean, "p_has_gift_box" boolean DEFAULT NULL::boolean, "p_material_groups" "text"[] DEFAULT NULL::"text"[], "p_technique_groups" "text"[] DEFAULT NULL::"text"[], "p_color_groups" "text"[] DEFAULT NULL::"text"[], "p_date_slugs" "text"[] DEFAULT NULL::"text"[], "p_endomarketing" boolean DEFAULT NULL::boolean, "p_limit" integer DEFAULT 50, "p_offset" integer DEFAULT 0, "p_sort" "text" DEFAULT 'name_asc'::"text") RETURNS TABLE("id" "uuid", "name" "text", "sku" "text", "slug" "text", "short_description" "text", "brand" character varying, "sale_price" numeric, "cost_price" numeric, "min_quantity" integer, "stock_quantity" integer, "is_stockout" boolean, "is_kit" boolean, "is_textil" boolean, "is_thermal" boolean, "is_featured" boolean, "is_bestseller" boolean, "is_new" boolean, "has_gift_box" boolean, "target_audience" "text"[], "primary_image_url" "text", "og_image_url" "text", "set_image_url" "text", "category_id" "uuid", "category_name" "text", "category_slug" "text", "total_count" bigint)
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'extensions'
+    SET "search_path" TO 'public', 'extensions'
     AS $$
 DECLARE
   v_search_normalized  text;
@@ -49059,7 +46586,7 @@ COMMENT ON FUNCTION "public"."fn_super_filtro"("p_search_term" "text", "p_catego
 
 CREATE OR REPLACE FUNCTION "public"."fn_super_filtro_facets"("p_search_term" "text" DEFAULT NULL::"text", "p_category_slug" "text" DEFAULT NULL::"text", "p_category_id" "uuid" DEFAULT NULL::"uuid", "p_brands" "text"[] DEFAULT NULL::"text"[], "p_only_in_stock" boolean DEFAULT false, "p_min_price" numeric DEFAULT NULL::numeric, "p_max_price" numeric DEFAULT NULL::numeric, "p_target_audiences" "text"[] DEFAULT NULL::"text"[], "p_is_kit" boolean DEFAULT NULL::boolean, "p_is_textil" boolean DEFAULT NULL::boolean, "p_is_thermal" boolean DEFAULT NULL::boolean, "p_has_gift_box" boolean DEFAULT NULL::boolean, "p_material_groups" "text"[] DEFAULT NULL::"text"[], "p_technique_groups" "text"[] DEFAULT NULL::"text"[], "p_color_groups" "text"[] DEFAULT NULL::"text"[], "p_date_slugs" "text"[] DEFAULT NULL::"text"[], "p_endomarketing" boolean DEFAULT NULL::boolean) RETURNS TABLE("facet_type" "text", "facet_value" "text", "facet_slug" "text", "product_count" bigint)
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'extensions'
+    SET "search_path" TO 'public', 'extensions'
     AS $$
 DECLARE
   v_search_normalized text;
@@ -49234,7 +46761,7 @@ ALTER FUNCTION "public"."fn_super_filtro_opcoes"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."fn_super_filtro_price_range"("p_brands" "text"[] DEFAULT NULL::"text"[], "p_category_slug" "text" DEFAULT NULL::"text", "p_target_audiences" "text"[] DEFAULT NULL::"text"[], "p_is_textil" boolean DEFAULT NULL::boolean, "p_is_thermal" boolean DEFAULT NULL::boolean, "p_only_in_stock" boolean DEFAULT false) RETURNS TABLE("price_min" numeric, "price_max" numeric, "price_p25" numeric, "price_p75" numeric, "price_median" numeric, "price_avg" numeric, "total_with_price" bigint)
     LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'extensions'
+    SET "search_path" TO 'public', 'extensions'
     AS $$
   SELECT
     MIN(p.sale_price) FILTER (WHERE p.sale_price >= 1)::numeric              AS price_min,
@@ -49305,63 +46832,6 @@ COMMENT ON FUNCTION "public"."fn_super_filtro_product_ids"("_datas" "text"[], "_
  Este é o ÚNICO overload. Chamar com 0 a 6 args — todos têm DEFAULT.
  Parâmetros: _datas (slug de datas comemorativas), _tags (UUIDs), _ramos (slug ramo),
  _segmentos (slug segmento), _publico (texto ex: feminino), _endomarketing (slug tag).';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_supplier_risk_breakdown"("p_preferred_only" boolean DEFAULT true) RETURNS TABLE("supplier_id" "uuid", "supplier_name" "text", "total" bigint, "ruptura" bigint, "critico" bigint, "alerta" bigint, "atencao" bigint, "sem_sinal" bigint, "ok" bigint, "pct_risco" numeric, "score_medio" numeric, "gap_total_un" bigint, "spikes" bigint, "valor_risco_reais" numeric)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-  SELECT
-    m.supplier_id,
-    m.supplier_name,
-    count(*)::bigint AS total,
-    count(*) FILTER (WHERE m.nivel_alerta = 'RUPTURA')::bigint AS ruptura,
-    count(*) FILTER (WHERE m.nivel_alerta = 'CRÍTICO')::bigint AS critico,
-    count(*) FILTER (WHERE m.nivel_alerta = 'ALERTA')::bigint  AS alerta,
-    count(*) FILTER (WHERE m.nivel_alerta = 'ATENÇÃO')::bigint AS atencao,
-    -- 'OK' so no papel: ha estoque, mas a demanda esta no piso da EMA (sem sinal de consumo).
-    count(*) FILTER (
-      WHERE m.nivel_alerta = 'OK'
-        AND COALESCE(m.stock_total, 0) > 0
-        AND COALESCE(m.ema_diaria, 0) <= 0.01
-    )::bigint AS sem_sinal,
-    count(*) FILTER (
-      WHERE m.nivel_alerta = 'OK'
-        AND NOT (COALESCE(m.stock_total, 0) > 0 AND COALESCE(m.ema_diaria, 0) <= 0.01)
-    )::bigint AS ok,
-    COALESCE(
-      round(
-        100.0 * count(*) FILTER (WHERE m.nivel_alerta <> 'OK')::numeric
-             / NULLIF(count(*), 0)::numeric,
-        1
-      ),
-      0
-    ) AS pct_risco,
-    COALESCE(round(avg(COALESCE(m.score_composto, 0))::numeric, 2), 0) AS score_medio,
-    COALESCE(sum(COALESCE(m.gap_unidades, 0)), 0)::bigint AS gap_total_un,
-    count(*) FILTER (WHERE COALESCE(m.anomalia_spike, false))::bigint AS spikes,
-    -- Capital parado em itens sob risco que AINDA tem estoque: ruptura exige stock_live = 0 na MV,
-    -- entao contribui 0,00 aqui por construcao. Nao e perda potencial — ver cabecalho e COMMENT.
-    COALESCE(
-      round(
-        sum(COALESCE(m.valor_estoque_reais, 0)) FILTER (WHERE m.nivel_alerta <> 'OK')::numeric,
-        2
-      ),
-      0
-    ) AS valor_risco_reais
-  FROM public.mv_stock_rupture_alert m
-  WHERE public.is_supervisor_or_above((SELECT auth.uid()))
-    AND (NOT p_preferred_only OR m.is_preferred = true)
-  GROUP BY m.supplier_id, m.supplier_name
-  ORDER BY pct_risco DESC, total DESC
-$$;
-
-
-ALTER FUNCTION "public"."fn_supplier_risk_breakdown"("p_preferred_only" boolean) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."fn_supplier_risk_breakdown"("p_preferred_only" boolean) IS 'Breakdown de risco de ruptura por fornecedor a partir de public.mv_stock_rupture_alert (refresh horario). Devolve as 14 colunas do tipo TS SupplierRiskRow. pct_risco = linhas nao-OK (ruptura+critico+alerta+atencao) / base completa do fornecedor (inclui OK), escala 0-100 ja arredondada, porque o front imprime o valor cru + "%"; NAO e taxa de CRITICO — o selo em RupturePanelEma le este campo rotulado "% em risco". sem_sinal = linhas OK com estoque e EMA no piso (<= 0,01): nao existe nivel "SEM SINAL" na fonte; buckets sao mutuamente exclusivos e somam total. valor_risco_reais NAO e perda potencial: e capital parado em itens sob risco que AINDA TEM ESTOQUE — o balde RUPTURA entra com 0,00 por construcao, porque na MV ruptura exige stock_live = 0 e valor_estoque_reais = stock_live * unit_cost. Para exposicao fisica de ruptura use gap_total_un. SECURITY DEFINER (a MV nao concede SELECT a authenticated) com guarda is_supervisor_or_above no WHERE: sem papel, zero linhas e o selo nao renderiza. Consumida por useSupplierRiskBreakdown / RupturePanelEma.';
 
 
 
@@ -54313,34 +51783,15 @@ $$;
 ALTER FUNCTION "public"."fn_validate_video_on_change"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer DEFAULT 7) RETURNS TABLE("day" "date", "units_depleted" integer, "stock_close" integer)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-  SELECT s.summary_date::date AS day,
-         s.units_depleted,
-         s.stock_close
-  FROM public.stock_daily_summary s
-  WHERE s.variant_id = p_variant_id
-    AND s.summary_date >= (CURRENT_DATE - (p_days - 1))
-  ORDER BY s.summary_date ASC
-  LIMIT GREATEST(p_days, 1);
-$$;
-
-
-ALTER FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer) OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."fn_verify_anon_catalog_grants"() RETURNS TABLE("object_name" "text", "object_kind" "text", "issue" "text")
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
     AS $$
 BEGIN
-  -- (1) Views/tabelas que DEVEM ser legiveis por anon.
-  --     v5: grant de COLUNA tambem conta (has_table_privilege ignora attacl).
+  -- (1) Views/tabelas que DEVEM ter anon SELECT
   RETURN QUERY
   WITH req(sch, nm) AS (VALUES
-    -- Views DEFINER (catalogo principal)
+    -- Views DEFINER (catálogo principal)
     ('public','v_products_public'),('public','v_suppliers_public'),
     ('public','v_variant_sale_prices_public'),
     ('public','v_tabela_preco_gravacao_oficial_public'),
@@ -54351,24 +51802,26 @@ BEGIN
     ('public','v_print_area_techniques_public'),('public','v_product_compositions_public'),
     ('public','v_product_properties_public'),('public','v_product_tags_public'),
     ('public','v_tags_public'),
-    -- Matview publica (as internas sairam na v5: ver bloco 8)
+    -- Matviews cross-schema
     ('public','mv_product_compositions'),
-    -- Tabelas de catalogo (nao sensiveis)
-    ('public','categories'),
+    ('internal','mv_product_leaf_category'),('analytics','mv_product_compositions'),
+    -- Tabelas de catálogo (não sensíveis)
+    ('public','categories'),('public','collection_products'),('public','collections'),
     ('public','color_groups'),('public','color_synonym_map'),('public','color_variations'),
-    ('public','kit_typical_dims'),
-    ('public','material_types'),
-    ('public','print_area_techniques'),
+    ('public','content_articles'),('public','favorite_item_reactions'),
+    ('public','favorite_items'),('public','favorite_lists'),('public','kit_typical_dims'),
+    ('public','material_types'),('public','mockup_approval_links'),
+    ('public','print_area_techniques'),('public','product_ai_content'),
     ('public','product_attributes'),('public','product_badge_definitions'),
-    ('public','product_commemorative_dates'),
+    ('public','product_commemorative_dates'),('public','product_fiscal'),
     ('public','product_kit_components'),('public','product_materials'),
-    ('public','product_novelties'),('public','product_physical'),
-    ('public','product_variants'),
+    ('public','product_novelties'),('public','product_physical'),('public','product_seo'),
+    ('public','product_supply'),('public','product_variants'),
     ('public','produto_ramo_atividade'),('public','ramo_atividade'),
     ('public','ramo_atividade_filho'),('public','spot_typecode_map'),
-    ('public','supplier_sub_brands'),
-    ('public','tabela_preco_gravacao_oficial_faixa'),  -- faixa de preco de venda OK
-    ('public','tecnicas_gravacao'),
+    ('public','supplier_sub_brands'),('public','system_kill_switches'),
+    ('public','tabela_preco_gravacao_oficial_faixa'),  -- faixa de preço de venda OK
+    ('public','tecnicas_gravacao'),('public','video_sim_results'),
     ('public','color_nuances'),('public','kit_component_print_areas'),
     ('public','personalization_techniques'),('public','product_properties'),
     ('public','tags'),('public','product_tags')
@@ -54376,53 +51829,36 @@ BEGIN
   SELECT req.sch||'.'||req.nm, 'table/view'::text, 'FALTA anon SELECT'::text
   FROM req
   WHERE to_regclass(req.sch||'.'||req.nm) IS NULL
-     OR NOT (
-       has_table_privilege('anon', (req.sch||'.'||req.nm)::regclass, 'SELECT')
-       OR EXISTS (
-         SELECT 1 FROM pg_attribute a
-         WHERE a.attrelid = (req.sch||'.'||req.nm)::regclass
-           AND a.attnum > 0 AND NOT a.attisdropped
-           AND has_column_privilege('anon', a.attrelid, a.attnum, 'SELECT')
-       )
-     );
+     OR NOT has_table_privilege('anon', (req.sch||'.'||req.nm)::regclass, 'SELECT');
 
-  -- (2) Funcoes com anon EXECUTE obrigatorio
-  --     v5: fn_global_search saiu (revogada de proposito em 20261119094500).
+  -- (2) Funções com anon EXECUTE obrigatório
   RETURN QUERY
   SELECT 'public.'||v.fn, 'function'::text, 'FALTA anon EXECUTE'::text
   FROM (VALUES ('fn_super_filtro'),('fn_super_filtro_facets'),('fn_super_filtro_price_range'),
-               ('get_catalog_bestseller_page'),
-               ('fn_product_active_for_rls')) v(fn)  -- NOVO v3: exigido pelas policies de catalogo
+               ('fn_global_search'),('get_catalog_bestseller_page'),
+               ('fn_product_active_for_rls')) v(fn)  -- NOVO v3
   WHERE EXISTS (SELECT 1 FROM pg_proc WHERE proname=v.fn AND pronamespace='public'::regnamespace)
     AND NOT has_function_privilege('anon',
           (SELECT oid FROM pg_proc WHERE proname=v.fn AND pronamespace='public'::regnamespace LIMIT 1),'EXECUTE');
 
-  -- (3) Tabelas SENSIVEIS que NAO podem ter anon SELECT
+  -- (3) Tabelas SENSÍVEIS que NÃO podem ter anon SELECT
   RETURN QUERY
-  SELECT 'public.'||v.nm, 'table'::text, 'VAZAMENTO: anon SELECT em tabela sensivel'::text
+  SELECT 'public.'||v.nm, 'table'::text, 'VAZAMENTO: anon SELECT em tabela sensível'::text
   FROM (VALUES ('variant_supplier_sources'),('markup_configurations'),('user_organizations'),
                ('quotes'),('quote_items'),
                ('products'),('suppliers'),   -- custo/credenciais
-               ('tabela_preco_gravacao_oficial'),  -- NOVO v3: custo_setup/markup
-               -- v4 (migration 20261125120000, QA etapa 008): grant herdado do legado
-               -- revogado em 2026-11-25. Baseline medido em .security/anon-tables-baseline.json
-               -- (2026-11-24) marcava as 13 como 'interno-grant-herdado'. Reaparecer aqui = regressao.
-               ('collection_products'),('collections'),('content_articles'),
-               ('favorite_item_reactions'),('favorite_items'),('favorite_lists'),
-               ('product_ai_content'),('product_fiscal'),('product_seo'),
-               ('product_supply'),('system_kill_switches'),('system_settings'),
-               ('video_sim_results'))
+               ('tabela_preco_gravacao_oficial'))  -- NOVO v3: custo_setup/markup
              v(nm)
   WHERE to_regclass('public.'||v.nm) IS NOT NULL
     AND has_table_privilege('anon', ('public.'||v.nm)::regclass, 'SELECT');
 
-  -- (4) pg_stat_statements NAO pode ter anon SELECT (information disclosure de queries)
+  -- (4) pg_stat_statements NÃO pode ter anon SELECT (information disclosure de queries)
   RETURN QUERY
   SELECT 'extensions.pg_stat_statements', 'system_view'::text,
-         'VAZAMENTO: anon le queries SQL internas'::text
+         'VAZAMENTO: anon lê queries SQL internas'::text
   WHERE has_table_privilege('anon', 'extensions.pg_stat_statements'::regclass, 'SELECT');
 
-  -- (5) Funcoes sensiveis que NAO devem ter anon EXECUTE
+  -- (5) Funções sensíveis que NÃO devem ter anon EXECUTE
   RETURN QUERY
   SELECT 'public.get_promo_sales_ranking', 'function'::text,
          'VAZAMENTO: anon executa ranking de vendas'::text
@@ -54430,33 +51866,24 @@ BEGIN
     AND has_function_privilege('anon',
           (SELECT oid FROM pg_proc WHERE proname='get_promo_sales_ranking' AND pronamespace='public'::regnamespace LIMIT 1),'EXECUTE');
 
-  -- (5b) NOVO v5: fn_global_search — anon revogado de proposito (20261119094500:59).
+  -- (6) Views críticas devem ser SECURITY DEFINER (security_invoker=false)
   RETURN QUERY
-  SELECT 'public.fn_global_search', 'function'::text,
-         'VAZAMENTO: anon executa busca global (revogada em 20261119094500)'::text
-  WHERE EXISTS (SELECT 1 FROM pg_proc WHERE proname='fn_global_search' AND pronamespace='public'::regnamespace)
-    AND has_function_privilege('anon',
-          (SELECT oid FROM pg_proc WHERE proname='fn_global_search' AND pronamespace='public'::regnamespace LIMIT 1),'EXECUTE');
-
-  -- (6) Views criticas devem ser SECURITY DEFINER (security_invoker=false).
-  --     v5: saem as 3 que sao invoker por decisao explicita (P06 20261117073000);
-  --     elas passam para o bloco 9, no sentido correto.
-  RETURN QUERY
-  SELECT 'public.'||v.nm, 'view'::text, 'RISCO: view sensivel com security_invoker=true'::text
+  SELECT 'public.'||v.nm, 'view'::text, 'RISCO: view sensível com security_invoker=true'::text
   FROM (VALUES ('v_products_public'),('v_suppliers_public'),
                ('v_variant_sale_prices_public'),
                ('v_tabela_preco_gravacao_oficial_public'),  -- NOVO v3
-               ('v_kit_component_media_public'),
-               ('v_product_compositions_public')) v(nm)
+               ('v_kit_component_media_public'),('v_kit_component_print_areas_public'),
+               ('v_product_compositions_public'),('v_product_properties_public'),
+               ('v_product_tags_public')) v(nm)
   WHERE to_regclass('public.'||v.nm) IS NOT NULL
     AND COALESCE((SELECT option_value FROM pg_options_to_table(
         (SELECT reloptions FROM pg_class WHERE relname=v.nm AND relnamespace='public'::regnamespace))
       WHERE option_name='security_invoker'), 'false') = 'true';
 
-  -- (7) product_variants anon deve ter politica com is_active filter
+  -- (7) NOVO v3: product_variants anon deve ter política com is_active filter
   RETURN QUERY
   SELECT 'public.product_variants', 'rls_policy'::text,
-         'RISCO: politica anon sem filtro is_active (202 variantes inativas expostas)'::text
+         'RISCO: política anon sem filtro is_active (202 variantes inativas expostas)'::text
   WHERE EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname='public' AND tablename='product_variants'
@@ -54464,49 +51891,13 @@ BEGIN
       AND 'anon'=ANY(roles)
       AND qual='true'
   );
-
-  -- (8) NOVO v5: objetos que NAO podem ser legiveis por anon de forma alguma
-  --     (tabela OU coluna). Saíram do bloco (1) porque o fechamento foi decidido:
-  --       mockup_approval_links      -> 20261008230000
-  --       internal/analytics matviews -> leitura so por views DEFINER
-  RETURN QUERY
-  WITH fechado(sch, nm) AS (VALUES
-    ('public','mockup_approval_links'),
-    ('internal','mv_product_leaf_category'),
-    ('analytics','mv_product_compositions')
-  )
-  SELECT fechado.sch||'.'||fechado.nm, 'table/view'::text,
-         'VAZAMENTO: anon voltou a ler objeto fechado por decisao'::text
-  FROM fechado
-  WHERE to_regclass(fechado.sch||'.'||fechado.nm) IS NOT NULL
-    AND (has_table_privilege('anon', (fechado.sch||'.'||fechado.nm)::regclass, 'SELECT')
-         OR EXISTS (
-           SELECT 1 FROM pg_attribute a
-           WHERE a.attrelid = (fechado.sch||'.'||fechado.nm)::regclass
-             AND a.attnum > 0 AND NOT a.attisdropped
-             AND has_column_privilege('anon', a.attrelid, a.attnum, 'SELECT')
-         ));
-
-  -- (9) NOVO v5: views de catalogo que DEVEM ser security_invoker=true.
-  --     Com invoker=true elas respeitam as policies das tabelas-base (P06,
-  --     20261117073000) e dependem de anon EXECUTE em fn_product_active_for_rls
-  --     (garantido pelo bloco 2). Voltar para definer re-expoe a base mascarada.
-  RETURN QUERY
-  SELECT 'public.'||v.nm, 'view'::text,
-         'RISCO: view de catalogo invoker-by-design voltou a definer (re-expoe RLS)'::text
-  FROM (VALUES ('v_kit_component_print_areas_public'),
-               ('v_product_properties_public'),('v_product_tags_public')) v(nm)
-  WHERE to_regclass('public.'||v.nm) IS NOT NULL
-    AND COALESCE((SELECT option_value FROM pg_options_to_table(
-        (SELECT reloptions FROM pg_class WHERE relname=v.nm AND relnamespace='public'::regnamespace))
-      WHERE option_name='security_invoker'), 'false') <> 'true';
 END $$;
 
 
 ALTER FUNCTION "public"."fn_verify_anon_catalog_grants"() OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."fn_verify_anon_catalog_grants"() IS 'Tripwire anti-regressao v5 (2026-11-25). Cobre: 41 objetos obrigatorios (grant de tabela OU de coluna), 5 RPCs anon (4 de busca + fn_product_active_for_rls, exigido pelas policies de catalogo), 22 travas de objetos sensiveis (public/13 da etapa 008 + mockup_approval_links + 2 matviews internas), pg_stat_statements, 2 funcoes proibidas para anon (ranking de vendas e fn_global_search), 6 views DEFINER, 3 views invoker-by-design e a policy is_active de product_variants. 0 linhas = saudavel.';
+COMMENT ON FUNCTION "public"."fn_verify_anon_catalog_grants"() IS 'Tripwire anti-regressao v3 (fix_version 20260717). Cobre: 56+ objetos obrigatórios, 8 travas de sensíveis (products/suppliers/tabela_gravacao/pg_stat_statements), 6 RPCs (5 seguros + fn_product_active_for_rls), 9 views DEFINER, produto_variants is_active policy. 0 linhas = saudável.';
 
 
 
@@ -54982,62 +52373,6 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_vss_sync_warehouse_from_qty"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."fn_whatif_scenario"("p_delta_units_per_sku" numeric DEFAULT 100, "p_nivel_filter" "text" DEFAULT 'RUPTURA'::"text", "p_supplier_id" "uuid" DEFAULT NULL::"uuid") RETURNS TABLE("nivel_atual" "text", "nivel_simulado" "text", "variantes" bigint, "descricao" "text")
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
-    AS $$
-  WITH sim AS (
-    SELECT a.variant_id,
-           a.nivel_alerta,
-           CASE
-               WHEN (a.stock_total + p_delta_units_per_sku) <= 0 THEN 'RUPTURA'
-               WHEN (((a.stock_total + p_delta_units_per_sku)::numeric / NULLIF(a.ema_diaria, 0)))
-                    < a.lead_time_efetivo THEN 'CRÍTICO'
-               WHEN (((a.stock_total + p_delta_units_per_sku)::numeric / NULLIF(a.ema_diaria, 0)))
-                    < (a.lead_time_efetivo * 1.5) THEN 'ALERTA'
-               WHEN (((a.stock_total + p_delta_units_per_sku)::numeric / NULLIF(a.ema_diaria, 0)))
-                    < (a.lead_time_efetivo * 2.0) THEN 'ATENÇÃO'
-               ELSE 'OK'
-           END AS nivel_simulado,
-           CASE
-               WHEN (a.stock_total + p_delta_units_per_sku) <= 0 THEN 1
-               WHEN (((a.stock_total + p_delta_units_per_sku)::numeric / NULLIF(a.ema_diaria, 0)))
-                    < a.lead_time_efetivo THEN 2
-               WHEN (((a.stock_total + p_delta_units_per_sku)::numeric / NULLIF(a.ema_diaria, 0)))
-                    < (a.lead_time_efetivo * 1.5) THEN 3
-               WHEN (((a.stock_total + p_delta_units_per_sku)::numeric / NULLIF(a.ema_diaria, 0)))
-                    < (a.lead_time_efetivo * 2.0) THEN 4
-               ELSE 5
-           END AS prioridade_sim
-    FROM public.mv_stock_rupture_alert a
-    WHERE (p_nivel_filter IS NULL OR p_nivel_filter = '' OR a.nivel_alerta = p_nivel_filter)
-      AND (p_supplier_id IS NULL OR a.supplier_id = p_supplier_id)
-  ),
-  pior AS (
-    SELECT sim.variant_id, MIN(sim.prioridade_sim) AS pmin
-    FROM sim
-    GROUP BY sim.variant_id
-  )
-  SELECT s.nivel_alerta AS nivel_atual,
-         s.nivel_simulado,
-         COUNT(DISTINCT s.variant_id)::bigint AS variantes,
-         CASE s.nivel_simulado
-             WHEN 'RUPTURA' THEN 'Sem estoque mesmo após a reposição simulada'
-             WHEN 'CRÍTICO' THEN 'Cobertura simulada ainda abaixo do lead time'
-             WHEN 'ALERTA'  THEN 'Cobertura simulada entre 1x e 1,5x do lead time'
-             WHEN 'ATENÇÃO' THEN 'Cobertura simulada entre 1,5x e 2x do lead time'
-             ELSE 'Cobertura simulada acima de 2x do lead time'
-         END AS descricao
-  FROM sim s
-  JOIN pior p ON p.variant_id = s.variant_id AND p.pmin = s.prioridade_sim
-  GROUP BY s.nivel_alerta, s.nivel_simulado
-  ORDER BY MIN(s.prioridade_sim);
-$$;
-
-
-ALTER FUNCTION "public"."fn_whatif_scenario"("p_delta_units_per_sku" numeric, "p_nivel_filter" "text", "p_supplier_id" "uuid") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_xbz_batch_to_silver"("p_batch_size" integer DEFAULT 500) RETURNS TABLE("processed" integer, "errors" integer)
@@ -58486,31 +55821,7 @@ COMMENT ON TABLE "public"."categories" IS 'Árvore hierárquica de categorias (m
 
 
 
-COMMENT ON COLUMN "public"."categories"."id" IS 'Identificador UUID da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."name" IS 'Nome de exibição da categoria.';
-
-
-
 COMMENT ON COLUMN "public"."categories"."icon" IS 'Nome PascalCase de ícone Lucide React (ex: Coffee, Wine, PawPrint, Gamepad2). Regra: 1º char maiúsculo [A-Z], 2º char MINÚSCULO obrigatório [a-z], resto alphanumerico [a-zA-Z0-9]*. Constraint chk_icon_lucide_format: ^[A-Z][a-z][a-zA-Z0-9]*$ Garante que "COFFEE" (all-caps), "NULL" (string), siglas "TV"/"USB" sejam rejeitados. Todos os ícones reais do Lucide React seguem este padrão. Fonte de verdade: este campo. archive.category_icons é legada/arquivada.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."description" IS 'Descrição da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."parent_id" IS 'Categoria pai. NULL indica uma categoria raiz; preenchido, indica uma subcategoria.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."created_at" IS 'Data e hora de criação da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."slug" IS 'Slug único da categoria. O comentário da tabela identifica este campo como legado; considere a compatibilidade com consumidores existentes antes de alterar seu uso.';
 
 
 
@@ -58560,23 +55871,7 @@ O campo legado "active" (Bitrix24) foi eliminado em 2026-06-22 após verificaç�
 
 
 
-COMMENT ON COLUMN "public"."categories"."updated_at" IS 'Data e hora da última atualização da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."organization_id" IS 'Organização à qual a categoria pertence.';
-
-
-
 COMMENT ON COLUMN "public"."categories"."bitrix_id" IS 'ID original da categoria no Bitrix24 para sincronização';
-
-
-
-COMMENT ON COLUMN "public"."categories"."bitrix_modified_at" IS 'Data e hora da última modificação correspondente no Bitrix24, quando disponível.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."synced_at" IS 'Data e hora da sincronização da categoria com o sistema externo.';
 
 
 
@@ -58592,26 +55887,6 @@ COMMENT ON COLUMN "public"."categories"."path" IS 'Materialized path para querie
 
 
 
-COMMENT ON COLUMN "public"."categories"."is_visible" IS 'Indica se a categoria deve estar visível na interface.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."color_hex" IS 'Cor da categoria em formato hexadecimal, por exemplo #A1B2C3.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."meta_title" IS 'Título SEO da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."meta_description" IS 'Descrição SEO da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."meta_keywords" IS 'Palavras-chave SEO da categoria, armazenadas como array de texto.';
-
-
-
 COMMENT ON COLUMN "public"."categories"."products_count" IS 'CACHE: Contagem de produtos ativos (p.is_active=true) vinculados a esta categoria via product_category_assignments (PCA). Inclui todos os PCA, não só is_primary. Atualizado pelo trigger fn_trigger_sync_pca_products_count (via PCA DML) e pelo cron category-resync-weekly (dom 02h). NÃO conta via products.category_id direto.';
 
 
@@ -58624,27 +55899,11 @@ COMMENT ON COLUMN "public"."categories"."descendants_count" IS 'CACHE: Total de 
 
 
 
-COMMENT ON COLUMN "public"."categories"."created_by" IS 'Identificador do usuário que criou a categoria, quando registrado.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."updated_by" IS 'Identificador do usuário que atualizou a categoria por último, quando registrado.';
-
-
-
-COMMENT ON COLUMN "public"."categories"."deleted_at" IS 'Data e hora da exclusão lógica da categoria. NULL indica que não há exclusão lógica registrada.';
-
-
-
 COMMENT ON COLUMN "public"."categories"."full_path_readable" IS 'Caminho legível (ex: BAR | COZINHA > COPOS > VIDRO)';
 
 
 
 COMMENT ON COLUMN "public"."categories"."ai_summary" IS 'Resumo da categoria para IAs';
-
-
-
-COMMENT ON COLUMN "public"."categories"."schema_json" IS 'Metadados estruturados da categoria armazenados em JSONB.';
 
 
 
@@ -58701,31 +55960,7 @@ WITH ("autovacuum_vacuum_scale_factor"='0.05', "autovacuum_analyze_scale_factor"
 ALTER TABLE "public"."product_category_assignments" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_category_assignments" IS 'Relação canônica N:N entre produtos e categorias. Cada linha atribui um produto a uma categoria; is_primary marca a categoria principal e display_order controla a ordenação. É a fonte canônica para vínculos múltiplos, distinta dos campos legados em products.';
-
-
-
-COMMENT ON COLUMN "public"."product_category_assignments"."id" IS 'Identificador UUID do vínculo entre produto e categoria.';
-
-
-
-COMMENT ON COLUMN "public"."product_category_assignments"."product_id" IS 'Produto associado à categoria.';
-
-
-
-COMMENT ON COLUMN "public"."product_category_assignments"."category_id" IS 'Categoria associada ao produto.';
-
-
-
-COMMENT ON COLUMN "public"."product_category_assignments"."is_primary" IS 'Indica se esta é a categoria principal do produto.';
-
-
-
-COMMENT ON COLUMN "public"."product_category_assignments"."display_order" IS 'Ordem de exibição do vínculo ou da categoria para o produto.';
-
-
-
-COMMENT ON COLUMN "public"."product_category_assignments"."created_at" IS 'Data e hora de criação do vínculo entre produto e categoria.';
+COMMENT ON TABLE "public"."product_category_assignments" IS 'Bug RLS corrigido na Etapa 6: removida product_category_assignments_public_read que anulava _select_org.';
 
 
 
@@ -58914,8 +56149,6 @@ CREATE TABLE IF NOT EXISTS "public"."products" (
     "default_carrier" character varying(100),
     "requires_special_shipping" boolean DEFAULT false NOT NULL,
     "shipping_notes" character varying(500),
-    "ships_separately" boolean DEFAULT false NOT NULL,
-    "supplier_external_id" "text",
     CONSTRAINT "chk_cost_price_not_zero" CHECK ((("cost_price" IS NULL) OR ("cost_price" > (0)::numeric))),
     CONSTRAINT "chk_products_active_has_identity" CHECK ((NOT ("is_active" AND ("sku" IS NULL) AND ("supplier_reference" IS NULL)))),
     CONSTRAINT "chk_products_bestseller_requires_expires" CHECK ((NOT (("is_bestseller" = true) AND ("is_bestseller_expires_at" IS NULL)))),
@@ -58996,7 +56229,7 @@ COMMENT ON COLUMN "public"."products"."cost_price" IS 'Custo do fornecedor. Null
 
 
 
-COMMENT ON COLUMN "public"."products"."sale_price" IS 'Preço unitário de venda do produto no catálogo, em BRL (reais com centavos; não centavos inteiros). Preço do produto sem frete e sem impostos; não confundir com shipping_cost/tax_amount de orçamento ou pedido. O valor pode ser mantido por trigger conforme custo e markup.';
+COMMENT ON COLUMN "public"."products"."sale_price" IS 'Preço de venda (cost × markup). Mantido por trigger. Exibido no frontend.';
 
 
 
@@ -59004,7 +56237,7 @@ COMMENT ON COLUMN "public"."products"."stock_quantity" IS 'Estoque total denorma
 
 
 
-COMMENT ON COLUMN "public"."products"."suggested_price" IS 'Preço sugerido pelo fornecedor, em BRL (reais com centavos). Referência de catálogo; pode diferir de products.sale_price e não inclui frete/impostos do orçamento ou pedido.';
+COMMENT ON COLUMN "public"."products"."suggested_price" IS 'Preço sugerido do fornecedor. ~97% preenchido. Pode diferir do sale_price calculado.';
 
 
 
@@ -59283,7 +56516,7 @@ COMMENT ON COLUMN "public"."products"."is_imported" IS 'TRUE se produto importad
 
 
 
-COMMENT ON COLUMN "public"."products"."lead_time_days" IS 'Prazo de liberação do fornecedor em dias úteis. Igual ao padrão do fornecedor = herdado; diferente = exceção por produto.';
+COMMENT ON COLUMN "public"."products"."lead_time_days" IS 'Prazo de produção em dias úteis. 82% preenchido (NULL=herda fornecedor). Valores: 2 ou 3.';
 
 
 
@@ -59685,10 +56918,6 @@ COMMENT ON COLUMN "public"."products"."shipping_notes" IS 'Observações de fret
 
 
 
-COMMENT ON COLUMN "public"."products"."ships_separately" IS 'Vai sempre em caixa própria no frete: frágil, líquido, volumoso. Vence a escolha do vendedor.';
-
-
-
 COMMENT ON CONSTRAINT "chk_cost_price_not_zero" ON "public"."products" IS 'cost_price NUNCA pode ser 0: NULL=desconhecido, >0=valor real.';
 
 
@@ -59922,7 +57151,7 @@ COMMENT ON VIEW "public"."v_products_public" IS 'PUBLIC PRODUCT PROJECTION (SECU
 
 CREATE OR REPLACE FUNCTION "public"."get_catalog_bestseller_page"("p_sort" "text" DEFAULT 'best-seller-supplier'::"text", "p_limit" integer DEFAULT 500, "p_offset" integer DEFAULT 0) RETURNS SETOF "public"."v_products_public"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'extensions'
+    SET "search_path" TO 'public'
     AS $$
 DECLARE
   v_limit  integer := GREATEST(COALESCE(p_limit, 500), 0);
@@ -60832,18 +58061,21 @@ ALTER FUNCTION "public"."get_edge_anon_key"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."get_edge_function_secret"("_name" "text") RETURNS "text"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'vault', 'public'
+    SET "search_path" TO 'vault', 'public', 'pg_temp'
     AS $$
 DECLARE
   _secret text;
 BEGIN
   IF _name NOT IN (
     'WEBHOOK_DISPATCHER_SECRET',
+    'WEBHOOK_DISPATCHER_URL',
+    'WEBHOOK_SECRET',
     'CONNECTIONS_AUTO_TEST_SECRET',
     'CRON_SECRET',
     'HASH_PRODUCT_IMAGES_CRON_SECRET',
     'GENERATE_BLURHASHES_CRON_SECRET',
-    'BACKFILL_DIM_CRON_SECRET'
+    'BACKFILL_DIM_CRON_SECRET',
+    'ASIA_INGESTION_CRON_SECRET'
   ) THEN
     RAISE EXCEPTION 'Nome de secret nao autorizado: %', _name
       USING ERRCODE = 'insufficient_privilege';
@@ -60873,7 +58105,7 @@ COMMENT ON FUNCTION "public"."get_edge_function_secret"("_name" "text") IS 'Whit
 
 CREATE OR REPLACE FUNCTION "public"."get_edge_functions_base_url"() RETURNS "text"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'vault'
+    SET "search_path" TO 'public', 'vault', 'pg_temp'
     AS $_$
 DECLARE
   _cfg text;
@@ -62256,7 +59488,7 @@ COMMENT ON FUNCTION "public"."get_quote_token_by_value"("_token" "text") IS 'Whi
 
 CREATE OR REPLACE FUNCTION "public"."get_quote_token_public"("_token" "text") RETURNS "jsonb"
     LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
+    SET "search_path" TO ''
     AS $$
   SELECT jsonb_build_object(
     'id',             qat.id,
@@ -62275,10 +59507,6 @@ CREATE OR REPLACE FUNCTION "public"."get_quote_token_public"("_token" "text") RE
   )
   FROM public.quote_approval_tokens qat
   WHERE qat.token = _token
-    -- GUARD: link expirado deixa de devolver dados. Espelha a condição que
-    -- public.submit_quote_response já aplica. `expires_at IS NULL` segue aceito porque a
-    -- coluna é nullable e o default (now() + 30 days) só vale para linhas novas.
-    AND (qat.expires_at IS NULL OR qat.expires_at > pg_catalog.now())
   LIMIT 1;
 $$;
 
@@ -62425,7 +59653,7 @@ ALTER FUNCTION "public"."get_sale_price_for_quantity"("p_variant_id" "uuid", "p_
 
 CREATE OR REPLACE FUNCTION "public"."get_sitemap_public"("p_limit" integer DEFAULT 1000, "p_offset" integer DEFAULT 0) RETURNS TABLE("url_type" "text", "url_path" "text", "identifier" "text", "title" "text", "lastmod" timestamp with time zone, "priority" numeric, "changefreq" "text", "image_url" "text")
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public', 'pg_catalog'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 BEGIN
   IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 1000 THEN
@@ -63102,36 +60330,6 @@ END $$;
 ALTER FUNCTION "public"."grant_mcp_full_to_user"("_target_user_id" "uuid", "_reason" "text") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."guard_freight_settings_row"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'pg_catalog', 'pg_temp'
-    AS $$
-BEGIN
-  -- A chave do singleton não muda.
-  NEW.id := OLD.id;
-  -- Autor = quem está autenticado na requisição, nunca o valor que o cliente
-  -- mandou. Sem usuário (service_role, manutenção), o autor anterior fica.
-  --
-  -- Só quando o UPDATE vem direto de um comando (profundidade 1). A coluna tem
-  -- FK para auth.users com ON DELETE SET NULL, e o Postgres executa esse SET
-  -- NULL como um UPDATE disparado por trigger interno (profundidade 2). Sem o
-  -- IF, este trigger devolvia o autor antigo por cima do NULL e a linha ficava
-  -- apontando para um usuário que não existe mais.
-  IF pg_trigger_depth() = 1 THEN
-    NEW.updated_by := coalesce(auth.uid(), OLD.updated_by);
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."guard_freight_settings_row"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."guard_freight_settings_row"() IS 'Trigger BEFORE UPDATE de freight_settings: mantém id e grava updated_by com auth.uid(), ignorando o valor enviado pelo cliente. Sem usuário autenticado (service_role), mantém o autor anterior. Não mexe em updated_by quando o UPDATE vem de outro trigger (pg_trigger_depth() > 1), para o ON DELETE SET NULL da FK com auth.users funcionar.';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."guard_mcp_api_keys_writes"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -63162,37 +60360,6 @@ $$;
 
 
 ALTER FUNCTION "public"."guard_mcp_api_keys_writes"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."guard_shipping_boxes_row"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'pg_catalog', 'pg_temp'
-    AS $$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    -- Caixa criada por usuário logado (a tela do admin): identificador e datas
-    -- são do banco, não do cliente. Sem usuário (migration, service_role), vale
-    -- o que foi enviado — é o que deixa o INSERT ... SELECT do backup devolver
-    -- as caixas com o id e as datas originais.
-    IF auth.uid() IS NOT NULL THEN
-      NEW.id := gen_random_uuid();
-      NEW.created_at := now();
-      NEW.updated_at := now();
-    END IF;
-    RETURN NEW;
-  END IF;
-  NEW.id := OLD.id;
-  NEW.created_at := OLD.created_at;
-  RETURN NEW;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."guard_shipping_boxes_row"() OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."guard_shipping_boxes_row"() IS 'Trigger BEFORE INSERT OR UPDATE de shipping_boxes. No UPDATE mantém id e created_at, que não mudam depois que a caixa é criada. No INSERT feito por usuário logado gera id, created_at e updated_at no banco, ignorando o valor enviado pelo cliente; sem usuário (migration, service_role) mantém o que foi enviado.';
-
 
 
 CREATE OR REPLACE FUNCTION "public"."handle_new_user"() RETURNS "trigger"
@@ -63229,17 +60396,6 @@ $$;
 
 
 ALTER FUNCTION "public"."handle_new_user"() OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."handle_updated_at"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'public'
-    AS $$
-BEGIN NEW.updated_at = now(); RETURN NEW; END;
-$$;
-
-
-ALTER FUNCTION "public"."handle_updated_at"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."has_active_step_up_challenge"("_action" "public"."step_up_action" DEFAULT NULL::"public"."step_up_action") RETURNS boolean
@@ -64597,7 +61753,7 @@ ALTER FUNCTION "public"."m_to_cm"("p_m" numeric) OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."magazine_add_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_items" "jsonb") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_actor UUID := auth.uid();
@@ -64698,7 +61854,7 @@ ALTER FUNCTION "public"."magazine_add_items_atomic"("p_magazine_id" "uuid", "p_e
 
 CREATE OR REPLACE FUNCTION "public"."magazine_add_items_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_items" "jsonb") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $_$
 DECLARE v_mag public.magazines%ROWTYPE; v_inserted INT; v_current INT; v_new INT; v_result public.magazines%ROWTYPE;
 BEGIN
@@ -64723,7 +61879,7 @@ ALTER FUNCTION "public"."magazine_add_items_v2"("p_magazine_id" "uuid", "p_expec
 
 CREATE OR REPLACE FUNCTION "public"."magazine_archive_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$ DECLARE v_mag public.magazines%ROWTYPE; v_result public.magazines%ROWTYPE; BEGIN v_mag:=public.magazine_lock_v2(p_magazine_id,p_expected_edit_version,FALSE); IF v_mag.status='archived' THEN RETURN jsonb_build_object('archived_at',v_mag.archived_at,'edit_version',v_mag.edit_version,'updated_at',v_mag.updated_at); END IF; IF v_mag.status NOT IN ('draft','published') THEN RAISE EXCEPTION 'magazine_not_archivable' USING ERRCODE='55000'; END IF; UPDATE public.magazines SET status='archived',edit_version=v_mag.edit_version+1 WHERE id=p_magazine_id RETURNING * INTO v_result; RETURN jsonb_build_object('archived_at',v_result.archived_at,'edit_version',v_result.edit_version,'updated_at',v_result.updated_at); END $$;
 
 
@@ -64732,7 +61888,7 @@ ALTER FUNCTION "public"."magazine_archive_v2"("p_magazine_id" "uuid", "p_expecte
 
 CREATE OR REPLACE FUNCTION "public"."magazine_auto_archive_stale_drafts"("_ttl_days" integer DEFAULT 365) RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   archived_count INTEGER;
@@ -64753,7 +61909,7 @@ ALTER FUNCTION "public"."magazine_auto_archive_stale_drafts"("_ttl_days" integer
 
 CREATE OR REPLACE FUNCTION "public"."magazine_cleanup_all"() RETURNS TABLE("step" "text", "affected_rows" integer)
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 BEGIN
   RETURN QUERY SELECT 'orphan_reader_state'::TEXT, public.magazine_cleanup_orphan_state(180);
@@ -64769,7 +61925,7 @@ ALTER FUNCTION "public"."magazine_cleanup_all"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."magazine_cleanup_orphan_state"("_ttl_days" integer DEFAULT 180) RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   deleted_count INTEGER;
@@ -64787,7 +61943,7 @@ ALTER FUNCTION "public"."magazine_cleanup_orphan_state"("_ttl_days" integer) OWN
 
 CREATE OR REPLACE FUNCTION "public"."magazine_cleanup_view_events"("_ttl_days" integer DEFAULT 180) RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   deleted_count integer := 0;
@@ -64810,7 +61966,7 @@ COMMENT ON FUNCTION "public"."magazine_cleanup_view_events"("_ttl_days" integer)
 
 CREATE OR REPLACE FUNCTION "public"."magazine_create_v2"("p_organization_id" "uuid", "p_title" "text", "p_template_id" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_actor UUID := auth.uid();
@@ -64856,7 +62012,7 @@ ALTER FUNCTION "public"."magazine_create_v2"("p_organization_id" "uuid", "p_titl
 
 CREATE OR REPLACE FUNCTION "public"."magazine_duplicate_atomic"("p_source_magazine_id" "uuid", "p_title" "text" DEFAULT NULL::"text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_actor UUID := auth.uid();
@@ -64953,7 +62109,7 @@ ALTER FUNCTION "public"."magazine_duplicate_atomic"("p_source_magazine_id" "uuid
 
 CREATE OR REPLACE FUNCTION "public"."magazine_duplicate_v2"("p_source_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_idempotency_key" "text", "p_title" "text" DEFAULT NULL::"text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE v_actor UUID:=auth.uid(); v_source public.magazines%ROWTYPE; v_existing public.magazine_duplicate_requests%ROWTYPE; v_item public.magazine_items%ROWTYPE; v_new_id UUID; v_new_item UUID; v_count INT:=0; v_map JSONB:='{}'; v_pages JSONB; v_order JSONB; v_request_title TEXT:=NULLIF(BTRIM(p_title),''); v_title TEXT;
 BEGIN
@@ -64977,7 +62133,7 @@ ALTER FUNCTION "public"."magazine_duplicate_v2"("p_source_magazine_id" "uuid", "
 
 CREATE OR REPLACE FUNCTION "public"."magazine_ensure_view_event_partitions"("_months_ahead" integer DEFAULT 3) RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'extensions'
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
     AS $$
 DECLARE
   _created INTEGER := 0;
@@ -65035,7 +62191,7 @@ COMMENT ON FUNCTION "public"."magazine_ensure_view_event_partitions"("_months_ah
 
 CREATE OR REPLACE FUNCTION "public"."magazine_guard_and_version_v2"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'extensions'
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
     AS $$
 DECLARE
   v_changed BOOLEAN;
@@ -65173,7 +62329,7 @@ ALTER FUNCTION "public"."magazine_guard_and_version_v2"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."magazine_import_local_v2"("p_idempotency_key" "text", "p_payload" "jsonb") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'extensions'
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
     AS $_$
 DECLARE
   v_actor UUID := auth.uid();
@@ -65430,7 +62586,7 @@ ALTER FUNCTION "public"."magazine_import_local_v2"("p_idempotency_key" "text", "
 
 CREATE OR REPLACE FUNCTION "public"."magazine_items_guard_v2"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_magazine_id UUID := CASE WHEN TG_OP = 'INSERT' THEN NEW.magazine_id ELSE OLD.magazine_id END;
@@ -65497,13 +62653,9 @@ CREATE TABLE IF NOT EXISTS "public"."magazines" (
 ALTER TABLE "public"."magazines" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazines" IS 'Cabeçalho de revistas/catálogos comerciais. Guarda proprietário/organização, branding, opções de conteúdo, template, publicação/arquivamento, token público e controle de edição concorrente.';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."magazine_lock_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_allow_deleted" boolean DEFAULT false) RETURNS "public"."magazines"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_actor UUID := auth.uid();
@@ -65571,7 +62723,7 @@ ALTER FUNCTION "public"."magazine_page_order_remove_items_v2"("p_page_order" "js
 
 CREATE OR REPLACE FUNCTION "public"."magazine_publish_atomic"("p_magazine_id" "uuid") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_actor UUID := auth.uid();
@@ -65639,7 +62791,7 @@ ALTER FUNCTION "public"."magazine_publish_atomic"("p_magazine_id" "uuid") OWNER 
 
 CREATE OR REPLACE FUNCTION "public"."magazine_publish_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $_$
 DECLARE v_mag public.magazines%ROWTYPE; v_result public.magazines%ROWTYPE;
 BEGIN v_mag:=public.magazine_lock_v2(p_magazine_id,p_expected_edit_version,FALSE); IF v_mag.status='published' THEN IF v_mag.public_token IS NULL OR v_mag.public_token !~ '^[0-9a-f]{48}$' OR v_mag.published_at IS NULL THEN RAISE EXCEPTION 'magazine_publication_invariant_invalid' USING ERRCODE='55000'; END IF; RETURN jsonb_build_object('public_token',v_mag.public_token,'published_at',v_mag.published_at,'edit_version',v_mag.edit_version,'updated_at',v_mag.updated_at); END IF; IF v_mag.status<>'draft' THEN RAISE EXCEPTION 'magazine_not_publishable' USING ERRCODE='55000'; END IF; UPDATE public.magazines SET status='published',public_token=NULL,edit_version=v_mag.edit_version+1 WHERE id=p_magazine_id RETURNING * INTO v_result; RETURN jsonb_build_object('public_token',v_result.public_token,'published_at',v_result.published_at,'edit_version',v_result.edit_version,'updated_at',v_result.updated_at); END $_$;
@@ -65650,7 +62802,7 @@ ALTER FUNCTION "public"."magazine_publish_v2"("p_magazine_id" "uuid", "p_expecte
 
 CREATE OR REPLACE FUNCTION "public"."magazine_reactivate_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$ DECLARE v_mag public.magazines%ROWTYPE; v_result public.magazines%ROWTYPE; BEGIN v_mag:=public.magazine_lock_v2(p_magazine_id,p_expected_edit_version,FALSE); IF v_mag.status='draft' THEN RETURN jsonb_build_object('edit_version',v_mag.edit_version,'updated_at',v_mag.updated_at); END IF; IF v_mag.status<>'archived' THEN RAISE EXCEPTION 'magazine_not_reactivatable' USING ERRCODE='55000'; END IF; UPDATE public.magazines SET status='draft',edit_version=v_mag.edit_version+1 WHERE id=p_magazine_id RETURNING * INTO v_result; RETURN jsonb_build_object('edit_version',v_result.edit_version,'updated_at',v_result.updated_at); END $$;
 
 
@@ -65659,7 +62811,7 @@ ALTER FUNCTION "public"."magazine_reactivate_v2"("p_magazine_id" "uuid", "p_expe
 
 CREATE OR REPLACE FUNCTION "public"."magazine_remove_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_item_ids" "uuid"[]) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_actor UUID := auth.uid();
@@ -65707,7 +62859,7 @@ ALTER FUNCTION "public"."magazine_remove_items_atomic"("p_magazine_id" "uuid", "
 
 CREATE OR REPLACE FUNCTION "public"."magazine_remove_items_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_item_ids" "uuid"[]) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE v_mag public.magazines%ROWTYPE; v_removed INT; v_result public.magazines%ROWTYPE;
 BEGIN
@@ -65725,7 +62877,7 @@ ALTER FUNCTION "public"."magazine_remove_items_v2"("p_magazine_id" "uuid", "p_ex
 
 CREATE OR REPLACE FUNCTION "public"."magazine_reorder_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_ordered_item_ids" "uuid"[]) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_actor UUID := auth.uid();
@@ -65787,7 +62939,7 @@ ALTER FUNCTION "public"."magazine_reorder_items_atomic"("p_magazine_id" "uuid", 
 
 CREATE OR REPLACE FUNCTION "public"."magazine_reorder_items_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_ordered_item_ids" "uuid"[]) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE v_mag public.magazines%ROWTYPE; v_total INT; v_current UUID[]; v_result public.magazines%ROWTYPE;
 BEGIN
@@ -65808,7 +62960,7 @@ ALTER FUNCTION "public"."magazine_reorder_items_v2"("p_magazine_id" "uuid", "p_e
 
 CREATE OR REPLACE FUNCTION "public"."magazine_restore_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$ DECLARE v_mag public.magazines%ROWTYPE; v_result public.magazines%ROWTYPE; BEGIN v_mag:=public.magazine_lock_v2(p_magazine_id,p_expected_edit_version,TRUE); IF v_mag.deleted_at IS NULL THEN RETURN jsonb_build_object('edit_version',v_mag.edit_version,'updated_at',v_mag.updated_at); END IF; UPDATE public.magazines SET deleted_at=NULL,status='draft',edit_version=v_mag.edit_version+1 WHERE id=p_magazine_id RETURNING * INTO v_result; RETURN jsonb_build_object('edit_version',v_result.edit_version,'updated_at',v_result.updated_at); END $$;
 
 
@@ -65817,7 +62969,7 @@ ALTER FUNCTION "public"."magazine_restore_v2"("p_magazine_id" "uuid", "p_expecte
 
 CREATE OR REPLACE FUNCTION "public"."magazine_rollup_view_counts"() RETURNS integer
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   _from         timestamptz;
@@ -65874,7 +63026,7 @@ COMMENT ON FUNCTION "public"."magazine_rollup_view_counts"() IS 'Exactly-once. S
 
 CREATE OR REPLACE FUNCTION "public"."magazine_soft_delete_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$ DECLARE v_mag public.magazines%ROWTYPE; v_result public.magazines%ROWTYPE; BEGIN v_mag:=public.magazine_lock_v2(p_magazine_id,p_expected_edit_version,TRUE); IF v_mag.deleted_at IS NOT NULL THEN RETURN jsonb_build_object('deleted_at',v_mag.deleted_at,'edit_version',v_mag.edit_version,'updated_at',v_mag.updated_at); END IF; UPDATE public.magazines SET deleted_at=clock_timestamp(),status='archived',edit_version=v_mag.edit_version+1 WHERE id=p_magazine_id RETURNING * INTO v_result; RETURN jsonb_build_object('deleted_at',v_result.deleted_at,'edit_version',v_result.edit_version,'updated_at',v_result.updated_at); END $$;
 
 
@@ -65883,7 +63035,7 @@ ALTER FUNCTION "public"."magazine_soft_delete_v2"("p_magazine_id" "uuid", "p_exp
 
 CREATE OR REPLACE FUNCTION "public"."magazine_unpublish_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$ DECLARE v_mag public.magazines%ROWTYPE; v_result public.magazines%ROWTYPE; BEGIN v_mag:=public.magazine_lock_v2(p_magazine_id,p_expected_edit_version,FALSE); IF v_mag.status='draft' THEN RETURN jsonb_build_object('edit_version',v_mag.edit_version,'updated_at',v_mag.updated_at); END IF; IF v_mag.status<>'published' THEN RAISE EXCEPTION 'magazine_not_unpublishable' USING ERRCODE='55000'; END IF; UPDATE public.magazines SET status='draft',edit_version=v_mag.edit_version+1 WHERE id=p_magazine_id RETURNING * INTO v_result; RETURN jsonb_build_object('edit_version',v_result.edit_version,'updated_at',v_result.updated_at); END $$;
 
 
@@ -65892,7 +63044,7 @@ ALTER FUNCTION "public"."magazine_unpublish_v2"("p_magazine_id" "uuid", "p_expec
 
 CREATE OR REPLACE FUNCTION "public"."magazine_update_item_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_item_id" "uuid", "p_patch" "jsonb") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE v_mag public.magazines%ROWTYPE; v_result public.magazines%ROWTYPE;
 BEGIN
@@ -65911,7 +63063,7 @@ ALTER FUNCTION "public"."magazine_update_item_v2"("p_magazine_id" "uuid", "p_exp
 
 CREATE OR REPLACE FUNCTION "public"."magazine_update_metadata_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_patch" "jsonb") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_actor UUID := auth.uid();
@@ -66045,7 +63197,7 @@ ALTER FUNCTION "public"."magazine_update_metadata_atomic"("p_magazine_id" "uuid"
 
 CREATE OR REPLACE FUNCTION "public"."magazine_update_metadata_v2"("p_magazine_id" "uuid", "p_expected_edit_version" bigint, "p_patch" "jsonb") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE v_mag public.magazines%ROWTYPE; v_result public.magazines%ROWTYPE;
 BEGIN
@@ -66094,7 +63246,7 @@ ALTER FUNCTION "public"."magazine_update_metadata_v2"("p_magazine_id" "uuid", "p
 
 CREATE OR REPLACE FUNCTION "public"."magazine_validate_page_order_v2"("p_magazine_id" "uuid", "p_page_order" "jsonb") RETURNS boolean
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $_$
 DECLARE
   v_pages JSONB;
@@ -67766,46 +64918,6 @@ Otimizado em: 2026-06-23.';
 
 
 
-CREATE OR REPLACE FUNCTION "public"."prevent_non_admin_quote_item_price_change"() RETURNS "trigger"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-DECLARE
-  v_uid uuid := auth.uid();
-  v_is_admin boolean := false;
-BEGIN
-  -- INSERTs e mudanças sem auth context (service_role / jobs) passam direto.
-  IF v_uid IS NULL THEN
-    RETURN NEW;
-  END IF;
-
-  -- Se unit_price não mudou, nada a validar.
-  IF NEW.unit_price IS NOT DISTINCT FROM OLD.unit_price THEN
-    RETURN NEW;
-  END IF;
-
-  -- Verifica privilégio (admin OU supervisor OU can_view_all_sales).
-  BEGIN
-    v_is_admin := public.has_role(v_uid, 'admin'::app_role)
-               OR public.has_role(v_uid, 'supervisor'::app_role)
-               OR public.can_view_all_sales();
-  EXCEPTION WHEN OTHERS THEN
-    v_is_admin := false;
-  END;
-
-  IF NOT v_is_admin THEN
-    RAISE EXCEPTION 'Preço unitário (unit_price) não pode ser alterado por este usuário. O preço vem do catálogo e é somente leitura.'
-      USING ERRCODE = '42501', HINT = 'Solicite a um administrador para ajustar o preço, se necessário.';
-  END IF;
-
-  RETURN NEW;
-END;
-$$;
-
-
-ALTER FUNCTION "public"."prevent_non_admin_quote_item_price_change"() OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."prevent_profile_role_change"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -68209,7 +65321,7 @@ ALTER FUNCTION "public"."purge_edge_invocations_old"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."purge_expired_security_data"() RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_purged_step_up integer;
@@ -69618,33 +66730,6 @@ $$;
 ALTER FUNCTION "public"."request_discount_approval_transactional"("_quote_id" "uuid", "_seller_notes" "text") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."request_password_reset"("p_email" "text") RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog'
-    AS $_$
-DECLARE
-  v_email text := pg_catalog.lower(pg_catalog.btrim(COALESCE(p_email, '')));
-BEGIN
-  IF pg_catalog.length(v_email) < 5
-     OR pg_catalog.length(v_email) > 254
-     OR v_email !~ '^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$' THEN
-    RAISE EXCEPTION 'E-mail inválido.' USING ERRCODE = '22023';
-  END IF;
-
-  INSERT INTO public.password_reset_requests (email, status)
-  VALUES (v_email, 'pending')
-  ON CONFLICT DO NOTHING;
-END;
-$_$;
-
-
-ALTER FUNCTION "public"."request_password_reset"("p_email" "text") OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."request_password_reset"("p_email" "text") IS 'Registra pedido pendente de reset de senha (tela de login, anon). Valida e-mail como a policy de INSERT, duplicata pendente = no-op silencioso (sem enumeração). Rate limit via triggers trg_password_reset_rate_limit e trg_anon_rate_guard. Bug #50, 2026-11-12. ATENCAO: fora da whitelist do event trigger evt_auto_revoke_secdef_public_execute — todo CREATE OR REPLACE/ALTER FUNCTION futuro revoga EXECUTE de anon em silencio; repetir GRANT EXECUTE ON FUNCTION public.request_password_reset(text) TO anon, authenticated logo apos a redefinicao.';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."request_step_up_challenge"("_action" "public"."step_up_action", "_target_ref" "text" DEFAULT NULL::"text", "_ip" "inet" DEFAULT NULL::"inet", "_user_agent" "text" DEFAULT NULL::"text") RETURNS TABLE("challenge_id" "uuid", "otp_plain" "text", "expires_at" timestamp with time zone)
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
@@ -69718,25 +66803,19 @@ ALTER FUNCTION "public"."reset_mockup_credit_limits"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."reset_optimization_queue"("_only_running" boolean DEFAULT true) RETURNS integer
     LANGUAGE "plpgsql"
-    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    SET "search_path" TO 'public'
     AS $$
 DECLARE
-  affected integer;
+  affected int;
 BEGIN
-  IF NOT public.is_dev((SELECT auth.uid())) THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  IF NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'forbidden';
   END IF;
-
   IF _only_running THEN
-    UPDATE public.optimization_queue
-       SET status = 'pending', started_at = NULL
-     WHERE status = 'running';
+    UPDATE public.optimization_queue SET status = 'pending', started_at = NULL WHERE status = 'running';
   ELSE
-    UPDATE public.optimization_queue
-       SET status = 'pending', started_at = NULL, finished_at = NULL, error = NULL
-     WHERE status IN ('running', 'failed', 'blocked');
+    UPDATE public.optimization_queue SET status = 'pending', started_at = NULL, finished_at = NULL, error = NULL WHERE status IN ('running','failed','blocked');
   END IF;
-
   GET DIAGNOSTICS affected = ROW_COUNT;
   RETURN affected;
 END;
@@ -69744,10 +66823,6 @@ $$;
 
 
 ALTER FUNCTION "public"."reset_optimization_queue"("_only_running" boolean) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."reset_optimization_queue"("_only_running" boolean) IS 'Fila de otimização (UI dev /admin/telemetria). SECURITY INVOKER + RLS is_dev; guarda interna is_dev(). Ver 20261112120500.';
-
 
 
 CREATE OR REPLACE FUNCTION "public"."reset_user_step_up_state"("_user_id" "uuid") RETURNS "void"
@@ -70339,110 +67414,6 @@ ALTER FUNCTION "public"."rpc_enrich_kit_component"("p_kit_component_id" "uuid", 
 COMMENT ON FUNCTION "public"."rpc_enrich_kit_component"("p_kit_component_id" "uuid", "p_source" character varying, "p_shape_type" character varying, "p_length_mm" integer, "p_width_mm" integer, "p_height_mm" integer, "p_diameter_mm" integer, "p_weight_g" integer, "p_pkg_ext_length_mm" integer, "p_pkg_ext_width_mm" integer, "p_pkg_ext_height_mm" integer, "p_pkg_int_length_mm" integer, "p_pkg_int_width_mm" integer, "p_pkg_int_height_mm" integer, "p_pkg_material" character varying, "p_pkg_color" character varying, "p_pkg_finish" character varying, "p_notes" "text") IS 'RPC pública: recebe dimensões de um componente de kit via painel admin,
    executa o fluxo completo bronze→prata→gold automaticamente.
    Input manual = auto-approve (confiança 1.0).';
-
-
-
-CREATE OR REPLACE FUNCTION "public"."rpc_sales_assistant_candidates"("p_ramo_pai_id" "uuid", "p_color_group_ids" "uuid"[], "p_price_min" numeric, "p_price_max" numeric, "p_limit" integer DEFAULT 8, "p_max_per_category" integer DEFAULT 2, "p_min_score" integer DEFAULT 50) RETURNS TABLE("product_id" "uuid", "name" "text", "sale_price" numeric, "primary_image_url" "text", "category_id" "uuid", "score" integer, "sinal_ramo" boolean, "sinal_cor" boolean, "sinal_giro" boolean, "sinal_novidade" boolean, "sinal_gravacao" boolean, "sinal_preco" boolean, "sinal_estoque" boolean, "classe_giro" "text")
-    LANGUAGE "sql" STABLE
-    SET "search_path" TO ''
-    AS $$
-WITH
-ramo_hits AS MATERIALIZED (
-  SELECT DISTINCT pra.produto_id AS id
-  FROM public.produto_ramo_atividade pra
-  JOIN public.ramo_atividade_filho raf ON raf.id = pra.ramo_atividade_filho_id
-  WHERE raf.ramo_atividade_id = p_ramo_pai_id
-),
-cor_hits AS MATERIALIZED (
-  SELECT DISTINCT pv.product_id AS id
-  FROM public.product_variants pv
-  JOIN public.color_variations cv ON cv.id = pv.color_id
-  WHERE pv.is_active
-    AND COALESCE(cv.is_active, true)
-    AND cv.color_group_id = ANY(p_color_group_ids)
-),
-pontuado AS MATERIALIZED (
-  SELECT
-    p.id                AS product_id,
-    p.name              AS name,
-    p.sale_price        AS sale_price,
-    p.primary_image_url AS primary_image_url,
-    p.category_id       AS category_id,
-    (rh.id IS NOT NULL) AS sinal_ramo,
-    (ch.id IS NOT NULL) AS sinal_cor,
-    (mv.abc_classification = 'A') AS sinal_giro,
-    -- Novidade só vale dentro da janela: `is_new` sem validade não envelhece sozinho.
-    (COALESCE(p.is_new, false)
-      AND COALESCE(p.is_new_expires_at, p.novelty_expires_at) > now()) AS sinal_novidade,
-    COALESCE(p.allows_personalization, false) AS sinal_gravacao,
-    -- Sem faixa informada o sinal de preço não é avaliado: some para todos por igual, em vez
-    -- de afirmar "está na faixa que o cliente costuma comprar" sem faixa nenhuma na mão.
-    (p.sale_price IS NOT NULL
-      AND (p_price_min IS NOT NULL OR p_price_max IS NOT NULL)
-      AND p.sale_price >= COALESCE(p_price_min, 0::numeric)
-      AND p.sale_price <= COALESCE(p_price_max, 'Infinity'::numeric)) AS sinal_preco,
-    (COALESCE(p.stock_quantity, 0) > 0) AS sinal_estoque,
-    mv.abc_classification AS classe_giro,
-    -- Critério de desempate, não de nota: entre dois produtos com a mesma pontuação, ganha o
-    -- de maior giro. Fica fora do retorno porque o front não escreve nada com ele.
-    COALESCE(mv.turnover_score, 0::numeric) AS giro_num,
-    (CASE WHEN rh.id IS NOT NULL THEN 30 ELSE 0 END
-   + CASE WHEN ch.id IS NOT NULL THEN 25 ELSE 0 END
-   + CASE WHEN mv.abc_classification = 'A' THEN 15 ELSE 0 END
-   + CASE WHEN COALESCE(p.is_new, false)
-               AND COALESCE(p.is_new_expires_at, p.novelty_expires_at) > now()
-          THEN 12 ELSE 0 END
-   + CASE WHEN COALESCE(p.allows_personalization, false) THEN 10 ELSE 0 END
-   + CASE WHEN p.sale_price IS NOT NULL
-               AND (p_price_min IS NOT NULL OR p_price_max IS NOT NULL)
-               AND p.sale_price >= COALESCE(p_price_min, 0::numeric)
-               AND p.sale_price <= COALESCE(p_price_max, 'Infinity'::numeric)
-          THEN 10 ELSE 0 END
-   + CASE WHEN COALESCE(p.stock_quantity, 0) > 0 THEN 8 ELSE 0 END)::int AS score
-  FROM public.products p
-  LEFT JOIN ramo_hits rh ON rh.id = p.id
-  LEFT JOIN cor_hits  ch ON ch.id = p.id
-  LEFT JOIN public.mv_product_intelligence mv ON mv.product_id = p.id
-  -- Os dois ÚNICOS filtros duros.
-  WHERE p.is_active
-    AND NOT COALESCE(p.is_deleted, false)
-),
-elegivel AS (
-  SELECT
-    pt.*,
-    row_number() OVER (
-      PARTITION BY pt.category_id
-      ORDER BY pt.score DESC, pt.giro_num DESC, pt.product_id
-    ) AS pos_na_categoria
-  FROM pontuado pt
-  WHERE pt.score >= p_min_score
-)
-SELECT
-  e.product_id,
-  e.name,
-  e.sale_price,
-  e.primary_image_url,
-  e.category_id,
-  e.score,
-  e.sinal_ramo,
-  e.sinal_cor,
-  e.sinal_giro,
-  e.sinal_novidade,
-  e.sinal_gravacao,
-  e.sinal_preco,
-  e.sinal_estoque,
-  e.classe_giro
-FROM elegivel e
-WHERE e.pos_na_categoria <= p_max_per_category
-ORDER BY e.score DESC, e.giro_num DESC, e.product_id
-LIMIT p_limit;
-$$;
-
-
-ALTER FUNCTION "public"."rpc_sales_assistant_candidates"("p_ramo_pai_id" "uuid", "p_color_group_ids" "uuid"[], "p_price_min" numeric, "p_price_max" numeric, "p_limit" integer, "p_max_per_category" integer, "p_min_score" integer) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."rpc_sales_assistant_candidates"("p_ramo_pai_id" "uuid", "p_color_group_ids" "uuid"[], "p_price_min" numeric, "p_price_max" numeric, "p_limit" integer, "p_max_per_category" integer, "p_min_score" integer) IS 'Encaixe do Cliente (fase 1): pontua o catálogo ativo para um cliente e devolve os melhores candidatos com a nota e um booleano por sinal. Filtros duros: apenas is_active e NOT is_deleted. Pesos: ramo 30, cor 25, giro classe A 15, novidade 12, gravação 10, faixa de preço 10, estoque 8 (máximo 110). SECURITY INVOKER: lê só o que o vendedor já pode ler.';
 
 
 
@@ -71102,7 +68073,7 @@ CREATE TABLE IF NOT EXISTS "public"."custom_kits" (
 ALTER TABLE "public"."custom_kits" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."custom_kits" IS 'Kits montados por usuários, com estado de rascunho, itens, embalagem, personalização e preço agregado. kit_variants guarda alternativas nomeadas do kit; itens/componentes de catálogo são modelados separadamente. Schema consolidado na Wave 3.3.A.';
+COMMENT ON TABLE "public"."custom_kits" IS 'Wave 3.3.A 2026-05-22: removidos 19 campos legacy. Schema consolidado.';
 
 
 
@@ -71383,25 +68354,6 @@ ALTER FUNCTION "public"."set_product_defaults_from_supplier"() OWNER TO "postgre
 
 COMMENT ON FUNCTION "public"."set_product_defaults_from_supplier"() IS 'Trigger unificado: aplica configurações do fornecedor (supply_mode, is_imported, lead_time_days) e classifica embalagem automaticamente';
 
-
-
-CREATE OR REPLACE FUNCTION "public"."set_quote_sent_at"() RETURNS "trigger"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
-    AS $$
-begin
-  -- Stamp the first time a quote enters 'sent' (covers INSERT-as-sent and UPDATE-to-sent),
-  -- and never overwrite an existing timestamp.
-  if new.status = 'sent' and new.sent_at is null
-     and (tg_op = 'INSERT' or old.status is distinct from 'sent') then
-    new.sent_at := now();
-  end if;
-  return new;
-end;
-$$;
-
-
-ALTER FUNCTION "public"."set_quote_sent_at"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."set_updated_at"() RETURNS "trigger"
@@ -72193,7 +69145,7 @@ ALTER FUNCTION "public"."tg_ip_access_control_set_updated_at"() OWNER TO "postgr
 
 CREATE OR REPLACE FUNCTION "public"."tg_magazines_on_publish"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public', 'extensions'
+    SET "search_path" TO 'public', 'extensions', 'pg_temp'
     AS $$
 DECLARE
   candidate_token TEXT;
@@ -72230,7 +69182,7 @@ ALTER FUNCTION "public"."tg_magazines_on_publish"() OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."tg_reader_state_validate"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 BEGIN
   IF cardinality(NEW.bookmarks) > 500 THEN
@@ -73550,9 +70502,6 @@ BEGIN
     payment_method=coalesce(_quote_patch->>'payment_method',payment_method),
     payment_terms=coalesce(_quote_patch->>'payment_terms',payment_terms),
     delivery_time=CASE WHEN _quote_patch ? 'delivery_time' THEN nullif(_quote_patch->>'delivery_time','') ELSE delivery_time END,
-    freight_plan=CASE WHEN _quote_patch ? 'freight_plan' THEN nullif(_quote_patch->>'freight_plan','')::jsonb ELSE freight_plan END,
-    freight_mix_mode=CASE WHEN _quote_patch ? 'freight_mix_mode' THEN nullif(_quote_patch->>'freight_mix_mode','') ELSE freight_mix_mode END,
-    show_freight_plan_to_client=CASE WHEN _quote_patch ? 'show_freight_plan_to_client' THEN coalesce((_quote_patch->>'show_freight_plan_to_client')::boolean,false) ELSE show_freight_plan_to_client END,
     notes=CASE WHEN _quote_patch ? 'notes' THEN _quote_patch->>'notes' ELSE notes END,
     internal_notes=CASE WHEN _quote_patch ? 'internal_notes' THEN _quote_patch->>'internal_notes' ELSE internal_notes END,
     discount_percent=coalesce((_quote_patch->>'discount_percent')::numeric,discount_percent),
@@ -74836,10 +71785,6 @@ CREATE TABLE IF NOT EXISTS "public"."material_types" (
 ALTER TABLE "public"."material_types" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."material_types" IS 'Catálogo canônico de materiais, organizado por material_groups. Referenciado por relações de materiais de produtos e por componentes de kits.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."product_materials" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "organization_id" "uuid" NOT NULL,
@@ -75317,6 +72262,126 @@ COMMENT ON CONSTRAINT "chk_blurhash_format" ON "public"."product_images" IS 'Gar
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."suppliers" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "name" "text" NOT NULL,
+    "code" "text" NOT NULL,
+    "cnpj" "text",
+    "contact_name" "text",
+    "email" "text",
+    "phone" "text",
+    "address" "text",
+    "active" boolean DEFAULT true,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "website" "text",
+    "contact_person" "text",
+    "payment_terms" "text",
+    "delivery_time_days" integer,
+    "minimum_order_value" numeric(10,2),
+    "notes" "text",
+    "updated_at" timestamp with time zone DEFAULT "now"(),
+    "organization_id" "uuid",
+    "trading_name" character varying(255),
+    "api_type" character varying(20),
+    "api_base_url" "text",
+    "api_credentials" "jsonb",
+    "min_order_value" numeric(10,2),
+    "shipping_terms" "text",
+    "default_markup_percent" numeric(5,2) DEFAULT 50.00,
+    "is_product_supplier" boolean DEFAULT true,
+    "is_engraving_supplier" boolean DEFAULT false,
+    "sync_enabled" boolean DEFAULT true,
+    "sync_interval_minutes" integer DEFAULT 240,
+    "last_full_sync_at" timestamp with time zone,
+    "last_sync_status" character varying(50),
+    "last_sync_error" "text",
+    "api_rate_limit_per_hour" integer DEFAULT 100,
+    "priority" integer DEFAULT 99,
+    "api_requests_current_hour" integer DEFAULT 0,
+    "api_requests_reset_at" timestamp with time zone DEFAULT "now"(),
+    "state_uf" character varying(2),
+    "tax_regime" character varying(30),
+    "inscricao_estadual" character varying(20),
+    "phone2" character varying(30),
+    "logo_url" "text",
+    "low_stock_threshold" integer DEFAULT 10 NOT NULL,
+    CONSTRAINT "chk_low_stock_threshold_positive" CHECK (("low_stock_threshold" > 0)),
+    CONSTRAINT "suppliers_cnpj_digits_only_chk" CHECK ((("cnpj" IS NULL) OR ("cnpj" ~ '^[0-9]+$'::"text"))),
+    CONSTRAINT "suppliers_cnpj_length_chk" CHECK ((("cnpj" IS NULL) OR ("length"("cnpj") = 14)))
+);
+
+
+ALTER TABLE "public"."suppliers" OWNER TO "postgres";
+
+
+COMMENT ON COLUMN "public"."suppliers"."default_markup_percent" IS 'Markup padrão em % para produtos deste fornecedor. Ex: 50 = preço venda é 1.5x o custo';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."is_product_supplier" IS 'Indica se o fornecedor fornece produtos para revenda';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."is_engraving_supplier" IS 'Indica se o fornecedor oferece serviços de gravação/personalização';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."sync_enabled" IS 'Habilitar sincronização automática com API do fornecedor';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."sync_interval_minutes" IS 'Intervalo entre sincronizações em minutos (padrão: 240 = 4 horas)';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."last_full_sync_at" IS 'Data/hora da última sincronização completa bem-sucedida';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."last_sync_status" IS 'Status da última sync: success, error, in_progress, partial';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."last_sync_error" IS 'Mensagem de erro detalhada se last_sync_status = error';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."api_rate_limit_per_hour" IS 'Limite máximo de requisições à API por hora';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."priority" IS 'Prioridade do fornecedor para escolha automática (1 = maior prioridade)';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."api_requests_current_hour" IS 'Contador de requisições na hora atual (resetado a cada hora)';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."api_requests_reset_at" IS 'Timestamp do último reset do contador de requisições';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."state_uf" IS 'UF da matriz do fornecedor. Para filiais especificas, usar supplier_branches.';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."inscricao_estadual" IS 'IE principal do fornecedor (da matriz). Para IE de filiais, usar supplier_branches.inscricao_estadual';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."phone2" IS 'Telefone fixo secundário';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."logo_url" IS 'URL do logo do fornecedor';
+
+
+
+COMMENT ON COLUMN "public"."suppliers"."low_stock_threshold" IS 'Threshold de estoque baixo para o badge "Estoque Baixo" no catálogo. Padrão 10 unidades. Configurável por fornecedor pois volumes variam muito (XBZ/Spot: pequenos lotes, Asia Import: grandes volumes).';
+
+
+
 CREATE MATERIALIZED VIEW "analytics"."mv_media_health" AS
  SELECT "s"."code" AS "source_supplier",
     "count"(DISTINCT "p"."id") AS "total_produtos",
@@ -75402,7 +72467,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_variants" (
     "next_date_6" "date",
     "next_entry_date" "date",
     "next_entry_quantity" integer,
-    "supplier_external_id" "text",
     CONSTRAINT "chk_pv_capacity_ml_positive" CHECK (("capacity_ml" > 0)),
     CONSTRAINT "chk_pv_next_quantities_nonneg" CHECK ((("next_quantity_1" >= 0) AND ("next_quantity_2" >= 0) AND ("next_quantity_3" >= 0) AND ("next_quantity_4" >= 0) AND ("next_quantity_5" >= 0) AND ("next_quantity_6" >= 0))),
     CONSTRAINT "chk_pv_size_length" CHECK ((("size_length_cm" > (0)::numeric) AND ("size_length_cm" <= (300)::numeric))),
@@ -75420,75 +72484,7 @@ ALTER TABLE ONLY "public"."product_variants" ALTER COLUMN "color_id" SET STATIST
 ALTER TABLE "public"."product_variants" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_variants" IS 'Tabela canônica de variantes/SKUs de um produto. Cada linha representa uma combinação vendável de cor, tamanho ou capacidade, com atributos, disponibilidade, imagens e sincronização; preços e estoque por fornecedor vivem em public.variant_supplier_sources. RLS também restringe variantes inativas conforme as políticas existentes.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."id" IS 'Identificador UUID da variante do produto.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."product_id" IS 'Produto ao qual esta variante pertence.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."sku" IS 'SKU único da variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."name" IS 'Nome de exibição da variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."attributes" IS 'Atributos da variante armazenados em JSON, por exemplo cor ou tamanho.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."stock_quantity" IS 'Quantidade de estoque registrada para a variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."images" IS 'Imagens associadas à variante, armazenadas em JSON.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."is_active" IS 'Indica se a variante está ativa.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."created_at" IS 'Data e hora de criação da variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."updated_at" IS 'Data e hora da última atualização da variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."sku_promo" IS 'SKU da variante no sistema Promo, quando informado.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."color_id" IS 'Identificador da cor canônica associada à variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."size_id" IS 'Identificador do valor de tamanho associado à variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."supplier_sku" IS 'SKU da variante no sistema do fornecedor.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."color_code" IS 'Código da cor da variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."color_name" IS 'Nome da cor da variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."color_hex" IS 'Código hexadecimal da cor da variante.';
+COMMENT ON TABLE "public"."product_variants" IS 'Políticas RLS: product_variants_anon_read (is_active=true) + product_variants_public_read (authenticated, true). Separação fix_version 20260717 — anon não vê variantes inativas.';
 
 
 
@@ -75511,14 +72507,6 @@ COMMENT ON COLUMN "public"."product_variants"."last_sync_supplier_id" IS 'ID do 
 COMMENT ON COLUMN "public"."product_variants"."selected_thumbnail" IS 'URL da imagem principal SELECIONADA para exibir no e-commerce.
 Usada em listagens, carrinho, e como og:image em compartilhamentos.
 Pode vir de qualquer fornecedor - escolha a melhor!';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."bitrix_product_id" IS 'Identificador do produto correspondente no Bitrix24.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."CodigoXbz" IS 'Código da variante conforme o campo CodigoXbz da integração XBZ.';
 
 
 
@@ -75578,18 +72566,6 @@ COMMENT ON COLUMN "public"."product_variants"."next_date_6" IS 'SPOT: NextDate6 
 
 
 
-COMMENT ON COLUMN "public"."product_variants"."next_entry_date" IS 'Data prevista para a próxima entrada de estoque da variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."next_entry_quantity" IS 'Quantidade prevista na próxima entrada de estoque da variante.';
-
-
-
-COMMENT ON COLUMN "public"."product_variants"."supplier_external_id" IS 'Identificador externo da variante no sistema do fornecedor.';
-
-
-
 CREATE MATERIALIZED VIEW "analytics"."mv_product_cards" AS
  SELECT "p"."id",
     "p"."name",
@@ -75640,6 +72616,405 @@ CREATE MATERIALIZED VIEW "analytics"."mv_product_compositions" AS
 
 
 ALTER MATERIALIZED VIEW "analytics"."mv_product_compositions" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."stock_daily_summary" (
+    "id" bigint NOT NULL,
+    "variant_supplier_source_id" "uuid" NOT NULL,
+    "supplier_id" "uuid" NOT NULL,
+    "supplier_branch_id" "uuid",
+    "variant_id" "uuid" NOT NULL,
+    "product_id" "uuid" NOT NULL,
+    "summary_date" "date" NOT NULL,
+    "stock_open" integer,
+    "stock_close" integer,
+    "stock_min" integer,
+    "stock_max" integer,
+    "net_change" integer,
+    "units_depleted" integer DEFAULT 0,
+    "units_restocked" integer DEFAULT 0,
+    "restock_detected" boolean DEFAULT false,
+    "restock_quantity" integer DEFAULT 0,
+    "restock_count" smallint DEFAULT 0,
+    "cost_price_open" numeric(12,4),
+    "cost_price_close" numeric(12,4),
+    "price_changed" boolean DEFAULT false,
+    "sync_count" smallint DEFAULT 0,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "restock_zero_to_positive" boolean DEFAULT false NOT NULL
+)
+WITH ("autovacuum_vacuum_scale_factor"='0.05', "autovacuum_analyze_scale_factor"='0.05', "autovacuum_vacuum_threshold"='50', "autovacuum_analyze_threshold"='50');
+
+
+ALTER TABLE "public"."stock_daily_summary" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."stock_daily_summary" IS 'Camada 2: Resumo diário de movimentação de estoque e preço por variante/fornecedor. Retenção permanente. Gerado automaticamente por job noturno via pg_cron.';
+
+
+
+COMMENT ON COLUMN "public"."stock_daily_summary"."restock_zero_to_positive" IS 'TRUE se em qualquer snapshot do dia o stock_total_old=0 E stock_total_new>0 (transição real de zero-para-positivo). Diferente de restock_detected que marca qualquer delta positivo — este campo é semanticamente correto para o módulo Reposição.';
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."variant_supplier_sources" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "organization_id" "uuid" NOT NULL,
+    "variant_id" "uuid" NOT NULL,
+    "supplier_id" "uuid" NOT NULL,
+    "quantity" integer DEFAULT 0,
+    "source" character varying(50) DEFAULT 'manual'::character varying,
+    "last_synced_at" timestamp with time zone,
+    "sync_status" character varying(50) DEFAULT 'synced'::character varying,
+    "sync_error" "text",
+    "updated_at" timestamp with time zone DEFAULT "now"(),
+    "next_quantity_1" integer,
+    "next_date_1" "date",
+    "next_quantity_2" integer,
+    "next_date_2" "date",
+    "next_quantity_3" integer,
+    "next_date_3" "date",
+    "supplier_sku" character varying(100),
+    "supplier_color_code" character varying(50),
+    "supplier_color_name" character varying(100),
+    "cost_price" numeric(10,4),
+    "list_price" numeric(10,4),
+    "cost_price_1" numeric(10,4),
+    "min_qty_1" integer,
+    "cost_price_2" numeric(10,4),
+    "min_qty_2" integer,
+    "cost_price_3" numeric(10,4),
+    "min_qty_3" integer,
+    "cost_price_4" numeric(10,4),
+    "min_qty_4" integer,
+    "cost_price_5" numeric(10,4),
+    "min_qty_5" integer,
+    "lead_time_days" integer,
+    "min_order_qty" integer DEFAULT 1,
+    "pack_quantity" integer DEFAULT 1,
+    "sale_multiplier" integer DEFAULT 1,
+    "is_preferred" boolean DEFAULT false,
+    "priority" integer DEFAULT 99,
+    "is_active" boolean DEFAULT true,
+    "supplier_images" "jsonb" DEFAULT '[]'::"jsonb",
+    "supplier_videos" "jsonb" DEFAULT '[]'::"jsonb",
+    "supplier_thumbnail" character varying(500),
+    "removed_from_api" boolean DEFAULT false,
+    "removed_at" timestamp with time zone,
+    "raw_data" "jsonb",
+    "stock_main_warehouse" integer DEFAULT 0 NOT NULL,
+    "stock_other_warehouses" integer DEFAULT 0 NOT NULL,
+    "supplier_availability_status" character varying(20),
+    "supplier_ipi_rate" numeric(5,2),
+    "supplier_branch_id" "uuid",
+    "icms_rate" numeric(5,2),
+    "pis_rate" numeric(5,4),
+    "cofins_rate" numeric(5,4),
+    "cfop" character varying(4),
+    "csosn" character varying(4),
+    "cest" character varying(7),
+    "cst" character varying(3),
+    "operation_nature" character varying(100),
+    "price_updated_at" timestamp with time zone,
+    "next_quantity_4" integer,
+    "next_quantity_5" integer,
+    "next_quantity_6" integer,
+    "next_date_4" "date",
+    "next_date_5" "date",
+    "next_date_6" "date",
+    "your_price" numeric,
+    CONSTRAINT "chk_vss_cost_price_not_zero" CHECK ((("cost_price" IS NULL) OR ("cost_price" > (0)::numeric))),
+    CONSTRAINT "chk_vss_priority_positive" CHECK ((("priority" IS NULL) OR ("priority" > 0))),
+    CONSTRAINT "chk_vss_quantity_positive" CHECK ((("quantity" IS NULL) OR ("quantity" >= 0))),
+    CONSTRAINT "variant_stocks_quantity_check" CHECK (("quantity" >= 0))
+)
+WITH ("autovacuum_analyze_scale_factor"='0.005', "autovacuum_vacuum_cost_delay"='2', "autovacuum_vacuum_scale_factor"='0.03');
+ALTER TABLE ONLY "public"."variant_supplier_sources" ALTER COLUMN "variant_id" SET STATISTICS 1000;
+ALTER TABLE ONLY "public"."variant_supplier_sources" ALTER COLUMN "supplier_id" SET STATISTICS 500;
+
+ALTER TABLE ONLY "public"."variant_supplier_sources" REPLICA IDENTITY FULL;
+
+
+ALTER TABLE "public"."variant_supplier_sources" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."variant_supplier_sources" IS 'Fonte dados por variante x fornecedor. BACKLOG: cost_price_1..5+min_qty_1..5 → supplier_price_tiers; next_quantity/date_1..6 → variant_restock_schedule. Bloqueado por 24+ refs frontend.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."quantity" IS 'Quantidade em estoque deste fornecedor para esta variante. Trigger sincroniza cache em products.stock_quantity.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_sku" IS 'SKU/código desta variante no sistema do fornecedor.
+Ex: XBZ usa "01320-AZ", SPOT usa "22900-105"';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_color_code" IS 'Código da cor no sistema do fornecedor.
+Ex: SPOT usa "104" para Azul, XBZ usa "AZ"';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_color_name" IS 'Nome da cor como o fornecedor chama.
+Ex: "Azul Royal", "Azul Marinho", "Navy Blue"';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price" IS 'Custo unitário atual de compra (menor faixa ou preço base)';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."list_price" IS 'Preço de tabela/lista do fornecedor (antes de descontos por quantidade)';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_1" IS 'Preço de custo faixa 1 (menor quantidade). cost_price_2/3/4/5 para faixas maiores.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_1" IS 'Quantidade mínima para faixa 1';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_2" IS 'Custo unitário faixa 2';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_2" IS 'Quantidade mínima para faixa 2';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_3" IS 'Custo unitário faixa 3';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_3" IS 'Quantidade mínima para faixa 3';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_4" IS 'Custo unitário faixa 4';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_4" IS 'Quantidade mínima para faixa 4';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."cost_price_5" IS 'Custo unitário faixa 5 (maior quantidade = melhor preço)';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."min_qty_5" IS 'Quantidade mínima para faixa 5';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."lead_time_days" IS 'Prazo de entrega em dias úteis para este fornecedor';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."min_order_qty" IS 'Quantidade mínima para fazer pedido neste fornecedor';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."pack_quantity" IS 'Quantidade de unidades por embalagem/pack';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."sale_multiplier" IS 'Deve comprar em múltiplos de X unidades';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."is_preferred" IS 'Marca este VSS como preferencial para a variante. 100% das variantes têm exatamente 1 preferred.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."priority" IS 'Prioridade para seleção automática (1 = maior prioridade).
+Usado quando há empate em outros critérios';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."is_active" IS 'Se este fornecedor está ativo para venda desta variante';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_images" IS 'Array de URLs de imagens enviadas pelo fornecedor.
+Formato: ["https://...", "https://..."]';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_videos" IS 'Array de URLs de vídeos enviados pelo fornecedor.
+Formato: ["https://...", "https://..."]';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_thumbnail" IS 'URL da imagem principal/thumbnail deste fornecedor';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."removed_from_api" IS 'TRUE se o item não aparece mais na API do fornecedor.
+Mantemos o registro para histórico, mas não oferecemos para venda';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."removed_at" IS 'Data/hora em que foi detectada a remoção da API';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."raw_data" IS 'Backup dos dados brutos recebidos da API do fornecedor.
+Útil para debug e reprocessamento';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."stock_main_warehouse" IS 'Estoque no depósito principal do fornecedor (pronta entrega). XBZ: QuantidadeDisponivelEstoquePrincipal';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."stock_other_warehouses" IS 'Estoque em depósitos secundários/trânsito (prazo de transferência). XBZ: QuantidadeDisponivel - EstoquePrincipal';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_availability_status" IS 'Status de disponibilidade do fornecedor (SIM, CONSULTE, INDISPONÍVEL). Fonte: API /ruiz/consultaEstoque campo Disponivel';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_ipi_rate" IS 'Alíquota de IPI informada pelo fornecedor para este SKU. Fonte XBZ: campo IpiTaxa da API /ruiz/consultaEstoque. NULL = fornecedor não informou.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."supplier_branch_id" IS 'Filial do fornecedor que fatura este item. Define UF de origem para calculo de ICMS.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."icms_rate" IS 'Aliquota ICMS desta operacao. Depende da UF da filial (supplier_branch) x UF destino.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."cfop" IS 'CFOP da operacao. Ex: 5102 (venda interna), 6102 (venda interestadual).';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."csosn" IS 'CSOSN fiscal. Hoje 0 registros. 7 refs frontend. DROP requer sprint fiscal dedicada.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."cst" IS 'Código de Situação Tributária. Ex: 100 (importado tributado), 060 (nacional ST), 500 (nacional produção)';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."operation_nature" IS 'Natureza da operação fiscal. Ex: Venda de Merc. Adquirida de Terceiros, Venda de Produção, Venda com ST';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."next_quantity_4" IS 'Restock slot 4. Hoje 0 registros. API Spot não retorna 4+ slots. DROP requer refatoração coordenada (5 funções + frontend).';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."next_quantity_5" IS 'Restock slot 5. Hoje 0 registros. DROP requer refatoração coordenada.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."next_quantity_6" IS 'Restock slot 6. Hoje 0 registros. DROP requer refatoração coordenada.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_4" IS 'Data restock slot 4. Hoje 0 registros. DROP requer refatoração coordenada.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_5" IS 'Data restock slot 5. Hoje 0 registros.';
+
+
+
+COMMENT ON COLUMN "public"."variant_supplier_sources"."next_date_6" IS 'Data restock slot 6. Hoje 0 registros.';
+
+
+
+COMMENT ON CONSTRAINT "chk_vss_cost_price_not_zero" ON "public"."variant_supplier_sources" IS 'cost_price nunca 0 em variant_supplier_sources. Usar NULL para preço desconhecido.';
+
+
+
+CREATE MATERIALIZED VIEW "analytics"."mv_stock_velocity" AS
+ WITH "latest_per_vss" AS (
+         SELECT DISTINCT ON ("sd"."variant_supplier_source_id") "sd"."variant_supplier_source_id",
+            "sd"."supplier_id",
+            "sd"."supplier_branch_id",
+            "sd"."variant_id",
+            "sd"."product_id",
+            "sd"."stock_close" AS "current_stock",
+            "sd"."cost_price_close" AS "current_price",
+            "sd"."summary_date" AS "last_update_date"
+           FROM "public"."stock_daily_summary" "sd"
+          WHERE ("sd"."sync_count" > 0)
+          ORDER BY "sd"."variant_supplier_source_id", "sd"."summary_date" DESC
+        ), "agg_7d" AS (
+         SELECT "sd"."variant_supplier_source_id",
+            "sum"(GREATEST(0, (- COALESCE("sd"."net_change", 0)))) AS "depleted",
+            "sum"(GREATEST(0, COALESCE("sd"."net_change", 0))) AS "restocked",
+            "count"(*) FILTER (WHERE ("sd"."sync_count" > 0)) AS "active_days"
+           FROM "public"."stock_daily_summary" "sd"
+          WHERE ("sd"."summary_date" >= (CURRENT_DATE - 7))
+          GROUP BY "sd"."variant_supplier_source_id"
+        ), "agg_30d" AS (
+         SELECT "sd"."variant_supplier_source_id",
+            "sum"(GREATEST(0, (- COALESCE("sd"."net_change", 0)))) AS "depleted",
+            "sum"(GREATEST(0, COALESCE("sd"."net_change", 0))) AS "restocked",
+            "count"(*) FILTER (WHERE ("sd"."sync_count" > 0)) AS "active_days",
+            "count"(*) FILTER (WHERE ("sd"."restock_zero_to_positive" = true)) AS "restock_events",
+            "count"(*) FILTER (WHERE "sd"."price_changed") AS "price_changes"
+           FROM "public"."stock_daily_summary" "sd"
+          WHERE ("sd"."summary_date" >= (CURRENT_DATE - 30))
+          GROUP BY "sd"."variant_supplier_source_id"
+        ), "agg_90d" AS (
+         SELECT "sd"."variant_supplier_source_id",
+            "sum"(GREATEST(0, (- COALESCE("sd"."net_change", 0)))) AS "depleted",
+            "count"(*) FILTER (WHERE ("sd"."sync_count" > 0)) AS "active_days"
+           FROM "public"."stock_daily_summary" "sd"
+          WHERE ("sd"."summary_date" >= (CURRENT_DATE - 90))
+          GROUP BY "sd"."variant_supplier_source_id"
+        )
+ SELECT "l"."variant_supplier_source_id",
+    "l"."supplier_id",
+    "l"."supplier_branch_id",
+    "l"."variant_id",
+    "l"."product_id",
+    "l"."current_stock",
+    "l"."current_price",
+    "l"."last_update_date",
+    COALESCE("a7"."depleted", (0)::bigint) AS "total_depleted_7d",
+    COALESCE("a30"."depleted", (0)::bigint) AS "total_depleted_30d",
+    COALESCE("a90"."depleted", (0)::bigint) AS "total_depleted_90d",
+    "a7"."active_days" AS "active_days_7d",
+    "a30"."active_days" AS "active_days_30d",
+    "a90"."active_days" AS "active_days_90d",
+    "round"(COALESCE((("a7"."depleted")::numeric / (NULLIF("a7"."active_days", 0))::numeric), (0)::numeric), 2) AS "avg_daily_depletion_7d",
+    "round"(COALESCE((("a30"."depleted")::numeric / (NULLIF("a30"."active_days", 0))::numeric), (0)::numeric), 2) AS "avg_daily_depletion_30d",
+    "round"(COALESCE((("a90"."depleted")::numeric / (NULLIF("a90"."active_days", 0))::numeric), (0)::numeric), 2) AS "avg_daily_depletion_90d",
+        CASE
+            WHEN (COALESCE((("a30"."depleted")::numeric / (NULLIF("a30"."active_days", 0))::numeric), (0)::numeric) > (0)::numeric) THEN "round"((COALESCE((("a7"."depleted")::numeric / (NULLIF("a7"."active_days", 0))::numeric), (0)::numeric) / (("a30"."depleted")::numeric / ("a30"."active_days")::numeric)), 2)
+            ELSE NULL::numeric
+        END AS "velocity_trend",
+        CASE
+            WHEN (COALESCE((("a7"."depleted")::numeric / (NULLIF("a7"."active_days", 0))::numeric), (0)::numeric) > (0)::numeric) THEN "round"((("l"."current_stock")::numeric / (("a7"."depleted")::numeric / ("a7"."active_days")::numeric)), 1)
+            ELSE NULL::numeric
+        END AS "days_to_stockout",
+    COALESCE("a30"."restocked", (0)::bigint) AS "total_restocked_30d",
+    COALESCE("a30"."restock_events", (0)::bigint) AS "restock_events_30d",
+        CASE
+            WHEN (COALESCE("a30"."restock_events", (0)::bigint) > 1) THEN "round"((30.0 / ("a30"."restock_events")::numeric), 1)
+            ELSE NULL::numeric
+        END AS "avg_days_between_restocks",
+    COALESCE("a30"."price_changes", (0)::bigint) AS "price_changes_30d",
+    "now"() AS "refreshed_at"
+   FROM (((("latest_per_vss" "l"
+     JOIN "public"."variant_supplier_sources" "vss" ON ((("vss"."id" = "l"."variant_supplier_source_id") AND ("vss"."is_active" = true))))
+     LEFT JOIN "agg_7d" "a7" ON (("a7"."variant_supplier_source_id" = "l"."variant_supplier_source_id")))
+     LEFT JOIN "agg_30d" "a30" ON (("a30"."variant_supplier_source_id" = "l"."variant_supplier_source_id")))
+     LEFT JOIN "agg_90d" "a90" ON (("a90"."variant_supplier_source_id" = "l"."variant_supplier_source_id")))
+  WITH NO DATA;
+
+
+ALTER MATERIALIZED VIEW "analytics"."mv_stock_velocity" OWNER TO "postgres";
 
 
 CREATE MATERIALIZED VIEW "analytics"."mv_product_intelligence" AS
@@ -76081,10 +73456,6 @@ CREATE TABLE IF NOT EXISTS "classification_audit"."category_suggestions" (
 ALTER TABLE "classification_audit"."category_suggestions" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "classification_audit"."category_suggestions" IS 'Evidências detalhadas de candidatos de categoria por produto, incluindo pontuação, quantidade e tokens correspondentes, conflitos de material/tipo e sinais de aprovação automática. É uma trilha de análise; os vínculos efetivos ficam em public.product_category_assignments.';
-
-
-
 CREATE SEQUENCE IF NOT EXISTS "classification_audit"."category_suggestions_id_seq"
     START WITH 1
     INCREMENT BY 1
@@ -76160,119 +73531,6 @@ COMMENT ON VIEW "classification_audit"."v_kits_para_revisao" IS 'Kits/conjuntos 
 
 
 
-CREATE TABLE IF NOT EXISTS "internal"."managed_schema_dictionary" (
-    "schema_name" "text" NOT NULL,
-    "object_type" "text" NOT NULL,
-    "object_name" "text" NOT NULL,
-    "service_name" "text" NOT NULL,
-    "description" "text" NOT NULL,
-    "partition_of" "text",
-    "reviewed_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "managed_schema_dictionary_object_type_check" CHECK (("object_type" = ANY (ARRAY['schema'::"text", 'table'::"text"])))
-);
-
-
-ALTER TABLE "internal"."managed_schema_dictionary" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "internal"."managed_schema_dictionary" IS 'Dicionário independente dos schemas e tabelas gerenciados pelo Supabase e extensões instaladas. Documenta finalidade e relações observáveis sem alterar os comentários nem a estrutura dos objetos gerenciados.';
-
-
-
-COMMENT ON COLUMN "internal"."managed_schema_dictionary"."schema_name" IS 'Nome do schema documentado.';
-
-
-
-COMMENT ON COLUMN "internal"."managed_schema_dictionary"."object_type" IS 'Tipo do objeto catalogado: schema ou table.';
-
-
-
-COMMENT ON COLUMN "internal"."managed_schema_dictionary"."object_name" IS 'Nome do schema ou da tabela dentro do schema.';
-
-
-
-COMMENT ON COLUMN "internal"."managed_schema_dictionary"."service_name" IS 'Serviço Supabase ou extensão responsável pelo namespace.';
-
-
-
-COMMENT ON COLUMN "internal"."managed_schema_dictionary"."description" IS 'Descrição semântica baseada nos metadados observados; não substitui documentação oficial nem autoriza escrita direta em objetos gerenciados.';
-
-
-
-COMMENT ON COLUMN "internal"."managed_schema_dictionary"."partition_of" IS 'Relação textual com a tabela particionada pai, quando aplicável.';
-
-
-
-COMMENT ON COLUMN "internal"."managed_schema_dictionary"."reviewed_at" IS 'Momento em que a descrição foi incluída/revisada no dicionário.';
-
-
-
-CREATE TABLE IF NOT EXISTS "ops"."pgss_history" (
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "queryid" bigint NOT NULL,
-    "fn_name" "text",
-    "calls" bigint NOT NULL,
-    "total_exec_time" double precision NOT NULL,
-    "mean_exec_time" double precision NOT NULL,
-    "stddev_exec_time" double precision NOT NULL,
-    "max_exec_time" double precision NOT NULL
-);
-
-
-ALTER TABLE "ops"."pgss_history" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "ops"."pgss_history" IS 'PLANO_DBA E40 — snapshot semanal de extensions.pg_stat_statements (filtrado a query ILIKE ''%pgrst_call%'', só chamadas roteadas por PostgREST) por RPC, alimentada pelo cron pgss-history-weekly (fn_cron_safe_run p_key=169). RLS deny-all intencional (ver .security/rls-no-policy-allowlist.json) — só service_role/postgres lê/escreve; zero policies, sem GRANT a anon/authenticated. Consumida pelo workflow semanal pgss-slo-report.yml (scripts/pgss-slo-check.mjs).';
-
-
-
-CREATE TABLE IF NOT EXISTS "ops"."table_size_history" (
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "schema_name" "text" NOT NULL,
-    "table_name" "text" NOT NULL,
-    "total_bytes" bigint NOT NULL,
-    "live_tup" bigint NOT NULL
-);
-
-
-ALTER TABLE "ops"."table_size_history" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "ops"."table_size_history" IS 'PLANO_DBA E30 — série histórica diária de pg_total_relation_size()/reltuples por tabela do schema public, alimentada pelo cron table-size-history-daily (fn_cron_safe_run p_key=168). RLS deny-all intencional (ver .security/rls-no-policy-allowlist.json) — só service_role/postgres lê/escreve; zero policies, sem GRANT a anon/authenticated. Consumida pelo workflow semanal capacity-growth-report.yml (scripts/capacity-growth-projection.mjs).';
-
-
-
-CREATE TABLE IF NOT EXISTS "ops"."wraparound_monitor_log" (
-    "id" bigint NOT NULL,
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "metric" "text" NOT NULL,
-    "object_name" "text",
-    "value_numeric" numeric,
-    "value_pct" numeric,
-    "unit" "text",
-    "detail" "jsonb",
-    CONSTRAINT "wraparound_monitor_log_metric_check" CHECK (("metric" = ANY (ARRAY['xid_age'::"text", 'mxid_age'::"text", 'sequence_pct_used'::"text", 'replication_slot_retained_bytes'::"text", 'toast_pct_of_heap'::"text"])))
-);
-
-
-ALTER TABLE "ops"."wraparound_monitor_log" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "ops"."wraparound_monitor_log" IS 'PLANO_DBA E33 — snapshot diário de risco de wraparound de XID/multixact, uso de sequências int4/int2, WAL retido por replication slot e proporção TOAST/heap (top 10), alimentada pelo cron wraparound-toast-sequence-monitor (fn_cron_safe_run p_key=167). RLS deny-all intencional (ver .security/rls-no-policy-allowlist.json) — só service_role/postgres lê/escreve; zero policies, sem GRANT a anon/authenticated. Consumida pelo workflow diário wraparound-monitor-report.yml (scripts/wraparound-monitor-check.mjs).';
-
-
-
-ALTER TABLE "ops"."wraparound_monitor_log" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME "ops"."wraparound_monitor_log_id_seq"
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1
-);
-
-
-
 CREATE TABLE IF NOT EXISTS "prod_audit"."category_keywords" (
     "category_id" "uuid" NOT NULL,
     "level" integer,
@@ -76293,10 +73551,6 @@ CREATE TABLE IF NOT EXISTS "prod_audit"."category_keywords" (
 ALTER TABLE "prod_audit"."category_keywords" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "prod_audit"."category_keywords" IS 'Projeção de auditoria de categorias e palavras-chave normalizadas. Mantém tokens e flags de segmentos (cliente, material, ecológico e kit) derivados da hierarquia de public.categories para apoiar análise de classificação; refreshed_at indica a atualização da projeção.';
-
-
-
 CREATE TABLE IF NOT EXISTS "prod_audit"."category_suggestions" (
     "id" bigint NOT NULL,
     "product_id" "uuid" NOT NULL,
@@ -76315,10 +73569,6 @@ CREATE TABLE IF NOT EXISTS "prod_audit"."category_suggestions" (
 
 
 ALTER TABLE "prod_audit"."category_suggestions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "prod_audit"."category_suggestions" IS 'Histórico de sugestões de categoria produzidas por regras de auditoria para produtos. Guarda produto, categoria sugerida, caminho, categorias atuais, confiança, motivo e decisão reviewed/accepted; aceitar uma sugestão não deve ser presumido como atualização automática do catálogo.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "prod_audit"."category_suggestions_id_seq"
@@ -76352,10 +73602,6 @@ CREATE TABLE IF NOT EXISTS "prod_audit"."classification_rules" (
 
 
 ALTER TABLE "prod_audit"."classification_rules" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "prod_audit"."classification_rules" IS 'Regras configuráveis que geram sugestões de classificação de produtos. Cada regra combina condições textuais do produto com critérios de categoria-alvo, nível de confiança e estado active; revisar regras antes de alterar a classificação de produção.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "prod_audit"."classification_rules_id_seq"
@@ -76395,10 +73641,6 @@ CREATE TABLE IF NOT EXISTS "prod_audit"."product_features" (
 ALTER TABLE "prod_audit"."product_features" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "prod_audit"."product_features" IS 'Projeção de auditoria de sinais textuais por produto. Armazena tokens, materiais, cores, flags de características e categorias atuais derivados do catálogo para análise/classificação; não substitui public.products nem suas tabelas relacionais canônicas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "prod_audit"."test_results" (
     "id" bigint NOT NULL,
     "batch" "text" NOT NULL,
@@ -76417,10 +73659,6 @@ CREATE TABLE IF NOT EXISTS "prod_audit"."test_results" (
 
 
 ALTER TABLE "prod_audit"."test_results" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "prod_audit"."test_results" IS 'Resultados de testes de auditoria de produção. Cada linha representa um teste de um lote, com categoria, severidade, resultado, valores esperados/observados, detalhes e duração; serve como evidência de validação, não como dado operacional do catálogo.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "prod_audit"."test_results_id_seq"
@@ -76520,6 +73758,36 @@ COMMENT ON TABLE "public"."_archive_supplier_price_tiers_20260626" IS 'Archive d
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."_backup_stock_daily_summary_20260618" (
+    "id" bigint NOT NULL,
+    "variant_supplier_source_id" "uuid",
+    "supplier_id" "uuid",
+    "supplier_branch_id" "uuid",
+    "variant_id" "uuid",
+    "product_id" "uuid",
+    "summary_date" "date",
+    "stock_open" integer,
+    "stock_close" integer,
+    "stock_min" integer,
+    "stock_max" integer,
+    "net_change" integer,
+    "units_depleted" integer,
+    "units_restocked" integer,
+    "restock_detected" boolean,
+    "restock_quantity" integer,
+    "restock_count" smallint,
+    "cost_price_open" numeric(12,4),
+    "cost_price_close" numeric(12,4),
+    "price_changed" boolean,
+    "sync_count" smallint,
+    "created_at" timestamp with time zone,
+    "restock_zero_to_positive" boolean
+);
+
+
+ALTER TABLE "public"."_backup_stock_daily_summary_20260618" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."_bkp_kcvs_pre_normalize_20260624" (
     "id" "uuid" NOT NULL,
     "component_id" "uuid",
@@ -76541,10 +73809,6 @@ CREATE TABLE IF NOT EXISTS "public"."_bkp_kcvs_pre_normalize_20260624" (
 
 
 ALTER TABLE "public"."_bkp_kcvs_pre_normalize_20260624" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_bkp_kcvs_pre_normalize_20260624" IS 'Backup de kit_component_variant_skus anterior à normalização executada em 2026-06-24. Preserva os valores pré-alteração para comparação e recuperação revisada.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."_bkp_kit_color_from_name_20260624" (
@@ -76578,10 +73842,6 @@ CREATE TABLE IF NOT EXISTS "public"."_bkp_kit_dims_20260619" (
 
 
 ALTER TABLE "public"."_bkp_kit_dims_20260619" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_bkp_kit_dims_20260619" IS 'Backup dos campos dimensionais de kits em products capturado em 2026-06-19 antes da alteração de dimensões. Usar apenas para auditoria ou restauração revisada.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."_bkp_kit_packing_type_20260624" (
@@ -76659,10 +73919,6 @@ CREATE TABLE IF NOT EXISTS "public"."_bkp_orphan_active_variants_20260619" (
 ALTER TABLE "public"."_bkp_orphan_active_variants_20260619" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."_bkp_orphan_active_variants_20260619" IS 'Backup de segurança de variantes ativas órfãs capturado em 2026-06-19 antes de uma limpeza/reconciliação. Preserva os valores originais para auditoria e eventual recuperação controlada.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."_qa_pct_results" (
     "id" integer NOT NULL,
     "family" "text",
@@ -76678,10 +73934,6 @@ CREATE TABLE IF NOT EXISTS "public"."_qa_pct_results" (
 
 
 ALTER TABLE "public"."_qa_pct_results" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_qa_pct_results" IS 'Resultados detalhados de testes de regressão de percentuais/limiares, incluindo valores de entrada, bloco esperado/observado e aprovação do caso.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "public"."_qa_pct_results_id_seq"
@@ -77609,10 +74861,6 @@ CREATE TABLE IF NOT EXISTS "public"."dashboard_insights_cache" (
 ALTER TABLE "public"."dashboard_insights_cache" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."dashboard_insights_cache" IS 'Cache de respostas/insights de dashboard por usuário, função e cache_key, com modelo, duração e expiração. O payload é transitório e pode ser regenerado.';
-
-
-
 CREATE OR REPLACE VIEW "public"."ai_insights_cache" WITH ("security_invoker"='true') AS
  SELECT "id",
     "user_id",
@@ -77753,10 +75001,6 @@ CREATE TABLE IF NOT EXISTS "public"."ai_usage_events" (
 ALTER TABLE "public"."ai_usage_events" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."ai_usage_events" IS 'Eventos resumidos de uso de IA por usuário/função, com tipo de evento e metadados opcionais. Não confundir com ai_usage_logs, que registra consumo detalhado por chamada.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."ai_usage_logs" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid",
@@ -77836,10 +75080,6 @@ CREATE TABLE IF NOT EXISTS "public"."anon_catalog_grant_audit_log" (
 ALTER TABLE "public"."anon_catalog_grant_audit_log" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."anon_catalog_grant_audit_log" IS 'Snapshots de auditoria dos grants de leitura do catálogo para anon, com contagem de violações e detalhes JSON da checagem.';
-
-
-
 ALTER TABLE "public"."anon_catalog_grant_audit_log" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME "public"."anon_catalog_grant_audit_log_id_seq"
     START WITH 1
@@ -77885,10 +75125,6 @@ CREATE TABLE IF NOT EXISTS "public"."art_file_attachments" (
 ALTER TABLE "public"."art_file_attachments" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."art_file_attachments" IS 'Arquivos de arte anexados por usuário a mockup e/ou cotação, com metadados do arquivo, caminho/URL e notas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."asia_image_import_queue" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "codigo_pai" "text" NOT NULL,
@@ -77912,10 +75148,6 @@ CREATE TABLE IF NOT EXISTS "public"."asia_image_import_queue" (
 
 
 ALTER TABLE "public"."asia_image_import_queue" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."asia_image_import_queue" IS 'Fila de ingestão de imagens do fornecedor Asia Import. Cada registro identifica produto-pai/variante, URL de origem, tipo/ordem da imagem, tentativas e estado de upload/promoção para product_images.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."asia_upload_mapping" (
@@ -77981,94 +75213,6 @@ CREATE TABLE IF NOT EXISTS "public"."attribute_definitions" (
 ALTER TABLE "public"."attribute_definitions" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."attribute_definitions" IS 'Definições de atributos de produtos: nome, tipo de dado, unidade, valores possíveis, validação e comportamento de exibição ou filtragem.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."id" IS 'Identificador UUID da definição de atributo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."organization_id" IS 'Organização à qual pertence a definição de atributo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."group_id" IS 'Grupo ao qual pertence a definição, quando houver.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."name" IS 'Nome interno do atributo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."slug" IS 'Slug estável do atributo para identificação em código ou integrações.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."display_name" IS 'Rótulo do atributo apresentado na interface.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."description" IS 'Descrição do significado ou uso do atributo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."data_type" IS 'Tipo do valor do atributo: text, number, boolean, select ou multiselect.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."unit" IS 'Unidade de medida associada ao atributo, quando aplicável.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."default_value" IS 'Valor padrão do atributo, quando configurado.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."possible_values" IS 'Valores permitidos para atributos do tipo select ou multiselect, armazenados em JSONB.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."validation_rules" IS 'Regras adicionais de validação do valor, armazenadas em JSONB.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."is_required" IS 'Indica se o atributo é obrigatório.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."is_filterable" IS 'Indica se o atributo pode ser usado para filtrar produtos.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."is_comparable" IS 'Indica se o atributo pode ser usado na comparação de produtos.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."is_visible" IS 'Indica se o atributo deve ser exibido na interface.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."is_searchable" IS 'Indica se o atributo pode ser considerado na busca.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."display_order" IS 'Ordem de exibição do atributo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."is_active" IS 'Indica se a definição do atributo está ativa.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."created_at" IS 'Data e hora de criação da definição do atributo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_definitions"."updated_at" IS 'Data e hora da última atualização da definição do atributo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."attribute_equivalences" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "supplier_id" "uuid" NOT NULL,
@@ -78116,50 +75260,6 @@ CREATE TABLE IF NOT EXISTS "public"."attribute_groups" (
 
 
 ALTER TABLE "public"."attribute_groups" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."attribute_groups" IS 'Grupos usados para organizar definições de atributos de produtos dentro de uma organização.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."id" IS 'Identificador UUID do grupo de atributos.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."organization_id" IS 'Organização à qual pertence o grupo de atributos.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."name" IS 'Nome de exibição do grupo de atributos.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."slug" IS 'Slug do grupo de atributos para identificação estável.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."description" IS 'Descrição do grupo de atributos.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."icon" IS 'Identificador do ícone usado para representar o grupo na interface.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."display_order" IS 'Ordem de exibição do grupo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."is_active" IS 'Indica se o grupo está ativo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."created_at" IS 'Data e hora de criação do grupo.';
-
-
-
-COMMENT ON COLUMN "public"."attribute_groups"."updated_at" IS 'Data e hora da última atualização do grupo.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."audit_log" (
@@ -78240,10 +75340,6 @@ CREATE TABLE IF NOT EXISTS "public"."auto_tag_rules" (
 ALTER TABLE "public"."auto_tag_rules" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."auto_tag_rules" IS 'Regras configuráveis de atribuição automática de tags a produtos. Cada regra define condição, campo/operador/valor, prioridade, tag de destino e estado ativo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."b2b_collection_products" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "b2b_collection_id" "uuid" NOT NULL,
@@ -78254,30 +75350,6 @@ CREATE TABLE IF NOT EXISTS "public"."b2b_collection_products" (
 
 
 ALTER TABLE "public"."b2b_collection_products" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."b2b_collection_products" IS 'Vínculos entre coleções B2B e produtos, com ordenação própria.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collection_products"."id" IS 'Identificador UUID do vínculo entre coleção B2B e produto.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collection_products"."b2b_collection_id" IS 'Coleção B2B à qual o produto foi adicionado.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collection_products"."product_id" IS 'Produto associado à coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collection_products"."display_order" IS 'Ordem de exibição do produto na coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collection_products"."added_at" IS 'Data e hora em que o produto foi adicionado à coleção B2B.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."b2b_collections" (
@@ -78299,58 +75371,6 @@ CREATE TABLE IF NOT EXISTS "public"."b2b_collections" (
 ALTER TABLE "public"."b2b_collections" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."b2b_collections" IS 'Coleções B2B de produtos, com visibilidade, destaque e ordenação próprios. Esta tabela é distinta de public.collections.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."id" IS 'Identificador UUID da coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."name" IS 'Nome de exibição da coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."slug" IS 'Slug único da coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."description" IS 'Descrição da coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."image_url" IS 'URL da imagem associada à coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."is_public" IS 'Indica se a coleção B2B está marcada como pública.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."is_featured" IS 'Indica se a coleção B2B está marcada como destaque.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."display_order" IS 'Ordem de exibição da coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."created_by" IS 'Usuário que criou a coleção B2B, quando registrado.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."created_at" IS 'Data e hora de criação da coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."updated_at" IS 'Data e hora da última atualização da coleção B2B.';
-
-
-
-COMMENT ON COLUMN "public"."b2b_collections"."organization_id" IS 'Organização à qual pertence a coleção B2B.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."backup_produto_ramo_atividade_20260625" (
     "id" "uuid" NOT NULL,
     "produto_id" "uuid",
@@ -78360,10 +75380,6 @@ CREATE TABLE IF NOT EXISTS "public"."backup_produto_ramo_atividade_20260625" (
 
 
 ALTER TABLE "public"."backup_produto_ramo_atividade_20260625" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."backup_produto_ramo_atividade_20260625" IS 'Snapshot de segurança dos vínculos produto–ramo de atividade capturado em 2026-06-25 para auditoria ou restauração controlada.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."profiles" (
@@ -78389,67 +75405,11 @@ CREATE TABLE IF NOT EXISTS "public"."profiles" (
 ALTER TABLE "public"."profiles" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."profiles" IS 'Perfil de aplicação vinculado a uma conta do Supabase Auth. Guarda informações de contato e de exibição, além da organização associada. A autorização usa public.user_roles como fonte de verdade; não editar manualmente a coluna role.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."id" IS 'Identificador UUID do registro de perfil.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."email" IS 'E-mail associado ao perfil.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."full_name" IS 'Nome completo do usuário para exibição.';
-
-
-
 COMMENT ON COLUMN "public"."profiles"."role" IS 'DERIVADO/read-only (vocabulario EN: admin/manager/sales). Fonte de verdade = public.user_roles (enum PT). Sincronizado pelo trigger user_roles_sync_profile_role via fn_map_role_enum_to_profile. Nao escrever manualmente.';
 
 
 
-COMMENT ON COLUMN "public"."profiles"."created_at" IS 'Data e hora de criação do perfil.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."updated_at" IS 'Data e hora da última atualização do perfil.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."avatar_url" IS 'URL do avatar do usuário.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."phone" IS 'Telefone de contato do usuário.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."department" IS 'Departamento ou área do usuário.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."is_active" IS 'Indica se o perfil está ativo.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."last_login_at" IS 'Data e hora do último login registrado.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."preferences" IS 'Preferências do usuário armazenadas como JSONB.';
-
-
-
 COMMENT ON COLUMN "public"."profiles"."bitrix_id" IS 'ID do usuário no Bitrix24 CRM';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."user_id" IS 'Identificador da conta correspondente em auth.users.';
-
-
-
-COMMENT ON COLUMN "public"."profiles"."organization_id" IS 'Organização associada ao perfil.';
 
 
 
@@ -78500,10 +75460,6 @@ CREATE TABLE IF NOT EXISTS "public"."binding_colors" (
 ALTER TABLE "public"."binding_colors" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."binding_colors" IS 'Vocabulário de cores de espiral/encadernação, com código hexadecimal opcional.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."binding_types" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "code" character varying(20) NOT NULL,
@@ -78519,10 +75475,6 @@ CREATE TABLE IF NOT EXISTS "public"."binding_types" (
 
 
 ALTER TABLE "public"."binding_types" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."binding_types" IS 'Vocabulário de tipos de encadernação para especificações de cadernos e materiais gráficos.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."bot_detection_log" (
@@ -78541,43 +75493,7 @@ CREATE TABLE IF NOT EXISTS "public"."bot_detection_log" (
 ALTER TABLE "public"."bot_detection_log" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."bot_detection_log" IS 'Eventos de detecção automatizada de bots e abuso, com IP, agente de usuário, score, ação tomada e metadados. A coluna blocked distingue bloqueio efetivo de mera observação.';
-
-
-
 COMMENT ON COLUMN "public"."bot_detection_log"."blocked" IS 'Marca se a deteccao resultou em bloqueio efetivo do IP. Adicionado 2026-05-22 (Lote F).';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."business_calendar" (
-    "day" "date" NOT NULL,
-    "description" "text" NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "created_by" "uuid" DEFAULT "auth"."uid"(),
-    CONSTRAINT "business_calendar_description_check" CHECK ((("description" ~ '\S'::"text") AND ("length"("description") <= 120)))
-);
-
-
-ALTER TABLE "public"."business_calendar" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."business_calendar" IS 'Feriados em que não se conta dia útil no prazo de produção (src/lib/lead-time). Uma linha por data. Sábado e domingo não entram: a biblioteca já os pula.';
-
-
-
-COMMENT ON COLUMN "public"."business_calendar"."day" IS 'Data do feriado (AAAA-MM-DD). Chave primária: uma linha por dia.';
-
-
-
-COMMENT ON COLUMN "public"."business_calendar"."description" IS 'Nome do feriado em português, até 120 caracteres.';
-
-
-
-COMMENT ON COLUMN "public"."business_calendar"."created_at" IS 'Criação do registro.';
-
-
-
-COMMENT ON COLUMN "public"."business_calendar"."created_by" IS 'Usuário que cadastrou. Nulo no seed e quando o usuário é removido.';
 
 
 
@@ -78593,10 +75509,6 @@ CREATE TABLE IF NOT EXISTS "public"."cart_templates" (
 
 
 ALTER TABLE "public"."cart_templates" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."cart_templates" IS 'Modelos pessoais de carrinho que guardam conjuntos de itens em JSONB para reutilização pelo usuário.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."catalog_analytics" (
@@ -78615,7 +75527,7 @@ COMMENT ON TABLE "public"."catalog_analytics" IS 'Analytics de eventos do catál
 
 
 
-CREATE OR REPLACE VIEW "public"."categories_tree_visual" WITH ("security_invoker"='false') AS
+CREATE OR REPLACE VIEW "public"."categories_tree_visual" WITH ("security_invoker"='true') AS
  SELECT "id",
     "bitrix_id",
     "name",
@@ -78691,42 +75603,6 @@ ALTER TABLE "public"."category_attributes" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."category_attributes" IS 'Atributos customizados por categoria (ex: material_permitido, tamanho_minimo)';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."id" IS 'Identificador UUID do atributo da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."category_id" IS 'Categoria à qual pertence o atributo.';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."attribute_key" IS 'Chave que identifica o atributo dentro da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."attribute_value" IS 'Valor do atributo da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."attribute_type" IS 'Tipo declarado do valor: text, number, boolean ou json.';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."is_filterable" IS 'Indica se o atributo pode ser usado como filtro.';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."display_order" IS 'Ordem de apresentação do atributo.';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."created_at" IS 'Data e hora de criação do atributo.';
-
-
-
-COMMENT ON COLUMN "public"."category_attributes"."updated_at" IS 'Data e hora da última atualização do atributo.';
 
 
 
@@ -78885,10 +75761,6 @@ CREATE TABLE IF NOT EXISTS "public"."category_relationships" (
 ALTER TABLE "public"."category_relationships" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."category_relationships" IS 'Representações de relações hierárquicas/importadas entre categorias, com IDs e nomes dos pais/filhos, referências Bitrix e profundidade. Para a hierarquia canônica do catálogo, usar categories.parent_id e category_ancestors.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."category_target_audiences" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "category_id" "uuid" NOT NULL,
@@ -78904,46 +75776,6 @@ CREATE TABLE IF NOT EXISTS "public"."category_target_audiences" (
 
 
 ALTER TABLE "public"."category_target_audiences" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."category_target_audiences" IS 'Vínculos entre categorias e públicos-alvo, com prioridade e relevância configuráveis.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."id" IS 'Identificador UUID do vínculo entre categoria e público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."category_id" IS 'Categoria associada ao público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."target_audience_id" IS 'Público-alvo associado à categoria.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."is_primary" IS 'Indica se este é o público-alvo principal da categoria.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."relevance_score" IS 'Relevância do vínculo, em uma escala de 1 a 10.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."display_order" IS 'Ordem de exibição do público-alvo para a categoria.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."is_active" IS 'Indica se o vínculo está ativo.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."created_at" IS 'Data e hora de criação do vínculo.';
-
-
-
-COMMENT ON COLUMN "public"."category_target_audiences"."updated_at" IS 'Data e hora da última atualização do vínculo.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."category_variation_types" (
@@ -79145,10 +75977,6 @@ CREATE TABLE IF NOT EXISTS "public"."collection_item_reactions" (
 ALTER TABLE "public"."collection_item_reactions" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."collection_item_reactions" IS 'Reações anônimas a itens de coleções compartilhadas, identificadas por collection_id/item_id e anon_id; hashes reduzem a exposição de IP.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."collection_items" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "collection_id" "uuid" NOT NULL,
@@ -79165,54 +75993,6 @@ CREATE TABLE IF NOT EXISTS "public"."collection_items" (
 
 
 ALTER TABLE "public"."collection_items" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."collection_items" IS 'Itens de produto guardados em uma coleção. Os campos de produto, cor e preço armazenam valores próprios do item da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."id" IS 'Identificador UUID do item da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."collection_id" IS 'Coleção à qual o item pertence.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."product_id" IS 'Identificador textual do produto associado ao item.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."color_name" IS 'Nome da cor selecionada para o item, quando informada.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."color_hex" IS 'Cor do item em formato hexadecimal, quando informada.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."thumbnail_url" IS 'URL da miniatura do item.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."sort_order" IS 'Ordem de exibição do item na coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."created_at" IS 'Data e hora de criação do registro do item.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."notes" IS 'Observações associadas ao item da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."price_at_save" IS 'Preço registrado quando o item foi salvo, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON COLUMN "public"."collection_items"."added_at" IS 'Data e hora em que o item foi adicionado à coleção.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."collection_items_trash" (
@@ -79235,10 +76015,6 @@ CREATE TABLE IF NOT EXISTS "public"."collection_items_trash" (
 ALTER TABLE "public"."collection_items_trash" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."collection_items_trash" IS 'Lixeira temporária de itens removidos de coleções. Preserva os dados originais do item e a data de remoção/expiração para recuperação conforme a política da aplicação.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."collection_products" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "collection_id" "uuid" NOT NULL,
@@ -79252,26 +76028,6 @@ ALTER TABLE "public"."collection_products" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."collection_products" IS 'Bridge migration F1 (2026-05-15): tabela necessária para compat com hook useExternalCollections.ts. Em fase posterior decidir se mantém ou consolida com b2b_collection_products (que tem 4433 linhas).';
-
-
-
-COMMENT ON COLUMN "public"."collection_products"."id" IS 'Identificador UUID do vínculo entre coleção e produto.';
-
-
-
-COMMENT ON COLUMN "public"."collection_products"."collection_id" IS 'Coleção associada ao vínculo.';
-
-
-
-COMMENT ON COLUMN "public"."collection_products"."product_id" IS 'Produto associado ao vínculo.';
-
-
-
-COMMENT ON COLUMN "public"."collection_products"."display_order" IS 'Ordem de exibição do produto na coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collection_products"."created_at" IS 'Data e hora de criação do vínculo entre coleção e produto.';
 
 
 
@@ -79295,70 +76051,6 @@ CREATE TABLE IF NOT EXISTS "public"."collections" (
 
 
 ALTER TABLE "public"."collections" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."collections" IS 'Coleções de produtos criadas por usuários, com opções de compartilhamento e associação a clientes. Esta tabela é distinta de public.b2b_collections.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."id" IS 'Identificador UUID da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."user_id" IS 'Usuário proprietário da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."name" IS 'Nome da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."description" IS 'Descrição da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."is_featured" IS 'Indica se a coleção está marcada como destaque.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."icon_color" IS 'Cor do ícone da coleção, quando configurada.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."created_at" IS 'Data e hora de criação da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."updated_at" IS 'Data e hora da última atualização da coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."icon" IS 'Ícone associado à coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."client_id" IS 'Identificador textual do cliente associado à coleção, quando informado.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."client_name" IS 'Nome do cliente associado à coleção, quando informado.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."share_token" IS 'Token usado para localizar ou compartilhar a coleção.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."share_expires_at" IS 'Data e hora de expiração do compartilhamento, quando definida.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."is_public" IS 'Indica se a coleção está configurada como pública.';
-
-
-
-COMMENT ON COLUMN "public"."collections"."is_deleted" IS 'Indica se a coleção foi marcada como excluída logicamente.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."color_equivalences" (
@@ -79385,10 +76077,6 @@ WITH ("autovacuum_vacuum_threshold"='50', "autovacuum_analyze_threshold"='50', "
 ALTER TABLE "public"."color_equivalences" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."color_equivalences" IS 'De-para entre uma cor de fornecedor (supplier_colors) e a variação/nuance canônica Promo. verified/is_active controlam a confiança operacional; is_primary indica o mapeamento principal quando há alternativas.';
-
-
-
 COMMENT ON COLUMN "public"."color_equivalences"."is_primary" IS 'Equivalencia primaria/canonica desta supplier_color. Backfill por precedencia: match_quality(exact>close>approximate) > confidence_score DESC > internal_code num ASC > id. Garantido <=1 ativa por supplier_color via uq_color_equivalences_one_primary. fix_version 2026-06-26 - NAO REMOVER (anti-regressao).';
 
 
@@ -79410,10 +76098,6 @@ CREATE TABLE IF NOT EXISTS "public"."color_groups" (
 
 
 ALTER TABLE "public"."color_groups" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."color_groups" IS 'Catálogo de grupos cromáticos usado para organizar variações canônicas de cor. color_variations.color_group_id é a referência canônica; group_id permanece como vínculo legado.';
-
 
 
 COMMENT ON COLUMN "public"."color_groups"."bitrix_id" IS 'ID da propriedade no Bitrix24 (iblock_id=25) onde grupos de cor são armazenados. Valor canônico: 930 (GRUPO | COR). Enum values individuais são sincronizados via XML_ID=slug do grupo.';
@@ -79439,10 +76123,6 @@ CREATE TABLE IF NOT EXISTS "public"."color_nuances" (
 
 
 ALTER TABLE "public"."color_nuances" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."color_nuances" IS 'Vocabulário de nuances de cor associado a grupos/variações canônicas, inclusive para sincronização com enums de cor do Bitrix24.';
-
 
 
 COMMENT ON COLUMN "public"."color_nuances"."bitrix_id" IS 'ID da propriedade no Bitrix24 (iblock_id=25) onde nuances de cor são armazenadas. Valor canônico: 932 (NUANCE | COR). Enum values individuais são sincronizados via XML_ID=slug da nuance.';
@@ -79499,10 +76179,6 @@ CREATE TABLE IF NOT EXISTS "public"."color_variations" (
 ALTER TABLE "public"."color_variations" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."color_variations" IS 'Catálogo de cores/variações canônicas com nome, hexadecimal, grupo e nuance. Usado por variantes de produto, imagens, equivalências de fornecedor e componentes de kits.';
-
-
-
 COMMENT ON COLUMN "public"."color_variations"."group_id" IS 'FK LEGADO — em sincronia com color_group_id. Manter por compatibilidade. Usar color_group_id em queries novas.';
 
 
@@ -79532,10 +76208,6 @@ CREATE TABLE IF NOT EXISTS "public"."commemorative_date_colors" (
 ALTER TABLE "public"."commemorative_date_colors" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."commemorative_date_colors" IS 'Associa grupos canônicos de cores a datas comemorativas e registra prioridade/score de correspondência para curadoria e campanhas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."commemorative_date_exclusions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "commemorative_date_id" "uuid" NOT NULL,
@@ -79549,10 +76221,6 @@ CREATE TABLE IF NOT EXISTS "public"."commemorative_date_exclusions" (
 
 
 ALTER TABLE "public"."commemorative_date_exclusions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."commemorative_date_exclusions" IS 'Exceções que removem um produto ou uma variante da associação automática/manual com uma data comemorativa, com motivo e autoria quando disponíveis.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."commemorative_dates" (
@@ -79641,10 +76309,6 @@ CREATE TABLE IF NOT EXISTS "public"."company_email_patterns" (
 ALTER TABLE "public"."company_email_patterns" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."company_email_patterns" IS 'Padrões de endereço de e-mail por domínio de empresa, com confiança, servidor MX, provedor e sinais de domínio catch-all.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."comparison_reactions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "comparison_id" "uuid" NOT NULL,
@@ -79658,10 +76322,6 @@ CREATE TABLE IF NOT EXISTS "public"."comparison_reactions" (
 
 
 ALTER TABLE "public"."comparison_reactions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."comparison_reactions" IS 'Reações anônimas a itens de uma comparação compartilhada, identificados pelo comparison_id e item_index.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."component_media" (
@@ -79680,10 +76340,6 @@ CREATE TABLE IF NOT EXISTS "public"."component_media" (
 
 
 ALTER TABLE "public"."component_media" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."component_media" IS 'Mídias de componentes de produto, com tipo image/video, URL, título, ordem e indicação de capa. component_id e product_id são identificadores textuais sem FK declarada no schema atual.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."connection_test_history" (
@@ -79713,10 +76369,6 @@ CREATE TABLE IF NOT EXISTS "public"."connection_test_history" (
 
 
 ALTER TABLE "public"."connection_test_history" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."connection_test_history" IS 'Histórico de testes de conectividade de uma external_connection, incluindo latência por fase de rede, resposta HTTP, erro e origem do teste.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."content_articles" (
@@ -79773,10 +76425,6 @@ CREATE TABLE IF NOT EXISTS "public"."conversation_audit_logs" (
 ALTER TABLE "public"."conversation_audit_logs" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."conversation_audit_logs" IS 'Auditoria de sessões de conversa, com usuário, início/fim, estimativa de tokens, estado e metadados do cliente.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."conversation_delivery_status" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "event_id" "uuid" NOT NULL,
@@ -79787,10 +76435,6 @@ CREATE TABLE IF NOT EXISTS "public"."conversation_delivery_status" (
 
 
 ALTER TABLE "public"."conversation_delivery_status" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."conversation_delivery_status" IS 'Estado de entrega de eventos de conversa, com erro e timestamp da última atualização.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."conversation_event_history" (
@@ -79810,10 +76454,6 @@ CREATE TABLE IF NOT EXISTS "public"."conversation_event_history" (
 ALTER TABLE "public"."conversation_event_history" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."conversation_event_history" IS 'Histórico de eventos multimodais de conversa (texto, imagem, áudio, vídeo, arquivo ou sistema), com payload de mídia, tokens e request_id.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."cover_finishes" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "code" character varying(20) NOT NULL,
@@ -79827,10 +76467,6 @@ CREATE TABLE IF NOT EXISTS "public"."cover_finishes" (
 
 
 ALTER TABLE "public"."cover_finishes" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."cover_finishes" IS 'Vocabulário de acabamentos de capa de cadernos e materiais gráficos.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."cover_materials" (
@@ -79849,10 +76485,6 @@ CREATE TABLE IF NOT EXISTS "public"."cover_materials" (
 ALTER TABLE "public"."cover_materials" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."cover_materials" IS 'Vocabulário de materiais de capa, incluindo indicação de sustentabilidade quando aplicável.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."cover_types" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "code" character varying(20) NOT NULL,
@@ -79868,10 +76500,6 @@ CREATE TABLE IF NOT EXISTS "public"."cover_types" (
 ALTER TABLE "public"."cover_types" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."cover_types" IS 'Vocabulário de tipos de capa utilizados nas especificações de cadernos e materiais gráficos.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."crm_callback_events" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "external_quote_id" "uuid" NOT NULL,
@@ -79882,7 +76510,6 @@ CREATE TABLE IF NOT EXISTS "public"."crm_callback_events" (
     "result" "text" NOT NULL,
     "error_message" "text",
     "received_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"(),
     CONSTRAINT "crm_callback_events_event_type_chk" CHECK (("event_type" = ANY (ARRAY['approved'::"text", 'rejected'::"text", 'order_created'::"text", 'sent_to_client'::"text", 'expired'::"text"]))),
     CONSTRAINT "crm_callback_events_result_chk" CHECK (("result" = ANY (ARRAY['applied'::"text", 'duplicate_ignored'::"text", 'error'::"text"])))
 );
@@ -79895,31 +76522,6 @@ COMMENT ON TABLE "public"."crm_callback_events" IS 'Auditoria + chave de idempot
 
 
 
-COMMENT ON COLUMN "public"."crm_callback_events"."updated_at" IS 'Ultima alteracao da linha, mantida por trg_crm_callback_events_updated_at. NULL = nunca alterada desde 2026-11-19, quando a coluna foi criada. Fecha a intencao de 20260706223316, que nao pode ser aplicada (ver cabecalho da 20261119110500).';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."crm_seller_identity_links" (
-    "auth_user_id" "uuid" NOT NULL,
-    "crm_seller_id" bigint NOT NULL,
-    "link_source" "text" DEFAULT 'email_bootstrap'::"text" NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "crm_seller_identity_links_crm_seller_id_check" CHECK (("crm_seller_id" > 0)),
-    CONSTRAINT "crm_seller_identity_links_link_source_check" CHECK (("link_source" = ANY (ARRAY['email_bootstrap'::"text", 'manual'::"text"])))
-);
-
-
-ALTER TABLE "public"."crm_seller_identity_links" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."crm_seller_identity_links" IS 'Mapeamento 1:1 canônico auth.users -> public.users.id do CRM externo usado pelo crm-db-bridge.';
-
-
-
-COMMENT ON COLUMN "public"."crm_seller_identity_links"."crm_seller_id" IS 'Identificador inteiro de public.users.id no projeto CRM externo pgxfvjmuubtbowutlide.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."cron_job_timeout_map" (
     "jobname" "text" NOT NULL,
     "timeout_sec" integer DEFAULT 55 NOT NULL,
@@ -79928,10 +76530,6 @@ CREATE TABLE IF NOT EXISTS "public"."cron_job_timeout_map" (
 
 
 ALTER TABLE "public"."cron_job_timeout_map" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."cron_job_timeout_map" IS 'Mapa de timeout operacional por nome de job pg_cron, com duração máxima em segundos e descrição.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."cron_watchdog_log" (
@@ -79946,10 +76544,6 @@ CREATE TABLE IF NOT EXISTS "public"."cron_watchdog_log" (
 
 
 ALTER TABLE "public"."cron_watchdog_log" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."cron_watchdog_log" IS 'Auditoria de sessões/job queries terminadas pelo watchdog, incluindo PID, job, duração e trecho de consulta para investigação.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "public"."cron_watchdog_log_id_seq"
@@ -79983,10 +76577,6 @@ CREATE TABLE IF NOT EXISTS "public"."db_connection_snapshots" (
 ALTER TABLE "public"."db_connection_snapshots" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."db_connection_snapshots" IS 'Snapshots de utilização de conexões do banco, incluindo conexões totais/ativas, transações ociosas, limite e percentual de uso; top_users guarda agregados de diagnóstico.';
-
-
-
 CREATE SEQUENCE IF NOT EXISTS "public"."db_connection_snapshots_id_seq"
     START WITH 1
     INCREMENT BY 1
@@ -80013,45 +76603,11 @@ CREATE TABLE IF NOT EXISTS "public"."device_login_notifications" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
 );
 
-ALTER TABLE ONLY "public"."device_login_notifications" REPLICA IDENTITY FULL;
-
 
 ALTER TABLE "public"."device_login_notifications" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."device_login_notifications" IS 'Notificações de login em novo dispositivo/IP. Escrita: edge detect-new-device (service_role). Leitura: dono via RLS. Consumida em realtime por usePushNotifications.';
-
-
-
-COMMENT ON COLUMN "public"."device_login_notifications"."id" IS 'Identificador UUID do registro de notificação de login.';
-
-
-
-COMMENT ON COLUMN "public"."device_login_notifications"."user_id" IS 'Usuário associado ao evento de login em novo dispositivo ou endereço IP.';
-
-
-
-COMMENT ON COLUMN "public"."device_login_notifications"."device_id" IS 'Identificador do dispositivo, quando informado.';
-
-
-
-COMMENT ON COLUMN "public"."device_login_notifications"."ip_address" IS 'Endereço IP associado ao login, quando informado.';
-
-
-
-COMMENT ON COLUMN "public"."device_login_notifications"."user_agent" IS 'User-Agent do cliente associado ao login, quando informado.';
-
-
-
-COMMENT ON COLUMN "public"."device_login_notifications"."location" IS 'Localização associada ao login, quando informada.';
-
-
-
-COMMENT ON COLUMN "public"."device_login_notifications"."email_sent" IS 'Indica se foi enviado um e-mail referente à notificação.';
-
-
-
-COMMENT ON COLUMN "public"."device_login_notifications"."created_at" IS 'Data e hora de criação da notificação.';
 
 
 
@@ -80084,36 +76640,6 @@ COMMENT ON TABLE "public"."discount_approval_audit" IS 'Trilha de auditoria de a
 
 
 
-CREATE TABLE IF NOT EXISTS "public"."e2e_cleanup_audit" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "email" "text",
-    "user_id" "uuid",
-    "seller_id" "uuid",
-    "seller_scope" "text",
-    "name_filter_prefix" "text",
-    "dry_run" boolean DEFAULT true NOT NULL,
-    "status" "text" NOT NULL,
-    "reason" "text",
-    "ip" "text",
-    "user_agent" "text",
-    "total_deleted" integer DEFAULT 0 NOT NULL,
-    "totals" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
-    "total_ms" integer DEFAULT 0 NOT NULL,
-    "deleted_by_table" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
-    "errors" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
-    "duration_ms" integer DEFAULT 0 NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "e2e_cleanup_audit_status_check" CHECK (("status" = ANY (ARRAY['started'::"text", 'success'::"text", 'partial_error'::"text", 'auth_failed'::"text", 'ok'::"text", 'error'::"text", 'rate_limited'::"text", 'unauthorized'::"text", 'forbidden'::"text", 'not_found'::"text", 'invalid'::"text"])))
-);
-
-
-ALTER TABLE "public"."e2e_cleanup_audit" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."e2e_cleanup_audit" IS 'created_by=20261108001500_reconcile_e2e_cleanup_audit; append-only Edge cleanup audit';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."e2e_cleanup_rate_limit" (
     "key" "text" NOT NULL,
     "count" integer DEFAULT 0 NOT NULL,
@@ -80123,10 +76649,6 @@ CREATE TABLE IF NOT EXISTS "public"."e2e_cleanup_rate_limit" (
 
 
 ALTER TABLE "public"."e2e_cleanup_rate_limit" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."e2e_cleanup_rate_limit" IS 'Controle transitório de rate limit para operações de limpeza E2E, indexado por chave e janela de execução.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."eco_backfill_log_20260625" (
@@ -80140,10 +76662,6 @@ CREATE TABLE IF NOT EXISTS "public"."eco_backfill_log_20260625" (
 
 
 ALTER TABLE "public"."eco_backfill_log_20260625" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."eco_backfill_log_20260625" IS 'Trilha do backfill ecológico executado em 2026-06-25, registrando produto/material e se os vínculos de categoria/data foram criados pela operação.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "public"."eco_backfill_log_20260625_id_seq"
@@ -80171,10 +76689,6 @@ CREATE TABLE IF NOT EXISTS "public"."eco_date_reconcile_log_20260626" (
 
 
 ALTER TABLE "public"."eco_date_reconcile_log_20260626" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."eco_date_reconcile_log_20260626" IS 'Trilha de reconciliação de associações ecológicas/data comemorativa por produto, com SKU/nome quando disponível e timestamp da revisão.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."eco_material_config" (
@@ -80231,24 +76745,6 @@ COMMENT ON TABLE "public"."edge_rate_limits" IS 'Migrado do Lovable em 2026-05-2
 
 
 
-CREATE TABLE IF NOT EXISTS "public"."endomarketing_themes" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "name" "text" NOT NULL,
-    "slug" "text" NOT NULL,
-    "is_active" boolean DEFAULT true NOT NULL,
-    "display_order" integer DEFAULT 0 NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."endomarketing_themes" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."endomarketing_themes" IS 'Temas de endomarketing (comunicação interna) para classificar produtos. Separado de datas comemorativas/público-alvo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."enriched_contacts" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "linkedin_url" "text",
@@ -80299,10 +76795,6 @@ CREATE TABLE IF NOT EXISTS "public"."enriched_contacts" (
 ALTER TABLE "public"."enriched_contacts" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."enriched_contacts" IS 'Cadastro enriquecido de contatos profissionais, com perfis, e-mails/telefones, confiança e origem dos dados. Contém dados pessoais; aplicar políticas de acesso e retenção apropriadas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."enrichment_log" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "contact_id" "uuid",
@@ -80321,10 +76813,6 @@ CREATE TABLE IF NOT EXISTS "public"."enrichment_log" (
 ALTER TABLE "public"."enrichment_log" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."enrichment_log" IS 'Histórico de tentativas de enriquecimento de contatos, incluindo provedor, nível, sucesso, dados encontrados, erros, créditos/custo e duração.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."expert_conversations" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "seller_id" "uuid" NOT NULL,
@@ -80338,10 +76826,6 @@ CREATE TABLE IF NOT EXISTS "public"."expert_conversations" (
 ALTER TABLE "public"."expert_conversations" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."expert_conversations" IS 'Conversas do módulo Expert associadas a um vendedor e, opcionalmente, a um cliente; guarda título e timestamps.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."expert_messages" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "conversation_id" "uuid" NOT NULL,
@@ -80352,10 +76836,6 @@ CREATE TABLE IF NOT EXISTS "public"."expert_messages" (
 
 
 ALTER TABLE "public"."expert_messages" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."expert_messages" IS 'Mensagens ordenadas de uma conversa Expert, com papel do emissor, conteúdo e timestamp.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."external_connections" (
@@ -80378,14 +76858,8 @@ CREATE TABLE IF NOT EXISTS "public"."external_connections" (
     CONSTRAINT "external_connections_type_check" CHECK (("type" = ANY (ARRAY['supabase'::"text", 'bitrix24'::"text", 'n8n'::"text", 'mcp'::"text", 'webhook_outbound'::"text", 'webhook_inbound'::"text"])))
 );
 
-ALTER TABLE ONLY "public"."external_connections" FORCE ROW LEVEL SECURITY;
-
 
 ALTER TABLE "public"."external_connections" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."external_connections" IS 'Cadastro de conexões a serviços externos, com tipo, configuração não secreta, referências a secrets e estado do último teste. Segredos devem permanecer no cofre/armazenamento de secrets.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."external_connections_sync_log" (
@@ -80405,10 +76879,6 @@ CREATE TABLE IF NOT EXISTS "public"."external_connections_sync_log" (
 
 
 ALTER TABLE "public"."external_connections_sync_log" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."external_connections_sync_log" IS 'Histórico de execuções de sincronização de conexões externas, com tipo, estado, contagens, duração e metadados/erro. Não armazena credenciais.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."favorite_item_reactions" (
@@ -80449,10 +76919,6 @@ CREATE TABLE IF NOT EXISTS "public"."favorite_items" (
 ALTER TABLE "public"."favorite_items" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."favorite_items" IS 'Produtos salvos em listas de favoritos, com variante opcional, snapshot de atributos, anotação, preço observado e posição. A propriedade da lista define o escopo de acesso.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."favorite_items_trash" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "original_id" "uuid",
@@ -80471,10 +76937,6 @@ CREATE TABLE IF NOT EXISTS "public"."favorite_items_trash" (
 
 
 ALTER TABLE "public"."favorite_items_trash" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."favorite_items_trash" IS 'Lixeira temporária de itens removidos de favoritos, preservando snapshot e dados de ordenação para possível restauração até expires_at.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."favorite_lists" (
@@ -80560,76 +77022,6 @@ CREATE TABLE IF NOT EXISTS "public"."follow_up_reminders" (
 ALTER TABLE "public"."follow_up_reminders" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."follow_up_reminders" IS 'Lembretes de acompanhamento vinculados a uma cotação, com responsável, data agendada, tipo e estado de envio/conclusão.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."freight_settings" (
-    "id" boolean DEFAULT true NOT NULL,
-    "origin_cep" "text" DEFAULT '03377-000'::"text" NOT NULL,
-    "cubic_divisor_correios" integer DEFAULT 6000 NOT NULL,
-    "cubic_divisor_rodoviario" integer DEFAULT 3333 NOT NULL,
-    "default_fill_factor" numeric(3,2) DEFAULT 0.90 NOT NULL,
-    "internal_buffer_days" integer DEFAULT 0 NOT NULL,
-    "multi_personalization_rule" "text" DEFAULT 'max'::"text" NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_by" "uuid",
-    CONSTRAINT "freight_settings_cubic_divisor_correios_check" CHECK (("cubic_divisor_correios" > 0)),
-    CONSTRAINT "freight_settings_cubic_divisor_correios_range" CHECK ((("cubic_divisor_correios" >= 1000) AND ("cubic_divisor_correios" <= 10000))),
-    CONSTRAINT "freight_settings_cubic_divisor_rodoviario_check" CHECK (("cubic_divisor_rodoviario" > 0)),
-    CONSTRAINT "freight_settings_cubic_divisor_rodoviario_range" CHECK ((("cubic_divisor_rodoviario" >= 1000) AND ("cubic_divisor_rodoviario" <= 10000))),
-    CONSTRAINT "freight_settings_default_fill_factor_check" CHECK ((("default_fill_factor" >= 0.50) AND ("default_fill_factor" <= 1.00))),
-    CONSTRAINT "freight_settings_id_check" CHECK ("id"),
-    CONSTRAINT "freight_settings_internal_buffer_days_ceiling" CHECK (("internal_buffer_days" <= 60)),
-    CONSTRAINT "freight_settings_internal_buffer_days_check" CHECK (("internal_buffer_days" >= 0)),
-    CONSTRAINT "freight_settings_multi_personalization_rule_check" CHECK (("multi_personalization_rule" = ANY (ARRAY['max'::"text", 'sum'::"text"]))),
-    CONSTRAINT "freight_settings_origin_cep_check" CHECK (("origin_cep" ~ '^[0-9]{5}-[0-9]{3}$'::"text"))
-);
-
-
-ALTER TABLE "public"."freight_settings" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."freight_settings" IS 'Parâmetros globais do cálculo de frete (linha única). Lidos pelo motor em src/lib/freight; alterados só por admin em /admin/frete.';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."id" IS 'Sempre TRUE. A PK booleana com CHECK garante que a tabela tem no máximo uma linha.';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."origin_cep" IS 'CEP de origem das remessas, formato 00000-000. Padrão: 03377-000 (Av. Renata, 249 – Vila Formosa, São Paulo/SP).';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."cubic_divisor_correios" IS 'Divisor de cubagem dos Correios em cm³/kg. Padrão 6000.';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."cubic_divisor_rodoviario" IS 'Divisor de cubagem do transporte rodoviário em cm³/kg. Padrão 3333.';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."default_fill_factor" IS 'Fator de aproveitamento SUGERIDO ao cadastrar uma caixa nova (0,50 a 1,00). Padrão 0,90. Não entra no cálculo: o motor usa o fill_factor gravado em cada caixa.';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."internal_buffer_days" IS 'Folga interna em dias úteis somada ao prazo de produção. Padrão 0.';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."multi_personalization_rule" IS 'Como combinar os prazos de várias personalizações no mesmo item: max (a mais demorada) ou sum (soma). Padrão max.';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."updated_at" IS 'Última alteração, mantida pelo trigger set_freight_settings_updated_at.';
-
-
-
-COMMENT ON COLUMN "public"."freight_settings"."updated_by" IS 'Usuário que fez a última alteração. Preenchido pelo banco (trigger guard_freight_settings_row) com auth.uid(); o valor enviado pelo cliente é ignorado. Fica NULL quando esse usuário é apagado (ON DELETE SET NULL).';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."frontend_telemetry" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "event_type" "text" NOT NULL,
@@ -80641,14 +77033,14 @@ CREATE TABLE IF NOT EXISTS "public"."frontend_telemetry" (
     "session_id" "text",
     "user_id" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "frontend_telemetry_size_caps_check" CHECK ((("length"(COALESCE("event_type", ''::"text")) >= 1) AND ("length"(COALESCE("event_type", ''::"text")) <= 64) AND (("length"(COALESCE("name", ''::"text")) >= 1) AND ("length"(COALESCE("name", ''::"text")) <= 256)) AND ("length"(COALESCE("url", ''::"text")) <= 2048) AND ("length"(COALESCE("user_agent", ''::"text")) <= 1024) AND ("length"(COALESCE("session_id", ''::"text")) <= 128) AND ("length"(COALESCE(("metadata")::"text", ''::"text")) <= 8192)))
+    CONSTRAINT "frontend_telemetry_size_caps_check" CHECK (((("length"(COALESCE("event_type", ''::"text")) >= 1) AND ("length"(COALESCE("event_type", ''::"text")) <= 64)) AND (("length"(COALESCE("name", ''::"text")) >= 1) AND ("length"(COALESCE("name", ''::"text")) <= 256)) AND ("length"(COALESCE("url", ''::"text")) <= 2048) AND ("length"(COALESCE("user_agent", ''::"text")) <= 1024) AND ("length"(COALESCE("session_id", ''::"text")) <= 128) AND ("length"(COALESCE(("metadata")::"text", ''::"text")) <= 8192)))
 );
 
 
 ALTER TABLE "public"."frontend_telemetry" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."frontend_telemetry" IS 'Eventos de telemetria do frontend, como erros e medições de desempenho, com contexto opcional de usuário/sessão. Não registrar tokens, segredos ou dados pessoais desnecessários.';
+COMMENT ON CONSTRAINT "frontend_telemetry_size_caps_check" ON "public"."frontend_telemetry" IS 'SEC-002 defesa em profundidade — caps de tamanho não dependem da policy ativa.';
 
 
 
@@ -80698,10 +77090,6 @@ CREATE TABLE IF NOT EXISTS "public"."generated_mockups" (
 ALTER TABLE "public"."generated_mockups" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."generated_mockups" IS 'Resultados individuais de geração de mockup, com imagem, parâmetros de produto/área/técnica, custo, qualidade e estado de aprovação.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."geo_allowed_countries" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "country_code" character(2) NOT NULL,
@@ -80713,10 +77101,6 @@ CREATE TABLE IF NOT EXISTS "public"."geo_allowed_countries" (
 
 
 ALTER TABLE "public"."geo_allowed_countries" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."geo_allowed_countries" IS 'Lista de países permitidos para regras de controle geográfico, identificados por código ISO e com estado ativo/inativo.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."hardening_health_snapshots" (
@@ -80731,10 +77115,6 @@ CREATE TABLE IF NOT EXISTS "public"."hardening_health_snapshots" (
 
 
 ALTER TABLE "public"."hardening_health_snapshots" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."hardening_health_snapshots" IS 'Snapshots do resultado de verificações de hardening, com pontuação, falhas e detalhes JSON para acompanhar a postura de segurança ao longo do tempo.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."image_backfill_queue" (
@@ -81039,10 +77419,6 @@ CREATE TABLE IF NOT EXISTS "public"."import_pipeline_steps" (
 ALTER TABLE "public"."import_pipeline_steps" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."import_pipeline_steps" IS 'Catálogo/estado das etapas do pipeline de importação, incluindo dependências, status, execução e resultado. etapa identifica a ordem lógica; resultado e error_message guardam evidências da execução.';
-
-
-
 CREATE SEQUENCE IF NOT EXISTS "public"."import_pipeline_steps_id_seq"
     AS integer
     START WITH 1
@@ -81105,10 +77481,6 @@ CREATE TABLE IF NOT EXISTS "public"."inbound_webhook_events" (
 
 
 ALTER TABLE "public"."inbound_webhook_events" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."inbound_webhook_events" IS 'Eventos recebidos por endpoints de webhook. Guarda payload/headers, validade da assinatura, processamento, resultado/erro e chave de idempotência; proteger payloads que possam conter dados pessoais ou segredos.';
-
 
 
 COMMENT ON COLUMN "public"."inbound_webhook_events"."contract_version" IS 'Versao de contrato negociada via header accept-version. Default 1 (compat com payloads legados).';
@@ -81201,10 +77573,6 @@ CREATE TABLE IF NOT EXISTS "public"."ingestion_run_log" (
 ALTER TABLE "public"."ingestion_run_log" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."ingestion_run_log" IS 'Registro de execução por feed e fornecedor, com run_id, duração, contagens fetched/upserted/skipped/errors, estado e amostras de erro.';
-
-
-
 ALTER TABLE "public"."ingestion_run_log" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME "public"."ingestion_run_log_id_seq"
     START WITH 1
@@ -81235,14 +77603,8 @@ CREATE TABLE IF NOT EXISTS "public"."integration_credentials" (
     "length" integer
 );
 
-ALTER TABLE ONLY "public"."integration_credentials" FORCE ROW LEVEL SECURITY;
-
 
 ALTER TABLE "public"."integration_credentials" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."integration_credentials" IS 'Referências e valores de credenciais de integrações externas, com provedor, tipo, estado, expiração e auditoria de atualização. Nunca inserir valores secretos em comentários, logs ou metadados de documentação; restringir o acesso ao mecanismo de secrets/roles apropriado.';
-
 
 
 COMMENT ON COLUMN "public"."integration_credentials"."secret_name" IS 'Nome canônico do secret (ex: BITRIX_API_KEY, EXTERNAL_PROMOBRIND_URL). Match com helper supabase/functions/_shared/credentials.ts.';
@@ -81284,10 +77646,6 @@ CREATE TABLE IF NOT EXISTS "public"."ip_access_control" (
 
 
 ALTER TABLE "public"."ip_access_control" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."ip_access_control" IS 'Regras globais de allow/block por endereço IP, com motivo, expiração e autoria. Não confundir com allowlists de usuário ou de país.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."ip_whitelist" (
@@ -81394,10 +77752,6 @@ CREATE TABLE IF NOT EXISTS "public"."kit_collaborators" (
 ALTER TABLE "public"."kit_collaborators" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."kit_collaborators" IS 'Permissões de colaboração por usuário em um kit customizado, incluindo nível view/edit, convite e autor do convite.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."kit_comments" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "kit_id" "uuid" NOT NULL,
@@ -81412,10 +77766,6 @@ CREATE TABLE IF NOT EXISTS "public"."kit_comments" (
 
 
 ALTER TABLE "public"."kit_comments" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."kit_comments" IS 'Comentários em kits customizados, com encadeamento opcional por parent_id e âncora opcional para um item. resolved marca se a discussão foi resolvida.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."kit_component_enrichment_raw" (
@@ -81739,10 +78089,6 @@ CREATE TABLE IF NOT EXISTS "public"."kit_save_requests" (
 ALTER TABLE "public"."kit_save_requests" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."kit_save_requests" IS 'Ledger de idempotência de salvamento de kits por request_id, registrando usuário, kit persistido e data da solicitação.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."kit_share_tokens" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "kit_id" "uuid" NOT NULL,
@@ -81818,10 +78164,6 @@ CREATE TABLE IF NOT EXISTS "public"."kit_typical_dims" (
 ALTER TABLE "public"."kit_typical_dims" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."kit_typical_dims" IS 'Dimensões e peso típicos por tipo de componente de kit, com intervalos de referência e notas para apoiar validação/enriquecimento; não são medidas confirmadas de um componente específico.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."kit_variants" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "kit_master_id" "uuid" NOT NULL,
@@ -81840,10 +78182,6 @@ CREATE TABLE IF NOT EXISTS "public"."kit_variants" (
 ALTER TABLE "public"."kit_variants" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."kit_variants" IS 'Variações nomeadas de um kit mestre, com snapshots de caixa/itens/personalização, quantidade, preço e ordenação próprios.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."login_attempts" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "email" "text",
@@ -81857,14 +78195,8 @@ CREATE TABLE IF NOT EXISTS "public"."login_attempts" (
     "verified" boolean DEFAULT false NOT NULL
 );
 
-ALTER TABLE ONLY "public"."login_attempts" REPLICA IDENTITY FULL;
-
 
 ALTER TABLE "public"."login_attempts" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."login_attempts" IS 'Trilha de tentativas de autenticação usada para auditoria, detecção de abuso e regras de lockout. verified indica se a tentativa bem-sucedida teve sessão validada pela Edge Function.';
-
 
 
 COMMENT ON COLUMN "public"."login_attempts"."verified" IS 'true somente quando a edge log-login-attempt validou a sessão do usuário (Authorization Bearer + e-mail casado) para linhas success=true. fn_check_login_allowed ignora success não verificado ao zerar o contador de lockout.';
@@ -81887,10 +78219,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_duplicate_requests" (
 ALTER TABLE "public"."magazine_duplicate_requests" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_duplicate_requests" IS 'Ledger de idempotência para pedidos de duplicação de revistas. A chave composta por ator e idempotency_key impede cópias duplicadas e relaciona origem/edição solicitada ao novo registro.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magazine_items" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "magazine_id" "uuid" NOT NULL,
@@ -81908,10 +78236,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_items" (
 ALTER TABLE "public"."magazine_items" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_items" IS 'Produtos incluídos em uma revista, com posição/página, variante de cor opcional, snapshot do produto e overrides específicos da publicação.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_reactions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "magazine_id" "uuid" NOT NULL,
@@ -81925,10 +78249,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_reactions" (
 
 
 ALTER TABLE "public"."magazine_public_reactions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magazine_public_reactions" IS 'Reações de visitantes a uma revista pública, página ou item, identificadas por fingerprint e hash de IP para reduzir duplicidade e exposição de dados.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events" (
@@ -81946,10 +78266,6 @@ PARTITION BY RANGE ("viewed_at");
 
 
 ALTER TABLE "public"."magazine_public_view_events" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magazine_public_view_events" IS 'Eventos particionados de visualização de revistas públicas. Guarda hashes de token/IP/agente, página, sessão e referer host; usar a tabela pai para consultas unificadas.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "public"."magazine_public_view_events_id_seq"
@@ -81983,10 +78299,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_07" (
 ALTER TABLE "public"."magazine_public_view_events_2026_07" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_public_view_events_2026_07" IS 'Partição mensal de 2026-07 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_08" (
     "id" bigint DEFAULT "nextval"('"public"."magazine_public_view_events_id_seq"'::"regclass") NOT NULL,
     "magazine_id" "uuid" NOT NULL,
@@ -82001,10 +78313,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_08" (
 
 
 ALTER TABLE "public"."magazine_public_view_events_2026_08" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magazine_public_view_events_2026_08" IS 'Partição mensal de 2026-08 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_09" (
@@ -82023,10 +78331,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_09" (
 ALTER TABLE "public"."magazine_public_view_events_2026_09" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_public_view_events_2026_09" IS 'Partição mensal de 2026-09 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_10" (
     "id" bigint DEFAULT "nextval"('"public"."magazine_public_view_events_id_seq"'::"regclass") NOT NULL,
     "magazine_id" "uuid" NOT NULL,
@@ -82041,10 +78345,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_10" (
 
 
 ALTER TABLE "public"."magazine_public_view_events_2026_10" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magazine_public_view_events_2026_10" IS 'Partição mensal de 2026-10 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_11" (
@@ -82063,10 +78363,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_11" (
 ALTER TABLE "public"."magazine_public_view_events_2026_11" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_public_view_events_2026_11" IS 'Partição mensal de 2026-11 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_12" (
     "id" bigint DEFAULT "nextval"('"public"."magazine_public_view_events_id_seq"'::"regclass") NOT NULL,
     "magazine_id" "uuid" NOT NULL,
@@ -82081,10 +78377,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2026_12" (
 
 
 ALTER TABLE "public"."magazine_public_view_events_2026_12" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magazine_public_view_events_2026_12" IS 'Partição mensal de 2026-12 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2027_01" (
@@ -82103,30 +78395,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2027_01" (
 ALTER TABLE "public"."magazine_public_view_events_2027_01" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_public_view_events_2027_01" IS 'Partição mensal de 2027-01 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2027_02" (
-    "id" bigint DEFAULT "nextval"('"public"."magazine_public_view_events_id_seq"'::"regclass") NOT NULL,
-    "magazine_id" "uuid" NOT NULL,
-    "token_hash" "text" NOT NULL,
-    "ip_hash" "text" NOT NULL,
-    "user_agent_hash" "text",
-    "referer_host" "text",
-    "page_index" integer,
-    "session_id" "text",
-    "viewed_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."magazine_public_view_events_2027_02" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magazine_public_view_events_2027_02" IS 'Partição mensal de 2027-02 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_default" (
     "id" bigint DEFAULT "nextval"('"public"."magazine_public_view_events_id_seq"'::"regclass") NOT NULL,
     "magazine_id" "uuid" NOT NULL,
@@ -82141,10 +78409,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_default" (
 
 
 ALTER TABLE "public"."magazine_public_view_events_default" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magazine_public_view_events_default" IS 'Partição DEFAULT da tabela public.magazine_public_view_events para datas fora das partições mensais existentes.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."magazine_reader_state" (
@@ -82162,10 +78426,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_reader_state" (
 
 
 ALTER TABLE "public"."magazine_reader_state" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magazine_reader_state" IS 'Estado de leitura de um visitante para uma revista compartilhada, associado ao hash do token e fingerprint; armazena última página e bookmarks sem guardar o token público em claro.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."magazine_templates" (
@@ -82186,10 +78446,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_templates" (
 ALTER TABLE "public"."magazine_templates" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_templates" IS 'Templates personalizados de revista pertencentes a um usuário e opcionalmente compartilhados na organização; preserva branding e configurações de conteúdo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magazine_templates_catalog" (
     "template_id" "text" NOT NULL,
     "family" "text" NOT NULL,
@@ -82203,10 +78459,6 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_templates_catalog" (
 ALTER TABLE "public"."magazine_templates_catalog" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_templates_catalog" IS 'Catálogo de templates de revista disponíveis, com família visual, quantidade de produtos por página e estado ativo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magazine_view_rollup_watermark" (
     "id" boolean DEFAULT true NOT NULL,
     "last_rolled_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -82217,7 +78469,7 @@ CREATE TABLE IF NOT EXISTS "public"."magazine_view_rollup_watermark" (
 ALTER TABLE "public"."magazine_view_rollup_watermark" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magazine_view_rollup_watermark" IS 'Registro singleton de marca d’água que coordena o processamento exactly-once dos eventos públicos de visualização para atualizar view_count.';
+COMMENT ON TABLE "public"."magazine_view_rollup_watermark" IS 'Singleton. Marca d''água do rollup de view_count. Garante exactly-once entre o cron horário e o nightly.';
 
 
 
@@ -82243,10 +78495,6 @@ CREATE TABLE IF NOT EXISTS "public"."magic_up_brand_kits" (
 ALTER TABLE "public"."magic_up_brand_kits" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magic_up_brand_kits" IS 'Configurações de identidade de marca para campanhas Magic Up: logos, cores, tom, estilo e vocabulário obrigatório/proibido.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magic_up_campaigns" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -82269,10 +78517,6 @@ CREATE TABLE IF NOT EXISTS "public"."magic_up_campaigns" (
 ALTER TABLE "public"."magic_up_campaigns" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magic_up_campaigns" IS 'Briefings de campanhas Magic Up por usuário/cliente, incluindo objetivo, canal, público, tom, CTA, ocasião e estado.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magic_up_comments" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -82285,10 +78529,6 @@ CREATE TABLE IF NOT EXISTS "public"."magic_up_comments" (
 
 
 ALTER TABLE "public"."magic_up_comments" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magic_up_comments" IS 'Comentários de usuários sobre gerações Magic Up, com autoria de exibição e opção de visibilidade pública.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."magic_up_generations" (
@@ -82320,10 +78560,6 @@ CREATE TABLE IF NOT EXISTS "public"."magic_up_generations" (
 ALTER TABLE "public"."magic_up_generations" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magic_up_generations" IS 'Gerações de conteúdo/imagem Magic Up, com prompt, produto, canal, modelo, resultado, qualidade, status, tags e metadados.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magic_up_public_shares" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -82344,10 +78580,6 @@ CREATE TABLE IF NOT EXISTS "public"."magic_up_public_shares" (
 ALTER TABLE "public"."magic_up_public_shares" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."magic_up_public_shares" IS 'Compartilhamentos públicos tokenizados de gerações ou campanhas Magic Up, com validade, permissões e estado.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."magic_up_reactions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -82360,10 +78592,6 @@ CREATE TABLE IF NOT EXISTS "public"."magic_up_reactions" (
 
 
 ALTER TABLE "public"."magic_up_reactions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."magic_up_reactions" IS 'Reações de usuários a gerações Magic Up, com tipo de reação e metadados técnicos de origem.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."markup_configurations" (
@@ -82445,10 +78673,6 @@ CREATE TABLE IF NOT EXISTS "public"."material_equivalences" (
 ALTER TABLE "public"."material_equivalences" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."material_equivalences" IS 'De-para entre um material recebido de fornecedor e o catálogo Promo de grupos, tipos ou variações. match_level indica o nível do mapeamento e match_quality/confidence_score registram sua qualidade.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."material_reconcile_log_20260626" (
     "id" bigint NOT NULL,
     "product_id" "uuid" NOT NULL,
@@ -82459,10 +78683,6 @@ CREATE TABLE IF NOT EXISTS "public"."material_reconcile_log_20260626" (
 
 
 ALTER TABLE "public"."material_reconcile_log_20260626" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."material_reconcile_log_20260626" IS 'Trilha de reconciliação produto–material de 2026-06-26, com motivo e timestamp por vínculo revisado.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "public"."material_reconcile_log_20260626_id_seq"
@@ -82496,10 +78716,6 @@ CREATE TABLE IF NOT EXISTS "public"."material_variations" (
 
 
 ALTER TABLE "public"."material_variations" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."material_variations" IS 'Variações ou especificações de um tipo de material. type_id identifica o material-pai; specifications guarda propriedades estruturadas específicas da variação.';
-
 
 
 CREATE OR REPLACE VIEW "public"."materials_complete" WITH ("security_invoker"='true') AS
@@ -82542,10 +78758,6 @@ CREATE TABLE IF NOT EXISTS "public"."mcp_access_violations" (
 ALTER TABLE "public"."mcp_access_violations" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."mcp_access_violations" IS 'Eventos de violações de autorização MCP, com operação, origem, chave-alvo e contexto técnico para investigação.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."mcp_api_keys" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "name" "text" NOT NULL,
@@ -82569,10 +78781,6 @@ ALTER TABLE ONLY "public"."mcp_api_keys" FORCE ROW LEVEL SECURITY;
 ALTER TABLE "public"."mcp_api_keys" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."mcp_api_keys" IS 'Registro de chaves de API MCP com hash, prefixo, escopos, expiração, revogação e rotação. A chave secreta em si não deve ser armazenada nesta tabela nem compartilhada em logs.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."mcp_full_grantors" (
     "user_id" "uuid" NOT NULL,
     "granted_by" "uuid",
@@ -82582,10 +78790,6 @@ CREATE TABLE IF NOT EXISTS "public"."mcp_full_grantors" (
 
 
 ALTER TABLE "public"."mcp_full_grantors" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."mcp_full_grantors" IS 'Registro de concessões de acesso MCP full, com usuário, concedente, justificativa e data. Deve ser tratado como controle administrativo sensível.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."mcp_key_auto_revocations" (
@@ -82603,10 +78807,6 @@ CREATE TABLE IF NOT EXISTS "public"."mcp_key_auto_revocations" (
 ALTER TABLE "public"."mcp_key_auto_revocations" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."mcp_key_auto_revocations" IS 'Auditoria de revogações automáticas de chaves MCP, indicando chave, criador, origem e motivo da revogação.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."mcp_kv" (
     "k" "text" NOT NULL,
     "v" "jsonb" NOT NULL,
@@ -82616,10 +78816,6 @@ CREATE TABLE IF NOT EXISTS "public"."mcp_kv" (
 
 
 ALTER TABLE "public"."mcp_kv" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."mcp_kv" IS 'Armazenamento key/value interno do MCP em JSONB, com timestamp de atualização e lock_until para coordenação temporária.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."mcp_sessions" (
@@ -82659,10 +78855,6 @@ CREATE TABLE IF NOT EXISTS "public"."medallion_coverage_snapshots" (
 ALTER TABLE "public"."medallion_coverage_snapshots" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."medallion_coverage_snapshots" IS 'Snapshots de cobertura de enriquecimento por fornecedor e camada Bronze/Silver/Gold, incluindo percentuais de atributos preenchidos para acompanhar a qualidade do pipeline.';
-
-
-
 ALTER TABLE "public"."medallion_coverage_snapshots" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME "public"."medallion_coverage_snapshots_id_seq"
     START WITH 1
@@ -82697,10 +78889,6 @@ CREATE TABLE IF NOT EXISTS "public"."mockup_approval_links" (
 ALTER TABLE "public"."mockup_approval_links" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."mockup_approval_links" IS 'Links tokenizados para revisão/aprovação de um job de mockup por cliente, com validade, limites de uso, acessos e decisão.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."mockup_credit_transactions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -82719,10 +78907,6 @@ CREATE TABLE IF NOT EXISTS "public"."mockup_credit_transactions" (
 
 
 ALTER TABLE "public"."mockup_credit_transactions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."mockup_credit_transactions" IS 'Livro-razão de créditos de mockup: concessões, cobranças, reembolsos e compras, com saldo antes/depois e referência opcional ao job/mockup.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."mockup_credits" (
@@ -82746,10 +78930,6 @@ CREATE TABLE IF NOT EXISTS "public"."mockup_credits" (
 ALTER TABLE "public"."mockup_credits" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."mockup_credits" IS 'Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."mockup_drafts" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -82768,10 +78948,6 @@ CREATE TABLE IF NOT EXISTS "public"."mockup_drafts" (
 
 
 ALTER TABLE "public"."mockup_drafts" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."mockup_drafts" IS 'Estado salvo de um rascunho de mockup por usuário e draft_key, incluindo produto, cliente, técnica, áreas e dados de logo.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."mockup_generation_jobs" (
@@ -82810,10 +78986,6 @@ CREATE TABLE IF NOT EXISTS "public"."mockup_generation_jobs" (
 ALTER TABLE "public"."mockup_generation_jobs" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."mockup_generation_jobs" IS 'Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job.';
-
-
-
 COMMENT ON COLUMN "public"."mockup_generation_jobs"."client_id" IS 'FK pra bitrix_clients removida na Etapa 5 — tabela não existe ainda. Quando bitrix_clients for criada, adicionar REFERENCES.';
 
 
@@ -82835,10 +79007,6 @@ CREATE TABLE IF NOT EXISTS "public"."mockup_prompt_configs" (
 ALTER TABLE "public"."mockup_prompt_configs" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."mockup_prompt_configs" IS 'Configurações versionadas de prompts de mockup por config_key, com modelo, técnica opcional e estado ativo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."mockup_prompt_history" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "config_id" "uuid" NOT NULL,
@@ -82854,10 +79022,6 @@ CREATE TABLE IF NOT EXISTS "public"."mockup_prompt_history" (
 
 
 ALTER TABLE "public"."mockup_prompt_history" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."mockup_prompt_history" IS 'Histórico de alterações de prompts, preservando conteúdo anterior/novo, modelo, versão, autor e observações.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."mockup_templates" (
@@ -82880,8 +79044,137 @@ CREATE TABLE IF NOT EXISTS "public"."mockup_templates" (
 ALTER TABLE "public"."mockup_templates" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."mockup_templates" IS 'Modelos reutilizáveis de mockup por produto, com áreas, técnica padrão, cores e estado de publicação.';
+CREATE MATERIALIZED VIEW "public"."mv_stock_rupture_alert" AS
+ WITH "ema_raw" AS (
+         SELECT "sv"."variant_supplier_source_id" AS "vss_id",
+            "sv"."variant_id",
+            "sv"."supplier_id",
+            "sv"."velocity_trend",
+            "sv"."active_days_30d",
+            "sv"."days_to_stockout",
+            (GREATEST(0.01,
+                CASE
+                    WHEN (("sv"."avg_daily_depletion_7d" > (0)::numeric) AND ("sv"."avg_daily_depletion_30d" > (0)::numeric)) THEN ((("sv"."avg_daily_depletion_7d" * 0.50) + ("sv"."avg_daily_depletion_30d" * 0.35)) + (COALESCE("sv"."avg_daily_depletion_90d", "sv"."avg_daily_depletion_30d") * 0.15))
+                    WHEN ("sv"."avg_daily_depletion_30d" > (0)::numeric) THEN (("sv"."avg_daily_depletion_30d" * 0.70) + (COALESCE("sv"."avg_daily_depletion_90d", "sv"."avg_daily_depletion_30d") * 0.30))
+                    WHEN ("sv"."avg_daily_depletion_90d" > (0)::numeric) THEN "sv"."avg_daily_depletion_90d"
+                    ELSE 0.01
+                END))::numeric(10,4) AS "ema_bruta"
+           FROM ("analytics"."mv_stock_velocity" "sv"
+             JOIN "public"."variant_supplier_sources" "vss_chk" ON ((("vss_chk"."id" = "sv"."variant_supplier_source_id") AND ("vss_chk"."is_active" = true) AND ("vss_chk"."removed_from_api" IS DISTINCT FROM true))))
+        ), "base" AS (
+         SELECT "e"."vss_id",
+            "e"."variant_id",
+            "e"."supplier_id",
+            "e"."velocity_trend",
+            "e"."active_days_30d",
+            "e"."days_to_stockout",
+            "s"."name" AS "supplier_name",
+            "vss"."supplier_sku",
+            COALESCE("vss"."is_preferred", false) AS "is_preferred",
+            (COALESCE("vss"."stock_main_warehouse", 0) + COALESCE("vss"."stock_other_warehouses", 0)) AS "stock_live",
+            COALESCE("vss"."lead_time_days", "s"."delivery_time_days", 7) AS "lead_time_efetivo",
+            COALESCE("vss"."cost_price", "vss"."your_price", (0)::numeric) AS "unit_cost",
+            (
+                CASE
+                    WHEN (((COALESCE("vss"."stock_main_warehouse", 0) + COALESCE("vss"."stock_other_warehouses", 0)) <= 10) AND ("e"."ema_bruta" > (GREATEST(((COALESCE("vss"."stock_main_warehouse", 0) + COALESCE("vss"."stock_other_warehouses", 0)))::numeric, 0.001) * (500)::numeric))) THEN 0.01
+                    ELSE "e"."ema_bruta"
+                END)::numeric(10,4) AS "ema_diaria"
+           FROM (("ema_raw" "e"
+             JOIN "public"."variant_supplier_sources" "vss" ON (("vss"."id" = "e"."vss_id")))
+             JOIN "public"."suppliers" "s" ON (("s"."id" = "e"."supplier_id")))
+        ), "enriched" AS (
+         SELECT "b"."vss_id",
+            "b"."variant_id",
+            "b"."supplier_id",
+            "b"."velocity_trend",
+            "b"."active_days_30d",
+            "b"."days_to_stockout",
+            "b"."supplier_name",
+            "b"."supplier_sku",
+            "b"."is_preferred",
+            "b"."stock_live",
+            "b"."lead_time_efetivo",
+            "b"."unit_cost",
+            "b"."ema_diaria",
+                CASE
+                    WHEN ("b"."stock_live" = 0) THEN 0.0
+                    WHEN ("b"."ema_diaria" > 0.01) THEN "round"((("b"."stock_live")::numeric / "b"."ema_diaria"), 1)
+                    ELSE COALESCE("b"."days_to_stockout", 9999.0)
+                END AS "cobertura_dias"
+           FROM "base" "b"
+        ), "classified" AS (
+         SELECT "e"."vss_id",
+            "e"."variant_id",
+            "e"."supplier_id",
+            "e"."velocity_trend",
+            "e"."active_days_30d",
+            "e"."days_to_stockout",
+            "e"."supplier_name",
+            "e"."supplier_sku",
+            "e"."is_preferred",
+            "e"."stock_live",
+            "e"."lead_time_efetivo",
+            "e"."unit_cost",
+            "e"."ema_diaria",
+            "e"."cobertura_dias",
+                CASE
+                    WHEN ("e"."stock_live" = 0) THEN 'RUPTURA'::"text"
+                    WHEN ("e"."cobertura_dias" < ("e"."lead_time_efetivo")::numeric) THEN 'CRÍTICO'::"text"
+                    WHEN ("e"."cobertura_dias" < (("e"."lead_time_efetivo")::numeric * 1.5)) THEN 'ALERTA'::"text"
+                    WHEN ("e"."cobertura_dias" < (("e"."lead_time_efetivo")::numeric * 2.0)) THEN 'ATENÇÃO'::"text"
+                    ELSE 'OK'::"text"
+                END AS "nivel_alerta",
+                CASE
+                    WHEN ("e"."stock_live" = 0) THEN 1
+                    WHEN ("e"."cobertura_dias" < ("e"."lead_time_efetivo")::numeric) THEN 2
+                    WHEN ("e"."cobertura_dias" < (("e"."lead_time_efetivo")::numeric * 1.5)) THEN 3
+                    WHEN ("e"."cobertura_dias" < (("e"."lead_time_efetivo")::numeric * 2.0)) THEN 4
+                    ELSE 5
+                END AS "prioridade"
+           FROM "enriched" "e"
+        )
+ SELECT "vss_id",
+    "variant_id",
+    "supplier_id",
+    "supplier_name",
+    "supplier_sku",
+    "is_preferred",
+    "ema_diaria",
+    "lead_time_efetivo",
+    "stock_live" AS "stock_total",
+    "cobertura_dias",
+    "nivel_alerta",
+    "prioridade",
+    (LEAST((100)::numeric, GREATEST((0)::numeric,
+        CASE
+            WHEN ("nivel_alerta" = 'RUPTURA'::"text") THEN 100.0
+            WHEN ("nivel_alerta" = 'CRÍTICO'::"text") THEN LEAST(99.99, (75.0 + (25.0 * GREATEST(0.0, (1.0 - ("cobertura_dias" / NULLIF(("lead_time_efetivo")::numeric, (0)::numeric)))))))
+            WHEN ("nivel_alerta" = 'ALERTA'::"text") THEN (50.0 + (25.0 * GREATEST(0.0, (1.0 - (("cobertura_dias" - ("lead_time_efetivo")::numeric) / NULLIF((("lead_time_efetivo")::numeric * 0.5), (0)::numeric))))))
+            WHEN ("nivel_alerta" = 'ATENÇÃO'::"text") THEN (25.0 + (25.0 * GREATEST(0.0, (1.0 - (("cobertura_dias" - (("lead_time_efetivo")::numeric * 1.5)) / NULLIF((("lead_time_efetivo")::numeric * 0.5), (0)::numeric))))))
+            ELSE GREATEST(0.0, (25.0 - LEAST(25.0, ("cobertura_dias" / 40.0))))
+        END)))::numeric(5,2) AS "score_composto",
+        CASE
+            WHEN (COALESCE("active_days_30d", (0)::bigint) >= 20) THEN 'ALTA'::"text"
+            WHEN (COALESCE("active_days_30d", (0)::bigint) >= 12) THEN 'MÉDIA'::"text"
+            WHEN (COALESCE("active_days_30d", (0)::bigint) >= 5) THEN 'BAIXA'::"text"
+            ELSE 'INSUFICIENTE'::"text"
+        END AS "confidence_level",
+    COALESCE(("velocity_trend" > 1.5), false) AS "anomalia_spike",
+    (GREATEST((0)::numeric, "ceil"((((("lead_time_efetivo")::numeric * 2.0) * "ema_diaria") - ("stock_live")::numeric))))::integer AS "gap_unidades",
+    "round"((("stock_live")::numeric * "unit_cost"), 2) AS "valor_estoque_reais"
+   FROM "classified" "c"
+  ORDER BY ((LEAST((100)::numeric, GREATEST((0)::numeric,
+        CASE
+            WHEN ("nivel_alerta" = 'RUPTURA'::"text") THEN 100.0
+            WHEN ("nivel_alerta" = 'CRÍTICO'::"text") THEN LEAST(99.99, (75.0 + (25.0 * GREATEST(0.0, (1.0 - ("cobertura_dias" / NULLIF(("lead_time_efetivo")::numeric, (0)::numeric)))))))
+            WHEN ("nivel_alerta" = 'ALERTA'::"text") THEN (50.0 + (25.0 * GREATEST(0.0, (1.0 - (("cobertura_dias" - ("lead_time_efetivo")::numeric) / NULLIF((("lead_time_efetivo")::numeric * 0.5), (0)::numeric))))))
+            WHEN ("nivel_alerta" = 'ATENÇÃO'::"text") THEN (25.0 + (25.0 * GREATEST(0.0, (1.0 - (("cobertura_dias" - (("lead_time_efetivo")::numeric * 1.5)) / NULLIF((("lead_time_efetivo")::numeric * 0.5), (0)::numeric))))))
+            ELSE GREATEST(0.0, (25.0 - LEAST(25.0, ("cobertura_dias" / 40.0))))
+        END)))::numeric(5,2)) DESC NULLS LAST
+  WITH NO DATA;
 
+
+ALTER MATERIALIZED VIEW "public"."mv_stock_rupture_alert" OWNER TO "postgres";
 
 
 CREATE MATERIALIZED VIEW "public"."mv_ema_kpi_by_level" AS
@@ -82945,7 +79238,7 @@ COMMENT ON VIEW "public"."mv_media_health" IS 'VIEW pública de exposição sobr
 
 
 
-CREATE OR REPLACE VIEW "public"."mv_product_cards" WITH ("security_invoker"='false') AS
+CREATE OR REPLACE VIEW "public"."mv_product_cards" WITH ("security_invoker"='true') AS
  SELECT "id",
     "name",
     "slug",
@@ -82978,7 +79271,7 @@ COMMENT ON VIEW "public"."mv_product_cards" IS 'VIEW pública de exposição (Po
 
 
 
-CREATE OR REPLACE VIEW "public"."mv_product_compositions" WITH ("security_invoker"='false') AS
+CREATE OR REPLACE VIEW "public"."mv_product_compositions" WITH ("security_invoker"='true') AS
  SELECT "product_id",
     "organization_id",
     "product_name",
@@ -82991,7 +79284,7 @@ CREATE OR REPLACE VIEW "public"."mv_product_compositions" WITH ("security_invoke
 ALTER VIEW "public"."mv_product_compositions" OWNER TO "postgres";
 
 
-COMMENT ON VIEW "public"."mv_product_compositions" IS 'VIEW publica sobre a matview analytics.mv_product_compositions (refresh CONCURRENTLY pelo cron 47, horario). public.mv_* e VIEW, nao matview - nao rode REFRESH aqui. SECURITY DEFINER desde 20261122200000 porque a matview-base nao concede SELECT a anon nem suporta RLS. NAO religar security_invoker=true.';
+COMMENT ON VIEW "public"."mv_product_compositions" IS 'VIEW pública de exposição sobre a matview analytics.mv_product_compositions (refresh CONCURRENTLY via cron 47, hourly). public.mv_* é VIEW, não matview — não rode REFRESH aqui.';
 
 
 
@@ -83062,7 +79355,7 @@ COMMENT ON MATERIALIZED VIEW "public"."mv_product_images_audit" IS 'Auditoria co
 
 
 
-CREATE OR REPLACE VIEW "public"."mv_product_intelligence" WITH ("security_invoker"='false') AS
+CREATE OR REPLACE VIEW "public"."mv_product_intelligence" WITH ("security_invoker"='true') AS
  SELECT "product_id",
     "total_depleted_30d",
     "total_depleted_90d",
@@ -83088,7 +79381,7 @@ CREATE OR REPLACE VIEW "public"."mv_product_intelligence" WITH ("security_invoke
 ALTER VIEW "public"."mv_product_intelligence" OWNER TO "postgres";
 
 
-CREATE OR REPLACE VIEW "public"."mv_stock_velocity" WITH ("security_invoker"='false') AS
+CREATE OR REPLACE VIEW "public"."mv_stock_velocity" WITH ("security_invoker"='true') AS
  SELECT "variant_supplier_source_id",
     "supplier_id",
     "supplier_branch_id",
@@ -83123,6 +79416,185 @@ COMMENT ON VIEW "public"."mv_stock_velocity" IS 'SECURITY DEFINER POR DESIGN (re
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."supplier_replenishment_events" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "source_id" "uuid" NOT NULL,
+    "supplier_id" "uuid" NOT NULL,
+    "variant_id" "uuid" NOT NULL,
+    "slot" smallint NOT NULL,
+    "promised_date" "date" NOT NULL,
+    "promised_quantity" integer NOT NULL,
+    "observed_at" timestamp with time zone NOT NULL,
+    "resolution" "text" DEFAULT 'pending'::"text" NOT NULL,
+    "actual_date" "date",
+    "actual_quantity" integer,
+    "delay_days" integer GENERATED ALWAYS AS (
+CASE
+    WHEN ("actual_date" IS NULL) THEN NULL::integer
+    ELSE ("actual_date" - "promised_date")
+END) STORED,
+    "fulfillment_ratio" numeric(5,4) GENERATED ALWAYS AS (
+CASE
+    WHEN (("actual_quantity" IS NULL) OR ("promised_quantity" = 0)) THEN NULL::numeric
+    ELSE LEAST(1.0, (("actual_quantity")::numeric / ("promised_quantity")::numeric))
+END) STORED,
+    "resolved_at" timestamp with time zone,
+    "arrival_snapshot_id" bigint,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "supplier_replenishment_events_actual_quantity_check" CHECK ((("actual_quantity" IS NULL) OR ("actual_quantity" >= 0))),
+    CONSTRAINT "supplier_replenishment_events_promised_quantity_check" CHECK (("promised_quantity" > 0)),
+    CONSTRAINT "supplier_replenishment_events_resolution_check" CHECK (("resolution" = ANY (ARRAY['pending'::"text", 'fulfilled'::"text", 'expired'::"text", 'superseded'::"text"]))),
+    CONSTRAINT "supplier_replenishment_events_slot_check" CHECK ((("slot" >= 1) AND ("slot" <= 6)))
+);
+
+
+ALTER TABLE "public"."supplier_replenishment_events" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."supplier_replenishment_events" IS 'Append-only ledger de eventos de reposição de estoque. Cada linha representa uma promessa de chegada (promised_date + promised_quantity) capturada de variant_supplier_sources (slots 1-6), e opcionalmente casada com um delta positivo real em stock_snapshots. resolution: pending → fulfilled/expired/superseded. Criado: 2026-06-22. Arquitetura: Gold layer (read-only para app).';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."id" IS 'PK UUID gerado. Imutável após criação.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."source_id" IS 'FK lógica para variant_supplier_sources.id (sem FK física para evitar cascade delete). Identifica a linha de estoque que gerou a promessa.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."supplier_id" IS 'Desnormalizado de variant_supplier_sources.supplier_id para queries sem JOIN.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."variant_id" IS 'Desnormalizado de variant_supplier_sources.variant_id para queries sem JOIN.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."slot" IS 'Posição 1-6 correspondente a next_date_N/next_quantity_N em variant_supplier_sources.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."promised_date" IS 'Data de chegada prometida pelo fornecedor (variant_supplier_sources.next_date_N).';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."promised_quantity" IS 'Quantidade prometida (variant_supplier_sources.next_quantity_N). Sempre > 0.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."observed_at" IS 'Timestamp em que a promessa foi capturada (= variant_supplier_sources.updated_at no momento da captura).';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."resolution" IS 'Estado do ciclo de vida: pending = aguardando confirmação; fulfilled = chegada confirmada via delta positivo em stock_snapshots; expired = data passou + 15 dias sem confirmação (fn_expire_pending_promises); superseded = promessa substituída por nova promessa no mesmo slot antes de vencer.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."actual_date" IS 'Data em que o estoque real chegou (capturada de stock_snapshots.captured_at::date).';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."actual_quantity" IS 'Delta de estoque observado (stock_main_delta + stock_other_delta) no snapshot casado.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."delay_days" IS 'GENERATED: actual_date - promised_date. Negativo = chegou antes. NULL se não fulfilled.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."fulfillment_ratio" IS 'GENERATED: LEAST(1.0, actual_quantity / promised_quantity). NULL se não fulfilled. Capped em 1.0 para evitar superscore em recebimentos maiores que o prometido.';
+
+
+
+COMMENT ON COLUMN "public"."supplier_replenishment_events"."arrival_snapshot_id" IS 'ID (bigint) do stock_snapshots que confirmou o fulfillment. NOTA: stock_snapshots.id é bigint, não UUID. FK lógica sem constraint física porque stock_snapshots é purgado a cada 14 dias.';
+
+
+
+CREATE MATERIALIZED VIEW "public"."mv_supplier_reliability" AS
+ WITH "events_base" AS (
+         SELECT "supplier_replenishment_events"."supplier_id",
+            "supplier_replenishment_events"."resolution",
+            "supplier_replenishment_events"."promised_date",
+            "supplier_replenishment_events"."delay_days",
+            "supplier_replenishment_events"."fulfillment_ratio",
+            GREATEST((0)::numeric, (1.0 - (GREATEST((0)::numeric, (COALESCE("supplier_replenishment_events"."delay_days", 0))::numeric) / 14.0))) AS "pontuality_score",
+            LEAST(1.0, COALESCE("supplier_replenishment_events"."fulfillment_ratio", (0)::numeric)) AS "fulfillment_score"
+           FROM "public"."supplier_replenishment_events"
+          WHERE ("supplier_replenishment_events"."resolution" = ANY (ARRAY['fulfilled'::"text", 'expired'::"text", 'pending'::"text"]))
+        ), "so" AS (
+         SELECT "events_base"."supplier_id",
+            "count"(*) AS "total_promises",
+            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")) AS "matched_count",
+            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'expired'::"text")) AS "expired_count",
+            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'pending'::"text")) AS "pending_count",
+            COALESCE(("round"(((100)::numeric * ((0.6 * "avg"("events_base"."pontuality_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text"))) + (0.4 * "avg"("events_base"."fulfillment_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")))))))::integer, 0) AS "overall_score",
+            "round"("avg"("events_base"."pontuality_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")), 4) AS "overall_pontuality",
+            "round"("avg"("events_base"."fulfillment_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")), 4) AS "overall_fulfillment",
+            "round"("avg"("events_base"."delay_days") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")), 1) AS "overall_avg_delay_days"
+           FROM "events_base"
+          GROUP BY "events_base"."supplier_id"
+        ), "s30" AS (
+         SELECT "events_base"."supplier_id",
+            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")) AS "matched_30d",
+            COALESCE(("round"(((100)::numeric * ((0.6 * "avg"("events_base"."pontuality_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text"))) + (0.4 * "avg"("events_base"."fulfillment_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")))))))::integer, 0) AS "score_30d"
+           FROM "events_base"
+          WHERE ("events_base"."promised_date" >= (CURRENT_DATE - 30))
+          GROUP BY "events_base"."supplier_id"
+        ), "s90" AS (
+         SELECT "events_base"."supplier_id",
+            "count"(*) FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")) AS "matched_90d",
+            COALESCE(("round"(((100)::numeric * ((0.6 * "avg"("events_base"."pontuality_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text"))) + (0.4 * "avg"("events_base"."fulfillment_score") FILTER (WHERE ("events_base"."resolution" = 'fulfilled'::"text")))))))::integer, 0) AS "score_90d"
+           FROM "events_base"
+          WHERE ("events_base"."promised_date" >= (CURRENT_DATE - 90))
+          GROUP BY "events_base"."supplier_id"
+        ), "np" AS (
+         SELECT DISTINCT ON ("supplier_replenishment_events"."supplier_id") "supplier_replenishment_events"."supplier_id",
+            "supplier_replenishment_events"."promised_date" AS "next_promise_date",
+            "supplier_replenishment_events"."promised_quantity" AS "next_promise_quantity"
+           FROM "public"."supplier_replenishment_events"
+          WHERE (("supplier_replenishment_events"."resolution" = 'pending'::"text") AND ("supplier_replenishment_events"."promised_date" >= CURRENT_DATE))
+          ORDER BY "supplier_replenishment_events"."supplier_id", "supplier_replenishment_events"."promised_date"
+        )
+ SELECT "so"."supplier_id",
+    "s"."name" AS "supplier_name",
+    "so"."total_promises",
+    "so"."matched_count",
+    "so"."expired_count",
+    "so"."pending_count",
+    "so"."overall_score",
+    "so"."overall_pontuality",
+    "so"."overall_fulfillment",
+    "so"."overall_avg_delay_days",
+    COALESCE("s30"."score_30d", 0) AS "score_30d",
+    COALESCE("s30"."matched_30d", (0)::bigint) AS "matched_30d",
+    COALESCE("s90"."score_90d", 0) AS "score_90d",
+    COALESCE("s90"."matched_90d", (0)::bigint) AS "matched_90d",
+    "np"."next_promise_date",
+    "np"."next_promise_quantity",
+        CASE
+            WHEN ("so"."matched_count" = 0) THEN 'unknown'::"text"
+            WHEN ("so"."overall_score" >= 85) THEN 'high'::"text"
+            WHEN ("so"."overall_score" >= 60) THEN 'medium'::"text"
+            ELSE 'low'::"text"
+        END AS "band",
+    "now"() AS "refreshed_at"
+   FROM (((("so"
+     JOIN "public"."suppliers" "s" ON (("s"."id" = "so"."supplier_id")))
+     LEFT JOIN "s30" ON (("s30"."supplier_id" = "so"."supplier_id")))
+     LEFT JOIN "s90" ON (("s90"."supplier_id" = "so"."supplier_id")))
+     LEFT JOIN "np" ON (("np"."supplier_id" = "so"."supplier_id")))
+  WITH NO DATA;
+
+
+ALTER MATERIALIZED VIEW "public"."mv_supplier_reliability" OWNER TO "postgres";
+
+
+COMMENT ON MATERIALIZED VIEW "public"."mv_supplier_reliability" IS 'Agregado de confiabilidade por fornecedor para consumo direto do frontend. Score 0-100 = 60% pontualidade + 40% cumprimento de quantidade. Banda: high>=85, medium>=60, low<60, unknown se sem histórico. Refresh: CONCURRENTLY a cada 15 min via pg_cron job refresh-mv-supplier-reliability. Índice único em supplier_id habilitado para REFRESH CONCURRENTLY.';
+
+
+
 CREATE TABLE IF NOT EXISTS "public"."navigation_analytics" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid",
@@ -83133,10 +79605,6 @@ CREATE TABLE IF NOT EXISTS "public"."navigation_analytics" (
 
 
 ALTER TABLE "public"."navigation_analytics" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."navigation_analytics" IS 'Eventos de navegação registrados para análise de uso, com usuário opcional, tipo do evento, payload JSON e timestamp.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."ncm_codes" (
@@ -83200,10 +79668,6 @@ CREATE TABLE IF NOT EXISTS "public"."notebook_features" (
 ALTER TABLE "public"."notebook_features" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."notebook_features" IS 'Catálogo de features e acessórios possíveis para cadernos; public.product_notebook_features associa as features confirmadas aos produtos.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."notification_preferences" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -83221,50 +79685,6 @@ CREATE TABLE IF NOT EXISTS "public"."notification_preferences" (
 ALTER TABLE "public"."notification_preferences" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."notification_preferences" IS 'Preferências de notificação por usuário para canais e categorias de eventos.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."id" IS 'Identificador UUID das preferências.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."user_id" IS 'Usuário ao qual as preferências se aplicam.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."email_notifications" IS 'Indica se o usuário aceita notificações por e-mail.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."push_notifications" IS 'Indica se o usuário aceita notificações push.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."quote_updates" IS 'Indica se o usuário aceita notificações sobre atualizações de cotações.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."order_updates" IS 'Indica se o usuário aceita notificações sobre atualizações de pedidos.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."system_announcements" IS 'Indica se o usuário aceita comunicados do sistema.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."marketing" IS 'Indica se o usuário aceita comunicações de marketing.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."created_at" IS 'Data e hora de criação das preferências.';
-
-
-
-COMMENT ON COLUMN "public"."notification_preferences"."updated_at" IS 'Data e hora da última atualização das preferências.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."notification_templates" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "code" "text" NOT NULL,
@@ -83279,10 +79699,6 @@ CREATE TABLE IF NOT EXISTS "public"."notification_templates" (
 
 
 ALTER TABLE "public"."notification_templates" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."notification_templates" IS 'Modelos reutilizáveis de notificações, identificados por code, com assunto, corpo e lista JSON de variáveis esperadas. is_active controla disponibilidade para envio.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."notifications" (
@@ -83305,54 +79721,6 @@ ALTER TABLE ONLY "public"."notifications" REPLICA IDENTITY FULL;
 ALTER TABLE "public"."notifications" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."notifications" IS 'Notificações direcionadas a usuários, com conteúdo, prioridade, estado de leitura e dados auxiliares.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."id" IS 'Identificador UUID da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."user_id" IS 'Usuário destinatário da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."type" IS 'Tipo da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."title" IS 'Título da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."message" IS 'Conteúdo textual da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."data" IS 'Dados adicionais da notificação em formato JSONB.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."read_at" IS 'Data e hora em que a notificação foi marcada como lida, quando disponível.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."action_url" IS 'URL de destino associada à ação da notificação, quando houver.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."is_read" IS 'Indica se a notificação está marcada como lida.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."priority" IS 'Prioridade atribuída à notificação.';
-
-
-
-COMMENT ON COLUMN "public"."notifications"."created_at" IS 'Data e hora de criação da notificação.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."ops_grant_audit" (
     "id" bigint NOT NULL,
     "at" timestamp with time zone DEFAULT "now"(),
@@ -83363,10 +79731,6 @@ CREATE TABLE IF NOT EXISTS "public"."ops_grant_audit" (
 
 
 ALTER TABLE "public"."ops_grant_audit" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."ops_grant_audit" IS 'Auditoria resumida de alterações de grants operacionais, registrando assinatura da função, roles corrigidas, origem e instante da execução.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "public"."ops_grant_audit_id_seq"
@@ -83399,10 +79763,6 @@ CREATE TABLE IF NOT EXISTS "public"."optimization_queue_runs" (
 ALTER TABLE "public"."optimization_queue_runs" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."optimization_queue_runs" IS 'Histórico de execuções de itens da optimization_queue, com status, guardrail, duração, executor e notas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."order_item_personalizations" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "order_item_id" "uuid" NOT NULL,
@@ -83419,10 +79779,6 @@ CREATE TABLE IF NOT EXISTS "public"."order_item_personalizations" (
 
 
 ALTER TABLE "public"."order_item_personalizations" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."order_item_personalizations" IS 'Detalhes de personalização associados a uma linha de pedido: técnica, local, imagem/texto e ajuste de preço. order_item_id identifica a linha comercial.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."order_items" (
@@ -83454,34 +79810,6 @@ ALTER TABLE ONLY "public"."order_items" REPLICA IDENTITY FULL;
 
 
 ALTER TABLE "public"."order_items" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."order_items" IS 'Linhas de produtos de um pedido. product_id é opcional e os campos de nome/SKU/descrição/imagem preservam um snapshot da linha; quote_item_id pode apontar logicamente para a linha de orçamento de origem. Valores de linha não substituem frete/impostos do cabeçalho.';
-
-
-
-COMMENT ON COLUMN "public"."order_items"."product_id" IS 'Vínculo opcional com public.products.id (FK existente). Pode ser NULL; os campos product_name, product_sku, product_description e product_image_url preservam o snapshot do item no pedido.';
-
-
-
-COMMENT ON COLUMN "public"."order_items"."unit_price" IS 'Preço unitário comercial do produto no pedido, em BRL (reais com centavos), sem frete e sem impostos.';
-
-
-
-COMMENT ON COLUMN "public"."order_items"."subtotal" IS 'Valor da linha do pedido em BRL (reais com centavos), conforme cálculo da aplicação. Frete e impostos do cabeçalho permanecem separados.';
-
-
-
-COMMENT ON COLUMN "public"."order_items"."quote_item_id" IS 'Referência opcional ao item de orçamento que originou esta linha. A coluna não possui FK declarada no schema; tratá-la como referência lógica, não como integridade referencial garantida.';
-
-
-
-COMMENT ON COLUMN "public"."order_items"."personalization_cost" IS 'Valor monetário da personalização associada à linha do pedido, em BRL (reais com centavos). Não confundir com frete ou impostos.';
-
-
-
-COMMENT ON COLUMN "public"."order_items"."discount_amount" IS 'Valor do desconto aplicado especificamente a esta linha do pedido, em BRL (reais com centavos); distinto de orders.discount_amount.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."orders" (
@@ -83534,51 +79862,7 @@ ALTER TABLE ONLY "public"."orders" REPLICA IDENTITY FULL;
 ALTER TABLE "public"."orders" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."orders" IS 'Pedidos comerciais confirmados, com estado operacional, pagamento, cliente, vendedor, endereço e totais. Os itens ficam em public.order_items. Campos quote_id e conversão são referências lógicas quando não houver FK declarada; comentários de coluna descrevem as convenções monetárias e de entrega.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."total" IS 'Total comercial recomendado em BRL (reais com centavos): subtotal - discount_amount + shipping_cost + tax_amount. Documentação da regra de negócio; a coluna não é gerada nem possui constraint que imponha essa fórmula.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."payment_method" IS 'Forma de pagamento recomendada: pix, boleto, credit_card, bank_transfer, cash ou other. Usar códigos em minúsculas. Documentação apenas: coluna text sem CHECK; outros valores ainda podem ser gravados.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."quote_id" IS 'Referência lógica opcional ao orçamento de origem (public.quotes.id), normalmente preenchida na conversão de orçamento em pedido. O schema atual não declara FK para esta coluna.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."subtotal" IS 'Subtotal dos produtos/itens do pedido em BRL (reais, com centavos; não centavos inteiros), sem frete e sem impostos. Convenção documental: antes do desconto global do pedido.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."discount_amount" IS 'Valor monetário do desconto global do pedido, em BRL (reais com centavos). Convention: subtrair do subtotal ao obter o total.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."shipping_cost" IS 'Custo de frete do pedido em BRL (reais com centavos), separado dos valores dos produtos.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."tax_amount" IS 'Valor total de impostos do pedido em BRL (reais com centavos), separado do subtotal dos produtos e do frete.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."paid_amount" IS 'Total acumulado já recebido para o pedido, em BRL (reais com centavos). É um valor pago, não o total do pedido nem o saldo em aberto.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."payment_terms" IS 'Condição comercial de pagamento em texto livre. Representações recomendadas: avista, N dias, N/N/... dias (ex.: 30/60/90 dias) ou sob consulta; preservar condições negociadas usando texto claro e consistente. Não é um enum nem possui CHECK.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."shipping_address" IS 'Snapshot do endereço de entrega em JSONB. Formato canônico: objeto com recipient_name, street, number, district, city, state (UF brasileira), postal_code (CEP 00000-000) e country (código ISO alpha-2; BR no Brasil). Chaves opcionais: complement e reference. number é texto para aceitar s/n. Coluna nullable; estrutura não é validada pelo banco. Não confundir com delivery_address, campo textual legado.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."shipping_method" IS 'Meio de transporte recomendado: correios, transportadora, retirada, motoboy, entrega_propria ou outro. Representa como será a entrega, não quem paga o frete. Documentação apenas: coluna text sem CHECK.';
+COMMENT ON COLUMN "public"."orders"."total" IS 'Wave 3.2.A 2026-05-22: renomeado de total_amount. Consolidacao Lovable.';
 
 
 
@@ -83591,14 +79875,6 @@ COMMENT ON COLUMN "public"."orders"."client_company" IS 'Nome da empresa cliente
 
 
 COMMENT ON COLUMN "public"."orders"."tracking_number" IS 'Wave 3.2.A 2026-05-22: substitui tracking_code (drop). Padrao Lovable.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."shipping_type" IS 'Responsabilidade/modalidade do frete. Vocabulário recomendado, alinhado ao CHECK existente em quotes.shipping_type: cif, fob e fob_pre (FOB com custo de frete pré-negociado). Não confundir com shipping_method. Documentação apenas: esta coluna de orders é text e não possui CHECK.';
-
-
-
-COMMENT ON COLUMN "public"."orders"."delivery_time" IS 'Prazo estimado/prometido de entrega em texto: usar imediato, N dias úteis, N a M dias úteis ou sob consulta. Para data-calendário específica, usar estimated_delivery_date. Documentação apenas: coluna text sem CHECK.';
 
 
 
@@ -83617,42 +79893,6 @@ CREATE TABLE IF NOT EXISTS "public"."organization_members" (
 ALTER TABLE "public"."organization_members" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."organization_members" IS 'Registros de participação de usuários em organizações, incluindo papel, convite e data de entrada.';
-
-
-
-COMMENT ON COLUMN "public"."organization_members"."id" IS 'Identificador UUID do registro de participação.';
-
-
-
-COMMENT ON COLUMN "public"."organization_members"."organization_id" IS 'Organização à qual o usuário foi associado.';
-
-
-
-COMMENT ON COLUMN "public"."organization_members"."user_id" IS 'Identificador do usuário associado à organização.';
-
-
-
-COMMENT ON COLUMN "public"."organization_members"."role" IS 'Papel do usuário na organização: owner, admin ou member.';
-
-
-
-COMMENT ON COLUMN "public"."organization_members"."invited_by" IS 'Identificador do usuário que enviou o convite, quando informado.';
-
-
-
-COMMENT ON COLUMN "public"."organization_members"."joined_at" IS 'Data e hora em que a participação foi registrada como iniciada.';
-
-
-
-COMMENT ON COLUMN "public"."organization_members"."created_at" IS 'Data e hora de criação do registro.';
-
-
-
-COMMENT ON COLUMN "public"."organization_members"."updated_at" IS 'Data e hora da última atualização do registro.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."organizations" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "name" "text" NOT NULL,
@@ -83669,43 +79909,7 @@ CREATE TABLE IF NOT EXISTS "public"."organizations" (
 ALTER TABLE "public"."organizations" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."organizations" IS 'Organizações cadastradas na aplicação. Agrupa usuários e registros de negócio que pertencem a uma mesma organização.';
-
-
-
-COMMENT ON COLUMN "public"."organizations"."id" IS 'Identificador UUID da organização.';
-
-
-
-COMMENT ON COLUMN "public"."organizations"."name" IS 'Nome de exibição da organização.';
-
-
-
-COMMENT ON COLUMN "public"."organizations"."created_at" IS 'Data e hora de criação da organização.';
-
-
-
 COMMENT ON COLUMN "public"."organizations"."slug" IS 'Alinhado ao Lovable em 2026-05-22 (Wave 3.1.B). Identificador URL-safe da organizacao.';
-
-
-
-COMMENT ON COLUMN "public"."organizations"."logo_url" IS 'URL do logotipo da organização.';
-
-
-
-COMMENT ON COLUMN "public"."organizations"."description" IS 'Descrição da organização.';
-
-
-
-COMMENT ON COLUMN "public"."organizations"."is_active" IS 'Indica se a organização está ativa.';
-
-
-
-COMMENT ON COLUMN "public"."organizations"."settings" IS 'Configurações específicas da organização, armazenadas como JSONB.';
-
-
-
-COMMENT ON COLUMN "public"."organizations"."updated_at" IS 'Data e hora da última atualização da organização.';
 
 
 
@@ -83737,10 +79941,6 @@ CREATE TABLE IF NOT EXISTS "public"."outbound_webhooks" (
 ALTER TABLE "public"."outbound_webhooks" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."outbound_webhooks" IS 'Configuração de webhooks de saída: destino, eventos inscritos, referência a segredo, versão do contrato, retry e estado operacional. O segredo é referenciado, não deve ser embutido na URL, descrição ou comentário.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."ownership_audit_reports" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "generated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -83757,10 +79957,6 @@ CREATE TABLE IF NOT EXISTS "public"."ownership_audit_reports" (
 
 
 ALTER TABLE "public"."ownership_audit_reports" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."ownership_audit_reports" IS 'Relatórios de auditoria de propriedade de dados, com contagens de problemas de owner/RLS, detalhes e cobertura por tabela.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."ownership_repair_logs" (
@@ -83785,10 +79981,6 @@ CREATE TABLE IF NOT EXISTS "public"."ownership_repair_logs" (
 ALTER TABLE "public"."ownership_repair_logs" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."ownership_repair_logs" IS 'Trilha de ações de correção de registros sem proprietário válido, com tipo de problema, ação, linhas afetadas, modo dry-run, executor e erro.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."packaging_compatibility_config" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "config_key" character varying(50) NOT NULL,
@@ -83799,10 +79991,6 @@ CREATE TABLE IF NOT EXISTS "public"."packaging_compatibility_config" (
 
 
 ALTER TABLE "public"."packaging_compatibility_config" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."packaging_compatibility_config" IS 'Parâmetros de configuração usados pelo algoritmo de descoberta/avaliação de compatibilidade de embalagens, armazenados como chave/valor.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."packaging_types" (
@@ -83872,10 +80060,6 @@ CREATE TABLE IF NOT EXISTS "public"."paper_colors" (
 
 
 ALTER TABLE "public"."paper_colors" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."paper_colors" IS 'Vocabulário de cores do papel interno de cadernos e materiais gráficos.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."paper_formats" (
@@ -83969,30 +80153,6 @@ CREATE TABLE IF NOT EXISTS "public"."permissions" (
 ALTER TABLE "public"."permissions" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."permissions" IS 'Catálogo de permissões disponíveis na aplicação. Cada permissão possui um código, uma categoria e rótulos para exibição e documentação.';
-
-
-
-COMMENT ON COLUMN "public"."permissions"."code" IS 'Código identificador da permissão.';
-
-
-
-COMMENT ON COLUMN "public"."permissions"."category" IS 'Categoria usada para agrupar permissões relacionadas.';
-
-
-
-COMMENT ON COLUMN "public"."permissions"."label" IS 'Rótulo legível da permissão para exibição.';
-
-
-
-COMMENT ON COLUMN "public"."permissions"."description" IS 'Descrição do propósito da permissão.';
-
-
-
-COMMENT ON COLUMN "public"."permissions"."created_at" IS 'Data e hora de criação da permissão.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."personalization_simulations" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "seller_id" "uuid" NOT NULL,
@@ -84050,10 +80210,6 @@ CREATE TABLE IF NOT EXISTS "public"."personalization_techniques" (
 ALTER TABLE "public"."personalization_techniques" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."personalization_techniques" IS 'Catálogo de técnicas de personalização usadas na geração de mockups e configuração de áreas. O mapeamento para códigos/tabelas de preço é mantido separadamente em personalization_technique_mappings.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."pipeline_control" (
     "name" "text" NOT NULL,
     "enabled" boolean DEFAULT true NOT NULL,
@@ -84063,10 +80219,6 @@ CREATE TABLE IF NOT EXISTS "public"."pipeline_control" (
 
 
 ALTER TABLE "public"."pipeline_control" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."pipeline_control" IS 'Chaves de controle operacional que permitem habilitar/desabilitar partes do pipeline, com nota e timestamp de alteração.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."pipeline_health_log" (
@@ -84080,10 +80232,6 @@ CREATE TABLE IF NOT EXISTS "public"."pipeline_health_log" (
 
 
 ALTER TABLE "public"."pipeline_health_log" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."pipeline_health_log" IS 'Snapshots de saúde do pipeline com contagens de resultados críticos, avisos e verificações aprovadas, além do JSON detalhado.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."pipeline_known_issues" (
@@ -84131,10 +80279,6 @@ CREATE TABLE IF NOT EXISTS "public"."pipeline_run_log" (
 
 
 ALTER TABLE "public"."pipeline_run_log" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."pipeline_run_log" IS 'Histórico de execuções de jobs do pipeline, com início/fim, duração, estado, tamanho do lote, resultado JSON e erro.';
-
 
 
 ALTER TABLE "public"."pipeline_run_log" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
@@ -84185,9 +80329,7 @@ CREATE TABLE IF NOT EXISTS "public"."print_area_techniques" (
     "location_name" "text",
     "location_order" integer,
     "notes" "text",
-    "unit_cost" numeric(10,4),
-    "production_days" integer,
-    CONSTRAINT "print_area_techniques_production_days_check" CHECK ((("production_days" IS NULL) OR (("production_days" >= 0) AND ("production_days" <= 365))))
+    "unit_cost" numeric(10,4)
 )
 WITH ("autovacuum_vacuum_scale_factor"='0.1', "autovacuum_analyze_scale_factor"='0.05');
 
@@ -84236,10 +80378,6 @@ COMMENT ON COLUMN "public"."print_area_techniques"."notes" IS 'Observações sob
 
 
 COMMENT ON COLUMN "public"."print_area_techniques"."unit_cost" IS 'Custo unitário de gravação sobrescrito para este produto (se diferir da tabela de preço padrão)';
-
-
-
-COMMENT ON COLUMN "public"."print_area_techniques"."production_days" IS 'Dias úteis de personalização para este produto × local × técnica. NULL = usa prazo_dias da faixa da tabela de preço';
 
 
 
@@ -84493,7 +80631,7 @@ CREATE TABLE IF NOT EXISTS "public"."product_component_location_techniques" (
 ALTER TABLE "public"."product_component_location_techniques" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_component_location_techniques" IS 'Técnicas de personalização permitidas por local de componente, com código composto opcional, máximo de cores e técnica padrão.';
+COMMENT ON TABLE "public"."product_component_location_techniques" IS 'Personalization techniques available for each product-component location.';
 
 
 
@@ -84517,10 +80655,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_component_locations" (
 ALTER TABLE "public"."product_component_locations" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_component_locations" IS 'Locais de personalização associados a um componente específico de produto, com limites de área/dimensão, imagem de referência e estado ativo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."product_components" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "product_id" "text" NOT NULL,
@@ -84535,10 +80669,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_components" (
 
 
 ALTER TABLE "public"."product_components" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."product_components" IS 'Componentes de personalização específicos de produtos, com código, nome, estado e ordenação. product_id é texto e não possui FK declarada no schema atual.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."product_customization_prices" (
@@ -84562,10 +80692,6 @@ WITH ("autovacuum_vacuum_scale_factor"='0.05', "autovacuum_analyze_scale_factor"
 
 
 ALTER TABLE "public"."product_customization_prices" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."product_customization_prices" IS 'Preços de personalização por produto, serviço, tabela, componente e local. min_qty e price são arrays pareados por faixa; currency indica a moeda dos valores.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."product_deactivation_requests" (
@@ -84617,32 +80743,41 @@ CREATE TABLE IF NOT EXISTS "public"."product_deactivation_tokens" (
 ALTER TABLE "public"."product_deactivation_tokens" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_deactivation_tokens" IS 'Tokens de autorização one-shot para desativação de produtos. Protege a regra: nenhum produto é desativado sem aprovação explícita de admin+.
+COMMENT ON TABLE "public"."product_deactivation_tokens" IS 'Tokens de autorização one-shot para desativação de produtos.
 
-FLUXO: fn_approve_product_deactivation() cria token curto para product_id/request_id/authorized_by; o trigger fn_block_unauthorized_product_deactivation() valida token não usado e não expirado durante a desativação e o consome. Sem token válido, a desativação é revertida/bloqueada. soft_delete_product() também usa este mecanismo.
+PROPÓSITO: Mecanismo de segurança que garante a regra de negócio central:
+"Nenhum produto é desativado sem aprovação explícita de admin+".
 
-INTEGRIDADE: product_id referencia products.id com cascade; request_id referencia a solicitação de aprovação. Campos de autorização e validade formam a trilha técnica do consumo.
+FLUXO COMPLETO:
+  1. Admin aprova via fn_approve_product_deactivation()
+     → cria token { product_id, request_id, authorized_by, used=false, expires_at }
+  2. A função executa UPDATE products SET is_active=false
+  3. Trigger fn_block_unauthorized_product_deactivation() intercepta o UPDATE
+     → verifica se existe token válido (used=false AND expires_at > now())
+     → SIM: permite desativação + marca used=true
+     → NÃO: reverte is_active e bloqueia silenciosamente
+  4. Token é deletado imediatamente após uso (auditoria fica nos registros used=true)
 
-Histórico documentado em 2026-06: tokens consumidos de desativações aprovadas. Renomeada em 2026-06-15 de _deactivation_auth para deixar claro que é tabela ativa e crítica. Não remover nem contornar o trigger de proteção.';
+FUNÇÕES DEPENDENTES:
+  - fn_approve_product_deactivation()             → cria token + dispara UPDATE
+  - fn_block_unauthorized_product_deactivation()  → trigger BEFORE UPDATE/INSERT em products
+  - soft_delete_product()                         → path de soft delete, também cria token one-shot
 
+CONSTRAINT DE INTEGRIDADE:
+  - FK fk_auth_product_cascade: product_id → products.id (CASCADE)
+    → token só pode ser criado para produtos existentes
+    → se o produto for deletado, o token é removido em cascata
 
+CAMPOS:
+  - product_id    → produto a ser desativado (FK → products.id)
+  - request_id    → FK product_deactivation_requests (rastreabilidade)
+  - authorized_by → UUID do admin que aprovou
+  - authorized_at → criação do token
+  - expires_at    → TTL curto (token não reutilizável após expirar)
+  - used          → true após consumo (linha mantida como auditoria)
 
-CREATE TABLE IF NOT EXISTS "public"."product_endomarketing" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "product_id" "uuid" NOT NULL,
-    "theme_id" "uuid" NOT NULL,
-    "source" character varying(20) DEFAULT 'manual'::character varying NOT NULL,
-    "is_active" boolean DEFAULT true NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "product_endomarketing_source_check" CHECK ((("source")::"text" = ANY ((ARRAY['category'::character varying, 'manual'::character varying])::"text"[])))
-);
-
-
-ALTER TABLE "public"."product_endomarketing" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."product_endomarketing" IS 'Vincula produtos a temas de endomarketing. source: manual (aba Marketing) ou category (herdado).';
+HISTÓRICO: 397 registros de Jun/2026 = desativações aprovadas e executadas (todos used=true).
+RENOMEADA em 2026-06-15: era _deactivation_auth (prefixo _ era enganoso — tabela é ativa e crítica).';
 
 
 
@@ -84719,7 +80854,7 @@ CREATE TABLE IF NOT EXISTS "public"."product_group_components" (
 ALTER TABLE "public"."product_group_components" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_group_components" IS 'Componentes de personalização padrão herdáveis por produtos de um grupo, com código/nome, ordenação e indicação de personalizabilidade.';
+COMMENT ON TABLE "public"."product_group_components" IS 'Product-group component templates inherited by products in the group.';
 
 
 
@@ -84779,10 +80914,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_group_members" (
 ALTER TABLE "public"."product_group_members" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_group_members" IS 'Associação de produtos a product_groups, com flag use_group_rules para indicar se o produto herda as regras do grupo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."product_groups" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "group_code" "text" NOT NULL,
@@ -84795,10 +80926,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_groups" (
 
 
 ALTER TABLE "public"."product_groups" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."product_groups" IS 'Grupos de produtos que compartilham templates de componentes e regras de personalização; group_code identifica o grupo e is_active controla seu uso.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."product_included_packagings" (
@@ -84837,7 +80964,7 @@ CREATE TABLE IF NOT EXISTS "public"."product_included_packagings" (
 ALTER TABLE "public"."product_included_packagings" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_included_packagings" IS 'Embalagens ORIGINAIS que já vêm com o produto. SEM SKU próprio, SEM preço separado. O registro pode guardar material, cor, dimensões, possibilidade de personalização, fornecedor e origem de ingestão.';
+COMMENT ON TABLE "public"."product_included_packagings" IS 'Embalagens ORIGINAIS que já vêm com o produto. SEM SKU próprio, SEM preço separado.';
 
 
 
@@ -85272,7 +81399,7 @@ CREATE TABLE IF NOT EXISTS "public"."product_packaging_compatibility" (
 ALTER TABLE "public"."product_packaging_compatibility" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_packaging_compatibility" IS 'Compatibilidade entre produtos e embalagens vendidas SEPARADAMENTE (COM SKU próprio). A linha registra o par produto/embalagem, folgas dimensionais, avaliação de encaixe, recomendação, verificação e notas.';
+COMMENT ON TABLE "public"."product_packaging_compatibility" IS 'Compatibilidade entre produtos e embalagens vendidas SEPARADAMENTE (COM SKU próprio)';
 
 
 
@@ -85306,7 +81433,7 @@ CREATE TABLE IF NOT EXISTS "public"."product_packagings" (
 ALTER TABLE "public"."product_packagings" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_packagings" IS 'Relação entre produtos e embalagens disponíveis. Cada linha associa um produto do catálogo a uma embalagem e registra a natureza da relação (included, optional, required, default), preço adicional, moeda e quantidade mínima.';
+COMMENT ON TABLE "public"."product_packagings" IS 'Relação entre produtos e embalagens disponíveis';
 
 
 
@@ -85380,10 +81507,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_price_freshness_overrides" (
 ALTER TABLE "public"."product_price_freshness_overrides" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_price_freshness_overrides" IS 'Exceções por produto ao limite padrão de frescor de preço. threshold_days é restrito às janelas configuradas (30, 60 ou 90 dias) e atualizado com autoria/timestamps.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."product_print_positions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "product_id" "uuid" NOT NULL,
@@ -85409,10 +81532,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_print_positions" (
 ALTER TABLE "public"."product_print_positions" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_print_positions" IS 'Configuração de posições de impressão por produto, ordenada por position_index, com códigos/nomes de local, técnicas e referências visuais em JSON/texto.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."product_properties" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "product_id" "uuid" NOT NULL,
@@ -85434,18 +81553,6 @@ COMMENT ON TABLE "public"."product_properties" IS 'Relacionamento entre produtos
 
 
 
-COMMENT ON COLUMN "public"."product_properties"."id" IS 'Identificador UUID do registro de propriedade do produto.';
-
-
-
-COMMENT ON COLUMN "public"."product_properties"."product_id" IS 'Produto ao qual a propriedade está associada.';
-
-
-
-COMMENT ON COLUMN "public"."product_properties"."property_definition_id" IS 'Definição normalizada da propriedade, quando associada ao catálogo de propriedades.';
-
-
-
 COMMENT ON COLUMN "public"."product_properties"."property_code" IS 'Código da propriedade (redundância para performance)';
 
 
@@ -85459,14 +81566,6 @@ COMMENT ON COLUMN "public"."product_properties"."source" IS 'Origem: api_spot, m
 
 
 COMMENT ON COLUMN "public"."product_properties"."raw_value" IS 'Valor original da API';
-
-
-
-COMMENT ON COLUMN "public"."product_properties"."created_at" IS 'Data e hora de criação do registro da propriedade.';
-
-
-
-COMMENT ON COLUMN "public"."product_properties"."updated_at" IS 'Data e hora da última atualização do registro da propriedade.';
 
 
 
@@ -85612,10 +81711,6 @@ WITH ("autovacuum_vacuum_cost_limit"='2000', "autovacuum_vacuum_scale_factor"='0
 ALTER TABLE "public"."product_relationships" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_relationships" IS 'Relações direcionadas entre produtos, classificadas por relationship_type. product_id é a origem e related_product_id o destino; is_bidirectional indica se a relação deve ser interpretada nos dois sentidos.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."product_search_logs" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "query" "text" NOT NULL,
@@ -85627,10 +81722,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_search_logs" (
 
 
 ALTER TABLE "public"."product_search_logs" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."product_search_logs" IS 'Telemetria agregada de buscas de produtos: consulta, filtros, número de resultados e latência. Não guarda o conjunto completo de produtos retornados.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."product_seo" (
@@ -85764,10 +81855,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_sync_logs" (
 ALTER TABLE "public"."product_sync_logs" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_sync_logs" IS 'Resumo de execuções de sincronização de produtos, com origem, estado, contagens, duração, payload de diagnóstico e erro.';
-
-
-
 COMMENT ON COLUMN "public"."product_sync_logs"."products_received" IS 'Alinhado ao Lovable 2026-05-22 (Wave 3.1.B). Total recebido do fornecedor.';
 
 
@@ -85784,23 +81871,7 @@ WITH ("autovacuum_vacuum_scale_factor"='0.05', "autovacuum_analyze_scale_factor"
 ALTER TABLE "public"."product_tags" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."product_tags" IS 'Tabela de associação N:N entre produtos e tags. Cada linha liga product_id a tag_id; a definição e o escopo da tag ficam em public.tags. Mantém também o contexto das correções de RLS registradas anteriormente.';
-
-
-
-COMMENT ON COLUMN "public"."product_tags"."id" IS 'Identificador UUID do vínculo entre produto e tag.';
-
-
-
-COMMENT ON COLUMN "public"."product_tags"."product_id" IS 'Produto associado à tag.';
-
-
-
-COMMENT ON COLUMN "public"."product_tags"."tag_id" IS 'Tag associada ao produto.';
-
-
-
-COMMENT ON COLUMN "public"."product_tags"."created_at" IS 'Data e hora de criação do vínculo entre produto e tag.';
+COMMENT ON TABLE "public"."product_tags" IS 'Bug RLS corrigido na Etapa 6: removida product_tags_public_read que anulava _select_org.';
 
 
 
@@ -85821,50 +81892,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_target_audiences" (
 
 
 ALTER TABLE "public"."product_target_audiences" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."product_target_audiences" IS 'Vínculos entre produtos e públicos-alvo. A origem registra se o vínculo foi herdado da categoria ou adicionado manualmente.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."id" IS 'Identificador UUID do vínculo entre produto e público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."product_id" IS 'Produto associado ao público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."target_audience_id" IS 'Público-alvo associado ao produto.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."source" IS 'Origem do vínculo: category (herdado da categoria) ou manual.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."category_id" IS 'Categoria associada à origem do vínculo, quando informada.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."is_featured" IS 'Indica se o produto deve ser destacado para este público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."relevance_score" IS 'Relevância do vínculo, em uma escala de 1 a 10.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."is_active" IS 'Indica se o vínculo está ativo.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."created_at" IS 'Data e hora de criação do vínculo.';
-
-
-
-COMMENT ON COLUMN "public"."product_target_audiences"."updated_at" IS 'Data e hora da última atualização do vínculo.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."product_videos" (
@@ -85973,10 +82000,6 @@ CREATE TABLE IF NOT EXISTS "public"."product_views" (
 
 
 ALTER TABLE "public"."product_views" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."product_views" IS 'Eventos de visualização de produtos, com snapshot opcional de SKU/nome, vendedor e tipo da visualização; alimenta métricas de popularidade e contadores.';
-
 
 
 COMMENT ON COLUMN "public"."product_views"."product_id" IS 'UUID do produto visualizado. FK para products.id. Migrado de TEXT→UUID em 2026-06-12.';
@@ -86439,19 +82462,11 @@ COMMENT ON TABLE "public"."property_definitions" IS 'Catálogo de propriedades d
 
 
 
-COMMENT ON COLUMN "public"."property_definitions"."id" IS 'Identificador UUID da definição da propriedade.';
-
-
-
 COMMENT ON COLUMN "public"."property_definitions"."code" IS 'Código único normalizado da propriedade';
 
 
 
 COMMENT ON COLUMN "public"."property_definitions"."name_pt" IS 'Nome em português (igual ao valor da API SPOT)';
-
-
-
-COMMENT ON COLUMN "public"."property_definitions"."name_en" IS 'Nome da propriedade em inglês, quando disponível.';
 
 
 
@@ -86464,26 +82479,6 @@ COMMENT ON COLUMN "public"."property_definitions"."icon_code" IS 'Código do íc
 
 
 COMMENT ON COLUMN "public"."property_definitions"."is_thermal_indicator" IS 'Se TRUE, indica que o produto é térmico';
-
-
-
-COMMENT ON COLUMN "public"."property_definitions"."is_premium_indicator" IS 'Indica se a propriedade é usada como indicador de produto premium.';
-
-
-
-COMMENT ON COLUMN "public"."property_definitions"."display_order" IS 'Ordem de exibição da propriedade.';
-
-
-
-COMMENT ON COLUMN "public"."property_definitions"."active" IS 'Indica se a definição da propriedade está ativa.';
-
-
-
-COMMENT ON COLUMN "public"."property_definitions"."created_at" IS 'Data e hora de criação da definição da propriedade.';
-
-
-
-COMMENT ON COLUMN "public"."property_definitions"."updated_at" IS 'Data e hora da última atualização da definição da propriedade.';
 
 
 
@@ -86521,38 +82516,6 @@ CREATE TABLE IF NOT EXISTS "public"."push_subscriptions" (
 ALTER TABLE "public"."push_subscriptions" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."push_subscriptions" IS 'Inscrições de usuários para receber notificações push.';
-
-
-
-COMMENT ON COLUMN "public"."push_subscriptions"."id" IS 'Identificador UUID da inscrição push.';
-
-
-
-COMMENT ON COLUMN "public"."push_subscriptions"."user_id" IS 'Usuário associado à inscrição push.';
-
-
-
-COMMENT ON COLUMN "public"."push_subscriptions"."endpoint" IS 'Endpoint do serviço push associado à inscrição do navegador.';
-
-
-
-COMMENT ON COLUMN "public"."push_subscriptions"."keys" IS 'Chaves de inscrição push armazenadas como JSONB.';
-
-
-
-COMMENT ON COLUMN "public"."push_subscriptions"."is_active" IS 'Indica se a inscrição push está ativa.';
-
-
-
-COMMENT ON COLUMN "public"."push_subscriptions"."created_at" IS 'Data e hora de criação da inscrição push.';
-
-
-
-COMMENT ON COLUMN "public"."push_subscriptions"."updated_at" IS 'Data e hora da última atualização da inscrição push.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."qa_image_coverage_log" (
     "id" bigint NOT NULL,
     "ran_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -86563,10 +82526,6 @@ CREATE TABLE IF NOT EXISTS "public"."qa_image_coverage_log" (
 
 
 ALTER TABLE "public"."qa_image_coverage_log" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."qa_image_coverage_log" IS 'Snapshots de varreduras de cobertura/qualidade de imagens, com contagens críticas, itens sem normalização e amostra de diagnóstico.';
-
 
 
 ALTER TABLE "public"."qa_image_coverage_log" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
@@ -86605,33 +82564,6 @@ CREATE TABLE IF NOT EXISTS "public"."query_telemetry" (
 ALTER TABLE "public"."query_telemetry" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."query_telemetry" IS 'Telemetria agregada de operações de banco/RPC, incluindo duração, contagem, paginação, cache, cold start e erros para identificar consultas lentas ou falhas.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."quote_comments" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "quote_id" "uuid" NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "parent_id" "uuid",
-    "content" "text" NOT NULL,
-    "is_edited" boolean DEFAULT false NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "quote_comments_content_length_check" CHECK ((("char_length"("btrim"("content")) >= 1) AND ("char_length"("btrim"("content")) <= 5000))),
-    CONSTRAINT "quote_comments_not_self_parent_check" CHECK (("parent_id" IS DISTINCT FROM "id"))
-);
-
-ALTER TABLE ONLY "public"."quote_comments" FORCE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."quote_comments" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."quote_comments" IS 'Quote-scoped internal comments. Visibility inherits quotes RLS; mutations require authorship. Root comments with replies cannot be deleted.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."quote_drafts" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -86641,10 +82573,6 @@ CREATE TABLE IF NOT EXISTS "public"."quote_drafts" (
 
 
 ALTER TABLE "public"."quote_drafts" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."quote_drafts" IS 'Rascunhos de cotação por usuário, armazenados como JSONB antes de serem persistidos como registro definitivo em public.quotes.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."quote_history" (
@@ -86750,30 +82678,6 @@ ALTER TABLE ONLY "public"."quote_items" REPLICA IDENTITY FULL;
 ALTER TABLE "public"."quote_items" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."quote_items" IS 'Linhas de produtos incluídas em um orçamento. Um item pode vincular-se opcionalmente a public.products e public.product_variants; campos textuais guardam snapshots para manter a proposta estável. Personalizações e embalagens opcionais são registradas separadamente ou por seus campos próprios.';
-
-
-
-COMMENT ON COLUMN "public"."quote_items"."product_id" IS 'Vínculo opcional com public.products.id (FK existente). Pode ser NULL para item manual/sem produto de catálogo; product_name, product_sku, product_description e product_image_url guardam o snapshot comercial do item.';
-
-
-
-COMMENT ON COLUMN "public"."quote_items"."personalization_cost" IS 'Valor monetário de personalização associado ao item do orçamento, em BRL (reais com centavos). Não confundir com frete ou impostos.';
-
-
-
-COMMENT ON COLUMN "public"."quote_items"."unit_price" IS 'Preço unitário comercial do produto no orçamento, em BRL (reais com centavos), sem frete e sem impostos. Não armazenar centavos como inteiro.';
-
-
-
-COMMENT ON COLUMN "public"."quote_items"."discount_amount" IS 'Valor do desconto aplicado especificamente a esta linha, em BRL (reais com centavos); distinto do desconto global em quotes.discount_amount.';
-
-
-
-COMMENT ON COLUMN "public"."quote_items"."subtotal" IS 'Valor da linha do orçamento em BRL (reais com centavos), conforme cálculo da aplicação. Não repetir frete ou impostos do cabeçalho do orçamento.';
-
-
-
 COMMENT ON COLUMN "public"."quote_items"."sort_order" IS 'Ordem de apresentação. Coexiste com display_order legacy — código novo usa sort_order.';
 
 
@@ -86794,7 +82698,7 @@ COMMENT ON COLUMN "public"."quote_items"."selected_packaging_name" IS 'Snapshot 
 
 
 
-COMMENT ON COLUMN "public"."quote_items"."selected_packaging_unit_cost" IS 'Custo unitário snapshot da embalagem opcional escolhida, em BRL (reais com centavos). Mantém o custo observado na escolha, não o preço de venda do produto principal.';
+COMMENT ON COLUMN "public"."quote_items"."selected_packaging_unit_cost" IS 'Custo unitario da embalagem opcional no momento da escolha (snapshot).';
 
 
 
@@ -86835,35 +82739,19 @@ CREATE TABLE IF NOT EXISTS "public"."quote_templates" (
 ALTER TABLE "public"."quote_templates" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."quote_templates" IS 'Modelos reutilizáveis de orçamento por vendedor ou sistema. Podem pré-preencher itens, condições comerciais, pagamento, prazo e modalidade/custo de frete; revisar preço, desconto, estoque e disponibilidade antes de aplicar a uma nova cotação. Schema unificado na Wave 3.3.C.1.';
+COMMENT ON TABLE "public"."quote_templates" IS 'Wave 3.3.C.1 2026-05-22: unificado (seller-owned + system templates). seller_id opcional, suporta ambos os usos.';
 
 
 
-COMMENT ON COLUMN "public"."quote_templates"."payment_terms" IS 'Condição padrão de pagamento em texto livre. Formatos recomendados: avista, N dias, N/N/... dias ou sob consulta. Ajustar ao negociar; não é enum nem possui CHECK.';
+COMMENT ON COLUMN "public"."quote_templates"."shipping_type" IS 'FIX-07 (2026-06-23): Campo adicionado para restaurar modalidade de frete ao aplicar template.';
 
 
 
-COMMENT ON COLUMN "public"."quote_templates"."delivery_time" IS 'Prazo padrão prometido em texto para o template: imediato, N dias úteis, N a M dias úteis ou sob consulta. Rever/confirmar antes de aplicar ao orçamento.';
+COMMENT ON COLUMN "public"."quote_templates"."payment_method" IS 'FIX-07 (2026-06-23): Campo adicionado para restaurar forma de pagamento ao aplicar template.';
 
 
 
-COMMENT ON COLUMN "public"."quote_templates"."discount_percent" IS 'Percentual de desconto padrão do template (percentual, não valor monetário). O valor em reais correspondente é registrado separadamente em discount_amount.';
-
-
-
-COMMENT ON COLUMN "public"."quote_templates"."discount_amount" IS 'Valor monetário de desconto padrão do template em BRL (reais com centavos), distinto de discount_percent.';
-
-
-
-COMMENT ON COLUMN "public"."quote_templates"."shipping_type" IS 'Modalidade/responsabilidade de frete padrão do template. Valores permitidos pelo CHECK: cif, fob e fob_pre (FOB com custo pré-negociado). Não representa o meio de transporte.';
-
-
-
-COMMENT ON COLUMN "public"."quote_templates"."payment_method" IS 'Forma de pagamento padrão a preencher ao aplicar o template. Vocabulário recomendado: pix, boleto, credit_card, bank_transfer, cash ou other; usar códigos minúsculos. Documentação apenas, sem CHECK.';
-
-
-
-COMMENT ON COLUMN "public"."quote_templates"."shipping_cost" IS 'Custo de frete padrão do template em BRL (reais com centavos), especialmente para custo FOB pré-negociado; não é preço unitário de produto.';
+COMMENT ON COLUMN "public"."quote_templates"."shipping_cost" IS 'FIX-07 (2026-06-23): Campo adicionado para restaurar custo de frete FOB pré-negociado ao aplicar template.';
 
 
 
@@ -86879,10 +82767,6 @@ CREATE TABLE IF NOT EXISTS "public"."quote_versions" (
 
 
 ALTER TABLE "public"."quote_versions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."quote_versions" IS 'Snapshots imutáveis de versões de um orçamento, associados a quotes.id e numerados por version_number. snapshot registra o estado capturado; change_summary descreve a alteração que originou a versão.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."ramo_atividade" (
@@ -86938,10 +82822,6 @@ CREATE TABLE IF NOT EXISTS "public"."recently_viewed_products" (
 ALTER TABLE "public"."recently_viewed_products" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."recently_viewed_products" IS 'Histórico de produtos visualizados por usuário, ordenável por viewed_at para compor a seção de visualizações recentes.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."request_rate_limits" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "identifier" "text" NOT NULL,
@@ -86956,10 +82836,6 @@ WITH ("autovacuum_vacuum_scale_factor"='0.03');
 
 
 ALTER TABLE "public"."request_rate_limits" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."request_rate_limits" IS 'Contadores de rate limit por identificador e endpoint, com janela temporal e bloqueio opcional. Dados operacionais transitórios usados para limitar requisições.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."rls_denial_log" (
@@ -86986,10 +82862,6 @@ CREATE TABLE IF NOT EXISTS "public"."rls_denial_log" (
 ALTER TABLE "public"."rls_denial_log" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."rls_denial_log" IS 'Registro de negações de acesso por Row Level Security, com usuário, objeto, operação, endpoint, erro e contexto de diagnóstico. Tratar campos de IP, e-mail e agente de usuário como dados sensíveis.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."role_migration_batches" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "label" "text" NOT NULL,
@@ -87009,10 +82881,6 @@ CREATE TABLE IF NOT EXISTS "public"."role_migration_batches" (
 
 
 ALTER TABLE "public"."role_migration_batches" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."role_migration_batches" IS 'Lotes de migração de papéis de usuários, com motivo, responsável, modo dry-run, status, totais e duração.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."role_migration_items" (
@@ -87035,10 +82903,6 @@ CREATE TABLE IF NOT EXISTS "public"."role_migration_items" (
 ALTER TABLE "public"."role_migration_items" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."role_migration_items" IS 'Ações individuais de migração de papel por usuário dentro de um lote, com papel anterior/novo, operação, resultado e erro.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."role_permissions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "role" "public"."app_role" NOT NULL,
@@ -87048,26 +82912,6 @@ CREATE TABLE IF NOT EXISTS "public"."role_permissions" (
 
 
 ALTER TABLE "public"."role_permissions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."role_permissions" IS 'Associa papéis de aplicação às permissões concedidas a cada papel.';
-
-
-
-COMMENT ON COLUMN "public"."role_permissions"."id" IS 'Identificador UUID do vínculo entre papel e permissão.';
-
-
-
-COMMENT ON COLUMN "public"."role_permissions"."role" IS 'Papel de aplicação ao qual a permissão é concedida.';
-
-
-
-COMMENT ON COLUMN "public"."role_permissions"."permission_code" IS 'Código da permissão concedida ao papel.';
-
-
-
-COMMENT ON COLUMN "public"."role_permissions"."created_at" IS 'Data e hora de criação do vínculo.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."roles" (
@@ -87082,22 +82926,6 @@ ALTER TABLE "public"."roles" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."roles" IS 'Registro de roles para a tela admin (RolesPage). Semeado do enum app_role.';
-
-
-
-COMMENT ON COLUMN "public"."roles"."id" IS 'Identificador UUID do papel exibido na tela administrativa.';
-
-
-
-COMMENT ON COLUMN "public"."roles"."name" IS 'Nome do papel.';
-
-
-
-COMMENT ON COLUMN "public"."roles"."description" IS 'Descrição legível do papel.';
-
-
-
-COMMENT ON COLUMN "public"."roles"."created_at" IS 'Data e hora de criação do registro do papel.';
 
 
 
@@ -87146,41 +82974,6 @@ CREATE TABLE IF NOT EXISTS "public"."saved_filters" (
 ALTER TABLE "public"."saved_filters" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."saved_filters" IS 'Filtros salvos pelo usuário para reutilização. filter_config guarda a definição estruturada do filtro; category, description, icon e color são metadados de organização/apresentação.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."saved_stock_views" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "name" "text" NOT NULL,
-    "description" "text",
-    "filters" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
-    "is_pinned" boolean DEFAULT false NOT NULL,
-    "use_count" integer DEFAULT 0 NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    CONSTRAINT "saved_stock_views_filters_object_check" CHECK (("jsonb_typeof"("filters") = 'object'::"text")),
-    CONSTRAINT "saved_stock_views_name_len_check" CHECK ((("char_length"("btrim"("name")) >= 1) AND ("char_length"("btrim"("name")) <= 80))),
-    CONSTRAINT "saved_stock_views_use_count_check" CHECK (("use_count" >= 0))
-);
-
-
-ALTER TABLE "public"."saved_stock_views" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."saved_stock_views" IS 'Views salvas do painel de estoque: nome, filtros (jsonb), descricao, fixacao e contador de uso, por usuario autenticado.';
-
-
-
-COMMENT ON COLUMN "public"."saved_stock_views"."filters" IS 'Filtros do painel /estoque serializados: {"activeLevel": <nivel EMA|null>}; schema validado em src/lib/stock/saved-views.ts.';
-
-
-
-COMMENT ON COLUMN "public"."saved_stock_views"."use_count" IS 'Quantas vezes o operador aplicou a view; incrementado pela UI do menu de views salvas.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."saved_trends_views" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -87192,10 +82985,6 @@ CREATE TABLE IF NOT EXISTS "public"."saved_trends_views" (
 
 
 ALTER TABLE "public"."saved_trends_views" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."saved_trends_views" IS 'Visões de tendências salvas por usuário, com nome e filtros JSONB para reabrir uma análise configurada.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."scheduled_reports" (
@@ -87217,10 +83006,6 @@ CREATE TABLE IF NOT EXISTS "public"."scheduled_reports" (
 
 
 ALTER TABLE "public"."scheduled_reports" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."scheduled_reports" IS 'Relatórios agendados por usuário, com tipo, frequência, destinatário, filtros e próximo horário de execução.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."schema_drift_allowlist" (
@@ -87346,10 +83131,6 @@ CREATE TABLE IF NOT EXISTS "public"."search_analytics" (
 ALTER TABLE "public"."search_analytics" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."search_analytics" IS 'Eventos agregáveis de busca, com termo, contexto, quantidade de resultados e vendedor associado quando disponível.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."search_queries" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid",
@@ -87364,10 +83145,6 @@ CREATE TABLE IF NOT EXISTS "public"."search_queries" (
 ALTER TABLE "public"."search_queries" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."search_queries" IS 'Histórico de consultas de busca, filtros aplicados, quantidade de resultados e eventual produto clicado. Uso analítico/UX; não é fonte de eventos de busca do catálogo em tempo real.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."secret_rotation_log" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "secret_name" "text" NOT NULL,
@@ -87379,8 +83156,6 @@ CREATE TABLE IF NOT EXISTS "public"."secret_rotation_log" (
     "rotated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     CONSTRAINT "secret_rotation_log_action_type_check" CHECK (("action_type" = ANY (ARRAY['set'::"text", 'rotate'::"text"])))
 );
-
-ALTER TABLE ONLY "public"."secret_rotation_log" FORCE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."secret_rotation_log" OWNER TO "postgres";
@@ -87401,10 +83176,6 @@ CREATE TABLE IF NOT EXISTS "public"."security_settings" (
 
 
 ALTER TABLE "public"."security_settings" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."security_settings" IS 'Configurações de segurança em formato chave/valor JSONB. Alterações devem ser restritas e auditadas; documentar em cada registro o escopo e os efeitos da configuração.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."seller_cart_items" (
@@ -87431,10 +83202,6 @@ CREATE TABLE IF NOT EXISTS "public"."seller_cart_items" (
 ALTER TABLE "public"."seller_cart_items" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."seller_cart_items" IS 'Linhas de produto de um carrinho do vendedor. Guarda snapshots de nome, SKU, imagem, preço unitário, quantidade, cor e observações; cart_id liga ao cabeçalho.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."seller_carts" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "seller_id" "uuid" NOT NULL,
@@ -87453,10 +83220,6 @@ CREATE TABLE IF NOT EXISTS "public"."seller_carts" (
 
 
 ALTER TABLE "public"."seller_carts" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."seller_carts" IS 'Carrinhos de trabalho de um vendedor associados a uma empresa cliente, com estado de preparação, prazo de envio, notas e versionamento otimista.';
-
 
 
 COMMENT ON COLUMN "public"."seller_carts"."shipping_deadline" IS 'Prazo p/ envio: data limite (DATE) para enviar o pedido ao cliente. Null quando não definido.';
@@ -87541,124 +83304,6 @@ COMMENT ON TABLE "public"."seo_redirects" IS 'Redirects 301/302 para manter link
 
 
 
-CREATE TABLE IF NOT EXISTS "public"."shipping_boxes" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "code" "text" NOT NULL,
-    "name" "text" NOT NULL,
-    "outer_height_cm" numeric(8,2) NOT NULL,
-    "outer_width_cm" numeric(8,2) NOT NULL,
-    "outer_length_cm" numeric(8,2) NOT NULL,
-    "wall_thickness_mm" integer DEFAULT 3 NOT NULL,
-    "inner_height_cm" numeric(8,2) GENERATED ALWAYS AS (("outer_height_cm" - ((("wall_thickness_mm" * 2))::numeric / 10.0))) STORED,
-    "inner_width_cm" numeric(8,2) GENERATED ALWAYS AS (("outer_width_cm" - ((("wall_thickness_mm" * 2))::numeric / 10.0))) STORED,
-    "inner_length_cm" numeric(8,2) GENERATED ALWAYS AS (("outer_length_cm" - ((("wall_thickness_mm" * 2))::numeric / 10.0))) STORED,
-    "empty_weight_g" integer DEFAULT 0 NOT NULL,
-    "max_weight_g" integer NOT NULL,
-    "fill_factor" numeric(3,2) DEFAULT 0.90 NOT NULL,
-    "is_active" boolean DEFAULT true NOT NULL,
-    "sort_order" integer DEFAULT 0 NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "deleted_at" timestamp with time zone,
-    CONSTRAINT "shipping_boxes_check" CHECK (("max_weight_g" > "empty_weight_g")),
-    CONSTRAINT "shipping_boxes_code_format" CHECK ((("code" = "upper"("btrim"("code"))) AND ("code" ~ '^[A-Z0-9][A-Z0-9_-]{0,9}$'::"text"))),
-    CONSTRAINT "shipping_boxes_empty_weight_g_check" CHECK (("empty_weight_g" >= 0)),
-    CONSTRAINT "shipping_boxes_fill_factor_check" CHECK ((("fill_factor" >= 0.50) AND ("fill_factor" <= 1.00))),
-    CONSTRAINT "shipping_boxes_inner_height_positive" CHECK (("inner_height_cm" > (0)::numeric)),
-    CONSTRAINT "shipping_boxes_inner_length_positive" CHECK (("inner_length_cm" > (0)::numeric)),
-    CONSTRAINT "shipping_boxes_inner_width_positive" CHECK (("inner_width_cm" > (0)::numeric)),
-    CONSTRAINT "shipping_boxes_max_weight_g_ceiling" CHECK (("max_weight_g" <= 100000)),
-    CONSTRAINT "shipping_boxes_name_format" CHECK ((("name" = "btrim"("name", (' 	
-'::"text" || "chr"(160)))) AND ("name" <> ''::"text") AND ("char_length"("name") <= 80))),
-    CONSTRAINT "shipping_boxes_outer_height_cm_check" CHECK (("outer_height_cm" > (0)::numeric)),
-    CONSTRAINT "shipping_boxes_outer_height_cm_range" CHECK ((("outer_height_cm" >= 0.01) AND ("outer_height_cm" <= (300)::numeric))),
-    CONSTRAINT "shipping_boxes_outer_length_cm_check" CHECK (("outer_length_cm" > (0)::numeric)),
-    CONSTRAINT "shipping_boxes_outer_length_cm_range" CHECK ((("outer_length_cm" >= 0.01) AND ("outer_length_cm" <= (300)::numeric))),
-    CONSTRAINT "shipping_boxes_outer_width_cm_check" CHECK (("outer_width_cm" > (0)::numeric)),
-    CONSTRAINT "shipping_boxes_outer_width_cm_range" CHECK ((("outer_width_cm" >= 0.01) AND ("outer_width_cm" <= (300)::numeric))),
-    CONSTRAINT "shipping_boxes_wall_thickness_mm_check" CHECK ((("wall_thickness_mm" >= 1) AND ("wall_thickness_mm" <= 20)))
-);
-
-
-ALTER TABLE "public"."shipping_boxes" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."shipping_boxes" IS 'Caixas de transporte padrão da empresa. O motor de frete (src/lib/freight) empacota as peças nestas caixas; a caixa master do fornecedor é ignorada para frete.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."id" IS 'Identificador da caixa.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."code" IS 'Código curto como a expedição chama a caixa (P, M, G, GG). Único entre as caixas não excluídas.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."name" IS 'Nome da caixa para exibição no admin.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."outer_height_cm" IS 'Altura EXTERNA em cm. É a medida que o admin digita e a que a transportadora cuba.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."outer_width_cm" IS 'Largura EXTERNA em cm.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."outer_length_cm" IS 'Comprimento EXTERNO em cm.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."wall_thickness_mm" IS 'Espessura de UMA parede de papelão, em mm. Padrão 3. A medida interna desconta duas por eixo.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."inner_height_cm" IS 'Altura INTERNA em cm, gerada: externa − 2 × espessura. Somente leitura — é a medida que recebe carga.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."inner_width_cm" IS 'Largura INTERNA em cm, gerada: externa − 2 × espessura. Somente leitura.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."inner_length_cm" IS 'Comprimento INTERNO em cm, gerado: externo − 2 × espessura. Somente leitura.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."empty_weight_g" IS 'Peso da caixa vazia em gramas. Conta contra max_weight_g. Zero por decisão do dono nas quatro caixas atuais.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."max_weight_g" IS 'Peso máximo TOTAL do volume em gramas (caixa + carga). A carga útil é max_weight_g − empty_weight_g.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."fill_factor" IS 'Fração do volume interno considerada aproveitável (0,50 a 1,00). Padrão 0,90: nenhum empacotamento real preenche 100%.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."is_active" IS 'Caixa disponível para o cálculo. Falso tira a caixa do plano sem apagar o histórico.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."sort_order" IS 'Ordem de exibição no admin. Não afeta o cálculo, que ordena por volume interno.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."created_at" IS 'Criação do registro.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."updated_at" IS 'Última alteração, mantida pelo trigger set_shipping_boxes_updated_at.';
-
-
-
-COMMENT ON COLUMN "public"."shipping_boxes"."deleted_at" IS 'Exclusão lógica. Nulo = caixa viva.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."simulator_wizard_drafts" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -87673,10 +83318,6 @@ CREATE TABLE IF NOT EXISTS "public"."simulator_wizard_drafts" (
 
 
 ALTER TABLE "public"."simulator_wizard_drafts" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."simulator_wizard_drafts" IS 'Rascunhos do assistente de simulação de produto, com dados do produto, quantidade, personalizações e etapa atual do fluxo em JSONB.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."sm_category_pages" (
@@ -87773,10 +83414,6 @@ CREATE TABLE IF NOT EXISTS "public"."sm_worker_partitions" (
 
 
 ALTER TABLE "public"."sm_worker_partitions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."sm_worker_partitions" IS 'Controle de partições de trabalho dos workers Só Marcas. Registra contagens de SKUs/imagens, erros, estado e timestamps de execução por worker_id.';
-
 
 
 CREATE SEQUENCE IF NOT EXISTS "public"."sm_worker_partitions_id_seq"
@@ -87989,10 +83626,6 @@ CREATE TABLE IF NOT EXISTS "public"."spot_health_log" (
 ALTER TABLE "public"."spot_health_log" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."spot_health_log" IS 'Snapshots de saúde do catálogo SPOT, agregando cobertura de produtos/imagens e estado de vídeos/importação para acompanhamento operacional.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."spot_typecode_map" (
     "legacy_code" "text" NOT NULL,
     "canonical_code" "text" NOT NULL,
@@ -88026,10 +83659,6 @@ CREATE TABLE IF NOT EXISTS "public"."step_up_audit_log" (
 ALTER TABLE "public"."step_up_audit_log" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."step_up_audit_log" IS 'Auditoria de verificações step-up para ações administrativas de alto risco, registrando ação, challenge/token associados e metadados de contexto; não armazenar segredos em metadata.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."step_up_challenges" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -88051,10 +83680,6 @@ CREATE TABLE IF NOT EXISTS "public"."step_up_challenges" (
 ALTER TABLE "public"."step_up_challenges" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."step_up_challenges" IS 'Desafios temporários de autenticação reforçada para ações privilegiadas. Guarda somente hash do OTP e estado/limites de verificação, não o código em texto claro.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."step_up_tokens" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -88068,14 +83693,8 @@ CREATE TABLE IF NOT EXISTS "public"."step_up_tokens" (
     "consumed_at" timestamp with time zone
 );
 
-ALTER TABLE ONLY "public"."step_up_tokens" FORCE ROW LEVEL SECURITY;
-
 
 ALTER TABLE "public"."step_up_tokens" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."step_up_tokens" IS 'Tokens de curta duração para autorizar ações step-up. Armazena hash do token, desafio, ação-alvo, consumo e expiração; nunca guardar o token em claro.';
-
 
 
 ALTER TABLE "public"."stock_daily_summary" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
@@ -88086,26 +83705,6 @@ ALTER TABLE "public"."stock_daily_summary" ALTER COLUMN "id" ADD GENERATED ALWAY
     NO MAXVALUE
     CACHE 1
 );
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."stock_notes" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "variant_id" "uuid" NOT NULL,
-    "supplier_id" "uuid",
-    "created_by" "uuid" NOT NULL,
-    "note" "text" NOT NULL,
-    "is_pinned" boolean DEFAULT false NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "deleted_at" timestamp with time zone
-);
-
-
-ALTER TABLE "public"."stock_notes" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."stock_notes" IS 'Notas operacionais associadas a uma variante e opcionalmente a um fornecedor, com autoria, fixação e exclusão lógica.';
 
 
 
@@ -88138,86 +83737,6 @@ ALTER TABLE "public"."stock_snapshots" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."stock_snapshots" IS 'Camada 1: Snapshots brutos de mudanças de estoque e preço dos fornecedores. Retenção: 14 dias. Capturado automaticamente via trigger em variant_supplier_sources.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."id" IS 'Identificador sequencial do snapshot de estoque ou preço.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."variant_supplier_source_id" IS 'Registro de variante e fornecedor associado ao snapshot.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."supplier_id" IS 'Fornecedor associado ao snapshot.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."supplier_branch_id" IS 'Filial do fornecedor associada ao snapshot, quando informada.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."variant_id" IS 'Variante associada ao snapshot.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."product_id" IS 'Produto associado à variante do snapshot.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."stock_main_old" IS 'Estoque no depósito principal antes da alteração registrada.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."stock_main_new" IS 'Estoque no depósito principal após a alteração registrada.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."stock_main_delta" IS 'Variação calculada do estoque principal: valor novo menos valor anterior.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."stock_other_old" IS 'Estoque em outros depósitos antes da alteração registrada.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."stock_other_new" IS 'Estoque em outros depósitos após a alteração registrada.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."stock_other_delta" IS 'Variação calculada do estoque em outros depósitos: valor novo menos valor anterior.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."stock_total_old" IS 'Estoque total anterior, calculado pela soma dos estoques principal e de outros depósitos.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."stock_total_new" IS 'Estoque total novo, calculado pela soma dos estoques principal e de outros depósitos.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."cost_price_old" IS 'Custo unitário anterior registrado para o fornecedor, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."cost_price_new" IS 'Custo unitário novo registrado para o fornecedor, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."cost_price_delta" IS 'Variação calculada do custo unitário: valor novo menos valor anterior, em reais (BRL). Pode incluir centavos.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."change_type" IS 'Tipo de alteração que originou o snapshot.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."captured_at" IS 'Data e hora em que a alteração foi registrada no snapshot.';
-
-
-
-COMMENT ON COLUMN "public"."stock_snapshots"."sync_source" IS 'Origem da sincronização que produziu o snapshot.';
 
 
 
@@ -88255,10 +83774,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_attribute_definitions" (
 
 
 ALTER TABLE "public"."supplier_attribute_definitions" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_attribute_definitions" IS 'Inventário de atributos descobertos na API de cada fornecedor, com chave/nome original, tipo, unidade, exemplos e payload. Registra se o atributo foi mapeado para o vocabulário interno.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."supplier_branches" (
@@ -88330,10 +83845,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_categories" (
 ALTER TABLE "public"."supplier_categories" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_categories" IS 'Categorias brutas recebidas dos fornecedores, com código, nome, código do pai, nível e payload original. O mapeamento para categorias canônicas da aplicação é mantido separadamente em supplier_category_mappings.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."supplier_category_mappings" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "supplier_category_id" "uuid" NOT NULL,
@@ -88384,10 +83895,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_colors" (
 ALTER TABLE "public"."supplier_colors" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_colors" IS 'Espelho por fornecedor das cores recebidas de APIs, incluindo códigos e payloads brutos. color_variation_id permite associar uma cor externa a public.color_variations.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."supplier_customization_options_raw" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "supplier_id" "uuid" NOT NULL,
@@ -88406,10 +83913,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_customization_options_raw" (
 
 
 ALTER TABLE "public"."supplier_customization_options_raw" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_customization_options_raw" IS 'Landing bruta de opções de personalização por produto/fornecedor. Preserva códigos de serviço/tabela, componente/local, custo e payload original antes da normalização.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."supplier_customization_raw" (
@@ -88435,7 +83938,7 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_customization_raw" (
 ALTER TABLE "public"."supplier_customization_raw" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_customization_raw" IS 'Bronze (layer) das tabelas de preço de gravação por fornecedor. Grão = table_code_option (catálogo-wide, ~289 para SPOT). A aplicabilidade por SKU permanece em supplier_products_raw.raw_data (CustomizationTables/Area1/TableCodes1...); raw_data preserva o payload de origem.';
+COMMENT ON TABLE "public"."supplier_customization_raw" IS 'Bronze (layer) das tabelas de preco de gravacao por fornecedor. Grao = table_code_option (catalogo-wide, ~289 p/ SPOT). Aplicabilidade por SKU ja vive em supplier_products_raw.raw_data (CustomizationTables/Area1/TableCodes1...).';
 
 
 
@@ -88557,7 +84060,7 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_materials" (
 ALTER TABLE "public"."supplier_materials" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_materials" IS 'Inventário de materiais expostos por APIs de fornecedores, preservando chave/nome e payload bruto. A normalização para materiais canônicos é registrada em public.material_equivalences; acesso público foi removido por política de segurança.';
+COMMENT ON TABLE "public"."supplier_materials" IS 'Bug RLS GRAVE corrigido na Etapa 6: supplier_materials_public_read liberava pra anon. Removida.';
 
 
 
@@ -88582,7 +84085,7 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_packagings" (
 ALTER TABLE "public"."supplier_packagings" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_packagings" IS 'Fornecedores que vendem cada embalagem. Registra código/nome no fornecedor, preço unitário, moeda, quantidade mínima, disponibilidade e prazo de entrega.';
+COMMENT ON TABLE "public"."supplier_packagings" IS 'Fornecedores que vendem cada embalagem';
 
 
 
@@ -88605,7 +84108,7 @@ COMMENT ON TABLE "public"."supplier_products_raw_history" IS 'Versões anteriore
 
 
 
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_default" (
+CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_07" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "raw_id" "uuid",
     "supplier_id" "uuid",
@@ -88616,11 +84119,7 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_default" (
 );
 
 
-ALTER TABLE "public"."supplier_products_raw_history_default" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_default" IS 'Rede de segurança E25: recebe linhas de supplier_products_raw_history com captured_at fora de qualquer partição mensal criada. Não deveria nunca acumular linhas se o cron supplier-history-partition-maintenance estiver funcionando. Monitorada pelo cron supplier-history-default-partition-alert (RAISE EXCEPTION se count > 0 — falha nativa e visível em cron.job_run_details, sem passar por fn_cron_safe_run).';
-
+ALTER TABLE "public"."supplier_products_raw_history_p2026_07" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_08" (
@@ -88637,10 +84136,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_08" (
 ALTER TABLE "public"."supplier_products_raw_history_p2026_08" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2026_08" IS 'Partição mensal de 2026-08 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_09" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "raw_id" "uuid",
@@ -88653,10 +84148,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_09" (
 
 
 ALTER TABLE "public"."supplier_products_raw_history_p2026_09" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2026_09" IS 'Partição mensal de 2026-09 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_10" (
@@ -88673,10 +84164,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_10" (
 ALTER TABLE "public"."supplier_products_raw_history_p2026_10" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2026_10" IS 'Partição mensal de 2026-10 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_11" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "raw_id" "uuid",
@@ -88689,10 +84176,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_11" (
 
 
 ALTER TABLE "public"."supplier_products_raw_history_p2026_11" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2026_11" IS 'Partição mensal de 2026-11 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_12" (
@@ -88709,10 +84192,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_12" (
 ALTER TABLE "public"."supplier_products_raw_history_p2026_12" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2026_12" IS 'Partição mensal de 2026-12 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_01" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "raw_id" "uuid",
@@ -88725,208 +84204,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_01" (
 
 
 ALTER TABLE "public"."supplier_products_raw_history_p2027_01" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_01" IS 'Partição mensal de 2027-01 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_02" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_02" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_02" IS 'Partição mensal de 2027-02 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_03" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_03" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_03" IS 'Partição mensal de 2027-03 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_04" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_04" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_04" IS 'Partição mensal de 2027-04 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_05" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_05" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_05" IS 'Partição mensal de 2027-05 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_06" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_06" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_06" IS 'Partição mensal de 2027-06 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_07" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_07" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_07" IS 'Partição mensal de 2027-07 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_08" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_08" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_08" IS 'Partição mensal de 2027-08 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_09" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_09" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_09" IS 'Partição mensal de 2027-09 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_10" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_10" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_10" IS 'Partição mensal de 2027-10 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_11" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_11" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_11" IS 'Partição mensal de 2027-11 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2027_12" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_12" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2027_12" IS 'Partição mensal de 2027-12 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."supplier_property_mappings" (
@@ -89035,10 +84312,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_subtype_category_map" (
 ALTER TABLE "public"."supplier_subtype_category_map" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_subtype_category_map" IS 'Mapeamento por fornecedor entre descrição/código de subtipo externo e categoria canônica public.categories, com método de correspondência e timestamps de manutenção.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."supplier_unit_conversions" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "supplier_id" "uuid",
@@ -89135,10 +84408,6 @@ CREATE TABLE IF NOT EXISTS "public"."supplier_video_requirements" (
 ALTER TABLE "public"."supplier_video_requirements" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."supplier_video_requirements" IS 'Requisitos técnicos de vídeo por fornecedor: dimensões mínimas/ideais, duração, tamanho máximo e formatos permitidos. Usado para validar vídeos antes de ingestão/publicação.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."system_changelog" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "executed_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -89213,10 +84482,6 @@ CREATE TABLE IF NOT EXISTS "public"."system_settings" (
 
 
 ALTER TABLE "public"."system_settings" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."system_settings" IS 'Configurações globais da aplicação em formato chave/valor JSONB, com registro de atualização. Usar description para documentar finalidade e formato esperado de cada chave.';
-
 
 
 COMMENT ON COLUMN "public"."system_settings"."description" IS 'Alinhado ao Lovable 2026-05-22 (Wave 3.1.B). Descricao legivel da configuracao.';
@@ -89372,47 +84637,7 @@ CREATE TABLE IF NOT EXISTS "public"."tags" (
 ALTER TABLE "public"."tags" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."tags" IS 'Catálogo de tags da aplicação, com escopo organizacional, nome/slug, cor e estado. A associação de tags a produtos é mantida em public.product_tags. Mantém também o contexto das correções de RLS registradas anteriormente.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."id" IS 'Identificador UUID da tag.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."organization_id" IS 'Organização à qual a tag pertence.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."name" IS 'Nome de exibição da tag.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."slug" IS 'Slug da tag para identificação em URLs ou integrações.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."color_hex" IS 'Cor da tag em formato hexadecimal, quando informada.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."description" IS 'Descrição da tag.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."usage_count" IS 'Contagem de usos da tag, mantida como valor agregado.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."is_active" IS 'Indica se a tag está ativa para uso.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."created_at" IS 'Data e hora de criação da tag.';
-
-
-
-COMMENT ON COLUMN "public"."tags"."updated_at" IS 'Data e hora da última atualização da tag.';
+COMMENT ON TABLE "public"."tags" IS 'Bug RLS corrigido na Etapa 6: removida tags_public_read que anulava _select_org.';
 
 
 
@@ -89433,58 +84658,6 @@ CREATE TABLE IF NOT EXISTS "public"."target_audiences" (
 
 
 ALTER TABLE "public"."target_audiences" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."target_audiences" IS 'Catálogo de públicos-alvo que podem ser associados a categorias e produtos.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."id" IS 'Identificador UUID do público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."organization_id" IS 'Organização à qual pertence o público-alvo, quando informado.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."name" IS 'Nome de exibição do público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."slug" IS 'Slug único do público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."description" IS 'Descrição do público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."category" IS 'Categoria de classificação do público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."icon_name" IS 'Nome do ícone usado para representar o público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."color_hex" IS 'Cor associada ao público-alvo em formato hexadecimal.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."display_order" IS 'Ordem de exibição do público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."is_active" IS 'Indica se o público-alvo está ativo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."created_at" IS 'Data e hora de criação do público-alvo.';
-
-
-
-COMMENT ON COLUMN "public"."target_audiences"."updated_at" IS 'Data e hora da última atualização do público-alvo.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."tecnicas_gravacao" (
@@ -89557,10 +84730,6 @@ CREATE TABLE IF NOT EXISTS "public"."user_comparisons" (
 ALTER TABLE "public"."user_comparisons" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."user_comparisons" IS 'Comparações de produtos salvas por usuário, com itens em JSONB e opções de compartilhamento público por token e validade.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."user_favorites" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -89592,10 +84761,6 @@ CREATE TABLE IF NOT EXISTS "public"."user_filter_presets" (
 ALTER TABLE "public"."user_filter_presets" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."user_filter_presets" IS 'Predefinições de filtros associadas a usuários. filters armazena os critérios JSON; is_global distingue presets compartilhados de presets pessoais.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."user_ip_allowlist" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -89610,18 +84775,13 @@ CREATE TABLE IF NOT EXISTS "public"."user_ip_allowlist" (
 ALTER TABLE "public"."user_ip_allowlist" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."user_ip_allowlist" IS 'Endereços IP autorizados individualmente por usuário. is_active permite desativar uma autorização sem remover o registro; esta lista é distinta da allowlist global.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."user_known_devices" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
     "fingerprint" "text" NOT NULL,
     "device_name" "text",
     "last_seen_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "is_trusted" boolean DEFAULT false NOT NULL
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
 );
 
 
@@ -89646,38 +84806,6 @@ CREATE TABLE IF NOT EXISTS "public"."user_notification_preferences" (
 ALTER TABLE "public"."user_notification_preferences" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."user_notification_preferences" IS 'Preferências individuais por usuário e categoria para notificações no aplicativo e por push.';
-
-
-
-COMMENT ON COLUMN "public"."user_notification_preferences"."id" IS 'Identificador UUID da preferência.';
-
-
-
-COMMENT ON COLUMN "public"."user_notification_preferences"."user_id" IS 'Usuário ao qual a preferência se aplica. Por padrão, recebe o identificador de auth.uid().';
-
-
-
-COMMENT ON COLUMN "public"."user_notification_preferences"."category" IS 'Categoria de notificação à qual esta preferência se aplica.';
-
-
-
-COMMENT ON COLUMN "public"."user_notification_preferences"."in_app_enabled" IS 'Indica se notificações da categoria podem aparecer no aplicativo.';
-
-
-
-COMMENT ON COLUMN "public"."user_notification_preferences"."push_enabled" IS 'Indica se notificações da categoria podem ser enviadas por push.';
-
-
-
-COMMENT ON COLUMN "public"."user_notification_preferences"."created_at" IS 'Data e hora de criação da preferência.';
-
-
-
-COMMENT ON COLUMN "public"."user_notification_preferences"."updated_at" IS 'Data e hora da última atualização da preferência.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."user_onboarding" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -89694,10 +84822,6 @@ CREATE TABLE IF NOT EXISTS "public"."user_onboarding" (
 ALTER TABLE "public"."user_onboarding" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."user_onboarding" IS 'Estado de onboarding por usuário, incluindo progresso, etapas concluídas e timestamps de início/conclusão. user_id identifica a conta Supabase Auth.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."user_organizations" (
     "organization_id" "uuid" NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -89710,27 +84834,7 @@ CREATE TABLE IF NOT EXISTS "public"."user_organizations" (
 ALTER TABLE "public"."user_organizations" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."user_organizations" IS 'Associação canônica entre contas Auth e organizações, com papel owner/admin/member. Usada por helpers de autorização organizacional; não confundir com public.organization_members, que mantém outro contrato de aplicação.';
-
-
-
-COMMENT ON COLUMN "public"."user_organizations"."organization_id" IS 'Organização à qual o usuário pertence.';
-
-
-
-COMMENT ON COLUMN "public"."user_organizations"."user_id" IS 'Identificador do usuário associado à organização.';
-
-
-
-COMMENT ON COLUMN "public"."user_organizations"."role" IS 'Papel do usuário dentro da organização: owner, admin ou member.';
-
-
-
-COMMENT ON COLUMN "public"."user_organizations"."created_at" IS 'Data e hora de criação do vínculo entre usuário e organização.';
-
-
-
-COMMENT ON COLUMN "public"."user_organizations"."updated_at" IS 'Data e hora da última atualização do vínculo.';
+COMMENT ON TABLE "public"."user_organizations" IS 'Membership user→organização. Backfill na Etapa 6 com 4 users na org única (5db5aee1...). Necessário pras funções user_belongs_to_org/is_org_owner_or_admin retornarem true.';
 
 
 
@@ -89748,10 +84852,6 @@ CREATE TABLE IF NOT EXISTS "public"."user_preferences" (
 ALTER TABLE "public"."user_preferences" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."user_preferences" IS 'Preferências de interface e análise por usuário, incluindo pesos/ordem de colunas de comparação e estados de filtros em JSONB.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."user_roles" (
     "user_id" "uuid" NOT NULL,
     "role" "public"."app_role" NOT NULL,
@@ -89764,22 +84864,6 @@ ALTER TABLE "public"."user_roles" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."user_roles" IS 'Source of truth para autorização. Multi-role suportado (1 user pode ter dev+supervisor). PK composto (user_id, role).';
-
-
-
-COMMENT ON COLUMN "public"."user_roles"."user_id" IS 'Identificador da conta de usuário à qual o papel foi concedido.';
-
-
-
-COMMENT ON COLUMN "public"."user_roles"."role" IS 'Papel de aplicação concedido ao usuário. Um usuário pode ter mais de um papel.';
-
-
-
-COMMENT ON COLUMN "public"."user_roles"."created_at" IS 'Data e hora em que o papel foi concedido.';
-
-
-
-COMMENT ON COLUMN "public"."user_roles"."granted_by" IS 'Usuário que concedeu o papel, quando registrado.';
 
 
 
@@ -89799,10 +84883,6 @@ CREATE TABLE IF NOT EXISTS "public"."user_search_history" (
 ALTER TABLE "public"."user_search_history" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."user_search_history" IS 'Histórico pessoal de consultas de busca de um usuário, com tipo, contagem de resultados, metadados e opção de fixar consultas importantes.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."user_token_revocations" (
     "user_id" "uuid" NOT NULL,
     "revoked_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -89811,14 +84891,8 @@ CREATE TABLE IF NOT EXISTS "public"."user_token_revocations" (
     "reason" "text"
 );
 
-ALTER TABLE ONLY "public"."user_token_revocations" FORCE ROW LEVEL SECURITY;
-
 
 ALTER TABLE "public"."user_token_revocations" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."user_token_revocations" IS 'Marcadores de revogação de tokens por usuário, com instante, JTI, expiração e motivo. Usado para invalidar sessões/tokens emitidos anteriormente.';
-
 
 
 CREATE OR REPLACE VIEW "public"."v_ai_function_routing_effective" WITH ("security_invoker"='true') AS
@@ -90445,193 +85519,6 @@ CREATE OR REPLACE VIEW "public"."v_commemorative_dates_with_colors" WITH ("secur
 ALTER VIEW "public"."v_commemorative_dates_with_colors" OWNER TO "postgres";
 
 
-CREATE OR REPLACE VIEW "public"."v_compras_catalogo" AS
- SELECT "p"."id" AS "pim_product_id",
-    "v"."id" AS "pim_variant_id",
-    "p"."sku",
-    "p"."sku_promo",
-    "p"."name",
-    "p"."supplier_id",
-    "s"."code" AS "supplier_code",
-    "s"."name" AS "supplier_name",
-    COALESCE("v"."supplier_sku", "p"."supplier_reference") AS "supplier_reference",
-    "p"."supplier_external_id",
-    "p"."cost_price",
-    "p"."sale_price",
-    "p"."suggested_price",
-    "p"."ipi_rate",
-    "p"."ncm_code",
-    "p"."min_quantity",
-    "p"."min_order_quantity",
-    "s"."min_order_value",
-    COALESCE("v"."stock_quantity", "p"."stock_quantity") AS "stock_quantity",
-    "p"."is_stockout",
-    "p"."last_stock_update_at",
-    "p"."xbz_stock_reliability_text",
-    "v"."color_id",
-    "v"."color_name",
-    "v"."color_code",
-    "v"."color_hex",
-    "v"."size_code",
-    COALESCE("p"."primary_image_url", "p"."primary_image_fallback_url") AS "image_url",
-    "p"."lead_time_days",
-    "p"."price_updated_at",
-    "p"."price_verified_at",
-    "p"."price_freshness_threshold_days",
-    "p"."updated_at"
-   FROM (("public"."products" "p"
-     JOIN "public"."suppliers" "s" ON (("s"."id" = "p"."supplier_id")))
-     LEFT JOIN "public"."product_variants" "v" ON ((("v"."product_id" = "p"."id") AND "v"."is_active")))
-  WHERE ("p"."is_active" AND (NOT COALESCE("p"."is_deleted", false)) AND "s"."active" AND "s"."is_product_supplier" AND (("auth"."uid"() IS NULL) OR "public"."can_view_all_sales"()));
-
-
-ALTER VIEW "public"."v_compras_catalogo" OWNER TO "postgres";
-
-
-COMMENT ON VIEW "public"."v_compras_catalogo" IS 'Catalogo canônico para o bridge PIM -> Promo Supply V2 (SECURITY DEFINER). Projeta cost_price/sale_price/suggested_price de proposito: useCatalogoPim.ts consome esses campos para recompra. O recorte e a projecao + o WHERE, nao o GRANT. NAO religar security_invoker=true.';
-
-
-
-CREATE OR REPLACE VIEW "public"."v_compras_precos_faixa" AS
- SELECT "pcp"."product_id" AS "pim_product_id",
-    NULL::"uuid" AS "pim_variant_id",
-    "band"."qty_min",
-    ("lead"("band"."qty_min") OVER (PARTITION BY "pcp"."id" ORDER BY "band"."ord") - 1) AS "qty_max",
-    "band"."unit_cost",
-    NULL::numeric AS "unit_price",
-    'spot_customization'::"text" AS "source",
-    "pcp"."service_code",
-    "pcp"."table_code",
-    "pcp"."component",
-    "pcp"."location",
-    "pcp"."handling_cost",
-    "pcp"."table_max_area_cm2",
-    "pcp"."max_stitches",
-    "pcp"."hotspot",
-    "pcp"."currency"
-   FROM ("public"."product_customization_prices" "pcp"
-     CROSS JOIN LATERAL ( SELECT "t"."qty_min_val" AS "qty_min",
-            "t"."price_val" AS "unit_cost",
-            "t"."ord"
-           FROM UNNEST("pcp"."min_qty", "pcp"."price") WITH ORDINALITY "t"("qty_min_val", "price_val", "ord")) "band")
-  WHERE (("array_length"("pcp"."min_qty", 1) > 0) AND (("auth"."uid"() IS NULL) OR "public"."can_view_all_sales"()));
-
-
-ALTER VIEW "public"."v_compras_precos_faixa" OWNER TO "postgres";
-
-
-COMMENT ON VIEW "public"."v_compras_precos_faixa" IS 'Faixas de preco por quantidade para o bridge PIM (SECURITY DEFINER). Projeta unit_cost/unit_price de proposito (PimPrecoFaixa). NAO religar security_invoker=true.';
-
-
-
-CREATE OR REPLACE VIEW "public"."vw_variant_sale_prices" WITH ("security_invoker"='true') AS
- SELECT "pv"."id" AS "variant_id",
-    "pv"."product_id",
-    "pv"."sku",
-    "pv"."color_name",
-    "vss"."cost_price_1",
-    "vss"."cost_price_2",
-    "vss"."cost_price_3",
-    "vss"."cost_price_4",
-    "vss"."cost_price_5",
-    "vss"."min_qty_1",
-    "vss"."min_qty_2",
-    "vss"."min_qty_3",
-    "vss"."min_qty_4",
-    "vss"."min_qty_5",
-    COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) AS "markup_percent",
-    "round"(("vss"."cost_price_1" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_1",
-    "round"(("vss"."cost_price_2" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_2",
-    "round"(("vss"."cost_price_3" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_3",
-    "round"(("vss"."cost_price_4" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_4",
-    "round"(("vss"."cost_price_5" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_5"
-   FROM ((((("public"."product_variants" "pv"
-     JOIN "public"."variant_supplier_sources" "vss" ON ((("vss"."variant_id" = "pv"."id") AND ("vss"."is_preferred" = true))))
-     LEFT JOIN "public"."suppliers" "s" ON (("s"."id" = "vss"."supplier_id")))
-     LEFT JOIN "public"."markup_configurations" "mc_var" ON ((("mc_var"."variant_id" = "pv"."id") AND ("mc_var"."is_active" = true))))
-     LEFT JOIN "public"."markup_configurations" "mc_prod" ON ((("mc_prod"."product_id" = "pv"."product_id") AND ("mc_prod"."variant_id" IS NULL) AND ("mc_prod"."category_id" IS NULL) AND ("mc_prod"."is_active" = true))))
-     LEFT JOIN "public"."markup_configurations" "mc_cat" ON ((("mc_cat"."category_id" = ( SELECT "products"."category_id"
-           FROM "public"."products"
-          WHERE ("products"."id" = "pv"."product_id"))) AND ("mc_cat"."product_id" IS NULL) AND ("mc_cat"."variant_id" IS NULL) AND ("mc_cat"."is_active" = true))))
-  WHERE ("pv"."is_active" = true);
-
-
-ALTER VIEW "public"."vw_variant_sale_prices" OWNER TO "postgres";
-
-
-CREATE OR REPLACE VIEW "public"."v_compras_precos_variante" AS
- SELECT "pim_product_id",
-    "pim_variant_id",
-    "tier",
-    "qty_min",
-    "qty_max",
-    "unit_cost",
-    "unit_price",
-    "source"
-   FROM ( SELECT "vw_variant_sale_prices"."product_id" AS "pim_product_id",
-            "vw_variant_sale_prices"."variant_id" AS "pim_variant_id",
-            1 AS "tier",
-            "vw_variant_sale_prices"."min_qty_1" AS "qty_min",
-            ("vw_variant_sale_prices"."min_qty_2" - 1) AS "qty_max",
-            "vw_variant_sale_prices"."cost_price_1" AS "unit_cost",
-            "vw_variant_sale_prices"."sale_price_1" AS "unit_price",
-            'vw_variant_sale_prices'::"text" AS "source"
-           FROM "public"."vw_variant_sale_prices"
-          WHERE ("vw_variant_sale_prices"."min_qty_1" IS NOT NULL)
-        UNION ALL
-         SELECT "vw_variant_sale_prices"."product_id" AS "pim_product_id",
-            "vw_variant_sale_prices"."variant_id" AS "pim_variant_id",
-            2 AS "tier",
-            "vw_variant_sale_prices"."min_qty_2" AS "qty_min",
-            ("vw_variant_sale_prices"."min_qty_3" - 1) AS "qty_max",
-            "vw_variant_sale_prices"."cost_price_2" AS "unit_cost",
-            "vw_variant_sale_prices"."sale_price_2" AS "unit_price",
-            'vw_variant_sale_prices'::"text" AS "source"
-           FROM "public"."vw_variant_sale_prices"
-          WHERE ("vw_variant_sale_prices"."min_qty_2" IS NOT NULL)
-        UNION ALL
-         SELECT "vw_variant_sale_prices"."product_id" AS "pim_product_id",
-            "vw_variant_sale_prices"."variant_id" AS "pim_variant_id",
-            3 AS "tier",
-            "vw_variant_sale_prices"."min_qty_3" AS "qty_min",
-            ("vw_variant_sale_prices"."min_qty_4" - 1) AS "qty_max",
-            "vw_variant_sale_prices"."cost_price_3" AS "unit_cost",
-            "vw_variant_sale_prices"."sale_price_3" AS "unit_price",
-            'vw_variant_sale_prices'::"text" AS "source"
-           FROM "public"."vw_variant_sale_prices"
-          WHERE ("vw_variant_sale_prices"."min_qty_3" IS NOT NULL)
-        UNION ALL
-         SELECT "vw_variant_sale_prices"."product_id" AS "pim_product_id",
-            "vw_variant_sale_prices"."variant_id" AS "pim_variant_id",
-            4 AS "tier",
-            "vw_variant_sale_prices"."min_qty_4" AS "qty_min",
-            ("vw_variant_sale_prices"."min_qty_5" - 1) AS "qty_max",
-            "vw_variant_sale_prices"."cost_price_4" AS "unit_cost",
-            "vw_variant_sale_prices"."sale_price_4" AS "unit_price",
-            'vw_variant_sale_prices'::"text" AS "source"
-           FROM "public"."vw_variant_sale_prices"
-          WHERE ("vw_variant_sale_prices"."min_qty_4" IS NOT NULL)
-        UNION ALL
-         SELECT "vw_variant_sale_prices"."product_id" AS "pim_product_id",
-            "vw_variant_sale_prices"."variant_id" AS "pim_variant_id",
-            5 AS "tier",
-            "vw_variant_sale_prices"."min_qty_5" AS "qty_min",
-            NULL::integer AS "qty_max",
-            "vw_variant_sale_prices"."cost_price_5" AS "unit_cost",
-            "vw_variant_sale_prices"."sale_price_5" AS "unit_price",
-            'vw_variant_sale_prices'::"text" AS "source"
-           FROM "public"."vw_variant_sale_prices"
-          WHERE ("vw_variant_sale_prices"."min_qty_5" IS NOT NULL)) "q"
-  WHERE (("auth"."uid"() IS NULL) OR "public"."can_view_all_sales"());
-
-
-ALTER VIEW "public"."v_compras_precos_variante" OWNER TO "postgres";
-
-
-COMMENT ON VIEW "public"."v_compras_precos_variante" IS 'Precos por variante para o bridge PIM (SECURITY DEFINER). Depende de vw_variant_sale_prices, que nao tem GRANT SELECT para anon. NAO religar security_invoker=true.';
-
-
-
 CREATE OR REPLACE VIEW "public"."v_connection_health" WITH ("security_invoker"='true') AS
  SELECT "captured_at",
     "total_conns",
@@ -90903,7 +85790,7 @@ CREATE OR REPLACE VIEW "public"."v_kill_switch_hits_summary" WITH ("security_inv
 ALTER VIEW "public"."v_kill_switch_hits_summary" OWNER TO "postgres";
 
 
-COMMENT ON VIEW "public"."v_kill_switch_hits_summary" IS 'Resumo de kill_switch_hits. SECURITY INVOKER: respeita RLS do caller (leitura só is_admin_or_above). SELECT para authenticated é intencional (20261112120200): não incluir em revogações de views admin.';
+COMMENT ON VIEW "public"."v_kill_switch_hits_summary" IS 'Resumo de kill_switch_hits. SECURITY INVOKER: respeita RLS do caller.';
 
 
 
@@ -91115,7 +86002,7 @@ CREATE OR REPLACE VIEW "public"."v_kit_component_media_public" WITH ("security_i
 ALTER VIEW "public"."v_kit_component_media_public" OWNER TO "postgres";
 
 
-COMMENT ON VIEW "public"."v_kit_component_media_public" IS 'Midias de componentes de kit (SECURITY DEFINER). NAO religar security_invoker=true: sem GRANT SELECT em product_kit_components o anon recebe 401 42501, e com GRANT passaria a ler componentes de produto inativo que esta view esconde. Regressao de 2026-11-22 revertida pela 20261122180000.';
+COMMENT ON VIEW "public"."v_kit_component_media_public" IS 'SECURITY DEFINER intencional (fix_version 20260717). Depende de products para filtro is_active. Colunas de output: kit_component_id, component_code/name, primary_image_url.';
 
 
 
@@ -91760,6 +86647,7 @@ CREATE OR REPLACE VIEW "public"."v_print_area_techniques_public" WITH ("security
     "technique_order",
     "is_active",
     "notes",
+    "unit_cost",
     "created_at",
     "updated_at"
    FROM "public"."print_area_techniques"
@@ -91767,10 +86655,6 @@ CREATE OR REPLACE VIEW "public"."v_print_area_techniques_public" WITH ("security
 
 
 ALTER VIEW "public"."v_print_area_techniques_public" OWNER TO "postgres";
-
-
-COMMENT ON VIEW "public"."v_print_area_techniques_public" IS 'Areas de gravacao publicas (geometria/ordem). NAO projeta unit_cost: custo de gravacao e dado interno (restaurado o contrato do bloco M4 de 20260611150000). security_invoker=true de proposito (P06, 20260716) - o anon le a tabela por GRANT por coluna, sem unit_cost.';
-
 
 
 CREATE OR REPLACE VIEW "public"."v_product_active_badge" WITH ("security_invoker"='true') AS
@@ -91874,7 +86758,7 @@ CREATE OR REPLACE VIEW "public"."v_product_compositions_public" WITH ("security_
 ALTER VIEW "public"."v_product_compositions_public" OWNER TO "postgres";
 
 
-COMMENT ON VIEW "public"."v_product_compositions_public" IS 'Composicoes de produto (SECURITY DEFINER). Cadeia de 2 niveis ate analytics.mv_product_compositions, que nao tem GRANT SELECT para anon. NAO religar security_invoker=true. Regressao de 2026-11-22 revertida pela 20261122180000.';
+COMMENT ON VIEW "public"."v_product_compositions_public" IS 'SECURITY DEFINER intencional (fix_version 20260717). Depende de products e analytics.mv_product_compositions.';
 
 
 
@@ -91978,7 +86862,7 @@ COMMENT ON VIEW "public"."v_product_images_quality_gap" IS 'Observabilidade de g
 
 
 
-CREATE OR REPLACE VIEW "public"."v_product_properties_public" WITH ("security_invoker"='true') AS
+CREATE OR REPLACE VIEW "public"."v_product_properties_public" WITH ("security_invoker"='false') AS
  SELECT "pp"."id",
     "pp"."product_id",
     "pp"."property_code",
@@ -91991,11 +86875,11 @@ CREATE OR REPLACE VIEW "public"."v_product_properties_public" WITH ("security_in
 ALTER VIEW "public"."v_product_properties_public" OWNER TO "postgres";
 
 
-COMMENT ON VIEW "public"."v_product_properties_public" IS 'Propriedades de produtos ativos. security_invoker=true desde P06/A-V01 (20261117073000): o corte das linhas e o RLS de public.product_properties (product_properties_anon_read -> fn_product_active_for_rls), nao o JOIN da view. Nenhum GRANT novo foi necessario — anon ja tinha SELECT nas 9 colunas da tabela-base. Colunas de output: id, product_id, property_code, property_value, source.';
+COMMENT ON VIEW "public"."v_product_properties_public" IS 'SECURITY DEFINER intencional (fix_version 20260717). Colunas: property_code, property_value.';
 
 
 
-CREATE OR REPLACE VIEW "public"."v_product_tags_public" WITH ("security_invoker"='true') AS
+CREATE OR REPLACE VIEW "public"."v_product_tags_public" WITH ("security_invoker"='false') AS
  SELECT "pt"."id",
     "pt"."product_id",
     "pt"."tag_id"
@@ -92977,7 +87861,7 @@ CREATE OR REPLACE VIEW "public"."v_suppliers_public" WITH ("security_invoker"='f
 ALTER VIEW "public"."v_suppliers_public" OWNER TO "postgres";
 
 
-COMMENT ON VIEW "public"."v_suppliers_public" IS 'Fornecedores publicos (SECURITY DEFINER, security_invoker=false). Contrato fechado de colunas: NAO expoe api_credentials/api_key/api_token/password/email/phone/cnpj/api_base_url/default_markup_percent. NAO religar security_invoker=true: anon nao tem GRANT SELECT em suppliers e a view responderia 401 42501 (regressao de 2026-11-22, revertida pela 20261122180000).';
+COMMENT ON VIEW "public"."v_suppliers_public" IS 'PUBLIC SUPPLIER PROJECTION (SECURITY DEFINER intencional / fix_version 20260717_v1). Expoe apenas: id, name, code, trading_name, logo_url, website, active, flags, state_uf. Mascara: api_credentials, api_base_url, default_markup_percent, cnpj, email, phone, etc. NAO alterar para security_invoker=true (expoeria api_credentials ao anon via REST).';
 
 
 
@@ -93193,7 +88077,7 @@ COMMENT ON VIEW "public"."v_system_alerts" IS 'Alertas do sistema. Correções 2
 
 
 
-CREATE OR REPLACE VIEW "public"."v_system_health_dashboard" AS
+CREATE OR REPLACE VIEW "public"."v_system_health_dashboard" WITH ("security_invoker"='true') AS
  WITH "metrics" AS (
          SELECT 'database'::"text" AS "categoria",
             'total_tables_public'::"text" AS "metrica",
@@ -93203,226 +88087,226 @@ CREATE OR REPLACE VIEW "public"."v_system_health_dashboard" AS
                   WHERE (("n"."nspname" = 'public'::"name") AND ("c"."relkind" = 'r'::"char"))))::"text" AS "valor",
             'count'::"text" AS "unit"
         UNION ALL
-         SELECT 'database'::"text" AS "text",
-            'total_functions'::"text" AS "text",
+         SELECT 'database'::"text",
+            'total_functions'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM ("pg_proc" "p"
                      JOIN "pg_namespace" "n" ON (("n"."oid" = "p"."pronamespace")))
                   WHERE ("n"."nspname" = 'public'::"name")))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'database'::"text" AS "text",
-            'total_triggers'::"text" AS "text",
+         SELECT 'database'::"text",
+            'total_triggers'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM (("pg_trigger" "t"
                      JOIN "pg_class" "c" ON (("c"."oid" = "t"."tgrelid")))
                      JOIN "pg_namespace" "n" ON (("n"."oid" = "c"."relnamespace")))
                   WHERE (("n"."nspname" = 'public'::"name") AND (NOT "t"."tgisinternal"))))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'database'::"text" AS "text",
-            'total_indexes'::"text" AS "text",
+         SELECT 'database'::"text",
+            'total_indexes'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "pg_indexes"
                   WHERE ("pg_indexes"."schemaname" = 'public'::"name")))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'database'::"text" AS "text",
-            'total_rls_policies'::"text" AS "text",
+         SELECT 'database'::"text",
+            'total_rls_policies'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "pg_policies"
                   WHERE ("pg_policies"."schemaname" = 'public'::"name")))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'database'::"text" AS "text",
-            'realtime_published_tables'::"text" AS "text",
+         SELECT 'database'::"text",
+            'realtime_published_tables'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "pg_publication_tables"
                   WHERE ("pg_publication_tables"."pubname" = 'supabase_realtime'::"name")))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'total_products'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'total_products'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."products"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'active_products'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'active_products'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."products"
                   WHERE ("products"."is_active" = true)))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'products_with_image'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'products_with_image'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."products"
                   WHERE ("products"."primary_image_url" IS NOT NULL)))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'products_with_ncm'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'products_with_ncm'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."products"
                   WHERE ("products"."ncm_id" IS NOT NULL)))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'products_with_ai_description'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'products_with_ai_description'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."products"
                   WHERE ("products"."ai_description" IS NOT NULL)))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'total_variants'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'total_variants'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."product_variants"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'active_variants'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'active_variants'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."product_variants"
                   WHERE ("product_variants"."is_active" = true)))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'total_images'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'total_images'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."product_images"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'total_videos'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'total_videos'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."product_videos"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'total_categories'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'total_categories'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."categories"
                   WHERE ("categories"."is_active" = true)))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'catalog'::"text" AS "text",
-            'total_stock_units'::"text" AS "text",
+         SELECT 'catalog'::"text",
+            'total_stock_units'::"text",
             (COALESCE(( SELECT "sum"("variant_supplier_sources"."quantity") AS "sum"
                    FROM "public"."variant_supplier_sources"
                   WHERE ("variant_supplier_sources"."is_active" = true)), (0)::bigint))::"text" AS "coalesce",
-            'units'::"text" AS "text"
+            'units'::"text"
         UNION ALL
-         SELECT 'suppliers'::"text" AS "text",
-            'total_suppliers'::"text" AS "text",
+         SELECT 'suppliers'::"text",
+            'total_suppliers'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."suppliers"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'suppliers'::"text" AS "text",
-            'active_sync_suppliers'::"text" AS "text",
+         SELECT 'suppliers'::"text",
+            'active_sync_suppliers'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."suppliers"
                   WHERE ("suppliers"."sync_enabled" = true)))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'suppliers'::"text" AS "text",
-            'pending_import_batches'::"text" AS "text",
+         SELECT 'suppliers'::"text",
+            'pending_import_batches'::"text",
             (( SELECT "count"(DISTINCT "supplier_products_raw"."import_batch_id") AS "count"
                    FROM "public"."supplier_products_raw"
                   WHERE ("supplier_products_raw"."status" <> 'processed'::"public"."supplier_raw_status")))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'ai'::"text" AS "text",
-            'ai_queue_pending'::"text" AS "text",
+         SELECT 'ai'::"text",
+            'ai_queue_pending'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."ai_enrichment_queue"
                   WHERE ("ai_enrichment_queue"."status" = 'pending'::"text")))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'ai'::"text" AS "text",
-            'ai_queue_completed'::"text" AS "text",
+         SELECT 'ai'::"text",
+            'ai_queue_completed'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."ai_enrichment_queue"
                   WHERE ("ai_enrichment_queue"."status" = 'done'::"text")))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'ai'::"text" AS "text",
-            'ai_queue_stuck'::"text" AS "text",
+         SELECT 'ai'::"text",
+            'ai_queue_stuck'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."ai_enrichment_queue"
                   WHERE (("ai_enrichment_queue"."status" = 'processing'::"text") AND ("ai_enrichment_queue"."locked_at" < ("now"() - '02:00:00'::interval)))))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'crm'::"text" AS "text",
-            'total_quotes'::"text" AS "text",
+         SELECT 'crm'::"text",
+            'total_quotes'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."quotes"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'crm'::"text" AS "text",
-            'total_orders'::"text" AS "text",
+         SELECT 'crm'::"text",
+            'total_orders'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."orders"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'auth'::"text" AS "text",
-            'total_users'::"text" AS "text",
+         SELECT 'auth'::"text",
+            'total_users'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "auth"."users"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'auth'::"text" AS "text",
-            'total_organizations'::"text" AS "text",
+         SELECT 'auth'::"text",
+            'total_organizations'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."organizations"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'cron'::"text" AS "text",
-            'active_jobs'::"text" AS "text",
+         SELECT 'cron'::"text",
+            'active_jobs'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "cron"."job"
                   WHERE ("job"."active" = true)))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'cron'::"text" AS "text",
-            'failed_runs_24h'::"text" AS "text",
+         SELECT 'cron'::"text",
+            'failed_runs_24h'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "cron"."job_run_details"
                   WHERE (("job_run_details"."status" = 'failed'::"text") AND ("job_run_details"."start_time" > ("now"() - '24:00:00'::interval)))))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'cron'::"text" AS "text",
-            'succeeded_runs_24h'::"text" AS "text",
+         SELECT 'cron'::"text",
+            'succeeded_runs_24h'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "cron"."job_run_details"
                   WHERE (("job_run_details"."status" = 'succeeded'::"text") AND ("job_run_details"."start_time" > ("now"() - '24:00:00'::interval)))))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'bi'::"text" AS "text",
-            'stock_snapshots_count'::"text" AS "text",
+         SELECT 'bi'::"text",
+            'stock_snapshots_count'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."stock_snapshots"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'bi'::"text" AS "text",
-            'stock_daily_summary_count'::"text" AS "text",
+         SELECT 'bi'::"text",
+            'stock_daily_summary_count'::"text",
             (( SELECT "count"(*) AS "count"
                    FROM "public"."stock_daily_summary"))::"text" AS "count",
-            'count'::"text" AS "text"
+            'count'::"text"
         UNION ALL
-         SELECT 'storage'::"text" AS "text",
-            'db_total_size'::"text" AS "text",
+         SELECT 'storage'::"text",
+            'db_total_size'::"text",
             "pg_size_pretty"("pg_database_size"("current_database"())) AS "pg_size_pretty",
-            'size'::"text" AS "text"
+            'size'::"text"
         UNION ALL
-         SELECT 'storage'::"text" AS "text",
-            'indexes_size_public'::"text" AS "text",
+         SELECT 'storage'::"text",
+            'indexes_size_public'::"text",
             ( SELECT "pg_size_pretty"("sum"("pg_relation_size"(("pg_stat_user_indexes"."indexrelid")::"regclass"))) AS "pg_size_pretty"
                    FROM "pg_stat_user_indexes"
                   WHERE ("pg_stat_user_indexes"."schemaname" = 'public'::"name")) AS "pg_size_pretty",
-            'size'::"text" AS "text"
+            'size'::"text"
         )
  SELECT "categoria",
     "metrica",
@@ -93485,7 +88369,7 @@ CREATE OR REPLACE VIEW "public"."v_tabela_preco_gravacao_oficial_public" WITH ("
 ALTER VIEW "public"."v_tabela_preco_gravacao_oficial_public" OWNER TO "postgres";
 
 
-COMMENT ON VIEW "public"."v_tabela_preco_gravacao_oficial_public" IS 'Tabela de preco de gravacao oficial (SECURITY DEFINER). NAO religar security_invoker=true nem re-expor a tabela base ao anon: exigiria GRANT em 37 colunas. Regressao de 2026-11-22 revertida pela 20261122180000. Projecao conferida em pg_attribute (20261125150000): custo_setup, markup_percent, custo_aplicacao, custo_termo_transferencia, custo_queima_forno e faturamento_minimo NAO estao na view; custo_setup_por_cor e custo_manuseio_por_peca ESTAO, porem sao BOOLEAN (flags "cobra taxa por cor?" e "cobra taxa de manuseio por peca?"), nao valores em R$. O texto de 20260717173348 afirmava que as duas estavam excluidas - era falso.';
+COMMENT ON VIEW "public"."v_tabela_preco_gravacao_oficial_public" IS 'PUBLIC ENGRAVING TABLE PROJECTION (SECURITY DEFINER / fix_version 20260717). Expõe apenas colunas de cobrança e preços de venda. EXCLUÍDOS: custo_setup (R$325 max), markup_percent (115% max), custo_aplicacao, custo_termo_transferencia, custo_queima_forno, faturamento_minimo. NAO reverter para security_invoker=true nem re-expor a tabela base ao anon.';
 
 
 
@@ -93637,10 +88521,6 @@ CREATE TABLE IF NOT EXISTS "public"."video_validation_log" (
 ALTER TABLE "public"."video_validation_log" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."video_validation_log" IS 'Resultados de validação de vídeos: metadados técnicos observados, status, validade, problemas e recomendações, associados a vídeo/produto/fornecedor quando disponíveis.';
-
-
-
 CREATE OR REPLACE VIEW "public"."v_video_validation_recent" WITH ("security_invoker"='true') AS
  SELECT "vvl"."validated_at",
     "vvl"."action_type",
@@ -93777,10 +88657,6 @@ CREATE TABLE IF NOT EXISTS "public"."variation_types" (
 ALTER TABLE "public"."variation_types" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."variation_types" IS 'Catálogo de tipos de variação de produto (por exemplo, tamanho ou capacidade), com código, rótulo, tipo de valor e configuração de obrigatoriedade.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."variation_values" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "organization_id" "uuid" NOT NULL,
@@ -93796,10 +88672,6 @@ CREATE TABLE IF NOT EXISTS "public"."variation_values" (
 
 
 ALTER TABLE "public"."variation_values" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."variation_values" IS 'Valores permitidos de cada tipo de variação. product_variants.size_id pode referenciar um valor; value é o código e label é o rótulo de exibição.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."video_import_queue" (
@@ -93876,10 +88748,6 @@ CREATE TABLE IF NOT EXISTS "public"."video_sim_results" (
 ALTER TABLE "public"."video_sim_results" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."video_sim_results" IS 'Resultados temporários de verificação/simulação de vídeos por fornecedor e YouTube ID, incluindo dimensões atuais/máximas, estado de fila e erro.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."video_types" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "code" character varying(50) NOT NULL,
@@ -93902,10 +88770,6 @@ CREATE TABLE IF NOT EXISTS "public"."video_types" (
 ALTER TABLE "public"."video_types" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."video_types" IS 'Vocabulário de tipos de vídeo de produto, com nomes, categoria e parâmetros de reprodução. product_videos.video_type_id referencia este catálogo.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."video_variant_links" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "video_id" "text" NOT NULL,
@@ -93919,10 +88783,6 @@ CREATE TABLE IF NOT EXISTS "public"."video_variant_links" (
 
 
 ALTER TABLE "public"."video_variant_links" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."video_variant_links" IS 'Vínculos auxiliares entre identificadores de vídeo e variante/produto, com rótulo e cor da variante e código do fornecedor.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."visual_search_feedback" (
@@ -93942,10 +88802,6 @@ CREATE TABLE IF NOT EXISTS "public"."visual_search_feedback" (
 ALTER TABLE "public"."visual_search_feedback" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."visual_search_feedback" IS 'Feedback de usuários sobre resultados de busca visual, incluindo análise original, correção, termos de busca, produto associado e relevância percebida.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."voice_command_logs" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -93960,10 +88816,6 @@ CREATE TABLE IF NOT EXISTS "public"."voice_command_logs" (
 
 
 ALTER TABLE "public"."voice_command_logs" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."voice_command_logs" IS 'Histórico de comandos de voz processados, com transcrição, ação interpretada, resposta, payload e resultado. Revisar retenção e acesso por conter texto potencialmente sensível.';
-
 
 
 CREATE OR REPLACE VIEW "public"."vw_active_products_missing_gold_images" WITH ("security_invoker"='true') AS
@@ -97012,7 +91864,7 @@ CREATE OR REPLACE VIEW "public"."vw_supplier_products_raw_status" WITH ("securit
 ALTER VIEW "public"."vw_supplier_products_raw_status" OWNER TO "postgres";
 
 
-CREATE OR REPLACE VIEW "public"."vw_system_health_quick" WITH ("security_invoker"='on') AS
+CREATE OR REPLACE VIEW "public"."vw_system_health_quick" WITH ("security_invoker"='true') AS
  SELECT 'generated_columns_product_variants'::"text" AS "check_name",
         CASE
             WHEN (( SELECT "count"(*) AS "count"
@@ -97062,9 +91914,9 @@ UNION ALL
             WHEN ((( SELECT "count"(*) AS "count"
                FROM ("pg_class" "c"
                  JOIN "pg_namespace" "n" ON (("n"."oid" = "c"."relnamespace")))
-              WHERE (("n"."nspname" = 'public'::"name") AND ("c"."relname" = ANY (ARRAY['_bkp_kit_dims_20260619'::"name", '_bkp_orphan_active_variants_20260619'::"name"])) AND ("c"."relrowsecurity" = true))) = 2) AND (( SELECT "count"(*) AS "count"
+              WHERE (("n"."nspname" = 'public'::"name") AND ("c"."relname" = ANY (ARRAY['_backup_stock_daily_summary_20260618'::"name", '_bkp_kit_dims_20260619'::"name", '_bkp_orphan_active_variants_20260619'::"name"])) AND ("c"."relrowsecurity" = true))) = 3) AND (( SELECT "count"(*) AS "count"
                FROM "pg_policies"
-              WHERE (("pg_policies"."schemaname" = 'public'::"name") AND ("pg_policies"."tablename" = ANY (ARRAY['_bkp_kit_dims_20260619'::"name", '_bkp_orphan_active_variants_20260619'::"name"])) AND ("pg_policies"."cmd" = 'SELECT'::"text") AND ((("pg_policies"."roles")::"text" ~~* '%anon%'::"text") OR (("pg_policies"."roles")::"text" ~~* '%authenticated%'::"text") OR (("pg_policies"."roles")::"text" ~~* '%public%'::"text")))) = 0) AND (NOT "has_table_privilege"('anon'::"name", 'public._bkp_kit_dims_20260619'::"text", 'SELECT'::"text")) AND (NOT "has_table_privilege"('authenticated'::"name", 'public._bkp_kit_dims_20260619'::"text", 'SELECT'::"text"))) THEN '✅ PASS'::"text"
+              WHERE (("pg_policies"."schemaname" = 'public'::"name") AND ("pg_policies"."tablename" = ANY (ARRAY['_backup_stock_daily_summary_20260618'::"name", '_bkp_kit_dims_20260619'::"name", '_bkp_orphan_active_variants_20260619'::"name"])) AND ("pg_policies"."cmd" = 'SELECT'::"text") AND ((("pg_policies"."roles")::"text" ~~* '%anon%'::"text") OR (("pg_policies"."roles")::"text" ~~* '%authenticated%'::"text") OR (("pg_policies"."roles")::"text" ~~* '%public%'::"text")))) = 0) AND (NOT "has_table_privilege"('anon'::"name", 'public._bkp_kit_dims_20260619'::"text", 'SELECT'::"text")) AND (NOT "has_table_privilege"('authenticated'::"name", 'public._bkp_kit_dims_20260619'::"text", 'SELECT'::"text"))) THEN '✅ PASS'::"text"
             ELSE '❌ FAIL (RLS ou grant incorreto)'::"text"
         END AS "result"
 UNION ALL
@@ -97124,6 +91976,41 @@ ALTER VIEW "public"."vw_thermal_products" OWNER TO "postgres";
 
 COMMENT ON VIEW "public"."vw_thermal_products" IS 'Produtos térmicos com suas propriedades térmicas';
 
+
+
+CREATE OR REPLACE VIEW "public"."vw_variant_sale_prices" WITH ("security_invoker"='true') AS
+ SELECT "pv"."id" AS "variant_id",
+    "pv"."product_id",
+    "pv"."sku",
+    "pv"."color_name",
+    "vss"."cost_price_1",
+    "vss"."cost_price_2",
+    "vss"."cost_price_3",
+    "vss"."cost_price_4",
+    "vss"."cost_price_5",
+    "vss"."min_qty_1",
+    "vss"."min_qty_2",
+    "vss"."min_qty_3",
+    "vss"."min_qty_4",
+    "vss"."min_qty_5",
+    COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) AS "markup_percent",
+    "round"(("vss"."cost_price_1" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_1",
+    "round"(("vss"."cost_price_2" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_2",
+    "round"(("vss"."cost_price_3" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_3",
+    "round"(("vss"."cost_price_4" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_4",
+    "round"(("vss"."cost_price_5" * ((1)::numeric + (COALESCE("mc_var"."markup_percent", "mc_prod"."markup_percent", "mc_cat"."markup_percent", "s"."default_markup_percent", 115.0) / (100)::numeric))), 2) AS "sale_price_5"
+   FROM ((((("public"."product_variants" "pv"
+     JOIN "public"."variant_supplier_sources" "vss" ON ((("vss"."variant_id" = "pv"."id") AND ("vss"."is_preferred" = true))))
+     LEFT JOIN "public"."suppliers" "s" ON (("s"."id" = "vss"."supplier_id")))
+     LEFT JOIN "public"."markup_configurations" "mc_var" ON ((("mc_var"."variant_id" = "pv"."id") AND ("mc_var"."is_active" = true))))
+     LEFT JOIN "public"."markup_configurations" "mc_prod" ON ((("mc_prod"."product_id" = "pv"."product_id") AND ("mc_prod"."variant_id" IS NULL) AND ("mc_prod"."category_id" IS NULL) AND ("mc_prod"."is_active" = true))))
+     LEFT JOIN "public"."markup_configurations" "mc_cat" ON ((("mc_cat"."category_id" = ( SELECT "products"."category_id"
+           FROM "public"."products"
+          WHERE ("products"."id" = "pv"."product_id"))) AND ("mc_cat"."product_id" IS NULL) AND ("mc_cat"."variant_id" IS NULL) AND ("mc_cat"."is_active" = true))))
+  WHERE ("pv"."is_active" = true);
+
+
+ALTER VIEW "public"."vw_variant_sale_prices" OWNER TO "postgres";
 
 
 CREATE OR REPLACE VIEW "public"."vw_xbz_products_by_category" WITH ("security_invoker"='true') AS
@@ -97317,10 +92204,6 @@ CREATE TABLE IF NOT EXISTS "public"."webhook_deliveries" (
 ALTER TABLE "public"."webhook_deliveries" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."webhook_deliveries" IS 'Tentativas de entrega de webhooks de saída, com evento, resposta HTTP, estado de sucesso, erro e número da tentativa. payload pode conter dados comerciais e deve ser tratado conforme as permissões de acesso.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."webhook_delivery_locks" (
     "webhook_id" "uuid" NOT NULL,
     "payload_hash" "text" NOT NULL,
@@ -97329,10 +92212,6 @@ CREATE TABLE IF NOT EXISTS "public"."webhook_delivery_locks" (
 
 
 ALTER TABLE "public"."webhook_delivery_locks" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."webhook_delivery_locks" IS 'Locks/idempotência de entrega por webhook e hash do payload. Impede que workers concorrentes processem simultaneamente a mesma combinação.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."webhook_delivery_metrics" (
@@ -97355,10 +92234,6 @@ CREATE TABLE IF NOT EXISTS "public"."webhook_delivery_metrics" (
 
 
 ALTER TABLE "public"."webhook_delivery_metrics" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."webhook_delivery_metrics" IS 'Métricas de chamadas webhook, incluindo direção, endpoint, status HTTP, duração, tentativas, payload e falhas. metadata não deve conter secrets ou headers de autenticação.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."webhook_outbox" (
@@ -97397,10 +92272,6 @@ CREATE TABLE IF NOT EXISTS "public"."webhook_request_nonces" (
 ALTER TABLE "public"."webhook_request_nonces" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."webhook_request_nonces" IS 'Nonces de requisições webhook usados para detectar repetição/replay, com fonte, timestamp da requisição e expiração.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."workspace_notifications" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "user_id" "uuid" NOT NULL,
@@ -97412,66 +92283,11 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_notifications" (
     "action_url" "text",
     "metadata" "jsonb" DEFAULT '{}'::"jsonb",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "search_vector" "tsvector",
-    "idempotency_key" "text"
+    "search_vector" "tsvector"
 );
-
-ALTER TABLE ONLY "public"."workspace_notifications" REPLICA IDENTITY FULL;
 
 
 ALTER TABLE "public"."workspace_notifications" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."workspace_notifications" IS 'Notificações de espaço de trabalho direcionadas a usuários, com categoria, tipo, estado de leitura e metadados.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."id" IS 'Identificador UUID da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."user_id" IS 'Usuário destinatário da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."title" IS 'Título da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."message" IS 'Conteúdo textual da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."type" IS 'Tipo da notificação. O valor padrão é info.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."category" IS 'Categoria da notificação. O valor padrão é system.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."is_read" IS 'Indica se a notificação foi marcada como lida.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."action_url" IS 'URL opcional associada à ação da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."metadata" IS 'Metadados adicionais da notificação em formato JSONB.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."created_at" IS 'Data e hora de criação da notificação.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."search_vector" IS 'Vetor de texto usado para busca textual nas notificações.';
-
-
-
-COMMENT ON COLUMN "public"."workspace_notifications"."idempotency_key" IS 'Chave opcional para identificar e evitar notificações duplicadas.';
-
 
 
 CREATE TABLE IF NOT EXISTS "public"."xbz_gallery_staging" (
@@ -97511,7 +92327,7 @@ CREATE TABLE IF NOT EXISTS "public"."xbz_gallery_staging" (
 ALTER TABLE "public"."xbz_gallery_staging" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."xbz_gallery_staging" IS 'Staging para o pipeline N8N de extração das imagens de galeria D1–D10 do site XBZ. Cada registro acompanha SKU, URL de origem, tipo/ordem, status de upload e vínculo posterior à imagem canônica em product_images. Criada em 27/02/2026.';
+COMMENT ON TABLE "public"."xbz_gallery_staging" IS 'Staging para pipeline N8N de extração de imagens gallery D1-D10 do site XBZ. Criada em 27/02/2026.';
 
 
 
@@ -97579,10 +92395,6 @@ CREATE TABLE IF NOT EXISTS "supplier_stricker"."category_mappings" (
 
 
 ALTER TABLE "supplier_stricker"."category_mappings" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "supplier_stricker"."category_mappings" IS 'De-para entre códigos/nome de tipo e subtipo da Stricker e uma categoria canônica em public.categories. Usado para orientar a classificação de produtos importados; category_id nulo ou is_mapped=false indica mapeamento ainda não resolvido.';
-
 
 
 CREATE TABLE IF NOT EXISTS "supplier_stricker"."colors" (
@@ -98137,10 +92949,6 @@ CREATE TABLE IF NOT EXISTS "supplier_stricker"."stg_stock" (
 ALTER TABLE "supplier_stricker"."stg_stock" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "supplier_stricker"."stg_stock" IS 'Staging temporário do feed de estoque Stricker, em grão de SKU. Preserva quantidades atuais e previsões de reposição recebidas, além do payload bruto em raw_json, antes da promoção para as tabelas canônicas de estoque.';
-
-
-
 CREATE TABLE IF NOT EXISTS "supplier_stricker"."stocks" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "sku" character varying(30) NOT NULL,
@@ -98321,15 +93129,11 @@ ALTER TABLE ONLY "public"."magazine_public_view_events" ATTACH PARTITION "public
 
 
 
-ALTER TABLE ONLY "public"."magazine_public_view_events" ATTACH PARTITION "public"."magazine_public_view_events_2027_02" FOR VALUES FROM ('2027-02-01 00:00:00+00') TO ('2027-03-01 00:00:00+00');
-
-
-
 ALTER TABLE ONLY "public"."magazine_public_view_events" ATTACH PARTITION "public"."magazine_public_view_events_default" DEFAULT;
 
 
 
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_default" DEFAULT;
+ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2026_07" FOR VALUES FROM ('2026-07-01 00:00:00+00') TO ('2026-08-01 00:00:00+00');
 
 
 
@@ -98354,50 +93158,6 @@ ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "publ
 
 
 ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_01" FOR VALUES FROM ('2027-01-01 00:00:00+00') TO ('2027-02-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_02" FOR VALUES FROM ('2027-02-01 00:00:00+00') TO ('2027-03-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_03" FOR VALUES FROM ('2027-03-01 00:00:00+00') TO ('2027-04-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_04" FOR VALUES FROM ('2027-04-01 00:00:00+00') TO ('2027-05-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_05" FOR VALUES FROM ('2027-05-01 00:00:00+00') TO ('2027-06-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_06" FOR VALUES FROM ('2027-06-01 00:00:00+00') TO ('2027-07-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_07" FOR VALUES FROM ('2027-07-01 00:00:00+00') TO ('2027-08-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_08" FOR VALUES FROM ('2027-08-01 00:00:00+00') TO ('2027-09-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_09" FOR VALUES FROM ('2027-09-01 00:00:00+00') TO ('2027-10-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_10" FOR VALUES FROM ('2027-10-01 00:00:00+00') TO ('2027-11-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_11" FOR VALUES FROM ('2027-11-01 00:00:00+00') TO ('2027-12-01 00:00:00+00');
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_12" FOR VALUES FROM ('2027-12-01 00:00:00+00') TO ('2028-01-01 00:00:00+00');
 
 
 
@@ -98542,26 +93302,6 @@ ALTER TABLE ONLY "classification_audit"."category_suggestions"
 
 ALTER TABLE ONLY "classification_audit"."category_suggestions"
     ADD CONSTRAINT "category_suggestions_product_id_category_id_key" UNIQUE ("product_id", "category_id");
-
-
-
-ALTER TABLE ONLY "internal"."managed_schema_dictionary"
-    ADD CONSTRAINT "managed_schema_dictionary_pkey" PRIMARY KEY ("schema_name", "object_type", "object_name");
-
-
-
-ALTER TABLE ONLY "ops"."pgss_history"
-    ADD CONSTRAINT "pgss_history_pkey" PRIMARY KEY ("captured_at", "queryid");
-
-
-
-ALTER TABLE ONLY "ops"."table_size_history"
-    ADD CONSTRAINT "table_size_history_pkey" PRIMARY KEY ("captured_at", "schema_name", "table_name");
-
-
-
-ALTER TABLE ONLY "ops"."wraparound_monitor_log"
-    ADD CONSTRAINT "wraparound_monitor_log_pkey" PRIMARY KEY ("id");
 
 
 
@@ -98855,13 +93595,13 @@ ALTER TABLE ONLY "public"."_bkp_orphan_active_variants_20260619"
 
 
 
+ALTER TABLE ONLY "public"."_backup_stock_daily_summary_20260618"
+    ADD CONSTRAINT "bkp_stock_daily_summary_pkey" PRIMARY KEY ("id");
+
+
+
 ALTER TABLE ONLY "public"."bot_detection_log"
     ADD CONSTRAINT "bot_detection_log_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."business_calendar"
-    ADD CONSTRAINT "business_calendar_pkey" PRIMARY KEY ("day");
 
 
 
@@ -99195,16 +93935,6 @@ ALTER TABLE ONLY "public"."crm_callback_events"
 
 
 
-ALTER TABLE ONLY "public"."crm_seller_identity_links"
-    ADD CONSTRAINT "crm_seller_identity_links_crm_seller_id_key" UNIQUE ("crm_seller_id");
-
-
-
-ALTER TABLE ONLY "public"."crm_seller_identity_links"
-    ADD CONSTRAINT "crm_seller_identity_links_pkey" PRIMARY KEY ("auth_user_id");
-
-
-
 ALTER TABLE ONLY "public"."cron_job_timeout_map"
     ADD CONSTRAINT "cron_job_timeout_map_pkey" PRIMARY KEY ("jobname");
 
@@ -99245,11 +93975,6 @@ ALTER TABLE ONLY "public"."discount_approval_requests"
 
 
 
-ALTER TABLE ONLY "public"."e2e_cleanup_audit"
-    ADD CONSTRAINT "e2e_cleanup_audit_pkey" PRIMARY KEY ("id");
-
-
-
 ALTER TABLE ONLY "public"."e2e_cleanup_rate_limit"
     ADD CONSTRAINT "e2e_cleanup_rate_limit_pkey" PRIMARY KEY ("key");
 
@@ -99277,21 +94002,6 @@ ALTER TABLE ONLY "public"."edge_function_invocations"
 
 ALTER TABLE ONLY "public"."edge_rate_limits"
     ADD CONSTRAINT "edge_rate_limits_pkey" PRIMARY KEY ("key");
-
-
-
-ALTER TABLE ONLY "public"."endomarketing_themes"
-    ADD CONSTRAINT "endomarketing_themes_name_key" UNIQUE ("name");
-
-
-
-ALTER TABLE ONLY "public"."endomarketing_themes"
-    ADD CONSTRAINT "endomarketing_themes_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."endomarketing_themes"
-    ADD CONSTRAINT "endomarketing_themes_slug_key" UNIQUE ("slug");
 
 
 
@@ -99377,11 +94087,6 @@ ALTER TABLE ONLY "public"."file_scan_logs"
 
 ALTER TABLE ONLY "public"."follow_up_reminders"
     ADD CONSTRAINT "follow_up_reminders_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."freight_settings"
-    ADD CONSTRAINT "freight_settings_pkey" PRIMARY KEY ("id");
 
 
 
@@ -99652,11 +94357,6 @@ ALTER TABLE ONLY "public"."magazine_public_view_events_2026_12"
 
 ALTER TABLE ONLY "public"."magazine_public_view_events_2027_01"
     ADD CONSTRAINT "magazine_public_view_events_2027_01_pkey" PRIMARY KEY ("id", "viewed_at");
-
-
-
-ALTER TABLE ONLY "public"."magazine_public_view_events_2027_02"
-    ADD CONSTRAINT "magazine_public_view_events_2027_02_pkey" PRIMARY KEY ("id", "viewed_at");
 
 
 
@@ -100240,11 +94940,6 @@ ALTER TABLE ONLY "public"."product_deactivation_requests"
 
 
 
-ALTER TABLE ONLY "public"."product_endomarketing"
-    ADD CONSTRAINT "product_endomarketing_pkey" PRIMARY KEY ("id");
-
-
-
 ALTER TABLE ONLY "public"."product_faqs"
     ADD CONSTRAINT "product_faqs_pkey" PRIMARY KEY ("id");
 
@@ -100610,16 +95305,6 @@ ALTER TABLE ONLY "public"."quote_approval_tokens"
 
 
 
-ALTER TABLE ONLY "public"."quote_comments"
-    ADD CONSTRAINT "quote_comments_id_quote_id_key" UNIQUE ("id", "quote_id");
-
-
-
-ALTER TABLE ONLY "public"."quote_comments"
-    ADD CONSTRAINT "quote_comments_pkey" PRIMARY KEY ("id");
-
-
-
 ALTER TABLE ONLY "public"."quote_drafts"
     ADD CONSTRAINT "quote_drafts_pkey" PRIMARY KEY ("id");
 
@@ -100750,16 +95435,6 @@ ALTER TABLE ONLY "public"."saved_filters"
 
 
 
-ALTER TABLE ONLY "public"."saved_stock_views"
-    ADD CONSTRAINT "saved_stock_views_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."saved_stock_views"
-    ADD CONSTRAINT "saved_stock_views_user_name_key" UNIQUE ("user_id", "name");
-
-
-
 ALTER TABLE ONLY "public"."saved_trends_views"
     ADD CONSTRAINT "saved_trends_views_pkey" PRIMARY KEY ("id");
 
@@ -100845,11 +95520,6 @@ ALTER TABLE ONLY "public"."seo_redirects"
 
 
 
-ALTER TABLE ONLY "public"."shipping_boxes"
-    ADD CONSTRAINT "shipping_boxes_pkey" PRIMARY KEY ("id");
-
-
-
 ALTER TABLE ONLY "public"."simulator_wizard_drafts"
     ADD CONSTRAINT "simulator_wizard_drafts_pkey" PRIMARY KEY ("id");
 
@@ -100917,11 +95587,6 @@ ALTER TABLE ONLY "public"."step_up_tokens"
 
 ALTER TABLE ONLY "public"."stock_daily_summary"
     ADD CONSTRAINT "stock_daily_summary_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."stock_notes"
-    ADD CONSTRAINT "stock_notes_pkey" PRIMARY KEY ("id");
 
 
 
@@ -101040,8 +95705,8 @@ ALTER TABLE ONLY "public"."supplier_products_raw_history"
 
 
 
-ALTER TABLE ONLY "public"."supplier_products_raw_history_default"
-    ADD CONSTRAINT "supplier_products_raw_history_default_pkey" PRIMARY KEY ("id", "captured_at");
+ALTER TABLE ONLY "public"."supplier_products_raw_history_p2026_07"
+    ADD CONSTRAINT "supplier_products_raw_history_p2026_07_pkey" PRIMARY KEY ("id", "captured_at");
 
 
 
@@ -101072,61 +95737,6 @@ ALTER TABLE ONLY "public"."supplier_products_raw_history_p2026_12"
 
 ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_01"
     ADD CONSTRAINT "supplier_products_raw_history_p2027_01_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_02"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_02_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_03"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_03_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_04"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_04_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_05"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_05_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_06"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_06_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_07"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_07_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_08"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_08_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_09"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_09_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_10"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_10_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_11"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_11_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2027_12"
-    ADD CONSTRAINT "supplier_products_raw_history_p2027_12_pkey" PRIMARY KEY ("id", "captured_at");
 
 
 
@@ -101362,11 +95972,6 @@ ALTER TABLE ONLY "public"."product_kit_components"
 
 ALTER TABLE ONLY "public"."product_commemorative_dates"
     ADD CONSTRAINT "uq_product_commemorative_date" UNIQUE ("product_id", "commemorative_date_id");
-
-
-
-ALTER TABLE ONLY "public"."product_endomarketing"
-    ADD CONSTRAINT "uq_product_endomarketing" UNIQUE ("product_id", "theme_id");
 
 
 
@@ -101905,18 +96510,6 @@ CREATE UNIQUE INDEX "idx_mv_product_leaf_category_product_id" ON "internal"."mv_
 
 
 
-CREATE INDEX "idx_pgss_history_fn_captured" ON "ops"."pgss_history" USING "btree" ("fn_name", "captured_at" DESC);
-
-
-
-CREATE INDEX "idx_table_size_history_table_captured" ON "ops"."table_size_history" USING "btree" ("schema_name", "table_name", "captured_at" DESC);
-
-
-
-CREATE INDEX "idx_wraparound_monitor_log_metric_captured" ON "ops"."wraparound_monitor_log" USING "btree" ("metric", "captured_at" DESC);
-
-
-
 CREATE INDEX "idx_catkw_level" ON "prod_audit"."category_keywords" USING "btree" ("level");
 
 
@@ -102025,6 +96618,14 @@ CREATE INDEX "idx_ai_queue_locked_at" ON "public"."ai_enrichment_queue" USING "b
 
 
 
+CREATE INDEX "idx_ai_queue_pending" ON "public"."ai_enrichment_queue" USING "btree" ("priority", "created_at") WHERE ("status" = 'pending'::"text");
+
+
+
+CREATE INDEX "idx_ai_queue_product_id" ON "public"."ai_enrichment_queue" USING "btree" ("product_id");
+
+
+
 CREATE INDEX "idx_ai_queue_status" ON "public"."ai_enrichment_queue" USING "btree" ("status", "updated_at");
 
 
@@ -102109,11 +96710,11 @@ CREATE INDEX "idx_backfill_queue_by_task" ON "public"."image_backfill_queue" USI
 
 
 
+CREATE INDEX "idx_backfill_queue_dispatch" ON "public"."image_backfill_queue" USING "btree" ("priority" DESC, "created_at") WHERE ("status" = 'pending'::"text");
+
+
+
 CREATE INDEX "idx_bot_detection_log_created_at" ON "public"."bot_detection_log" USING "btree" ("created_at" DESC);
-
-
-
-CREATE INDEX "idx_business_calendar_created_by" ON "public"."business_calendar" USING "btree" ("created_by");
 
 
 
@@ -102285,10 +96886,6 @@ CREATE INDEX "idx_crm_callback_events_result_received" ON "public"."crm_callback
 
 
 
-CREATE INDEX "idx_crm_callback_events_type" ON "public"."crm_callback_events" USING "btree" ("event_type");
-
-
-
 CREATE INDEX "idx_cron_watchdog_killed" ON "public"."cron_watchdog_log" USING "btree" ("killed_at" DESC);
 
 
@@ -102357,26 +96954,6 @@ CREATE INDEX "idx_discount_approval_requests_seller_id" ON "public"."discount_ap
 
 
 
-CREATE INDEX "idx_e2e_cleanup_audit_created_at" ON "public"."e2e_cleanup_audit" USING "btree" ("created_at" DESC);
-
-
-
-CREATE INDEX "idx_e2e_cleanup_audit_email" ON "public"."e2e_cleanup_audit" USING "btree" ("email", "created_at" DESC);
-
-
-
-CREATE INDEX "idx_e2e_cleanup_audit_seller_id" ON "public"."e2e_cleanup_audit" USING "btree" ("seller_id", "created_at" DESC) WHERE ("seller_id" IS NOT NULL);
-
-
-
-CREATE INDEX "idx_e2e_cleanup_audit_status" ON "public"."e2e_cleanup_audit" USING "btree" ("status", "created_at" DESC);
-
-
-
-CREATE INDEX "idx_e2e_cleanup_audit_user_id" ON "public"."e2e_cleanup_audit" USING "btree" ("user_id", "created_at" DESC) WHERE ("user_id" IS NOT NULL);
-
-
-
 CREATE INDEX "idx_edge_function_invocations_invoked_by" ON "public"."edge_function_invocations" USING "btree" ("invoked_by");
 
 
@@ -102409,6 +96986,10 @@ CREATE INDEX "idx_faixa_preco_qtd" ON "public"."tabela_preco_gravacao_oficial_fa
 
 
 
+CREATE INDEX "idx_faixa_v11_dim" ON "public"."tabela_preco_gravacao_oficial_faixa" USING "btree" ("tabela_preco_gravacao_id", "quantidade_minima", "quantidade_maxima", "largura_min", "largura_max", "altura_min", "altura_max");
+
+
+
 CREATE INDEX "idx_faixa_v11_qty_max" ON "public"."tabela_preco_gravacao_oficial_faixa" USING "btree" ("tabela_preco_gravacao_id", "quantidade_maxima") WHERE ("quantidade_maxima" IS NOT NULL);
 
 
@@ -102437,15 +97018,7 @@ CREATE INDEX "idx_file_scan_logs_user_id" ON "public"."file_scan_logs" USING "bt
 
 
 
-CREATE INDEX "idx_fit_expires_at" ON "public"."favorite_items_trash" USING "btree" ("expires_at") WHERE ("expires_at" IS NOT NULL);
-
-
-
 CREATE INDEX "idx_fit_user_deleted" ON "public"."favorite_items_trash" USING "btree" ("user_id", "deleted_at" DESC);
-
-
-
-CREATE INDEX "idx_fk_asia_image_import_queue_variant_id" ON "public"."asia_image_import_queue" USING "btree" ("variant_id");
 
 
 
@@ -102453,211 +97026,11 @@ CREATE INDEX "idx_fk_categories_created_by" ON "public"."categories" USING "btre
 
 
 
-CREATE INDEX "idx_fk_categories_parent_id" ON "public"."categories" USING "btree" ("parent_id");
-
-
-
-CREATE INDEX "idx_fk_frontend_telemetry_user_id" ON "public"."frontend_telemetry" USING "btree" ("user_id");
-
-
-
-CREATE INDEX "idx_fk_inbound_webhook_events_endpoint_id" ON "public"."inbound_webhook_events" USING "btree" ("endpoint_id");
-
-
-
-CREATE INDEX "idx_fk_kit_component_enrichment_raw_kit_component_id" ON "public"."kit_component_enrichment_raw" USING "btree" ("kit_component_id");
-
-
-
-CREATE INDEX "idx_fk_kit_component_enrichment_raw_kit_product_id" ON "public"."kit_component_enrichment_raw" USING "btree" ("kit_product_id");
-
-
-
-CREATE INDEX "idx_fk_kit_component_enrichment_raw_promoted_component_id" ON "public"."kit_component_enrichment_raw" USING "btree" ("promoted_component_id");
-
-
-
-CREATE INDEX "idx_fk_kit_component_enrichment_raw_promoted_padronizacao_id" ON "public"."kit_component_enrichment_raw" USING "btree" ("promoted_padronizacao_id");
-
-
-
-CREATE INDEX "idx_fk_kit_component_padronizacao_kit_product_id" ON "public"."kit_component_padronizacao" USING "btree" ("kit_product_id");
-
-
-
-CREATE INDEX "idx_fk_kit_component_padronizacao_raw_id" ON "public"."kit_component_padronizacao" USING "btree" ("raw_id");
-
-
-
-CREATE INDEX "idx_fk_magazine_public_reactions_item_id" ON "public"."magazine_public_reactions" USING "btree" ("item_id");
-
-
-
-CREATE INDEX "idx_fk_magazines_owner_id" ON "public"."magazines" USING "btree" ("owner_id");
-
-
-
-CREATE INDEX "idx_fk_markup_configurations_category_id" ON "public"."markup_configurations" USING "btree" ("category_id");
-
-
-
-CREATE INDEX "idx_fk_markup_configurations_variant_id" ON "public"."markup_configurations" USING "btree" ("variant_id");
-
-
-
-CREATE INDEX "idx_fk_price_history_variant_id" ON "public"."price_history" USING "btree" ("variant_id");
-
-
-
-CREATE INDEX "idx_fk_print_area_techniques_tabela_preco_id" ON "public"."print_area_techniques" USING "btree" ("tabela_preco_id");
-
-
-
-CREATE INDEX "idx_fk_product_commemorative_dates_category_id" ON "public"."product_commemorative_dates" USING "btree" ("category_id");
-
-
-
-CREATE INDEX "idx_fk_product_fiscal_ncm_id" ON "public"."product_fiscal" USING "btree" ("ncm_id");
-
-
-
-CREATE INDEX "idx_fk_product_images_canonical_image_id" ON "public"."product_images" USING "btree" ("canonical_image_id");
-
-
-
-CREATE INDEX "idx_fk_product_images_color_id" ON "public"."product_images" USING "btree" ("color_id");
-
-
-
-CREATE INDEX "idx_fk_product_images_variant_id" ON "public"."product_images" USING "btree" ("variant_id");
-
-
-
-CREATE INDEX "idx_fk_product_kit_components_color_id" ON "public"."product_kit_components" USING "btree" ("color_id");
-
-
-
-CREATE INDEX "idx_fk_product_kit_components_component_product_id" ON "public"."product_kit_components" USING "btree" ("component_product_id");
-
-
-
-CREATE INDEX "idx_fk_product_kit_components_padronizacao_id" ON "public"."product_kit_components" USING "btree" ("padronizacao_id");
-
-
-
-CREATE INDEX "idx_fk_product_kit_components_secondary_material_type_id" ON "public"."product_kit_components" USING "btree" ("secondary_material_type_id");
-
-
-
-CREATE INDEX "idx_fk_product_novelties_product_id" ON "public"."product_novelties" USING "btree" ("product_id");
-
-
-
-CREATE INDEX "idx_fk_product_novelties_supplier_id" ON "public"."product_novelties" USING "btree" ("supplier_id");
-
-
-
-CREATE INDEX "idx_fk_product_properties_property_definition_id" ON "public"."product_properties" USING "btree" ("property_definition_id");
-
-
-
-CREATE INDEX "idx_fk_products_ncm_id" ON "public"."products" USING "btree" ("ncm_id");
-
-
-
-CREATE INDEX "idx_fk_products_padronizacao_id" ON "public"."products" USING "btree" ("padronizacao_id");
-
-
-
-CREATE INDEX "idx_fk_products_sub_brand_id" ON "public"."products" USING "btree" ("sub_brand_id");
-
-
-
-CREATE INDEX "idx_fk_produto_ramo_atividade_ramo_atividade_filho_id" ON "public"."produto_ramo_atividade" USING "btree" ("ramo_atividade_filho_id");
-
-
-
-CREATE INDEX "idx_fk_produtos_padronizacao_product_id" ON "public"."produtos_padronizacao" USING "btree" ("product_id");
-
-
-
-CREATE INDEX "idx_fk_produtos_padronizacao_sub_brand_id" ON "public"."produtos_padronizacao" USING "btree" ("sub_brand_id");
-
-
-
-CREATE INDEX "idx_fk_produtos_padronizacao_variantes_color_id_2" ON "public"."produtos_padronizacao_variantes" USING "btree" ("color_id_2");
-
-
-
-CREATE INDEX "idx_fk_produtos_padronizacao_variantes_pad_id" ON "public"."produtos_padronizacao_variantes" USING "btree" ("pad_id");
-
-
-
-CREATE INDEX "idx_fk_produtos_padronizacao_variantes_raw_id" ON "public"."produtos_padronizacao_variantes" USING "btree" ("raw_id");
-
-
-
-CREATE INDEX "idx_fk_produtos_site_padronizacao_raw_id" ON "public"."produtos_site_padronizacao" USING "btree" ("raw_id");
-
-
-
-CREATE INDEX "idx_fk_quote_comments_parent_id_quote_id" ON "public"."quote_comments" USING "btree" ("parent_id", "quote_id");
-
-
-
-CREATE INDEX "idx_fk_quote_history_quote_id" ON "public"."quote_history" USING "btree" ("quote_id");
-
-
-
-CREATE INDEX "idx_fk_stock_daily_summary_supplier_branch_id" ON "public"."stock_daily_summary" USING "btree" ("supplier_branch_id");
-
-
-
-CREATE INDEX "idx_fk_stock_daily_summary_supplier_id" ON "public"."stock_daily_summary" USING "btree" ("supplier_id");
-
-
-
-CREATE INDEX "idx_fk_supplier_colors_color_variation_id" ON "public"."supplier_colors" USING "btree" ("color_variation_id");
-
-
-
-CREATE INDEX "idx_fk_supplier_import_batches_supplier_id" ON "public"."supplier_import_batches" USING "btree" ("supplier_id");
-
-
-
-CREATE INDEX "idx_fk_supplier_products_raw_import_batch_id" ON "public"."supplier_products_raw" USING "btree" ("import_batch_id");
-
-
-
-CREATE INDEX "idx_fk_supplier_products_raw_product_id" ON "public"."supplier_products_raw" USING "btree" ("product_id");
-
-
-
-CREATE INDEX "idx_fk_supplier_products_raw_variant_id" ON "public"."supplier_products_raw" USING "btree" ("variant_id");
-
-
-
 CREATE INDEX "idx_fk_supplier_subtype_category_map_category_id" ON "public"."supplier_subtype_category_map" USING "btree" ("category_id");
 
 
 
-CREATE INDEX "idx_fk_suppliers_organization_id" ON "public"."suppliers" USING "btree" ("organization_id");
-
-
-
-CREATE INDEX "idx_fk_tabela_preco_gravacao_oficial_grupo_tecnica" ON "public"."tabela_preco_gravacao_oficial" USING "btree" ("grupo_tecnica");
-
-
-
-CREATE INDEX "idx_fk_variant_supplier_sources_supplier_branch_id" ON "public"."variant_supplier_sources" USING "btree" ("supplier_branch_id");
-
-
-
-CREATE INDEX "idx_fk_webhook_dispatcher_log_quote_id" ON "public"."webhook_dispatcher_log" USING "btree" ("quote_id");
-
-
-
-CREATE INDEX "idx_freight_settings_updated_by" ON "public"."freight_settings" USING "btree" ("updated_by");
+CREATE INDEX "idx_frontend_telemetry_user_id" ON "public"."frontend_telemetry" USING "btree" ("user_id");
 
 
 
@@ -102729,6 +97102,18 @@ CREATE UNIQUE INDEX "idx_ipt_packaging_technique" ON "public"."included_packagin
 
 
 
+CREATE INDEX "idx_kcer_component" ON "public"."kit_component_enrichment_raw" USING "btree" ("kit_component_id");
+
+
+
+CREATE INDEX "idx_kcer_kit" ON "public"."kit_component_enrichment_raw" USING "btree" ("kit_product_id");
+
+
+
+CREATE INDEX "idx_kcer_source" ON "public"."kit_component_enrichment_raw" USING "btree" ("source");
+
+
+
 CREATE INDEX "idx_kcp_material_type_id" ON "public"."kit_component_padronizacao" USING "btree" ("material_type_id");
 
 
@@ -102750,6 +97135,10 @@ CREATE INDEX "idx_kcpad_approved" ON "public"."kit_component_padronizacao" USING
 
 
 CREATE INDEX "idx_kcpad_component" ON "public"."kit_component_padronizacao" USING "btree" ("kit_component_id");
+
+
+
+CREATE INDEX "idx_kcpad_kit" ON "public"."kit_component_padronizacao" USING "btree" ("kit_product_id");
 
 
 
@@ -102785,6 +97174,14 @@ CREATE INDEX "idx_kit_component_enrichment_raw_imported_by" ON "public"."kit_com
 
 
 
+CREATE INDEX "idx_kit_component_enrichment_raw_promoted_component_id" ON "public"."kit_component_enrichment_raw" USING "btree" ("promoted_component_id");
+
+
+
+CREATE INDEX "idx_kit_component_enrichment_raw_promoted_padronizacao_id" ON "public"."kit_component_enrichment_raw" USING "btree" ("promoted_padronizacao_id");
+
+
+
 CREATE INDEX "idx_kit_component_padronizacao_component_product_id" ON "public"."kit_component_padronizacao" USING "btree" ("component_product_id");
 
 
@@ -102794,6 +97191,10 @@ CREATE INDEX "idx_kit_component_padronizacao_component_type_code" ON "public"."k
 
 
 CREATE INDEX "idx_kit_component_padronizacao_pkg_type_code" ON "public"."kit_component_padronizacao" USING "btree" ("pkg_type_code");
+
+
+
+CREATE INDEX "idx_kit_component_padronizacao_raw_id" ON "public"."kit_component_padronizacao" USING "btree" ("raw_id");
 
 
 
@@ -102817,23 +97218,11 @@ CREATE INDEX "idx_kit_components_kit" ON "public"."product_kit_components" USING
 
 
 
+CREATE INDEX "idx_kit_components_name" ON "public"."product_kit_components" USING "btree" ("component_name");
+
+
+
 CREATE INDEX "idx_kit_padronizacao_material_id" ON "public"."kit_component_padronizacao" USING "btree" ("secondary_material_type_id");
-
-
-
-CREATE INDEX "idx_kit_quote_requests_quote_id" ON "public"."kit_quote_requests" USING "btree" ("quote_id");
-
-
-
-CREATE INDEX "idx_kit_quote_requests_user_id" ON "public"."kit_quote_requests" USING "btree" ("user_id");
-
-
-
-CREATE INDEX "idx_kit_save_requests_kit_id" ON "public"."kit_save_requests" USING "btree" ("kit_id");
-
-
-
-CREATE INDEX "idx_kit_save_requests_user_id" ON "public"."kit_save_requests" USING "btree" ("user_id");
 
 
 
@@ -102854,10 +97243,6 @@ CREATE INDEX "idx_login_attempts_email_ip_created" ON "public"."login_attempts" 
 
 
 CREATE INDEX "idx_login_attempts_ip" ON "public"."login_attempts" USING "btree" ("ip_address", "created_at" DESC);
-
-
-
-CREATE INDEX "idx_login_attempts_lower_email_ip_created" ON "public"."login_attempts" USING "btree" ("lower"("email"), "ip_address", "created_at" DESC);
 
 
 
@@ -103133,11 +97518,19 @@ CREATE INDEX "idx_padvar_color_id_2" ON "public"."produtos_padronizacao_variante
 
 
 
+CREATE INDEX "idx_padvar_pad" ON "public"."produtos_padronizacao_variantes" USING "btree" ("pad_id") WHERE ("pad_id" IS NOT NULL);
+
+
+
 CREATE INDEX "idx_padvar_parent" ON "public"."produtos_padronizacao_variantes" USING "btree" ("supplier_id", "parent_reference");
 
 
 
 CREATE INDEX "idx_padvar_raw_id" ON "public"."produtos_padronizacao_variantes" USING "btree" ("raw_id") WHERE ("raw_id" IS NOT NULL);
+
+
+
+CREATE INDEX "idx_padvar_sem_colorid" ON "public"."produtos_padronizacao_variantes" USING "btree" ("supplier_id") WHERE ("color_id" IS NULL);
 
 
 
@@ -103153,11 +97546,19 @@ CREATE INDEX "idx_password_reset_requests_user_id" ON "public"."password_reset_r
 
 
 
+CREATE INDEX "idx_pat_location_code" ON "public"."print_area_techniques" USING "btree" ("location_code");
+
+
+
 CREATE INDEX "idx_pat_product_active" ON "public"."print_area_techniques" USING "btree" ("product_id", "is_active");
 
 
 
 CREATE INDEX "idx_pat_product_location_active" ON "public"."print_area_techniques" USING "btree" ("product_id", "location_code", "is_active") WHERE ("is_active" = true);
+
+
+
+CREATE INDEX "idx_pat_tabela" ON "public"."print_area_techniques" USING "btree" ("tabela_preco_id");
 
 
 
@@ -103218,6 +97619,10 @@ CREATE INDEX "idx_pip_supplier_id" ON "public"."product_included_packagings" USI
 
 
 CREATE INDEX "idx_pipeline_known_issues_supplier_id" ON "public"."pipeline_known_issues" USING "btree" ("supplier_id");
+
+
+
+CREATE INDEX "idx_pkc_color_id" ON "public"."product_kit_components" USING "btree" ("color_id");
 
 
 
@@ -103285,7 +97690,15 @@ CREATE INDEX "idx_price_history_variant_id" ON "public"."price_history" USING "b
 
 
 
+CREATE INDEX "idx_prod_comm_product" ON "public"."product_commemorative_dates" USING "btree" ("product_id");
+
+
+
 CREATE INDEX "idx_product_ai_content_version" ON "public"."product_ai_content" USING "btree" ("ai_version" DESC NULLS LAST);
+
+
+
+CREATE INDEX "idx_product_commemorative_dates_category_id" ON "public"."product_commemorative_dates" USING "btree" ("category_id");
 
 
 
@@ -103321,10 +97734,6 @@ CREATE INDEX "idx_product_deactivation_tokens_request_id" ON "public"."product_d
 
 
 
-CREATE INDEX "idx_product_endomarketing_theme_id" ON "public"."product_endomarketing" USING "btree" ("theme_id");
-
-
-
 CREATE INDEX "idx_product_faqs_category_id" ON "public"."product_faqs" USING "btree" ("category_id");
 
 
@@ -103334,6 +97743,14 @@ CREATE INDEX "idx_product_faqs_product_id" ON "public"."product_faqs" USING "btr
 
 
 CREATE UNIQUE INDEX "idx_product_fiscal_ean" ON "public"."product_fiscal" USING "btree" ("ean") WHERE ("ean" IS NOT NULL);
+
+
+
+CREATE INDEX "idx_product_fiscal_ncm_code" ON "public"."product_fiscal" USING "btree" ("ncm_code");
+
+
+
+CREATE INDEX "idx_product_fiscal_ncm_id" ON "public"."product_fiscal" USING "btree" ("ncm_id");
 
 
 
@@ -103420,6 +97837,18 @@ CREATE INDEX "idx_product_images_variant_id" ON "public"."product_images" USING 
 
 
 
+CREATE INDEX "idx_product_kit_components_component_product_id" ON "public"."product_kit_components" USING "btree" ("component_product_id");
+
+
+
+CREATE INDEX "idx_product_kit_components_padronizacao_id" ON "public"."product_kit_components" USING "btree" ("padronizacao_id");
+
+
+
+CREATE INDEX "idx_product_kit_components_secondary_material_type_id" ON "public"."product_kit_components" USING "btree" ("secondary_material_type_id");
+
+
+
 CREATE INDEX "idx_product_materials_material_id" ON "public"."product_materials" USING "btree" ("material_id");
 
 
@@ -103484,6 +97913,10 @@ CREATE INDEX "idx_product_price_freshness_overrides_updated_by" ON "public"."pro
 
 
 
+CREATE INDEX "idx_product_properties_property_definition_id" ON "public"."product_properties" USING "btree" ("property_definition_id");
+
+
+
 CREATE INDEX "idx_product_properties_source" ON "public"."product_properties" USING "btree" ("source");
 
 
@@ -103505,6 +97938,10 @@ CREATE INDEX "idx_product_seo_score" ON "public"."product_seo" USING "btree" ("s
 
 
 CREATE INDEX "idx_product_similarity_group_members_supplier_id" ON "public"."product_similarity_group_members" USING "btree" ("supplier_id");
+
+
+
+CREATE INDEX "idx_product_supply_sync_status" ON "public"."product_supply" USING "btree" ("sync_status");
 
 
 
@@ -103553,10 +97990,6 @@ CREATE INDEX "idx_product_views_product_id" ON "public"."product_views" USING "b
 
 
 CREATE INDEX "idx_products_active" ON "public"."products" USING "btree" ("is_active") WHERE ("is_active" = true);
-
-
-
-CREATE INDEX "idx_products_active_created_at_desc" ON "public"."products" USING "btree" ("created_at" DESC, "id") WHERE (("is_active" = true) AND ("is_deleted" IS NOT TRUE));
 
 
 
@@ -103620,6 +98053,10 @@ CREATE INDEX "idx_products_name_trgm" ON "public"."products" USING "gin" ("name"
 
 
 
+CREATE INDEX "idx_products_ncm_id" ON "public"."products" USING "btree" ("ncm_id");
+
+
+
 CREATE INDEX "idx_products_new_active_sort" ON "public"."products" USING "btree" ("novelty_detected_at" DESC, "id") INCLUDE ("novelty_expires_at", "sale_price", "stock_quantity", "is_stockout", "primary_image_url", "category_id", "supplier_id") WHERE ("is_new" = true);
 
 
@@ -103637,6 +98074,10 @@ CREATE INDEX "idx_products_novelty_expires_count" ON "public"."products" USING "
 
 
 CREATE INDEX "idx_products_org" ON "public"."products" USING "btree" ("organization_id");
+
+
+
+CREATE INDEX "idx_products_padronizacao_id" ON "public"."products" USING "btree" ("padronizacao_id") WHERE ("padronizacao_id" IS NOT NULL);
 
 
 
@@ -103674,6 +98115,10 @@ CREATE UNIQUE INDEX "idx_products_slug_unique" ON "public"."products" USING "btr
 
 
 
+CREATE INDEX "idx_products_sub_brand_id" ON "public"."products" USING "btree" ("sub_brand_id");
+
+
+
 CREATE INDEX "idx_products_supplier" ON "public"."products" USING "btree" ("supplier_id");
 
 
@@ -103690,11 +98135,27 @@ CREATE INDEX "idx_products_target_audience_gin" ON "public"."products" USING "gi
 
 
 
+CREATE INDEX "idx_products_xbz_reliability" ON "public"."products" USING "btree" ("xbz_stock_reliability_id") WHERE ("xbz_stock_reliability_id" IS NOT NULL);
+
+
+
+CREATE INDEX "idx_produto_ramo_atividade_filho" ON "public"."produto_ramo_atividade" USING "btree" ("ramo_atividade_filho_id");
+
+
+
 CREATE INDEX "idx_produto_ramo_atividade_produto" ON "public"."produto_ramo_atividade" USING "btree" ("produto_id");
 
 
 
+CREATE INDEX "idx_produtos_padronizacao_sub_brand_id" ON "public"."produtos_padronizacao" USING "btree" ("sub_brand_id");
+
+
+
 CREATE INDEX "idx_produtos_padronizacao_variantes_variant_id" ON "public"."produtos_padronizacao_variantes" USING "btree" ("variant_id");
+
+
+
+CREATE INDEX "idx_produtos_site_padronizacao_raw_id" ON "public"."produtos_site_padronizacao" USING "btree" ("raw_id");
 
 
 
@@ -103862,14 +98323,6 @@ CREATE INDEX "idx_sds_cenario_a" ON "public"."stock_daily_summary" USING "btree"
 
 
 
-CREATE INDEX "idx_sds_restock_zero_to_pos_date" ON "public"."stock_daily_summary" USING "btree" ("summary_date") INCLUDE ("product_id") WHERE (("restock_detected" = true) AND (COALESCE("stock_open", 0) = 0) AND (COALESCE("stock_close", 0) > 0));
-
-
-
-CREATE INDEX "idx_sds_summary_date_supplier" ON "public"."stock_daily_summary" USING "btree" ("summary_date", "supplier_id") INCLUDE ("stock_close", "units_depleted", "units_restocked");
-
-
-
 CREATE INDEX "idx_sds_variant_id" ON "public"."stock_daily_summary" USING "btree" ("variant_id");
 
 
@@ -103934,35 +98387,31 @@ CREATE INDEX "idx_smoke_test_runs_ran_at" ON "public"."smoke_test_runs" USING "b
 
 
 
-CREATE INDEX "idx_snapshots_captured_at" ON "public"."stock_snapshots" USING "btree" ("captured_at");
+CREATE INDEX "idx_snapshots_captured_at" ON "public"."stock_snapshots" USING "btree" ("captured_at" DESC);
 
 
 
-CREATE INDEX "idx_spr_images_status_pending" ON "public"."supplier_products_raw" USING "btree" ("id") WHERE ("images_status" = 'pending'::"public"."supplier_raw_status");
+CREATE INDEX "idx_snapshots_product_captured" ON "public"."stock_snapshots" USING "btree" ("product_id", "captured_at" DESC);
 
 
 
-CREATE INDEX "idx_spr_site_status_failed" ON "public"."supplier_products_raw" USING "btree" ("id") WHERE ("site_status" = 'failed'::"public"."supplier_raw_status");
+CREATE INDEX "idx_snapshots_vss_captured" ON "public"."stock_snapshots" USING "btree" ("variant_supplier_source_id", "captured_at" DESC);
 
 
 
-CREATE INDEX "idx_spr_site_status_pending" ON "public"."supplier_products_raw" USING "btree" ("id") WHERE ("site_status" = 'pending'::"public"."supplier_raw_status");
+CREATE INDEX "idx_spr_images_pending" ON "public"."supplier_products_raw" USING "btree" ("supplier_id", "imported_at") WHERE ("images_status" <> 'processed'::"public"."supplier_raw_status");
 
 
 
-CREATE INDEX "idx_spr_status_failed_quarantined" ON "public"."supplier_products_raw" USING "btree" ("supplier_id") WHERE ("status" = ANY (ARRAY['failed'::"public"."supplier_raw_status", 'quarantined'::"public"."supplier_raw_status"]));
+COMMENT ON INDEX "public"."idx_spr_images_pending" IS 'Fila do worker de imagens. Espelha idx_spr_unprocessed mas para images_status.';
 
 
 
-CREATE INDEX "idx_spr_status_pending" ON "public"."supplier_products_raw" USING "btree" ("supplier_id") WHERE ("status" = 'pending'::"public"."supplier_raw_status");
+CREATE INDEX "idx_spr_import_batch_id" ON "public"."supplier_products_raw" USING "btree" ("import_batch_id");
 
 
 
 CREATE INDEX "idx_spr_stock_pending" ON "public"."supplier_products_raw" USING "btree" ("supplier_id", "stock_synced_at") WHERE ("stock_status" <> 'processed'::"public"."supplier_raw_status");
-
-
-
-CREATE INDEX "idx_spr_stock_status_pending" ON "public"."supplier_products_raw" USING "btree" ("id") WHERE ("stock_status" = 'pending'::"public"."supplier_raw_status");
 
 
 
@@ -103975,6 +98424,10 @@ COMMENT ON INDEX "public"."idx_spr_supplier_source_channel" IS 'Cobertura: queri
 
 
 CREATE INDEX "idx_spr_unprocessed" ON "public"."supplier_products_raw" USING "btree" ("supplier_id", "imported_at") WHERE ("status" <> ALL (ARRAY['processed'::"public"."supplier_raw_status", 'quarantined'::"public"."supplier_raw_status"]));
+
+
+
+CREATE INDEX "idx_spr_variant_id" ON "public"."supplier_products_raw" USING "btree" ("variant_id") WHERE ("variant_id" IS NOT NULL);
 
 
 
@@ -104002,39 +98455,39 @@ CREATE INDEX "idx_sre_source_pending" ON "public"."supplier_replenishment_events
 
 
 
+CREATE INDEX "idx_sre_supplier_date" ON "public"."supplier_replenishment_events" USING "btree" ("supplier_id", "promised_date" DESC);
+
+
+
+CREATE INDEX "idx_sre_variant_date" ON "public"."supplier_replenishment_events" USING "btree" ("variant_id", "promised_date" DESC);
+
+
+
+CREATE INDEX "idx_ss_supplier_id" ON "public"."stock_snapshots" USING "btree" ("supplier_id");
+
+
+
+CREATE INDEX "idx_ss_variant_id" ON "public"."stock_snapshots" USING "btree" ("variant_id");
+
+
+
 CREATE INDEX "idx_step_up_challenges_expires" ON "public"."step_up_challenges" USING "btree" ("expires_at") WHERE ("consumed" = false);
 
 
 
-CREATE INDEX "idx_stock_notes_created_by" ON "public"."stock_notes" USING "btree" ("created_by");
+CREATE INDEX "idx_stock_daily_summary_supplier_branch_id" ON "public"."stock_daily_summary" USING "btree" ("supplier_branch_id");
 
 
 
-CREATE INDEX "idx_stock_notes_supplier_id" ON "public"."stock_notes" USING "btree" ("supplier_id");
+CREATE INDEX "idx_stock_daily_summary_supplier_id" ON "public"."stock_daily_summary" USING "btree" ("supplier_id");
 
 
 
-CREATE INDEX "idx_stock_snapshots_product_id" ON "public"."stock_snapshots" USING "btree" ("product_id");
+CREATE INDEX "idx_stock_snapshots_captured_at_br_date" ON "public"."stock_snapshots" USING "btree" (((("captured_at" AT TIME ZONE 'America/Sao_Paulo'::"text"))::"date"), "variant_supplier_source_id") WHERE ("variant_supplier_source_id" IS NOT NULL);
 
 
 
 CREATE INDEX "idx_stock_snapshots_supplier_branch_id" ON "public"."stock_snapshots" USING "btree" ("supplier_branch_id");
-
-
-
-CREATE INDEX "idx_stock_snapshots_supplier_id" ON "public"."stock_snapshots" USING "btree" ("supplier_id");
-
-
-
-CREATE INDEX "idx_stock_snapshots_variant_id" ON "public"."stock_snapshots" USING "btree" ("variant_id");
-
-
-
-CREATE INDEX "idx_stock_snapshots_variant_supplier" ON "public"."stock_snapshots" USING "btree" ("variant_id", "supplier_id");
-
-
-
-CREATE INDEX "idx_stock_snapshots_variant_supplier_source_id" ON "public"."stock_snapshots" USING "btree" ("variant_supplier_source_id");
 
 
 
@@ -104071,6 +98524,10 @@ CREATE INDEX "idx_supplier_customization_raw_import_batch_id" ON "public"."suppl
 
 
 CREATE INDEX "idx_supplier_field_priority_supplier_id" ON "public"."supplier_field_priority" USING "btree" ("supplier_id");
+
+
+
+CREATE INDEX "idx_supplier_import_batches_supplier_id" ON "public"."supplier_import_batches" USING "btree" ("supplier_id");
 
 
 
@@ -104135,19 +98592,15 @@ CREATE INDEX "idx_target_audiences_organization_id" ON "public"."target_audience
 
 
 
-CREATE INDEX "idx_token_revocations_expires" ON "public"."user_token_revocations" USING "btree" ("expires_at") WHERE ("expires_at" IS NOT NULL);
-
-
-
-CREATE INDEX "idx_token_revocations_jti" ON "public"."user_token_revocations" USING "btree" ("token_jti") WHERE ("token_jti" IS NOT NULL);
-
-
-
 CREATE INDEX "idx_token_revocations_user_id" ON "public"."user_token_revocations" USING "btree" ("user_id", "revoked_at" DESC);
 
 
 
 CREATE INDEX "idx_tpgo_ativo_grupo" ON "public"."tabela_preco_gravacao_oficial" USING "btree" ("ativo", "grupo_tecnica") WHERE ("ativo" = true);
+
+
+
+CREATE INDEX "idx_tpgof_tabela_qty" ON "public"."tabela_preco_gravacao_oficial_faixa" USING "btree" ("tabela_preco_gravacao_id", "quantidade_minima", "quantidade_maxima") INCLUDE ("preco_unitario", "prazo_dias", "largura_min", "largura_max", "altura_min", "altura_max");
 
 
 
@@ -104211,6 +98664,10 @@ CREATE INDEX "idx_variant_commemorative_dates_variant_id" ON "public"."variant_c
 
 
 
+CREATE INDEX "idx_variant_supplier_sources_supplier_branch_id" ON "public"."variant_supplier_sources" USING "btree" ("supplier_branch_id");
+
+
+
 CREATE INDEX "idx_variant_supplier_sources_supplier_id" ON "public"."variant_supplier_sources" USING "btree" ("supplier_id");
 
 
@@ -104247,7 +98704,15 @@ CREATE INDEX "idx_vss_cost" ON "public"."variant_supplier_sources" USING "btree"
 
 
 
+CREATE INDEX "idx_vss_org_supplier" ON "public"."variant_supplier_sources" USING "btree" ("organization_id", "supplier_id");
+
+
+
 CREATE INDEX "idx_vss_preferred" ON "public"."variant_supplier_sources" USING "btree" ("variant_id") WHERE ("is_preferred" = true);
+
+
+
+CREATE INDEX "idx_vss_supplier_sku_xbz" ON "public"."variant_supplier_sources" USING "btree" ("supplier_sku", "supplier_id") WHERE ("supplier_id" = 'd6718a29-e954-4c1b-bd84-03ea24884900'::"uuid");
 
 
 
@@ -104264,10 +98729,6 @@ CREATE INDEX "idx_webhook_deliveries_hash_success" ON "public"."webhook_deliveri
 
 
 CREATE INDEX "idx_webhook_deliveries_webhook_id" ON "public"."webhook_deliveries" USING "btree" ("webhook_id");
-
-
-
-CREATE INDEX "idx_webhook_delivery_locks_claimed_at" ON "public"."webhook_delivery_locks" USING "btree" ("claimed_at");
 
 
 
@@ -104299,10 +98760,6 @@ CREATE INDEX "idx_webhook_request_nonces_expires_at" ON "public"."webhook_reques
 
 
 
-CREATE INDEX "idx_workspace_notifications_category" ON "public"."workspace_notifications" USING "btree" ("category");
-
-
-
 CREATE INDEX "idx_workspace_notifications_user_unread" ON "public"."workspace_notifications" USING "btree" ("user_id", "is_read", "created_at" DESC);
 
 
@@ -104311,11 +98768,19 @@ CREATE INDEX "idx_workspace_notifications_user_unread_v2" ON "public"."workspace
 
 
 
+CREATE INDEX "idx_xbz_staging_status" ON "public"."xbz_gallery_staging" USING "btree" ("status", "created_at");
+
+
+
 CREATE INDEX "idx_xbz_upload_mapping_created_at" ON "public"."xbz_upload_mapping" USING "btree" ("created_at");
 
 
 
 CREATE INDEX "idx_xbz_upload_mapping_request_id" ON "public"."xbz_upload_mapping" USING "btree" ("request_id");
+
+
+
+CREATE INDEX "idx_xbz_upload_mapping_status" ON "public"."xbz_upload_mapping" USING "btree" ("status");
 
 
 
@@ -104399,14 +98864,6 @@ CREATE INDEX "magazine_public_view_events_2027_01_token_hash_viewed_at_idx" ON "
 
 
 
-CREATE INDEX "magazine_public_view_events_2027_02_magazine_id_idx" ON "public"."magazine_public_view_events_2027_02" USING "btree" ("magazine_id");
-
-
-
-CREATE INDEX "magazine_public_view_events_2027_02_token_hash_viewed_at_idx" ON "public"."magazine_public_view_events_2027_02" USING "btree" ("token_hash", "viewed_at" DESC);
-
-
-
 CREATE INDEX "magazine_public_view_events_default_magazine_id_idx" ON "public"."magazine_public_view_events_default" USING "btree" ("magazine_id");
 
 
@@ -104459,39 +98916,7 @@ CREATE INDEX "products_main_category_id_idx" ON "public"."products" USING "btree
 
 
 
-CREATE INDEX "quote_comments_parent_quote_idx" ON "public"."quote_comments" USING "btree" ("parent_id", "quote_id") WHERE ("parent_id" IS NOT NULL);
-
-
-
-CREATE INDEX "quote_comments_quote_created_id_idx" ON "public"."quote_comments" USING "btree" ("quote_id", "created_at", "id");
-
-
-
-CREATE INDEX "quote_comments_user_id_idx" ON "public"."quote_comments" USING "btree" ("user_id");
-
-
-
-CREATE INDEX "saved_stock_views_user_order_idx" ON "public"."saved_stock_views" USING "btree" ("user_id", "is_pinned" DESC, "created_at" DESC);
-
-
-
-CREATE INDEX "shipping_boxes_active_sort_idx" ON "public"."shipping_boxes" USING "btree" ("sort_order", "code") WHERE (("deleted_at" IS NULL) AND ("is_active" = true));
-
-
-
-CREATE UNIQUE INDEX "shipping_boxes_code_unique_active" ON "public"."shipping_boxes" USING "btree" ("code") WHERE ("deleted_at" IS NULL);
-
-
-
 CREATE INDEX "sm_category_pages_status_idx" ON "public"."sm_category_pages" USING "btree" ("status");
-
-
-
-CREATE INDEX "stock_notes_active_idx" ON "public"."stock_notes" USING "btree" ("variant_id") WHERE ("deleted_at" IS NULL);
-
-
-
-CREATE INDEX "stock_notes_variant_idx" ON "public"."stock_notes" USING "btree" ("variant_id");
 
 
 
@@ -104612,10 +99037,6 @@ COMMENT ON INDEX "public"."uq_spr_source_event" IS 'Idempotencia na origem: impe
 
 
 CREATE UNIQUE INDEX "uq_tecnicas_gravacao_id" ON "public"."tecnicas_gravacao" USING "btree" ("id");
-
-
-
-CREATE UNIQUE INDEX "uq_workspace_notifications_idempotency" ON "public"."workspace_notifications" USING "btree" ("idempotency_key");
 
 
 
@@ -104835,18 +99256,6 @@ ALTER INDEX "public"."idx_mag_view_events_token_hash" ATTACH PARTITION "public".
 
 
 
-ALTER INDEX "public"."idx_magazine_pub_view_events_magazine_id" ATTACH PARTITION "public"."magazine_public_view_events_2027_02_magazine_id_idx";
-
-
-
-ALTER INDEX "public"."magazine_public_view_events_pkey" ATTACH PARTITION "public"."magazine_public_view_events_2027_02_pkey";
-
-
-
-ALTER INDEX "public"."idx_mag_view_events_token_hash" ATTACH PARTITION "public"."magazine_public_view_events_2027_02_token_hash_viewed_at_idx";
-
-
-
 ALTER INDEX "public"."idx_magazine_pub_view_events_magazine_id" ATTACH PARTITION "public"."magazine_public_view_events_default_magazine_id_idx";
 
 
@@ -104859,7 +99268,7 @@ ALTER INDEX "public"."idx_mag_view_events_token_hash" ATTACH PARTITION "public".
 
 
 
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_default_pkey";
+ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2026_07_pkey";
 
 
 
@@ -104884,50 +99293,6 @@ ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "pub
 
 
 ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_01_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_02_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_03_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_04_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_05_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_06_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_07_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_08_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_09_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_10_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_11_pkey";
-
-
-
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2027_12_pkey";
 
 
 
@@ -105029,14 +99394,6 @@ CREATE OR REPLACE TRIGGER "enforce_seller_cart_limit" BEFORE INSERT ON "public".
 
 
 
-CREATE OR REPLACE TRIGGER "guard_freight_settings_row" BEFORE UPDATE ON "public"."freight_settings" FOR EACH ROW EXECUTE FUNCTION "public"."guard_freight_settings_row"();
-
-
-
-CREATE OR REPLACE TRIGGER "guard_shipping_boxes_row" BEFORE INSERT OR UPDATE ON "public"."shipping_boxes" FOR EACH ROW EXECUTE FUNCTION "public"."guard_shipping_boxes_row"();
-
-
-
 CREATE OR REPLACE TRIGGER "handle_updated_at" BEFORE UPDATE ON "public"."attribute_definitions" FOR EACH ROW EXECUTE FUNCTION "extensions"."moddatetime"('updated_at');
 
 
@@ -105065,19 +99422,11 @@ CREATE OR REPLACE TRIGGER "product_materials_updated_at" BEFORE UPDATE ON "publi
 
 
 
-CREATE OR REPLACE TRIGGER "quote_comments_enforce_mutation" BEFORE INSERT OR UPDATE ON "public"."quote_comments" FOR EACH ROW EXECUTE FUNCTION "public"."enforce_quote_comment_mutation"();
-
-
-
 CREATE OR REPLACE TRIGGER "set_audit_fields_material_groups" BEFORE INSERT OR UPDATE ON "public"."material_groups" FOR EACH ROW EXECUTE FUNCTION "public"."set_audit_user_fields"();
 
 
 
 CREATE OR REPLACE TRIGGER "set_audit_fields_product_materials" BEFORE INSERT OR UPDATE ON "public"."product_materials" FOR EACH ROW EXECUTE FUNCTION "public"."set_audit_user_fields"();
-
-
-
-CREATE OR REPLACE TRIGGER "set_freight_settings_updated_at" BEFORE UPDATE ON "public"."freight_settings" FOR EACH ROW EXECUTE FUNCTION "public"."update_updated_at_column"();
 
 
 
@@ -105094,18 +99443,6 @@ CREATE OR REPLACE TRIGGER "set_magic_up_public_shares_updated_at" BEFORE UPDATE 
 
 
 CREATE OR REPLACE TRIGGER "set_quote_number" BEFORE INSERT ON "public"."quotes" FOR EACH ROW WHEN ((("new"."quote_number" IS NULL) OR ("new"."quote_number" = ''::"text"))) EXECUTE FUNCTION "public"."generate_quote_number"();
-
-
-
-CREATE OR REPLACE TRIGGER "set_saved_stock_views_updated_at" BEFORE UPDATE ON "public"."saved_stock_views" FOR EACH ROW EXECUTE FUNCTION "public"."handle_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "set_shipping_boxes_updated_at" BEFORE UPDATE ON "public"."shipping_boxes" FOR EACH ROW EXECUTE FUNCTION "public"."update_updated_at_column"();
-
-
-
-CREATE OR REPLACE TRIGGER "set_stock_notes_updated_at" BEFORE UPDATE ON "public"."stock_notes" FOR EACH ROW EXECUTE FUNCTION "public"."handle_updated_at"();
 
 
 
@@ -105165,10 +99502,6 @@ CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."cu
 
 
 
-CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."endomarketing_themes" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
-
-
-
 CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."included_packaging_print_areas" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
 
 
@@ -105214,10 +99547,6 @@ CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."pa
 
 
 CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."print_area_techniques" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "set_updated_at_trigger" BEFORE UPDATE ON "public"."product_endomarketing" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
 
 
 
@@ -105409,10 +99738,6 @@ CREATE OR REPLACE TRIGGER "trg_anon_rate_guard" BEFORE INSERT ON "public"."front
 
 
 
-CREATE OR REPLACE TRIGGER "trg_anon_rate_guard" BEFORE INSERT ON "public"."kill_switch_hits" FOR EACH ROW EXECUTE FUNCTION "public"."fn_anon_insert_rate_guard"('120');
-
-
-
 CREATE OR REPLACE TRIGGER "trg_anon_rate_guard" BEFORE INSERT ON "public"."password_reset_requests" FOR EACH ROW EXECUTE FUNCTION "public"."fn_anon_insert_rate_guard"('10');
 
 
@@ -105462,10 +99787,6 @@ CREATE OR REPLACE TRIGGER "trg_audit_seller_carts" AFTER INSERT OR DELETE OR UPD
 
 
 CREATE OR REPLACE TRIGGER "trg_audit_suppliers" AFTER INSERT OR DELETE OR UPDATE ON "public"."suppliers" FOR EACH ROW EXECUTE FUNCTION "public"."fn_audit_row_change"();
-
-
-
-CREATE OR REPLACE TRIGGER "trg_auto_assign_org" AFTER INSERT ON "public"."profiles" FOR EACH ROW EXECUTE FUNCTION "public"."fn_auto_assign_org_on_profile"();
 
 
 
@@ -105661,10 +99982,6 @@ CREATE OR REPLACE TRIGGER "trg_cover_materials_updated_at" BEFORE UPDATE ON "pub
 
 
 CREATE OR REPLACE TRIGGER "trg_cover_types_updated_at" BEFORE UPDATE ON "public"."cover_types" FOR EACH ROW EXECUTE FUNCTION "public"."fn_update_updated_at"();
-
-
-
-CREATE OR REPLACE TRIGGER "trg_crm_callback_events_updated_at" BEFORE UPDATE ON "public"."crm_callback_events" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
 
 
 
@@ -106092,10 +100409,6 @@ CREATE OR REPLACE TRIGGER "trg_prevent_canonical_chain_insert" BEFORE INSERT ON 
 
 
 
-CREATE OR REPLACE TRIGGER "trg_prevent_non_admin_quote_item_price_change" BEFORE UPDATE OF "unit_price" ON "public"."quote_items" FOR EACH ROW EXECUTE FUNCTION "public"."prevent_non_admin_quote_item_price_change"();
-
-
-
 CREATE OR REPLACE TRIGGER "trg_prod_comm_updated" BEFORE UPDATE ON "public"."product_commemorative_dates" FOR EACH ROW EXECUTE FUNCTION "public"."fn_update_prod_comm_timestamp"();
 
 
@@ -106339,10 +100652,6 @@ CREATE OR REPLACE TRIGGER "trg_set_product_as_new" BEFORE INSERT OR UPDATE OF "i
 
 
 CREATE OR REPLACE TRIGGER "trg_set_product_defaults" BEFORE INSERT OR UPDATE ON "public"."products" FOR EACH ROW EXECUTE FUNCTION "public"."set_product_defaults_from_supplier"();
-
-
-
-CREATE OR REPLACE TRIGGER "trg_set_quote_sent_at" BEFORE INSERT OR UPDATE ON "public"."quotes" FOR EACH ROW EXECUTE FUNCTION "public"."set_quote_sent_at"();
 
 
 
@@ -106953,11 +101262,6 @@ ALTER TABLE ONLY "public"."b2b_collection_products"
 
 
 
-ALTER TABLE ONLY "public"."business_calendar"
-    ADD CONSTRAINT "business_calendar_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
-
-
-
 ALTER TABLE ONLY "public"."cart_templates"
     ADD CONSTRAINT "cart_templates_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
@@ -107158,11 +101462,6 @@ ALTER TABLE ONLY "public"."content_articles"
 
 
 
-ALTER TABLE ONLY "public"."crm_seller_identity_links"
-    ADD CONSTRAINT "crm_seller_identity_links_auth_user_id_fkey" FOREIGN KEY ("auth_user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
 ALTER TABLE ONLY "public"."custom_kits"
     ADD CONSTRAINT "custom_kits_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
@@ -107320,11 +101619,6 @@ ALTER TABLE ONLY "public"."product_views"
 
 ALTER TABLE ONLY "public"."webhook_delivery_locks"
     ADD CONSTRAINT "fk_webhook_delivery_locks_webhook" FOREIGN KEY ("webhook_id") REFERENCES "public"."outbound_webhooks"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."freight_settings"
-    ADD CONSTRAINT "freight_settings_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107958,16 +102252,6 @@ ALTER TABLE ONLY "public"."product_deactivation_requests"
 
 
 
-ALTER TABLE ONLY "public"."product_endomarketing"
-    ADD CONSTRAINT "product_endomarketing_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."product_endomarketing"
-    ADD CONSTRAINT "product_endomarketing_theme_id_fkey" FOREIGN KEY ("theme_id") REFERENCES "public"."endomarketing_themes"("id") ON DELETE CASCADE;
-
-
-
 ALTER TABLE ONLY "public"."product_faqs"
     ADD CONSTRAINT "product_faqs_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "public"."categories"("id") ON DELETE CASCADE;
 
@@ -108418,21 +102702,6 @@ ALTER TABLE ONLY "public"."quote_approval_tokens"
 
 
 
-ALTER TABLE ONLY "public"."quote_comments"
-    ADD CONSTRAINT "quote_comments_parent_quote_fkey" FOREIGN KEY ("parent_id", "quote_id") REFERENCES "public"."quote_comments"("id", "quote_id") ON DELETE RESTRICT;
-
-
-
-ALTER TABLE ONLY "public"."quote_comments"
-    ADD CONSTRAINT "quote_comments_quote_id_fkey" FOREIGN KEY ("quote_id") REFERENCES "public"."quotes"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."quote_comments"
-    ADD CONSTRAINT "quote_comments_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE RESTRICT;
-
-
-
 ALTER TABLE ONLY "public"."quote_history"
     ADD CONSTRAINT "quote_history_quote_id_fkey" FOREIGN KEY ("quote_id") REFERENCES "public"."quotes"("id") ON DELETE CASCADE;
 
@@ -108523,11 +102792,6 @@ ALTER TABLE ONLY "public"."sales_goals"
 
 
 
-ALTER TABLE ONLY "public"."saved_stock_views"
-    ADD CONSTRAINT "saved_stock_views_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
 ALTER TABLE ONLY "public"."search_queries"
     ADD CONSTRAINT "search_queries_clicked_product_id_fkey" FOREIGN KEY ("clicked_product_id") REFERENCES "public"."products"("id") ON DELETE SET NULL;
 
@@ -108585,21 +102849,6 @@ ALTER TABLE ONLY "public"."stock_daily_summary"
 
 ALTER TABLE ONLY "public"."stock_daily_summary"
     ADD CONSTRAINT "stock_daily_summary_variant_supplier_source_id_fkey" FOREIGN KEY ("variant_supplier_source_id") REFERENCES "public"."variant_supplier_sources"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."stock_notes"
-    ADD CONSTRAINT "stock_notes_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."stock_notes"
-    ADD CONSTRAINT "stock_notes_supplier_id_fkey" FOREIGN KEY ("supplier_id") REFERENCES "public"."suppliers"("id") ON DELETE SET NULL;
-
-
-
-ALTER TABLE ONLY "public"."stock_notes"
-    ADD CONSTRAINT "stock_notes_variant_id_fkey" FOREIGN KEY ("variant_id") REFERENCES "public"."product_variants"("id") ON DELETE CASCADE;
 
 
 
@@ -108970,36 +103219,6 @@ ALTER TABLE "cf_recon"."metric_snapshot" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "cf_recon"."remediation" ENABLE ROW LEVEL SECURITY;
 
 
-ALTER TABLE "classification_audit"."category_suggestions" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "internal"."managed_schema_dictionary" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "ops"."pgss_history" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "ops"."table_size_history" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "ops"."wraparound_monitor_log" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "prod_audit"."category_keywords" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "prod_audit"."category_suggestions" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "prod_audit"."classification_rules" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "prod_audit"."product_features" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "prod_audit"."test_results" ENABLE ROW LEVEL SECURITY;
-
-
 CREATE POLICY "Acesso ao histórico de eventos segue o log de auditoria" ON "public"."conversation_event_history" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM "public"."conversation_audit_logs"
   WHERE ("conversation_audit_logs"."id" = "conversation_event_history"."conversation_id"))));
@@ -109256,7 +103475,7 @@ COMMENT ON POLICY "Anyone can view variant commemorative dates" ON "public"."var
 
 
 
-CREATE POLICY "Authenticated can insert own notifications" ON "public"."workspace_notifications" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "Authenticated can insert notifications for valid users" ON "public"."workspace_notifications" FOR INSERT TO "authenticated" WITH CHECK (((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") IS NOT NULL) AND ("user_id" IS NOT NULL)));
 
 
 
@@ -109300,11 +103519,11 @@ CREATE POLICY "Authenticated view component locations" ON "public"."product_comp
 
 
 
-CREATE POLICY "Author can delete own comment" ON "public"."kit_comments" FOR DELETE TO "authenticated" USING ((("author_id" = ( SELECT "auth"."uid"() AS "uid")) OR "public"."is_admin"(( SELECT "auth"."uid"() AS "uid"))));
+CREATE POLICY "Author can delete own comment" ON "public"."kit_comments" FOR DELETE USING ((("author_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))));
 
 
 
-CREATE POLICY "Author can edit own comment" ON "public"."kit_comments" FOR UPDATE TO "authenticated" USING ((("author_id" = ( SELECT "auth"."uid"() AS "uid")) OR "public"."is_admin"(( SELECT "auth"."uid"() AS "uid")))) WITH CHECK ((("author_id" = ( SELECT "auth"."uid"() AS "uid")) OR "public"."is_admin"(( SELECT "auth"."uid"() AS "uid"))));
+CREATE POLICY "Author can edit own comment" ON "public"."kit_comments" FOR UPDATE USING ((("author_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))) WITH CHECK ((("author_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))));
 
 
 
@@ -109414,45 +103633,45 @@ CREATE POLICY "No direct update via JWT" ON "public"."mcp_api_keys" FOR UPDATE T
 
 
 
-CREATE POLICY "Owner can delete variants" ON "public"."kit_variants" FOR DELETE TO "authenticated" USING ((EXISTS ( SELECT 1
+CREATE POLICY "Owner can delete variants" ON "public"."kit_variants" FOR DELETE USING ((EXISTS ( SELECT 1
    FROM "public"."custom_kits" "k"
-  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))));
+  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))));
 
 
 
-CREATE POLICY "Owner can insert variants" ON "public"."kit_variants" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
+CREATE POLICY "Owner can insert variants" ON "public"."kit_variants" FOR INSERT WITH CHECK ((EXISTS ( SELECT 1
    FROM "public"."custom_kits" "k"
-  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))));
+  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))));
 
 
 
-CREATE POLICY "Owner can invite collaborators" ON "public"."kit_collaborators" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_kit_owner"("kit_id", ( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "Owner can invite collaborators" ON "public"."kit_collaborators" FOR INSERT WITH CHECK ("public"."is_kit_owner"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "Owner can remove collaborators" ON "public"."kit_collaborators" FOR DELETE TO "authenticated" USING ("public"."is_kit_owner"("kit_id", ( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "Owner can remove collaborators" ON "public"."kit_collaborators" FOR DELETE USING ("public"."is_kit_owner"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "Owner can update collaborators" ON "public"."kit_collaborators" FOR UPDATE TO "authenticated" USING ("public"."is_kit_owner"("kit_id", ( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "Owner can update collaborators" ON "public"."kit_collaborators" FOR UPDATE USING ("public"."is_kit_owner"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_kit_owner"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "Owner can update variants" ON "public"."kit_variants" FOR UPDATE TO "authenticated" USING ((EXISTS ( SELECT 1
+CREATE POLICY "Owner can update variants" ON "public"."kit_variants" FOR UPDATE USING ((EXISTS ( SELECT 1
    FROM "public"."custom_kits" "k"
-  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM "public"."custom_kits" "k"
-  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))));
+  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))));
 
 
 
-CREATE POLICY "Owner can view variants" ON "public"."kit_variants" FOR SELECT TO "authenticated" USING (((EXISTS ( SELECT 1
+CREATE POLICY "Owner can view variants" ON "public"."kit_variants" FOR SELECT USING (((EXISTS ( SELECT 1
    FROM "public"."custom_kits" "k"
-  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))) OR "public"."is_admin"(( SELECT "auth"."uid"() AS "uid"))));
+  WHERE (("k"."id" = "kit_variants"."kit_master_id") AND ("k"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))) OR "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))));
 
 
 
-CREATE POLICY "Owner or collab can comment" ON "public"."kit_comments" FOR INSERT TO "authenticated" WITH CHECK ((("author_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("public"."is_kit_owner"("kit_id", ( SELECT "auth"."uid"() AS "uid")) OR "public"."is_kit_collaborator"("kit_id", ( SELECT "auth"."uid"() AS "uid")))));
+CREATE POLICY "Owner or collab can comment" ON "public"."kit_comments" FOR INSERT WITH CHECK ((("author_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) AND ("public"."is_kit_owner"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."is_kit_collaborator"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
 
 
 
@@ -109604,7 +103823,7 @@ CREATE POLICY "Users can delete their own cached insights" ON "public"."dashboar
 
 
 
-CREATE POLICY "Users can delete their own recently viewed products" ON "public"."recently_viewed_products" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "Users can delete their own recently viewed products" ON "public"."recently_viewed_products" FOR DELETE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -109628,7 +103847,7 @@ CREATE POLICY "Users can insert their own cached insights" ON "public"."dashboar
 
 
 
-CREATE POLICY "Users can insert their own recently viewed products" ON "public"."recently_viewed_products" FOR INSERT TO "authenticated" WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "Users can insert their own recently viewed products" ON "public"."recently_viewed_products" FOR INSERT WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -109736,7 +103955,7 @@ CREATE POLICY "Users can update their own cached insights" ON "public"."dashboar
 
 
 
-CREATE POLICY "Users can update their own recently viewed products" ON "public"."recently_viewed_products" FOR UPDATE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id")) WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "Users can update their own recently viewed products" ON "public"."recently_viewed_products" FOR UPDATE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")) WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -109804,7 +104023,7 @@ CREATE POLICY "Users can view their own cached insights" ON "public"."dashboard_
 
 
 
-CREATE POLICY "Users can view their own recently viewed products" ON "public"."recently_viewed_products" FOR SELECT TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "Users can view their own recently viewed products" ON "public"."recently_viewed_products" FOR SELECT USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -109812,7 +104031,7 @@ CREATE POLICY "Users can view their own usage events" ON "public"."ai_usage_even
 
 
 
-CREATE POLICY "Users delete own art files" ON "public"."art_file_attachments" FOR DELETE TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "Users delete own art files" ON "public"."art_file_attachments" FOR DELETE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -109820,7 +104039,7 @@ CREATE POLICY "Users delete own collection trash" ON "public"."collection_items_
 
 
 
-CREATE POLICY "Users insert own art files" ON "public"."art_file_attachments" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "Users insert own art files" ON "public"."art_file_attachments" FOR INSERT WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -109851,7 +104070,7 @@ CREATE POLICY "Users read own roles" ON "public"."user_roles" FOR SELECT TO "aut
 
 
 
-CREATE POLICY "Users update own art files" ON "public"."art_file_attachments" FOR UPDATE TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid"))) WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "Users update own art files" ON "public"."art_file_attachments" FOR UPDATE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")) WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -109859,7 +104078,7 @@ CREATE POLICY "Users update own preferences" ON "public"."user_preferences" FOR 
 
 
 
-CREATE POLICY "Users view own art files" ON "public"."art_file_attachments" FOR SELECT TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "Users view own art files" ON "public"."art_file_attachments" FOR SELECT USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -109879,11 +104098,11 @@ CREATE POLICY "Usuários podem ver seus próprios logs de conversa" ON "public".
 
 
 
-CREATE POLICY "View collaborators if owner or self" ON "public"."kit_collaborators" FOR SELECT TO "authenticated" USING (("public"."is_kit_owner"("kit_id", ( SELECT "auth"."uid"() AS "uid")) OR ("user_id" = "auth"."uid"())));
+CREATE POLICY "View collaborators if owner or self" ON "public"."kit_collaborators" FOR SELECT USING (("public"."is_kit_owner"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))));
 
 
 
-CREATE POLICY "View comments if owner/collab/admin" ON "public"."kit_comments" FOR SELECT TO "authenticated" USING (("public"."is_kit_owner"("kit_id", ( SELECT "auth"."uid"() AS "uid")) OR "public"."is_kit_collaborator"("kit_id", ( SELECT "auth"."uid"() AS "uid")) OR "public"."is_admin"(( SELECT "auth"."uid"() AS "uid"))));
+CREATE POLICY "View comments if owner/collab/admin" ON "public"."kit_comments" FOR SELECT USING (("public"."is_kit_owner"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."is_kit_collaborator"("kit_id", ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))));
 
 
 
@@ -109894,6 +104113,9 @@ ALTER TABLE "public"."_archive_product_seo_20260626" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."_archive_supplier_price_tiers_20260626" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."_backup_stock_daily_summary_20260618" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."_bkp_kcvs_pre_normalize_20260624" ENABLE ROW LEVEL SECURITY;
@@ -110057,10 +104279,6 @@ CREATE POLICY "admin_read_xbz_gallery_staging" ON "public"."xbz_gallery_staging"
 ALTER TABLE "public"."admin_settings" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "admins_select_e2e_cleanup_audit" ON "public"."e2e_cleanup_audit" FOR SELECT TO "authenticated" USING ("public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role"));
-
-
-
 CREATE POLICY "ae_delete_dev" ON "public"."analytics_events" FOR DELETE TO "authenticated" USING ("public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
@@ -110135,19 +104353,19 @@ CREATE POLICY "ai_usage_logs_user_own" ON "public"."ai_usage_logs" FOR SELECT US
 ALTER TABLE "public"."ai_usage_quotas" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "ai_usage_quotas_admin_delete" ON "public"."ai_usage_quotas" FOR DELETE TO "authenticated" USING (("public"."is_dev"() OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role")));
+CREATE POLICY "ai_usage_quotas_admin_delete" ON "public"."ai_usage_quotas" FOR DELETE USING (("public"."is_dev"() OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role")));
 
 
 
-CREATE POLICY "ai_usage_quotas_admin_insert" ON "public"."ai_usage_quotas" FOR INSERT TO "authenticated" WITH CHECK (("public"."is_dev"() OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role")));
+CREATE POLICY "ai_usage_quotas_admin_insert" ON "public"."ai_usage_quotas" FOR INSERT WITH CHECK (("public"."is_dev"() OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role")));
 
 
 
-CREATE POLICY "ai_usage_quotas_admin_update" ON "public"."ai_usage_quotas" FOR UPDATE TO "authenticated" USING (("public"."is_dev"() OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role"))) WITH CHECK (("public"."is_dev"() OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role")));
+CREATE POLICY "ai_usage_quotas_admin_update" ON "public"."ai_usage_quotas" FOR UPDATE USING (("public"."is_dev"() OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role"))) WITH CHECK (("public"."is_dev"() OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role")));
 
 
 
-CREATE POLICY "ai_usage_quotas_read_authenticated" ON "public"."ai_usage_quotas" FOR SELECT TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") IS NOT NULL));
+CREATE POLICY "ai_usage_quotas_read_authenticated" ON "public"."ai_usage_quotas" FOR SELECT USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") IS NOT NULL));
 
 
 
@@ -110513,19 +104731,19 @@ ALTER TABLE "public"."b2b_collection_products" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."b2b_collections" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "b2b_collections_delete" ON "public"."b2b_collections" FOR DELETE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id"));
+CREATE POLICY "b2b_collections_delete" ON "public"."b2b_collections" FOR DELETE USING ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
-CREATE POLICY "b2b_collections_insert" ON "public"."b2b_collections" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
+CREATE POLICY "b2b_collections_insert" ON "public"."b2b_collections" FOR INSERT WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
-CREATE POLICY "b2b_collections_select" ON "public"."b2b_collections" FOR SELECT TO "authenticated" USING ("public"."user_is_org_member"("organization_id"));
+CREATE POLICY "b2b_collections_select" ON "public"."b2b_collections" FOR SELECT USING ("public"."user_is_org_member"("organization_id"));
 
 
 
-CREATE POLICY "b2b_collections_update" ON "public"."b2b_collections" FOR UPDATE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id")) WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
+CREATE POLICY "b2b_collections_update" ON "public"."b2b_collections" FOR UPDATE USING ("public"."is_org_owner_or_admin"("organization_id")) WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -110534,6 +104752,10 @@ CREATE POLICY "backfill_queue_admin_all" ON "public"."image_backfill_queue" TO "
 
 
 ALTER TABLE "public"."backup_produto_ramo_atividade_20260625" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "backup_stock_service_only" ON "public"."_backup_stock_daily_summary_20260618" TO "service_role" USING (true) WITH CHECK (true);
+
 
 
 ALTER TABLE "public"."binding_colors" ENABLE ROW LEVEL SECURITY;
@@ -110551,25 +104773,6 @@ CREATE POLICY "bkp_orphan_variants_service_only" ON "public"."_bkp_orphan_active
 
 
 ALTER TABLE "public"."bot_detection_log" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."business_calendar" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "business_calendar_delete_admin" ON "public"."business_calendar" FOR DELETE TO "authenticated" USING ("public"."is_admin"());
-
-
-
-CREATE POLICY "business_calendar_insert_admin" ON "public"."business_calendar" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_admin"());
-
-
-
-CREATE POLICY "business_calendar_select_authenticated" ON "public"."business_calendar" FOR SELECT TO "authenticated" USING (true);
-
-
-
-CREATE POLICY "business_calendar_update_admin" ON "public"."business_calendar" FOR UPDATE TO "authenticated" USING ("public"."is_admin"()) WITH CHECK ("public"."is_admin"());
-
 
 
 ALTER TABLE "public"."cart_templates" ENABLE ROW LEVEL SECURITY;
@@ -110868,7 +105071,7 @@ ALTER TABLE "public"."collection_items_trash" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."collection_products" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "collection_products_delete" ON "public"."b2b_collection_products" FOR DELETE TO "authenticated" USING ((EXISTS ( SELECT 1
+CREATE POLICY "collection_products_delete" ON "public"."b2b_collection_products" FOR DELETE USING ((EXISTS ( SELECT 1
    FROM "public"."b2b_collections" "c"
   WHERE (("c"."id" = "b2b_collection_products"."b2b_collection_id") AND "public"."is_org_owner_or_admin"("c"."organization_id")))));
 
@@ -110880,7 +105083,7 @@ CREATE POLICY "collection_products_delete" ON "public"."collection_products" FOR
 
 
 
-CREATE POLICY "collection_products_insert" ON "public"."b2b_collection_products" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
+CREATE POLICY "collection_products_insert" ON "public"."b2b_collection_products" FOR INSERT WITH CHECK ((EXISTS ( SELECT 1
    FROM "public"."b2b_collections" "c"
   WHERE (("c"."id" = "b2b_collection_products"."b2b_collection_id") AND "public"."is_org_owner_or_admin"("c"."organization_id")))));
 
@@ -110892,7 +105095,7 @@ CREATE POLICY "collection_products_insert" ON "public"."collection_products" FOR
 
 
 
-CREATE POLICY "collection_products_select" ON "public"."b2b_collection_products" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+CREATE POLICY "collection_products_select" ON "public"."b2b_collection_products" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM "public"."b2b_collections" "c"
   WHERE (("c"."id" = "b2b_collection_products"."b2b_collection_id") AND "public"."user_is_org_member"("c"."organization_id")))));
 
@@ -110904,7 +105107,7 @@ CREATE POLICY "collection_products_select" ON "public"."collection_products" FOR
 
 
 
-CREATE POLICY "collection_products_update" ON "public"."b2b_collection_products" FOR UPDATE TO "authenticated" USING ((EXISTS ( SELECT 1
+CREATE POLICY "collection_products_update" ON "public"."b2b_collection_products" FOR UPDATE USING ((EXISTS ( SELECT 1
    FROM "public"."b2b_collections" "c"
   WHERE (("c"."id" = "b2b_collection_products"."b2b_collection_id") AND "public"."is_org_owner_or_admin"("c"."organization_id")))));
 
@@ -111126,9 +105329,6 @@ ALTER TABLE "public"."cover_types" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."crm_callback_events" ENABLE ROW LEVEL SECURITY;
 
 
-ALTER TABLE "public"."crm_seller_identity_links" ENABLE ROW LEVEL SECURITY;
-
-
 ALTER TABLE "public"."cron_job_timeout_map" ENABLE ROW LEVEL SECURITY;
 
 
@@ -111207,9 +105407,6 @@ ALTER TABLE "public"."discount_approval_audit" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."discount_approval_requests" ENABLE ROW LEVEL SECURITY;
 
 
-ALTER TABLE "public"."e2e_cleanup_audit" ENABLE ROW LEVEL SECURITY;
-
-
 ALTER TABLE "public"."e2e_cleanup_rate_limit" ENABLE ROW LEVEL SECURITY;
 
 
@@ -111249,13 +105446,6 @@ CREATE POLICY "emc_admin_update" ON "public"."eco_material_config" FOR UPDATE TO
 
 
 CREATE POLICY "emc_dev_delete" ON "public"."eco_material_config" FOR DELETE TO "authenticated" USING ("public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-ALTER TABLE "public"."endomarketing_themes" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "endomarketing_themes_auth_read" ON "public"."endomarketing_themes" FOR SELECT TO "authenticated" USING (true);
 
 
 
@@ -111356,17 +105546,6 @@ CREATE POLICY "fl_update_own" ON "public"."favorite_lists" FOR UPDATE TO "authen
 ALTER TABLE "public"."follow_up_reminders" ENABLE ROW LEVEL SECURITY;
 
 
-ALTER TABLE "public"."freight_settings" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "freight_settings_select_authenticated" ON "public"."freight_settings" FOR SELECT TO "authenticated" USING (true);
-
-
-
-CREATE POLICY "freight_settings_update_admin" ON "public"."freight_settings" FOR UPDATE TO "authenticated" USING ("public"."is_admin"()) WITH CHECK ("public"."is_admin"());
-
-
-
 ALTER TABLE "public"."frontend_telemetry" ENABLE ROW LEVEL SECURITY;
 
 
@@ -111415,7 +105594,7 @@ CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history" TO 
 
 
 
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_default" TO "service_role" USING (true) WITH CHECK (true);
+CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2026_07" TO "service_role" USING (true) WITH CHECK (true);
 
 
 
@@ -111443,55 +105622,11 @@ CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p202
 
 
 
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_02" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_03" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_04" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_05" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_06" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_07" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_08" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_09" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_10" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_11" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2027_12" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
 CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_default" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2026_07" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
@@ -111516,50 +105651,6 @@ CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p20
 
 
 CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_01" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_02" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_03" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_04" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_05" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_06" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_07" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_08" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_09" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_10" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_11" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2027_12" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
 
 
 
@@ -111600,19 +105691,19 @@ CREATE POLICY "ip_whitelist_admin_all" ON "public"."ip_whitelist" TO "authentica
 
 
 
-CREATE POLICY "kcer_admin_delete" ON "public"."kit_component_enrichment_raw" FOR DELETE TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "kcer_admin_delete" ON "public"."kit_component_enrichment_raw" FOR DELETE USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "kcer_admin_insert" ON "public"."kit_component_enrichment_raw" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "kcer_admin_insert" ON "public"."kit_component_enrichment_raw" FOR INSERT WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "kcer_admin_update" ON "public"."kit_component_enrichment_raw" FOR UPDATE TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "kcer_admin_update" ON "public"."kit_component_enrichment_raw" FOR UPDATE USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "kcer_read_auth" ON "public"."kit_component_enrichment_raw" FOR SELECT TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") IS NOT NULL));
+CREATE POLICY "kcer_read_auth" ON "public"."kit_component_enrichment_raw" FOR SELECT USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") IS NOT NULL));
 
 
 
@@ -111628,19 +105719,19 @@ CREATE POLICY "kcpa_dev_delete" ON "public"."kit_component_print_areas" FOR DELE
 
 
 
-CREATE POLICY "kcpad_admin_delete" ON "public"."kit_component_padronizacao" FOR DELETE TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "kcpad_admin_delete" ON "public"."kit_component_padronizacao" FOR DELETE USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "kcpad_admin_insert" ON "public"."kit_component_padronizacao" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "kcpad_admin_insert" ON "public"."kit_component_padronizacao" FOR INSERT WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "kcpad_admin_update" ON "public"."kit_component_padronizacao" FOR UPDATE TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
+CREATE POLICY "kcpad_admin_update" ON "public"."kit_component_padronizacao" FOR UPDATE USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
-CREATE POLICY "kcpad_read_auth" ON "public"."kit_component_padronizacao" FOR SELECT TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") IS NOT NULL));
+CREATE POLICY "kcpad_read_auth" ON "public"."kit_component_padronizacao" FOR SELECT USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") IS NOT NULL));
 
 
 
@@ -111685,6 +105776,14 @@ CREATE POLICY "kill_switches_delete_admin" ON "public"."system_kill_switches" FO
 
 
 CREATE POLICY "kill_switches_insert_admin" ON "public"."system_kill_switches" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
+
+
+
+CREATE POLICY "kill_switches_read_all" ON "public"."system_kill_switches" FOR SELECT TO "authenticated", "anon" USING (true);
+
+
+
+COMMENT ON POLICY "kill_switches_read_all" ON "public"."system_kill_switches" IS 'Read-only para feature flag checks. Restringido de PUBLIC para anon+authenticated em 2026-05-24 (P2-02) — reduz multiple_permissive_policies hits do advisor.';
 
 
 
@@ -111845,9 +105944,6 @@ ALTER TABLE "public"."magazine_public_view_events_2026_12" ENABLE ROW LEVEL SECU
 
 
 ALTER TABLE "public"."magazine_public_view_events_2027_01" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."magazine_public_view_events_2027_02" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."magazine_public_view_events_default" ENABLE ROW LEVEL SECURITY;
@@ -112185,19 +106281,19 @@ ALTER TABLE "public"."notebook_features" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."notification_preferences" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "notification_preferences_delete" ON "public"."notification_preferences" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "notification_preferences_delete" ON "public"."notification_preferences" FOR DELETE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
-CREATE POLICY "notification_preferences_insert" ON "public"."notification_preferences" FOR INSERT TO "authenticated" WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "notification_preferences_insert" ON "public"."notification_preferences" FOR INSERT WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
-CREATE POLICY "notification_preferences_select" ON "public"."notification_preferences" FOR SELECT TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "notification_preferences_select" ON "public"."notification_preferences" FOR SELECT USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
-CREATE POLICY "notification_preferences_update" ON "public"."notification_preferences" FOR UPDATE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id")) WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "notification_preferences_update" ON "public"."notification_preferences" FOR UPDATE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")) WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -112255,23 +106351,27 @@ CREATE POLICY "order_items_delete" ON "public"."order_items" FOR DELETE USING ((
 
 
 
-CREATE POLICY "order_items_insert" ON "public"."order_items" FOR INSERT TO "authenticated" WITH CHECK ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (EXISTS ( SELECT 1
+CREATE POLICY "order_items_insert" ON "public"."order_items" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
    FROM "public"."orders" "o"
-  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("o"."organization_id" IS NULL) OR ("o"."organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids"))))))))));
+  WHERE (("o"."id" = "order_items"."order_id") AND "public"."user_is_org_member"("o"."organization_id")))));
 
 
 
-CREATE POLICY "order_items_select" ON "public"."order_items" FOR SELECT USING ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (EXISTS ( SELECT 1
+COMMENT ON POLICY "order_items_insert" ON "public"."order_items" IS 'Hardening Etapa 10: INSERT exige membership na org do order pai.';
+
+
+
+CREATE POLICY "order_items_select" ON "public"."order_items" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM "public"."orders" "o"
-  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("o"."organization_id" IS NULL) OR ("o"."organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids"))))))))));
+  WHERE (("o"."id" = "order_items"."order_id") AND "public"."user_is_org_member"("o"."organization_id")))));
 
 
 
-CREATE POLICY "order_items_update" ON "public"."order_items" FOR UPDATE USING ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (EXISTS ( SELECT 1
+CREATE POLICY "order_items_update" ON "public"."order_items" FOR UPDATE USING ((EXISTS ( SELECT 1
    FROM "public"."orders" "o"
-  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("o"."organization_id" IS NULL) OR ("o"."organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))))))))) WITH CHECK ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (EXISTS ( SELECT 1
+  WHERE (("o"."id" = "order_items"."order_id") AND "public"."user_is_org_member"("o"."organization_id"))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM "public"."orders" "o"
-  WHERE (("o"."id" = "order_items"."order_id") AND (("o"."seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("o"."organization_id" IS NULL) OR ("o"."organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids"))))))))));
+  WHERE (("o"."id" = "order_items"."order_id") AND "public"."user_is_org_member"("o"."organization_id")))));
 
 
 
@@ -112282,15 +106382,19 @@ CREATE POLICY "orders_delete" ON "public"."orders" FOR DELETE USING ("public"."i
 
 
 
-CREATE POLICY "orders_insert" ON "public"."orders" FOR INSERT TO "authenticated" WITH CHECK ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid"))));
+CREATE POLICY "orders_insert" ON "public"."orders" FOR INSERT TO "authenticated" WITH CHECK ("public"."user_is_org_member"("organization_id"));
 
 
 
-CREATE POLICY "orders_select" ON "public"."orders" FOR SELECT USING ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid"))));
+COMMENT ON POLICY "orders_insert" ON "public"."orders" IS 'Hardening Etapa 10: INSERT exige user_is_org_member(organization_id).';
 
 
 
-CREATE POLICY "orders_update" ON "public"."orders" FOR UPDATE USING ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid")))) WITH CHECK ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid"))));
+CREATE POLICY "orders_select" ON "public"."orders" FOR SELECT USING ("public"."user_is_org_member"("organization_id"));
+
+
+
+CREATE POLICY "orders_update" ON "public"."orders" FOR UPDATE USING ("public"."user_is_org_member"("organization_id")) WITH CHECK ("public"."user_is_org_member"("organization_id"));
 
 
 
@@ -112435,43 +106539,7 @@ CREATE POLICY "pbd_public_read" ON "public"."product_badge_definitions" FOR SELE
 
 
 
-CREATE POLICY "pcd_oa_del" ON "public"."product_commemorative_dates" FOR DELETE TO "authenticated" USING ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_commemorative_dates"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
-CREATE POLICY "pcd_oa_ins" ON "public"."product_commemorative_dates" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_commemorative_dates"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
-CREATE POLICY "pcd_oa_read_all" ON "public"."product_commemorative_dates" FOR SELECT TO "authenticated" USING ((("is_active" = true) OR (EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_commemorative_dates"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"]))))))))));
-
-
-
-CREATE POLICY "pcd_oa_upd" ON "public"."product_commemorative_dates" FOR UPDATE TO "authenticated" USING ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_commemorative_dates"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"]))))))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_commemorative_dates"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
-CREATE POLICY "pcd_read_public" ON "public"."product_commemorative_dates" FOR SELECT TO "anon" USING (("is_active" = true));
+CREATE POLICY "pcd_read_public" ON "public"."product_commemorative_dates" FOR SELECT TO "authenticated", "anon" USING (("is_active" = true));
 
 
 
@@ -112657,11 +106725,11 @@ CREATE POLICY "print_area_techniques_oa_upd" ON "public"."print_area_techniques"
 
 
 
+CREATE POLICY "product_ai_anon_select" ON "public"."product_ai_content" FOR SELECT TO "authenticated", "anon" USING (true);
+
+
+
 ALTER TABLE "public"."product_ai_content" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "product_ai_content_authenticated_select" ON "public"."product_ai_content" FOR SELECT TO "authenticated" USING (true);
-
 
 
 ALTER TABLE "public"."product_ai_history" ENABLE ROW LEVEL SECURITY;
@@ -112741,41 +106809,6 @@ ALTER TABLE "public"."product_deactivation_requests" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."product_deactivation_tokens" ENABLE ROW LEVEL SECURITY;
 
 
-ALTER TABLE "public"."product_endomarketing" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "product_endomarketing_auth_read" ON "public"."product_endomarketing" FOR SELECT TO "authenticated" USING (true);
-
-
-
-CREATE POLICY "product_endomarketing_oa_del" ON "public"."product_endomarketing" FOR DELETE TO "authenticated" USING ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_endomarketing"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
-CREATE POLICY "product_endomarketing_oa_ins" ON "public"."product_endomarketing" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_endomarketing"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
-CREATE POLICY "product_endomarketing_oa_upd" ON "public"."product_endomarketing" FOR UPDATE TO "authenticated" USING ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_endomarketing"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"]))))))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_endomarketing"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
 ALTER TABLE "public"."product_faqs" ENABLE ROW LEVEL SECURITY;
 
 
@@ -112786,7 +106819,7 @@ CREATE POLICY "product_faqs_public_read" ON "public"."product_faqs" FOR SELECT U
 ALTER TABLE "public"."product_fiscal" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "product_fiscal_authenticated_select" ON "public"."product_fiscal" FOR SELECT TO "authenticated" USING (true);
+CREATE POLICY "product_fiscal_anon_select" ON "public"."product_fiscal" FOR SELECT TO "authenticated", "anon" USING (true);
 
 
 
@@ -113014,7 +107047,7 @@ ALTER TABLE "public"."product_search_logs" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."product_seo" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "product_seo_authenticated_select" ON "public"."product_seo" FOR SELECT TO "authenticated" USING (true);
+CREATE POLICY "product_seo_anon_select" ON "public"."product_seo" FOR SELECT TO "authenticated", "anon" USING (true);
 
 
 
@@ -113031,7 +107064,7 @@ ALTER TABLE "public"."product_similarity_groups" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."product_supply" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "product_supply_authenticated_select" ON "public"."product_supply" FOR SELECT TO "authenticated" USING (true);
+CREATE POLICY "product_supply_anon_select" ON "public"."product_supply" FOR SELECT TO "authenticated", "anon" USING (true);
 
 
 
@@ -113256,53 +107289,25 @@ CREATE POLICY "pt_select_active_or_admin" ON "public"."personalization_technique
 
 
 
-CREATE POLICY "pta_oa_del" ON "public"."product_target_audiences" FOR DELETE TO "authenticated" USING ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_target_audiences"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
-CREATE POLICY "pta_oa_ins" ON "public"."product_target_audiences" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_target_audiences"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
-CREATE POLICY "pta_oa_upd" ON "public"."product_target_audiences" FOR UPDATE TO "authenticated" USING ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_target_audiences"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"]))))))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM "public"."products" "p"
-  WHERE (("p"."id" = "product_target_audiences"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id"
-           FROM "public"."user_organizations" "uo"
-          WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))))));
-
-
-
 ALTER TABLE "public"."public_token_failures" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."push_subscriptions" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "push_subscriptions_delete" ON "public"."push_subscriptions" FOR DELETE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "push_subscriptions_delete" ON "public"."push_subscriptions" FOR DELETE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
-CREATE POLICY "push_subscriptions_insert" ON "public"."push_subscriptions" FOR INSERT TO "authenticated" WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "push_subscriptions_insert" ON "public"."push_subscriptions" FOR INSERT WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
-CREATE POLICY "push_subscriptions_select" ON "public"."push_subscriptions" FOR SELECT TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "push_subscriptions_select" ON "public"."push_subscriptions" FOR SELECT USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
-CREATE POLICY "push_subscriptions_update" ON "public"."push_subscriptions" FOR UPDATE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id")) WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
+CREATE POLICY "push_subscriptions_update" ON "public"."push_subscriptions" FOR UPDATE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")) WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
 
 
 
@@ -113392,14 +107397,6 @@ COMMENT ON POLICY "qip_update_own_quote" ON "public"."quote_item_personalization
 ALTER TABLE "public"."query_telemetry" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "query_telemetry_delete_dev" ON "public"."query_telemetry" FOR DELETE TO "authenticated" USING (("public"."is_dev"(( SELECT "auth"."uid"() AS "uid")) AND ("created_at" < ("now"() - '7 days'::interval))));
-
-
-
-COMMENT ON POLICY "query_telemetry_delete_dev" ON "public"."query_telemetry" IS 'telemetry-cleanup (2026-11-12): dev apaga telemetria com mais de 7 dias (botao Limpar dados antigos em /admin/telemetria).';
-
-
-
 CREATE POLICY "query_telemetry_insert_any" ON "public"."query_telemetry" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
@@ -113409,35 +107406,6 @@ CREATE POLICY "query_telemetry_select_admin" ON "public"."query_telemetry" FOR S
 
 
 ALTER TABLE "public"."quote_approval_tokens" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."quote_comments" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "quote_comments_delete_own_visible_quote" ON "public"."quote_comments" FOR DELETE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
-   FROM "public"."quotes" "q"
-  WHERE ("q"."id" = "quote_comments"."quote_id")))));
-
-
-
-CREATE POLICY "quote_comments_insert_own_visible_quote" ON "public"."quote_comments" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
-   FROM "public"."quotes" "q"
-  WHERE ("q"."id" = "quote_comments"."quote_id")))));
-
-
-
-CREATE POLICY "quote_comments_select_visible_quote" ON "public"."quote_comments" FOR SELECT TO "authenticated" USING (((( SELECT "auth"."uid"() AS "uid") IS NOT NULL) AND (EXISTS ( SELECT 1
-   FROM "public"."quotes" "q"
-  WHERE ("q"."id" = "quote_comments"."quote_id")))));
-
-
-
-CREATE POLICY "quote_comments_update_own_visible_quote" ON "public"."quote_comments" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
-   FROM "public"."quotes" "q"
-  WHERE ("q"."id" = "quote_comments"."quote_id"))))) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
-   FROM "public"."quotes" "q"
-  WHERE ("q"."id" = "quote_comments"."quote_id")))));
-
 
 
 ALTER TABLE "public"."quote_drafts" ENABLE ROW LEVEL SECURITY;
@@ -113631,6 +107599,10 @@ CREATE POLICY "revocations_supervisor_update" ON "public"."user_token_revocation
 
 
 
+CREATE POLICY "rls_anon_read_color_synonym_map" ON "public"."color_synonym_map" FOR SELECT TO "anon" USING (true);
+
+
+
 ALTER TABLE "public"."rls_denial_log" ENABLE ROW LEVEL SECURITY;
 
 
@@ -113713,25 +107685,6 @@ CREATE POLICY "saved_filters_select" ON "public"."saved_filters" FOR SELECT USIN
 
 
 CREATE POLICY "saved_filters_update" ON "public"."saved_filters" FOR UPDATE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")) WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
-
-
-
-ALTER TABLE "public"."saved_stock_views" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "saved_stock_views_delete_own" ON "public"."saved_stock_views" FOR DELETE TO "authenticated" USING (("user_id" = "auth"."uid"()));
-
-
-
-CREATE POLICY "saved_stock_views_insert_own" ON "public"."saved_stock_views" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = "auth"."uid"()));
-
-
-
-CREATE POLICY "saved_stock_views_select_own" ON "public"."saved_stock_views" FOR SELECT TO "authenticated" USING (("user_id" = "auth"."uid"()));
-
-
-
-CREATE POLICY "saved_stock_views_update_own" ON "public"."saved_stock_views" FOR UPDATE TO "authenticated" USING (("user_id" = "auth"."uid"())) WITH CHECK (("user_id" = "auth"."uid"()));
 
 
 
@@ -113836,21 +107789,6 @@ CREATE POLICY "service_role_full" ON "public"."product_deactivation_requests" TO
 
 
 CREATE POLICY "service_role_manage_webhook_request_nonces" ON "public"."webhook_request_nonces" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-ALTER TABLE "public"."shipping_boxes" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "shipping_boxes_insert_admin" ON "public"."shipping_boxes" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_admin"());
-
-
-
-CREATE POLICY "shipping_boxes_select_authenticated" ON "public"."shipping_boxes" FOR SELECT TO "authenticated" USING ((("deleted_at" IS NULL) OR "public"."is_admin"()));
-
-
-
-CREATE POLICY "shipping_boxes_update_admin" ON "public"."shipping_boxes" FOR UPDATE TO "authenticated" USING ("public"."is_admin"()) WITH CHECK ("public"."is_admin"());
 
 
 
@@ -113991,25 +107929,6 @@ CREATE POLICY "step_up_tokens_update_own" ON "public"."step_up_tokens" FOR UPDAT
 ALTER TABLE "public"."stock_daily_summary" ENABLE ROW LEVEL SECURITY;
 
 
-ALTER TABLE "public"."stock_notes" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "stock_notes_delete_own" ON "public"."stock_notes" FOR DELETE TO "authenticated" USING (("created_by" = ( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "stock_notes_insert_own" ON "public"."stock_notes" FOR INSERT TO "authenticated" WITH CHECK (("created_by" = ( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "stock_notes_select_authenticated" ON "public"."stock_notes" FOR SELECT TO "authenticated" USING (true);
-
-
-
-CREATE POLICY "stock_notes_update_own" ON "public"."stock_notes" FOR UPDATE TO "authenticated" USING (("created_by" = ( SELECT "auth"."uid"() AS "uid"))) WITH CHECK (("created_by" = ( SELECT "auth"."uid"() AS "uid")));
-
-
-
 ALTER TABLE "public"."stock_snapshots" ENABLE ROW LEVEL SECURITY;
 
 
@@ -114119,7 +108038,7 @@ ALTER TABLE "public"."supplier_products_raw" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."supplier_products_raw_history" ENABLE ROW LEVEL SECURITY;
 
 
-ALTER TABLE "public"."supplier_products_raw_history_default" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."supplier_products_raw_history_p2026_07" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."supplier_products_raw_history_p2026_08" ENABLE ROW LEVEL SECURITY;
@@ -114138,39 +108057,6 @@ ALTER TABLE "public"."supplier_products_raw_history_p2026_12" ENABLE ROW LEVEL S
 
 
 ALTER TABLE "public"."supplier_products_raw_history_p2027_01" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_02" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_03" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_04" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_05" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_06" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_07" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_08" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_09" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_10" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_11" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2027_12" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."supplier_property_mappings" ENABLE ROW LEVEL SECURITY;
@@ -114235,10 +108121,6 @@ ALTER TABLE "public"."system_documentation" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."system_kill_switches" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "system_kill_switches_authenticated_select" ON "public"."system_kill_switches" FOR SELECT TO "authenticated" USING (true);
-
 
 
 ALTER TABLE "public"."system_settings" ENABLE ROW LEVEL SECURITY;
@@ -114738,12 +108620,6 @@ CREATE POLICY "view_events_read" ON "public"."magazine_public_view_events_2027_0
 
 
 
-CREATE POLICY "view_events_read" ON "public"."magazine_public_view_events_2027_02" FOR SELECT TO "authenticated" USING (("public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role") OR (EXISTS ( SELECT 1
-   FROM "public"."magazines" "m"
-  WHERE (("m"."id" = "magazine_public_view_events_2027_02"."magazine_id") AND ("m"."owner_id" = ( SELECT "auth"."uid"() AS "uid")))))));
-
-
-
 CREATE POLICY "view_events_read" ON "public"."magazine_public_view_events_default" FOR SELECT TO "authenticated" USING (("public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role") OR (EXISTS ( SELECT 1
    FROM "public"."magazines" "m"
   WHERE (("m"."id" = "magazine_public_view_events_default"."magazine_id") AND ("m"."owner_id" = ( SELECT "auth"."uid"() AS "uid")))))));
@@ -114779,10 +108655,6 @@ CREATE POLICY "view_events_service_all" ON "public"."magazine_public_view_events
 
 
 CREATE POLICY "view_events_service_all" ON "public"."magazine_public_view_events_2027_01" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "view_events_service_all" ON "public"."magazine_public_view_events_2027_02" TO "service_role" USING (true) WITH CHECK (true);
 
 
 
@@ -114861,125 +108733,6 @@ ALTER TABLE "public"."xbz_upload_mapping" ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "xbz_upload_mapping_auth_read" ON "public"."xbz_upload_mapping" FOR SELECT TO "authenticated" USING (true);
 
-
-
-ALTER TABLE "supplier_stricker"."canceled_products" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."category_mappings" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."colors" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."customization_options" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."customization_tables" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."canceled_products" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."category_mappings" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."colors" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."customization_options" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."customization_tables" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."optionals" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."product_types" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."products" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."stg_colors" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."stg_customizations" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."stg_images" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."stg_optionals" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."stg_product_types" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."stg_products" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."stg_stock" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."stocks" AS RESTRICTIVE USING (false);
-
-
-
-CREATE POLICY "deny_all" ON "supplier_stricker"."sync_log" AS RESTRICTIVE USING (false);
-
-
-
-ALTER TABLE "supplier_stricker"."optionals" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."product_types" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."products" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."stg_colors" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."stg_customizations" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."stg_images" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."stg_optionals" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."stg_product_types" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."stg_products" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."stg_stock" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."stocks" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "supplier_stricker"."sync_log" ENABLE ROW LEVEL SECURITY;
 
 
 
@@ -115072,11 +108825,6 @@ GRANT USAGE ON SCHEMA "supplier_stricker" TO "service_role";
 
 
 
-
-
-
-REVOKE ALL ON FUNCTION "classification_audit"."apply_high_confidence_suggestions"("p_dry_run" boolean, "p_min_matches" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "classification_audit"."apply_high_confidence_suggestions"("p_dry_run" boolean, "p_min_matches" integer) TO "service_role";
 
 
 
@@ -115616,24 +109364,6 @@ GRANT ALL ON FUNCTION "public"."acquire_ai_quota"("_user_id" "uuid", "_function_
 
 
 
-REVOKE ALL ON FUNCTION "public"."admin_active_sessions"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."admin_active_sessions"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."admin_active_sessions"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."admin_execute_role_migration_batch"("_label" "text", "_reason" "text", "_items" "jsonb", "_dry_run" boolean) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."admin_execute_role_migration_batch"("_label" "text", "_reason" "text", "_items" "jsonb", "_dry_run" boolean) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."admin_execute_role_migration_batch"("_label" "text", "_reason" "text", "_items" "jsonb", "_dry_run" boolean) TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."admin_revoke_user_sessions"("_user_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."admin_revoke_user_sessions"("_user_id" "uuid") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."admin_revoke_user_sessions"("_user_id" "uuid") TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."apply_transform"("p_value" "text", "p_transform_type" character varying, "p_transform_config" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."apply_transform"("p_value" "text", "p_transform_type" character varying, "p_transform_config" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."apply_transform"("p_value" "text", "p_transform_type" character varying, "p_transform_config" "jsonb") TO "service_role";
@@ -115893,7 +109623,6 @@ GRANT ALL ON TABLE "public"."optimization_queue" TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."claim_next_optimization"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."claim_next_optimization"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."claim_next_optimization"() TO "authenticated";
 
 
 
@@ -116220,11 +109949,6 @@ GRANT ALL ON FUNCTION "public"."cleanup_discount_test_data"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."cleanup_expired_auth_sessions"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."cleanup_expired_auth_sessions"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."cleanup_expired_collection_trash"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."cleanup_expired_collection_trash"() TO "service_role";
 
@@ -116357,7 +110081,6 @@ GRANT ALL ON FUNCTION "public"."compare_quote_versions"("_quote_id" "uuid", "_ve
 
 REVOKE ALL ON FUNCTION "public"."complete_optimization"("_id" "uuid", "_status" "text", "_notes" "text", "_guardrail_status" "text", "_result" "jsonb", "_error" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."complete_optimization"("_id" "uuid", "_status" "text", "_notes" "text", "_guardrail_status" "text", "_result" "jsonb", "_error" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."complete_optimization"("_id" "uuid", "_status" "text", "_notes" "text", "_guardrail_status" "text", "_result" "jsonb", "_error" "text") TO "authenticated";
 
 
 
@@ -116374,6 +110097,7 @@ GRANT ALL ON FUNCTION "public"."compute_quote_snapshot_hash"("_quote_id" "uuid")
 
 
 REVOKE ALL ON FUNCTION "public"."confirm_notifications_dispatched"("p_ids" "uuid"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."confirm_notifications_dispatched"("p_ids" "uuid"[]) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."confirm_notifications_dispatched"("p_ids" "uuid"[]) TO "service_role";
 
 
@@ -116516,11 +110240,6 @@ GRANT ALL ON FUNCTION "public"."enforce_password_reset_rate_limit"() TO "service
 
 
 
-REVOKE ALL ON FUNCTION "public"."enforce_quote_comment_mutation"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."enforce_quote_comment_mutation"() TO "service_role";
-
-
-
 GRANT ALL ON FUNCTION "public"."enforce_seller_cart_limit"() TO "anon";
 GRANT ALL ON FUNCTION "public"."enforce_seller_cart_limit"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."enforce_seller_cart_limit"() TO "service_role";
@@ -116539,7 +110258,6 @@ GRANT ALL ON FUNCTION "public"."enforce_user_id_owner"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."enqueue_optimization"("_title" "text", "_description" "text", "_category" "text", "_priority" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."enqueue_optimization"("_title" "text", "_description" "text", "_category" "text", "_priority" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."enqueue_optimization"("_title" "text", "_description" "text", "_category" "text", "_priority" integer) TO "authenticated";
 
 
 
@@ -116703,69 +110421,8 @@ GRANT ALL ON FUNCTION "public"."fn_adicionar_mapeamento_fornecedor"("p_supplier_
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_admin_ai_quota_summary"("_search" "text", "_limit" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_ai_quota_summary"("_search" "text", "_limit" integer) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_ai_quota_summary"("_search" "text", "_limit" integer) TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_anon_access_audit"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_anon_access_audit"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_anon_access_audit"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_classification_apply"("_dry_run" boolean, "_min_matches" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_classification_apply"("_dry_run" boolean, "_min_matches" integer) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_classification_apply"("_dry_run" boolean, "_min_matches" integer) TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_classification_suggestions"("_search" "text", "_somente_gaps" boolean, "_min_matches" integer, "_limit" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_classification_suggestions"("_search" "text", "_somente_gaps" boolean, "_min_matches" integer, "_limit" integer) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_classification_suggestions"("_search" "text", "_somente_gaps" boolean, "_min_matches" integer, "_limit" integer) TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_classification_summary"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_classification_summary"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_classification_summary"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_link_crm_seller"("_crm_seller_id" bigint, "_auth_user_id" "uuid", "_email" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_link_crm_seller"("_crm_seller_id" bigint, "_auth_user_id" "uuid", "_email" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_link_crm_seller"("_crm_seller_id" bigint, "_auth_user_id" "uuid", "_email" "text") TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_list_crm_seller_links"("_search" "text", "_limit" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_list_crm_seller_links"("_search" "text", "_limit" integer) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_list_crm_seller_links"("_search" "text", "_limit" integer) TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_run_smoke_tests"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_run_smoke_tests"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_run_smoke_tests"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_smoke_tests_dashboard"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_smoke_tests_dashboard"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_smoke_tests_dashboard"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."fn_admin_sync_external_connections"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_admin_sync_external_connections"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_admin_sync_external_connections"() TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_admin_unlink_crm_seller"("_auth_user_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_admin_unlink_crm_seller"("_auth_user_id" "uuid") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_admin_unlink_crm_seller"("_auth_user_id" "uuid") TO "service_role";
 
 
 
@@ -117003,6 +110660,7 @@ GRANT ALL ON FUNCTION "public"."fn_audit_gravacao_changes"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."fn_audit_role_changes"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_audit_role_changes"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_audit_role_changes"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_audit_role_changes"() TO "anon";
 
 
 
@@ -117011,12 +110669,7 @@ GRANT ALL ON FUNCTION "public"."fn_audit_row_change"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_auto_assign_org_on_profile"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_auto_assign_org_on_profile"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_auto_classify_kit_product"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_auto_classify_kit_product"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_auto_classify_kit_product"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_auto_classify_kit_product"() TO "service_role";
 
@@ -117025,18 +110678,21 @@ GRANT ALL ON FUNCTION "public"."fn_auto_classify_kit_product"() TO "service_role
 REVOKE ALL ON FUNCTION "public"."fn_auto_classify_packing"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_auto_classify_packing"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_auto_classify_packing"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_auto_classify_packing"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_auto_classify_product_image"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_auto_classify_product_image"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_auto_classify_product_image"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_auto_classify_product_image"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_auto_criar_equivalencia_spot"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_auto_criar_equivalencia_spot"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_auto_criar_equivalencia_spot"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_auto_criar_equivalencia_spot"() TO "anon";
 
 
 
@@ -117070,12 +110726,14 @@ GRANT ALL ON FUNCTION "public"."fn_auto_link_eco"("p_product_id" "uuid") TO "ano
 REVOKE ALL ON FUNCTION "public"."fn_auto_link_eco_material"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_auto_link_eco_material"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_auto_link_eco_material"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_auto_link_eco_material"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_auto_link_feminine_color"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_auto_link_feminine_color"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_auto_link_feminine_color"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_auto_link_feminine_color"() TO "anon";
 
 
 
@@ -117115,6 +110773,7 @@ GRANT ALL ON FUNCTION "public"."fn_auto_revoke_secdef_public_execute"() TO "serv
 REVOKE ALL ON FUNCTION "public"."fn_auto_set_same_supplier"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_auto_set_same_supplier"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_auto_set_same_supplier"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_auto_set_same_supplier"() TO "anon";
 
 
 
@@ -117131,6 +110790,7 @@ GRANT ALL ON FUNCTION "public"."fn_auto_similarity_groups_v3"() TO "service_role
 REVOKE ALL ON FUNCTION "public"."fn_auto_vincular_cor_variante"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_auto_vincular_cor_variante"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_auto_vincular_cor_variante"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_auto_vincular_cor_variante"() TO "anon";
 
 
 
@@ -117188,6 +110848,7 @@ GRANT ALL ON FUNCTION "public"."fn_backfill_product_categories"("p_batch_size" i
 
 
 REVOKE ALL ON FUNCTION "public"."fn_backfill_queue_reap_stuck"("p_stuck_minutes" integer, "p_max_attempts" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_backfill_queue_reap_stuck"("p_stuck_minutes" integer, "p_max_attempts" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_backfill_queue_reap_stuck"("p_stuck_minutes" integer, "p_max_attempts" integer) TO "service_role";
 
 
@@ -117222,6 +110883,7 @@ GRANT ALL ON FUNCTION "public"."fn_best_packaging_price"("p_packaging_id" "uuid"
 REVOKE ALL ON FUNCTION "public"."fn_block_unauthorized_product_deactivation"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_block_unauthorized_product_deactivation"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_block_unauthorized_product_deactivation"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_block_unauthorized_product_deactivation"() TO "anon";
 
 
 
@@ -117324,6 +110986,7 @@ GRANT ALL ON FUNCTION "public"."fn_categories_health_check"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."fn_category_copywriting_updated"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_category_copywriting_updated"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_category_copywriting_updated"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_category_copywriting_updated"() TO "anon";
 
 
 
@@ -117448,19 +111111,19 @@ GRANT ALL ON FUNCTION "public"."fn_cleanup_webhook_dispatcher_log"() TO "service
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_color_equiv_clear_primary_on_inactive"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_color_equiv_clear_primary_on_inactive"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_color_equiv_clear_primary_on_inactive"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_color_equiv_clear_primary_on_inactive"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_color_equiv_ensure_primary"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_color_equiv_ensure_primary"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_color_equiv_ensure_primary"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_color_equiv_ensure_primary"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_color_equiv_ensure_primary_stmt"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_color_equiv_ensure_primary_stmt"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_color_equiv_ensure_primary_stmt"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_color_equiv_ensure_primary_stmt"() TO "service_role";
 
@@ -117499,12 +111162,14 @@ GRANT ALL ON FUNCTION "public"."fn_convert_unit"("p_value" numeric, "p_source_un
 REVOKE ALL ON FUNCTION "public"."fn_cor_generate_slug"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_cor_generate_slug"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_cor_generate_slug"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_cor_generate_slug"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_cor_updated_at"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_cor_updated_at"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_cor_updated_at"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_cor_updated_at"() TO "anon";
 
 
 
@@ -117536,7 +111201,8 @@ GRANT ALL ON FUNCTION "public"."fn_create_quote_v3"("p_quote_data" "jsonb", "p_i
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_cron_guard"("p_key" bigint, "p_sql" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_cron_guard"("p_key" bigint, "p_sql" "text") TO "anon";
+GRANT ALL ON FUNCTION "public"."fn_cron_guard"("p_key" bigint, "p_sql" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_cron_guard"("p_key" bigint, "p_sql" "text") TO "service_role";
 
 
@@ -117554,10 +111220,11 @@ GRANT ALL ON FUNCTION "public"."fn_cron_watchdog"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."fn_custom_kits_sync_user_id"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_custom_kits_sync_user_id"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_custom_kits_sync_user_id"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_custom_kits_sync_user_id"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_dar_check_valid_until_future"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_dar_check_valid_until_future"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_dar_check_valid_until_future"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_dar_check_valid_until_future"() TO "service_role";
 
@@ -117583,6 +111250,7 @@ GRANT ALL ON FUNCTION "public"."fn_dar_forbid_reopen"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."fn_dar_set_snapshot_hash"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_dar_set_snapshot_hash"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_dar_set_snapshot_hash"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_dar_set_snapshot_hash"() TO "anon";
 
 
 
@@ -117626,6 +111294,7 @@ GRANT ALL ON FUNCTION "public"."fn_derive_similarity_pairs_on_insert"() TO "serv
 
 
 REVOKE ALL ON FUNCTION "public"."fn_detect_recurring_errors_last_hour"("_min_occurrences" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_detect_recurring_errors_last_hour"("_min_occurrences" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_detect_recurring_errors_last_hour"("_min_occurrences" integer) TO "service_role";
 
 
@@ -117634,18 +111303,6 @@ REVOKE ALL ON FUNCTION "public"."fn_detecta_familia_cor"("p_r" integer, "p_g" in
 GRANT ALL ON FUNCTION "public"."fn_detecta_familia_cor"("p_r" integer, "p_g" integer, "p_b" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_detecta_familia_cor"("p_r" integer, "p_g" integer, "p_b" integer) TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_detecta_familia_cor"("p_r" integer, "p_g" integer, "p_b" integer) TO "anon";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_dev_medallion_health"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_dev_medallion_health"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_dev_medallion_health"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_dev_ops_infra_telemetry"("_days" integer, "_top" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_dev_ops_infra_telemetry"("_days" integer, "_top" integer) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_dev_ops_infra_telemetry"("_days" integer, "_top" integer) TO "service_role";
 
 
 
@@ -117672,19 +111329,12 @@ GRANT ALL ON FUNCTION "public"."fn_dryrun_standardize_supplier"("p_supplier_id" 
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_ema_coverage_stats"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_ema_coverage_stats"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_ema_coverage_stats"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean) TO "authenticated";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_enforce_inactive_variant_zero_stock"() TO "service_role";
 
@@ -117734,11 +111384,6 @@ GRANT ALL ON FUNCTION "public"."fn_enrich_properties_batch"("p_supplier_code" "t
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_ensure_history_partitions"("p_months_ahead" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_ensure_history_partitions"("p_months_ahead" integer) TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."fn_ensure_seller_discount_limit"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_ensure_seller_discount_limit"() TO "service_role";
 
@@ -117747,6 +111392,7 @@ GRANT ALL ON FUNCTION "public"."fn_ensure_seller_discount_limit"() TO "service_r
 REVOKE ALL ON FUNCTION "public"."fn_ensure_single_primary_image"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_ensure_single_primary_image"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_ensure_single_primary_image"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_ensure_single_primary_image"() TO "anon";
 
 
 
@@ -117954,6 +111600,7 @@ GRANT ALL ON FUNCTION "public"."fn_fix_mojibake"("p" "text") TO "anon";
 REVOKE ALL ON FUNCTION "public"."fn_force_user_logout"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_force_user_logout"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_force_user_logout"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_force_user_logout"() TO "anon";
 
 
 
@@ -118198,202 +111845,6 @@ GRANT ALL ON FUNCTION "public"."fn_get_repressed_demand"("p_user_id" "uuid", "p_
 
 
 
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."stock_daily_summary" TO "anon";
-GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."stock_daily_summary" TO "authenticated";
-GRANT ALL ON TABLE "public"."stock_daily_summary" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."variant_supplier_sources" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."variant_supplier_sources" TO "authenticated";
-GRANT ALL ON TABLE "public"."variant_supplier_sources" TO "service_role";
-
-
-
-GRANT SELECT ON TABLE "analytics"."mv_stock_velocity" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."suppliers" TO "anon";
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."suppliers" TO "authenticated";
-GRANT ALL ON TABLE "public"."suppliers" TO "service_role";
-
-
-
-GRANT SELECT("id") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("name") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("code") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("cnpj") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("contact_name") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("email") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("phone") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("address") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("active") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("created_at") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("website") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("contact_person") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("payment_terms") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("delivery_time_days") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("minimum_order_value") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("notes") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("updated_at") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("organization_id") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("trading_name") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("api_type") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("api_base_url") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("min_order_value") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("shipping_terms") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("default_markup_percent") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("is_product_supplier") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("is_engraving_supplier") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("sync_enabled") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("sync_interval_minutes") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("last_full_sync_at") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("last_sync_status") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("last_sync_error") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("api_rate_limit_per_hour") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("priority") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("api_requests_current_hour") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("api_requests_reset_at") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("state_uf") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("tax_regime") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("inscricao_estadual") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("phone2") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("logo_url") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT SELECT("low_stock_threshold") ON TABLE "public"."suppliers" TO "authenticated";
-
-
-
-GRANT ALL ON TABLE "public"."mv_stock_rupture_alert" TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_get_rupture_alerts"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_get_rupture_alerts"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_get_rupture_alerts"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."fn_get_similar_products"("p_product_id" "uuid", "p_limit" integer, "p_offset" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_get_similar_products"("p_product_id" "uuid", "p_limit" integer, "p_offset" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_get_similar_products"("p_product_id" "uuid", "p_limit" integer, "p_offset" integer) TO "service_role";
@@ -118434,24 +111885,10 @@ GRANT ALL ON FUNCTION "public"."fn_get_supplier_mappings"("p_supplier_code" "tex
 
 
 
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_replenishment_events" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_replenishment_events" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."mv_supplier_reliability" TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_get_supplier_reliability"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_get_supplier_reliability"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_get_supplier_reliability"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."fn_global_search"("p_term" "text", "p_limit" integer, "p_types" "text"[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_global_search"("p_term" "text", "p_limit" integer, "p_types" "text"[]) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_global_search"("p_term" "text", "p_limit" integer, "p_types" "text"[]) TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_global_search"("p_term" "text", "p_limit" integer, "p_types" "text"[]) TO "anon";
 
 
 
@@ -118483,10 +111920,11 @@ GRANT ALL ON FUNCTION "public"."fn_health_check_gravacao"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."fn_hex_to_rgb"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_hex_to_rgb"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_hex_to_rgb"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_hex_to_rgb"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_image_types_check_constraint_reminder"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_image_types_check_constraint_reminder"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_image_types_check_constraint_reminder"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_image_types_check_constraint_reminder"() TO "service_role";
 
@@ -118614,12 +112052,7 @@ GRANT ALL ON FUNCTION "public"."fn_ingestion_run_open"("p_supplier_code" "text",
 REVOKE ALL ON FUNCTION "public"."fn_inherit_techniques_from_material"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_inherit_techniques_from_material"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_inherit_techniques_from_material"() TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_insights_cache_count"("p_function_name" "text", "p_since" timestamp with time zone) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_insights_cache_count"("p_function_name" "text", "p_since" timestamp with time zone) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_insights_cache_count"("p_function_name" "text", "p_since" timestamp with time zone) TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_inherit_techniques_from_material"() TO "anon";
 
 
 
@@ -118662,7 +112095,7 @@ GRANT ALL ON FUNCTION "public"."fn_kit_auto_promote_approved"() TO "service_role
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_kit_component_calc_circumference"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_kit_component_calc_circumference"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_kit_component_calc_circumference"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_kit_component_calc_circumference"() TO "service_role";
 
@@ -118671,6 +112104,7 @@ GRANT ALL ON FUNCTION "public"."fn_kit_component_calc_circumference"() TO "servi
 REVOKE ALL ON FUNCTION "public"."fn_kit_component_inherit_personalization"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_kit_component_inherit_personalization"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_kit_component_inherit_personalization"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_kit_component_inherit_personalization"() TO "anon";
 
 
 
@@ -118687,6 +112121,7 @@ GRANT ALL ON FUNCTION "public"."fn_kit_material_quick_propagate"() TO "service_r
 REVOKE ALL ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() TO "anon";
 
 
 
@@ -118732,12 +112167,14 @@ GRANT ALL ON FUNCTION "public"."fn_list_deactivation_requests"("p_status" "text"
 REVOKE ALL ON FUNCTION "public"."fn_log_login_attempt"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_log_login_attempt"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_log_login_attempt"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_log_login_attempt"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_log_price_change"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_log_price_change"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_log_price_change"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_log_price_change"() TO "anon";
 
 
 
@@ -118750,6 +112187,7 @@ GRANT ALL ON FUNCTION "public"."fn_log_search_analytics"("p_search_term" "text",
 REVOKE ALL ON FUNCTION "public"."fn_log_step_up_event"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_log_step_up_event"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_log_step_up_event"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_log_step_up_event"() TO "anon";
 
 
 
@@ -118780,12 +112218,6 @@ GRANT ALL ON FUNCTION "public"."fn_mark_removed_from_spot"("p_current_skus" "tex
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_market_intelligence_macro"("p_days" integer, "p_supplier_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_market_intelligence_macro"("p_days" integer, "p_supplier_id" "uuid") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_market_intelligence_macro"("p_days" integer, "p_supplier_id" "uuid") TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."fn_master_classify_product"("p_name" "text", "p_product_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_master_classify_product"("p_name" "text", "p_product_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_master_classify_product"("p_name" "text", "p_product_id" "uuid") TO "service_role";
@@ -118811,7 +112243,7 @@ GRANT ALL ON FUNCTION "public"."fn_norm_piece_label"("p" "text") TO "service_rol
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_normalize_image_format"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_normalize_image_format"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_normalize_image_format"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_normalize_image_format"() TO "service_role";
 
@@ -118851,13 +112283,13 @@ GRANT ALL ON FUNCTION "public"."fn_normalize_silver_all"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_normalize_source_supplier"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_normalize_source_supplier"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_normalize_source_supplier"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_normalize_source_supplier"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_normalize_source_supplier_videos"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_normalize_source_supplier_videos"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_normalize_source_supplier_videos"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_normalize_source_supplier_videos"() TO "service_role";
 
@@ -118874,6 +112306,7 @@ GRANT ALL ON FUNCTION "public"."fn_notify_champions_on_quote_status"() TO "servi
 
 
 REVOKE ALL ON FUNCTION "public"."fn_notify_user"("_target_user_id" "uuid", "_title" "text", "_message" "text", "_type" "text", "_category" "text", "_action_url" "text", "_metadata" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_notify_user"("_target_user_id" "uuid", "_title" "text", "_message" "text", "_type" "text", "_category" "text", "_action_url" "text", "_metadata" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_notify_user"("_target_user_id" "uuid", "_title" "text", "_message" "text", "_type" "text", "_category" "text", "_action_url" "text", "_metadata" "jsonb") TO "service_role";
 
 
@@ -118881,18 +112314,21 @@ GRANT ALL ON FUNCTION "public"."fn_notify_user"("_target_user_id" "uuid", "_titl
 REVOKE ALL ON FUNCTION "public"."fn_order_items_calc_subtotal"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_order_items_calc_subtotal"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_order_items_calc_subtotal"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_order_items_calc_subtotal"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_orders_sync_seller"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_orders_sync_seller"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_orders_sync_seller"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_orders_sync_seller"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_pad_sync_status"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_pad_sync_status"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_pad_sync_status"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_pad_sync_status"() TO "anon";
 
 
 
@@ -119010,13 +112446,13 @@ GRANT ALL ON FUNCTION "public"."fn_parse_xbz_site_html"("p_html" "text", "p_codi
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_pbd_before_write"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_pbd_before_write"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_pbd_before_write"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_pbd_before_write"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_pbd_block_system_delete"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_pbd_block_system_delete"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_pbd_block_system_delete"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_pbd_block_system_delete"() TO "service_role";
 
@@ -119078,16 +112514,17 @@ GRANT ALL ON FUNCTION "public"."fn_pipeline_status"() TO "anon";
 REVOKE ALL ON FUNCTION "public"."fn_pipeline_steps_updated_at"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_pipeline_steps_updated_at"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_pipeline_steps_updated_at"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_pipeline_steps_updated_at"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_pkc_auto_enrich_status"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_pkc_auto_enrich_status"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_pkc_auto_enrich_status"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_pkc_auto_enrich_status"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_pkc_auto_inherit_material"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_pkc_auto_inherit_material"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_pkc_auto_inherit_material"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_pkc_auto_inherit_material"() TO "service_role";
 
@@ -119231,6 +112668,7 @@ GRANT ALL ON FUNCTION "public"."fn_product_name_quality_score"("p_name" "text") 
 REVOKE ALL ON FUNCTION "public"."fn_products_capture_manual_edits"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_products_capture_manual_edits"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_products_capture_manual_edits"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_products_capture_manual_edits"() TO "anon";
 
 
 
@@ -119294,6 +112732,7 @@ GRANT ALL ON FUNCTION "public"."fn_promote_variants_of_parent"("p_supplier_id" "
 REVOKE ALL ON FUNCTION "public"."fn_propagar_atualizacao_cor"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_propagar_atualizacao_cor"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_propagar_atualizacao_cor"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_propagar_atualizacao_cor"() TO "anon";
 
 
 
@@ -119349,6 +112788,7 @@ GRANT ALL ON FUNCTION "public"."fn_quote_children_enforce_parent_immutability"()
 REVOKE ALL ON FUNCTION "public"."fn_quote_items_calc_subtotal"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_quote_items_calc_subtotal"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_quote_items_calc_subtotal"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_quote_items_calc_subtotal"() TO "anon";
 
 
 
@@ -119372,6 +112812,7 @@ GRANT ALL ON FUNCTION "public"."fn_quotes_recalc_subtotal_from_items"() TO "serv
 REVOKE ALL ON FUNCTION "public"."fn_quotes_sync_seller"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_quotes_sync_seller"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_quotes_sync_seller"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_quotes_sync_seller"() TO "anon";
 
 
 
@@ -119395,7 +112836,7 @@ GRANT ALL ON FUNCTION "public"."fn_rebuild_color_swatches"("p_product_id" "uuid"
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_recalc_compat_on_dim_change"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_recalc_compat_on_dim_change"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_recalc_compat_on_dim_change"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_recalc_compat_on_dim_change"() TO "service_role";
 
@@ -119613,12 +113054,6 @@ GRANT ALL ON FUNCTION "public"."fn_run_smoke_tests"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_ruptura_forecast_7_15_30"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_ruptura_forecast_7_15_30"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_ruptura_forecast_7_15_30"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."fn_rupture_anomalia_report"("p_threshold" numeric) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_rupture_anomalia_report"("p_threshold" numeric) TO "service_role";
 
@@ -119731,13 +113166,13 @@ GRANT ALL ON FUNCTION "public"."fn_set_updated_at"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_set_updated_at_aeq"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_set_updated_at_aeq"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_set_updated_at_aeq"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_set_updated_at_aeq"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_set_updated_at_pa"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_set_updated_at_pa"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_set_updated_at_pa"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_set_updated_at_pa"() TO "service_role";
 
@@ -119753,6 +113188,7 @@ GRANT ALL ON FUNCTION "public"."fn_should_apply_kill_switch"("p_switch_name" "te
 REVOKE ALL ON FUNCTION "public"."fn_silver_set_updated_at"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_silver_set_updated_at"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_silver_set_updated_at"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_silver_set_updated_at"() TO "anon";
 
 
 
@@ -119847,6 +113283,7 @@ GRANT ALL ON FUNCTION "public"."fn_sm_category_seed"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."fn_sm_category_set_updated"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sm_category_set_updated"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_sm_category_set_updated"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_sm_category_set_updated"() TO "anon";
 
 
 
@@ -119940,6 +113377,7 @@ GRANT ALL ON FUNCTION "public"."fn_sm_url_map_from_site_urls"("p_urls" "jsonb") 
 REVOKE ALL ON FUNCTION "public"."fn_sm_url_map_set_updated"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sm_url_map_set_updated"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_sm_url_map_set_updated"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_sm_url_map_set_updated"() TO "anon";
 
 
 
@@ -120106,6 +113544,7 @@ GRANT ALL ON FUNCTION "public"."fn_spot_vimeo_daily_sync"("p_items" "jsonb") TO 
 REVOKE ALL ON FUNCTION "public"."fn_spr_before_write"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spr_before_write"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_spr_before_write"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_spr_before_write"() TO "anon";
 
 
 
@@ -120126,6 +113565,7 @@ GRANT ALL ON FUNCTION "public"."fn_spr_history_purge"("p_keep_months" integer) T
 REVOKE ALL ON FUNCTION "public"."fn_spr_normalize_keys"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spr_normalize_keys"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_spr_normalize_keys"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_spr_normalize_keys"() TO "anon";
 
 
 
@@ -120216,12 +113656,6 @@ GRANT ALL ON FUNCTION "public"."fn_super_filtro_product_ids"("_datas" "text"[], 
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_supplier_risk_breakdown"("p_preferred_only" boolean) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_supplier_risk_breakdown"("p_preferred_only" boolean) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_supplier_risk_breakdown"("p_preferred_only" boolean) TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."fn_sync_ai_usage_logs_total_tokens"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_ai_usage_logs_total_tokens"() TO "service_role";
 
@@ -120254,7 +113688,7 @@ GRANT ALL ON FUNCTION "public"."fn_sync_category_image_url_on_slug_change"() TO 
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_sync_color_variation_group"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_sync_color_variation_group"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_sync_color_variation_group"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_sync_color_variation_group"() TO "service_role";
 
@@ -120268,6 +113702,7 @@ GRANT ALL ON FUNCTION "public"."fn_sync_derived_product_flags"() TO "service_rol
 REVOKE ALL ON FUNCTION "public"."fn_sync_dimensions_display"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_dimensions_display"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_sync_dimensions_display"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_sync_dimensions_display"() TO "anon";
 
 
 
@@ -120281,7 +113716,7 @@ GRANT ALL ON FUNCTION "public"."fn_sync_dynamic_collections"() TO "service_role"
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_sync_image_type_code"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_sync_image_type_code"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_sync_image_type_code"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_sync_image_type_code"() TO "service_role";
 
@@ -120307,7 +113742,7 @@ GRANT ALL ON FUNCTION "public"."fn_sync_main_category_from_pca"() TO "service_ro
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_sync_novelty_expires_at"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_sync_novelty_expires_at"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_sync_novelty_expires_at"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_sync_novelty_expires_at"() TO "service_role";
 
@@ -120328,7 +113763,7 @@ GRANT ALL ON FUNCTION "public"."fn_sync_product_ai_on_change"() TO "service_role
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_sync_product_category_name"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_sync_product_category_name"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_sync_product_category_name"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_sync_product_category_name"() TO "service_role";
 
@@ -120354,6 +113789,7 @@ GRANT ALL ON FUNCTION "public"."fn_sync_product_fiscal_on_change"() TO "service_
 REVOKE ALL ON FUNCTION "public"."fn_sync_product_has_sizes"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_product_has_sizes"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_sync_product_has_sizes"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_sync_product_has_sizes"() TO "anon";
 
 
 
@@ -120452,12 +113888,14 @@ GRANT ALL ON FUNCTION "public"."fn_sync_stock_bronze_to_gold_spot"() TO "service
 REVOKE ALL ON FUNCTION "public"."fn_sync_variant_to_product"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_variant_to_product"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_sync_variant_to_product"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_sync_variant_to_product"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_sync_vss_to_variant"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_sync_vss_to_variant"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_sync_vss_to_variant"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_sync_vss_to_variant"() TO "anon";
 
 
 
@@ -120520,17 +113958,20 @@ GRANT ALL ON FUNCTION "public"."fn_trg_sync_physical_on_product_update"() TO "se
 REVOKE ALL ON FUNCTION "public"."fn_trigger_auto_classify_product"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_auto_classify_product"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_auto_classify_product"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_auto_classify_product"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_auto_extract_attributes"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_auto_extract_attributes"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_auto_extract_attributes"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_auto_extract_attributes"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_auto_sync_dimensions"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_auto_sync_dimensions"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_trigger_auto_sync_dimensions"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_trigger_auto_sync_dimensions"() TO "authenticated";
 
 
@@ -120538,18 +113979,21 @@ GRANT ALL ON FUNCTION "public"."fn_trigger_auto_sync_dimensions"() TO "authentic
 REVOKE ALL ON FUNCTION "public"."fn_trigger_calculate_sale_price"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_calculate_sale_price"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_calculate_sale_price"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_calculate_sale_price"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_classify_packing"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_classify_packing"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_classify_packing"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_classify_packing"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_extract_materials_from_name"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_extract_materials_from_name"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_extract_materials_from_name"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_extract_materials_from_name"() TO "anon";
 
 
 
@@ -120566,16 +114010,18 @@ GRANT ALL ON FUNCTION "public"."fn_trigger_product_automation"() TO "service_rol
 REVOKE ALL ON FUNCTION "public"."fn_trigger_product_status_sync_category_count"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_product_status_sync_category_count"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_product_status_sync_category_count"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_product_status_sync_category_count"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_propagate_category_min"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_propagate_category_min"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_propagate_category_min"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_propagate_category_min"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_trigger_propagate_fpr"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_trigger_propagate_fpr"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_trigger_propagate_fpr"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_trigger_propagate_fpr"() TO "service_role";
 
@@ -120599,28 +114045,32 @@ GRANT ALL ON FUNCTION "public"."fn_trigger_schema_drift_fetch"() TO "service_rol
 REVOKE ALL ON FUNCTION "public"."fn_trigger_set_has_gift_box"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_set_has_gift_box"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_set_has_gift_box"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_set_has_gift_box"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_set_has_optional_packaging"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_set_has_optional_packaging"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_set_has_optional_packaging"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_set_has_optional_packaging"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_set_min_quantity"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_set_min_quantity"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_set_min_quantity"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_set_min_quantity"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_supplier_source_price"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_supplier_source_price"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_supplier_source_price"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_supplier_source_price"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_trigger_sync_category_ancestors"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_trigger_sync_category_ancestors"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_category_ancestors"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_category_ancestors"() TO "service_role";
 
@@ -120629,40 +114079,46 @@ GRANT ALL ON FUNCTION "public"."fn_trigger_sync_category_ancestors"() TO "servic
 REVOKE ALL ON FUNCTION "public"."fn_trigger_sync_colors_to_product"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_colors_to_product"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_colors_to_product"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_sync_colors_to_product"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_sync_descendants_count"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_descendants_count"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_descendants_count"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_sync_descendants_count"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_sync_pca_products_count"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_pca_products_count"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_pca_products_count"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_sync_pca_products_count"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_sync_product_status_fields"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_product_status_fields"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_sync_product_status_fields"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_sync_product_status_fields"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_track_price_updated_products"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_track_price_updated_products"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_track_price_updated_products"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_track_price_updated_products"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_track_price_updated_vss"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_track_price_updated_vss"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_track_price_updated_vss"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_track_price_updated_vss"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_trigger_update_price_last_verified"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_trigger_update_price_last_verified"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_trigger_update_price_last_verified"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_trigger_update_price_last_verified"() TO "service_role";
 
@@ -120671,12 +114127,14 @@ GRANT ALL ON FUNCTION "public"."fn_trigger_update_price_last_verified"() TO "ser
 REVOKE ALL ON FUNCTION "public"."fn_trigger_variant_automation"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_variant_automation"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_variant_automation"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_variant_automation"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_trigger_variant_price"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_trigger_variant_price"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_trigger_variant_price"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_trigger_variant_price"() TO "anon";
 
 
 
@@ -120688,12 +114146,14 @@ GRANT ALL ON FUNCTION "public"."fn_update_all_seo_scores"("p_only_stale" boolean
 REVOKE ALL ON FUNCTION "public"."fn_update_cat_acc_timestamp"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_update_cat_acc_timestamp"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_update_cat_acc_timestamp"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_update_cat_acc_timestamp"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_update_cat_comm_timestamp"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_update_cat_comm_timestamp"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_update_cat_comm_timestamp"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_update_cat_comm_timestamp"() TO "anon";
 
 
 
@@ -120705,6 +114165,7 @@ GRANT ALL ON FUNCTION "public"."fn_update_image_dimensions"("p_image_id" "uuid",
 REVOKE ALL ON FUNCTION "public"."fn_update_prod_comm_timestamp"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_update_prod_comm_timestamp"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_update_prod_comm_timestamp"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_update_prod_comm_timestamp"() TO "anon";
 
 
 
@@ -120715,13 +114176,13 @@ GRANT ALL ON FUNCTION "public"."fn_update_product_dimensions"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_update_product_search_vector"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_update_product_search_vector"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_update_product_search_vector"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_update_product_search_vector"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_update_ptm_timestamp"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_update_ptm_timestamp"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_update_ptm_timestamp"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_update_ptm_timestamp"() TO "service_role";
 
@@ -120735,16 +114196,18 @@ GRANT ALL ON FUNCTION "public"."fn_update_supplier_last_sync"() TO "service_role
 REVOKE ALL ON FUNCTION "public"."fn_update_target_aud_timestamp"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_update_target_aud_timestamp"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_update_target_aud_timestamp"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_update_target_aud_timestamp"() TO "anon";
 
 
 
 REVOKE ALL ON FUNCTION "public"."fn_update_timestamp"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_update_timestamp"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_update_timestamp"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_update_timestamp"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_update_updated_at"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_update_updated_at"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_update_updated_at"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_update_updated_at"() TO "service_role";
 
@@ -120780,7 +114243,7 @@ GRANT ALL ON FUNCTION "public"."fn_validate_member_supplier"() TO "service_role"
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_validate_packaging_config_hierarchy"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_validate_packaging_config_hierarchy"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_validate_packaging_config_hierarchy"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_validate_packaging_config_hierarchy"() TO "service_role";
 
@@ -120789,6 +114252,7 @@ GRANT ALL ON FUNCTION "public"."fn_validate_packaging_config_hierarchy"() TO "se
 REVOKE ALL ON FUNCTION "public"."fn_validate_packaging_type_on_compat"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_validate_packaging_type_on_compat"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_validate_packaging_type_on_compat"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_validate_packaging_type_on_compat"() TO "anon";
 
 
 
@@ -120802,10 +114266,11 @@ GRANT ALL ON FUNCTION "public"."fn_validate_print_area_dimensions"("p_area_id" "
 REVOKE ALL ON FUNCTION "public"."fn_validate_role_change"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_validate_role_change"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_validate_role_change"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_validate_role_change"() TO "anon";
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_validate_selected_packaging"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_validate_selected_packaging"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_validate_selected_packaging"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_validate_selected_packaging"() TO "service_role";
 
@@ -120814,12 +114279,7 @@ GRANT ALL ON FUNCTION "public"."fn_validate_selected_packaging"() TO "service_ro
 REVOKE ALL ON FUNCTION "public"."fn_validate_video_on_change"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_validate_video_on_change"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_validate_video_on_change"() TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer) TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_validate_video_on_change"() TO "anon";
 
 
 
@@ -120886,15 +114346,9 @@ GRANT ALL ON FUNCTION "public"."fn_video_sim_upsert"("p_items" "jsonb") TO "serv
 
 
 
-REVOKE ALL ON FUNCTION "public"."fn_vss_sync_warehouse_from_qty"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_vss_sync_warehouse_from_qty"() TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_vss_sync_warehouse_from_qty"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_vss_sync_warehouse_from_qty"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."fn_whatif_scenario"("p_delta_units_per_sku" numeric, "p_nivel_filter" "text", "p_supplier_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."fn_whatif_scenario"("p_delta_units_per_sku" numeric, "p_nivel_filter" "text", "p_supplier_id" "uuid") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."fn_whatif_scenario"("p_delta_units_per_sku" numeric, "p_nivel_filter" "text", "p_supplier_id" "uuid") TO "service_role";
 
 
 
@@ -120908,6 +114362,7 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_batch_to_silver"("p_batch_size" integer) 
 REVOKE ALL ON FUNCTION "public"."fn_xbz_derivar_campos_editoriais"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_derivar_campos_editoriais"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_xbz_derivar_campos_editoriais"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_xbz_derivar_campos_editoriais"() TO "anon";
 
 
 
@@ -120931,6 +114386,7 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_enqueue_videos"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."fn_xbz_enrich_from_site"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_enrich_from_site"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_xbz_enrich_from_site"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_xbz_enrich_from_site"() TO "anon";
 
 
 
@@ -121007,6 +114463,7 @@ GRANT ALL ON FUNCTION "public"."fn_xbz_populate_videos_from_site"("p_supplier_id
 REVOKE ALL ON FUNCTION "public"."fn_xbz_propagate_site_to_silver"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_xbz_propagate_site_to_silver"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_xbz_propagate_site_to_silver"() TO "service_role";
+GRANT ALL ON FUNCTION "public"."fn_xbz_propagate_site_to_silver"() TO "anon";
 
 
 
@@ -121274,7 +114731,7 @@ GRANT ALL ON TABLE "public"."categories" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."category_ancestors" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_ancestors" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_ancestors" TO "authenticated";
 GRANT ALL ON TABLE "public"."category_ancestors" TO "service_role";
 
@@ -121301,6 +114758,11 @@ GRANT SELECT("is_active") ON TABLE "public"."products" TO "anon";
 
 
 GRANT SELECT("is_deleted") ON TABLE "public"."products" TO "anon";
+
+
+
+GRANT SELECT ON TABLE "internal"."mv_product_leaf_category" TO "authenticated";
+GRANT SELECT ON TABLE "internal"."mv_product_leaf_category" TO "anon";
 
 
 
@@ -121702,6 +115164,7 @@ GRANT ALL ON FUNCTION "public"."get_quote_token_by_value"("_token" "text") TO "s
 
 REVOKE ALL ON FUNCTION "public"."get_quote_token_public"("_token" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_quote_token_public"("_token" "text") TO "service_role";
+GRANT ALL ON FUNCTION "public"."get_quote_token_public"("_token" "text") TO "anon";
 
 
 
@@ -121861,28 +115324,13 @@ GRANT ALL ON FUNCTION "public"."grant_mcp_full_to_user"("_target_user_id" "uuid"
 
 
 
-REVOKE ALL ON FUNCTION "public"."guard_freight_settings_row"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."guard_freight_settings_row"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."guard_mcp_api_keys_writes"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."guard_mcp_api_keys_writes"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."guard_shipping_boxes_row"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."guard_shipping_boxes_row"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."handle_new_user"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."handle_new_user"() TO "service_role";
-
-
-
-GRANT ALL ON FUNCTION "public"."handle_updated_at"() TO "authenticated";
-GRANT ALL ON FUNCTION "public"."handle_updated_at"() TO "service_role";
 
 
 
@@ -121933,7 +115381,7 @@ GRANT ALL ON FUNCTION "public"."increment_mockup_template_usage"() TO "service_r
 
 
 
-REVOKE ALL ON FUNCTION "public"."increment_quote_version"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."increment_quote_version"() TO "anon";
 GRANT ALL ON FUNCTION "public"."increment_quote_version"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."increment_quote_version"() TO "service_role";
 
@@ -122480,6 +115928,7 @@ GRANT ALL ON FUNCTION "public"."mcp_audit_violation"("_key_id" "uuid", "_reason"
 
 
 REVOKE ALL ON FUNCTION "public"."mcp_kv_get"("p_secret" "text", "p_key" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."mcp_kv_get"("p_secret" "text", "p_key" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."mcp_kv_get"("p_secret" "text", "p_key" "text") TO "service_role";
 
 
@@ -122622,11 +116071,6 @@ GRANT ALL ON FUNCTION "public"."prevent_category_loops"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."prevent_non_admin_quote_item_price_change"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."prevent_non_admin_quote_item_price_change"() TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."prevent_profile_role_change"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."prevent_profile_role_change"() TO "service_role";
 
@@ -122674,7 +116118,7 @@ GRANT ALL ON FUNCTION "public"."process_supplier_products_batch"("p_supplier_id"
 
 
 
-REVOKE ALL ON FUNCTION "public"."products_search_vector_update"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."products_search_vector_update"() TO "anon";
 GRANT ALL ON FUNCTION "public"."products_search_vector_update"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."products_search_vector_update"() TO "service_role";
 
@@ -122810,6 +116254,7 @@ GRANT ALL ON FUNCTION "public"."register_classify_function"("p_function_name" ch
 
 
 REVOKE ALL ON FUNCTION "public"."registrar_entrada_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_unit_cost" numeric, "p_supplier_name" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."registrar_entrada_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_unit_cost" numeric, "p_supplier_name" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."registrar_entrada_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_unit_cost" numeric, "p_supplier_name" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid") TO "service_role";
 
 
@@ -122821,6 +116266,7 @@ GRANT ALL ON FUNCTION "public"."registrar_mudancas_preco_spot"("p_dados_api" "js
 
 
 REVOKE ALL ON FUNCTION "public"."registrar_saida_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_movement_type" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid", "p_allow_negative" boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."registrar_saida_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_movement_type" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid", "p_allow_negative" boolean) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."registrar_saida_estoque"("p_variant_sku" character varying, "p_quantity" integer, "p_movement_type" character varying, "p_document_number" character varying, "p_notes" "text", "p_user_id" "uuid", "p_allow_negative" boolean) TO "service_role";
 
 
@@ -122864,13 +116310,6 @@ GRANT ALL ON FUNCTION "public"."request_discount_approval_transactional"("_quote
 
 
 
-REVOKE ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "service_role";
-GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."request_password_reset"("p_email" "text") TO "anon";
-
-
-
 REVOKE ALL ON FUNCTION "public"."request_step_up_challenge"("_action" "public"."step_up_action", "_target_ref" "text", "_ip" "inet", "_user_agent" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."request_step_up_challenge"("_action" "public"."step_up_action", "_target_ref" "text", "_ip" "inet", "_user_agent" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."request_step_up_challenge"("_action" "public"."step_up_action", "_target_ref" "text", "_ip" "inet", "_user_agent" "text") TO "service_role";
@@ -122884,7 +116323,6 @@ GRANT ALL ON FUNCTION "public"."reset_mockup_credit_limits"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."reset_optimization_queue"("_only_running" boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."reset_optimization_queue"("_only_running" boolean) TO "service_role";
-GRANT ALL ON FUNCTION "public"."reset_optimization_queue"("_only_running" boolean) TO "authenticated";
 
 
 
@@ -122967,12 +116405,6 @@ GRANT ALL ON FUNCTION "public"."rpc_enrich_kit_component"("p_kit_component_id" "
 
 
 
-REVOKE ALL ON FUNCTION "public"."rpc_sales_assistant_candidates"("p_ramo_pai_id" "uuid", "p_color_group_ids" "uuid"[], "p_price_min" numeric, "p_price_max" numeric, "p_limit" integer, "p_max_per_category" integer, "p_min_score" integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."rpc_sales_assistant_candidates"("p_ramo_pai_id" "uuid", "p_color_group_ids" "uuid"[], "p_price_min" numeric, "p_price_max" numeric, "p_limit" integer, "p_max_per_category" integer, "p_min_score" integer) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."rpc_sales_assistant_candidates"("p_ramo_pai_id" "uuid", "p_color_group_ids" "uuid"[], "p_price_min" numeric, "p_price_max" numeric, "p_limit" integer, "p_max_per_category" integer, "p_min_score" integer) TO "service_role";
-
-
-
 REVOKE ALL ON FUNCTION "public"."save_custom_kit_atomic"("p_request_id" "uuid", "p_kit_id" "uuid", "p_expected_revision" integer, "p_payload" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."save_custom_kit_atomic"("p_request_id" "uuid", "p_kit_id" "uuid", "p_expected_revision" integer, "p_payload" "jsonb") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."save_custom_kit_atomic"("p_request_id" "uuid", "p_kit_id" "uuid", "p_expected_revision" integer, "p_payload" "jsonb") TO "service_role";
@@ -123042,7 +116474,7 @@ GRANT ALL ON FUNCTION "public"."set_connections_auto_test_interval"("minutes" in
 
 
 
-GRANT MAINTAIN ON TABLE "public"."custom_kits" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."custom_kits" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."custom_kits" TO "authenticated";
 GRANT ALL ON TABLE "public"."custom_kits" TO "service_role";
 
@@ -123076,11 +116508,6 @@ GRANT ALL ON FUNCTION "public"."set_optimization_queue_updated_at"() TO "service
 
 REVOKE ALL ON FUNCTION "public"."set_product_defaults_from_supplier"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."set_product_defaults_from_supplier"() TO "service_role";
-
-
-
-REVOKE ALL ON FUNCTION "public"."set_quote_sent_at"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."set_quote_sent_at"() TO "service_role";
 
 
 
@@ -123276,13 +116703,13 @@ GRANT ALL ON FUNCTION "public"."trg_categories_seo_autofill"() TO "service_role"
 
 
 
-REVOKE ALL ON FUNCTION "public"."trg_content_articles_updated_at"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."trg_content_articles_updated_at"() TO "anon";
 GRANT ALL ON FUNCTION "public"."trg_content_articles_updated_at"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."trg_content_articles_updated_at"() TO "service_role";
 
 
 
-REVOKE ALL ON FUNCTION "public"."trg_fn_sanitize_restock_dates"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."trg_fn_sanitize_restock_dates"() TO "anon";
 GRANT ALL ON FUNCTION "public"."trg_fn_sanitize_restock_dates"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."trg_fn_sanitize_restock_dates"() TO "service_role";
 
@@ -123636,6 +117063,7 @@ GRANT ALL ON FUNCTION "public"."zapp_catalog_stats"() TO "service_role";
 
 
 GRANT ALL ON TABLE "analytics"."categories_tree_visual" TO "service_role";
+GRANT SELECT ON TABLE "analytics"."categories_tree_visual" TO "authenticated";
 
 
 
@@ -123667,6 +117095,172 @@ GRANT ALL ON TABLE "public"."product_images" TO "service_role";
 
 
 
+GRANT MAINTAIN ON TABLE "public"."suppliers" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."suppliers" TO "authenticated";
+GRANT ALL ON TABLE "public"."suppliers" TO "service_role";
+
+
+
+GRANT SELECT("id") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("name") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("code") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("cnpj") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("contact_name") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("email") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("phone") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("address") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("active") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("created_at") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("website") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("contact_person") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("payment_terms") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("delivery_time_days") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("minimum_order_value") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("notes") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("updated_at") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("organization_id") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("trading_name") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("api_type") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("api_base_url") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("min_order_value") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("shipping_terms") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("default_markup_percent") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("is_product_supplier") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("is_engraving_supplier") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("sync_enabled") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("sync_interval_minutes") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("last_full_sync_at") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("last_sync_status") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("last_sync_error") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("api_rate_limit_per_hour") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("priority") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("api_requests_current_hour") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("api_requests_reset_at") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("state_uf") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("tax_regime") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("inscricao_estadual") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("phone2") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
+GRANT SELECT("logo_url") ON TABLE "public"."suppliers" TO "authenticated";
+
+
+
 GRANT ALL ON TABLE "analytics"."mv_media_health" TO "service_role";
 
 
@@ -123678,14 +117272,34 @@ GRANT ALL ON TABLE "public"."product_variants" TO "service_role";
 
 
 GRANT SELECT ON TABLE "analytics"."mv_product_cards" TO "service_role";
+GRANT SELECT ON TABLE "analytics"."mv_product_cards" TO "authenticated";
 
 
 
 GRANT ALL ON TABLE "analytics"."mv_product_compositions" TO "service_role";
+GRANT SELECT ON TABLE "analytics"."mv_product_compositions" TO "authenticated";
+
+
+
+GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."stock_daily_summary" TO "anon";
+GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."stock_daily_summary" TO "authenticated";
+GRANT ALL ON TABLE "public"."stock_daily_summary" TO "service_role";
+
+
+
+GRANT MAINTAIN ON TABLE "public"."variant_supplier_sources" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."variant_supplier_sources" TO "authenticated";
+GRANT ALL ON TABLE "public"."variant_supplier_sources" TO "service_role";
+
+
+
+GRANT SELECT ON TABLE "analytics"."mv_stock_velocity" TO "service_role";
+GRANT SELECT ON TABLE "analytics"."mv_stock_velocity" TO "authenticated";
 
 
 
 GRANT SELECT ON TABLE "analytics"."mv_product_intelligence" TO "service_role";
+GRANT SELECT ON TABLE "analytics"."mv_product_intelligence" TO "authenticated";
 
 
 
@@ -123743,6 +117357,11 @@ GRANT ALL ON TABLE "public"."_archive_product_seo_20260626" TO "service_role";
 
 
 GRANT ALL ON TABLE "public"."_archive_supplier_price_tiers_20260626" TO "service_role";
+
+
+
+GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."_backup_stock_daily_summary_20260618" TO "authenticated";
+GRANT ALL ON TABLE "public"."_backup_stock_daily_summary_20260618" TO "service_role";
 
 
 
@@ -123814,7 +117433,7 @@ GRANT ALL ON TABLE "public"."ai_function_routing" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."dashboard_insights_cache" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."dashboard_insights_cache" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."dashboard_insights_cache" TO "authenticated";
 GRANT ALL ON TABLE "public"."dashboard_insights_cache" TO "service_role";
 
@@ -123838,13 +117457,13 @@ GRANT ALL ON TABLE "public"."ai_providers" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."ai_routing_decisions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_routing_decisions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_routing_decisions" TO "authenticated";
 GRANT ALL ON TABLE "public"."ai_routing_decisions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."ai_usage_events" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_usage_events" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_usage_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."ai_usage_events" TO "service_role";
 
@@ -123855,7 +117474,7 @@ GRANT ALL ON TABLE "public"."ai_usage_logs" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."ai_usage_quotas" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_usage_quotas" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_usage_quotas" TO "authenticated";
 GRANT ALL ON TABLE "public"."ai_usage_quotas" TO "service_role";
 
@@ -123883,7 +117502,7 @@ GRANT ALL ON TABLE "public"."anon_insert_rate" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."art_file_attachments" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."art_file_attachments" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."art_file_attachments" TO "authenticated";
 GRANT ALL ON TABLE "public"."art_file_attachments" TO "service_role";
 
@@ -123913,7 +117532,7 @@ GRANT ALL ON TABLE "public"."attribute_definitions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."attribute_equivalences" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."attribute_equivalences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."attribute_equivalences" TO "authenticated";
 GRANT ALL ON TABLE "public"."attribute_equivalences" TO "service_role";
 
@@ -123930,7 +117549,7 @@ GRANT SELECT,INSERT ON TABLE "public"."audit_log" TO "authenticated";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."audit_log_gravacao" TO "anon";
+GRANT INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."audit_log_gravacao" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."audit_log_gravacao" TO "authenticated";
 GRANT ALL ON TABLE "public"."audit_log_gravacao" TO "service_role";
 
@@ -123942,19 +117561,19 @@ GRANT ALL ON SEQUENCE "public"."audit_log_gravacao_id_seq" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."auto_tag_rules" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."auto_tag_rules" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."auto_tag_rules" TO "authenticated";
 GRANT ALL ON TABLE "public"."auto_tag_rules" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."b2b_collection_products" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."b2b_collection_products" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."b2b_collection_products" TO "authenticated";
 GRANT ALL ON TABLE "public"."b2b_collection_products" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."b2b_collections" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."b2b_collections" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."b2b_collections" TO "authenticated";
 GRANT ALL ON TABLE "public"."b2b_collections" TO "service_role";
 
@@ -123992,12 +117611,7 @@ GRANT ALL ON TABLE "public"."bot_detection_log" TO "service_role";
 
 
 
-GRANT ALL ON TABLE "public"."business_calendar" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."business_calendar" TO "authenticated";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."cart_templates" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."cart_templates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."cart_templates" TO "authenticated";
 GRANT ALL ON TABLE "public"."cart_templates" TO "service_role";
 
@@ -124014,7 +117628,7 @@ GRANT SELECT ON TABLE "public"."categories_tree_visual" TO "authenticated";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."category_accessory_categories" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_accessory_categories" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_accessory_categories" TO "authenticated";
 GRANT ALL ON TABLE "public"."category_accessory_categories" TO "service_role";
 
@@ -124026,19 +117640,19 @@ GRANT ALL ON TABLE "public"."category_attributes" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."category_colors" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_colors" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_colors" TO "authenticated";
 GRANT ALL ON TABLE "public"."category_colors" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."category_commemorative_dates" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_commemorative_dates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_commemorative_dates" TO "authenticated";
 GRANT ALL ON TABLE "public"."category_commemorative_dates" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."category_copywriting_config" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_copywriting_config" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_copywriting_config" TO "authenticated";
 GRANT ALL ON TABLE "public"."category_copywriting_config" TO "service_role";
 
@@ -124050,19 +117664,19 @@ GRANT ALL ON TABLE "public"."category_icons" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."category_relationships" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_relationships" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_relationships" TO "authenticated";
 GRANT ALL ON TABLE "public"."category_relationships" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."category_target_audiences" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_target_audiences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_target_audiences" TO "authenticated";
 GRANT ALL ON TABLE "public"."category_target_audiences" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."category_variation_types" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_variation_types" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."category_variation_types" TO "authenticated";
 GRANT ALL ON TABLE "public"."category_variation_types" TO "service_role";
 
@@ -124077,7 +117691,7 @@ GRANT ALL ON TABLE "public"."city_whitelist" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."classify_functions_registry" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."classify_functions_registry" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."classify_functions_registry" TO "authenticated";
 GRANT ALL ON TABLE "public"."classify_functions_registry" TO "service_role";
 
@@ -124107,7 +117721,7 @@ GRANT ALL ON TABLE "public"."collection_item_reactions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."collection_items" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."collection_items" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."collection_items" TO "authenticated";
 GRANT ALL ON TABLE "public"."collection_items" TO "service_role";
 
@@ -124121,10 +117735,11 @@ GRANT ALL ON TABLE "public"."collection_items_trash" TO "service_role";
 
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."collection_products" TO "authenticated";
 GRANT ALL ON TABLE "public"."collection_products" TO "service_role";
+GRANT SELECT ON TABLE "public"."collection_products" TO "anon";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."collections" TO "anon";
+GRANT SELECT,MAINTAIN ON TABLE "public"."collections" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."collections" TO "authenticated";
 GRANT ALL ON TABLE "public"."collections" TO "service_role";
 
@@ -124148,7 +117763,7 @@ GRANT ALL ON TABLE "public"."color_nuances" TO "service_role";
 
 
 
-GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."color_synonym_map" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."color_synonym_map" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."color_synonym_map" TO "authenticated";
 GRANT ALL ON TABLE "public"."color_synonym_map" TO "service_role";
 
@@ -124195,19 +117810,19 @@ GRANT ALL ON TABLE "public"."comparison_reactions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."component_media" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."component_media" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."component_media" TO "authenticated";
 GRANT ALL ON TABLE "public"."component_media" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."connection_test_history" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."connection_test_history" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."connection_test_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."connection_test_history" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."content_articles" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."content_articles" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."content_articles" TO "authenticated";
 GRANT ALL ON TABLE "public"."content_articles" TO "service_role";
 
@@ -124218,13 +117833,13 @@ GRANT ALL ON TABLE "public"."conversation_audit_logs" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."conversation_delivery_status" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."conversation_delivery_status" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."conversation_delivery_status" TO "authenticated";
 GRANT ALL ON TABLE "public"."conversation_delivery_status" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."conversation_event_history" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."conversation_event_history" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."conversation_event_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."conversation_event_history" TO "service_role";
 
@@ -124248,13 +117863,9 @@ GRANT ALL ON TABLE "public"."cover_types" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."crm_callback_events" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."crm_callback_events" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."crm_callback_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."crm_callback_events" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."crm_seller_identity_links" TO "service_role";
 
 
 
@@ -124297,17 +117908,12 @@ GRANT ALL ON TABLE "public"."discount_approval_audit" TO "service_role";
 
 
 
-GRANT ALL ON TABLE "public"."e2e_cleanup_audit" TO "service_role";
-GRANT SELECT ON TABLE "public"."e2e_cleanup_audit" TO "authenticated";
-
-
-
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."e2e_cleanup_rate_limit" TO "authenticated";
 GRANT ALL ON TABLE "public"."e2e_cleanup_rate_limit" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."eco_backfill_log_20260625" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_backfill_log_20260625" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_backfill_log_20260625" TO "authenticated";
 GRANT ALL ON TABLE "public"."eco_backfill_log_20260625" TO "service_role";
 
@@ -124319,19 +117925,19 @@ GRANT ALL ON SEQUENCE "public"."eco_backfill_log_20260625_id_seq" TO "service_ro
 
 
 
-GRANT MAINTAIN ON TABLE "public"."eco_date_reconcile_log_20260626" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_date_reconcile_log_20260626" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_date_reconcile_log_20260626" TO "authenticated";
 GRANT ALL ON TABLE "public"."eco_date_reconcile_log_20260626" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."eco_material_config" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_material_config" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_material_config" TO "authenticated";
 GRANT ALL ON TABLE "public"."eco_material_config" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."edge_function_invocations" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."edge_function_invocations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."edge_function_invocations" TO "authenticated";
 GRANT ALL ON TABLE "public"."edge_function_invocations" TO "service_role";
 
@@ -124340,11 +117946,6 @@ GRANT ALL ON TABLE "public"."edge_function_invocations" TO "service_role";
 GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."edge_rate_limits" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."edge_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."edge_rate_limits" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."endomarketing_themes" TO "service_role";
-GRANT SELECT ON TABLE "public"."endomarketing_themes" TO "authenticated";
 
 
 
@@ -124360,73 +117961,69 @@ GRANT ALL ON TABLE "public"."enrichment_log" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."expert_conversations" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."expert_conversations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."expert_conversations" TO "authenticated";
 GRANT ALL ON TABLE "public"."expert_conversations" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."expert_messages" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."expert_messages" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."expert_messages" TO "authenticated";
 GRANT ALL ON TABLE "public"."expert_messages" TO "service_role";
 
 
 
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."external_connections" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."external_connections" TO "authenticated";
 GRANT ALL ON TABLE "public"."external_connections" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."external_connections_sync_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."external_connections_sync_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."external_connections_sync_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."external_connections_sync_log" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_item_reactions" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_item_reactions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_item_reactions" TO "authenticated";
 GRANT ALL ON TABLE "public"."favorite_item_reactions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."favorite_items" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_items" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_items" TO "authenticated";
 GRANT ALL ON TABLE "public"."favorite_items" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."favorite_items_trash" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_items_trash" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_items_trash" TO "authenticated";
 GRANT ALL ON TABLE "public"."favorite_items_trash" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."favorite_lists" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_lists" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_lists" TO "authenticated";
 GRANT ALL ON TABLE "public"."favorite_lists" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."feminine_color_config" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."feminine_color_config" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."feminine_color_config" TO "authenticated";
 GRANT ALL ON TABLE "public"."feminine_color_config" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."file_scan_logs" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."file_scan_logs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."file_scan_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."file_scan_logs" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."follow_up_reminders" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."follow_up_reminders" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."follow_up_reminders" TO "authenticated";
 GRANT ALL ON TABLE "public"."follow_up_reminders" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."freight_settings" TO "service_role";
-GRANT SELECT,UPDATE ON TABLE "public"."freight_settings" TO "authenticated";
 
 
 
@@ -124436,19 +118033,19 @@ GRANT ALL ON TABLE "public"."frontend_telemetry" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."generated_mockups" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."generated_mockups" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."generated_mockups" TO "authenticated";
 GRANT ALL ON TABLE "public"."generated_mockups" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."geo_allowed_countries" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."geo_allowed_countries" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."geo_allowed_countries" TO "authenticated";
 GRANT ALL ON TABLE "public"."geo_allowed_countries" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."hardening_health_snapshots" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."hardening_health_snapshots" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."hardening_health_snapshots" TO "authenticated";
 GRANT ALL ON TABLE "public"."hardening_health_snapshots" TO "service_role";
 
@@ -124458,13 +118055,13 @@ GRANT ALL ON TABLE "public"."image_backfill_queue" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."image_types" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."image_types" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."image_types" TO "authenticated";
 GRANT ALL ON TABLE "public"."image_types" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."import_pipeline_steps" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."import_pipeline_steps" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."import_pipeline_steps" TO "authenticated";
 GRANT ALL ON TABLE "public"."import_pipeline_steps" TO "service_role";
 
@@ -124476,25 +118073,25 @@ GRANT ALL ON SEQUENCE "public"."import_pipeline_steps_id_seq" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."inbound_webhook_endpoints" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."inbound_webhook_endpoints" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."inbound_webhook_endpoints" TO "authenticated";
 GRANT ALL ON TABLE "public"."inbound_webhook_endpoints" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."inbound_webhook_events" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."inbound_webhook_events" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."inbound_webhook_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."inbound_webhook_events" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."included_packaging_print_areas" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."included_packaging_print_areas" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."included_packaging_print_areas" TO "authenticated";
 GRANT ALL ON TABLE "public"."included_packaging_print_areas" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."included_packaging_techniques" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."included_packaging_techniques" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."included_packaging_techniques" TO "authenticated";
 GRANT ALL ON TABLE "public"."included_packaging_techniques" TO "service_role";
 
@@ -124539,31 +118136,31 @@ GRANT ALL ON SEQUENCE "public"."kill_switch_hits_id_seq" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_collaborators" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_collaborators" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_collaborators" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_collaborators" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_comments" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_comments" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_comments" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_comments" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_component_enrichment_raw" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_component_enrichment_raw" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_component_enrichment_raw" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_component_enrichment_raw" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_component_ficha_staging" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_component_ficha_staging" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_component_ficha_staging" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_component_ficha_staging" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_component_padronizacao" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_component_padronizacao" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_component_padronizacao" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_component_padronizacao" TO "service_role";
 
@@ -124625,13 +118222,13 @@ GRANT ALL ON TABLE "public"."kit_component_types" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_component_variant_skus" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_component_variant_skus" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_component_variant_skus" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_component_variant_skus" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_ficha_session_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_ficha_session_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_ficha_session_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_ficha_session_log" TO "service_role";
 
@@ -124649,19 +118246,19 @@ GRANT ALL ON TABLE "public"."kit_save_requests" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_share_tokens" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_share_tokens" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_share_tokens" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_share_tokens" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."kit_templates" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_templates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_templates" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_templates" TO "service_role";
 
 
 
-GRANT SELECT,MAINTAIN ON TABLE "public"."kit_typical_dims" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_typical_dims" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kit_typical_dims" TO "authenticated";
 GRANT ALL ON TABLE "public"."kit_typical_dims" TO "service_role";
 
@@ -124732,10 +118329,6 @@ GRANT ALL ON TABLE "public"."magazine_public_view_events_2027_01" TO "service_ro
 
 
 
-GRANT ALL ON TABLE "public"."magazine_public_view_events_2027_02" TO "service_role";
-
-
-
 GRANT ALL ON TABLE "public"."magazine_public_view_events_default" TO "service_role";
 
 
@@ -124755,61 +118348,61 @@ GRANT ALL ON TABLE "public"."magazine_templates_catalog" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."magazine_view_rollup_watermark" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magazine_view_rollup_watermark" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magazine_view_rollup_watermark" TO "authenticated";
 GRANT ALL ON TABLE "public"."magazine_view_rollup_watermark" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."magic_up_brand_kits" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_brand_kits" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_brand_kits" TO "authenticated";
 GRANT ALL ON TABLE "public"."magic_up_brand_kits" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."magic_up_campaigns" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_campaigns" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_campaigns" TO "authenticated";
 GRANT ALL ON TABLE "public"."magic_up_campaigns" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."magic_up_comments" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_comments" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_comments" TO "authenticated";
 GRANT ALL ON TABLE "public"."magic_up_comments" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."magic_up_generations" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_generations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_generations" TO "authenticated";
 GRANT ALL ON TABLE "public"."magic_up_generations" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."magic_up_public_shares" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_public_shares" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_public_shares" TO "authenticated";
 GRANT ALL ON TABLE "public"."magic_up_public_shares" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."magic_up_reactions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_reactions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magic_up_reactions" TO "authenticated";
 GRANT ALL ON TABLE "public"."magic_up_reactions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."markup_configurations" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."markup_configurations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."markup_configurations" TO "authenticated";
 GRANT ALL ON TABLE "public"."markup_configurations" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."material_equivalences" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."material_equivalences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."material_equivalences" TO "authenticated";
 GRANT ALL ON TABLE "public"."material_equivalences" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."material_reconcile_log_20260626" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."material_reconcile_log_20260626" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."material_reconcile_log_20260626" TO "authenticated";
 GRANT ALL ON TABLE "public"."material_reconcile_log_20260626" TO "service_role";
 
@@ -124861,7 +118454,7 @@ GRANT ALL ON TABLE "public"."mcp_sessions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."medallion_coverage_snapshots" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."medallion_coverage_snapshots" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."medallion_coverage_snapshots" TO "authenticated";
 GRANT ALL ON TABLE "public"."medallion_coverage_snapshots" TO "service_role";
 
@@ -124873,12 +118466,13 @@ GRANT ALL ON SEQUENCE "public"."medallion_coverage_snapshots_id_seq" TO "service
 
 
 
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_approval_links" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_approval_links" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_approval_links" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."mockup_credit_transactions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_credit_transactions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_credit_transactions" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_credit_transactions" TO "service_role";
 
@@ -124890,13 +118484,13 @@ GRANT ALL ON TABLE "public"."mockup_credits" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."mockup_drafts" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_drafts" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_drafts" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_drafts" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."mockup_generation_jobs" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_generation_jobs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_generation_jobs" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_generation_jobs" TO "service_role";
 
@@ -124917,6 +118511,10 @@ GRANT ALL ON TABLE "public"."mockup_prompt_history" TO "service_role";
 GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_templates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_templates" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_templates" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."mv_stock_rupture_alert" TO "service_role";
 
 
 
@@ -124957,13 +118555,22 @@ GRANT ALL ON TABLE "public"."mv_stock_velocity" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."navigation_analytics" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_replenishment_events" TO "authenticated";
+GRANT ALL ON TABLE "public"."supplier_replenishment_events" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."mv_supplier_reliability" TO "service_role";
+
+
+
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."navigation_analytics" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."navigation_analytics" TO "authenticated";
 GRANT ALL ON TABLE "public"."navigation_analytics" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."ncm_codes" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ncm_codes" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ncm_codes" TO "authenticated";
 GRANT ALL ON TABLE "public"."ncm_codes" TO "service_role";
 
@@ -124975,7 +118582,7 @@ GRANT ALL ON TABLE "public"."notebook_features" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."notification_preferences" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."notification_preferences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."notification_preferences" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_preferences" TO "service_role";
 
@@ -125005,13 +118612,13 @@ GRANT ALL ON SEQUENCE "public"."ops_grant_audit_id_seq" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."optimization_queue_runs" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."optimization_queue_runs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."optimization_queue_runs" TO "authenticated";
 GRANT ALL ON TABLE "public"."optimization_queue_runs" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."order_item_personalizations" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."order_item_personalizations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."order_item_personalizations" TO "authenticated";
 GRANT ALL ON TABLE "public"."order_item_personalizations" TO "service_role";
 
@@ -125035,7 +118642,7 @@ GRANT ALL ON TABLE "public"."organization_members" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."organizations" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."organizations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."organizations" TO "authenticated";
 GRANT ALL ON TABLE "public"."organizations" TO "service_role";
 
@@ -125052,25 +118659,25 @@ GRANT ALL ON TABLE "public"."ownership_audit_reports" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."ownership_repair_logs" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ownership_repair_logs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ownership_repair_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."ownership_repair_logs" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."packaging_compatibility_config" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."packaging_compatibility_config" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."packaging_compatibility_config" TO "authenticated";
 GRANT ALL ON TABLE "public"."packaging_compatibility_config" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."packaging_types" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."packaging_types" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."packaging_types" TO "authenticated";
 GRANT ALL ON TABLE "public"."packaging_types" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."packagings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."packagings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."packagings" TO "authenticated";
 GRANT ALL ON TABLE "public"."packagings" TO "service_role";
 
@@ -125117,7 +118724,7 @@ GRANT ALL ON TABLE "public"."personalization_simulations" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."personalization_technique_mappings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."personalization_technique_mappings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."personalization_technique_mappings" TO "authenticated";
 GRANT ALL ON TABLE "public"."personalization_technique_mappings" TO "service_role";
 
@@ -125165,77 +118772,13 @@ GRANT ALL ON TABLE "public"."price_history" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."print_area_techniques" TO "anon";
+GRANT SELECT,MAINTAIN ON TABLE "public"."print_area_techniques" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."print_area_techniques" TO "authenticated";
 GRANT ALL ON TABLE "public"."print_area_techniques" TO "service_role";
 
 
 
-GRANT SELECT("id") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("tabela_preco_id") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("max_width") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("max_height") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("is_curved") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("shape") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("technique_order") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("is_active") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("created_at") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("updated_at") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("product_id") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("location_code") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("location_name") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("location_order") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("notes") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT SELECT("production_days") ON TABLE "public"."print_area_techniques" TO "anon";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."product_ai_content" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_ai_content" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_ai_content" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_ai_content" TO "service_role";
 
@@ -125247,7 +118790,7 @@ GRANT ALL ON TABLE "public"."product_ai_history" TO "service_role";
 
 
 
-GRANT SELECT,MAINTAIN ON TABLE "public"."product_attributes" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_attributes" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_attributes" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_attributes" TO "service_role";
 
@@ -125259,7 +118802,7 @@ GRANT ALL ON TABLE "public"."product_badge_definitions" TO "service_role";
 
 
 
-GRANT SELECT,MAINTAIN ON TABLE "public"."product_commemorative_dates" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_commemorative_dates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_commemorative_dates" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_commemorative_dates" TO "service_role";
 
@@ -125270,19 +118813,19 @@ GRANT ALL ON TABLE "public"."product_component_location_techniques" TO "service_
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_component_locations" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_component_locations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_component_locations" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_component_locations" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_components" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_components" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_components" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_components" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_customization_prices" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_customization_prices" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_customization_prices" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_customization_prices" TO "service_role";
 
@@ -125297,18 +118840,13 @@ GRANT ALL ON TABLE "public"."product_deactivation_tokens" TO "service_role";
 
 
 
-GRANT ALL ON TABLE "public"."product_endomarketing" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."product_endomarketing" TO "authenticated";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."product_faqs" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_faqs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_faqs" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_faqs" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_fiscal" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_fiscal" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_fiscal" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_fiscal" TO "service_role";
 
@@ -125341,7 +118879,7 @@ GRANT ALL ON TABLE "public"."product_groups" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_included_packagings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_included_packagings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_included_packagings" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_included_packagings" TO "service_role";
 
@@ -125379,19 +118917,19 @@ GRANT ALL ON TABLE "public"."product_novelties" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_packaging" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_packaging" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_packaging" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_packaging" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_packaging_compatibility" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_packaging_compatibility" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_packaging_compatibility" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_packaging_compatibility" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_packagings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_packagings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_packagings" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_packagings" TO "service_role";
 
@@ -125403,13 +118941,13 @@ GRANT SELECT ON TABLE "public"."product_physical" TO "anon";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_price_freshness_overrides" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_price_freshness_overrides" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_price_freshness_overrides" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_price_freshness_overrides" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_print_positions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_print_positions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_print_positions" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_print_positions" TO "service_role";
 
@@ -125421,7 +118959,7 @@ GRANT ALL ON TABLE "public"."product_properties" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_qa_image_alerts" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_qa_image_alerts" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_qa_image_alerts" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_qa_image_alerts" TO "service_role";
 
@@ -125433,37 +118971,37 @@ GRANT ALL ON TABLE "public"."product_relationships" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_search_logs" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_search_logs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_search_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_search_logs" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_seo" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_seo" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_seo" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_seo" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_similarity_group_members" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_similarity_group_members" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_similarity_group_members" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_similarity_group_members" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_similarity_groups" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_similarity_groups" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_similarity_groups" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_similarity_groups" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_supply" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_supply" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_supply" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_supply" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_sync_logs" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_sync_logs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_sync_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_sync_logs" TO "service_role";
 
@@ -125475,7 +119013,7 @@ GRANT ALL ON TABLE "public"."product_tags" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."product_target_audiences" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_target_audiences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_target_audiences" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_target_audiences" TO "service_role";
 
@@ -125516,31 +119054,31 @@ GRANT ALL ON TABLE "public"."produtos_padronizacao_variantes" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."produtos_site_padronizacao" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."produtos_site_padronizacao" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."produtos_site_padronizacao" TO "authenticated";
 GRANT ALL ON TABLE "public"."produtos_site_padronizacao" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."property_definitions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."property_definitions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."property_definitions" TO "authenticated";
 GRANT ALL ON TABLE "public"."property_definitions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."public_token_failures" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."public_token_failures" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."public_token_failures" TO "authenticated";
 GRANT ALL ON TABLE "public"."public_token_failures" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."push_subscriptions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."push_subscriptions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."push_subscriptions" TO "authenticated";
 GRANT ALL ON TABLE "public"."push_subscriptions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."qa_image_coverage_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."qa_image_coverage_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."qa_image_coverage_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."qa_image_coverage_log" TO "service_role";
 
@@ -125552,14 +119090,9 @@ GRANT ALL ON SEQUENCE "public"."qa_image_coverage_log_id_seq" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."query_telemetry" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."query_telemetry" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."query_telemetry" TO "authenticated";
 GRANT ALL ON TABLE "public"."query_telemetry" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."quote_comments" TO "service_role";
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."quote_comments" TO "authenticated";
 
 
 
@@ -125605,37 +119138,37 @@ GRANT ALL ON TABLE "public"."ramo_atividade_filho" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."recently_viewed_products" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."recently_viewed_products" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."recently_viewed_products" TO "authenticated";
 GRANT ALL ON TABLE "public"."recently_viewed_products" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."request_rate_limits" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."request_rate_limits" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."request_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."request_rate_limits" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."rls_denial_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."rls_denial_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."rls_denial_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."rls_denial_log" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."role_migration_batches" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."role_migration_batches" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."role_migration_batches" TO "authenticated";
 GRANT ALL ON TABLE "public"."role_migration_batches" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."role_migration_items" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."role_migration_items" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."role_migration_items" TO "authenticated";
 GRANT ALL ON TABLE "public"."role_migration_items" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."role_permissions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."role_permissions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."role_permissions" TO "authenticated";
 GRANT ALL ON TABLE "public"."role_permissions" TO "service_role";
 
@@ -125657,42 +119190,37 @@ GRANT ALL ON TABLE "public"."saved_filters" TO "service_role";
 
 
 
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."saved_stock_views" TO "authenticated";
-GRANT ALL ON TABLE "public"."saved_stock_views" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."saved_trends_views" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."saved_trends_views" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."saved_trends_views" TO "authenticated";
 GRANT ALL ON TABLE "public"."saved_trends_views" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."scheduled_reports" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."scheduled_reports" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."scheduled_reports" TO "authenticated";
 GRANT ALL ON TABLE "public"."scheduled_reports" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."schema_drift_allowlist" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_drift_allowlist" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_drift_allowlist" TO "authenticated";
 GRANT ALL ON TABLE "public"."schema_drift_allowlist" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."schema_drift_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_drift_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_drift_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."schema_drift_log" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."schema_signature_baseline" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_signature_baseline" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_signature_baseline" TO "authenticated";
 GRANT ALL ON TABLE "public"."schema_signature_baseline" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."schema_signature_drift_allowlist" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_signature_drift_allowlist" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_signature_drift_allowlist" TO "authenticated";
 GRANT ALL ON TABLE "public"."schema_signature_drift_allowlist" TO "service_role";
 
@@ -125704,7 +119232,7 @@ GRANT ALL ON SEQUENCE "public"."schema_signature_drift_allowlist_id_seq" TO "ser
 
 
 
-GRANT MAINTAIN ON TABLE "public"."schema_signature_drift_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_signature_drift_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."schema_signature_drift_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."schema_signature_drift_log" TO "service_role";
 
@@ -125716,7 +119244,7 @@ GRANT ALL ON TABLE "public"."search_analytics" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."search_queries" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."search_queries" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."search_queries" TO "authenticated";
 GRANT ALL ON TABLE "public"."search_queries" TO "service_role";
 
@@ -125732,13 +119260,13 @@ GRANT ALL ON TABLE "public"."security_settings" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."seller_cart_items" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."seller_cart_items" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."seller_cart_items" TO "authenticated";
 GRANT ALL ON TABLE "public"."seller_cart_items" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."seller_carts" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."seller_carts" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."seller_carts" TO "authenticated";
 GRANT ALL ON TABLE "public"."seller_carts" TO "service_role";
 
@@ -125754,36 +119282,31 @@ GRANT ALL ON TABLE "public"."seo_audit_log" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."seo_redirects" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."seo_redirects" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."seo_redirects" TO "authenticated";
 GRANT ALL ON TABLE "public"."seo_redirects" TO "service_role";
 
 
 
-GRANT ALL ON TABLE "public"."shipping_boxes" TO "service_role";
-GRANT SELECT,INSERT,UPDATE ON TABLE "public"."shipping_boxes" TO "authenticated";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."simulator_wizard_drafts" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."simulator_wizard_drafts" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."simulator_wizard_drafts" TO "authenticated";
 GRANT ALL ON TABLE "public"."simulator_wizard_drafts" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."sm_category_pages" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."sm_category_pages" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."sm_category_pages" TO "authenticated";
 GRANT ALL ON TABLE "public"."sm_category_pages" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."sm_site_url_map" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."sm_site_url_map" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."sm_site_url_map" TO "authenticated";
 GRANT ALL ON TABLE "public"."sm_site_url_map" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."sm_worker_partitions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."sm_worker_partitions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."sm_worker_partitions" TO "authenticated";
 GRANT ALL ON TABLE "public"."sm_worker_partitions" TO "service_role";
 
@@ -125810,7 +119333,7 @@ GRANT ALL ON TABLE "public"."somarcas_catalogo_publico" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."spot_health_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."spot_health_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."spot_health_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."spot_health_log" TO "service_role";
 
@@ -125843,12 +119366,6 @@ GRANT ALL ON SEQUENCE "public"."stock_daily_summary_id_seq" TO "service_role";
 
 
 
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."stock_notes" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."stock_notes" TO "authenticated";
-GRANT ALL ON TABLE "public"."stock_notes" TO "service_role";
-
-
-
 GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."stock_snapshots" TO "anon";
 GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."stock_snapshots" TO "authenticated";
 GRANT ALL ON TABLE "public"."stock_snapshots" TO "service_role";
@@ -125873,13 +119390,13 @@ GRANT ALL ON TABLE "public"."supplier_branches" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_categories" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_categories" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_categories" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_categories" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_category_mappings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_category_mappings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_category_mappings" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_category_mappings" TO "service_role";
 
@@ -125901,19 +119418,19 @@ GRANT ALL ON TABLE "public"."supplier_customization_raw" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_field_mappings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_field_mappings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_field_mappings" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_field_mappings" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_field_priority" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_field_priority" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_field_priority" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_field_priority" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_import_batches" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_import_batches" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_import_batches" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_import_batches" TO "service_role";
 
@@ -125925,7 +119442,7 @@ GRANT ALL ON TABLE "public"."supplier_materials" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_packagings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_packagings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_packagings" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_packagings" TO "service_role";
 
@@ -125936,25 +119453,25 @@ GRANT ALL ON TABLE "public"."supplier_products_raw_history" TO "service_role";
 
 
 
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_default" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_default" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_default" TO "service_role";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_07" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_07" TO "authenticated";
+GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2026_07" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2026_08" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_08" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_08" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2026_08" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2026_09" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_09" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_09" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2026_09" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2026_10" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_10" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_10" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2026_10" TO "service_role";
 
@@ -125978,133 +119495,67 @@ GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_01" TO "service
 
 
 
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_02" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_02" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_02" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_03" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_03" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_03" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_04" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_04" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_04" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_05" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_05" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_05" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_06" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_06" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_06" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_07" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_07" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_07" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_08" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_08" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_08" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_09" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_09" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_09" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_10" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_10" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_10" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_11" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_11" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_11" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2027_12" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2027_12" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2027_12" TO "service_role";
-
-
-
 GRANT MAINTAIN ON TABLE "public"."supplier_property_mappings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_property_mappings" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_property_mappings" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_settings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_settings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_settings" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_settings" TO "service_role";
 
 
 
-GRANT SELECT,MAINTAIN ON TABLE "public"."supplier_sub_brands" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_sub_brands" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_sub_brands" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_sub_brands" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_subtype_category_map" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_subtype_category_map" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_subtype_category_map" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_subtype_category_map" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_unit_conversions" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_unit_conversions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_unit_conversions" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_unit_conversions" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_value_mappings" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_value_mappings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_value_mappings" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_value_mappings" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."supplier_video_requirements" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_video_requirements" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_video_requirements" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_video_requirements" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."system_changelog" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."system_changelog" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."system_changelog" TO "authenticated";
 GRANT ALL ON TABLE "public"."system_changelog" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."system_documentation" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."system_documentation" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."system_documentation" TO "authenticated";
 GRANT ALL ON TABLE "public"."system_documentation" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."system_kill_switches" TO "anon";
+GRANT SELECT,MAINTAIN ON TABLE "public"."system_kill_switches" TO "anon";
 GRANT SELECT,MAINTAIN ON TABLE "public"."system_kill_switches" TO "authenticated";
 GRANT ALL ON TABLE "public"."system_kill_switches" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."system_settings" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."system_settings" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."system_settings" TO "authenticated";
 GRANT ALL ON TABLE "public"."system_settings" TO "service_role";
 
@@ -126128,7 +119579,7 @@ GRANT ALL ON TABLE "public"."tags" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."target_audiences" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."target_audiences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."target_audiences" TO "authenticated";
 GRANT ALL ON TABLE "public"."target_audiences" TO "service_role";
 
@@ -126168,7 +119619,7 @@ GRANT ALL ON TABLE "public"."user_filter_presets" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."user_ip_allowlist" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_ip_allowlist" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_ip_allowlist" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_ip_allowlist" TO "service_role";
 
@@ -126302,30 +119753,6 @@ GRANT ALL ON TABLE "public"."v_commemorative_dates_with_colors" TO "service_role
 
 
 
-GRANT MAINTAIN ON TABLE "public"."v_compras_catalogo" TO "anon";
-GRANT SELECT,MAINTAIN ON TABLE "public"."v_compras_catalogo" TO "authenticated";
-GRANT ALL ON TABLE "public"."v_compras_catalogo" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."v_compras_precos_faixa" TO "anon";
-GRANT SELECT,MAINTAIN ON TABLE "public"."v_compras_precos_faixa" TO "authenticated";
-GRANT ALL ON TABLE "public"."v_compras_precos_faixa" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."vw_variant_sale_prices" TO "anon";
-GRANT SELECT,MAINTAIN ON TABLE "public"."vw_variant_sale_prices" TO "authenticated";
-GRANT ALL ON TABLE "public"."vw_variant_sale_prices" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."v_compras_precos_variante" TO "anon";
-GRANT SELECT,MAINTAIN ON TABLE "public"."v_compras_precos_variante" TO "authenticated";
-GRANT ALL ON TABLE "public"."v_compras_precos_variante" TO "service_role";
-
-
-
 GRANT MAINTAIN ON TABLE "public"."v_connection_health" TO "anon";
 GRANT MAINTAIN ON TABLE "public"."v_connection_health" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_connection_health" TO "service_role";
@@ -126374,7 +119801,7 @@ GRANT ALL ON TABLE "public"."v_image_quality_stats" TO "service_role";
 
 
 GRANT MAINTAIN ON TABLE "public"."v_kill_switch_hits_summary" TO "anon";
-GRANT SELECT,MAINTAIN ON TABLE "public"."v_kill_switch_hits_summary" TO "authenticated";
+GRANT MAINTAIN ON TABLE "public"."v_kill_switch_hits_summary" TO "authenticated";
 GRANT ALL ON TABLE "public"."v_kill_switch_hits_summary" TO "service_role";
 
 
@@ -126747,7 +120174,7 @@ GRANT ALL ON TABLE "public"."v_video_dashboard" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."video_validation_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_validation_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_validation_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."video_validation_log" TO "service_role";
 
@@ -126771,7 +120198,7 @@ GRANT ALL ON TABLE "public"."v_videos_with_urls" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."webhook_dispatcher_log" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."webhook_dispatcher_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."webhook_dispatcher_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."webhook_dispatcher_log" TO "service_role";
 
@@ -126795,19 +120222,19 @@ GRANT ALL ON TABLE "public"."variation_values" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."video_import_queue" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_import_queue" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_import_queue" TO "authenticated";
 GRANT ALL ON TABLE "public"."video_import_queue" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."video_sim_results" TO "anon";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_sim_results" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_sim_results" TO "authenticated";
 GRANT ALL ON TABLE "public"."video_sim_results" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."video_types" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_types" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_types" TO "authenticated";
 GRANT ALL ON TABLE "public"."video_types" TO "service_role";
 
@@ -126819,13 +120246,13 @@ GRANT ALL ON TABLE "public"."video_variant_links" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."visual_search_feedback" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."visual_search_feedback" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."visual_search_feedback" TO "authenticated";
 GRANT ALL ON TABLE "public"."visual_search_feedback" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."voice_command_logs" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."voice_command_logs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."voice_command_logs" TO "authenticated";
 GRANT ALL ON TABLE "public"."voice_command_logs" TO "service_role";
 
@@ -127327,6 +120754,12 @@ GRANT ALL ON TABLE "public"."vw_thermal_products" TO "service_role";
 
 
 
+GRANT MAINTAIN ON TABLE "public"."vw_variant_sale_prices" TO "anon";
+GRANT SELECT,MAINTAIN ON TABLE "public"."vw_variant_sale_prices" TO "authenticated";
+GRANT ALL ON TABLE "public"."vw_variant_sale_prices" TO "service_role";
+
+
+
 GRANT MAINTAIN ON TABLE "public"."vw_xbz_products_by_category" TO "anon";
 GRANT MAINTAIN ON TABLE "public"."vw_xbz_products_by_category" TO "authenticated";
 GRANT ALL ON TABLE "public"."vw_xbz_products_by_category" TO "service_role";
@@ -127363,7 +120796,7 @@ GRANT ALL ON TABLE "public"."webhook_deliveries" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."webhook_delivery_locks" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."webhook_delivery_locks" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."webhook_delivery_locks" TO "authenticated";
 GRANT ALL ON TABLE "public"."webhook_delivery_locks" TO "service_role";
 
@@ -127374,7 +120807,7 @@ GRANT ALL ON TABLE "public"."webhook_delivery_metrics" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."webhook_outbox" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."webhook_outbox" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."webhook_outbox" TO "authenticated";
 GRANT ALL ON TABLE "public"."webhook_outbox" TO "service_role";
 
@@ -127395,7 +120828,7 @@ GRANT ALL ON TABLE "public"."xbz_gallery_staging" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."xbz_upload_mapping" TO "anon";
+GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."xbz_upload_mapping" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."xbz_upload_mapping" TO "authenticated";
 GRANT ALL ON TABLE "public"."xbz_upload_mapping" TO "service_role";
 

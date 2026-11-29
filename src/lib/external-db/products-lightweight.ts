@@ -14,19 +14,14 @@ const PRODUCT_SELECT_LIGHTWEIGHT =
   'color_swatches, has_colors';
 const LIGHTWEIGHT_PAGE_SIZE = 500;
 const LIGHTWEIGHT_MAX_CONCURRENCY = 3;
+const LIGHTWEIGHT_MIN_SPLIT_PAGE_SIZE = 125;
 const LIGHTWEIGHT_MAX_TOTAL = 15000;
 const LIGHTWEIGHT_INITIAL_BURST = 4;
 
 export interface LightweightProduct {
   id: string;
   name: string;
-  /**
-   * `v_products_public.sku` e nullable no schema gerado
-   * (src/integrations/supabase/types.ts, bloco `v_products_public`). Declarar
-   * `string` aqui era um buraco de tipo: produto sem SKU chegava como `null` onde
-   * o consumidor garantia `string`. Os mapeadores coagem para '' na fronteira.
-   */
-  sku: string | null;
+  sku: string;
   supplier_reference?: string | null;
   sale_price?: number | null;
   cost_price?: number | null;
@@ -85,6 +80,13 @@ export interface LightweightProduct {
   has_colors?: boolean | null;
 }
 
+function isTimeoutError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return /(statement timeout|canceling statement|57014|bad gateway|boot_error|function failed to start)/i.test(
+    message,
+  );
+}
+
 async function fetchPage(params: {
   filters: Record<string, unknown>;
   orderBy: { column: string; ascending?: boolean };
@@ -112,6 +114,38 @@ async function fetchPage(params: {
   }
 }
 
+async function fetchPageResilient(params: {
+  filters: Record<string, unknown>;
+  orderBy: { column: string; ascending?: boolean };
+  limit: number;
+  offset: number;
+  countMode?: 'estimated' | 'exact' | 'none' | 'planned';
+}): Promise<InvokeResult<LightweightProduct>> {
+  try {
+    return await fetchPage(params);
+  } catch (error) {
+    if (!isTimeoutError(error) || params.limit <= LIGHTWEIGHT_MIN_SPLIT_PAGE_SIZE) throw error;
+    const firstHalf = Math.ceil(params.limit / 2);
+    const secondHalf = params.limit - firstHalf;
+    logger.warn(
+      `[lightweight] Timeout at offset=${params.offset}, splitting ${params.limit} -> ${firstHalf}+${secondHalf}`,
+    );
+    const [left, right] = await Promise.all([
+      fetchPageResilient({ ...params, limit: firstHalf, countMode: 'none' }),
+      fetchPageResilient({
+        ...params,
+        offset: params.offset + firstHalf,
+        limit: secondHalf,
+        countMode: 'none',
+      }),
+    ]);
+    return {
+      records: [...left.records, ...right.records],
+      count: params.countMode === 'none' ? null : (left.count ?? right.count ?? null),
+    };
+  }
+}
+
 export async function fetchPromobrindProductsLightweight(options?: {
   search?: string;
   limit?: number;
@@ -125,7 +159,7 @@ export async function fetchPromobrindProductsLightweight(options?: {
   const baseOffset = options?.offset ?? 0;
 
   if (typeof options?.limit === 'number' && options.limit > 0) {
-    const result = await fetchPage({
+    const result = await fetchPageResilient({
       filters,
       orderBy,
       limit: options.limit,
@@ -171,7 +205,7 @@ export async function fetchPromobrindProductsLightweight(options?: {
   while (products.length < maxTotal) {
     let page: InvokeResult<LightweightProduct>;
     try {
-      page = await fetchPage({
+      page = await fetchPageResilient({
         filters,
         orderBy,
         limit: LIGHTWEIGHT_PAGE_SIZE,
@@ -200,7 +234,7 @@ async function fetchSequential(
   baseOffset: number,
   maxTotal: number,
 ): Promise<LightweightProduct[]> {
-  const firstPage = await fetchPage({
+  const firstPage = await fetchPageResilient({
     filters,
     orderBy,
     limit: LIGHTWEIGHT_PAGE_SIZE,
@@ -226,7 +260,7 @@ async function fetchSequential(
     const batch = offsets.slice(i, i + LIGHTWEIGHT_MAX_CONCURRENCY);
     const pages = await Promise.all(
       batch.map((offset) =>
-        fetchPage({
+        fetchPageResilient({
           filters,
           orderBy,
           limit: LIGHTWEIGHT_PAGE_SIZE,

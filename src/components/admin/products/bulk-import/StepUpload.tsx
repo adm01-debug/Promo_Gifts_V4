@@ -14,7 +14,7 @@ interface StepUploadProps {
   ) => void;
 }
 
-export const normalizeStr = (s: string) =>
+const normalizeStr = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')

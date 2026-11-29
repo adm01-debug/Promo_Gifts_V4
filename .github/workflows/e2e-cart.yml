@@ -6,11 +6,20 @@ name: E2E Cart — Matrix (E79)
 # Os workflows individuais permanecem ativos; este é o dono canônico.
 
 on:
-  # E2E fora dos PRs (14/11): os PRs apontavam o E2E para o Supabase de produção e sobrecarregavam o banco. Roda no merge em main, no agendamento ou manual.
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/cart/**'
+      - 'src/contexts/SellerCartContext.tsx'
+      - 'src/hooks/products/useSellerCarts.ts'
+      - 'e2e/ui/cart-*.spec.ts'
+      - 'e2e/flows/13*.spec.ts'
+      - 'e2e/carrinhos/**'
+      - 'e2e/helpers/cart-*.ts'
+      - '.github/workflows/e2e-cart.yml'
   push:
     branches: [main]
     paths:
-      - '.github/workflows/e2e-cart.yml'
       - 'src/components/cart/**'
       - 'src/contexts/SellerCartContext.tsx'
       - 'src/hooks/products/useSellerCarts.ts'
@@ -103,15 +112,12 @@ jobs:
         env:
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
-          E2E_SELLER_EMAIL: ${{ secrets.E2E_SELLER_EMAIL || secrets.E2E_USER_EMAIL }}
-          E2E_SELLER_PASSWORD: ${{ secrets.E2E_SELLER_PASSWORD || secrets.E2E_USER_PASSWORD }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
-          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-report/results.json
         run: |
           npx playwright test ${{ matrix.spec }} \
             --project=${{ matrix.project }} \
-            --reporter=line,json
+            --reporter=line,html
 
       # R6 — retention-days: 14
       - name: Upload report on failure
@@ -119,11 +125,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-cart-${{ matrix.suite }}
-          # Só publica o relatório JSON e screenshots de falha. O HTML e o diretório
-          # completo do Playwright podem anexar traces/vídeos com sessão autenticada.
-          # (regressão mitigada no resgate do artifact-trace-mitigation-20261031)
           path: |
-            playwright-report/results.json
-            test-results/**/test-failed-1.png
+            playwright-report
+            test-results
           if-no-files-found: ignore
           retention-days: 14

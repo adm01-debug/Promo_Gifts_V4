@@ -86,13 +86,7 @@ const res = spawnSync(process.execPath, [ESLINT_BIN, 'src', '--format', 'json', 
   env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=4096' },
 });
 if (res.status !== 0 && res.status !== 1) {
-  console.error(`❌ eslint falhou com status ${res.status} (sinal: ${res.signal ?? 'nenhum'})`);
-  process.exit(2);
-}
-
-// Guarda contra crash antes de escrever o output (OOM, sem espaço em disco, permissão)
-if (!existsSync(out)) {
-  console.error(`❌ eslint não gerou output JSON (crash antes de completar)`);
+  console.error(`❌ eslint falhou com status ${res.status}`);
   process.exit(2);
 }
 

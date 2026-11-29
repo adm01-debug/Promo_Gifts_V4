@@ -45,13 +45,7 @@ function walk(dir) {
   return out;
 }
 
-let all;
-try {
-  all = walk(resultsDir);
-} catch (err) {
-  console.error(`[visual-diff] erro ao ler ${resultsDir}: ${err.message}`);
-  process.exit(1);
-}
+const all = walk(resultsDir);
 const groups = new Map();
 for (const file of all) {
   const b = basename(file);
@@ -64,12 +58,7 @@ for (const file of all) {
   groups.set(key, g);
 }
 
-try {
-  mkdirSync(assetsDir, { recursive: true });
-} catch (err) {
-  console.error(`[visual-diff] erro ao criar ${assetsDir}: ${err.message}`);
-  process.exit(1);
-}
+mkdirSync(assetsDir, { recursive: true });
 
 const rows = [];
 let idx = 0;
