@@ -530,6 +530,27 @@ jobs:
       # (ex: cast inseguro de GenericStringError, SupabaseClient com schema errado).
       - name: Typecheck all edge functions
         run: node scripts/typecheck-edge-functions.mjs
+  edge-shared-unit-tests:
+    name: Edge Shared — testes de unidade (_shared)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
+        with:
+          deno-version: v2.x
+
+      # Roda os testes de unidade de supabase/functions/_shared/ (retry/backoff,
+      # breaker/circuito, SSRF, allowlist, credenciais, kill switch, revogacao de token).
+      # Sem isso esses arquivos existiam mas nunca executavam em CI.
+      # node-modules-dir=auto resolve os imports 'npm:' quando ha package.json na raiz.
+      - name: Unit tests (_shared)
+        run: deno test --allow-all --no-check --node-modules-dir=auto supabase/functions/_shared/
 
   theme-validation:
     name: 🎨 Theme & Accessibility Gate
