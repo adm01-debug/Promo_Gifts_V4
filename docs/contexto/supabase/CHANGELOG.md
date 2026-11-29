@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-29 07:18 UTC
+
+- **functions** alterado (4): `public.mcp_kv_check_secret(p_secret text)`, `public.mcp_kv_get(p_secret text, p_key text)`, `public.mcp_kv_set(p_secret text, p_key text, p_value jsonb)`, `public.mcp_kv_try_lock(p_secret text, p_key text, p_ttl_seconds integer)`
+
 ## 2026-11-29 06:26 UTC
 
 - **functions** adicionado (1): `public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)`

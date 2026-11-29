@@ -188667,9 +188667,13 @@
             {
               "file": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.mcp_kv_get",
@@ -188714,9 +188718,13 @@
             {
               "file": "supabase/migrations/20260917060000_e18_revoke_authenticated_mcp_kv_get.sql",
               "hits": 6
+            },
+            {
+              "file": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188745,8 +188753,13 @@
       {
         "args": "p_secret text, p_key text, p_value jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188779,9 +188792,13 @@
             {
               "file": "supabase/migrations/20260917060000_e18_revoke_authenticated_mcp_kv_get.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
