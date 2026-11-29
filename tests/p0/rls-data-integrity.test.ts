@@ -107,10 +107,10 @@ describe("P0 — RLS e integridade", () => {
       "orders_select não está restrita a authenticated",
     ).toBe(true);
     expect(
-      /CREATE POLICY "Sellers can view their own orders" ON public\.orders FOR SELECT TO authenticated/i.test(
+      /DROP POLICY IF EXISTS "Sellers can view their own orders" ON public\.orders;/i.test(
         migrationCorpus,
       ),
-      '"Sellers can view their own orders" voltou a valer para PUBLIC',
+      '"Sellers can view their own orders" (fantasma, nao existe viva) nao e removida do corpus',
     ).toBe(true);
   });
 
@@ -144,10 +144,10 @@ describe("P0 — RLS e integridade", () => {
       "company_contacts: SELECT voltou a valer para PUBLIC",
     ).toBe(true);
     expect(
-      /CREATE POLICY "Sellers can create companies" ON public\.companies FOR INSERT TO authenticated/i.test(
+      /DROP POLICY IF EXISTS "Sellers can create companies" ON public\.companies;/i.test(
         migrationCorpus,
       ),
-      "companies: INSERT voltou a valer para PUBLIC",
+      "companies: \"Sellers can create companies\" (fantasma) nao e removida do corpus",
     ).toBe(true);
   });
 
