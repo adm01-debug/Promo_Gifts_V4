@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fa1c836f69d580dd887cc5a96fc7c03cc7168c7a",
+  "commit": "e2c200483e16a4b284ba6eb06580f37fff168ac7",
   "branch": "main",
-  "data_commit": "2026-11-29T11:49:39-03:00",
+  "data_commit": "2026-11-29T13:21:45-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "e2c2004",
+    "data": "2026-11-29",
+    "assunto": "docs(auditoria): incorpora auditoria técnica de 2026-11-28 (24ª fonte) (#4249)"
+   },
    {
     "sha": "fa1c836",
     "data": "2026-11-29",
@@ -126,11 +131,6 @@
     "sha": "0709571",
     "data": "2026-11-28",
     "assunto": "feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)"
-   },
-   {
-    "sha": "157b27a",
-    "data": "2026-11-28",
-    "assunto": "fix: endurece search_path das funcoes mcp_kv_* com pg_temp (P03/E066) (#4222)"
    }
   ],
   "arquivos_mudados_7d": 499,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 120
+    "mudancas": 119
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -168,6 +168,10 @@
     "mudancas": 103
    },
    {
+    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
+    "mudancas": 95
+   },
+   {
     "pasta": "src/pages/magazine",
     "mudancas": 92
    },
@@ -180,26 +184,22 @@
     "mudancas": 90
    },
    {
+    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
+    "mudancas": 86
+   },
+   {
     "pasta": "src/components/mockup",
     "mudancas": 81
    },
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 81
-   },
-   {
-    "pasta": "src/components/ui",
-    "mudancas": 73
-   },
-   {
-    "pasta": "src/hooks/quotes",
-    "mudancas": 70
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 120
+    "mudancas": 119
    },
    {
     "arquivo": "package.json",

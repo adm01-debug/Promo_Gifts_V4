@@ -1,7 +1,7 @@
 # Graph Report - Promo_Gifts_V4  (2026-11-29)
 
 ## Corpus Check
-- 7525 files · ~7,510,911 words
+- 7525 files · ~7,520,333 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 68 file(s) not represented in the graph (top: (none) 27, .css 10, .tsv 9)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fa1c836f`
+- Built from commit: `e2c20048`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -9234,7 +9234,7 @@ Nodes (8): 1. Taxa de rollback vs commit por banco (`pg_stat_database`), 2. Inve
 
 ### Community 1575 - "Auditoria — o que foi planejado e não foi implementado (2026-11-28)"
 Cohesion: 0.22
-Nodes (9): Auditoria — o que foi planejado e não foi implementado (2026-11-28), Cobertura por fonte, Como foi feito, Limites desta auditoria, Onde está cada coisa, Pendências P0 (52), Placar, Resolvidos entre 2026-11-20 e 2026-11-28 (204) (+1 more)
+Nodes (9): Auditoria — o que foi planejado e não foi implementado (2026-11-28), Cobertura por fonte, Como foi feito, Limites desta auditoria, Onde está cada coisa, Pendências P0 (63), Placar, Resolvidos entre 2026-11-20 e 2026-11-28 (204) (+1 more)
 
 ### Community 1576 - "Auditoria das PRs fechadas sem merge (2026-11-24)"
 Cohesion: 0.22
@@ -12710,7 +12710,7 @@ Nodes (4): Ação imediata necessária, Contagem de achados por severidade, Inve
 
 ### Community 2465 - "dominios/catalogo-produtos-medallion.md"
 Cohesion: 0.40
-Nodes (3): Catálogo de produtos e pipeline Medallion — parte 1 de 2, Catálogo de produtos e pipeline Medallion — parte 2 de 2, Superados ou decididos como não fazer (31)
+Nodes (3): Catálogo de produtos e pipeline Medallion — parte 1 de 2, Catálogo de produtos e pipeline Medallion — parte 2 de 2, Superados ou decididos como não fazer (30)
 
 ### Community 2466 - "dominios/ci-workflows-gates.md"
 Cohesion: 0.40
@@ -12726,7 +12726,7 @@ Nodes (3): Kit Maker (montador de kits) — parte 1 de 2, Kit Maker (montador de
 
 ### Community 2469 - "dominios/testes-qa-e2e.md"
 Cohesion: 0.40
-Nodes (3): Superados ou decididos como não fazer (23), Testes, QA e E2E — parte 2 de 2, Testes, QA e E2E — parte 1 de 2
+Nodes (3): Superados ou decididos como não fazer (21), Testes, QA e E2E — parte 2 de 2, Testes, QA e E2E — parte 1 de 2
 
 ### Community 2470 - "Relatório de Baseline CI — 2026-10-30"
 Cohesion: 0.40
