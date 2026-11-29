@@ -1,9 +1,16 @@
 CREATE OR REPLACE FUNCTION public.fn_ruptura_forecast_7_15_30()
  RETURNS TABLE(horizonte_dias integer, novos_ruptura bigint, com_restock bigint, net_ruptura bigint, score_medio numeric, gap_total_un bigint)
- LANGUAGE sql
+ LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public', 'pg_catalog'
 AS $function$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   WITH alert AS (
     SELECT a.vss_id, a.cobertura_dias, a.score_composto, a.gap_unidades
     FROM public.mv_stock_rupture_alert a
@@ -37,4 +44,5 @@ AS $function$
     WHERE alert.cobertura_dias <= h.horizonte_dias
   ) c
   ORDER BY h.horizonte_dias;
+END;
 $function$

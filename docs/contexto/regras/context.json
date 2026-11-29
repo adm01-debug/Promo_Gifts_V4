@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cfe709728da8f8b719d6170e54cce7a34e451a09",
+  "sha": "110dc341f0a5344b7b28e841a6f19d5d41c631b7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 08:19 UTC",
+  "generated_at": "2026-11-29 11:14 UTC",
   "files_total": 11413,
   "code_files": 9320,
-  "code_lines": 1326928
+  "code_lines": 1326942
  },
  "version": "1.3.2",
- "facts_hash": "86ddf8ad70377846",
+ "facts_hash": "87d5a1d15f01d53f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -160774,7 +160774,7 @@
   {
    "module": "scripts",
    "files": 305,
-   "lines": 67114,
+   "lines": 67128,
    "tables": [
     "a",
     "b",
@@ -459805,7 +459805,7 @@
   },
   "scripts/check-supabase-linter.mjs": {
    "path": "scripts/check-supabase-linter.mjs",
-   "lines": 207,
+   "lines": 221,
    "exports": [
     "function runCatalogChecks",
     "function runLinter"
@@ -587111,10 +587111,19 @@
   }
  },
  "git": {
-  "sha": "cfe709728da8f8b719d6170e54cce7a34e451a09",
+  "sha": "110dc341f0a5344b7b28e841a6f19d5d41c631b7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "110dc34",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix(ci): registra as 8 views SECURITY DEFINER revisadas no gate do linter (#4246)",
+    "files": [
+     "scripts/check-supabase-linter.mjs"
+    ]
+   },
    {
     "sha": "cfe7097",
     "date": "2026-11-29",
@@ -587513,22 +587522,6 @@
      "scripts/drift-baseline.mjs",
      "tests/scripts/drift-baseline.test.mjs"
     ]
-   },
-   {
-    "sha": "79c5697",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(docs): auto-gera os numeros de README/STATUS e barra defasagem no CI (Q23) (#4208)",
-    "files": [
-     ".github/workflows/ssot-supabase.yml",
-     "README.md",
-     "STATUS.md",
-     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/generate-doc-counts.mjs",
-     "tests/scripts/generate-doc-counts.test.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -587549,20 +587542,20 @@
     4
    ],
    [
-    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    4
-   ],
-   [
     "tests/p0/rls-data-integrity.test.ts",
     3
    ],
    [
-    "package.json",
+    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     3
    ],
    [
     "src/hooks/intelligence/useDropboxFiles.ts",
     3
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     "scripts/check-migration-path-references.mjs",
@@ -587585,12 +587578,12 @@
     2
    ],
    [
-    "scripts/automation.config.json",
+    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
     2
    ],
    [
-    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
-    2
+    "scripts/check-supabase-linter.mjs",
+    1
    ],
    [
     "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",

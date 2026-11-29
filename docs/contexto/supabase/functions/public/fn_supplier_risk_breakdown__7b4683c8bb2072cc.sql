@@ -1,9 +1,16 @@
 CREATE OR REPLACE FUNCTION public.fn_supplier_risk_breakdown(p_preferred_only boolean DEFAULT true)
  RETURNS TABLE(supplier_id uuid, supplier_name text, total bigint, ruptura bigint, critico bigint, alerta bigint, atencao bigint, sem_sinal bigint, ok bigint, pct_risco numeric, score_medio numeric, gap_total_un bigint, spikes bigint, valor_risco_reais numeric)
- LANGUAGE sql
+ LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public', 'pg_catalog'
 AS $function$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   SELECT
     m.supplier_id,
     m.supplier_name,
@@ -47,4 +54,6 @@ AS $function$
     AND (NOT p_preferred_only OR m.is_preferred = true)
   GROUP BY m.supplier_id, m.supplier_name
   ORDER BY pct_risco DESC, total DESC
+;
+END;
 $function$

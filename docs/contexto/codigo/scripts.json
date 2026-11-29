@@ -1595,7 +1595,7 @@
   {
    "arquivo": "scripts/check-supabase-linter.mjs",
    "descricao": "* Gate de CI: usa os Security Advisors da Management API e os gates de",
-   "linhas": 207,
+   "linhas": 221,
    "env": [
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_PROJECT_REF",

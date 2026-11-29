@@ -1,9 +1,16 @@
 CREATE OR REPLACE FUNCTION public.fn_ema_coverage_stats()
  RETURNS TABLE(metric text, valor numeric, unidade text, status text)
- LANGUAGE sql
+ LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public', 'pg_catalog'
 AS $function$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   WITH base AS (
     SELECT a.ema_diaria, a.confidence_level, a.anomalia_spike
     FROM public.mv_stock_rupture_alert a
@@ -28,4 +35,5 @@ AS $function$
          CASE WHEN COUNT(*) FILTER (WHERE base.anomalia_spike) > 0
               THEN 'WARN'::text ELSE 'OK'::text END
   FROM base;
+END;
 $function$

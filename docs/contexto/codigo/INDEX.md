@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cfe709728da8f8b719d6170e54cce7a34e451a09` (2026-11-29T05:03:51-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `110dc341f0a5344b7b28e841a6f19d5d41c631b7` (2026-11-29T07:27:27-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11481 |
 | arquivos_codigo | 5759 |
-| linhas_codigo | 1092981 |
+| linhas_codigo | 1092995 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,13 +601,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51870 nós · 87992 arestas · 2943 comunidades · grafo do commit `cfe70972`
+- 51870 nós · 87992 arestas · 2943 comunidades · grafo do commit `110dc341`
 - comunidades maiores: ref_components (801), ref_hooks (766), ref_integrations (733), vitest (695), ref_node_child_process (505), @tanstack/react-query (482), ref_types (406), react-router-dom (364), react (348), sonner (345), ref_node_fs (318), scripts (316)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (121)
+- supabase/MIGRATIONS_SYNC_LOG.md (120)
 - package.json (32)
 - docs/qa/05-PROGRESSO.md (31)
 - package-lock.json (26)
@@ -1205,6 +1205,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-11-29 `110dc34` fix(ci): registra as 8 views SECURITY DEFINER revisadas no gate do linter (#4246)
 - 2026-11-29 `cfe7097` chore(p0): ativa as 3 ultimas guardas de RLS como assercao de contrato (#4243)
 - 2026-11-29 `86cd556` fix(e40): normaliza RETURNS public.* no filtro de drift (#4240)
 - 2026-11-29 `4836c28` fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)
@@ -1219,7 +1220,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `9501af1` chore: registra apply da 20261129000600 em producao no sync log (#4230)
 - 2026-11-28 `0b99aa9` chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)
 - 2026-11-28 `b6ac208` fix: remove leitura anônima do bucket privado component-media (#4210)
-- 2026-11-28 `fdaba0a` fix(db): substitui migration pendente que afrouxava RLS e trava catálogo e profiles (#4227)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,9 +1,16 @@
 CREATE OR REPLACE FUNCTION public.fn_whatif_scenario(p_delta_units_per_sku numeric DEFAULT 100, p_nivel_filter text DEFAULT 'RUPTURA'::text, p_supplier_id uuid DEFAULT NULL::uuid)
  RETURNS TABLE(nivel_atual text, nivel_simulado text, variantes bigint, descricao text)
- LANGUAGE sql
+ LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public', 'pg_catalog'
 AS $function$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   WITH sim AS (
     SELECT a.variant_id,
            a.nivel_alerta,
@@ -50,4 +57,5 @@ AS $function$
   JOIN pior p ON p.variant_id = s.variant_id AND p.pmin = s.prioridade_sim
   GROUP BY s.nivel_alerta, s.nivel_simulado
   ORDER BY MIN(s.prioridade_sim);
+END;
 $function$
