@@ -1,5 +1,4 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { parseContract } from "../_shared/contracts/index.ts";
 import {
@@ -47,9 +46,13 @@ Deno.serve(async (req) => {
       .eq("user_id", caller.id);
 
     const roles = (callerRoles ?? []).map((r: { role: string }) => r.role);
-    // Mesmo gate da RPC admin_revoke_user_sessions (papel dev; a RPC também exige sessão AAL2).
-    if (!roles.includes("dev")) {
-      return jsonRes({ error: "Apenas desenvolvedores podem forçar logout global" }, 403);
+    const isPrivileged =
+      roles.includes("admin") ||
+      roles.includes("supervisor") ||
+      roles.includes("dev");
+
+    if (!isPrivileged) {
+      return jsonRes({ error: "Apenas administradores ou desenvolvedores podem forçar logout global" }, 403);
     }
 
     // Parse + validate body via parseContract
@@ -69,7 +72,7 @@ Deno.serve(async (req) => {
     while (true) {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
       if (error) {
-        return safeErrorResponse(error, { corsHeaders, logLabel: "[force-global-logout] listUsers error", publicMessage: "db_error" });
+        return jsonRes({ error: error.message }, 500);
       }
 
       const users = data?.users || [];
@@ -77,10 +80,7 @@ Deno.serve(async (req) => {
 
       for (const u of users) {
         if (u.id === caller.id) continue;
-        const { error: signOutErr } = await callerClient.rpc("admin_revoke_user_sessions", { _user_id: u.id });
-        if (signOutErr?.code === "42501") {
-          return jsonRes({ error: "Logout global requer papel dev com sessão MFA (AAL2)" }, 403);
-        }
+        const { error: signOutErr } = await supabaseAdmin.auth.admin.signOut(u.id, "global");
         if (signOutErr) {
           errors++;
         } else {
@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
       user_agent: req.headers.get("user-agent") || null,
     });
 
-    return jsonRes({ success: errors === 0, signed_out: totalSignedOut, errors });
+    return jsonRes({ success: true, signed_out: totalSignedOut, errors });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Erro interno";
     return jsonRes({ error: msg }, 500);

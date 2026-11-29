@@ -70,29 +70,10 @@ function findCanonicalMatch(slug, migFiles) {
 }
 
 // ----- Executable-code sniffing (ignora linhas de comentário puras) -----
-// Corta a linha a partir de um `--` fora de string literal (aspas simples do
-// SQL) — um `--` dentro de 'foo--bar' não é comentário, e um comentário após
-// código real (`SELECT 1; -- não rodar em pqp...`) precisa ser removido, não
-// só comentários que ocupam a linha inteira.
-function stripLineComment(line) {
-  let inString = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === "'") {
-      inString = !inString;
-      continue;
-    }
-    if (!inString && ch === '-' && line[i + 1] === '-') {
-      return line.slice(0, i);
-    }
-  }
-  return line;
-}
-
 function stripComments(sql) {
   return sql
     .split('\n')
-    .map(stripLineComment)
+    .filter((l) => !/^\s*--/.test(l))
     .join('\n')
     .replace(/\/\*[\s\S]*?\*\//g, '');
 }
@@ -206,8 +187,7 @@ function main() {
     );
     process.exit(1);
   }
-  // Com --json o stdout tem de ser SÓ o JSON (consumido por JSON.parse); o resumo vai para stderr.
-  (emitJson ? console.error : console.log)('\n✅ Todos os rascunhos declaram alvo canônico consistente.');
+  console.log('\n✅ Todos os rascunhos declaram alvo canônico consistente.');
 }
 
 main();

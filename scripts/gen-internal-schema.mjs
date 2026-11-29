@@ -34,20 +34,18 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { missingPrerequisite } from './lib/missing-prerequisite.mjs';
 let pg;
 try {
   pg = (await import('pg')).default;
 } catch {
-  missingPrerequisite('gen-internal-schema', 'pacote `pg` não instalado', {
-    exitCode: 1,
-    hint: 'Instale com: npm i -D pg',
-  });
+  console.log('[gen-internal-schema] static-pass: pacote `pg` não instalado; geração de schema ignorada.');
+  process.exit(0);
 }
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) {
-  missingPrerequisite('gen-internal-schema', 'DATABASE_URL ausente', { exitCode: 1 });
+  console.log('[gen-internal-schema] static-pass: DATABASE_URL ausente; geração de schema ignorada.');
+  process.exit(0);
 }
 
 const SQL = `

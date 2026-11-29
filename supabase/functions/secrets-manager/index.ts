@@ -30,11 +30,6 @@ const ALLOWED_SECRETS = new Set<string>([
   "GITHUB_TOKEN",
   "GITHUB_REPO",
   "GITHUB_DEFAULT_BRANCH",
-  // Consumidas por elevenlabs-tts / elevenlabs-scribe-token e
-  // send-transactional-email via resolveCredential(). Sem elas aqui a rotação
-  // pela UI é impossível e o serviço fica preso em 503.
-  "ELEVENLABS_API_KEY",
-  "RESEND_API_KEY",
 ]);
 
 const ALLOWED_PREFIXES = [

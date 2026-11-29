@@ -1,6 +1,6 @@
 /**
  * Fluxo: Orçamento + Frete (freight-quest)
- * Cobre: FOB pré-negociado, FOB repassado, CIF, plano de volumes no KitBuilder,
+ * Cobre: FOB pré-negociado, FOB repassado, CIF, FreightEstimator no KitBuilder,
  *        validação de campo obrigatório e atualização em tempo real do total.
  *
  * Não submete dados reais ao BD — usa mocks de rede onde necessário.
@@ -111,23 +111,21 @@ test.describe("Fluxo: Orçamento + Frete", () => {
     });
   });
 
-  // ── KitBuilder: plano de volumes atualiza com a composição ───────────────
+  // ── KitBuilder: FreightEstimator atualiza com peso ────────────────────────
 
-  test("KitBuilder — painel de volumes exibe o plano da composição", async ({ page }) => {
+  test("KitBuilder — FreightEstimator exibe estimativa ao alterar peso", async ({ page }) => {
     await gotoAndSettle(page, "/kit-builder");
     await expect(page).toHaveURL(/kit-builder/);
 
     const freightSection = page
-      .getByText(/volumes para transporte/i)
+      .getByText(/estimativa de frete/i)
       .first();
 
     if (await freightSection.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await expect(freightSection).toBeVisible();
 
-      const estimate = page
-        .getByText(/caixas padrão da empresa/i)
-        .first();
-      await expect(estimate).toBeVisible({ timeout: 5_000 });
+      const valuesEstimated = page.getByText(/valores estimados/i).first();
+      await expect(valuesEstimated).toBeVisible({ timeout: 5_000 });
     }
   });
 
