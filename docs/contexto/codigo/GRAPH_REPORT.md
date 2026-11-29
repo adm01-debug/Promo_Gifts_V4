@@ -1,7 +1,7 @@
 # Graph Report - Promo_Gifts_V4  (2026-11-29)
 
 ## Corpus Check
-- 7528 files · ~7,539,968 words
+- 7528 files · ~7,540,113 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 68 file(s) not represented in the graph (top: (none) 27, .css 10, .tsv 9)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `de29e34a`
+- Built from commit: `4fad8ec9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
