@@ -25,15 +25,7 @@ const SKIP_DIRS = new Set([
 ]);
 
 function* walk(dir) {
-  let entries;
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    // Subdiretório inacessível (ex.: permissão negada): não deve abortar o
-    // scan inteiro e descartar achados já coletados em outras partes da árvore.
-    return;
-  }
-  for (const entry of entries) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith('.') && entry.name !== '.github') continue;
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {

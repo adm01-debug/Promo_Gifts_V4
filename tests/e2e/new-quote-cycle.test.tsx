@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import QuoteBuilderPage from '../../src/pages/quotes/QuoteBuilderPage';
+import QuoteBuilderPage from '../../src/pages/QuoteBuilderPage';
 import { useComparisonStore } from '../../src/stores/useComparisonStore';
 import { TooltipProvider } from '../../src/components/ui/tooltip';
 import { HelmetProvider } from 'react-helmet-async';
@@ -57,18 +57,7 @@ vi.mock('../../src/integrations/supabase/client', () => {
         getSession: vi.fn().mockResolvedValue({ data: { session: { user: { id: 'u1' } } }, error: null })
       },
       from: vi.fn().mockReturnValue(chain), rpc: vi.fn().mockResolvedValue({ data: [] }),
-      functions: { invoke: vi.fn().mockResolvedValue({ data: {}, error: null }) },
-      // Realtime: useQuotes.ts:72-90 abre um canal e o encerra no cleanup.
-      // O mock original e anterior a esse codigo e nao tinha `channel`, entao
-      // o render morria em "supabase.channel is not a function".
-      channel: vi.fn(() => {
-        const ch: Record<string, unknown> = {};
-        ch.on = vi.fn(() => ch);
-        ch.subscribe = vi.fn(() => ch);
-        ch.unsubscribe = vi.fn().mockResolvedValue('ok');
-        return ch;
-      }),
-      removeChannel: vi.fn().mockResolvedValue('ok'),
+      functions: { invoke: vi.fn().mockResolvedValue({ data: {}, error: null }) }
     },
   };
 });

@@ -56,20 +56,15 @@ export function useAdminKitTemplates() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { data, error } = await supabase
-        .from('kit_templates')
-        .delete()
-        .eq('id', id)
-        .select('id');
+      const { error } = await supabase.from('kit_templates').delete().eq('id', id);
       if (error) throw error;
-      if (!data?.length) throw new Error('Sem permissão para excluir (apenas dev)');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ['kit-templates'] });
       toast.success('Template removido');
     },
-    onError: (err: Error) => toast.error('Erro ao remover', { description: sanitizeError(err) }),
+    onError: () => toast.error('Erro ao remover'),
   });
 
   const toggleActiveMutation = useMutation({

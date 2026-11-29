@@ -8,7 +8,7 @@
  * Formato de retorno idêntico ao `rg -n --no-heading`: `caminho:linha:texto`.
  */
 import { spawnSync } from 'node:child_process';
-import { closeSync, existsSync, fstatSync, openSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', 'playwright-report', 'test-results']);
@@ -17,28 +17,20 @@ const MAX_BYTES = 2_000_000; // ignora binários/artefatos enormes (rg também p
 function nativeSearch(phrase, paths) {
   const hits = [];
   const visit = (target) => {
-    // Abre UMA vez e decide tudo pelo descritor (fstat): sem checar o caminho e reabri-lo
-    // depois — não há janela para trocar arquivo por diretório/link entre a checagem e a leitura.
-    let fd;
-    let text;
+    let st;
     try {
-      fd = openSync(target, 'r');
-      const st = fstatSync(fd);
-      if (st.isDirectory()) {
-        closeSync(fd);
-        fd = undefined;
-        for (const name of readdirSync(target)) {
-          if (!SKIP_DIRS.has(name)) visit(join(target, name));
-        }
-        return;
-      }
-      if (!st.isFile() || st.size > MAX_BYTES) return;
-      text = readFileSync(fd, 'utf8');
+      st = statSync(target);
     } catch {
       return;
-    } finally {
-      if (fd !== undefined) closeSync(fd);
     }
+    if (st.isDirectory()) {
+      for (const name of readdirSync(target)) {
+        if (!SKIP_DIRS.has(name)) visit(join(target, name));
+      }
+      return;
+    }
+    if (!st.isFile() || st.size > MAX_BYTES) return;
+    const text = readFileSync(target, 'utf8');
     if (text.includes('\u0000') || !text.includes(phrase)) return;
     text.split(/\r?\n/).forEach((line, index) => {
       if (line.includes(phrase)) hits.push(`${target}:${index + 1}:${line}`);

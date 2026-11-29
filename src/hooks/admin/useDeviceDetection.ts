@@ -173,19 +173,17 @@ export function useDeviceDetection(targetUserId?: string) {
     async (deviceId: string): Promise<boolean> => {
       if (!effectiveUserId) return false;
 
-      const { data, error } = await untypedFrom('user_known_devices')
+      const { error } = await untypedFrom('user_known_devices')
         .update({ is_trusted: true })
         .eq('id', deviceId)
-        .eq('user_id', effectiveUserId)
-        .select('id')
-        .maybeSingle();
+        .eq('user_id', effectiveUserId);
 
       if (error) {
         logger.error('Error trusting device:', error);
         return false;
       }
 
-      return Boolean(data);
+      return true;
     },
     [effectiveUserId],
   );

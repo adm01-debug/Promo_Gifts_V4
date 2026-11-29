@@ -4,11 +4,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useSearchStore } from '@/stores/useSearchStore';
 import { useOracleVoiceBridge } from '@/stores/oracleVoiceBridge';
-import {
-  despacharBuscaDeVoz,
-  despacharFiltroDeVoz,
-  despacharLimpezaDeVoz,
-} from '@/components/search/voiceFilterDispatch';
 import Fuse from 'fuse.js';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -171,13 +166,6 @@ export function useGlobalSearch() {
   // ── Voice Agent (ElevenLabs + AI) ──
   const handleVoiceAction = useCallback(
     (action: VoiceAgentAction) => {
-      const despachoDeVoz = {
-        timers: voiceTimersRef.current,
-        fecharOverlay: () => setVoiceOverlayOpen(false),
-        setQuery,
-        setOpen,
-        navigate,
-      };
       addVoiceCommand(
         action.data?.query || action.response,
         action.action as VoiceCommandRecord['type'],
@@ -196,17 +184,35 @@ export function useGlobalSearch() {
             );
           }
           break;
-        case 'filter':
-          despacharFiltroDeVoz(action.data, despachoDeVoz);
-          break;
         case 'search':
-          despacharBuscaDeVoz(action.data, despachoDeVoz);
+        case 'filter':
+          if (action.data?.query || action.data?.filters) {
+            const searchTerm = action.data?.query ?? '';
+            const filterParts: string[] = [];
+            if (action.data?.filters?.category) filterParts.push(action.data.filters.category);
+            if (action.data?.filters?.color) filterParts.push(action.data.filters.color);
+            if (action.data?.filters?.material) filterParts.push(action.data.filters.material);
+
+            const finalQuery = searchTerm || filterParts.join(' ');
+            if (finalQuery) {
+              voiceTimersRef.current.add(
+                setTimeout(() => {
+                  setVoiceOverlayOpen(false);
+                  setQuery(finalQuery);
+                  setOpen(true);
+                }, 500),
+              );
+            }
+          }
           break;
         case 'clear':
-          // Limpa o texto E os filtros do catalogo. Antes so o texto saia, e
-          // quem ditava "limpar os filtros" via o catalogo seguir filtrado.
-          setResults([]);
-          despacharLimpezaDeVoz(despachoDeVoz);
+          voiceTimersRef.current.add(
+            setTimeout(() => {
+              setVoiceOverlayOpen(false);
+              setQuery('');
+              setResults([]);
+            }, 500),
+          );
           break;
         case 'sort':
           voiceTimersRef.current.add(
@@ -437,13 +443,13 @@ export function useGlobalSearch() {
               'companies',
               'razao_social',
               searchTerm,
-              { select: 'id, razao_social, nome_fantasia, ramo_atividade', limit: 5 },
+              { select: 'id, razao_social, nome_fantasia, ramo', limit: 5 },
             );
             companies.forEach((c) => {
               allResults.push({
                 id: c.id,
                 title: c.nome_fantasia || c.razao_social,
-                subtitle: c.ramo_atividade || 'Empresa',
+                subtitle: c.ramo || 'Empresa',
                 type: 'client',
                 href: `/cliente/${c.id}`,
               });
@@ -643,7 +649,7 @@ export function useGlobalSearch() {
               title: t.name,
               subtitle: `${itemCount} ${itemCount === 1 ? 'item' : 'itens'} • ${t.description || 'Template de carrinho'}`,
               type: 'cart_template',
-              href: '/carrinhos',
+              href: `/carrinho?template=${t.id}`,
             });
           });
         } catch {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
@@ -128,10 +128,8 @@ function dbToCollection(row: DbCollectionRow, items: DbCollectionItemRow[]): Col
 export function useCollections(options?: { enabled?: boolean }) {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
   // BUG-HEAD-GUARD FIX (2026-06-23): HEAD em collections sem guard.
   const { user, rolesLoaded } = useAuth();
-  const pendingCreatesRef = useRef(new Map<string, PromiseLike<boolean>>());
 
   // Load collections from DB
   // PERFORMANCE FIX: Verifica enabled antes de carregar
@@ -147,14 +145,12 @@ export function useCollections(options?: { enabled?: boolean }) {
 
     if (error) {
       logger.error('Error loading collections:', error);
-      setLoadError(error.message || 'Não foi possível carregar as coleções.');
       setIsLoaded(true);
       return;
     }
 
     if (!colRows || colRows.length === 0) {
       setCollections([]);
-      setLoadError(null);
       setIsLoaded(true);
       return;
     }
@@ -170,7 +166,6 @@ export function useCollections(options?: { enabled?: boolean }) {
       .order('sort_order', { ascending: true });
     if (itemRowsErr) {
       logger.error('[useCollections] failed to load collection items:', itemRowsErr);
-      setLoadError(itemRowsErr.message || 'Não foi possível carregar os itens das coleções.');
       setIsLoaded(true);
       return;
     }
@@ -185,7 +180,6 @@ export function useCollections(options?: { enabled?: boolean }) {
     const mapped = colRows.map((row) => dbToCollection(row, itemsByCollection.get(row.id) || []));
 
     setCollections(mapped);
-    setLoadError(null);
     setIsLoaded(true);
   }, [user?.id, options?.enabled]);
 
@@ -288,7 +282,7 @@ export function useCollections(options?: { enabled?: boolean }) {
       clientId?: string | null,
       clientName?: string | null,
     ): Collection => {
-      const tempId = crypto.randomUUID();
+      const tempId = `temp-${Date.now()}`;
       const now = new Date().toISOString();
       const chosenColor =
         color || DEFAULT_COLORS[Math.floor(Math.random() * DEFAULT_COLORS.length)];
@@ -313,10 +307,9 @@ export function useCollections(options?: { enabled?: boolean }) {
 
       // Persist to DB
       if (user?.id) {
-        const pendingCreate = supabase
+        supabase
           .from('collections')
           .insert({
-            id: tempId,
             user_id: user.id,
             name,
             description: description || null,
@@ -327,23 +320,17 @@ export function useCollections(options?: { enabled?: boolean }) {
           })
           .select()
           .single()
-          .then(({ data, error: createErr }) => {
-            pendingCreatesRef.current.delete(tempId);
-            if (createErr || !data) {
-              logger.warn('[collections] create failed:', createErr);
-              setCollections((prev) => prev.filter((c) => c.id !== tempId));
-              return false;
+          .then(({ data }) => {
+            if (data) {
+              setCollections((prev) =>
+                prev.map((c) =>
+                  c.id === tempId
+                    ? { ...c, id: data.id, createdAt: data.created_at, updatedAt: data.updated_at }
+                    : c,
+                ),
+              );
             }
-            setCollections((prev) =>
-              prev.map((c) =>
-                c.id === tempId
-                  ? { ...c, id: data.id, createdAt: data.created_at, updatedAt: data.updated_at }
-                  : c,
-              ),
-            );
-            return true;
           });
-        pendingCreatesRef.current.set(tempId, pendingCreate);
       }
 
       return newCollection;
@@ -422,29 +409,20 @@ export function useCollections(options?: { enabled?: boolean }) {
       );
 
       // BUG-COLLECTION-ADD-PRODUCT-SILENT-FAIL FIX: .then() with no args swallowed errors.
-      const persist = () =>
-        supabase
-          .from('collection_items')
-          .insert({
-            collection_id: collectionId,
-            product_id: productId,
-            color_name: variant?.color_name || null,
-            color_hex: variant?.color_hex || null,
-            thumbnail_url: variant?.thumbnail || null,
-            price_at_save: priceAtSave ?? null,
-            sort_order: 0,
-          })
-          .then(({ error: insErr }) => {
-            if (insErr) logger.warn('[collections] add product failed:', insErr);
-          });
-      const pendingCreate = pendingCreatesRef.current.get(collectionId);
-      if (pendingCreate) {
-        void pendingCreate.then((created) => {
-          if (created) persist();
+      supabase
+        .from('collection_items')
+        .insert({
+          collection_id: collectionId,
+          product_id: productId,
+          color_name: variant?.color_name || null,
+          color_hex: variant?.color_hex || null,
+          thumbnail_url: variant?.thumbnail || null,
+          price_at_save: priceAtSave ?? null,
+          sort_order: 0,
+        })
+        .then(({ error: insErr }) => {
+          if (insErr) logger.warn('[collections] add product failed:', insErr);
         });
-      } else {
-        persist();
-      }
     },
     [],
   );
@@ -712,8 +690,6 @@ export function useCollections(options?: { enabled?: boolean }) {
   return {
     collections,
     isLoaded,
-    loadError,
-    isLoadError: loadError !== null,
     createCollection,
     updateCollection,
     deleteCollection,

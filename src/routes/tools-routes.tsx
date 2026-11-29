@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, Route, useLocation, useParams } from 'react-router-dom';
 import { DevRoute } from '@/components/layout/DevRoute';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useAuth } from '@/contexts/AuthContext';
 import { MagazineErrorBoundary } from '@/pages/magazine/components/MagazineErrorBoundary';
 import {
@@ -21,18 +20,13 @@ import {
   MockupGenerator,
   MockupHistoryPage,
   PriceSimulatorPage,
-  FreightSimulatorPage,
   ProductMatchPage,
   SimuladorWizard,
   StockDashboardPage,
   SimulationPage,
   VisualSearchPage,
+  PromoFlixPlayground,
 } from './lazy-pages';
-
-// Playground de QA do PromoFlix (stream externo de teste) — só em dev.
-const PromoFlixPlayground = import.meta.env.DEV
-  ? lazyWithRetry(() => import('@/pages/PromoFlixPlayground'))
-  : null;
 
 // Erros de render do módulo Revista ficam locais (e viram telemetria magazine_react_error).
 function MagazineRoute({ children }: { children: ReactNode }) {
@@ -73,7 +67,6 @@ export const toolsRoutes = (
   <>
     <Route path="/simulador" element={<SimuladorWizard />} />
     <Route path="/simulador-precos" element={<PriceSimulatorPage />} />
-    <Route path="/simulador-frete" element={<FreightSimulatorPage />} />
     <Route path="/estoque" element={<StockDashboardPage />} />
     <Route path="/busca-preco" element={<AdvancedPriceSearchPage />} />
     <Route path="/montar-kit" element={<KitBuilderRoute />} />
@@ -126,8 +119,14 @@ export const toolsRoutes = (
         </MagazineRoute>
       }
     />
-    {PromoFlixPlayground && (
-      <Route path="/promoflix-playground" element={<PromoFlixPlayground />} />
-    )}
+    <Route
+      path="/magazine/print"
+      element={
+        <MagazineRoute>
+          <MagazinePrintPage />
+        </MagazineRoute>
+      }
+    />
+    <Route path="/promoflix-playground" element={<PromoFlixPlayground />} />
   </>
 );

@@ -19,15 +19,9 @@ import { join, resolve } from "node:path";
 const ROOT = resolve(process.cwd());
 const SEC_DIR = join(ROOT, ".security");
 
-let ALLOWLISTS;
-try {
-  ALLOWLISTS = readdirSync(SEC_DIR)
-    .filter((f) => f.endsWith("-allowlist.json"))
-    .map((f) => join(SEC_DIR, f));
-} catch (e) {
-  console.error(`❌ Não foi possível ler .security/ (${e.message})`);
-  process.exit(2);
-}
+const ALLOWLISTS = readdirSync(SEC_DIR)
+  .filter((f) => f.endsWith("-allowlist.json"))
+  .map((f) => join(SEC_DIR, f));
 
 let errors = 0;
 const err = (msg) => {

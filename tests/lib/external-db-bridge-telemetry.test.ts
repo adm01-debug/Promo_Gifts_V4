@@ -687,22 +687,20 @@ describe("external-db-bridge — Batch Limits", () => {
 });
 
 describe("external-db-bridge — Telemetry Persistence Decision", () => {
-  const shouldPersist = (status: TelemetryMeta["status"]) => status !== "ok";
-
   it("ok queries are NOT persisted", () => {
-    expect(shouldPersist("ok")).toBe(false); // would skip insert
+    expect("ok" !== "ok").toBe(false); // would skip insert
   });
 
   it("slow queries ARE persisted", () => {
-    expect(shouldPersist("slow")).toBe(true);
+    expect("slow" !== "ok").toBe(true);
   });
 
   it("very_slow queries ARE persisted", () => {
-    expect(shouldPersist("very_slow")).toBe(true);
+    expect("very_slow" !== "ok").toBe(true);
   });
 
   it("error queries ARE persisted", () => {
-    expect(shouldPersist("error")).toBe(true);
+    expect("error" !== "ok").toBe(true);
   });
 });
 

@@ -13,7 +13,6 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 import { logger } from '@/lib/logger';
-import { quoteDraftRecoverySchema } from '@/lib/quotes/quoteDraftRecovery';
 import {
   QUOTE_AUTOSAVE_STATUS_TEXT,
   QUOTE_AUTOSAVE_ARIA_LABEL,
@@ -39,8 +38,7 @@ interface QuoteAutoSaveProps {
   serverSavedAt?: number;
 }
 
-import { chaveDoRascunho, mesclarComBaseRestaurada } from '@/hooks/quotes/restoredDraftBase';
-
+const STORAGE_KEY_PREFIX = 'quote_draft_';
 const MAX_VERSIONS = 5;
 
 export function QuoteAutoSave({
@@ -66,7 +64,7 @@ export function QuoteAutoSave({
   }, [onChange]);
 
   // Storage key único para este orçamento
-  const storageKey = chaveDoRascunho(quoteId);
+  const storageKey = `${STORAGE_KEY_PREFIX}${quoteId || 'new'}`;
 
   // Cleanup timers on unmount
   // BUG-H FIX: clear edit-mode localStorage entries on unmount to prevent orphan accumulation
@@ -158,10 +156,7 @@ export function QuoteAutoSave({
       // Criar nova versão
       const newDraft: QuoteDraft = {
         id: quoteId || 'new',
-        // GUARD: preserva as chaves que vieram de um rascunho restaurado e que esta
-        // tela nao modela (ver src/lib/quotes/restoredDraftBase.ts). Sem isto, a
-        // primeira gravacao apos restaurar apagava essa parte do rascunho.
-        data: mesclarComBaseRestaurada(storageKey, dataRef.current),
+        data: dataRef.current,
         savedAt: new Date().toISOString(),
         version: Date.now(),
       };
@@ -295,11 +290,6 @@ export function QuoteAutoSave({
 
   const statusText = getStatusText();
   const showIcon = status !== 'idle' || statusText !== '';
-  // A página pode esconder o indicador no estado normal (QuoteBuilderPage passa
-  // `sr-only`), mas falha de salvamento não pode ficar só para leitor de tela:
-  // o vendedor precisa ver que o rascunho NÃO foi salvo. `not-sr-only` vence o
-  // `sr-only` externo no twMerge; o texto também sai do `hidden` do mobile.
-  const isFailure = status === 'error' || status === 'offline';
   // aria-live: 'polite' anuncia mudanças de status sem interromper o leitor.
   // 'off' quando não há texto, para evitar anúncios vazios.
   const ariaLive: 'off' | 'polite' = statusText ? 'polite' : 'off';
@@ -310,11 +300,7 @@ export function QuoteAutoSave({
       <Tooltip>
         <TooltipTrigger asChild>
           <div
-            className={cn(
-              'flex items-center gap-2',
-              className,
-              isFailure && 'not-sr-only pointer-events-auto',
-            )}
+            className={cn('flex items-center gap-2', className)}
             role="status"
             aria-label={QUOTE_AUTOSAVE_ARIA_LABEL}
             aria-live={ariaLive}
@@ -337,12 +323,7 @@ export function QuoteAutoSave({
               )}
             </AnimatePresence>
             <span
-              className={cn(
-                'text-xs',
-                isFailure
-                  ? 'inline font-medium text-destructive'
-                  : 'hidden text-muted-foreground sm:inline',
-              )}
+              className="hidden text-xs text-muted-foreground sm:inline"
               data-testid="quote-autosave-text"
             >
               {statusText}
@@ -372,7 +353,7 @@ export function QuoteAutoSave({
 
 // Hook para usar o auto-save de forma imperativa
 export function useQuoteAutoSave(quoteId?: string) {
-  const storageKey = chaveDoRascunho(quoteId);
+  const storageKey = `${STORAGE_KEY_PREFIX}${quoteId || 'new'}`;
 
   const saveDraft = useCallback(
     (data: unknown) => {
@@ -396,23 +377,7 @@ export function useQuoteAutoSave(quoteId?: string) {
     if (stored) {
       try {
         const draft: QuoteDraft = JSON.parse(stored);
-        // O rascunho vem do localStorage do navegador: pode ter sido gravado por uma versão
-        // anterior do app, ter sido truncado por cota, ou ter sido editado à mão. Antes desta
-        // validação, draft.data voltava como `unknown` e o consumidor lia os campos direto
-        // (useQuoteBuilderState lê saved.shippingType, saved.shippingCost, saved.validUntil,
-        // saved.notes), então um rascunho fora de forma entrava no estado da tela sem conferência.
-        const parsed = quoteDraftRecoverySchema.safeParse(draft.data);
-        if (!parsed.success) {
-          logger.warn('Rascunho de orçamento fora de forma — restauração ignorada', {
-            storageKey,
-            issues: parsed.error.issues.slice(0, 5).map((i) => ({
-              path: i.path.join('.'),
-              code: i.code,
-            })),
-          });
-          return null;
-        }
-        return parsed.data;
+        return draft.data;
       } catch {
         return null;
       }
@@ -426,6 +391,3 @@ export function useQuoteAutoSave(quoteId?: string) {
 
   return { saveDraft, loadDraft, clearDraft };
 }
-
-// Reexport para que o QuoteBuilderPage importe ambos do mesmo módulo (mesmas chaves de rascunho).
-export { QuoteDraftRecovery } from './QuoteDraftRecovery';
