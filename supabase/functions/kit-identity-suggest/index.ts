@@ -10,7 +10,7 @@ import { safeErrorResponse } from "../_shared/error-response.ts";
 import { z } from '../_shared/zod-validate.ts';
 import { authenticateRequest, requireRole, authErrorResponse } from '../_shared/auth.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
-import { requireAiApiKey } from '../_shared/ai-credentials.ts';
+import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 
 const PALETTE = [
@@ -78,13 +78,14 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const ai = await requireAiApiKey(
-      'kit-identity-suggest',
-      corsHeaders,
-      'Sugestão de identidade por IA indisponível no momento.',
-    );
-    if (!ai.apiKey) return ai.response!;
-    const LOVABLE_API_KEY = ai.apiKey;
+    // Chave opcional: o router multi-provider (v_ai_function_routing_effective)
+    // é o caminho primário; LOVABLE_API_KEY só alimenta o fallback legado.
+    const { apiKey: LOVABLE_API_KEY } = await resolveAiApiKey('kit-identity-suggest');
+    // Usa function calling (tool_choice), que o router ainda não propaga:
+    // sem chave do gateway a chamada retornaria 401 → 502. Falha clara em 503.
+    if (!LOVABLE_API_KEY) {
+      return aiNotConfiguredResponse(corsHeaders, 'kit-identity-suggest', 'Sugestão de identidade por IA indisponível no momento.');
+    }
 
     const itemList = items.map((i) => i?.name).filter(Boolean).join(', ').slice(0, 800);
 
