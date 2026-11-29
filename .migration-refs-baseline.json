@@ -42,6 +42,10 @@
       "ref": "supabase/migrations/20260620190000_faxina_tier3b_b1_archive_dead_fns_views.sql"
     },
     {
+      "file": "docs/arquivo/2026-06/FAXINA_DB_2026-06-20_TIER3B.md",
+      "ref": "supabase/migrations/20260620190000_faxina_tier3b_b1_archive_dead_fns_views.sql"
+    },
+    {
       "file": "docs/arquivo/2026-08/MANIFESTO_LEDGER_CANONICO_SANITIZADO_2026-08-28.json",
       "ref": "supabase/migrations/001_notification_system.sql"
     },
