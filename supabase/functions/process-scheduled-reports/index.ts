@@ -94,28 +94,23 @@ Deno.serve(async (req) => {
         // Send email via Resend
         // resolveCredential devolve { value, source… }; usar o objeto como string mandava "Bearer [object Object]".
         const { value: resendKey } = await resolveCredential("RESEND_API_KEY");
-        // FIX: sem chave ou com recusa do Resend o relatório NÃO pode ser marcado como
-        // enviado — o erro cai no catch abaixo, que registra o motivo e preserva o next_run_at.
-        if (!resendKey) throw new Error("RESEND_API_KEY não configurado");
+        if (resendKey) {
+          const htmlContent = generateEmailHtml(report.report_name, reportData);
 
-        const htmlContent = generateEmailHtml(report.report_name, reportData);
-
-        const sendRes = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          signal: AbortSignal.timeout(25_000),
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${resendKey}`,
-          },
-          body: JSON.stringify({
-            from: "Promo Gifts <noreply@promobrindes.com.br>",
-            to: [report.email_to],
-            subject: `📊 ${report.report_name} — ${reportData.period}`,
-            html: htmlContent,
-          }),
-        });
-        if (!sendRes.ok) {
-          throw new Error(`Resend ${sendRes.status}: ${(await sendRes.text()).slice(0, 300)}`);
+          await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            signal: AbortSignal.timeout(25_000),
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${resendKey}`,
+            },
+            body: JSON.stringify({
+              from: "Promo Gifts <noreply@promogifts.com.br>",
+              to: [report.email_to],
+              subject: `📊 ${report.report_name} — ${reportData.period}`,
+              html: htmlContent,
+            }),
+          });
         }
 
         // Update next_run_at
@@ -131,13 +126,7 @@ Deno.serve(async (req) => {
 
         results.push({ id: report.id, status: "sent", email: report.email_to });
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Unknown error";
-        // Registro do motivo da falha: sem isso o envio quebrado some dos logs.
-        console.error("process-scheduled-reports: falha no envio do relatório", {
-          reportId: report.id,
-          message,
-        });
-        results.push({ id: report.id, status: "error", error: message });
+        results.push({ id: report.id, status: "error", error: (err as Error).message });
       }
     }
 

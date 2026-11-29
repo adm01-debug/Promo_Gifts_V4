@@ -1,5 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -43,15 +42,12 @@ import { PriceSparkline } from './PriceSparkline';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { exportToExcel } from '@/utils/excelExport';
 
 interface SupplierComparisonModalProps {
   product?: Product | null;
   productId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Chamado ao confirmar a troca para o produto de outro fornecedor. */
-  onSelectSupplier: (productId: string) => void;
 }
 
 /** Linha de comparação renderizada nas variações tabela/card (base + alternativas). */
@@ -69,8 +65,6 @@ interface ComparisonItemProps {
   row: ComparisonRowData;
   formatCurrency: (value: number) => string;
   formatPercent: (value: number) => string;
-  isSelected: boolean;
-  onSelect: (productId: string) => void;
 }
 
 const SORT_LABEL: Record<string, string> = {
@@ -103,13 +97,11 @@ export function SupplierComparisonModal({
   product,
   open,
   onOpenChange,
-  onSelectSupplier,
 }: SupplierComparisonModalProps) {
   const [onlyVerified, setOnlyVerified] = useState(false);
   const [sortBy, setSortBy] = useState<SupplierComparisonSort>('score');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('table');
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { result: comparison, isLoading } = useSupplierComparison(product ?? null, {
     onlyVerified,
@@ -183,42 +175,6 @@ export function SupplierComparisonModal({
     return `O ${winner.product.supplier.name} é o vencedor principalmente pelo ${factorLabels[topFactor[0]] || 'equilíbrio de fatores'}.`;
   }, [winner]);
 
-  const handleExportReport = useCallback(async () => {
-    if (filteredProducts.length === 0) {
-      toast.info('Nenhum fornecedor para exportar com os filtros atuais.');
-      return;
-    }
-    try {
-      await exportToExcel({
-        filename: `comparativo-${displayProduct?.name ?? 'produto'}`,
-        sheetName: 'Comparativo',
-        columns: [
-          { key: 'supplier', header: 'Fornecedor', width: 32 },
-          { key: 'price', header: 'Preço unitário (R$)', width: 18 },
-          { key: 'moq', header: 'Pedido mínimo', width: 14 },
-          { key: 'stock', header: 'Estoque', width: 12 },
-          { key: 'leadTime', header: 'Prazo (dias)', width: 12 },
-          { key: 'score', header: 'Pontuação', width: 12 },
-          { key: 'verified', header: 'Ativo', width: 10 },
-          { key: 'savings', header: 'Economia por MOQ (R$)', width: 20 },
-        ],
-        data: filteredProducts.map((row) => ({
-          supplier: row.product.supplier?.name ?? '—',
-          price: row.product.price,
-          moq: row.effectiveMOQ,
-          stock: row.product.stock,
-          leadTime: row.leadTimeDays ?? '',
-          score: row.score,
-          verified: row.isVerified ? 'Sim' : 'Não',
-          savings: row.economiaPorMOQ,
-        })),
-      });
-      toast.success('Relatório exportado.');
-    } catch {
-      toast.error('Não foi possível exportar o relatório.');
-    }
-  }, [filteredProducts, displayProduct]);
-
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -264,25 +220,8 @@ export function SupplierComparisonModal({
 
   const { lowestPrice, highestStock, maxEconomiaPorMOQ, fastestLeadTimeDays } = comparison;
 
-  const selectedProduct =
-    allProducts.find((r) => r.product.id === selectedId)?.product ?? displayProduct;
-
-  const handleOpenChange = (next: boolean) => {
-    if (!next) setSelectedId(null);
-    onOpenChange(next);
-  };
-
-  const handleConfirm = () => {
-    if (selectedProduct.id === displayProduct.id) {
-      handleOpenChange(false);
-      return;
-    }
-    setSelectedId(null);
-    onSelectSupplier(selectedProduct.id);
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[90vh] max-w-6xl flex-col overflow-hidden p-0 focus:ring-2 focus:ring-primary">
         <div className="border-b bg-muted/30 p-6">
           <div className="mb-4 flex items-center justify-between">
@@ -322,14 +261,8 @@ export function SupplierComparisonModal({
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-9 w-9 rounded-lg"
-                      onClick={handleExportReport}
-                      aria-label="Exportar relatório comparativo em Excel"
-                    >
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-lg">
+                      <ExternalLink className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Exportar Relatório</TooltipContent>
@@ -490,8 +423,6 @@ export function SupplierComparisonModal({
                       row={row}
                       formatCurrency={formatCurrency}
                       formatPercent={formatPercent}
-                      isSelected={row.product.id === selectedProduct.id}
-                      onSelect={setSelectedId}
                     />
                   ))}
                 </TableBody>
@@ -505,8 +436,6 @@ export function SupplierComparisonModal({
                   row={row}
                   formatCurrency={formatCurrency}
                   formatPercent={formatPercent}
-                  isSelected={row.product.id === selectedProduct.id}
-                  onSelect={setSelectedId}
                 />
               ))}
             </div>
@@ -542,21 +471,16 @@ export function SupplierComparisonModal({
               <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 Produto Selecionado
               </span>
-              <span className="text-sm font-bold text-primary">
-                {selectedProduct.supplier.name}
-              </span>
+              <span className="text-sm font-bold text-primary">{displayProduct.supplier.name}</span>
             </div>
             <Button
               variant="ghost"
               className="h-11 px-6 font-bold"
-              onClick={() => handleOpenChange(false)}
+              onClick={() => onOpenChange(false)}
             >
               Cancelar
             </Button>
-            <Button
-              className="h-11 bg-primary px-8 font-black shadow-xl shadow-primary/30 transition-all hover:bg-primary/90 active:scale-95"
-              onClick={handleConfirm}
-            >
+            <Button className="h-11 bg-primary px-8 font-black shadow-xl shadow-primary/30 transition-all hover:bg-primary/90 active:scale-95">
               Confirmar Escolha <ChevronRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
@@ -621,13 +545,7 @@ function KPICard({
   );
 }
 
-function ComparisonRow({
-  row,
-  formatCurrency,
-  formatPercent,
-  isSelected,
-  onSelect,
-}: ComparisonItemProps) {
+function ComparisonRow({ row, formatCurrency, formatPercent }: ComparisonItemProps) {
   const {
     product: p,
     isBase,
@@ -772,10 +690,8 @@ function ComparisonRow({
                 : 'bg-primary shadow-lg shadow-primary/20',
             )}
             disabled={isBase}
-            aria-pressed={isBase ? undefined : isSelected}
-            onClick={() => onSelect(p.id)}
           >
-            {isBase ? 'Atual' : isSelected ? 'Selecionado' : 'Trocar'}
+            {isBase ? 'Atual' : 'Trocar'}
           </Button>
         </div>
       </TableCell>
@@ -783,13 +699,7 @@ function ComparisonRow({
   );
 }
 
-function ComparisonCard({
-  row,
-  formatCurrency,
-  formatPercent,
-  isSelected,
-  onSelect,
-}: ComparisonItemProps) {
+function ComparisonCard({ row, formatCurrency, formatPercent }: ComparisonItemProps) {
   const { product: p, isBase, isLowestPrice, score, scoreBreakdown, priceDiffPercent } = row;
 
   return (
@@ -877,10 +787,8 @@ function ComparisonCard({
           className="h-12 w-full rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-primary/20 transition-all active:scale-95"
           variant={isBase ? 'secondary' : 'default'}
           disabled={isBase}
-          aria-pressed={isBase ? undefined : isSelected}
-          onClick={() => onSelect(p.id)}
         >
-          {isBase ? 'Produto Ativo' : isSelected ? 'Selecionado' : 'Selecionar Fornecedor'}
+          {isBase ? 'Produto Ativo' : 'Selecionar Fornecedor'}
         </Button>
       </div>
     </div>

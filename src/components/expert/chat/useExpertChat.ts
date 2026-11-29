@@ -22,8 +22,6 @@ import {
 } from '../FlowFilterPanel';
 
 import { logger } from '@/lib/logger';
-import { mergeProfilePreferences } from '@/lib/profile-preferences';
-import { useOrganization } from '@/contexts/OrganizationContext';
 export interface Message {
   id?: string;
   role: 'assistant' | 'user';
@@ -62,8 +60,6 @@ export function useExpertChat({
   initialMessage,
 }: UseExpertChatOptions) {
   const navigate = useNavigate();
-  const { currentOrg } = useOrganization();
-  const orgId = currentOrg?.id ?? null;
   const [savingQuoteId, setSavingQuoteId] = useState<string | null>(null);
   const [sellerFirstName, setSellerFirstName] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -355,10 +351,6 @@ export function useExpertChat({
           toast.error('Faça login para salvar orçamentos');
           return;
         }
-        if (!orgId) {
-          toast.error('Selecione uma organização para salvar orçamentos');
-          return;
-        }
         // Typed bypass: quotes.insert() uses RejectExcessProperties which rejects
         // extra fields via deep union — cast avoids TS2345 without losing safety.
         type QuoteInsertResult = PromiseLike<{
@@ -377,7 +369,6 @@ export function useExpertChat({
           .from('quotes')
           .insert({
             seller_id: user.id,
-            organization_id: orgId,
             status: 'draft',
             quote_number: '',
             client_id: clientId || null,
@@ -395,7 +386,7 @@ export function useExpertChat({
         });
         setTimeout(() => {
           onClose();
-          navigate(`/orcamentos/${quote.id}/editar`);
+          navigate(`/orcamentos/novo?edit=${quote.id}`);
         }, 800);
       } catch (err) {
         logger.error('Error saving quote draft:', err);
@@ -404,7 +395,7 @@ export function useExpertChat({
         setSavingQuoteId(null);
       }
     },
-    [clientId, clientName, navigate, onClose, orgId],
+    [clientId, clientName, navigate, onClose],
   );
 
   useEffect(() => {
@@ -664,10 +655,31 @@ export function useExpertChat({
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        await mergeProfilePreferences(user.id, { flow_autoplay_tts: next });
+        // BUG-EXPERTCHAT-TTS-PREF-SELECT-SILENT-FAIL FIX: if SELECT failed, profile was null
+        // and currentPrefs became {}, causing the UPDATE to overwrite all other preferences.
+        const { data: profile, error: profileFetchErr } = await supabase
+          .from('profiles')
+          .select('preferences')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (profileFetchErr) {
+          logger.warn(
+            '[expert-chat] Could not fetch profile prefs — TTS pref not persisted:',
+            profileFetchErr,
+          );
+          return;
+        }
+        const currentPrefs = (profile?.preferences as Record<string, unknown>) || {};
+        // BUG-EXPERTCHAT-TTS-PREF-UPDATE-SILENT-FAIL FIX: bare await swallowed RLS errors.
+        const { error: prefErr } = await supabase
+          .from('profiles')
+          .update({ preferences: { ...currentPrefs, flow_autoplay_tts: next } })
+          .eq('user_id', user.id);
+        if (prefErr)
+          logger.warn('[expert-chat] TTS preference update failed (non-fatal):', prefErr);
       }
-    } catch (err) {
-      logger.warn('[expert-chat] TTS preference update failed (non-fatal):', err);
+    } catch {
+      /* empty */
     }
   }, []);
 

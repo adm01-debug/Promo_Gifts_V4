@@ -19,6 +19,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import { PageSEO } from '@/components/seo/PageSEO';
 import {
   formatPaymentTerms,
@@ -38,7 +39,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
-import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
@@ -60,11 +60,7 @@ import { QuoteTotalsSummary } from '@/components/quotes/QuoteTotalsSummary';
 import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
-import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
-import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
-import { parseStoredFreightPlan } from '@/lib/freight';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
-import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
 
@@ -120,21 +116,6 @@ export default function QuoteViewPage() {
     () => applyNegotiationMarkup(quote?.items || [], quote?.negotiation_markup_percent),
     [quote],
   );
-
-  // Frete: o plano de volumes salvo pelo vendedor no builder. Em leitura não há
-  // switch — o que foi salvo na edição é o que aparece (etapa 66).
-  const freightPlanView = useMemo(() => {
-    if (!quote) return null;
-    const resultado = parseStoredFreightPlan(quote.freight_plan);
-    if (resultado.status !== 'ok') return null;
-    const products: FreightProductLabels = new Map(
-      (quote.items ?? []).map((item) => [
-        item.product_id,
-        { name: item.product_name, sku: item.product_sku ?? '' },
-      ]),
-    );
-    return { plan: resultado.plan, products };
-  }, [quote]);
 
   useEffect(() => {
     if (id && quote?.status === 'pending_approval') {
@@ -315,14 +296,12 @@ export default function QuoteViewPage() {
                         // denial or DB errors — it returns { error }. Without destructuring, an
                         // RLS rejection was silently swallowed and the success toast fired anyway,
                         // misleading the seller into thinking the status was reverted when it wasn't.
-                        // Etapa 099 (ACH-086): a escrita passa pelo caminho único, que valida
-                        // sent → pending no mapa do FE antes do UPDATE.
-                        await updateQuoteStatusSafely({
-                          quoteId: quote.id ?? '',
-                          from: quote.status,
-                          to: 'pending',
-                          source: 'ui',
-                        });
+                        const { error: revertErr } = await supabase
+                          // rls-allow: lookup por id; RLS valida ownership
+                          .from('quotes')
+                          .update({ status: 'pending' } as never)
+                          .eq('id', quote.id ?? '');
+                        if (revertErr) throw revertErr;
                         await logQuoteHistory(
                           quote.id ?? '',
                           'status_change',
@@ -517,16 +496,6 @@ export default function QuoteViewPage() {
               </>
             )}
 
-            {freightPlanView && (
-              <>
-                <Separator />
-                <FreightPlanPanel
-                  plan={freightPlanView.plan}
-                  products={freightPlanView.products}
-                />
-              </>
-            )}
-
             {quote.notes && (
               <>
                 <Separator />
@@ -539,7 +508,6 @@ export default function QuoteViewPage() {
           </CardContent>
         </Card>
 
-        {id && <QuoteCommentsSection key={id} quoteId={id} />}
         {id && <QuoteVersionHistory quoteId={id} currentQuoteId={id} />}
 
         {proposalData && (
@@ -575,7 +543,7 @@ export default function QuoteViewPage() {
             // Espelha o padrão de `useQuotesListPage.handleDelete` — snapshot ANTES
             // do DELETE + showUndoToast com contador de 8s. Sem toast.success extra.
             const snapshot = quote;
-            if (!(await deleteQuote(quote.id))) return; // RLS negou: toast de erro já saiu no onError
+            await deleteQuote(quote.id);
             setDeleteOpen(false);
             navigate('/orcamentos');
             if (!snapshot) {

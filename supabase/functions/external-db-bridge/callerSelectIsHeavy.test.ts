@@ -1,5 +1,3 @@
-// Historical contract: the endpoint was decommissioned in #557.
-// These assertions cover recovered pure helpers, not active handleSelect/handleBatch routing.
 // Tests for the refined heavy-select detection.
 //
 // Cobre dois aspectos da heurística:
@@ -14,7 +12,7 @@ import {
   callerSelectIsHeavy,
   resolveProductsSelect,
   HEAVY_PRODUCT_COLUMNS,
-} from "../tests/external-db-bridge/legacy-contracts.ts";
+} from "./index.ts";
 
 // ────────────────────────────────────────────────────────────────────────────
 // extractBaseColumn — tokenização

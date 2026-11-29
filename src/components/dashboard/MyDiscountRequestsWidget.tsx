@@ -67,7 +67,7 @@ type RequestRow = {
 };
 
 export function MyDiscountRequestsWidget() {
-  const { user, canManage } = useAuth();
+  const { user } = useAuth();
   const userId = user?.id;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -229,16 +229,14 @@ export function MyDiscountRequestsWidget() {
               </Badge>
             )}
           </CardTitle>
-          {canManage && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate('/admin/usuarios?tab=discounts')}
-              className="gap-1 text-xs"
-            >
-              Ver todas <ArrowRight className="h-3 w-3" />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/admin/descontos')}
+            className="gap-1 text-xs"
+          >
+            Ver todas <ArrowRight className="h-3 w-3" />
+          </Button>
         </div>
         <WidgetFiltersBar
           value={filters}

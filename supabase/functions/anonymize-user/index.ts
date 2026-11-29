@@ -390,7 +390,7 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const { error: signOutErr } = await supabaseAdmin.auth.admin.signOut(
-        auth.token,
+        userId,
         "global",
       );
       if (signOutErr) {
