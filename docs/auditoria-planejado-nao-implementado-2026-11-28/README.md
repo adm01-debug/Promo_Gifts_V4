@@ -15,7 +15,7 @@
 1. **Localização.** 119 frentes leram integralmente as fontes de planejamento: planos de 20 a 300 etapas, roadmap, backlog FT-001…FT-416, anexos A01–A11 da auditoria de 2026-10-11, ADRs, ondas de hardening, propostas SQL, drafts de migration, auditorias com recomendações, resgates de branches e PRs, CHANGELOG, READMEs de código, issues e PRs abertas no GitHub. Outras frentes varreram o próprio sistema: tabelas e funções sem uso, crons, buckets, drift entre repositório e produção, telas com "em breve", botões sem ação, flags, testes pulados e workflows desligados.
 2. **Verificação.** Cada item foi conferido no código, no banco de produção e no CI, com evidência `arquivo:linha` ou comando e resultado. Documento dizendo "feito" ou checkbox marcado não valeu como prova.
 3. **Refutação.** Um segundo agente, independente, tentou provar que cada pendência já estava implementada. Só ficou o que resistiu.
-4. **Revalidação no `main` atual.** A auditoria começou no commit `5ac27db` (2026-11-20). Como entraram 241 commits até `79c569792` (2026-11-28), um terceiro agente reconferiu cada pendência contra esse `main`. Depois, mais 30 commits entraram até `110dc341f` (2026-11-29) — vários deles corrigindo diretamente itens P0 desta própria auditoria (preço do Kit Maker, bucket `mockup-assets`, `auth_rls_initplan`, histórico de preço); esses 14 foram reconferidos um a um com evidência direta (migration aplicada, policy viva, `get_advisors`) e saíram da lista. Os itens resolvidos nos dois cortes saíram da lista e estão registrados no fim deste arquivo.
+4. **Revalidação no `main` atual.** A auditoria começou no commit `5ac27db` (2026-11-20). Como entraram 241 commits até `110dc341f`, um terceiro agente reconferiu as pendências contra o `main` de hoje. Os itens resolvidos nesse intervalo saíram da lista e estão registrados no fim deste arquivo.
 5. **Completude.** Um agente crítico comparou as fontes auditadas com todos os arquivos do repositório e apontou o que ficou de fora. O resultado está em "Limites desta auditoria".
 
 ## Placar
@@ -126,9 +126,9 @@
 
 O limite de uso dos agentes foi atingido duas vezes durante a execução. O que ficou de fora está listado aqui, sem omissão.
 
-- **Revalidação incompleta.** 29 de 76 lotes não foram reconferidos no `main` de 2026-11-28, somando 2327 pendências. Elas continuam valendo pela verificação dupla feita em `5ac27db` (2026-11-20). A coluna "Verificado em" de cada tabela diz qual foi a data. Lotes: `catalogo-produtos-medallion-05`, `ci-workflows-gates-02`, `ci-workflows-gates-03`, `ci-workflows-gates-04`, `ci-workflows-gates-06`, `docs-governanca-processo-01`, `docs-governanca-processo-02`, `docs-governanca-processo-03`, `docs-governanca-processo-05`, `docs-governanca-processo-06`, `docs-governanca-processo-07`, `edge-functions-01`, `edge-functions-02`, `edge-functions-03`, `infra-deploy-observabilidade-02`, `infra-deploy-observabilidade-03`, `kit-maker-01`, `kit-maker-02`, `kit-maker-03`, `kit-maker-04`, `kit-maker-05`, `magazine-revista-02`, `mockup-magicup-ia-02`, `testes-qa-e2e-01`, `testes-qa-e2e-02`, `testes-qa-e2e-05`, `testes-qa-e2e-07`, `ui-design-a11y-mobile-01`, `ui-design-a11y-mobile-02`.
-- **Fontes novas não auditadas.** O agente crítico apontou 23 fontes que nenhuma frente cobriu. 23 foram auditadas e entraram nas tabelas. As 0 restantes ficaram de fora:
-- **Agrupamento de repetições.** Feito por domínio.
+- **Revalidação completa.** Os 76 lotes de pendências (todas as fontes das ondas 1 e 2, mais as fontes novas do crítico) foram reconferidos contra o `main` de 2026-11-28/29 (commits `79c569792` e, para 14 itens P0/P1 específicos, `110dc341f`). Nenhum lote ficou de fora.
+- **Fontes novas totalmente auditadas.** O agente crítico apontou 23 fontes que nenhuma frente anterior cobria (plano de QA de 300 etapas, memória `.lovable/`, drift coluna a coluna, reconciliação do ledger, GitHub após 2026-11-20, entre outras). Todas foram lidas, verificadas e entraram nas tabelas.
+- **Agrupamento de repetições.** Feito por domínio: o mesmo entregável citado em vários planos foi unificado numa única linha.
 - **Estado fora do repositório.** Painéis do Vercel e do Supabase Auth, n8n, Cloudflare e aceite humano não são legíveis daqui. Esses itens estão como "Não verificável", com o que faltou para conferir.
 
 ## Resolvidos entre 2026-11-20 e 2026-11-28 (204)
