@@ -1,11 +1,8 @@
-import { hasKnownKitPrices } from '@/lib/kit-builder/pricing-availability';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
-import { Info, RefreshCw, TrendingUp } from 'lucide-react';
-import type { KitPriceRefresh } from '@/hooks/kit-builder/useKitCatalogPriceRefresh';
+import { TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   formatCurrency,
@@ -18,22 +15,18 @@ interface KitPricingCardProps {
   kitState: KitState;
   kitQuantity: number;
   onKitQuantityChange: (quantity: number) => void;
-  /** Única saída do kit travado por preço desconhecido, sem recarregar a página. */
-  priceRefresh?: KitPriceRefresh;
 }
 
 export function KitPricingCard({
   kitState,
   kitQuantity,
   onKitQuantityChange,
-  priceRefresh,
 }: KitPricingCardProps) {
   const { box, items, personalization } = kitState;
   const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
   const breakdown = generatePriceBreakdown(box, items, personalization, kitQuantity);
   const [basis, setBasis] = useState<'kit' | 'lote'>('lote');
   const divisor = basis === 'kit' ? kitQuantity || 1 : 1;
-  const pricesKnown = hasKnownKitPrices(kitState);
 
   return (
     <>
@@ -55,32 +48,7 @@ export function KitPricingCard({
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
-            {!pricesKnown && (
-              <div className="space-y-2">
-                <p role="status" className="text-sm text-muted-foreground">
-                  Não informado — aguarde preços válidos do catálogo.
-                </p>
-                {priceRefresh && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={priceRefresh.isRefreshing}
-                    onClick={() => {
-                      priceRefresh.refresh();
-                    }}
-                  >
-                    <RefreshCw
-                      className={cn('mr-2 h-4 w-4', priceRefresh.isRefreshing && 'animate-spin')}
-                    />
-                    {priceRefresh.isRefreshing
-                      ? 'Consultando catálogo…'
-                      : 'Atualizar preços do catálogo'}
-                  </Button>
-                )}
-              </div>
-            )}
-            {(pricesKnown ? breakdown : []).map((item, index) => (
+            {breakdown.map((item, index) => (
               <div
                 key={index}
                 className={cn(
@@ -120,9 +88,7 @@ export function KitPricingCard({
               <span>
                 Produtos ({kitQuantity} {kitQuantity === 1 ? 'kit' : 'kits'})
               </span>
-              <span>
-                {pricesKnown ? formatCurrency(pricing.productsPrice / divisor) : 'Não informado'}
-              </span>
+              <span>{formatCurrency(pricing.subtotal / divisor)}</span>
             </div>
             {pricing.personalizationPrice > 0 && (
               <div className="flex justify-between text-sm text-primary">
@@ -138,18 +104,11 @@ export function KitPricingCard({
                 {basis === 'kit' ? 'Total por kit' : 'Total do lote'}
               </p>
               <p className="text-sm text-muted-foreground">
-                {pricesKnown ? formatCurrency(pricing.unitPrice) : 'Não informado'}/kit
+                {formatCurrency(pricing.unitPrice)}/kit
               </p>
             </div>
             <p data-testid="kit-summary-total" className="text-2xl font-bold text-primary">
-              {pricesKnown ? formatCurrency(pricing.total / divisor) : 'Não informado'}
-            </p>
-          </div>
-          <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/50 bg-secondary/30 px-3 py-2">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-            <p className="text-xs text-muted-foreground">
-              Frete e tributos não estão incluídos neste total. Eles são calculados à parte no
-              orçamento final.
+              {formatCurrency(pricing.total / divisor)}
             </p>
           </div>
         </CardContent>
@@ -180,7 +139,7 @@ export function KitPricingCard({
                 >
                   <p className="text-[11px] text-muted-foreground">{qty} kits</p>
                   <p className={cn('text-sm font-bold', isCurrentQty && 'text-primary')}>
-                    {pricesKnown ? formatCurrency(qtyPricing.unitPrice) : 'Não informado'}
+                    {formatCurrency(qtyPricing.unitPrice)}
                   </p>
                   <p className="text-[10px] text-muted-foreground">/kit</p>
                 </button>

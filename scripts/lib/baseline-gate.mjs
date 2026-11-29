@@ -75,13 +75,7 @@ export function runBaselineGate({ baselineFile, label, description, totalKey, fi
   const BASELINE_PATH = join(ROOT, baselineFile);
   const UPDATE = process.argv.includes('--update');
 
-  let currentCounts;
-  try {
-    currentCounts = Object.fromEntries(scan());
-  } catch (err) {
-    console.error(`❌ Falha ao escanear src/ para ${label}: ${err.message}`);
-    process.exit(2);
-  }
+  const currentCounts = Object.fromEntries(scan());
   const totalCurrent = Object.values(currentCounts).reduce((a, b) => a + b, 0);
 
   if (UPDATE) {
@@ -116,7 +110,7 @@ export function runBaselineGate({ baselineFile, label, description, totalKey, fi
   try {
     baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
   } catch (error) {
-    console.error(`❌ ${baselineFile} ilegível ou inválido (JSON corrompido): ${error.message}. Regere com --update.`);
+    console.error(`❌ ${baselineFile} ilegível ou com JSON inválido (${error.message}). Regere com --update.`);
     process.exit(2);
   }
   const baselineCounts = baseline.counts ?? {};

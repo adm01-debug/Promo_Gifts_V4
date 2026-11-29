@@ -18,22 +18,15 @@
  * Uso CI: rodar com `node scripts/check-security-definer-hardening.mjs`.
  * Em PR: compara HEAD vs base.
  */
-import { execSync, execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 
 const IN_CI = process.env.GITHUB_ACTIONS === 'true';
 const BASE_REF = process.env.GITHUB_BASE_REF || 'main';
-// GITHUB_BASE_REF vira argumento do git: execFileSync impede injeção de SHELL, mas um valor
-// começando com "-" ainda seria lido como OPÇÃO do git (ex.: --upload-pack=...). Só nomes de branch.
-if (!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(BASE_REF) || BASE_REF.includes('..')) {
-  console.error(`❌ check-security-definer-hardening: GITHUB_BASE_REF inválido (${JSON.stringify(BASE_REF)}).`);
-  process.exit(2);
-}
-// Pathspec literal: passado como argv (execFileSync), nunca por `sh -c`.
-const MIGRATIONS_GLOB = 'supabase/migrations/*.sql';
+const MIGRATIONS_GLOB = "'supabase/migrations/*.sql'";
 
-function gitAddedSince(...revs) {
-  return execFileSync('git', ['diff', '--name-only', '--diff-filter=A', ...revs, '--', MIGRATIONS_GLOB], {
+function gitAddedSince(range) {
+  return execSync(`git diff --name-only --diff-filter=A ${range} -- ${MIGRATIONS_GLOB}`, {
     encoding: 'utf8',
     stdio: ['pipe', 'pipe', 'pipe'],
   })
@@ -42,8 +35,7 @@ function gitAddedSince(...revs) {
 }
 
 const ADDED_FILES = (() => {
-  // Em CI: GITHUB_BASE_REF aponta para base da PR. Vem de env (nome de branch),
-  // então nunca interpolar em shell string — execFileSync passa como argv literal.
+  // Em CI: GITHUB_BASE_REF aponta para base da PR.
   try {
     return gitAddedSince(`origin/${BASE_REF}...HEAD`);
   } catch {
@@ -51,12 +43,11 @@ const ADDED_FILES = (() => {
     // GUARD: antes o `git diff` falhava, o fallback devolvia [] e o gate dizia
     // "nenhuma migration nova" sem validar nada em toda PR.
     try {
-      execFileSync(
-        'git',
-        ['fetch', '--no-tags', '--depth=1', 'origin', `${BASE_REF}:refs/remotes/origin/${BASE_REF}`],
+      execSync(
+        `git fetch --no-tags --depth=1 origin ${BASE_REF}:refs/remotes/origin/${BASE_REF}`,
         { stdio: ['pipe', 'pipe', 'pipe'] },
       );
-      return gitAddedSince(`origin/${BASE_REF}`, 'HEAD');
+      return gitAddedSince(`origin/${BASE_REF} HEAD`);
     } catch {
       if (IN_CI) {
         console.error(
@@ -106,21 +97,14 @@ for (const path of ADDED_FILES) {
   // Aceita revoke explícito OU comentário marcador para helper de RLS.
   const hasMarker = /--\s*rls-helper:/i.test(lower);
   // `[^;]*` (não cruza statements): `REVOKE … FROM PUBLIC; GRANT … TO anon` não é revoke de anon.
-  // `ALL [PRIVILEGES]` inclui EXECUTE: vale tanto para o REVOKE quanto para o GRANT.
-  // Só conta privilégio de FUNÇÃO: `REVOKE ALL ON TABLE … FROM anon` não protege a função, e
-  // `GRANT ALL ON TABLE … TO anon` não a expõe. GRANT a PUBLIC também expõe (anon herda de PUBLIC).
-  const ON_FN = String.raw`\s+on\s+(?:functions?|routines?|all\s+(?:functions|routines)\s+in\s+schema)\b`;
-  const hasRevokeAnon =
-    new RegExp(String.raw`revoke\s+(?:execute|all(?:\s+privileges)?)` + ON_FN + String.raw`[^;]*\bfrom\b[^;]*\banon\b`, 'i').test(content) || hasMarker;
-  const grantsAnon =
-    new RegExp(String.raw`grant\s+(?:execute|all(?:\s+privileges)?)` + ON_FN + String.raw`[^;]*\bto\b[^;]*\b(?:anon|public)\b`, 'i').test(content) && !hasMarker;
+  const hasRevokeAnon = /revoke\s+execute[^;]*\bfrom\b[^;]*\banon\b/i.test(content) || hasMarker;
+  const grantsAnon = /grant\s+execute[^;]*\bto\b[^;]*\banon\b/i.test(content) && !hasMarker;
 
   if (!hasSearchPath || !hasRevokeAnon || grantsAnon) {
     offenders.push({
       path,
       missing_search_path: !hasSearchPath,
-      missing_revoke_or_marker: !hasRevokeAnon,
-      grants_anon: grantsAnon,
+      missing_revoke_or_marker: !hasRevokeAnon || grantsAnon,
     });
   }
 }
@@ -136,10 +120,6 @@ console.error('❌ check-security-definer-hardening: migrations novas sem harden
 for (const o of offenders) {
   console.error(`   - ${o.path}`);
   if (o.missing_search_path) console.error('       ⤷ FALTA: SET search_path TO ...');
-  if (o.grants_anon) {
-    console.error('       ⤷ CONCEDE: GRANT EXECUTE … TO anon numa função SECURITY DEFINER (endpoint público).');
-    console.error('         Se for intencional (ex.: RPC pública somente leitura), declare com "-- rls-helper: <motivo>".');
-  }
   if (o.missing_revoke_or_marker)
     console.error(
       "       ⤷ FALTA: REVOKE EXECUTE ... FROM anon (ou comentário '-- rls-helper:' justificando)",

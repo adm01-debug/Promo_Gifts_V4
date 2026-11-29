@@ -29,7 +29,6 @@ vi.mock('@/contexts/AuthContext', async (importOriginal) => {
       isSupervisorOrAbove: true,
       isAdmin: true,
       isLoading: false,
-      roles: ['admin'],
       rolesLoaded: true,
     }),
   };

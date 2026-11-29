@@ -61,13 +61,12 @@ function getScoreIcon(score: number) {
 }
 
 export function SecurityDashboard() {
-  const { user, isAdmin, roles } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [users, setUsers] = useState<UserProfile[]>([]);
 
   const effectiveUserId = selectedUserId || user?.id;
   const isManagingOther = !!selectedUserId && selectedUserId !== user?.id;
-  const canManageIps = roles.includes('admin') || roles.includes('dev');
   const selectedUser = users.find((u) => u.user_id === selectedUserId);
 
   const { metrics, loginAttempts, notifications, is2FAEnabled, allowedIPs } = useSecurityData(
@@ -467,11 +466,7 @@ export function SecurityDashboard() {
           />
         </TabsContent>
         <TabsContent value="ips">
-          <IPRestrictionManager
-            targetUserId={
-              isManagingOther && canManageIps ? (selectedUserId ?? undefined) : undefined
-            }
-          />
+          <IPRestrictionManager />
         </TabsContent>
         <TabsContent value="geo">
           <GeoBlockingManager />

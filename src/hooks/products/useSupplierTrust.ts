@@ -21,8 +21,7 @@ interface VSSRecord {
 interface SupplierRecord {
   id: string;
   name: string;
-  /** Nullable no banco (information_schema: is_nullable=YES, default true). */
-  active: boolean | null;
+  active: boolean;
 }
 
 /**
@@ -85,9 +84,7 @@ export function useSupplierTrust(productId?: string) {
               countMode: 'none',
             });
             if (supplierResult.records.length) {
-              // `active` é nullable: sem a coerção, um fornecedor com status
-              // indefinido vazava `null` para a UI em vez de "não verificado".
-              isVerified = supplierResult.records[0].active === true;
+              isVerified = supplierResult.records[0].active;
             }
           } catch {
             // Supplier lookup failed — mark as not verified
