@@ -84,8 +84,26 @@ describe("P0 — RLS e integridade", () => {
     expect(/DROP POLICY IF EXISTS "Allow all" ON public\.suppliers/i.test(migrationCorpus)).toBe(true);
   });
 
-  it.todo("quotes: aprovação pública por token NÃO expõe outros orçamentos via JOIN", () => {
-    // TODO(P0): exige seed + execução real — vive em tests/rls/ quando habilitado.
+  it("quotes: aprovação pública por token NÃO expõe outros orçamentos via JOIN", () => {
+    // Camada 1: o SELECT de `quotes` é escopado por organização E por vínculo ao
+    // usuário (dono/seller/created/assigned). Sem essa conjunção, um JOIN a partir de
+    // um token público varreria a tabela. A aprovação por token não pode contornar
+    // isso: ela passa por RPC/edge com service role, nunca por SELECT anon.
+    const escopo = migrationCorpus.match(
+      /CREATE POLICY quotes_select_scope ON public\.quotes FOR SELECT TO authenticated\s+USING \(([\s\S]{0,900}?)\);/i,
+    )?.[1];
+    expect(escopo, "Policy quotes_select_scope não encontrada").toBeTruthy();
+    expect(escopo!).toMatch(/user_is_org_member\(organization_id\)/i);
+    expect(escopo!).toMatch(/seller_id = \(SELECT auth\.uid\(\)\)/i);
+    // O estado vigente (ultimo CREATE da policy no corpus) nao pode liberar anon/public.
+    // A 20260522 criou `TO public`; a 20261129000600 recriou como `TO authenticated`.
+    const criacoes = [
+      ...migrationCorpus.matchAll(
+        /CREATE POLICY quotes_select_scope ON public\.quotes FOR SELECT\s+TO (\w+)/gi,
+      ),
+    ];
+    expect(criacoes.length, "quotes_select_scope ausente no corpus").toBeGreaterThan(0);
+    expect(criacoes[criacoes.length - 1][1].toLowerCase()).toBe("authenticated");
   });
 
   // ─── orders / carts ───────────────────────────────────────────────────
@@ -177,10 +195,44 @@ describe("P0 — RLS e integridade", () => {
   });
 
   // ─── realtime ──────────────────────────────────────────────────────────
-  it.todo("realtime: tópicos sem prefixo `user:<uid>:` são bloqueados");
+  it("realtime: tópicos sem prefixo `user:<uid>:` são bloqueados", () => {
+    // Camada 1: as policies de realtime.messages só liberam o tópico do próprio
+    // usuário (`user:<uid>:…`) ou admin. Qualquer outro tópico cai no USING falso.
+    const leitura = migrationCorpus.match(
+      /CREATE POLICY "authenticated can read own topic"[\s\S]{0,700}?USING \(([\s\S]{0,600}?)\);/i,
+    )?.[1];
+    expect(leitura, "Policy de leitura de realtime.messages não encontrada").toBeTruthy();
+    expect(leitura!).toMatch(/realtime\.topic\(\) LIKE \('user:' \|\| auth\.uid\(\)::text \|\| '%'\)/i);
+    // Se não houver prefixo exigido, a policy é catch-all.
+    expect(leitura!).not.toMatch(/USING \(\s*true\s*\)/i);
+  });
 
   // ─── Integridade transacional ─────────────────────────────────────────
-  it.todo("orçamento aprovado → order: criado em transação atômica (rollback se falha)");
+  it("orçamento aprovado → order: criado em transação atômica (rollback se falha)", () => {
+    // Camada 1: `convert_quote_to_order` é uma função plpgsql, logo uma única
+    // transação — qualquer RAISE desfaz orders/order_items/personalizations e o
+    // UPDATE da quote. A garantia estrutural que se pode afirmar sem banco vivo é:
+    // (a) todos os INSERT/UPDATE ocorrem dentro do mesmo bloco plpgsql, sem COMMIT
+    //     próprio (que quebraria a atomicidade);
+    // (b) as guardas de estado (aprovado / ainda não convertido) vêm ANTES das escritas.
+    // Corpus = migrations concatenadas na ordem do arquivo; vale a ULTIMA definicao.
+    const definicoes = [
+      ...migrationCorpus.matchAll(
+        /CREATE OR REPLACE FUNCTION public\.convert_quote_to_order\([\s\S]{0,20000}?\$(?:function)?\$;/gi,
+      ),
+    ].map((m) => m[0]);
+    const fn = definicoes[definicoes.length - 1];
+    expect(fn, "convert_quote_to_order não encontrada nas migrations").toBeTruthy();
+    expect(fn!).not.toMatch(/^\s*(?:COMMIT|ROLLBACK)\s*;/im);
+    const posGuarda = fn!.search(/'approved'/i);
+    const posInsert = fn!.search(/INSERT INTO public\.orders/i);
+    expect(posGuarda).toBeGreaterThan(-1);
+    expect(posInsert).toBeGreaterThan(posGuarda);
+    // O UPDATE da quote e multilinha na versao vigente (20260618).
+    expect(fn!).toMatch(/UPDATE public\.quotes\s+SET\s+status = 'converted'/i);
+    // O historico tambem entra na mesma transacao.
+    expect(fn!).toMatch(/INSERT INTO public\.quote_history/i);
+  });
 
   it("ownership-repair: repair_ownership_orphans tem _dry_run=true por default e guarda IF NOT _dry_run em cada mutação", () => {
     // Camada 1: contrato sobre a migration. Garante que (a) o default é dry-run
