@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-11-29T01:20:52.679Z",
+  "generated_at": "2026-11-29T03:11:35.656Z",
   "project_ref": "doufsxqlfjyuvxuezpln",
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "50d5e35ffa09cbaeed43049348c761ef3e443f18fc3b391665b25475cbbb1638",
+  "sha256": "2f8096fb366a319622fe584cb06c0696d9e17a3b7282126cbdefad452f552a63",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -7583,7 +7583,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "DELETE",
-      "qual": "(user_id = auth.uid())",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -7594,7 +7594,7 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(user_id = auth.uid())"
+      "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
     },
     {
       "schemaname": "public",
@@ -7603,7 +7603,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(user_id = auth.uid())",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -7613,8 +7613,8 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "UPDATE",
-      "qual": "(user_id = auth.uid())",
-      "with_check": "(user_id = auth.uid())"
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+      "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
     },
     {
       "schemaname": "public",
