@@ -5,6 +5,13 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.25.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.25.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **security:** remove pg_temp do search_path das funcoes mcp_kv_* ([#4239](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4239)) ([4836c28](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4836c28b2913a324c91de58f5ccd6629462c9e6a))
+
 ## [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 
