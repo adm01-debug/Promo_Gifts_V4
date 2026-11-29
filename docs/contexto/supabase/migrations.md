@@ -3049,3 +3049,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261128130000 | [rls_initplan_policies_restantes](migrations/20261128130000_rls_initplan_policies_restantes.sql) | 0 |
 | 20261128211500 | [mirror_mcp_kv_vault_search_path](migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql) | 0 |
 | 20261129000600 | [rls_paridade_viva_e_trava_catalogo_profiles](migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql) | 0 |
+| 20261129010000 | [mockup_assets_leitura_por_dono](migrations/20261129010000_mockup_assets_leitura_por_dono.sql) | 0 |
+| 20261129020000 | [saved_stock_views_role_authenticated](migrations/20261129020000_saved_stock_views_role_authenticated.sql) | 0 |

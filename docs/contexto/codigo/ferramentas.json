@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (5273)",
    "SQL (3556)",
-   "Markdown (1514)",
+   "Markdown (1579)",
    "JavaScript (471)",
    "JSON (143)",
    "YAML (117)",
@@ -3854,7 +3854,7 @@
   {
    "arquivo": "docs/INDEX.md",
    "titulo": "Índice de Documentação — Promo Gifts V4",
-   "linhas": 76
+   "linhas": 77
   },
   {
    "arquivo": "docs/INTEGRACAO_FRONTEND_MEDALLION.md",
@@ -4276,6 +4276,10 @@
   {
    "pasta": "docs/arquivo",
    "arquivos_md": 92
+  },
+  {
+   "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28",
+   "arquivos_md": 65
   },
   {
    "pasta": "docs/agentes",

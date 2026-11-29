@@ -225639,36 +225639,6 @@
         "severity": "BAIXA"
       },
       {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.saved_stock_views.saved_stock_views_delete_own",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.saved_stock_views.saved_stock_views_insert_own",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.saved_stock_views.saved_stock_views_select_own",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.saved_stock_views.saved_stock_views_update_own",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "storage.objects.Users can upload their own mockup assets",
-        "severity": "BAIXA"
-      },
-      {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.check_login_rate_limit(_email text, _ip text)",
@@ -243145,6 +243115,16 @@
         "name": "rls_paridade_viva_e_trava_catalogo_profiles",
         "statements": null,
         "version": "20261129000600"
+      },
+      {
+        "name": "mockup_assets_leitura_por_dono",
+        "statements": null,
+        "version": "20261129010000"
+      },
+      {
+        "name": "saved_stock_views_role_authenticated",
+        "statements": null,
+        "version": "20261129020000"
       }
     ],
     "policies": [
@@ -252255,7 +252235,7 @@
         ],
         "schema": "public",
         "table": "saved_stock_views",
-        "using": "(user_id = auth.uid())",
+        "using": "(user_id = ( SELECT auth.uid() AS uid))",
         "with_check": null
       },
       {
@@ -252268,7 +252248,7 @@
         "schema": "public",
         "table": "saved_stock_views",
         "using": null,
-        "with_check": "(user_id = auth.uid())"
+        "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
       },
       {
         "cmd": "SELECT",
@@ -252279,7 +252259,7 @@
         ],
         "schema": "public",
         "table": "saved_stock_views",
-        "using": "(user_id = auth.uid())",
+        "using": "(user_id = ( SELECT auth.uid() AS uid))",
         "with_check": null
       },
       {
@@ -252291,8 +252271,8 @@
         ],
         "schema": "public",
         "table": "saved_stock_views",
-        "using": "(user_id = auth.uid())",
-        "with_check": "(user_id = auth.uid())"
+        "using": "(user_id = ( SELECT auth.uid() AS uid))",
+        "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
       },
       {
         "cmd": "ALL",
@@ -255538,7 +255518,7 @@
         ],
         "schema": "storage",
         "table": "objects",
-        "using": "((bucket_id = 'mockup-assets'::text) AND (name IS NOT NULL) AND (length(name) > 0))",
+        "using": "((bucket_id = 'mockup-assets'::text) AND (((( SELECT auth.uid() AS uid))::text = (storage.foldername(name))[1]) OR is_supervisor_or_above(auth.uid())))",
         "with_check": null
       },
       {
@@ -255719,7 +255699,7 @@
         "schema": "storage",
         "table": "objects",
         "using": null,
-        "with_check": "((bucket_id = 'mockup-assets'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+        "with_check": "((bucket_id = 'mockup-assets'::text) AND ((( SELECT auth.uid() AS uid))::text = (storage.foldername(name))[1]))"
       },
       {
         "cmd": "INSERT",

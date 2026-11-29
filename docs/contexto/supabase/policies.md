@@ -761,10 +761,10 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.saved_filters | saved_filters_insert | INSERT | PERMISSIVE | public |  | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
 | public.saved_filters | saved_filters_select | SELECT | PERMISSIVE | public | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |  |
 | public.saved_filters | saved_filters_update | UPDATE | PERMISSIVE | public | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
-| public.saved_stock_views | saved_stock_views_delete_own | DELETE | PERMISSIVE | authenticated | `(user_id = auth.uid())` |  |
-| public.saved_stock_views | saved_stock_views_insert_own | INSERT | PERMISSIVE | authenticated |  | `(user_id = auth.uid())` |
-| public.saved_stock_views | saved_stock_views_select_own | SELECT | PERMISSIVE | authenticated | `(user_id = auth.uid())` |  |
-| public.saved_stock_views | saved_stock_views_update_own | UPDATE | PERMISSIVE | authenticated | `(user_id = auth.uid())` | `(user_id = auth.uid())` |
+| public.saved_stock_views | saved_stock_views_delete_own | DELETE | PERMISSIVE | authenticated | `(user_id = ( SELECT auth.uid() AS uid))` |  |
+| public.saved_stock_views | saved_stock_views_insert_own | INSERT | PERMISSIVE | authenticated |  | `(user_id = ( SELECT auth.uid() AS uid))` |
+| public.saved_stock_views | saved_stock_views_select_own | SELECT | PERMISSIVE | authenticated | `(user_id = ( SELECT auth.uid() AS uid))` |  |
+| public.saved_stock_views | saved_stock_views_update_own | UPDATE | PERMISSIVE | authenticated | `(user_id = ( SELECT auth.uid() AS uid))` | `(user_id = ( SELECT auth.uid() AS uid))` |
 | public.saved_trends_views | Users manage own saved trends views | ALL | PERMISSIVE | authenticated | `(user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `(user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.scheduled_reports | Users can create own scheduled reports | INSERT | PERMISSIVE | authenticated |  | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
 | public.scheduled_reports | Users can delete own scheduled reports | DELETE | PERMISSIVE | authenticated | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |  |
@@ -1034,7 +1034,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | storage.objects | Authenticated users can delete own personalization images | DELETE | PERMISSIVE | authenticated | `((bucket_id = 'personalization-images'::text) AND (owner = ( SELECT auth.uid() AS uid)))` |  |
 | storage.objects | Authenticated users can update own personalization images | UPDATE | PERMISSIVE | authenticated | `((bucket_id = 'personalization-images'::text) AND (owner = ( SELECT auth.uid() AS uid)))` | `((bucket_id = 'personalization-images'::text) AND (owner = ( SELECT auth.uid() AS uid)))` |
 | storage.objects | Authenticated users can upload personalization images | INSERT | PERMISSIVE | authenticated |  | `(bucket_id = 'personalization-images'::text)` |
-| storage.objects | Authenticated users can view mockup assets | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'mockup-assets'::text) AND (name IS NOT NULL) AND (length(name) > 0))` |  |
+| storage.objects | Authenticated users can view mockup assets | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'mockup-assets'::text) AND (((( SELECT auth.uid() AS uid))::text = (storage.foldername(name))[1]) OR is_supervisor_or_above(auth.uid())))` |  |
 | storage.objects | Authenticated users can view personalization images | SELECT | PERMISSIVE | authenticated | `(bucket_id = 'personalization-images'::text)` |  |
 | storage.objects | Authenticated users can view signatures | SELECT | PERMISSIVE | authenticated | `(bucket_id = 'signatures'::text)` |  |
 | storage.objects | Only admins can delete supplier logos | DELETE | PERMISSIVE | public | `((bucket_id = 'supplier-logos'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
@@ -1049,7 +1049,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | storage.objects | Users can update their own mockup assets | UPDATE | PERMISSIVE | authenticated | `((bucket_id = 'mockup-assets'::text) AND ((( SELECT auth.uid() AS uid))::text = (storage.foldername(name))[1]))` | `((bucket_id = 'mockup-assets'::text) AND ((( SELECT auth.uid() AS uid))::text = (storage.foldername(name))[1]))` |
 | storage.objects | Users can upload own personalization images | INSERT | PERMISSIVE | authenticated |  | `((bucket_id = 'personalization-images'::text) AND ((( SELECT auth.uid() AS uid))::text = split_part(name, '/'::text, 1)))` |
 | storage.objects | Users can upload their own art files | INSERT | PERMISSIVE | authenticated |  | `((bucket_id = 'mockup-art-files'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
-| storage.objects | Users can upload their own mockup assets | INSERT | PERMISSIVE | public |  | `((bucket_id = 'mockup-assets'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))` |
+| storage.objects | Users can upload their own mockup assets | INSERT | PERMISSIVE | public |  | `((bucket_id = 'mockup-assets'::text) AND ((( SELECT auth.uid() AS uid))::text = (storage.foldername(name))[1]))` |
 | storage.objects | Users can upload to their own mockup folder | INSERT | PERMISSIVE | authenticated |  | `((bucket_id = 'mockup-assets'::text) AND ((( SELECT auth.uid() AS uid))::text = (storage.foldername(name))[1]))` |
 | storage.objects | Users can view their own or shared art files | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'mockup-art-files'::text) AND (((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR is_supervisor_or_above(( SELECT auth.uid() AS uid))))` |  |
 | storage.objects | Users delete own art files in storage | DELETE | PERMISSIVE | public | `((bucket_id = 'mockup-art-files'::text) AND ((( SELECT auth.uid() AS uid))::text = (storage.foldername(name))[1]))` |  |

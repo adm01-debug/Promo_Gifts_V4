@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-29 03:20 UTC
+
+- **lints** removido (5): `policy_auth_fn_not_wrapped:public.saved_stock_views.saved_stock_views_delete_own`, `policy_auth_fn_not_wrapped:public.saved_stock_views.saved_stock_views_insert_own`, `policy_auth_fn_not_wrapped:public.saved_stock_views.saved_stock_views_select_own`, `policy_auth_fn_not_wrapped:public.saved_stock_views.saved_stock_views_update_own`, `policy_auth_fn_not_wrapped:storage.objects.Users can upload their own mockup assets`
+- **migrations** adicionado (2): `20261129010000_mockup_assets_leitura_por_dono`, `20261129020000_saved_stock_views_role_authenticated`
+- **policies (RLS)** alterado (6): `public.saved_stock_views.saved_stock_views_delete_own`, `public.saved_stock_views.saved_stock_views_insert_own`, `public.saved_stock_views.saved_stock_views_select_own`, `public.saved_stock_views.saved_stock_views_update_own`, `storage.objects.Authenticated users can view mockup assets`, `storage.objects.Users can upload their own mockup assets`
+
 ## 2026-11-29 02:23 UTC
 
 - **realtime** removido (1): `supabase_realtime_messages_publication:realtime.messages_2026_11_25`

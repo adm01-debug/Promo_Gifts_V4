@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9501af1e30c49efdfc3fb8ea95672f3f274fcefa",
+  "commit": "1638c8fcccbec2584d1234fe5e815c7b428aee48",
   "branch": "main",
-  "data_commit": "2026-11-28T23:06:59-03:00",
+  "data_commit": "2026-11-28T23:24:28-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1638c8f",
+    "data": "2026-11-28",
+    "assunto": "docs(auditoria): planejado × implementado em 2026-11-28 (#4231)"
+   },
    {
     "sha": "9501af1",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "3f21c01",
     "data": "2026-11-27",
     "assunto": "chore(schema-snapshot): snapshot semanal 2026-W48 (#4204)"
-   },
-   {
-    "sha": "2317a84",
-    "data": "2026-11-27",
-    "assunto": "perf: cria os 51 indices de suporte das FKs sem indice (#4197)"
    }
   ],
-  "arquivos_mudados_7d": 424,
+  "arquivos_mudados_7d": 490,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11408,
+  "arquivos_total": 11473,
   "arquivos_codigo": 5757,
   "linhas_codigo": 1092568,
   "rotas": 143,
@@ -327,7 +327,7 @@
   "testes": 2751,
   "workflows": 89,
   "scripts": 289,
-  "docs_md": 1514
+  "docs_md": 1579
  },
  "por_pasta": {
   ".github/scripts": {
