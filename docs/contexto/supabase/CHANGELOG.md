@@ -2,6 +2,16 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-30 04:23 UTC
+
+- **colunas** removido (7): `public.supplier_products_raw_history_p2026_08.captured_at`, `public.supplier_products_raw_history_p2026_08.content_hash`, `public.supplier_products_raw_history_p2026_08.id`, `public.supplier_products_raw_history_p2026_08.raw_data`, `public.supplier_products_raw_history_p2026_08.raw_id`, `public.supplier_products_raw_history_p2026_08.supplier_id`, `public.supplier_products_raw_history_p2026_08.supplier_reference`
+- **constraints** removido (1): `public.supplier_products_raw_history_p2026_08.supplier_products_raw_history_p2026_08_pkey`
+- **grants** removido (2): `public.supplier_products_raw_history_p2026_08:authenticated`, `public.supplier_products_raw_history_p2026_08:service_role`
+- **indexes** removido (1): `public.supplier_products_raw_history_p2026_08_pkey`
+- **policies (RLS)** removido (2): `public.supplier_products_raw_history_p2026_08.hist_all_service`, `public.supplier_products_raw_history_p2026_08.hist_select_admin`
+- **realtime** removido (1): `supabase_realtime_messages_publication:realtime.messages_2026_11_26`
+- **tabelas** removido (1): `public.supplier_products_raw_history_p2026_08`
+
 ## 2026-11-30 02:25 UTC
 
 - **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages_2026_12_03`

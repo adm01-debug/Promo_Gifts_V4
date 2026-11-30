@@ -66705,97 +66705,6 @@
         "nullable": false,
         "position": 1,
         "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "type": "uuid"
-      },
-      {
-        "comment": null,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "is_enum": false,
-        "name": "raw_id",
-        "nullable": true,
-        "position": 2,
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "type": "uuid"
-      },
-      {
-        "comment": null,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "is_enum": false,
-        "name": "supplier_id",
-        "nullable": true,
-        "position": 3,
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "type": "uuid"
-      },
-      {
-        "comment": null,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "is_enum": false,
-        "name": "supplier_reference",
-        "nullable": true,
-        "position": 4,
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "type": "character varying"
-      },
-      {
-        "comment": null,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "is_enum": false,
-        "name": "content_hash",
-        "nullable": true,
-        "position": 5,
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "type": "text"
-      },
-      {
-        "comment": null,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "is_enum": false,
-        "name": "raw_data",
-        "nullable": true,
-        "position": 6,
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "type": "jsonb"
-      },
-      {
-        "comment": null,
-        "default": "now()",
-        "generated": null,
-        "identity": null,
-        "is_enum": false,
-        "name": "captured_at",
-        "nullable": false,
-        "position": 7,
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "type": "timestamp with time zone"
-      },
-      {
-        "comment": null,
-        "default": "gen_random_uuid()",
-        "generated": null,
-        "identity": null,
-        "is_enum": false,
-        "name": "id",
-        "nullable": false,
-        "position": 1,
-        "schema": "public",
         "table": "supplier_products_raw_history_p2026_09",
         "type": "uuid"
       },
@@ -136766,24 +136675,6 @@
         ],
         "deferrable": false,
         "definition": "PRIMARY KEY (id, captured_at)",
-        "name": "supplier_products_raw_history_p2026_08_pkey",
-        "on_delete": null,
-        "on_update": null,
-        "ref_columns": [],
-        "ref_schema": null,
-        "ref_table": null,
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "type": "PRIMARY KEY",
-        "validated": true
-      },
-      {
-        "columns": [
-          "id",
-          "captured_at"
-        ],
-        "deferrable": false,
-        "definition": "PRIMARY KEY (id, captured_at)",
         "name": "supplier_products_raw_history_p2026_09_pkey",
         "on_delete": null,
         "on_update": null,
@@ -203108,18 +202999,6 @@
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
-          "table": "supplier_products_raw_history_p2026_08"
-        },
-        {
-          "grantee": "service_role",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
-          "schema": "public",
-          "table": "supplier_products_raw_history_p2026_08"
-        },
-        {
-          "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
-          "schema": "public",
           "table": "supplier_products_raw_history_p2026_09"
         },
         {
@@ -222357,21 +222236,6 @@
         "predicate": null,
         "schema": "public",
         "table": "supplier_products_raw_history_default"
-      },
-      {
-        "columns": [
-          "id",
-          "captured_at"
-        ],
-        "definition": "CREATE UNIQUE INDEX supplier_products_raw_history_p2026_08_pkey ON public.supplier_products_raw_history_p2026_08 USING btree (id, captured_at)",
-        "is_primary": true,
-        "is_unique": true,
-        "is_valid": true,
-        "method": "btree",
-        "name": "supplier_products_raw_history_p2026_08_pkey",
-        "predicate": null,
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08"
       },
       {
         "columns": [
@@ -253402,30 +253266,6 @@
           "service_role"
         ],
         "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "using": "true",
-        "with_check": "true"
-      },
-      {
-        "cmd": "SELECT",
-        "name": "hist_select_admin",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "supplier_products_raw_history_p2026_08",
-        "using": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-        "with_check": null
-      },
-      {
-        "cmd": "ALL",
-        "name": "hist_all_service",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "service_role"
-        ],
-        "schema": "public",
         "table": "supplier_products_raw_history_p2026_09",
         "using": "true",
         "with_check": "true"
@@ -256290,11 +256130,6 @@
           "publication": "supabase_realtime",
           "schema": "public",
           "table": "workspace_notifications"
-        },
-        {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
-          "table": "messages_2026_11_26"
         },
         {
           "publication": "supabase_realtime_messages_publication",
@@ -262636,21 +262471,6 @@
         "owner": "postgres",
         "parent": "public.supplier_products_raw_history",
         "partition_bound": "DEFAULT",
-        "partition_key": null,
-        "replica_identity": "default",
-        "rls_enabled": true,
-        "rls_forced": false,
-        "schema": "public"
-      },
-      {
-        "comment": "Partição mensal de 2026-08 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.",
-        "from_extension": false,
-        "is_partition": true,
-        "kind": "table",
-        "name": "supplier_products_raw_history_p2026_08",
-        "owner": "postgres",
-        "parent": "public.supplier_products_raw_history",
-        "partition_bound": "FOR VALUES FROM ('2026-08-01 00:00:00+00') TO ('2026-09-01 00:00:00+00')",
         "partition_key": null,
         "replica_identity": "default",
         "rls_enabled": true,
