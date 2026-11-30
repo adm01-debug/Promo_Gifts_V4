@@ -1,6 +1,6 @@
 -- =============================================================================
--- Baseline do schema de produção (doufsxqlfjyuvxuezpln) — versão 20261127010000
--- Gerado em 2026-11-27T20:01:05.127Z por scripts/export-schema-snapshot.mjs (supabase db dump --linked).
+-- Baseline do schema de produção (doufsxqlfjyuvxuezpln) — versão 20261129030000
+-- Gerado em 2026-11-30T09:50:45.465Z por scripts/export-schema-snapshot.mjs (supabase db dump --linked).
 -- Uso exclusivo: ponto de partida do replay do db-schema-drift-check.
 -- NÃO é migration: não aplicar em produção, não copiar para supabase/migrations/.
 -- Não contém: dados, jobs do pg_cron, storage, vault, schema auth, publications,
@@ -9098,20 +9098,7 @@ DECLARE
   _product_id uuid;
   _artwork_urls jsonb;
   _updated_count integer;
-  -- KM2-099: revalidação servidor
-  _box_id uuid;
-  _box_max_weight_kg numeric;
-  _items_weight_g bigint := 0;
-  _item_weight_g integer;
-  _used_liters numeric := 0;
-  _fit record;
-  _line_volume numeric;
-  _line_product_id uuid;
-  _line_name text;
-  _line_qty integer;
-  _violations text[] := '{}';
-  _it jsonb;
-  _idx integer;
+  _server_total numeric(14,2);
 BEGIN
   IF _actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote'
@@ -9165,82 +9152,22 @@ BEGIN
     RETURN _quote_result;
   END IF;
 
-  -- ------------------------------------------------------------------
-  -- KM2-099: revalidação física do kit montado.
-  -- A caixa entra como linha com product_type='packaging' (sort_order=0 no
-  -- front); os itens vêm em seguida. Espelha a semântica de peso
-  -- (summarizeKitWeight) e de encaixe (validateKitFitsForQuote) que o
-  -- front aplica antes de chamar a RPC.
-  -- ------------------------------------------------------------------
-
-  -- 1) Identifica a caixa (primeira linha packaging) e sua carga útil.
-  SELECT p.id, p.box_weight_kg
-    INTO _box_id, _box_max_weight_kg
-    FROM jsonb_array_elements(_items) AS j(item)
-    JOIN public.products p ON p.id = nullif(j.item->>'product_id','')::uuid
-   WHERE p.product_type = 'packaging'
-   ORDER BY coalesce(nullif(j.item->>'sort_order','')::integer, 0)
-   LIMIT 1;
-
-  -- 2) Acumula peso e encaixe linha a linha, na ordem do payload.
-  FOR _it, _idx IN
-    SELECT value, ordinality
-    FROM jsonb_array_elements(_items) WITH ORDINALITY
-  LOOP
-    _line_product_id := nullif(_it->>'product_id','')::uuid;
-    _line_name := coalesce(_it->>'product_name','Item');
-    _line_qty := greatest(1, coalesce(nullif(_it->>'quantity','')::integer, 1));
-    IF _line_product_id IS NULL THEN
-      CONTINUE;
-    END IF;
-
-    -- Peso: a caixa é o limite, não soma. Só soma peso conhecido (>0).
-    IF _line_product_id IS DISTINCT FROM _box_id THEN
-      SELECT max(p.weight_g)
-        INTO _item_weight_g
-        FROM public.products p
-       WHERE p.id = _line_product_id;
-      IF _item_weight_g IS NOT NULL AND _item_weight_g > 0 THEN
-        _items_weight_g := _items_weight_g + (_item_weight_g::bigint * _line_qty::bigint);
-      END IF;
-    END IF;
-
-    -- Encaixe: mesmo loop sequencial do cliente; falha comprovada bloqueia.
-    IF _box_id IS NOT NULL AND _line_product_id IS DISTINCT FROM _box_id THEN
-      SELECT * INTO _fit
-        FROM public.fn_check_item_fits(_box_id, _line_product_id, _used_liters);
-      _line_volume := coalesce(_fit.product_volume, 0) * _line_qty;
-      IF _fit.fits = FALSE
-         OR (_line_qty > 1 AND _fit.fits IS NOT NULL
-             AND (_used_liters + _line_volume) > coalesce(_fit.packaging_volume, 0)) THEN
-        _violations := array_append(_violations,
-          format('%s (cabe: %s, volume: %sL)',
-                 _line_name,
-                 coalesce(_fit.fits::text, 'sem dados'),
-                 round(coalesce(_line_volume,0), 2)));
-      END IF;
-      _used_liters := _used_liters + _line_volume;
-    END IF;
-  END LOOP;
-
-  -- Violação comprovada de encaixe: rejeita (fail-closed p/ violação
-  -- determinística; dados ausentes seguem fail-open como no front).
-  IF _box_id IS NOT NULL AND cardinality(_violations) > 0 THEN
-    RAISE EXCEPTION 'Kit nao cabe fisicamente na embalagem selecionada (KM2-099): %',
-      array_to_string(_violations, '; ')
-      USING ERRCODE = 'P0001';
-  END IF;
-
-  -- Sobrepeso comprovado (maxWeight = box_weight_kg*1000, mesma regra do front).
-  IF _box_max_weight_kg IS NOT NULL
-     AND _items_weight_g > floor(_box_max_weight_kg * 1000)::bigint THEN
-    RAISE EXCEPTION 'Peso dos itens (% kg) excede a carga util da caixa (% kg) (KM2-099)',
-      round(_items_weight_g / 1000.0, 1), round(_box_max_weight_kg, 1)
-      USING ERRCODE = 'P0001';
-  END IF;
+  -- P0: preço conferido contra o catálogo antes de qualquer escrita. Recusa
+  -- aqui aborta a transação, então nenhum orçamento parcial fica gravado.
+  _server_total := public.fn_kit_quote_assert_server_price(_quote, _items);
 
   SELECT * INTO _quote_result
   FROM public.create_quote_transactional(_quote, _items);
+
+  -- O writer genérico copia o total do navegador; aqui ele é substituído pelo
+  -- total apurado no servidor (e só aqui, sem mexer no contrato dos outros
+  -- pontos de entrada de orçamento).
+  IF round(coalesce(_quote_result.total, 0) * 100) <> round(_server_total * 100) THEN
+    UPDATE public.quotes
+    SET total = _server_total
+    WHERE id = _quote_result.id
+    RETURNING * INTO _quote_result;
+  END IF;
 
   IF _quote ? 'tags' THEN
     UPDATE public.quotes
@@ -9278,13 +9205,13 @@ BEGIN
     SET artwork_urls = _artwork_urls,
         product_variant_id = _variant_id
     WHERE quote_id = _quote_result.id
-      AND sort_order = coalesce(nullif(_item->>'sort_order','')::integer, _ordinality::integer - 1)
+      AND sort_order = coalesce(nullif(_item->>'sort_order', '')::integer, _ordinality::integer - 1)
       AND product_id IS NOT DISTINCT FROM _product_id;
 
     GET DIAGNOSTICS _updated_count = ROW_COUNT;
     IF _updated_count <> 1 THEN
       RAISE EXCEPTION 'Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)',
-        coalesce(nullif(_item->>'sort_order','')::integer, _ordinality::integer - 1),
+        coalesce(nullif(_item->>'sort_order', '')::integer, _ordinality::integer - 1),
         _product_id
         USING ERRCODE = '23505';
     END IF;
@@ -9301,7 +9228,7 @@ $$;
 ALTER FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") IS 'Idempotent Kit Maker quote writer; persists Kit context, artwork URLs, the selected catalog variant and revalidates weight/fit server-side (KM2-099).';
+COMMENT ON FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") IS 'Idempotent Kit Maker quote writer; persists Kit context, artwork URLs and the selected catalog variant, and refuses payloads whose prices disagree with the product catalog.';
 
 
 
@@ -23117,9 +23044,16 @@ COMMENT ON FUNCTION "public"."fn_dryrun_standardize_supplier"("p_supplier_id" "u
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_ema_coverage_stats"() RETURNS TABLE("metric" "text", "valor" numeric, "unidade" "text", "status" "text")
-    LANGUAGE "sql" STABLE SECURITY DEFINER
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_catalog'
     AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   WITH base AS (
     SELECT a.ema_diaria, a.confidence_level, a.anomalia_spike
     FROM public.mv_stock_rupture_alert a
@@ -23144,6 +23078,7 @@ CREATE OR REPLACE FUNCTION "public"."fn_ema_coverage_stats"() RETURNS TABLE("met
          CASE WHEN COUNT(*) FILTER (WHERE base.anomalia_spike) > 0
               THEN 'WARN'::text ELSE 'OK'::text END
   FROM base;
+END;
 $$;
 
 
@@ -23151,11 +23086,19 @@ ALTER FUNCTION "public"."fn_ema_coverage_stats"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_ema_kpi_by_level"("p_preferred_only" boolean DEFAULT true) RETURNS TABLE("nivel_alerta" "text", "prioridade" integer, "total_variantes" bigint, "avg_cobertura" numeric, "min_cobertura" numeric)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public'
     AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   SELECT k.nivel_alerta::text,k.prioridade::integer,k.total_variantes,k.avg_cobertura,k.min_cobertura
   FROM public.mv_ema_kpi_by_level k ORDER BY k.prioridade;
+END;
 $$;
 
 
@@ -32367,6 +32310,114 @@ COMMENT ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() IS 'Onda 19 
 
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_kit_quote_assert_server_price"("_quote" "jsonb", "_items" "jsonb") RETURNS numeric
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public'
+    AS $$
+DECLARE
+  _item jsonb;
+  _product_id uuid;
+  _quantity integer;
+  _line_subtotal numeric(14,2);
+  _lines_total numeric(14,2) := 0;
+  _server_price numeric;
+  _active boolean;
+  _deleted boolean;
+  _payload_unit numeric;
+  _payload_subtotal numeric;
+  _client_total numeric;
+  _server_total numeric;
+  _personalization numeric(14,2);
+BEGIN
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb))
+  LOOP
+    _product_id := nullif(_item->>'product_id', '')::uuid;
+    _quantity := coalesce((_item->>'quantity')::integer, 0);
+
+    IF _product_id IS NULL THEN
+      RAISE EXCEPTION 'Item "%" não informa produto do catálogo; o preço não pode ser validado.',
+        coalesce(_item->>'product_name', '(sem nome)')
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _quantity <= 0 THEN
+      RAISE EXCEPTION 'Item "%" tem quantidade inválida (%); o preço não pode ser validado.',
+        coalesce(_item->>'product_name', _product_id::text), _quantity
+        USING ERRCODE = '23514';
+    END IF;
+
+    SELECT p.sale_price, p.is_active, p.is_deleted
+    INTO _server_price, _active, _deleted
+    FROM public.products p
+    WHERE p.id = _product_id;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Produto % não existe mais no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _active IS NOT TRUE OR _deleted IS TRUE THEN
+      RAISE EXCEPTION 'Produto "%" não está mais ativo no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _server_price IS NULL THEN
+      RAISE EXCEPTION 'Produto "%" está sem preço de venda no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    _payload_unit := coalesce((_item->>'unit_price')::numeric, 0);
+    _payload_subtotal := coalesce((_item->>'subtotal')::numeric, 0);
+    _line_subtotal := round(_server_price * _quantity, 2);
+
+    IF round(_payload_unit * 100) <> round(_server_price * 100) THEN
+      RAISE EXCEPTION 'O preço de "%" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+        coalesce(_item->>'product_name', _product_id::text), _payload_unit, _server_price
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF round(_payload_subtotal * 100) <> round(_line_subtotal * 100) THEN
+      RAISE EXCEPTION 'O subtotal de "%" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+        coalesce(_item->>'product_name', _product_id::text), _payload_subtotal, _line_subtotal
+        USING ERRCODE = '23514';
+    END IF;
+
+    -- personalization_cost já é o total da personalização da linha: o cliente
+    -- o calcula com itemPersonalizationCost (estimatedPrice x quantidade, ou
+    -- totalPrice quando a área já foi precificada). personalizations[] é o
+    -- detalhamento dessa mesma cobrança, então somar os dois dobraria o valor.
+    -- Não é validado contra catálogo: o preço vem de fornecedor.
+    _lines_total := _lines_total
+                  + _line_subtotal
+                  + round(coalesce((_item->>'personalization_cost')::numeric, 0), 2);
+  END LOOP;
+
+  _client_total := coalesce((_quote->>'total')::numeric, 0);
+  _server_total := round(
+    _lines_total
+    + coalesce((_quote->>'discount_amount')::numeric, 0)
+    + coalesce((_quote->>'shipping_cost')::numeric, 0),
+    2
+  );
+
+  IF round(_client_total * 100) <> round(_server_total * 100) THEN
+    RAISE EXCEPTION 'O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+      _client_total, _server_total
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN _server_total;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_kit_quote_assert_server_price"("_quote" "jsonb", "_items" "jsonb") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_kit_sync_personalization_notes"() RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -38171,6 +38222,36 @@ COMMENT ON FUNCTION "public"."fn_products_quality_dashboard"() IS 'Dashboard de 
 
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_profiles_guard_privileged_columns"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'public'
+    AS $$
+BEGIN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    NEW.role := 'sales';
+    NEW.is_active := true;
+    NEW.organization_id := NULL;
+    RETURN NEW;
+  END IF;
+  IF NEW.role IS DISTINCT FROM OLD.role
+     OR NEW.is_active IS DISTINCT FROM OLD.is_active
+     OR NEW.organization_id IS DISTINCT FROM OLD.organization_id
+     OR NEW.user_id IS DISTINCT FROM OLD.user_id
+     OR NEW.id IS DISTINCT FROM OLD.id THEN
+    RAISE EXCEPTION 'profiles: role, is_active e organization_id mudam so pelo fluxo administrativo'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END
+$$;
+
+
+ALTER FUNCTION "public"."fn_profiles_guard_privileged_columns"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_promote_category_fallback"("p_name" "text") RETURNS "uuid"
     LANGUAGE "plpgsql" STABLE
     SET "search_path" TO 'public'
@@ -42362,9 +42443,16 @@ ALTER FUNCTION "public"."fn_run_smoke_tests"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_ruptura_forecast_7_15_30"() RETURNS TABLE("horizonte_dias" integer, "novos_ruptura" bigint, "com_restock" bigint, "net_ruptura" bigint, "score_medio" numeric, "gap_total_un" bigint)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_catalog'
     AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   WITH alert AS (
     SELECT a.vss_id, a.cobertura_dias, a.score_composto, a.gap_unidades
     FROM public.mv_stock_rupture_alert a
@@ -42398,6 +42486,7 @@ CREATE OR REPLACE FUNCTION "public"."fn_ruptura_forecast_7_15_30"() RETURNS TABL
     WHERE alert.cobertura_dias <= h.horizonte_dias
   ) c
   ORDER BY h.horizonte_dias;
+END;
 $$;
 
 
@@ -49312,9 +49401,16 @@ COMMENT ON FUNCTION "public"."fn_super_filtro_product_ids"("_datas" "text"[], "_
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_supplier_risk_breakdown"("p_preferred_only" boolean DEFAULT true) RETURNS TABLE("supplier_id" "uuid", "supplier_name" "text", "total" bigint, "ruptura" bigint, "critico" bigint, "alerta" bigint, "atencao" bigint, "sem_sinal" bigint, "ok" bigint, "pct_risco" numeric, "score_medio" numeric, "gap_total_un" bigint, "spikes" bigint, "valor_risco_reais" numeric)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_catalog'
     AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   SELECT
     m.supplier_id,
     m.supplier_name,
@@ -49358,6 +49454,8 @@ CREATE OR REPLACE FUNCTION "public"."fn_supplier_risk_breakdown"("p_preferred_on
     AND (NOT p_preferred_only OR m.is_preferred = true)
   GROUP BY m.supplier_id, m.supplier_name
   ORDER BY pct_risco DESC, total DESC
+;
+END;
 $$;
 
 
@@ -54317,9 +54415,16 @@ ALTER FUNCTION "public"."fn_validate_video_on_change"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer DEFAULT 7) RETURNS TABLE("day" "date", "units_depleted" integer, "stock_close" integer)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_catalog'
     AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   SELECT s.summary_date::date AS day,
          s.units_depleted,
          s.stock_close
@@ -54328,6 +54433,7 @@ CREATE OR REPLACE FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid"
     AND s.summary_date >= (CURRENT_DATE - (p_days - 1))
   ORDER BY s.summary_date ASC
   LIMIT GREATEST(p_days, 1);
+END;
 $$;
 
 
@@ -54988,9 +55094,16 @@ ALTER FUNCTION "public"."fn_vss_sync_warehouse_from_qty"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_whatif_scenario"("p_delta_units_per_sku" numeric DEFAULT 100, "p_nivel_filter" "text" DEFAULT 'RUPTURA'::"text", "p_supplier_id" "uuid" DEFAULT NULL::"uuid") RETURNS TABLE("nivel_atual" "text", "nivel_simulado" "text", "variantes" bigint, "descricao" "text")
-    LANGUAGE "sql" STABLE SECURITY DEFINER
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_catalog'
     AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'acesso negado: funcao analitica requer papel admin'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+
   WITH sim AS (
     SELECT a.variant_id,
            a.nivel_alerta,
@@ -55037,6 +55150,7 @@ CREATE OR REPLACE FUNCTION "public"."fn_whatif_scenario"("p_delta_units_per_sku"
   JOIN pior p ON p.variant_id = s.variant_id AND p.pmin = s.prioridade_sim
   GROUP BY s.nivel_alerta, s.nivel_simulado
   ORDER BY MIN(s.prioridade_sim);
+END;
 $$;
 
 
@@ -66611,12 +66725,30 @@ END $$;
 ALTER FUNCTION "public"."mcp_audit_violation"("_key_id" "uuid", "_reason" "text", "_details" "jsonb") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."mcp_kv_check_secret"("p_secret" "text") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'vault', 'extensions', 'public'
+    AS $$
+  select p_secret is not null
+     and length(p_secret) = 64
+     and coalesce(
+          (select extensions.digest(p_secret, 'sha256')
+                = extensions.digest(decrypted_secret, 'sha256')
+             from vault.decrypted_secrets
+            where name = 'mcp_kv_shared_secret_v2'),
+          false);
+$$;
+
+
+ALTER FUNCTION "public"."mcp_kv_check_secret"("p_secret" "text") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."mcp_kv_get"("p_secret" "text", "p_key" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
     AS $$
 begin
-  if p_secret is null or p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then
+  if not public.mcp_kv_check_secret(p_secret) then
     raise exception 'forbidden';
   end if;
   return (select v from public.mcp_kv where k = p_key);
@@ -66632,7 +66764,7 @@ CREATE OR REPLACE FUNCTION "public"."mcp_kv_set"("p_secret" "text", "p_key" "tex
     SET "search_path" TO 'public'
     AS $$
 begin
-  if p_secret is null or p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then
+  if not public.mcp_kv_check_secret(p_secret) then
     raise exception 'forbidden';
   end if;
   insert into public.mcp_kv(k, v, updated_at) values (p_key, p_value, now())
@@ -66652,10 +66784,9 @@ declare
   v_now timestamptz := now();
   v_rows int;
 begin
-  if p_secret <> '9f2c7a1e6b40d83f5c1908a4e7d62b3f8c05a91e4d7b620c' then
+  if not public.mcp_kv_check_secret(p_secret) then
     raise exception 'unauthorized';
   end if;
-  -- adquire se nao existe lock vigente (lock_until nulo ou expirado)
   update public.mcp_kv
      set lock_until = v_now + make_interval(secs => p_ttl_seconds)
    where k = p_key
@@ -88626,24 +88757,6 @@ COMMENT ON TABLE "public"."supplier_products_raw_history_default" IS 'Rede de se
 
 
 
-CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_08" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "raw_id" "uuid",
-    "supplier_id" "uuid",
-    "supplier_reference" character varying,
-    "content_hash" "text",
-    "raw_data" "jsonb",
-    "captured_at" timestamp with time zone DEFAULT "now"() NOT NULL
-);
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2026_08" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."supplier_products_raw_history_p2026_08" IS 'Partição mensal de 2026-08 da tabela append-only public.supplier_products_raw_history. Contém snapshots anteriores de payloads Bronze conforme a política de retenção do pai.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."supplier_products_raw_history_p2026_09" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "raw_id" "uuid",
@@ -98336,10 +98449,6 @@ ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "publ
 
 
 
-ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2026_08" FOR VALUES FROM ('2026-08-01 00:00:00+00') TO ('2026-09-01 00:00:00+00');
-
-
-
 ALTER TABLE ONLY "public"."supplier_products_raw_history" ATTACH PARTITION "public"."supplier_products_raw_history_p2026_09" FOR VALUES FROM ('2026-09-01 00:00:00+00') TO ('2026-10-01 00:00:00+00');
 
 
@@ -101045,11 +101154,6 @@ ALTER TABLE ONLY "public"."supplier_products_raw_history"
 
 ALTER TABLE ONLY "public"."supplier_products_raw_history_default"
     ADD CONSTRAINT "supplier_products_raw_history_default_pkey" PRIMARY KEY ("id", "captured_at");
-
-
-
-ALTER TABLE ONLY "public"."supplier_products_raw_history_p2026_08"
-    ADD CONSTRAINT "supplier_products_raw_history_p2026_08_pkey" PRIMARY KEY ("id", "captured_at");
 
 
 
@@ -104866,10 +104970,6 @@ ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "pub
 
 
 
-ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2026_08_pkey";
-
-
-
 ALTER INDEX "public"."supplier_products_raw_history_pkey1" ATTACH PARTITION "public"."supplier_products_raw_history_p2026_09_pkey";
 
 
@@ -106164,6 +106264,10 @@ COMMENT ON TRIGGER "trg_products_slug_redirect" ON "public"."products" IS 'Cria 
 
 
 CREATE OR REPLACE TRIGGER "trg_products_sync_ncm" BEFORE INSERT OR UPDATE OF "ncm_code", "ncm_id" ON "public"."products" FOR EACH ROW EXECUTE FUNCTION "public"."trg_sync_ncm_id"();
+
+
+
+CREATE OR REPLACE TRIGGER "trg_profiles_guard_privileged_columns" BEFORE INSERT OR UPDATE ON "public"."profiles" FOR EACH ROW EXECUTE FUNCTION "public"."fn_profiles_guard_privileged_columns"();
 
 
 
@@ -109173,9 +109277,7 @@ CREATE POLICY "Admins or above can insert audit entries" ON "public"."admin_audi
 
 
 
-CREATE POLICY "Admins podem ler dispatcher_log" ON "public"."webhook_dispatcher_log" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
-   FROM "public"."profiles"
-  WHERE (("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) AND ("profiles"."role" = 'admin'::"text")))));
+CREATE POLICY "Admins podem ler dispatcher_log" ON "public"."webhook_dispatcher_log" FOR SELECT TO "authenticated" USING (("public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'dev'::"public"."app_role")));
 
 
 
@@ -110223,15 +110325,11 @@ CREATE POLICY "atr_dev_delete" ON "public"."auto_tag_rules" FOR DELETE TO "authe
 ALTER TABLE "public"."attribute_definitions" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "attribute_definitions_delete_policy" ON "public"."attribute_definitions" FOR DELETE USING (("organization_id" IN ( SELECT "attribute_definitions"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "attribute_definitions_delete_policy" ON "public"."attribute_definitions" FOR DELETE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
-CREATE POLICY "attribute_definitions_insert_policy" ON "public"."attribute_definitions" FOR INSERT WITH CHECK (("organization_id" IN ( SELECT "attribute_definitions"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "attribute_definitions_insert_policy" ON "public"."attribute_definitions" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -110241,9 +110339,7 @@ CREATE POLICY "attribute_definitions_select_policy" ON "public"."attribute_defin
 
 
 
-CREATE POLICY "attribute_definitions_update_policy" ON "public"."attribute_definitions" FOR UPDATE USING (("organization_id" IN ( SELECT "attribute_definitions"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "attribute_definitions_update_policy" ON "public"."attribute_definitions" FOR UPDATE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id")) WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -110253,15 +110349,11 @@ ALTER TABLE "public"."attribute_equivalences" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."attribute_groups" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "attribute_groups_delete_policy" ON "public"."attribute_groups" FOR DELETE USING (("organization_id" IN ( SELECT "attribute_groups"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "attribute_groups_delete_policy" ON "public"."attribute_groups" FOR DELETE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
-CREATE POLICY "attribute_groups_insert_policy" ON "public"."attribute_groups" FOR INSERT WITH CHECK (("organization_id" IN ( SELECT "attribute_groups"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "attribute_groups_insert_policy" ON "public"."attribute_groups" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -110271,9 +110363,7 @@ CREATE POLICY "attribute_groups_select_policy" ON "public"."attribute_groups" FO
 
 
 
-CREATE POLICY "attribute_groups_update_policy" ON "public"."attribute_groups" FOR UPDATE USING (("organization_id" IN ( SELECT "attribute_groups"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "attribute_groups_update_policy" ON "public"."attribute_groups" FOR UPDATE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id")) WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -111422,10 +111512,6 @@ CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_defa
 
 
 
-CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2026_08" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
 CREATE POLICY "hist_all_service" ON "public"."supplier_products_raw_history_p2026_09" TO "service_role" USING (true) WITH CHECK (true);
 
 
@@ -111495,10 +111581,6 @@ CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history" FO
 
 
 CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_default" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT "auth"."uid"() AS "uid")));
-
-
-
-CREATE POLICY "hist_select_admin" ON "public"."supplier_products_raw_history_p2026_08" FOR SELECT TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
@@ -112126,15 +112208,11 @@ CREATE POLICY "mt_admin_update" ON "public"."mockup_templates" FOR UPDATE USING 
 
 
 
-CREATE POLICY "mt_delete" ON "public"."material_types" FOR DELETE USING (("organization_id" IN ( SELECT "material_types"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "mt_delete" ON "public"."material_types" FOR DELETE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
-CREATE POLICY "mt_insert" ON "public"."material_types" FOR INSERT WITH CHECK (("organization_id" IN ( SELECT "material_types"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "mt_insert" ON "public"."material_types" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -112142,21 +112220,15 @@ CREATE POLICY "mt_select_active_or_admin" ON "public"."mockup_templates" FOR SEL
 
 
 
-CREATE POLICY "mt_update" ON "public"."material_types" FOR UPDATE USING (("organization_id" IN ( SELECT "material_types"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "mt_update" ON "public"."material_types" FOR UPDATE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id")) WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
-CREATE POLICY "mv_delete" ON "public"."material_variations" FOR DELETE USING (("organization_id" IN ( SELECT "material_variations"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "mv_delete" ON "public"."material_variations" FOR DELETE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
-CREATE POLICY "mv_insert" ON "public"."material_variations" FOR INSERT WITH CHECK (("organization_id" IN ( SELECT "material_variations"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "mv_insert" ON "public"."material_variations" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -112166,9 +112238,7 @@ CREATE POLICY "mv_select" ON "public"."material_variations" FOR SELECT USING (("
 
 
 
-CREATE POLICY "mv_update" ON "public"."material_variations" FOR UPDATE USING (("organization_id" IN ( SELECT "material_variations"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "mv_update" ON "public"."material_variations" FOR UPDATE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id")) WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -112281,7 +112351,7 @@ CREATE POLICY "order_items_update" ON "public"."order_items" FOR UPDATE USING ((
 ALTER TABLE "public"."orders" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "orders_delete" ON "public"."orders" FOR DELETE USING ("public"."is_org_owner_or_admin"("organization_id"));
+CREATE POLICY "orders_delete" ON "public"."orders" FOR DELETE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -112289,11 +112359,11 @@ CREATE POLICY "orders_insert" ON "public"."orders" FOR INSERT TO "authenticated"
 
 
 
-CREATE POLICY "orders_select" ON "public"."orders" FOR SELECT USING ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid"))));
+CREATE POLICY "orders_select" ON "public"."orders" FOR SELECT TO "authenticated" USING ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid"))));
 
 
 
-CREATE POLICY "orders_update" ON "public"."orders" FOR UPDATE USING ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid")))) WITH CHECK ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid"))));
+CREATE POLICY "orders_update" ON "public"."orders" FOR UPDATE TO "authenticated" USING ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid")))) WITH CHECK ((( SELECT "public"."can_view_all_sales"() AS "can_view_all_sales") OR (( SELECT "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'supervisor'::"public"."app_role") AS "has_role") AND (("organization_id" IS NULL) OR ("organization_id" IN ( SELECT "public"."get_user_org_ids"(( SELECT "auth"."uid"() AS "uid")) AS "get_user_org_ids")))) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid"))));
 
 
 
@@ -112317,11 +112387,7 @@ CREATE POLICY "org_members_admin_update" ON "public"."organization_members" FOR 
 
 
 
-CREATE POLICY "org_members_create_quotes" ON "public"."quotes" FOR INSERT TO "authenticated" WITH CHECK (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("seller_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
-
-
-
-COMMENT ON POLICY "org_members_create_quotes" ON "public"."quotes" IS 'Hardening Etapa 10: INSERT exige user_is_org_member(organization_id). Bloqueia cross-org leak.';
+CREATE POLICY "org_members_create_quotes" ON "public"."quotes" FOR INSERT TO "authenticated" WITH CHECK (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT "auth"."uid"() AS "uid")) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid")))));
 
 
 
@@ -113212,7 +113278,7 @@ CREATE POLICY "produtos_site_padronizacao_auth_read" ON "public"."produtos_site_
 ALTER TABLE "public"."profiles" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "profiles_insert" ON "public"."profiles" FOR INSERT WITH CHECK (((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id") AND (( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "id")));
+CREATE POLICY "profiles_insert" ON "public"."profiles" FOR INSERT TO "authenticated" WITH CHECK (((( SELECT "auth"."uid"() AS "uid") = "user_id") AND (( SELECT "auth"."uid"() AS "uid") = "id")));
 
 
 
@@ -113220,7 +113286,7 @@ CREATE POLICY "profiles_select" ON "public"."profiles" FOR SELECT TO "authentica
 
 
 
-CREATE POLICY "profiles_update" ON "public"."profiles" FOR UPDATE USING ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")) WITH CHECK ((( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id"));
+CREATE POLICY "profiles_update" ON "public"."profiles" FOR UPDATE TO "authenticated" USING ((( SELECT "auth"."uid"() AS "uid") = "user_id")) WITH CHECK ((( SELECT "auth"."uid"() AS "uid") = "user_id"));
 
 
 
@@ -113500,11 +113566,11 @@ CREATE POLICY "quote_versions_select_scope" ON "public"."quote_versions" FOR SEL
 ALTER TABLE "public"."quotes" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "quotes_select_scope" ON "public"."quotes" FOR SELECT USING (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("seller_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("created_by" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("assigned_to" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "quotes_select_scope" ON "public"."quotes" FOR SELECT TO "authenticated" USING (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT "auth"."uid"() AS "uid")) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("assigned_to" = ( SELECT "auth"."uid"() AS "uid")))));
 
 
 
-CREATE POLICY "quotes_update_scope" ON "public"."quotes" FOR UPDATE USING (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("seller_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("created_by" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("assigned_to" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))) WITH CHECK (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("seller_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("created_by" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR ("assigned_to" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "quotes_update_scope" ON "public"."quotes" FOR UPDATE TO "authenticated" USING (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT "auth"."uid"() AS "uid")) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("assigned_to" = ( SELECT "auth"."uid"() AS "uid"))))) WITH CHECK (("public"."user_is_org_member"("organization_id") AND ("public"."is_coord_or_above"(( SELECT "auth"."uid"() AS "uid")) OR ("seller_id" = ( SELECT "auth"."uid"() AS "uid")) OR ("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ("assigned_to" = ( SELECT "auth"."uid"() AS "uid")))));
 
 
 
@@ -113722,19 +113788,19 @@ CREATE POLICY "saved_filters_update" ON "public"."saved_filters" FOR UPDATE USIN
 ALTER TABLE "public"."saved_stock_views" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "saved_stock_views_delete_own" ON "public"."saved_stock_views" FOR DELETE TO "authenticated" USING (("user_id" = "auth"."uid"()));
+CREATE POLICY "saved_stock_views_delete_own" ON "public"."saved_stock_views" FOR DELETE TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
 
 
 
-CREATE POLICY "saved_stock_views_insert_own" ON "public"."saved_stock_views" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = "auth"."uid"()));
+CREATE POLICY "saved_stock_views_insert_own" ON "public"."saved_stock_views" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
 
 
 
-CREATE POLICY "saved_stock_views_select_own" ON "public"."saved_stock_views" FOR SELECT TO "authenticated" USING (("user_id" = "auth"."uid"()));
+CREATE POLICY "saved_stock_views_select_own" ON "public"."saved_stock_views" FOR SELECT TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
 
 
 
-CREATE POLICY "saved_stock_views_update_own" ON "public"."saved_stock_views" FOR UPDATE TO "authenticated" USING (("user_id" = "auth"."uid"())) WITH CHECK (("user_id" = "auth"."uid"()));
+CREATE POLICY "saved_stock_views_update_own" ON "public"."saved_stock_views" FOR UPDATE TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid"))) WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
 
 
 
@@ -113875,19 +113941,15 @@ CREATE POLICY "sm_cat_service_all" ON "public"."sm_category_pages" TO "service_r
 ALTER TABLE "public"."sm_category_pages" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "sm_delete" ON "public"."supplier_materials" FOR DELETE USING (("supplier_id" IN ( SELECT "suppliers"."id"
-   FROM "public"."suppliers"
-  WHERE ("suppliers"."organization_id" IN ( SELECT "suppliers"."organization_id"
-           FROM "public"."profiles"
-          WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))))));
+CREATE POLICY "sm_delete" ON "public"."supplier_materials" FOR DELETE TO "authenticated" USING (("supplier_id" IN ( SELECT "s"."id"
+   FROM "public"."suppliers" "s"
+  WHERE "public"."is_org_owner_or_admin"("s"."organization_id"))));
 
 
 
-CREATE POLICY "sm_insert" ON "public"."supplier_materials" FOR INSERT WITH CHECK (("supplier_id" IN ( SELECT "suppliers"."id"
-   FROM "public"."suppliers"
-  WHERE ("suppliers"."organization_id" IN ( SELECT "suppliers"."organization_id"
-           FROM "public"."profiles"
-          WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))))));
+CREATE POLICY "sm_insert" ON "public"."supplier_materials" FOR INSERT TO "authenticated" WITH CHECK (("supplier_id" IN ( SELECT "s"."id"
+   FROM "public"."suppliers" "s"
+  WHERE "public"."is_org_owner_or_admin"("s"."organization_id"))));
 
 
 
@@ -113902,11 +113964,11 @@ CREATE POLICY "sm_select" ON "public"."supplier_materials" FOR SELECT USING (("s
 ALTER TABLE "public"."sm_site_url_map" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "sm_update" ON "public"."supplier_materials" FOR UPDATE USING (("supplier_id" IN ( SELECT "suppliers"."id"
-   FROM "public"."suppliers"
-  WHERE ("suppliers"."organization_id" IN ( SELECT "suppliers"."organization_id"
-           FROM "public"."profiles"
-          WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))))));
+CREATE POLICY "sm_update" ON "public"."supplier_materials" FOR UPDATE TO "authenticated" USING (("supplier_id" IN ( SELECT "s"."id"
+   FROM "public"."suppliers" "s"
+  WHERE "public"."is_org_owner_or_admin"("s"."organization_id")))) WITH CHECK (("supplier_id" IN ( SELECT "s"."id"
+   FROM "public"."suppliers" "s"
+  WHERE "public"."is_org_owner_or_admin"("s"."organization_id"))));
 
 
 
@@ -114019,15 +114081,11 @@ ALTER TABLE "public"."stock_snapshots" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."supplier_attribute_definitions" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "supplier_attribute_definitions_delete_policy" ON "public"."supplier_attribute_definitions" FOR DELETE USING (("organization_id" IN ( SELECT "supplier_attribute_definitions"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "supplier_attribute_definitions_delete_policy" ON "public"."supplier_attribute_definitions" FOR DELETE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
-CREATE POLICY "supplier_attribute_definitions_insert_policy" ON "public"."supplier_attribute_definitions" FOR INSERT WITH CHECK (("organization_id" IN ( SELECT "supplier_attribute_definitions"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "supplier_attribute_definitions_insert_policy" ON "public"."supplier_attribute_definitions" FOR INSERT TO "authenticated" WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -114037,9 +114095,7 @@ CREATE POLICY "supplier_attribute_definitions_select_policy" ON "public"."suppli
 
 
 
-CREATE POLICY "supplier_attribute_definitions_update_policy" ON "public"."supplier_attribute_definitions" FOR UPDATE USING (("organization_id" IN ( SELECT "supplier_attribute_definitions"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "supplier_attribute_definitions_update_policy" ON "public"."supplier_attribute_definitions" FOR UPDATE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id")) WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
 
 
 
@@ -114123,9 +114179,6 @@ ALTER TABLE "public"."supplier_products_raw_history" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."supplier_products_raw_history_default" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."supplier_products_raw_history_p2026_08" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."supplier_products_raw_history_p2026_09" ENABLE ROW LEVEL SECURITY;
@@ -118693,6 +118746,12 @@ GRANT ALL ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() TO "authen
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_kit_quote_assert_server_price"("_quote" "jsonb", "_items" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_kit_quote_assert_server_price"("_quote" "jsonb", "_items" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_kit_quote_assert_server_price"("_quote" "jsonb", "_items" "jsonb") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_kit_sync_personalization_notes"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_kit_sync_personalization_notes"() TO "service_role";
 
@@ -119240,6 +119299,11 @@ GRANT ALL ON FUNCTION "public"."fn_products_capture_manual_edits"() TO "service_
 REVOKE ALL ON FUNCTION "public"."fn_products_quality_dashboard"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_products_quality_dashboard"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_products_quality_dashboard"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_profiles_guard_privileged_columns"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_profiles_guard_privileged_columns"() TO "service_role";
 
 
 
@@ -122479,6 +122543,11 @@ GRANT ALL ON FUNCTION "public"."mcp_audit_actor"("_fallback" "uuid") TO "service
 
 REVOKE ALL ON FUNCTION "public"."mcp_audit_violation"("_key_id" "uuid", "_reason" "text", "_details" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."mcp_audit_violation"("_key_id" "uuid", "_reason" "text", "_details" "jsonb") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."mcp_kv_check_secret"("p_secret" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."mcp_kv_check_secret"("p_secret" "text") TO "service_role";
 
 
 
@@ -125942,12 +126011,6 @@ GRANT ALL ON TABLE "public"."supplier_products_raw_history" TO "service_role";
 GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."supplier_products_raw_history_default" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_default" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_products_raw_history_default" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."supplier_products_raw_history_p2026_08" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_products_raw_history_p2026_08" TO "authenticated";
-GRANT ALL ON TABLE "public"."supplier_products_raw_history_p2026_08" TO "service_role";
 
 
 
