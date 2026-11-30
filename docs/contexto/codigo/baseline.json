@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "23dcd58e95fd9deaec2a0776452581cd46b5c834",
+  "commit": "ed8199fe93f573d93b551fd64061baeb276f5ae7",
   "branch": "main",
-  "data_commit": "2026-11-30T18:46:49-03:00",
+  "data_commit": "2026-11-30T19:04:21-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ed8199f",
+    "data": "2026-11-30",
+    "assunto": "fix(kit-builder): confete do Kit Maker dispara só na transição para válido (#4277)"
+   },
    {
     "sha": "23dcd58",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "4fad8ec",
     "data": "2026-11-29",
     "assunto": "fix: restaura TO authenticated nas policies de saved_stock_views (#4236)"
-   },
-   {
-    "sha": "de29e34",
-    "data": "2026-11-29",
-    "assunto": "fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)"
    }
   ],
-  "arquivos_mudados_7d": 433,
+  "arquivos_mudados_7d": 426,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 117
+    "mudancas": 116
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 117
+    "mudancas": 116
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11480,
   "arquivos_codigo": 5761,
-  "linhas_codigo": 1093153,
+  "linhas_codigo": 1093169,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1976,7 +1976,7 @@
   },
   "src/hooks": {
    "arquivos": 526,
-   "linhas": 95938
+   "linhas": 95937
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2152,7 +2152,7 @@
   },
   "tests/hooks": {
    "arquivos": 171,
-   "linhas": 27867
+   "linhas": 27884
   },
   "tests/integration": {
    "arquivos": 11,

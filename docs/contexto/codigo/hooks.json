@@ -10224,7 +10224,7 @@
    "hooks_exportados": [
     "useKitBuilderPageState"
    ],
-   "linhas": 560,
+   "linhas": 559,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],
@@ -10241,6 +10241,7 @@
     "useKitBuilderQuote",
     "useKitCatalogPriceRefresh",
     "useKitUndoRedo",
+    "useRef",
     "useSearchParams",
     "useState",
     "useTemplateSnapshot"

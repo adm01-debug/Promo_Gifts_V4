@@ -18902,7 +18902,7 @@
   {
    "arquivo": "tests/hooks/useKitBuilderPageState.quantity.test.tsx",
    "tipo": "unit",
-   "linhas": 329,
+   "linhas": 346,
    "testa": [
     "src/hooks/kit-builder/useCustomKitPersistence.ts",
     "src/hooks/kit-builder/useKitAutoSave.ts",
@@ -18913,7 +18913,7 @@
     "src/lib/kit-builder/index.ts",
     "src/lib/kit-builder/persistence.ts"
    ],
-   "casos": 8
+   "casos": 9
   },
   {
    "arquivo": "tests/hooks/useKitBuilderPageState.route.test.ts",

@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(kit-builder): confete do Kit Maker dispara só na transição para válido (#4277)",
    "fix(test): reabilita SidebarFocusVisible.test.ts (#4280)",
    "feat(test): auditoria axe-core do KitOnboardingTour (#4279)",
    "fix(simulation): guarda de hidratação em useSimulatorPreferences (#4278)",
-   "fix(a11y): armadilha de foco no VoiceSearchOverlay (#4261)",
-   "fix(a11y): foco preso e Escape no tour de boas-vindas do Kit Maker (#4260)"
+   "fix(a11y): armadilha de foco no VoiceSearchOverlay (#4261)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
