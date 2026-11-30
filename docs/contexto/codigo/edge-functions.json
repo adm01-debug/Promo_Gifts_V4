@@ -2929,7 +2929,7 @@
    "nome": "receive-crm-callback",
    "entrada": "supabase/functions/receive-crm-callback/index.ts",
    "arquivos": 1,
-   "linhas": 418,
+   "linhas": 444,
    "verify_jwt": false,
    "metodos": [
     "POST"

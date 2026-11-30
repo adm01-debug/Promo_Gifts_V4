@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): receive-crm-callback reprocessa retry do CRM após erro transiente (#4283)",
    "fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)",
    "fix(a11y): label no input de quantidade em Estoque (#4251)",
    "fix(kit-builder): confete do Kit Maker dispara só na transição para válido (#4277)",
-   "fix(test): reabilita SidebarFocusVisible.test.ts (#4280)",
-   "feat(test): auditoria axe-core do KitOnboardingTour (#4279)"
+   "fix(test): reabilita SidebarFocusVisible.test.ts (#4280)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

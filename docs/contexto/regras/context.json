@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1ed26c29f9d4250267b6c19f29770afdaee404cc",
+  "sha": "5fb71fefb9125bc5cef37c1e0a7f5455961f632d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-30 22:48 UTC",
+  "generated_at": "2026-11-30 22:52 UTC",
   "files_total": 11412,
   "code_files": 9322,
-  "code_lines": 1327132
+  "code_lines": 1327158
  },
  "version": "1.3.2",
- "facts_hash": "52f6792551f284ed",
+ "facts_hash": "338ab3eaee3dc99b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -162700,7 +162700,7 @@
   {
    "module": "supabase/functions",
    "files": 281,
-   "lines": 52346,
+   "lines": 52372,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -544025,7 +544025,7 @@
   },
   "supabase/functions/receive-crm-callback/index.ts": {
    "path": "supabase/functions/receive-crm-callback/index.ts",
-   "lines": 418,
+   "lines": 444,
    "exports": [
     "const ALLOWED_EVENT_TYPES",
     "type AllowedEventType",
@@ -544037,6 +544037,14 @@
     {
      "table": "crm_callback_events",
      "op": "insert,select"
+    },
+    {
+     "table": "crm_callback_events",
+     "op": "select"
+    },
+    {
+     "table": "crm_callback_events",
+     "op": "update"
     },
     {
      "table": "quotes",
@@ -544053,7 +544061,11 @@
    ],
    "table_cols": {
     "crm_callback_events": [
-     "id"
+     "event_type",
+     "external_quote_id",
+     "id",
+     "occurred_at",
+     "result"
     ]
    },
    "rpc": [
@@ -587279,10 +587291,19 @@
   }
  },
  "git": {
-  "sha": "1ed26c29f9d4250267b6c19f29770afdaee404cc",
+  "sha": "5fb71fefb9125bc5cef37c1e0a7f5455961f632d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5fb71fe",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(db): receive-crm-callback reprocessa retry do CRM após erro transiente (#4283)",
+    "files": [
+     "supabase/functions/receive-crm-callback/index.ts"
+    ]
+   },
    {
     "sha": "1ed26c2",
     "date": "2026-11-30",
@@ -587766,21 +587787,12 @@
      "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile-parte-2.md",
      "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile.md"
     ]
-   },
-   {
-    "sha": "9501af1",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore: registra apply da 20261129000600 em producao no sync log (#4230)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    7
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
