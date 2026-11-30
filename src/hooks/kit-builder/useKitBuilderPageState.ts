@@ -285,19 +285,27 @@ export function useKitBuilderPageState() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productIdParam, kitIdParam]);
 
+  const kitBecameValidRef = useRef(false);
+
   useEffect(() => {
-    if (
-      kitState.isValid &&
-      kitState.items.length > 0 &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      confetti({
-        particleCount: 60,
-        spread: 70,
-        origin: { y: 0.85, x: 0.5 },
-        colors: [kitState.identity?.color || '#3B82F6'],
-      });
+    if (!kitState.isValid) {
+      kitBecameValidRef.current = false;
+      return;
     }
+    if (
+      kitBecameValidRef.current ||
+      kitState.items.length === 0 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    kitBecameValidRef.current = true;
+    confetti({
+      particleCount: 60,
+      spread: 70,
+      origin: { y: 0.85, x: 0.5 },
+      colors: [kitState.identity?.color || '#3B82F6'],
+    });
   }, [kitState.identity?.color, kitState.isValid, kitState.items.length]);
 
   const pricing = calculateTotalKitPrice(
