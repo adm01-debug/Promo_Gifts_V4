@@ -339,6 +339,35 @@ describe('evaluatePreflight — --expect-applied (pós-aplicação)', () => {
   });
 });
 
+describe('evaluatePreflight — --repair-only (registra sem aplicar SQL)', () => {
+  it('passa quando a versão já está no ledger (caso que repair-only existe para tratar)', () => {
+    const result = evaluatePreflight({
+      version: '20260101000000',
+      files: ['20260101000000_x.sql'],
+      sqlContent: `${ROLLBACK_HEADER}CREATE VIEW public.x AS SELECT 1;`,
+      isInLedger: true,
+      expectApplied: false,
+      repairOnly: true,
+      rollbackExists: true,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.problems).toEqual([]);
+  });
+
+  it('falha quando a versão NÃO está no ledger (nada para reconciliar)', () => {
+    const result = evaluatePreflight({
+      version: '20260101000000',
+      files: ['20260101000000_x.sql'],
+      sqlContent: `${ROLLBACK_HEADER}CREATE VIEW public.x AS SELECT 1;`,
+      isInLedger: false,
+      expectApplied: false,
+      repairOnly: true,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problems.some((p) => p.includes('NÃO está em'))).toBe(true);
+  });
+});
+
 // ─── Integração: CLI real, sem credenciais ──────────────────────────────────
 
 describe('CLI (sem credenciais Supabase)', () => {
