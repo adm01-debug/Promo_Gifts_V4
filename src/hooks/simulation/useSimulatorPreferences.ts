@@ -3,7 +3,7 @@
  * Melhoria #6: Salva última configuração usada no localStorage + Supabase
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -41,6 +41,7 @@ export function useSimulatorPreferences() {
   const { user } = useAuth();
   const [preferences, setPreferencesState] = useState<SimulatorPreferences>(DEFAULT_PREFERENCES);
   const [isLoaded, setIsLoaded] = useState(false);
+  const hydratedFromCloudRef = useRef(false);
 
   // Fetch preferences from Supabase (if user is logged in)
   // Uses the 'preferences' JSONB column with a 'simulator' key
@@ -81,8 +82,13 @@ export function useSimulatorPreferences() {
   useEffect(() => {
     const loadPreferences = () => {
       try {
-        // If cloud preferences are available, use them
-        if (cloudPreferences) {
+        // If cloud preferences are available, use them — but only once per
+        // mount. Sem essa guarda, um refetch do useQuery (ex: window refocus)
+        // reaplica cloudPreferences e sobrescreve edições locais já feitas
+        // nesta sessão com o valor antigo da nuvem (mesmo padrão de
+        // useCatalogPreferences.ts).
+        if (cloudPreferences && !hydratedFromCloudRef.current) {
+          hydratedFromCloudRef.current = true;
           setPreferencesState({ ...DEFAULT_PREFERENCES, ...cloudPreferences });
           // Also update localStorage
           localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudPreferences));
