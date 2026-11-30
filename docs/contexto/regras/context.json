@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "2b8fa7df4f4e40e0fd62cb60174473afbe40320b",
+  "sha": "99b8c79f88a4169f71ca987c9d2e542b6749e4f4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-30 09:38 UTC",
+  "generated_at": "2026-11-30 09:42 UTC",
   "files_total": 11408,
   "code_files": 9320,
   "code_lines": 1326992
@@ -587126,10 +587126,19 @@
   }
  },
  "git": {
-  "sha": "2b8fa7df4f4e40e0fd62cb60174473afbe40320b",
+  "sha": "99b8c79f88a4169f71ca987c9d2e542b6749e4f4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "99b8c79",
+    "date": "2026-11-30",
+    "author": "github-actions[bot]",
+    "subject": "docs: recibo de aplicação — 20261128120000 (E15) (#4271)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "2b8fa7d",
     "date": "2026-11-30",
@@ -587637,24 +587646,12 @@
      "docs/coordenacao/conflitos-semanticos.md",
      "src/hooks/intelligence/useDropboxFiles.ts"
     ]
-   },
-   {
-    "sha": "856a2ee",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(test): fabrica deterministica de dados de teste (Q24) (#4211)",
-    "files": [
-     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-     "docs/testing/DETERMINISTIC_TEST_DATA_STRATEGY.md",
-     "tests/factory/factory.test.ts",
-     "tests/factory/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    14
+    15
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",

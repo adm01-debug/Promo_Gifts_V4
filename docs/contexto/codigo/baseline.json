@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2b8fa7df4f4e40e0fd62cb60174473afbe40320b",
+  "commit": "99b8c79f88a4169f71ca987c9d2e542b6749e4f4",
   "branch": "main",
-  "data_commit": "2026-11-30T06:36:44-03:00",
+  "data_commit": "2026-11-30T06:41:03-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "99b8c79",
+    "data": "2026-11-30",
+    "assunto": "docs: recibo de aplicação — 20261128120000 (E15) (#4271)"
+   },
    {
     "sha": "2b8fa7d",
     "data": "2026-11-30",
@@ -126,11 +131,6 @@
     "sha": "20ace5e",
     "data": "2026-11-28",
     "assunto": "fix(ci): splitter do drift nao fatia funcoes — E40 zera o residuo (#4225)"
-   },
-   {
-    "sha": "1f35fd4",
-    "data": "2026-11-28",
-    "assunto": "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)"
    }
   ],
   "arquivos_mudados_7d": 495,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 119
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,23 +199,23 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 32
+    "mudancas": 119
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 31
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 31
+   },
+   {
     "arquivo": "package-lock.json",
-    "mudancas": 26
+    "mudancas": 25
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 23
+    "mudancas": 22
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 225
+    "commits": 224
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 75
+    "commits": 76
    }
   ]
  },
