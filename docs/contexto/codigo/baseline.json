@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e252db16c7d1b83361564b7e2b1bc0ce443394eb",
+  "commit": "b811fe318efc2f0589376ee6200c11486ac27a3c",
   "branch": "main",
-  "data_commit": "2026-11-30T18:32:54-03:00",
+  "data_commit": "2026-11-30T18:33:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b811fe3",
+    "data": "2026-11-30",
+    "assunto": "fix(db): recibo da migration 20261128120000 atualizado para aplicada (#4281)"
+   },
    {
     "sha": "e252db1",
     "data": "2026-11-30",
@@ -126,11 +131,6 @@
     "sha": "63cc306",
     "data": "2026-11-29",
     "assunto": "perf: aplica InitPlan nas 5 policies que reavaliavam auth.uid() por linha (#4212)"
-   },
-   {
-    "sha": "04af132",
-    "data": "2026-11-28",
-    "assunto": "feat(pdp): histórico de preços do produto e religa o trigger de registro (#4209)"
    }
   ],
   "arquivos_mudados_7d": 425,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 117
+    "mudancas": 118
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 117
+    "mudancas": 118
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",

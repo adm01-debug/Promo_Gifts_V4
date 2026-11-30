@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e252db16c7d1b83361564b7e2b1bc0ce443394eb",
+  "sha": "b811fe318efc2f0589376ee6200c11486ac27a3c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-30 21:34 UTC",
+  "generated_at": "2026-11-30 21:38 UTC",
   "files_total": 11410,
   "code_files": 9320,
   "code_lines": 1327001
@@ -587234,10 +587234,19 @@
   }
  },
  "git": {
-  "sha": "e252db16c7d1b83361564b7e2b1bc0ce443394eb",
+  "sha": "b811fe318efc2f0589376ee6200c11486ac27a3c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b811fe3",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(db): recibo da migration 20261128120000 atualizado para aplicada (#4281)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "e252db1",
     "date": "2026-11-30",
@@ -587739,25 +587748,6 @@
      "scripts/drift-baseline.mjs",
      "tests/scripts/drift-baseline.test.mjs"
     ]
-   },
-   {
-    "sha": "0709571",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)",
-    "files": [
-     ".github/workflows/deploy-gates.yml",
-     ".security/sensitive-tables-rls.json",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/check-sensitive-tables-rls.mjs",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261128160000_fix_anon_reachable_policies_sensitive_tables.sql",
-     "tests/p0/rls-data-integrity.test.ts",
-     "tests/scripts/check-sensitive-tables-rls.test.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -587767,7 +587757,7 @@
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    5
+    4
    ],
    [
     ".security/policies-baseline.json",

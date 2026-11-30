@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): recibo da migration 20261128120000 atualizado para aplicada (#4281)",
    "chore(schema-snapshot): snapshot semanal 2026-W49 (#4272)",
    "chore(security): atualiza policies-baseline após rotação da partição p2026_08 (#4273)",
    "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#4276)",
-   "docs: recibo de aplicação — 20261128120000 (E15) (#4271)",
-   "fix(ci): repair-only do db-apply-migration.yml não bloqueia mais no preflight (#4253)"
+   "docs: recibo de aplicação — 20261128120000 (E15) (#4271)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
