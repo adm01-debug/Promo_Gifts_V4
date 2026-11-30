@@ -286,20 +286,11 @@ export function useKitBuilderPageState() {
   }, [productIdParam, kitIdParam]);
 
   const kitBecameValidRef = useRef(false);
-
   useEffect(() => {
-    if (!kitState.isValid) {
-      kitBecameValidRef.current = false;
-      return;
-    }
-    if (
-      kitBecameValidRef.current ||
-      kitState.items.length === 0 ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-    kitBecameValidRef.current = true;
+    const isNewlyValid = kitState.isValid && !kitBecameValidRef.current;
+    kitBecameValidRef.current = kitState.isValid;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isNewlyValid || kitState.items.length === 0 || reducedMotion) return;
     confetti({
       particleCount: 60,
       spread: 70,
