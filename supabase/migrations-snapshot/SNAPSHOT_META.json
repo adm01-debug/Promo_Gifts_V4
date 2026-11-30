@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-27T20:01:05.287Z",
+  "generated_at": "2026-11-30T09:50:45.659Z",
   "project_ref": "doufsxqlfjyuvxuezpln",
-  "migrations_count": 3146,
+  "migrations_count": 3156,
   "live_schema": {
-    "bytes": 5248325
+    "bytes": 5249493
   },
   "drift": "calculado por .github/workflows/db-schema-drift-check.yml a partir do baseline",
   "blocking_remote_only_count": 0,
   "baseline": {
-    "version": "20261127010000",
-    "ledger_versions": 3037
+    "version": "20261129030000",
+    "ledger_versions": 3046
   }
 }
