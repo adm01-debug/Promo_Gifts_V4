@@ -10921,7 +10921,7 @@
     "KitOnboardingTour"
    ],
    "export_default": null,
-   "linhas": 127,
+   "linhas": 142,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -16049,7 +16049,7 @@
     "VoiceSearchOverlay"
    ],
    "export_default": null,
-   "linhas": 375,
+   "linhas": 378,
    "dominio": "components/search",
    "hooks_locais": [
     "usePhaseColors"
@@ -17171,7 +17171,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 4,
    "orfao": false
   },
   {

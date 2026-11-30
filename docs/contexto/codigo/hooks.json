@@ -6230,9 +6230,11 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 4,
    "usado_por_arquivos": [
+    "src/components/kit-builder/KitOnboardingTour.tsx",
     "src/components/layout/SidebarReorganized.tsx",
+    "src/components/search/VoiceSearchOverlay.tsx",
     "src/components/ui/index.ts"
    ],
    "coberto_por_testes": 0
@@ -13216,7 +13218,7 @@
    "hooks_exportados": [
     "useSimulatorPreferences"
    ],
-   "linhas": 256,
+   "linhas": 262,
    "dominio": "hooks/simulation",
    "tabelas": [
     "profiles"
@@ -13229,6 +13231,7 @@
     "useEffect",
     "useMutation",
     "useQuery",
+    "useRef",
     "useState"
    ],
    "canais_realtime": [],
@@ -13237,7 +13240,7 @@
     "src/hooks/simulation/index.ts",
     "src/hooks/simulation/useSimulation.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/simulation/useTechniquePricing.ts",

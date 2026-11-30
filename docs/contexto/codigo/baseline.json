@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "079c7e33ce46128e3c3e3cba986115d83192a609",
+  "commit": "23dcd58e95fd9deaec2a0776452581cd46b5c834",
   "branch": "main",
-  "data_commit": "2026-11-30T18:46:12-03:00",
+  "data_commit": "2026-11-30T18:46:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "23dcd58",
+    "data": "2026-11-30",
+    "assunto": "fix(test): reabilita SidebarFocusVisible.test.ts (#4280)"
+   },
+   {
+    "sha": "68ea0e2",
+    "data": "2026-11-30",
+    "assunto": "feat(test): auditoria axe-core do KitOnboardingTour (#4279)"
+   },
+   {
+    "sha": "ffef837",
+    "data": "2026-11-30",
+    "assunto": "fix(simulation): guarda de hidratação em useSimulatorPreferences (#4278)"
+   },
+   {
+    "sha": "42b1f26",
+    "data": "2026-11-30",
+    "assunto": "fix(a11y): armadilha de foco no VoiceSearchOverlay (#4261)"
+   },
+   {
+    "sha": "8ce5b92",
+    "data": "2026-11-30",
+    "assunto": "fix(a11y): foco preso e Escape no tour de boas-vindas do Kit Maker (#4260)"
+   },
    {
     "sha": "079c7e3",
     "data": "2026-11-30",
@@ -106,34 +131,9 @@
     "sha": "de29e34",
     "data": "2026-11-29",
     "assunto": "fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)"
-   },
-   {
-    "sha": "1638c8f",
-    "data": "2026-11-28",
-    "assunto": "docs(auditoria): planejado × implementado em 2026-11-28 (#4231)"
-   },
-   {
-    "sha": "9501af1",
-    "data": "2026-11-28",
-    "assunto": "chore: registra apply da 20261129000600 em producao no sync log (#4230)"
-   },
-   {
-    "sha": "0b99aa9",
-    "data": "2026-11-28",
-    "assunto": "chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)"
-   },
-   {
-    "sha": "b6ac208",
-    "data": "2026-11-28",
-    "assunto": "fix: remove leitura anônima do bucket privado component-media (#4210)"
-   },
-   {
-    "sha": "fdaba0a",
-    "data": "2026-11-28",
-    "assunto": "fix(db): substitui migration pendente que afrouxava RLS e trava catálogo e profiles (#4227)"
    }
   ],
-  "arquivos_mudados_7d": 427,
+  "arquivos_mudados_7d": 433,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 117
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -164,12 +164,12 @@
     "mudancas": 106
    },
    {
-    "pasta": "src/lib/freight",
-    "mudancas": 103
-   },
-   {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
     "mudancas": 95
+   },
+   {
+    "pasta": "src/lib/freight",
+    "mudancas": 93
    },
    {
     "pasta": "src/pages/magazine",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 117
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -207,15 +207,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 24
+    "mudancas": 23
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -246,16 +246,16 @@
     "mudancas": 10
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
-   },
-   {
     "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     "mudancas": 8
    },
    {
-    "arquivo": "src/lib/freight/index.ts",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 8
+   },
+   {
+    "arquivo": "src/lib/freight/index.ts",
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
@@ -263,10 +263,6 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/lib/freight/README.md",
     "mudancas": 6
    },
    {
@@ -296,23 +292,27 @@
    {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
     "mudancas": 4
+   },
+   {
+    "arquivo": "src/hooks/freight/index.ts",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 225
+    "commits": 227
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 75
+    "commits": 73
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11478,
-  "arquivos_codigo": 5759,
-  "linhas_codigo": 1093048,
+  "arquivos_total": 11480,
+  "arquivos_codigo": 5761,
+  "linhas_codigo": 1093153,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 536,
   "migrations": 3156,
   "cron_jobs": 122,
-  "testes": 2752,
+  "testes": 2754,
   "workflows": 89,
   "scripts": 289,
   "docs_md": 1574
@@ -1952,7 +1952,7 @@
   },
   "src/components": {
    "arquivos": 1513,
-   "linhas": 296320
+   "linhas": 296327
   },
   "src/config": {
    "arquivos": 1,
@@ -1976,7 +1976,7 @@
   },
   "src/hooks": {
    "arquivos": 526,
-   "linhas": 95932
+   "linhas": 95938
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2075,8 +2075,8 @@
    "linhas": 168
   },
   "tests/a11y": {
-   "arquivos": 4,
-   "linhas": 321
+   "arquivos": 5,
+   "linhas": 351
   },
   "tests/admin": {
    "arquivos": 14,
@@ -2104,7 +2104,7 @@
   },
   "tests/components": {
    "arquivos": 166,
-   "linhas": 36159
+   "linhas": 36169
   },
   "tests/config": {
    "arquivos": 6,
@@ -2151,8 +2151,8 @@
    "linhas": 325
   },
   "tests/hooks": {
-   "arquivos": 170,
-   "linhas": 27815
+   "arquivos": 171,
+   "linhas": 27867
   },
   "tests/integration": {
    "arquivos": 11,
@@ -2774,7 +2774,7 @@
   },
   {
    "arquivo": "src/components/layout/sidebar/__tests__/SidebarFocusVisible.test.ts",
-   "linha": 28,
+   "linha": 2,
    "tipo": "TODO",
    "texto": "elemento interativo do sidebar de"
   },

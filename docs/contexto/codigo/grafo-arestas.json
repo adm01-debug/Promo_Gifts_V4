@@ -6853,6 +6853,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/kit-builder/KitOnboardingTour.tsx": [
+   "src/components/ui/FocusTrap.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx"
   ],
@@ -9628,6 +9629,7 @@
    "src/components/search/voice/VoiceTranscriptPanel.tsx",
    "src/components/search/voice/VoiceVisualEffects.tsx",
    "src/components/search/voice/usePhaseColors.ts",
+   "src/components/ui/FocusTrap.tsx",
    "src/hooks/intelligence/index.ts",
    "src/hooks/voice/feedbackSounds.ts",
    "src/hooks/voice/useVoiceHistory.ts"

@@ -23,7 +23,7 @@
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1095)",
+   "tests/ (1097)",
    "co-localizado (__tests__) (814)",
    "e2e/ (636)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(a11y): área de toque de 44px no Kit Maker e legenda na tabela de Revisão (#4259)",
-   "fix(db): recibo da migration 20261128120000 atualizado para aplicada (#4281)",
-   "chore(schema-snapshot): snapshot semanal 2026-W49 (#4272)",
-   "chore(security): atualiza policies-baseline após rotação da partição p2026_08 (#4273)",
-   "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#4276)"
+   "fix(test): reabilita SidebarFocusVisible.test.ts (#4280)",
+   "feat(test): auditoria axe-core do KitOnboardingTour (#4279)",
+   "fix(simulation): guarda de hidratação em useSimulatorPreferences (#4278)",
+   "fix(a11y): armadilha de foco no VoiceSearchOverlay (#4261)",
+   "fix(a11y): foco preso e Escape no tour de boas-vindas do Kit Maker (#4260)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
