@@ -2,6 +2,7 @@ import { buildKitPersistencePayload, type KitDraftContext } from '@/lib/kit-buil
 import type { KitState } from '@/lib/kit-builder';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor, cleanup } from '@testing-library/react';
+import confetti from 'canvas-confetti';
 const m = vi.hoisted(() => ({
   user: { id: 'u1' },
   search: '',
@@ -193,6 +194,22 @@ describe('Canonical controller guards nullable historical drafts without writes'
     expect(m.autoArgs[5]).toBe(true);
     await act(async () => result.current.actions.handleSaveKit());
     expect(m.save).toHaveBeenCalledOnce();
+  });
+  it('fires the confetti celebration only once per transition to valid, not on every recalculation', async () => {
+    m.search = 'kit=saved-1';
+    m.saved = [saved()];
+    const { result } = renderHook(useKitBuilderPageState);
+    await waitFor(() => expect(result.current.state.kitState.name).toBe('Salvo'));
+    expect(result.current.state.kitState.isValid).toBe(true);
+    expect(confetti).toHaveBeenCalledTimes(1);
+    act(() =>
+      result.current.actions.setIdentity({
+        ...result.current.state.kitState.identity,
+        color: '#ABCDEF',
+      }),
+    );
+    expect(result.current.state.kitState.isValid).toBe(true);
+    expect(confetti).toHaveBeenCalledTimes(1);
   });
   it('malformed item cannot be silently removed and saved over the original raw draft', async () => {
     m.search = 'kit=saved-1';
