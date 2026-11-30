@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ed8199fe93f573d93b551fd64061baeb276f5ae7` (2026-11-30T19:04:21-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4ea7da7d338326dd0d32a44de9370d98cdce9e96` (2026-11-30T19:18:25-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11480 |
 | arquivos_codigo | 5761 |
-| linhas_codigo | 1093169 |
+| linhas_codigo | 1093168 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,13 +601,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51865 nós · 87989 arestas · 2917 comunidades · grafo do commit `ed8199fe`
+- 51865 nós · 87989 arestas · 2917 comunidades · grafo do commit `4ea7da7d`
 - comunidades maiores: ref_hooks (780), ref_integrations (766), ref_components (752), vitest (697), ref_node_child_process (544), @tanstack/react-query (431), gotoAndSettle (415), ref_types (376), ref_node_fs (359), sonner (342), react (330), concludeCheck (324)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (116)
+- supabase/MIGRATIONS_SYNC_LOG.md (115)
 - docs/qa/05-PROGRESSO.md (31)
 - package.json (29)
 - package-lock.json (23)
@@ -1205,6 +1205,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-11-30 `4ea7da7` fix(a11y): label no input de quantidade em Estoque (#4251)
 - 2026-11-30 `ed8199f` fix(kit-builder): confete do Kit Maker dispara só na transição para válido (#4277)
 - 2026-11-30 `23dcd58` fix(test): reabilita SidebarFocusVisible.test.ts (#4280)
 - 2026-11-30 `68ea0e2` feat(test): auditoria axe-core do KitOnboardingTour (#4279)
@@ -1219,7 +1220,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-30 `99b8c79` docs: recibo de aplicação — 20261128120000 (E15) (#4271)
 - 2026-11-30 `2b8fa7d` fix(ci): repair-only do db-apply-migration.yml não bloqueia mais no preflight (#4253)
 - 2026-11-29 `e2c2004` docs(auditoria): incorpora auditoria técnica de 2026-11-28 (24ª fonte) (#4249)
-- 2026-11-29 `fa1c836` docs(auditoria): planejado × implementado — versão completa (2026-11-28/29) (#4248)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

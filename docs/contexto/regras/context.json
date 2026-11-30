@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ed8199fe93f573d93b551fd64061baeb276f5ae7",
+  "sha": "4ea7da7d338326dd0d32a44de9370d98cdce9e96",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-30 22:05 UTC",
+  "generated_at": "2026-11-30 22:22 UTC",
   "files_total": 11412,
   "code_files": 9322,
-  "code_lines": 1327125
+  "code_lines": 1327124
  },
  "version": "1.3.2",
- "facts_hash": "610b052a7ea24664",
+ "facts_hash": "7925514dbfac567a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161074,7 +161074,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296326,
+   "lines": 296325,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -477565,7 +477565,7 @@
   },
   "src/components/inventory/StockFilterToolbar.tsx": {
    "path": "src/components/inventory/StockFilterToolbar.tsx",
-   "lines": 815,
+   "lines": 814,
    "exports": [
     "function StockFilterToolbar"
    ],
@@ -587279,10 +587279,20 @@
   }
  },
  "git": {
-  "sha": "ed8199fe93f573d93b551fd64061baeb276f5ae7",
+  "sha": "4ea7da7d338326dd0d32a44de9370d98cdce9e96",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "4ea7da7",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): label no input de quantidade em Estoque (#4251)",
+    "files": [
+     ".file-size-baseline.json",
+     "src/components/inventory/StockFilterToolbar.tsx"
+    ]
+   },
    {
     "sha": "ed8199f",
     "date": "2026-11-30",
@@ -587764,16 +587774,6 @@
     "subject": "chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)",
     "files": [
      ".security/policies-baseline.json"
-    ]
-   },
-   {
-    "sha": "b6ac208",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: remove leitura anônima do bucket privado component-media (#4210)",
-    "files": [
-     "supabase/migrations/20261128120000_drop_public_read_component_media.sql",
-     "supabase/rollbacks/20261128120000_rollback.sql"
     ]
    }
   ],

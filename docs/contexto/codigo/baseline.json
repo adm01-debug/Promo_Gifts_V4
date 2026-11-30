@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ed8199fe93f573d93b551fd64061baeb276f5ae7",
+  "commit": "4ea7da7d338326dd0d32a44de9370d98cdce9e96",
   "branch": "main",
-  "data_commit": "2026-11-30T19:04:21-03:00",
+  "data_commit": "2026-11-30T19:18:25-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "4ea7da7",
+    "data": "2026-11-30",
+    "assunto": "fix(a11y): label no input de quantidade em Estoque (#4251)"
+   },
    {
     "sha": "ed8199f",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "cf2c6d9",
     "data": "2026-11-29",
     "assunto": "fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)"
-   },
-   {
-    "sha": "4fad8ec",
-    "data": "2026-11-29",
-    "assunto": "fix: restaura TO authenticated nas policies de saved_stock_views (#4236)"
    }
   ],
-  "arquivos_mudados_7d": 426,
+  "arquivos_mudados_7d": 421,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -148,12 +148,12 @@
     "mudancas": 154
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "pasta": "tests/edge-functions/live",
     "mudancas": 116
    },
    {
-    "pasta": "tests/edge-functions/live",
-    "mudancas": 116
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 115
    },
    {
     "pasta": "src/hooks/products",
@@ -176,12 +176,12 @@
     "mudancas": 92
    },
    {
-    "pasta": "src/pages/admin",
+    "pasta": "src/components/inventory",
     "mudancas": 91
    },
    {
-    "pasta": "src/components/inventory",
-    "mudancas": 90
+    "pasta": "src/pages/admin",
+    "mudancas": 91
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 116
+    "mudancas": 115
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11480,
   "arquivos_codigo": 5761,
-  "linhas_codigo": 1093169,
+  "linhas_codigo": 1093168,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1952,7 +1952,7 @@
   },
   "src/components": {
    "arquivos": 1513,
-   "linhas": 296327
+   "linhas": 296326
   },
   "src/config": {
    "arquivos": 1,
