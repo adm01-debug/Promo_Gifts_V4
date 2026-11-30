@@ -101,6 +101,9 @@ export function KitCompositionCard({
           </div>
         )}
         <table className="w-full text-sm">
+          <caption className="sr-only">
+            Composição do kit: produto, quantidade por kit, preço unitário e total no kit
+          </caption>
           <thead>
             <tr className="border-b text-left text-xs text-muted-foreground">
               <th className="py-2 font-medium">Produto</th>

@@ -139,7 +139,7 @@ function SortableItemBadge({
         <Button
           variant="ghost"
           size="icon"
-          className="h-5 w-5"
+          className="relative h-5 w-5 before:absolute before:inset-[-12px] before:content-['']"
           onClick={() =>
             item.quantity <= 1
               ? onRemoveItem(getKitItemLineId(item))
@@ -152,7 +152,7 @@ function SortableItemBadge({
         <Button
           variant="ghost"
           size="icon"
-          className="h-5 w-5"
+          className="relative h-5 w-5 before:absolute before:inset-[-12px] before:content-['']"
           onClick={() => onUpdateQuantity(getKitItemLineId(item), item.quantity + 1)}
           aria-label="Aumentar quantidade"
         >
@@ -163,7 +163,7 @@ function SortableItemBadge({
           size="icon"
           aria-label="Fechar"
           data-testid="remove-kit-item"
-          className="h-5 w-5 text-destructive hover:text-destructive"
+          className="relative h-5 w-5 text-destructive before:absolute before:inset-[-12px] before:content-[''] hover:text-destructive"
           onClick={() => onRemoveItem(getKitItemLineId(item))}
         >
           <X className="h-3 w-3" />
