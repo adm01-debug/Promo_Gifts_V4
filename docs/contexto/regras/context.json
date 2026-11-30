@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4ea7da7d338326dd0d32a44de9370d98cdce9e96",
+  "sha": "1ed26c29f9d4250267b6c19f29770afdaee404cc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-30 22:22 UTC",
+  "generated_at": "2026-11-30 22:48 UTC",
   "files_total": 11412,
   "code_files": 9322,
-  "code_lines": 1327124
+  "code_lines": 1327132
  },
  "version": "1.3.2",
- "facts_hash": "7925514dbfac567a",
+ "facts_hash": "52f6792551f284ed",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -162700,7 +162700,7 @@
   {
    "module": "supabase/functions",
    "files": 281,
-   "lines": 52338,
+   "lines": 52346,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -535567,7 +535567,7 @@
   },
   "supabase/functions/_shared/log-safety.ts": {
    "path": "supabase/functions/_shared/log-safety.ts",
-   "lines": 53,
+   "lines": 61,
    "exports": [
     "function maskLogText",
     "function safeErrorFields",
@@ -587279,10 +587279,19 @@
   }
  },
  "git": {
-  "sha": "4ea7da7d338326dd0d32a44de9370d98cdce9e96",
+  "sha": "1ed26c29f9d4250267b6c19f29770afdaee404cc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1ed26c2",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)",
+    "files": [
+     "supabase/functions/_shared/log-safety.ts"
+    ]
+   },
    {
     "sha": "4ea7da7",
     "date": "2026-11-30",
@@ -587766,25 +587775,12 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "0b99aa9",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore: regenera baseline de policies refletindo as migrations de RLS pendentes (#4229)",
-    "files": [
-     ".security/policies-baseline.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     8
-   ],
-   [
-    ".security/policies-baseline.json",
-    3
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -587856,6 +587852,10 @@
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/infra-deploy-observabilidade-parte-2.md",
+    3
+   ],
+   [
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/infra-deploy-observabilidade.md",
     3
    ]
   ]

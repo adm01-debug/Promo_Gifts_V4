@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4ea7da7d338326dd0d32a44de9370d98cdce9e96",
+  "commit": "1ed26c29f9d4250267b6c19f29770afdaee404cc",
   "branch": "main",
-  "data_commit": "2026-11-30T19:18:25-03:00",
+  "data_commit": "2026-11-30T19:47:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1ed26c2",
+    "data": "2026-11-30",
+    "assunto": "fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)"
+   },
    {
     "sha": "4ea7da7",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "715c7c6",
     "data": "2026-11-29",
     "assunto": "fix(ia): funcoes de IA deixam de exigir LOVABLE_API_KEY para chamar o roteador (#4232)"
-   },
-   {
-    "sha": "cf2c6d9",
-    "data": "2026-11-29",
-    "assunto": "fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)"
    }
   ],
-  "arquivos_mudados_7d": 421,
+  "arquivos_mudados_7d": 422,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -188,11 +188,11 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/components/mockup",
-    "mudancas": 81
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 82
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/components/mockup",
     "mudancas": 81
    }
   ],
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11480,
   "arquivos_codigo": 5761,
-  "linhas_codigo": 1093168,
+  "linhas_codigo": 1093176,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2028,7 +2028,7 @@
   },
   "supabase/functions": {
    "arquivos": 281,
-   "linhas": 52338
+   "linhas": 52346
   },
   "tailwind.config.ts": {
    "arquivos": 1,
