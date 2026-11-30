@@ -45,7 +45,7 @@ CREATE OR REPLACE FUNCTION public.fn_quote_assert_server_price(_items jsonb)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'pg_catalog', 'public'
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
   _item jsonb;
