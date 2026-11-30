@@ -2,7 +2,7 @@
  * KitOnboardingTour — tour de 30s mostrando os 4 passos principais.
  * Controlado por flag em localStorage `kit-tour-completed`.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Sparkles, X, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -55,15 +55,18 @@ export function KitOnboardingTour({ open: openProp, onOpenChange }: KitOnboardin
     if (open) setStep(0);
   }, [open]);
 
-  const close = (value: boolean) => {
-    if (!isControlled) setOpenState(value);
-    onOpenChange?.(value);
-  };
+  const close = useCallback(
+    (value: boolean) => {
+      if (!isControlled) setOpenState(value);
+      onOpenChange?.(value);
+    },
+    [isControlled, onOpenChange],
+  );
 
-  const finish = () => {
+  const finish = useCallback(() => {
     if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY, '1');
     close(false);
-  };
+  }, [close]);
 
   useEffect(() => {
     if (!open) return;
@@ -72,8 +75,7 @@ export function KitOnboardingTour({ open: openProp, onOpenChange }: KitOnboardin
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, finish]);
 
   if (!open) return null;
 
