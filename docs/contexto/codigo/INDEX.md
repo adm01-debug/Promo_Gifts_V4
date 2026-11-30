@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b811fe318efc2f0589376ee6200c11486ac27a3c` (2026-11-30T18:33:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `079c7e33ce46128e3c3e3cba986115d83192a609` (2026-11-30T18:46:12-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11478 |
 | arquivos_codigo | 5759 |
-| linhas_codigo | 1093045 |
+| linhas_codigo | 1093048 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,7 +601,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51862 nós · 87978 arestas · 2911 comunidades · grafo do commit `b811fe31`
+- 51862 nós · 87978 arestas · 2911 comunidades · grafo do commit `079c7e33`
 - comunidades maiores: ref_components (735), vitest (717), ref_integrations (688), ref_node_child_process (495), @tanstack/react-query (470), @testing-library/react (427), ref_types (415), ref_hooks (407), react-router-dom (406), sonner (377), nav.ts (349), cors.ts (341)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -609,9 +609,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (118)
 - docs/qa/05-PROGRESSO.md (31)
-- package.json (31)
-- package-lock.json (25)
-- CHANGELOG.md (22)
+- package.json (30)
+- package-lock.json (24)
+- CHANGELOG.md (21)
 - audit/supabase-reference-catalog.temporary.json (14)
 - docs/coordenacao/conflitos-semanticos.md (13)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (12)
@@ -1205,6 +1205,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-11-30 `079c7e3` fix(a11y): área de toque de 44px no Kit Maker e legenda na tabela de Revisão (#4259)
 - 2026-11-30 `b811fe3` fix(db): recibo da migration 20261128120000 atualizado para aplicada (#4281)
 - 2026-11-30 `e252db1` chore(schema-snapshot): snapshot semanal 2026-W49 (#4272)
 - 2026-11-30 `c307d0b` chore(security): atualiza policies-baseline após rotação da partição p2026_08 (#4273)
@@ -1219,7 +1220,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `4836c28` fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)
 - 2026-11-29 `b81de50` infra: registra aplicacao da 20261128220000 (preco autoritativo do Kit Maker) (#4238)
 - 2026-11-29 `53a23a5` chore(main): release gifts-store 1.25.0 (#4187)
-- 2026-11-29 `16cc1bc` ﻿fix: bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix (#4234)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b811fe318efc2f0589376ee6200c11486ac27a3c",
+  "sha": "079c7e33ce46128e3c3e3cba986115d83192a609",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-30 21:38 UTC",
+  "generated_at": "2026-11-30 21:47 UTC",
   "files_total": 11410,
   "code_files": 9320,
-  "code_lines": 1327001
+  "code_lines": 1327004
  },
  "version": "1.3.2",
- "facts_hash": "448a61a98c0b20b8",
+ "facts_hash": "b8abdfe5cba8a786",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161074,7 +161074,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296316,
+   "lines": 296319,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -479589,7 +479589,7 @@
   },
   "src/components/kit-builder/kit-summary/KitCompositionCard.tsx": {
    "path": "src/components/kit-builder/kit-summary/KitCompositionCard.tsx",
-   "lines": 235,
+   "lines": 238,
    "exports": [
     "function KitCompositionCard"
    ],
@@ -587234,10 +587234,20 @@
   }
  },
  "git": {
-  "sha": "b811fe318efc2f0589376ee6200c11486ac27a3c",
+  "sha": "079c7e33ce46128e3c3e3cba986115d83192a609",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "079c7e3",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): área de toque de 44px no Kit Maker e legenda na tabela de Revisão (#4259)",
+    "files": [
+     "src/components/kit-builder/SelectedItemsBadges.tsx",
+     "src/components/kit-builder/kit-summary/KitCompositionCard.tsx"
+    ]
+   },
    {
     "sha": "b811fe3",
     "date": "2026-11-30",
@@ -587736,16 +587746,6 @@
     "files": [
      "scripts/drift-baseline.mjs",
      "supabase/MIGRATIONS_SYNC_LOG.md",
-     "tests/scripts/drift-baseline.test.mjs"
-    ]
-   },
-   {
-    "sha": "1f35fd4",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)",
-    "files": [
-     "scripts/drift-baseline.mjs",
      "tests/scripts/drift-baseline.test.mjs"
     ]
    }
