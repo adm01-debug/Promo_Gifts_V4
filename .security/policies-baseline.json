@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-11-29T03:11:35.656Z",
+  "generated_at": "2026-11-30T09:50:00.000Z",
   "project_ref": "doufsxqlfjyuvxuezpln",
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "2f8096fb366a319622fe584cb06c0696d9e17a3b7282126cbdefad452f552a63",
+  "sha256": "343c37ec059473d9bef073ff67655cf5ac89bb6fdb0ff0161d062ce35d8b56fd",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -8484,26 +8484,6 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "supplier_products_raw_history_p2026_08",
-      "policyname": "hist_all_service",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "ALL",
-      "qual": "true",
-      "with_check": "true"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "supplier_products_raw_history_p2026_08",
-      "policyname": "hist_select_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
       "with_check": ""
     },
     {
