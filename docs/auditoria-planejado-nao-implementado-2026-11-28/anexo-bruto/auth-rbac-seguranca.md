@@ -1,6 +1,6 @@
 # Anexo bruto — Autenticação, permissões e segurança — parte 1 de 2
 
-[Voltar ao índice](../README.md) · 416 linhas no domínio, uma por item de cada fonte, sem agrupamento.
+[Voltar ao índice](../README.md) · 460 linhas no domínio, uma por item de cada fonte, sem agrupamento.
 
 Partes: [1](auth-rbac-seguranca.md) · [2](auth-rbac-seguranca-parte-2.md)
 
