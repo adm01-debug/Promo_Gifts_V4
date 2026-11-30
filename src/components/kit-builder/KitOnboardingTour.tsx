@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Sparkles, X, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { FocusTrap } from '@/components/ui/FocusTrap';
 
 const STORAGE_KEY = 'kit-tour-completed';
 
@@ -64,6 +65,16 @@ export function KitOnboardingTour({ open: openProp, onOpenChange }: KitOnboardin
     close(false);
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') finish();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   if (!open) return null;
 
   const current = STEPS[step];
@@ -76,51 +87,53 @@ export function KitOnboardingTour({ open: openProp, onOpenChange }: KitOnboardin
       aria-label="Tour de boas-vindas do Kit Maker"
       className="fixed inset-0 z-[80] flex animate-fade-in items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
     >
-      <Card className="relative w-full max-w-md space-y-4 p-6">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute right-2 top-2 h-7 w-7"
-          onClick={finish}
-          aria-label="Fechar tour"
-        >
-          <X className="h-4 w-4" />
-        </Button>
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-primary" />
-          <h3 className="font-display text-lg font-semibold">Bem-vindo ao Kit Maker</h3>
-        </div>
-        <div className="space-y-1 rounded-lg bg-muted/40 p-4">
-          <p className="font-medium">{current.title}</p>
-          <p className="text-sm text-muted-foreground">{current.desc}</p>
-        </div>
-        <div className="flex items-center justify-between">
-          <div className="flex gap-1" role="presentation">
-            {STEPS.map((_, i) => (
-              <span
-                key={i}
-                className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-primary' : 'w-1.5 bg-muted'}`}
-              />
-            ))}
+      <FocusTrap active={open} autoFocus returnFocus className="w-full max-w-md">
+        <Card className="relative w-full space-y-4 p-6">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-2 top-2 h-7 w-7"
+            onClick={finish}
+            aria-label="Fechar tour"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            <h3 className="font-display text-lg font-semibold">Bem-vindo ao Kit Maker</h3>
           </div>
-          {step < STEPS.length - 1 ? (
-            <Button size="sm" onClick={() => setStep(step + 1)}>
-              Próximo <ArrowRight className="ml-1 h-3 w-3" />
-            </Button>
-          ) : (
-            <Button size="sm" onClick={finish}>
-              Começar
-            </Button>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={finish}
-          className="w-full text-center text-[11px] text-muted-foreground hover:underline"
-        >
-          Pular tour
-        </button>
-      </Card>
+          <div className="space-y-1 rounded-lg bg-muted/40 p-4">
+            <p className="font-medium">{current.title}</p>
+            <p className="text-sm text-muted-foreground">{current.desc}</p>
+          </div>
+          <div className="flex items-center justify-between">
+            <div className="flex gap-1" role="presentation">
+              {STEPS.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-primary' : 'w-1.5 bg-muted'}`}
+                />
+              ))}
+            </div>
+            {step < STEPS.length - 1 ? (
+              <Button size="sm" onClick={() => setStep(step + 1)}>
+                Próximo <ArrowRight className="ml-1 h-3 w-3" />
+              </Button>
+            ) : (
+              <Button size="sm" onClick={finish}>
+                Começar
+              </Button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={finish}
+            className="w-full text-center text-[11px] text-muted-foreground hover:underline"
+          >
+            Pular tour
+          </button>
+        </Card>
+      </FocusTrap>
     </div>
   );
 }
