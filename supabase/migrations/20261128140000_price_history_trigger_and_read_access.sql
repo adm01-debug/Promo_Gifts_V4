@@ -22,8 +22,9 @@
 --   C. Garante os GRANTs de SELECT para anon/authenticated na tabela e na view.
 --
 -- Não altera nenhuma coluna, nenhum dado existente e é idempotente.
-
-BEGIN;
+--
+-- Rollback: supabase/rollbacks/20261128140000_rollback.sql
+-- approved-by: adm01-debug
 
 -- ---------------------------------------------------------------------------
 -- A. Trigger real de histórico de preço
@@ -42,7 +43,7 @@ CREATE OR REPLACE FUNCTION public.fn_log_price_change()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'public'
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $fn$
 DECLARE
   v_change_type text;
@@ -130,5 +131,3 @@ GRANT SELECT ON TABLE public.v_price_history_safe TO anon, authenticated;
 
 REVOKE ALL ON FUNCTION public.fn_log_price_change() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.fn_log_price_change() TO authenticated, service_role;
-
-COMMIT;
