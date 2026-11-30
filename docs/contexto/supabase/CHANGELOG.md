@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-30 02:25 UTC
+
+- **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages_2026_12_03`
+
 ## 2026-11-29 11:16 UTC
 
 - **functions** alterado (8): `public.fn_ema_coverage_stats()`, `public.fn_ema_kpi_by_level(p_preferred_only boolean)`, `public.fn_ruptura_forecast_7_15_30()`, `public.fn_supplier_risk_breakdown(p_preferred_only boolean)`, `public.fn_variant_sparkline(p_variant_id uuid, p_days integer)`, `public.fn_whatif_scenario(p_delta_units_per_sku numeric, p_nivel_filter text, p_supplier_id uuid)`, `public.is_admin()`, `public.is_admin(_user_id uuid)`
