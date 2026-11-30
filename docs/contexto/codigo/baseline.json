@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "12229432b28bc50a55f76219c63ad994b57d3c16",
+  "commit": "e252db16c7d1b83361564b7e2b1bc0ce443394eb",
   "branch": "main",
-  "data_commit": "2026-11-30T10:29:30-03:00",
+  "data_commit": "2026-11-30T18:32:54-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "e252db1",
+    "data": "2026-11-30",
+    "assunto": "chore(schema-snapshot): snapshot semanal 2026-W49 (#4272)"
+   },
+   {
+    "sha": "c307d0b",
+    "data": "2026-11-30",
+    "assunto": "chore(security): atualiza policies-baseline após rotação da partição p2026_08 (#4273)"
+   },
    {
     "sha": "1222943",
     "data": "2026-11-30",
@@ -121,19 +131,9 @@
     "sha": "04af132",
     "data": "2026-11-28",
     "assunto": "feat(pdp): histórico de preços do produto e religa o trigger de registro (#4209)"
-   },
-   {
-    "sha": "1bb73b8",
-    "data": "2026-11-28",
-    "assunto": "docs: auditoria técnica de 20 dimensões (2026-11-28) (#4226)"
-   },
-   {
-    "sha": "39e7583",
-    "data": "2026-11-28",
-    "assunto": "fix(kit): preço do orçamento validado no servidor contra o catálogo (#4215)"
    }
   ],
-  "arquivos_mudados_7d": 471,
+  "arquivos_mudados_7d": 425,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 117
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 117
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -227,15 +227,15 @@
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11476,
+  "arquivos_total": 11478,
   "arquivos_codigo": 5759,
   "linhas_codigo": 1093045,
   "rotas": 143,
