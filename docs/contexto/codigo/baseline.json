@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e2c200483e16a4b284ba6eb06580f37fff168ac7",
+  "commit": "2b8fa7df4f4e40e0fd62cb60174473afbe40320b",
   "branch": "main",
-  "data_commit": "2026-11-29T13:21:45-03:00",
+  "data_commit": "2026-11-30T06:36:44-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "2b8fa7d",
+    "data": "2026-11-30",
+    "assunto": "fix(ci): repair-only do db-apply-migration.yml não bloqueia mais no preflight (#4253)"
+   },
    {
     "sha": "e2c2004",
     "data": "2026-11-29",
@@ -126,14 +131,9 @@
     "sha": "1f35fd4",
     "data": "2026-11-28",
     "assunto": "fix(drift): equipara SET x TO ao SET x = na comparacao de funcoes (#4224)"
-   },
-   {
-    "sha": "0709571",
-    "data": "2026-11-28",
-    "assunto": "feat(security): gate Q05 de RLS por tabela sensivel e fecha o anon em 6 tabelas (#4213)"
    }
   ],
-  "arquivos_mudados_7d": 499,
+  "arquivos_mudados_7d": 495,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 118
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 118
    },
    {
     "arquivo": "package.json",
@@ -301,18 +301,18 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 224
+    "commits": 225
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 76
+    "commits": 75
    }
   ]
  },
  "contagens": {
   "arquivos_total": 11476,
   "arquivos_codigo": 5759,
-  "linhas_codigo": 1092995,
+  "linhas_codigo": 1093045,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1728,7 +1728,7 @@
   },
   "scripts/preflight-migration-apply.mjs": {
    "arquivos": 1,
-   "linhas": 506
+   "linhas": 527
   },
   "scripts/probe-production-sitemap.py": {
    "arquivos": 1,
@@ -2212,7 +2212,7 @@
   },
   "tests/scripts": {
    "arquivos": 186,
-   "linhas": 30727
+   "linhas": 30756
   },
   "tests/search": {
    "arquivos": 1,
@@ -3086,13 +3086,13 @@
   },
   {
    "arquivo": "tests/scripts/preflight-migration-apply.test.mjs",
-   "linha": 432,
+   "linha": 461,
    "tipo": "TODO",
    "texto": ", xxx, nome) não valem; a primeira linha com nome real vale', () => {"
   },
   {
    "arquivo": "tests/scripts/preflight-migration-apply.test.mjs",
-   "linha": 433,
+   "linha": 462,
    "tipo": "TODO",
    "texto": "', 'xxx', 'nome', '...', '-']) expect(parseOptOut(`-- transaction: none\\n-- approved-by: ${v}\\n`).ap"
   },

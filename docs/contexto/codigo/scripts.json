@@ -2784,7 +2784,7 @@
   {
    "arquivo": "scripts/preflight-migration-apply.mjs",
    "descricao": "* preflight-migration-apply.mjs",
-   "linhas": 506,
+   "linhas": 527,
    "env": [],
    "npm_scripts": [],
    "workflows": [

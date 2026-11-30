@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e2c200483e16a4b284ba6eb06580f37fff168ac7",
+  "sha": "2b8fa7df4f4e40e0fd62cb60174473afbe40320b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-29 17:14 UTC",
+  "generated_at": "2026-11-30 09:38 UTC",
   "files_total": 11408,
   "code_files": 9320,
-  "code_lines": 1326942
+  "code_lines": 1326992
  },
  "version": "1.3.2",
- "facts_hash": "87d5a1d15f01d53f",
+ "facts_hash": "e25641612b0cae9d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -160774,7 +160774,7 @@
   {
    "module": "scripts",
    "files": 305,
-   "lines": 67128,
+   "lines": 67149,
    "tables": [
     "a",
     "b",
@@ -163161,7 +163161,7 @@
   {
    "module": "tests",
    "files": 1112,
-   "lines": 178181,
+   "lines": 178210,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -324153,6 +324153,18 @@
    },
    {
     "file": "tests/scripts/preflight-migration-apply.test.mjs",
+    "name": "evaluatePreflight — --repair-only (registra sem aplicar SQL)"
+   },
+   {
+    "file": "tests/scripts/preflight-migration-apply.test.mjs",
+    "name": "passa quando a versão já está no ledger (caso que repair-only existe para tratar)"
+   },
+   {
+    "file": "tests/scripts/preflight-migration-apply.test.mjs",
+    "name": "falha quando a versão NÃO está no ledger (nada para reconciliar)"
+   },
+   {
+    "file": "tests/scripts/preflight-migration-apply.test.mjs",
     "name": "CLI (sem credenciais Supabase)"
    },
    {
@@ -461256,7 +461268,7 @@
   },
   "scripts/preflight-migration-apply.mjs": {
    "path": "scripts/preflight-migration-apply.mjs",
-   "lines": 506,
+   "lines": 527,
    "exports": [
     "function detectCreateIndexWithoutConcurrently",
     "function parseOptOut",
@@ -583094,7 +583106,7 @@
   },
   "tests/scripts/preflight-migration-apply.test.mjs": {
    "path": "tests/scripts/preflight-migration-apply.test.mjs",
-   "lines": 440,
+   "lines": 469,
    "is_test": true,
    "params": [
     {
@@ -583152,6 +583164,9 @@
     "evaluatePreflight — --expect-applied (pós-aplicação)",
     "passa quando a versão já está no ledger",
     "falha quando a versão NÃO está no ledger",
+    "evaluatePreflight — --repair-only (registra sem aplicar SQL)",
+    "passa quando a versão já está no ledger (caso que repair-only existe para tratar)",
+    "falha quando a versão NÃO está no ledger (nada para reconciliar)",
     "CLI (sem credenciais Supabase)",
     "exit 2 sem --version",
     "degrada para static-pass (exit 0) com --version mas sem credenciais",
@@ -587111,10 +587126,21 @@
   }
  },
  "git": {
-  "sha": "e2c200483e16a4b284ba6eb06580f37fff168ac7",
+  "sha": "2b8fa7df4f4e40e0fd62cb60174473afbe40320b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "2b8fa7d",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(ci): repair-only do db-apply-migration.yml não bloqueia mais no preflight (#4253)",
+    "files": [
+     ".github/workflows/db-apply-migration.yml",
+     "scripts/preflight-migration-apply.mjs",
+     "tests/scripts/preflight-migration-apply.test.mjs"
+    ]
+   },
    {
     "sha": "e2c2004",
     "date": "2026-11-29",
@@ -587622,15 +587648,6 @@
      "docs/testing/DETERMINISTIC_TEST_DATA_STRATEGY.md",
      "tests/factory/factory.test.ts",
      "tests/factory/index.ts"
-    ]
-   },
-   {
-    "sha": "118ea1d",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(dropbox): tipo do invokeEdge em listFiles inclui cursor e has_more (#4219)",
-    "files": [
-     "src/hooks/intelligence/useDropboxFiles.ts"
     ]
    }
   ],

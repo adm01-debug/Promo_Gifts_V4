@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): repair-only do db-apply-migration.yml não bloqueia mais no preflight (#4253)",
    "docs(auditoria): incorpora auditoria técnica de 2026-11-28 (24ª fonte) (#4249)",
    "docs(auditoria): planejado × implementado — versão completa (2026-11-28/29) (#4248)",
    "fix(ci): registra as 8 views SECURITY DEFINER revisadas no gate do linter (#4246)",
-   "chore(p0): ativa as 3 ultimas guardas de RLS como assercao de contrato (#4243)",
-   "fix(e40): normaliza RETURNS public.* no filtro de drift (#4240)"
+   "chore(p0): ativa as 3 ultimas guardas de RLS como assercao de contrato (#4243)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
