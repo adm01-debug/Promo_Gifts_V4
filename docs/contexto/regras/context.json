@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "99b8c79f88a4169f71ca987c9d2e542b6749e4f4",
+  "sha": "12229432b28bc50a55f76219c63ad994b57d3c16",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-11-30 09:42 UTC",
+  "generated_at": "2026-11-30 14:18 UTC",
   "files_total": 11408,
   "code_files": 9320,
   "code_lines": 1326992
@@ -587126,10 +587126,19 @@
   }
  },
  "git": {
-  "sha": "99b8c79f88a4169f71ca987c9d2e542b6749e4f4",
+  "sha": "12229432b28bc50a55f76219c63ad994b57d3c16",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1222943",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#4276)",
+    "files": [
+     "AGENTS.md"
+    ]
+   },
    {
     "sha": "99b8c79",
     "date": "2026-11-30",
@@ -587634,18 +587643,6 @@
      "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
      "supabase/rollbacks/20261128211500_rollback.sql"
     ]
-   },
-   {
-    "sha": "363a1b9",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: tipa cursor/has_more do dropbox-list (corrige typecheck quebrado em main) (#4218)",
-    "files": [
-     "analise-prs/dossies/pr-3333.md",
-     "analise-prs/dossies/pr-3339.md",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "src/hooks/intelligence/useDropboxFiles.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -587655,7 +587652,7 @@
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    6
+    5
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",

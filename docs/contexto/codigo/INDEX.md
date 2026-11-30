@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `99b8c79f88a4169f71ca987c9d2e542b6749e4f4` (2026-11-30T06:41:03-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `12229432b28bc50a55f76219c63ad994b57d3c16` (2026-11-30T10:29:30-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,13 +601,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51861 nós · 87977 arestas · 2937 comunidades · grafo do commit `99b8c79f`
-- comunidades maiores: react (602), ref_integrations (576), lucide-react (460), ref_node_child_process (422), ref_hooks (416), vitest (415), @testing-library/react (412), @tanstack/react-query (383), cors.ts (337), gotoAndSettle (337), ref_node_url (328), ref_types (319)
+- 51862 nós · 87978 arestas · 2911 comunidades · grafo do commit `12229432`
+- comunidades maiores: ref_components (735), vitest (717), ref_integrations (688), ref_node_child_process (495), @tanstack/react-query (470), @testing-library/react (427), ref_types (415), ref_hooks (407), react-router-dom (406), sonner (377), nav.ts (349), cors.ts (341)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (119)
+- supabase/MIGRATIONS_SYNC_LOG.md (118)
 - docs/qa/05-PROGRESSO.md (31)
 - package.json (31)
 - package-lock.json (25)
@@ -1036,7 +1036,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/BRANCH_PROTECTION_SETUP.md` — Como ligar Branch Protection em `main` (5 minutos) (138 linhas)
 - `.github/PULL_REQUEST_TEMPLATE.md` (112 linhas)
 - `.github/SENTINEL_CHANGELOG.md` — Sentinel Changelog (188 linhas)
-- `AGENTS.md` — AGENTS.md — Promo Gifts V4 (111 linhas)
+- `AGENTS.md` — AGENTS.md — Promo Gifts V4 (123 linhas)
 - `CHANGELOG.md` — Changelog (2739 linhas)
 - `CI_PROVA_P33.md` — CI_PROVA_P33.md — Prova Final de Conclusão CI (Sessão P33, 2026-10-30) (97 linhas)
 - `CLAUDE.md` (2 linhas)
@@ -1205,6 +1205,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-11-30 `1222943` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#4276)
 - 2026-11-30 `99b8c79` docs: recibo de aplicação — 20261128120000 (E15) (#4271)
 - 2026-11-30 `2b8fa7d` fix(ci): repair-only do db-apply-migration.yml não bloqueia mais no preflight (#4253)
 - 2026-11-29 `e2c2004` docs(auditoria): incorpora auditoria técnica de 2026-11-28 (24ª fonte) (#4249)
@@ -1219,7 +1220,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `715c7c6` fix(ia): funcoes de IA deixam de exigir LOVABLE_API_KEY para chamar o roteador (#4232)
 - 2026-11-29 `cf2c6d9` fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)
 - 2026-11-29 `4fad8ec` fix: restaura TO authenticated nas policies de saved_stock_views (#4236)
-- 2026-11-29 `de29e34` fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
