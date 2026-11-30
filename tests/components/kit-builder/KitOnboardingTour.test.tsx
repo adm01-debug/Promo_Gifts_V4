@@ -16,4 +16,14 @@ describe('KitOnboardingTour', () => {
     expect(window.localStorage.getItem('kit-tour-completed')).toBe('1');
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it('closes on Escape and persists completion, same as finishing the tour', () => {
+    const onOpenChange = vi.fn();
+    render(<KitOnboardingTour open onOpenChange={onOpenChange} />);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(window.localStorage.getItem('kit-tour-completed')).toBe('1');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
 });

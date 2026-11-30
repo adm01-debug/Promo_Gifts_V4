@@ -28,8 +28,15 @@
  * Com `--expect-applied` (modo pós-aplicação, chamado pelo job `post-check`):
  *   inverte a checagem 2 — falha se `version` NÃO estiver no ledger.
  *
+ * Com `--repair-only` (job `preflight` quando `inputs.mode == 'repair-only'`):
+ *   a checagem 2 exige que `version` JÁ ESTEJA no ledger (repair-only só
+ *   registra uma migration que foi aplicada fora do workflow; "ainda não
+ *   aplicada" é erro, não "já aplicada" — E015/E051. Antes desta flag, o
+ *   preflight padrão bloqueava QUALQUER repair-only com "reaplicação
+ *   bloqueada", inclusive o caso que o modo existe para tratar.)
+ *
  * Uso:
- *   node scripts/preflight-migration-apply.mjs --version=<version> [--require-live] [--expect-applied]
+ *   node scripts/preflight-migration-apply.mjs --version=<version> [--require-live] [--expect-applied|--repair-only]
  *
  * Exit codes: 0 (passed/static-pass), 1 (failed), 2 (inconclusive/erro).
  */
@@ -218,6 +225,7 @@ export function detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut = false
 const argv = process.argv.slice(2);
 const REQUIRE_LIVE = shouldRequireLive(argv);
 const EXPECT_APPLIED = argv.includes('--expect-applied');
+const REPAIR_ONLY = argv.includes('--repair-only');
 const versionArg = argv.find((a) => a.startsWith('--version='));
 const VERSION = versionArg ? versionArg.slice('--version='.length) : null;
 
@@ -320,7 +328,7 @@ export function detectExtensionWithoutSchema(sqlContent) {
  * (arquivos encontrados, conteúdo do arquivo, presença no ledger). Sem I/O,
  * testável por mutação (mesmo padrão de computeViolations em E22).
  */
-export function evaluatePreflight({ version, files, sqlContent, isInLedger, expectApplied, rollbackExists = undefined }) {
+export function evaluatePreflight({ version, files, sqlContent, isInLedger, expectApplied, repairOnly = false, rollbackExists = undefined }) {
   const problems = [];
 
   if (!VERSION_RE.test(version || '')) {
@@ -351,6 +359,17 @@ export function evaluatePreflight({ version, files, sqlContent, isInLedger, expe
   if (expectApplied) {
     if (!isInLedger) {
       problems.push(`version ${version} ainda NÃO aparece em supabase_migrations.schema_migrations após a aplicação.`);
+    }
+  } else if (repairOnly) {
+    // E051/E015: repair-only só registra no ledger uma migration que já foi
+    // aplicada fora do workflow. "Já está no ledger" é o caso esperado, não
+    // um erro — o contrário (ainda não aplicada) é que bloqueia, pois não há
+    // o que reconciliar.
+    if (!isInLedger) {
+      problems.push(
+        `version ${version} NÃO está em supabase_migrations.schema_migrations — repair-only só registra ` +
+        'uma migration que já foi aplicada fora do workflow. Use mode=apply se ela ainda não foi aplicada.',
+      );
     }
   } else if (isInLedger) {
     problems.push(`version ${version} já está em supabase_migrations.schema_migrations — reaplicação bloqueada.`);
@@ -460,6 +479,7 @@ async function main() {
     sqlContent,
     isInLedger,
     expectApplied: EXPECT_APPLIED,
+    repairOnly: REPAIR_ONLY,
   });
 
   const details = {
@@ -469,6 +489,7 @@ async function main() {
     nonTransactionalDdl: result.nonTransactionalDdl,
     warnings: result.warnings,
     expectApplied: EXPECT_APPLIED,
+    repairOnly: REPAIR_ONLY,
   };
 
   if (!result.ok) {
