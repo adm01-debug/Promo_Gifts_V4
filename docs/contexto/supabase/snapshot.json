@@ -243026,7 +243026,8 @@
       },
       {
         "name": "drop_public_read_component_media",
-        "statements": null,
+        "statements": 1,
+        "statements_sha": "18c7f7efc948c500",
         "version": "20261128120000"
       },
       {

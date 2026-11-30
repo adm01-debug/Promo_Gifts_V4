@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-30 10:19 UTC
+
+- **migrations** alterado (1): `20261128120000_drop_public_read_component_media`
+
 ## 2026-11-30 04:23 UTC
 
 - **colunas** removido (7): `public.supplier_products_raw_history_p2026_08.captured_at`, `public.supplier_products_raw_history_p2026_08.content_hash`, `public.supplier_products_raw_history_p2026_08.id`, `public.supplier_products_raw_history_p2026_08.raw_data`, `public.supplier_products_raw_history_p2026_08.raw_id`, `public.supplier_products_raw_history_p2026_08.supplier_id`, `public.supplier_products_raw_history_p2026_08.supplier_reference`
