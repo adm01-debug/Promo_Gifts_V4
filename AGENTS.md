@@ -5,6 +5,18 @@ Regras do dono para qualquer agente de IA (Claude, Codex, Devin…). Este arquiv
 texto-mestre em `docs/agentes/regras-de-trabalho.md`. Responda em PT-BR. O dono não é dev: decide negócio;
 o agente executa. Princípio: qualidade + velocidade, mínimo de tokens.
 
+## Onde fica o código nesta máquina (regra do dono)
+
+- Clone oficial: `~/projetos/Promo_Gifts_V4`. **Não trabalhe nele**: pode ser espelho da `main`, sobrescrito por rotina automática.
+- Trabalho local: **worktree em `~/projetos/_worktrees/Promo_Gifts_V4/<nome-curto>`**:
+  `git -C ~/projetos/Promo_Gifts_V4 worktree add ~/projetos/_worktrees/Promo_Gifts_V4/<nome> -b <branch> origin/main`
+- **Proibido** criar clone ou worktree em `/tmp` (some no reboot), `~/` solto, `~/work`, `~/tmp`,
+  `~/hermes-workspaces`, `C:\`, `C:\Temp`, `D:\` ou dentro de pastas de app (`.copilot`, `.codex`).
+  Pasta fora do lugar se perde ou faz outro agente refazer o trabalho. No Claude Code um hook recusa
+  esses comandos; um vigia diário resgata para o repo oficial o que ficar fora do lugar.
+- Ao terminar: push da branch, PR e `git worktree remove <pasta>`. Não deixe commit só local.
+- Sessão de nuvem (cada sessão com o próprio clone) não usa esta máquina: branch nova basta.
+
 ## Projeto
 - Repo `adm01-debug/Promo_Gifts_V4`. Merge em `main` = produção (deploy Vercel).
 - Stack: React + TypeScript + Vite + Supabase (PG17). Node em `.nvmrc`, npm.
