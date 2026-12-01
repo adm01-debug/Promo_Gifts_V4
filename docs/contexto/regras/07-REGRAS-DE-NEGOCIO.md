@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf3cbd3c9f` · branch `main` · 2026-12-01 05:53 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `82561ac029` · branch `main` · 2026-12-01 06:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5994,7 +5994,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `NOVELTY_FRESH_DAYS` | `5` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_EXPIRING_SOON_DAYS` | `7` | `src/hooks/products/novelty-core.ts` |
 | `ITEMS_PER_PAGE` | `500` | `src/hooks/products/useCatalogState.helpers.ts` |
-| … +456 linhas — lista completa em `context.json` | | |
+| … +457 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6910,7 +6910,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24280 testes em 2422 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24288 testes em 2423 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7214,7 +7214,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
 | `tests/integration/freight-quest/quote-freight-integration.test.ts` | 20 | quote-sync — integração com frete · sync_quote com shipping_type=fob_pre → total inclui frete · sync_quote com shipping_type=cif → total NÃO inclui frete · quoteId inválido (não-UUID) → 400 validation error … |
 | `tests/lib/rbac-permissions.test.ts` | 20 | RBAC Permission Matrix · admin · has access to everything · manager … |
-| … +2122 linhas — lista completa em `context.json` | | |
+| … +2123 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

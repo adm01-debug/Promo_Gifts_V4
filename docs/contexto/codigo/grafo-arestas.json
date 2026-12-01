@@ -15939,7 +15939,8 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/_shared/external-fetch.ts": [
-   "supabase/functions/_shared/circuit-breaker.ts"
+   "supabase/functions/_shared/circuit-breaker.ts",
+   "supabase/functions/_shared/ssrf-guard.ts"
   ],
   "supabase/functions/_shared/security_audit_test.ts": [
    "supabase/functions/_shared/security.ts"
@@ -16012,6 +16013,7 @@
    "supabase/functions/_shared/structured-logger.ts"
   ],
   "supabase/functions/bitrix-sync/handler_characterization_test.ts": [
+   "supabase/functions/_shared/external-fetch.ts",
    "supabase/functions/bitrix-sync/index.ts"
   ],
   "supabase/functions/bitrix-sync/index.ts": [

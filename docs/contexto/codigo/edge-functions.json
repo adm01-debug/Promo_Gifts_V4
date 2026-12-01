@@ -96,6 +96,7 @@
   "supabase/functions/_shared/external-db-config.ts",
   "supabase/functions/_shared/external-db-telemetry.test.ts",
   "supabase/functions/_shared/external-db-telemetry.ts",
+  "supabase/functions/_shared/external-fetch.test.ts",
   "supabase/functions/_shared/external-fetch.ts",
   "supabase/functions/_shared/json-parser.ts",
   "supabase/functions/_shared/kill_switch.test.ts",
@@ -365,7 +366,7 @@
    "nome": "bitrix-sync",
    "entrada": "supabase/functions/bitrix-sync/index.ts",
    "arquivos": 2,
-   "linhas": 718,
+   "linhas": 724,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

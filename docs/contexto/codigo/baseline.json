@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf3cbd3c9fee16c736bcde6c93b53bec6855e5cd",
+  "commit": "82561ac029ae2577b5f44c773b097e2c38d0931b",
   "branch": "main",
-  "data_commit": "2026-12-01T02:51:32-03:00",
+  "data_commit": "2026-12-01T02:59:03-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "82561ac",
+    "data": "2026-12-01",
+    "assunto": "fix(edge-fn): fetchWithBreaker bloqueia SSRF e revalida cada redirect (#4320)"
+   },
    {
     "sha": "cf3cbd3",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "68ea0e2",
     "data": "2026-11-30",
     "assunto": "feat(test): auditoria axe-core do KitOnboardingTour (#4279)"
-   },
-   {
-    "sha": "ffef837",
-    "data": "2026-11-30",
-    "assunto": "fix(simulation): guarda de hidratação em useSimulatorPreferences (#4278)"
    }
   ],
-  "arquivos_mudados_7d": 441,
+  "arquivos_mudados_7d": 444,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 82
+    "mudancas": 84
    },
    {
     "pasta": "src/components/mockup",
@@ -282,10 +282,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/lib/freight/index.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/lib/rbac/route-matrix.ts",
     "mudancas": 4
    },
@@ -296,23 +292,27 @@
    {
     "arquivo": "src/pages/quotes/QuoteBuilderPage.tsx",
     "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 231
+    "commits": 232
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 69
+    "commits": 68
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11495,
-  "arquivos_codigo": 5763,
-  "linhas_codigo": 1093434,
+  "arquivos_total": 11496,
+  "arquivos_codigo": 5764,
+  "linhas_codigo": 1093621,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 536,
   "migrations": 3162,
   "cron_jobs": 122,
-  "testes": 2756,
+  "testes": 2757,
   "workflows": 90,
   "scripts": 289,
   "docs_md": 1574
@@ -2027,8 +2027,8 @@
    "linhas": 9260
   },
   "supabase/functions": {
-   "arquivos": 281,
-   "linhas": 52372
+   "arquivos": 282,
+   "linhas": 52559
   },
   "tailwind.config.ts": {
    "arquivos": 1,

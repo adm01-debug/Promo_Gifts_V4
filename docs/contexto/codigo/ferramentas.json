@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5279)",
+   "TypeScript (5280)",
    "SQL (3574)",
    "Markdown (1574)",
    "JavaScript (471)",
@@ -5237,6 +5237,10 @@
    },
    {
     "host": "n8n.empresa.com",
+    "arquivos": 1
+   },
+   {
+    "host": "n8n.interno.test",
     "arquivos": 1
    },
    {

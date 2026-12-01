@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cf3cbd3c9fee16c736bcde6c93b53bec6855e5cd",
+  "sha": "82561ac029ae2577b5f44c773b097e2c38d0931b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 05:53 UTC",
-  "files_total": 11427,
-  "code_files": 9336,
-  "code_lines": 1328043
+  "generated_at": "2026-12-01 06:00 UTC",
+  "files_total": 11428,
+  "code_files": 9337,
+  "code_lines": 1328230
  },
  "version": "1.3.2",
- "facts_hash": "a5049bfe845e6a0b",
+ "facts_hash": "9d02b90272a7deab",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1144,7 +1144,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3574,
-   ".ts": 3222,
+   ".ts": 3223,
    ".tsx": 2057,
    ".mjs": 464,
    ".py": 18,
@@ -162775,8 +162775,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 281,
-   "lines": 52372,
+   "files": 282,
+   "lines": 52559,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -162884,7 +162884,7 @@
     "external-db-cache.ts: getCached, setCache",
     "external-db-config.ts: ResourceGroup, Operation, ALLOWED_RPCS, PRODUCT_TABLES, PRODUCT_VIEWS, COMPANY_TABLES",
     "external-db-telemetry.ts: SLOW_QUERY_THRESHOLD_MS, VERY_SLOW_QUERY_THRESHOLD_MS, ErrorKind, TelemetryMeta, detectPlatformFailure, classifyErrorKind",
-    "external-fetch.ts: CircuitOpenError, InsecureUrlError, fetchWithBreaker, circuitOpenResponse",
+    "external-fetch.ts: CircuitOpenError, InsecureUrlError, SsrfBlockedError, __setSsrfResolverForTests, fetchWithBreaker, circuitOpenResponse",
     "json-parser.ts: extractAndParseAIJSON, safeJson",
     "kill_switch.ts: assertSwitchEnabled",
     "log-safety.ts: maskLogText, safeErrorFields, safeCount",
@@ -162961,6 +162961,7 @@
     "supabase/functions/_shared/external-db-config.ts",
     "supabase/functions/_shared/external-db-telemetry.test.ts",
     "supabase/functions/_shared/external-db-telemetry.ts",
+    "supabase/functions/_shared/external-fetch.test.ts",
     "supabase/functions/_shared/external-fetch.ts",
     "supabase/functions/_shared/json-parser.ts",
     "supabase/functions/_shared/kill_switch.test.ts",
@@ -163015,8 +163016,7 @@
     "supabase/functions/_shared/contracts/schemas/webhook-inbound.test.ts",
     "supabase/functions/_shared/contracts/schemas/webhook-inbound.ts",
     "supabase/functions/ai-recommendations/index.ts",
-    "supabase/functions/ai-recommendations/kill_switch_contract_test.ts",
-    "supabase/functions/analyze-logo-colors/index.ts"
+    "supabase/functions/ai-recommendations/kill_switch_contract_test.ts"
    ]
   },
   {
@@ -213911,6 +213911,11 @@
     "file": "supabase/functions/_shared/external-db-cache.ts",
     "name": "DEFAULT_TTL_MS",
     "value": "10"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.ts",
+    "name": "MAX_REDIRECTS",
+    "value": "5"
    },
    {
     "file": "supabase/functions/_shared/external-fetch.ts",
@@ -283880,6 +283885,38 @@
    {
     "file": "supabase/functions/_shared/external-db-telemetry.test.ts",
     "name": "classifyErrorKind: fallback unknown"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.test.ts",
+    "name": "bloqueia metadata cloud 169.254.169.254 sem chamar fetch"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.test.ts",
+    "name": "bloqueia localhost sem chamar fetch"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.test.ts",
+    "name": "bloqueia host publico cujo DNS resolve para IP interno"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.test.ts",
+    "name": "host publico passa e usa redirect manual"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.test.ts",
+    "name": "redirect para metadata cloud e bloqueado antes do segundo fetch"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.test.ts",
+    "name": "redirect para host publico continua sendo seguido (image-proxy/CDN)"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.test.ts",
+    "name": "303 vira GET sem corpo e Authorization sai ao trocar de origem"
+   },
+   {
+    "file": "supabase/functions/_shared/external-fetch.test.ts",
+    "name": "redirect explicito do chamador e respeitado"
    },
    {
     "file": "supabase/functions/_shared/kill_switch.test.ts",
@@ -535691,12 +535728,29 @@
    "doc": "supabase/functions/_shared/external-db-telemetry.ts Query performance telemetry for external-db-bridge",
    "uses_service_role": true
   },
+  "supabase/functions/_shared/external-fetch.test.ts": {
+   "path": "supabase/functions/_shared/external-fetch.test.ts",
+   "lines": 116,
+   "is_test": true,
+   "tests": [
+    "bloqueia metadata cloud 169.254.169.254 sem chamar fetch",
+    "bloqueia localhost sem chamar fetch",
+    "bloqueia host publico cujo DNS resolve para IP interno",
+    "host publico passa e usa redirect manual",
+    "redirect para metadata cloud e bloqueado antes do segundo fetch",
+    "redirect para host publico continua sendo seguido (image-proxy/CDN)",
+    "303 vira GET sem corpo e Authorization sai ao trocar de origem",
+    "redirect explicito do chamador e respeitado"
+   ]
+  },
   "supabase/functions/_shared/external-fetch.ts": {
    "path": "supabase/functions/_shared/external-fetch.ts",
-   "lines": 114,
+   "lines": 179,
    "exports": [
     "class CircuitOpenError",
     "class InsecureUrlError",
+    "class SsrfBlockedError",
+    "function __setSsrfResolverForTests",
     "function fetchWithBreaker",
     "function circuitOpenResponse"
    ],
@@ -535704,6 +535758,10 @@
     "ALLOW_HTTP_FETCH"
    ],
    "params": [
+    {
+     "name": "MAX_REDIRECTS",
+     "value": "5"
+    },
     {
      "name": "DEFAULT_FETCH_TIMEOUT_MS",
      "value": "10"
@@ -537715,7 +537773,7 @@
   },
   "supabase/functions/bitrix-sync/handler_characterization_test.ts": {
    "path": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-   "lines": 446,
+   "lines": 452,
    "status_values": [
     {
      "field": "role",
@@ -587569,10 +587627,21 @@
   }
  },
  "git": {
-  "sha": "cf3cbd3c9fee16c736bcde6c93b53bec6855e5cd",
+  "sha": "82561ac029ae2577b5f44c773b097e2c38d0931b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "82561ac",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(edge-fn): fetchWithBreaker bloqueia SSRF e revalida cada redirect (#4320)",
+    "files": [
+     "supabase/functions/_shared/external-fetch.test.ts",
+     "supabase/functions/_shared/external-fetch.ts",
+     "supabase/functions/bitrix-sync/handler_characterization_test.ts"
+    ]
+   },
    {
     "sha": "cf3cbd3",
     "date": "2026-12-01",
@@ -587871,25 +587940,6 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "e252db1",
-    "date": "2026-11-30",
-    "author": "github-actions[bot]",
-    "subject": "chore(schema-snapshot): snapshot semanal 2026-W49 (#4272)",
-    "files": [
-     "docs/db/BACKUP_CHECKSUMS_2026-11-27.txt",
-     "docs/db/BACKUP_CHECKSUMS_2026-11-30.txt",
-     "docs/db/BACKUP_SCHEMA_ONLY_2026-11-30.sql",
-     "docs/db/LEDGER_DATA_2026-11-30.sql",
-     "supabase/baseline/20261129030000_baseline_schema.sql",
-     "supabase/baseline/20261129030000_cron_jobs.json",
-     "supabase/baseline/20261129030000_event_triggers.json",
-     "supabase/baseline/20261129030000_ledger_versions.json",
-     "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-     "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-     "supabase/migrations-snapshot/SNAPSHOT_META.json"
-    ]
    }
   ],
   "hot_files": [
@@ -587916,6 +587966,18 @@
    [
     ".security/policies-baseline.json",
     2
+   ],
+   [
+    "supabase/functions/_shared/external-fetch.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/external-fetch.ts",
+    1
+   ],
+   [
+    "supabase/functions/bitrix-sync/handler_characterization_test.ts",
+    1
    ],
    [
     "src/hooks/kit-builder/useKitBuilderTransformers.ts",
@@ -587959,18 +588021,6 @@
    ],
    [
     "src/components/auth/ForgotPasswordForm.tsx",
-    1
-   ],
-   [
-    "src/components/providers/AppBootstrap.tsx",
-    1
-   ],
-   [
-    "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
-    1
-   ],
-   [
-    "src/hooks/auth/usePasswordResetRequests.ts",
     1
    ]
   ]
