@@ -182,14 +182,34 @@ jobs:
             | jq -r '.[]' \
             | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
 
-  deploy:
-    name: Deploy ${{ matrix.fn }}
+  approve:
+    # E34: deploy em produção exige aprovação do environment — UMA vez por
+    # run. Antes o `environment` ficava em cada job da matriz e o GitHub
+    # pedia aprovação de novo a cada lote (run 46644261269: 111 jobs, 49
+    # aprovações, 40 min parado). Este job só registra a aprovação; a matriz
+    # depende dele via `needs` e não declara environment. O segredo usado no
+    # deploy (SUPABASE_ACCESS_TOKEN) é do repo, não do environment.
+    name: Aprovar deploy em produção
     needs: list-functions
     if: ${{ !inputs.dry_run && needs.list-functions.outputs.count != '0' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    # E34: deploy em produção exige aprovação do environment
+    timeout-minutes: 5
     environment: production
+    steps:
+      - name: Registrar aprovação
+        env:
+          DETECT_COUNT: ${{ needs.list-functions.outputs.count }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "✅ Deploy de $DETECT_COUNT função(ões) aprovado em production (disparado por $ACTOR)." >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy ${{ matrix.fn }}
+    needs: [list-functions, approve]
+    if: ${{ !inputs.dry_run && needs.list-functions.outputs.count != '0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # E34: aprovação única no job `approve` acima (sem environment aqui).
     strategy:
       fail-fast: false
       max-parallel: 4
