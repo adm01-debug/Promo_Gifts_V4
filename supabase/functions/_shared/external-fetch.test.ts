@@ -90,7 +90,7 @@ Deno.test("redirect para host publico continua sendo seguido (image-proxy/CDN)",
 
 Deno.test("303 vira GET sem corpo e Authorization sai ao trocar de origem", async () => {
   const f = stubFetch((url) =>
-    url.startsWith("https://api.example.com") ? redirectTo("https://other.example.org/r", 303) : new Response("ok")
+    new URL(url).origin === "https://api.example.com" ? redirectTo("https://other.example.org/r", 303) : new Response("ok")
   );
   try {
     await fetchWithBreaker("t-303", "https://api.example.com/v1", {

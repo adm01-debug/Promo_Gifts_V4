@@ -12,6 +12,12 @@
  * deno test --allow-env --allow-net supabase/functions/bitrix-sync/handler_characterization_test.ts
  */
 
+import { __setSsrfResolverForTests } from "../_shared/external-fetch.ts";
+
+// fetchWithBreaker valida o destino contra SSRF resolvendo o DNS; os hosts
+// simulados (.invalid) não resolvem, então o teste injeta um IP público.
+__setSsrfResolverForTests(() => Promise.resolve(["93.184.216.34"]));
+
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
