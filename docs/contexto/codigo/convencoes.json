@@ -23,7 +23,7 @@
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1100)",
+   "tests/ (1101)",
    "co-localizado (__tests__) (815)",
    "e2e/ (636)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)",
    "chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)",
    "chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)",
    "fix(kit): personalização sem preço não vira R$ 0 no total do kit (#4338)",
-   "fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)",
-   "fix(edge-fn): contexto da chave por requisição, sem variável global (#4335)"
+   "fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

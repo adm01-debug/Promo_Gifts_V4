@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c9e5050c680ca8af80ec3ab82742838c7cef4fa2",
+  "commit": "aaaefbc24d4c1a79e12d04cb70b4c2673d55cbff",
   "branch": "main",
-  "data_commit": "2026-12-01T04:20:30-03:00",
+  "data_commit": "2026-12-01T05:20:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "aaaefbc",
+    "data": "2026-12-01",
+    "assunto": "chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)"
+   },
    {
     "sha": "c9e5050",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "5381ccf",
     "data": "2026-11-30",
     "assunto": "fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)"
-   },
-   {
-    "sha": "491d5e2",
-    "data": "2026-11-30",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)"
    }
   ],
-  "arquivos_mudados_7d": 485,
+  "arquivos_mudados_7d": 488,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -211,11 +211,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11517,
-  "arquivos_codigo": 5767,
-  "linhas_codigo": 1094179,
+  "arquivos_total": 11520,
+  "arquivos_codigo": 5768,
+  "linhas_codigo": 1094559,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,10 +324,10 @@
   "tabelas": 536,
   "migrations": 3171,
   "cron_jobs": 122,
-  "testes": 2759,
+  "testes": 2760,
   "workflows": 90,
   "scripts": 289,
-  "docs_md": 1574
+  "docs_md": 1575
  },
  "por_pasta": {
   ".github/scripts": {
@@ -2243,8 +2243,8 @@
    "linhas": 37
   },
   "tests/sql": {
-   "arquivos": 5,
-   "linhas": 850
+   "arquivos": 6,
+   "linhas": 1230
   },
   "tests/ssot": {
    "arquivos": 8,

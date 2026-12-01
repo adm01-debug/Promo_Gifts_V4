@@ -4,8 +4,8 @@
  "stack": {
   "linguagens": [
    "TypeScript (5283)",
-   "SQL (3592)",
-   "Markdown (1574)",
+   "SQL (3593)",
+   "Markdown (1575)",
    "JavaScript (471)",
    "JSON (145)",
    "YAML (118)",
@@ -275,6 +275,7 @@
    "test:cnpj": "TZ=America/Sao_Paulo vitest run src/utils/masks.test.ts src/utils/cnpj-schema.test.ts \"src/utils/__tests__/cnpj-\" src/components/__tests__/cnpj-render.test.tsx",
    "test:contract": "node scripts/contract-testing.mjs",
    "test:coverage": "TZ=America/Sao_Paulo vitest run --coverage",
+   "test:custom-kits-rls:postgres": "python3 tests/sql/custom-kits-rls/run-tests.py --output-dir work/custom-kits-rls-sql",
    "test:deploy-gate": "TZ=America/Sao_Paulo vitest run tests/contracts/migrated-endpoints.contract.test.ts src/lib/theme-presets.test.ts tests/components/products/ProductSparkline.labels.test.tsx --reporter=dot",
    "test:device-trust:postgres": "python3 tests/sql/device-trust/run-tests.py --output-dir work/device-trust-sql",
    "test:e2e": "npx playwright test --grep-invert @smoke && npx playwright test e2e/product-card-click.spec.ts --project=chromium-public --project=mobile-chrome",
