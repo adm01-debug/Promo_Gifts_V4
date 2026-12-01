@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "82561ac029ae2577b5f44c773b097e2c38d0931b",
+  "commit": "127939bd1648ef24414f0e34fc0f47f609b10797",
   "branch": "main",
-  "data_commit": "2026-12-01T02:59:03-03:00",
+  "data_commit": "2026-12-01T02:59:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "127939b",
+    "data": "2026-12-01",
+    "assunto": "fix(quotes): bloqueia exclusão de orçamento aprovado ou convertido no banco (#4321)"
+   },
+   {
+    "sha": "bfb7204",
+    "data": "2026-12-01",
+    "assunto": "fix(security): revoga EXECUTE de authenticated em zapp_catalog_stats (#4319)"
+   },
+   {
+    "sha": "5f435eb",
+    "data": "2026-12-01",
+    "assunto": "fix(db): mudança de papel em user_roles volta a ser auditada (#4318)"
+   },
+   {
+    "sha": "49635d7",
+    "data": "2026-12-01",
+    "assunto": "fix(security): PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo (#4317)"
+   },
+   {
+    "sha": "0027393",
+    "data": "2026-12-01",
+    "assunto": "fix(security): authenticated deixa de ler integration_credentials.secret_value (#4315)"
+   },
    {
     "sha": "82561ac",
     "data": "2026-12-01",
@@ -106,38 +131,13 @@
     "sha": "5fb71fe",
     "data": "2026-11-30",
     "assunto": "fix(db): receive-crm-callback reprocessa retry do CRM após erro transiente (#4283)"
-   },
-   {
-    "sha": "1ed26c2",
-    "data": "2026-11-30",
-    "assunto": "fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)"
-   },
-   {
-    "sha": "4ea7da7",
-    "data": "2026-11-30",
-    "assunto": "fix(a11y): label no input de quantidade em Estoque (#4251)"
-   },
-   {
-    "sha": "ed8199f",
-    "data": "2026-11-30",
-    "assunto": "fix(kit-builder): confete do Kit Maker dispara só na transição para válido (#4277)"
-   },
-   {
-    "sha": "23dcd58",
-    "data": "2026-11-30",
-    "assunto": "fix(test): reabilita SidebarFocusVisible.test.ts (#4280)"
-   },
-   {
-    "sha": "68ea0e2",
-    "data": "2026-11-30",
-    "assunto": "feat(test): auditoria axe-core do KitOnboardingTour (#4279)"
    }
   ],
-  "arquivos_mudados_7d": 444,
+  "arquivos_mudados_7d": 459,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 394
+    "mudancas": 377
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -148,12 +148,12 @@
     "mudancas": 154
    },
    {
-    "pasta": "tests/edge-functions/live",
-    "mudancas": 116
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 118
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 115
+    "pasta": "tests/edge-functions/live",
+    "mudancas": 116
    },
    {
     "pasta": "src/hooks/products",
@@ -180,16 +180,16 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 86
-   },
-   {
     "pasta": "supabase/functions/_shared",
     "mudancas": 84
    },
    {
     "pasta": "src/components/mockup",
     "mudancas": 81
+   },
+   {
+    "pasta": "src/pages/admin",
+    "mudancas": 80
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 115
+    "mudancas": 118
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -218,14 +218,6 @@
     "mudancas": 18
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 13
-   },
-   {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 12
-   },
-   {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
     "mudancas": 12
    },
@@ -236,6 +228,14 @@
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
     "mudancas": 12
+   },
+   {
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
@@ -258,10 +258,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-    "mudancas": 5
-   },
-   {
     "arquivo": ".github/workflows/deploy-gates.yml",
     "mudancas": 4
    },
@@ -274,7 +270,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
     "mudancas": 4
    },
    {
@@ -290,11 +286,15 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/pages/quotes/QuoteBuilderPage.tsx",
+    "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
+    "arquivo": "src/routes/lazy-pages.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "tests/p0/rls-data-integrity.test.ts",
     "mudancas": 4
    }
   ],
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11496,
+  "arquivos_total": 11506,
   "arquivos_codigo": 5764,
-  "linhas_codigo": 1093621,
+  "linhas_codigo": 1093679,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 656,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3162,
+  "migrations": 3167,
   "cron_jobs": 122,
   "testes": 2757,
   "workflows": 90,
@@ -1996,7 +1996,7 @@
   },
   "src/pages": {
    "arquivos": 381,
-   "linhas": 88018
+   "linhas": 88075
   },
   "src/routes": {
    "arquivos": 16,
@@ -2188,7 +2188,7 @@
   },
   "tests/pages": {
    "arquivos": 20,
-   "linhas": 4543
+   "linhas": 4544
   },
   "tests/product-form-improvements.test.ts": {
    "arquivos": 1,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `82561ac029` · branch `main` · 2026-12-01 06:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `127939bd16` · branch `main` · 2026-12-01 06:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -503,7 +503,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_organizations` | uo_delete_admins | DELETE | public | permissive | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |  |
 | `user_organizations` | uo_insert_admins | INSERT | public | permissive |  | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |
 | `user_organizations` | uo_update_admins | UPDATE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |
-| … +541 linhas — lista completa em `context.json` | | | | | | |
+| … +542 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -1115,7 +1115,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | update_seller_discount_limits_updated_at | BEFORE UPDATE | `seller_discount_limits` | `update_updated_at_column` |  |
 | update_discount_approval_requests_updated_at | BEFORE UPDATE | `discount_approval_requests` | `update_updated_at_column` |  |
 | validate_discount_approval_status_trigger | BEFORE INSERT OR UPDATE | `discount_approval_requests` | `validate_discount_approval_status` |  |
-| … +182 linhas — lista completa em `context.json` | | | | |
+| … +179 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_item_limit_exceeded | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +138 linhas — lista completa em `context.json` | | |
+| … +139 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -6910,7 +6910,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24288 testes em 2423 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24289 testes em 2423 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|

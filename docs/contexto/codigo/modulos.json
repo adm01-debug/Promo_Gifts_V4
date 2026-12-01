@@ -9789,7 +9789,6 @@
     "set_custom_kit_pinned"
    ],
    "buckets": [
-    "art-files",
     "avatars",
     "mockup-art-files",
     "mockup-assets",
@@ -11087,7 +11086,6 @@
     "set_custom_kit_pinned"
    ],
    "buckets": [
-    "art-files",
     "avatars",
     "mockup-art-files",
     "mockup-assets",
@@ -14389,7 +14387,6 @@
     "restore_seller_cart"
    ],
    "buckets": [
-    "art-files",
     "mockup-art-files",
     "mockup-assets"
    ],
@@ -24320,7 +24317,6 @@
     "set_custom_kit_pinned"
    ],
    "buckets": [
-    "art-files",
     "avatars",
     "mockup-art-files",
     "mockup-assets",
@@ -34641,7 +34637,7 @@
    "modulo": "pages/quotes",
    "arquivos": 16,
    "testes": 44,
-   "linhas": 4714,
+   "linhas": 4732,
    "itens_menu": [
     "Gestão de Orçamentos",
     "Novo Orçamento",
@@ -35079,7 +35075,6 @@
     "restore_seller_cart"
    ],
    "buckets": [
-    "art-files",
     "mockup-art-files",
     "mockup-assets"
    ],
@@ -36958,7 +36953,6 @@
     "set_custom_kit_pinned"
    ],
    "buckets": [
-    "art-files",
     "avatars",
     "mockup-art-files",
     "mockup-assets",

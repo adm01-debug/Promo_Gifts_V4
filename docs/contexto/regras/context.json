@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "82561ac029ae2577b5f44c773b097e2c38d0931b",
+  "sha": "127939bd1648ef24414f0e34fc0f47f609b10797",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 06:00 UTC",
-  "files_total": 11428,
-  "code_files": 9337,
-  "code_lines": 1328230
+  "generated_at": "2026-12-01 06:06 UTC",
+  "files_total": 11438,
+  "code_files": 9347,
+  "code_lines": 1328614
  },
  "version": "1.3.2",
- "facts_hash": "9d02b90272a7deab",
+ "facts_hash": "278a938bbee0bb8c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1143,7 +1143,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3574,
+   ".sql": 3584,
    ".ts": 3223,
    ".tsx": 2057,
    ".mjs": 464,
@@ -50732,6 +50732,16 @@
     "src": "supabase/rollbacks/20261129010000_rollback.sql"
    },
    {
+    "name": "art_files_quotes_public_read",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(bucket_id = 'art-files'::text) AND (name ~~ 'quotes/%'::text)",
+    "check": "",
+    "src": "supabase/rollbacks/20261201050002_rollback.sql"
+   },
+   {
     "name": "Users can view own notifications",
     "table": "notifications",
     "cmd": "SELECT",
@@ -54066,33 +54076,6 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260425214848_66d5769e-6e89-4d0d-b49b-c44d1dd2285b.sql"
-   },
-   {
-    "name": "trg_user_roles_audit_ins",
-    "when": "AFTER INSERT",
-    "table": "user_roles",
-    "function": "audit_user_role_changes",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260426101707_47c20611-2342-44a9-8ad3-981586b226dd.sql"
-   },
-   {
-    "name": "trg_user_roles_audit_upd",
-    "when": "AFTER UPDATE",
-    "table": "user_roles",
-    "function": "audit_user_role_changes",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260426101707_47c20611-2342-44a9-8ad3-981586b226dd.sql"
-   },
-   {
-    "name": "trg_user_roles_audit_del",
-    "when": "AFTER DELETE",
-    "table": "user_roles",
-    "function": "audit_user_role_changes",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260426101707_47c20611-2342-44a9-8ad3-981586b226dd.sql"
    },
    {
     "name": "trg_user_roles_auto_revoke_mcp",
@@ -93681,6 +93664,11 @@
    "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261201010041_price_history_anon_column_grant.sql",
    "supabase/migrations/20261201043221_fix_recalc_order_total_line_subtotal.sql",
+   "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
+   "supabase/migrations/20261201050002_drop_art_files_quotes_public_read.sql",
+   "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
+   "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
+   "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93855,6 +93843,11 @@
    "supabase/rollbacks/20261201000849_rollback.sql",
    "supabase/rollbacks/20261201010041_rollback.sql",
    "supabase/rollbacks/20261201043221_rollback.sql",
+   "supabase/rollbacks/20261201050001_rollback.sql",
+   "supabase/rollbacks/20261201050002_rollback.sql",
+   "supabase/rollbacks/20261201050003_rollback.sql",
+   "supabase/rollbacks/20261201050004_rollback.sql",
+   "supabase/rollbacks/20261201050005_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -142997,6 +142990,22 @@
    },
    {
     "kind": "revoke",
+    "privs": "select",
+    "object": "integration_credentials",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "zapp_catalog_stats",
+    "objkind": "function",
+    "roles": "authenticated, PUBLIC",
+    "src": "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -144482,6 +144491,22 @@
     "objkind": "table",
     "roles": "anon",
     "src": "supabase/rollbacks/20261201010041_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "integration_credentials",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261201050001_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "zapp_catalog_stats",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261201050004_rollback.sql"
    },
    {
     "kind": "grant",
@@ -146783,6 +146808,11 @@
     "function": "fn_profiles_guard_privileged_columns",
     "msg": "profiles: role, is_active e organization_id mudam so pelo fluxo administrativo",
     "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
+   },
+   {
+    "function": "fn_quotes_block_delete_protected",
+    "msg": "Orçamento % está com status % e não pode ser excluído.",
+    "src": "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -162020,7 +162050,7 @@
   {
    "module": "src/pages",
    "files": 381,
-   "lines": 88018,
+   "lines": 88075,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163021,8 +163051,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3161,
-   "lines": 231277,
+   "files": 3166,
+   "lines": 231549,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163120,8 +163150,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 175,
-   "lines": 6400,
+   "files": 180,
+   "lines": 6454,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -163297,7 +163327,7 @@
   {
    "module": "tests",
    "files": 1115,
-   "lines": 178479,
+   "lines": 178480,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -280032,6 +280062,10 @@
    },
    {
     "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+    "name": "envia ao sync-quote-bitrix o link ASSINADO do PDF (7 dias), nunca a URL pública"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
     "name": "BUG-SYNC-STATUS-SILENT-FAIL: loga warning e nao lanca quando CRM status update falha pos-sync"
    },
    {
@@ -340939,6 +340973,16 @@
     "src": "supabase/rollbacks/20261129010000_rollback.sql"
    },
    {
+    "name": "art_files_quotes_public_read",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "(bucket_id = 'art-files'::text) AND (name ~~ 'quotes/%'::text)",
+    "check": "",
+    "src": "supabase/rollbacks/20261201050002_rollback.sql"
+   },
+   {
     "name": "Users can view own notifications",
     "table": "notifications",
     "cmd": "SELECT",
@@ -344273,33 +344317,6 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260425214848_66d5769e-6e89-4d0d-b49b-c44d1dd2285b.sql"
-   },
-   {
-    "name": "trg_user_roles_audit_ins",
-    "when": "AFTER INSERT",
-    "table": "user_roles",
-    "function": "audit_user_role_changes",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260426101707_47c20611-2342-44a9-8ad3-981586b226dd.sql"
-   },
-   {
-    "name": "trg_user_roles_audit_upd",
-    "when": "AFTER UPDATE",
-    "table": "user_roles",
-    "function": "audit_user_role_changes",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260426101707_47c20611-2342-44a9-8ad3-981586b226dd.sql"
-   },
-   {
-    "name": "trg_user_roles_audit_del",
-    "when": "AFTER DELETE",
-    "table": "user_roles",
-    "function": "audit_user_role_changes",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260426101707_47c20611-2342-44a9-8ad3-981586b226dd.sql"
    },
    {
     "name": "trg_user_roles_auto_revoke_mcp",
@@ -366307,6 +366324,11 @@
     "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
    },
    {
+    "function": "fn_quotes_block_delete_protected",
+    "msg": "Orçamento % está com status % e não pode ser excluído.",
+    "src": "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -378190,6 +378212,10 @@
    "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
    "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
    "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
+   "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
+   "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
+   "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
+   "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -378208,6 +378234,7 @@
    "supabase/rollbacks/20261126191200_rollback.sql",
    "supabase/rollbacks/20261130015420_rollback.sql",
    "supabase/rollbacks/20261201000849_rollback.sql",
+   "supabase/rollbacks/20261201050004_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -427416,6 +427443,22 @@
    },
    {
     "kind": "revoke",
+    "privs": "select",
+    "object": "integration_credentials",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "zapp_catalog_stats",
+    "objkind": "function",
+    "roles": "authenticated, PUBLIC",
+    "src": "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -428901,6 +428944,22 @@
     "objkind": "table",
     "roles": "anon",
     "src": "supabase/rollbacks/20261201010041_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "integration_credentials",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261201050001_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "zapp_catalog_stats",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261201050004_rollback.sql"
    },
    {
     "kind": "grant",
@@ -528397,7 +528456,7 @@
   },
   "src/pages/quotes/quote-view/QuoteActionHandlers.ts": {
    "path": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-   "lines": 224,
+   "lines": 230,
    "exports": [
     "function formatCurrency",
     "function calcPersTotal",
@@ -528450,8 +528509,9 @@
   },
   "src/pages/quotes/quote-view/QuoteBitrixSync.ts": {
    "path": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-   "lines": 222,
+   "lines": 234,
    "exports": [
+    "const QUOTE_PDF_SIGNED_URL_TTL_SECONDS",
     "function normalizeBitrixQuoteId",
     "function syncQuoteToBitrix"
    ],
@@ -528587,7 +528647,7 @@
   },
   "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts": {
    "path": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-   "lines": 233,
+   "lines": 234,
    "is_test": true,
    "rule_comments": [
     "* Fuzz exaustivo — handleSyncBitrix regra \"só proposta sincroniza\".",
@@ -528605,7 +528665,7 @@
   },
   "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts": {
    "path": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-   "lines": 285,
+   "lines": 323,
    "is_test": true,
    "rule_comments": [
     "Quote with one item that HAS a bitrix_product_id (required for itensSincronizaveis check)",
@@ -528623,6 +528683,7 @@
     "handleSyncBitrix",
     "lanca quando Bitrix invoke retorna error",
     "chama setQuote apos sync bem-sucedido",
+    "envia ao sync-quote-bitrix o link ASSINADO do PDF (7 dias), nunca a URL pública",
     "BUG-SYNC-STATUS-SILENT-FAIL: loga warning e nao lanca quando CRM status update falha pos-sync",
     "nao sincroniza quando status e draft (regra de negocio)"
    ]
@@ -561063,6 +561124,30 @@
    "path": "supabase/migrations/20261201043221_fix_recalc_order_total_line_subtotal.sql",
    "lines": 68
   },
+  "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql": {
+   "path": "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
+   "lines": 47,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261201050002_drop_art_files_quotes_public_read.sql": {
+   "path": "supabase/migrations/20261201050002_drop_art_files_quotes_public_read.sql",
+   "lines": 37
+  },
+  "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql": {
+   "path": "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
+   "lines": 55,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql": {
+   "path": "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
+   "lines": 57,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql": {
+   "path": "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
+   "lines": 76,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -561786,6 +561871,27 @@
   "supabase/rollbacks/20261201043221_rollback.sql": {
    "path": "supabase/rollbacks/20261201043221_rollback.sql",
    "lines": 36
+  },
+  "supabase/rollbacks/20261201050001_rollback.sql": {
+   "path": "supabase/rollbacks/20261201050001_rollback.sql",
+   "lines": 14
+  },
+  "supabase/rollbacks/20261201050002_rollback.sql": {
+   "path": "supabase/rollbacks/20261201050002_rollback.sql",
+   "lines": 14
+  },
+  "supabase/rollbacks/20261201050003_rollback.sql": {
+   "path": "supabase/rollbacks/20261201050003_rollback.sql",
+   "lines": 9
+  },
+  "supabase/rollbacks/20261201050004_rollback.sql": {
+   "path": "supabase/rollbacks/20261201050004_rollback.sql",
+   "lines": 8,
+   "uses_service_role": true
+  },
+  "supabase/rollbacks/20261201050005_rollback.sql": {
+   "path": "supabase/rollbacks/20261201050005_rollback.sql",
+   "lines": 9
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -579444,7 +579550,7 @@
   },
   "tests/pages/quote-view/root-quote-helpers.test.ts": {
    "path": "tests/pages/quote-view/root-quote-helpers.test.ts",
-   "lines": 296,
+   "lines": 297,
    "is_test": true,
    "tests": [
     "%s root quote synchronization",
@@ -587627,10 +587733,70 @@
   }
  },
  "git": {
-  "sha": "82561ac029ae2577b5f44c773b097e2c38d0931b",
+  "sha": "127939bd1648ef24414f0e34fc0f47f609b10797",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "127939b",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): bloqueia exclusão de orçamento aprovado ou convertido no banco (#4321)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
+     "supabase/rollbacks/20261201050005_rollback.sql"
+    ]
+   },
+   {
+    "sha": "bfb7204",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(security): revoga EXECUTE de authenticated em zapp_catalog_stats (#4319)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
+     "supabase/rollbacks/20261201050004_rollback.sql"
+    ]
+   },
+   {
+    "sha": "5f435eb",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(db): mudança de papel em user_roles volta a ser auditada (#4318)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
+     "supabase/rollbacks/20261201050003_rollback.sql"
+    ]
+   },
+   {
+    "sha": "49635d7",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(security): PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo (#4317)",
+    "files": [
+     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+     "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
+     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
+     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201050002_drop_art_files_quotes_public_read.sql",
+     "supabase/rollbacks/20261201050002_rollback.sql",
+     "tests/pages/quote-view/root-quote-helpers.test.ts"
+    ]
+   },
+   {
+    "sha": "0027393",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(security): authenticated deixa de ler integration_credentials.secret_value (#4315)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
+     "supabase/rollbacks/20261201050001_rollback.sql"
+    ]
+   },
    {
     "sha": "82561ac",
     "date": "2026-12-01",
@@ -587892,60 +588058,12 @@
     "files": [
      "tests/a11y/kit-onboarding-tour-a11y.test.tsx"
     ]
-   },
-   {
-    "sha": "ffef837",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(simulation): guarda de hidratação em useSimulatorPreferences (#4278)",
-    "files": [
-     "src/hooks/simulation/useSimulatorPreferences.ts",
-     "tests/hooks/useSimulatorPreferences.test.ts"
-    ]
-   },
-   {
-    "sha": "42b1f26",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): armadilha de foco no VoiceSearchOverlay (#4261)",
-    "files": [
-     "src/components/search/VoiceSearchOverlay.tsx"
-    ]
-   },
-   {
-    "sha": "8ce5b92",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): foco preso e Escape no tour de boas-vindas do Kit Maker (#4260)",
-    "files": [
-     "src/components/kit-builder/KitOnboardingTour.tsx",
-     "tests/components/kit-builder/KitOnboardingTour.test.tsx"
-    ]
-   },
-   {
-    "sha": "079c7e3",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): área de toque de 44px no Kit Maker e legenda na tabela de Revisão (#4259)",
-    "files": [
-     "src/components/kit-builder/SelectedItemsBadges.tsx",
-     "src/components/kit-builder/kit-summary/KitCompositionCard.tsx"
-    ]
-   },
-   {
-    "sha": "b811fe3",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): recibo da migration 20261128120000 atualizado para aplicada (#4281)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    14
    ],
    [
     "src/components/ui/FocusTrap.tsx",
@@ -587968,59 +588086,59 @@
     2
    ],
    [
-    "supabase/functions/_shared/external-fetch.test.ts",
+    "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
     1
    ],
    [
-    "supabase/functions/_shared/external-fetch.ts",
+    "supabase/rollbacks/20261201050005_rollback.sql",
     1
    ],
    [
-    "supabase/functions/bitrix-sync/handler_characterization_test.ts",
+    "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
     1
    ],
    [
-    "src/hooks/kit-builder/useKitBuilderTransformers.ts",
+    "supabase/rollbacks/20261201050004_rollback.sql",
     1
    ],
    [
-    "src/lib/kit-builder/pricing-availability.ts",
+    "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
     1
    ],
    [
-    "src/lib/kit-builder/types.ts",
+    "supabase/rollbacks/20261201050003_rollback.sql",
     1
    ],
    [
-    "tests/hooks/useKitBuilderTransformers.test.ts",
+    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
     1
    ],
    [
-    "tests/lib/legacy-kit-price-source.test.ts",
+    "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
     1
    ],
    [
-    "docs/pipelines/n8n-workflows-melhorias-2026-06-07.md",
+    "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
     1
    ],
    [
-    "docs/suppliers/asia-import-fontes-de-dados.md",
+    "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
     1
    ],
    [
-    "package-lock.json",
+    "supabase/migrations/20261201050002_drop_art_files_quotes_public_read.sql",
     1
    ],
    [
-    "supabase/migrations/20261201043221_fix_recalc_order_total_line_subtotal.sql",
+    "supabase/rollbacks/20261201050002_rollback.sql",
     1
    ],
    [
-    "supabase/rollbacks/20261201043221_rollback.sql",
+    "tests/pages/quote-view/root-quote-helpers.test.ts",
     1
    ],
    [
-    "src/components/auth/ForgotPasswordForm.tsx",
+    "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
     1
    ]
   ]

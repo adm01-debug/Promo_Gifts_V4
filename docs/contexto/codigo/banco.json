@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3162,
+ "migrations": 3167,
  "seeds": [],
  "avisos": [
   "327 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -815,6 +815,7 @@
   "fn_qip_propagate_to_quote_items",
   "fn_quote_children_enforce_parent_immutability",
   "fn_quote_items_calc_subtotal",
+  "fn_quotes_block_delete_protected",
   "fn_quotes_calc_real_values",
   "fn_quotes_enforce_immutability",
   "fn_quotes_recalc_subtotal_from_items",
@@ -2935,6 +2936,13 @@
    "funcao": "notify_quote_status_change"
   },
   {
+   "nome": "trg_quotes_block_delete_protected",
+   "quando": "before",
+   "evento": "delete",
+   "tabela": "quotes",
+   "funcao": "fn_quotes_block_delete_protected"
+  },
+  {
    "nome": "trg_quotes_increment_version",
    "quando": "before",
    "evento": "update",
@@ -3264,23 +3272,9 @@
    "funcao": "update_updated_at_column"
   },
   {
-   "nome": "trg_user_roles_audit_del",
+   "nome": "trg_user_roles_audit",
    "quando": "after",
-   "evento": "delete",
-   "tabela": "user_roles",
-   "funcao": "audit_user_role_changes"
-  },
-  {
-   "nome": "trg_user_roles_audit_ins",
-   "quando": "after",
-   "evento": "insert",
-   "tabela": "user_roles",
-   "funcao": "audit_user_role_changes"
-  },
-  {
-   "nome": "trg_user_roles_audit_upd",
-   "quando": "after",
-   "evento": "update",
+   "evento": "insert or update or delete",
    "tabela": "user_roles",
    "funcao": "audit_user_role_changes"
   },
@@ -3973,7 +3967,7 @@
   {
    "nome": "art-files",
    "criado_em_sql": true,
-   "usado_em": 4
+   "usado_em": 2
   },
   {
    "nome": "avatars",
@@ -40181,6 +40175,7 @@
     "set_quote_number",
     "trg_dispatch_webhook_quotes",
     "trg_notify_quote_status_change",
+    "trg_quotes_block_delete_protected",
     "trg_quotes_increment_version",
     "trg_quotes_notify_champions",
     "trg_quotes_version",
@@ -45135,12 +45130,6 @@
      "tipo": "permissive"
     },
     {
-     "nome": "art_files_quotes_public_read",
-     "comando": "select",
-     "para": "public",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Authenticated users can delete own personalization images",
      "comando": "delete",
      "para": "authenticated",
@@ -49920,9 +49909,7 @@
     "verify-2fa-token"
    ],
    "triggers": [
-    "trg_user_roles_audit_del",
-    "trg_user_roles_audit_ins",
-    "trg_user_roles_audit_upd",
+    "trg_user_roles_audit",
     "trg_user_roles_auto_revoke_mcp",
     "user_roles_sync_profile_role"
    ],

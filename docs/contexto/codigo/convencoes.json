@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(edge-fn): fetchWithBreaker bloqueia SSRF e revalida cada redirect (#4320)",
-   "fix(kit): preço do kit usa só sale_price, sem fallback para base_price (#4322)",
-   "chore(docs): remove credenciais de fornecedores versionadas em docs (#4323)",
-   "fix(deps): cross-spawn 7.1.2 corrige alerta crítico que travava o CI (#4324)",
-   "fix(orders): total do pedido soma o subtotal de cada linha (#4314)"
+   "fix(quotes): bloqueia exclusão de orçamento aprovado ou convertido no banco (#4321)",
+   "fix(security): revoga EXECUTE de authenticated em zapp_catalog_stats (#4319)",
+   "fix(db): mudança de papel em user_roles volta a ser auditada (#4318)",
+   "fix(security): PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo (#4317)",
+   "fix(security): authenticated deixa de ler integration_credentials.secret_value (#4315)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

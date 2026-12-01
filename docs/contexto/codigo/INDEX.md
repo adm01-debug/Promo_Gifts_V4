@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `82561ac029ae2577b5f44c773b097e2c38d0931b` (2026-12-01T02:59:03-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `127939bd1648ef24414f0e34fc0f47f609b10797` (2026-12-01T02:59:29-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5280), SQL (3574), Markdown (1574), JavaScript (471), JSON (145), YAML (118), Shell (27), HTML (20)
+- linguagens: TypeScript (5280), SQL (3584), Markdown (1574), JavaScript (471), JSON (145), YAML (118), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11496 |
+| arquivos_total | 11506 |
 | arquivos_codigo | 5764 |
-| linhas_codigo | 1093621 |
+| linhas_codigo | 1093679 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 656 |
 | edge_functions | 112 |
 | tabelas | 536 |
-| migrations | 3162 |
+| migrations | 3167 |
 | cron_jobs | 122 |
 | testes | 2757 |
 | workflows | 90 |
@@ -601,22 +601,22 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51881 nós · 88026 arestas · 2940 comunidades · grafo do commit `82561ac0`
-- comunidades maiores: ref_node_child_process (498), react (494), lucide-react (461), vitest (438), ref_integrations (424), @testing-library/react (391), @tanstack/react-query (386), ref_hooks (381), ref_node_fs (371), sonner (355), gotoAndSettle (353), ref_lib (335)
+- 51882 nós · 88028 arestas · 2938 comunidades · grafo do commit `127939bd`
+- comunidades maiores: vitest (1061), ref_components (880), ref_integrations (625), ref_node_child_process (478), @tanstack/react-query (428), ref_types (397), ref_hooks (363), react (360), test-base.ts (355), react-router-dom (324), gotoAndSettle (318), scripts (316)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (115)
+- supabase/MIGRATIONS_SYNC_LOG.md (118)
 - docs/qa/05-PROGRESSO.md (31)
 - package.json (27)
 - package-lock.json (22)
 - CHANGELOG.md (18)
-- docs/coordenacao/conflitos-semanticos.md (13)
-- audit/supabase-reference-catalog.temporary.json (12)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (12)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (12)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (12)
+- audit/supabase-reference-catalog.temporary.json (11)
+- docs/coordenacao/conflitos-semanticos.md (11)
 - scripts/drift-baseline.mjs (10)
 - tests/scripts/drift-baseline.test.mjs (10)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
@@ -1206,6 +1206,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-12-01 `127939b` fix(quotes): bloqueia exclusão de orçamento aprovado ou convertido no banco (#4321)
+- 2026-12-01 `bfb7204` fix(security): revoga EXECUTE de authenticated em zapp_catalog_stats (#4319)
+- 2026-12-01 `5f435eb` fix(db): mudança de papel em user_roles volta a ser auditada (#4318)
+- 2026-12-01 `49635d7` fix(security): PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo (#4317)
+- 2026-12-01 `0027393` fix(security): authenticated deixa de ler integration_credentials.secret_value (#4315)
 - 2026-12-01 `82561ac` fix(edge-fn): fetchWithBreaker bloqueia SSRF e revalida cada redirect (#4320)
 - 2026-12-01 `cf3cbd3` fix(kit): preço do kit usa só sale_price, sem fallback para base_price (#4322)
 - 2026-12-01 `0813d39` chore(docs): remove credenciais de fornecedores versionadas em docs (#4323)
@@ -1216,11 +1221,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `a73f715` fix(auth): visitante não consulta tabelas sem permissão (system_settings, reset de senha) (#4311)
 - 2026-11-30 `5381ccf` fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)
 - 2026-11-30 `491d5e2` docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)
-- 2026-11-30 `3d1d7e1` fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)
-- 2026-11-30 `3857da8` fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)
-- 2026-11-30 `f334ec4` fix(db): fn_cron_safe_run para de mascarar falha como sucesso (#4255)
-- 2026-11-30 `b7c417e` fix(db): registra no ledger a guarda admin das 6 RPCs analíticas (#4293)
-- 2026-11-30 `6bda6ba` docs: recibos E66 dos 16 deploys de edge function de 2026-12-01 (#4303)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
