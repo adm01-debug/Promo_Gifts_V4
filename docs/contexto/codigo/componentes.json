@@ -10627,7 +10627,7 @@
     "KitCompositionCard"
    ],
    "export_default": null,
-   "linhas": 238,
+   "linhas": 240,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -10655,7 +10655,7 @@
     "KitPricingCard"
    ],
    "export_default": null,
-   "linhas": 195,
+   "linhas": 210,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -10888,7 +10888,7 @@
     "KitMobileSummaryBar"
    ],
    "export_default": null,
-   "linhas": 117,
+   "linhas": 125,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useKitFreightPlan"
@@ -11011,7 +11011,7 @@
     "KitSummary"
    ],
    "export_default": null,
-   "linhas": 329,
+   "linhas": 330,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useKitFreightPlan",

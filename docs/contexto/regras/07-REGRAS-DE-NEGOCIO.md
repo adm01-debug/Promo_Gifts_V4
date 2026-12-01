@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9cd6d2ed8f` · branch `main` · 2026-12-01 06:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ade497fbef` · branch `main` · 2026-12-01 07:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4717,6 +4717,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   if (!personalization.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.totalPrice ?? 0; } if ( Number.isFinite(personalization.estimatedPrice) && (personalization.estimatedPrice ?? -1) >= 0 ) { return (personalization.estimatedPrice ?? 0) * quantity; } return 0;
   ```
+- **isKitPersonalizationPriced(personalization: KitPersonalization, items: KitItem[], quantity = 1,)** — `src/lib/kit-builder/price-calculator.ts`
+  ```
+  if (isPersonalizationUnpriced(personalization.box, quantity)) return false; return !items.some((item) => isPersonalizationUnpriced( personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id], item.quantity * quantity, ), );
+  ```
 - **calculateBoxPrice(box: KitBox | null, quantity = 1)** — `src/lib/kit-builder/price-calculator.ts`
   ```
   if (!box) return 0; return box.price * quantity;
@@ -4731,7 +4735,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **calculateTotalKitPrice(box: KitBox | null, items: KitItem[], personalization: KitPersonalization, kitQuantity = 1,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
-  boxPrice: number; itemsPrice: number; /** Caixa + itens, sem personalizacao. E o valor da linha "Produtos". */ productsPrice: number; personalizationPrice: number; /** Inclui a personalizacao — e o que o banco grava em quotes.subtotal. */ subtotal: number; total: number; unitPrice: number;
+  boxPrice: number; itemsPrice: number; /** Caixa + itens, sem personalizacao. E o valor da linha "Produtos". */ productsPrice: number; personalizationPrice: number; /** Falso quando há personalização habilitada sem preço: os totais não são firmes. */ personalizationPriced: boolean; /** Inclui a personalizacao — e o que o banco grava em quotes.subtotal. */ subtotal: number; total: number; unitPrice: number;
   ```
 - **calculateSavings(kitPrice: number, individualItemsPrice: number,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
@@ -6910,7 +6914,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24292 testes em 2424 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24305 testes em 2425 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7150,6 +7154,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useSimulatorWizard.test.ts` | 22 | WIZARD_STEPS · has exactly 4 steps in correct order · getStepIndex · returns correct indices … |
 | `tests/lib/postgrest-migration.test.ts` | 22 | postgrest helper — table aliases · resolves products → v_products_public · resolves suppliers → v_suppliers_public · postgrest helper — PT↔EN column remap … |
 | `tests/lib/rest-native-fallback.test.ts` | 22 | rest-native-fallback: supabase-direct module · resolveTable - alias resolution · resolves products → v_products_public · resolves suppliers → v_suppliers_public … |
+| `tests/pages/kit-builder/useKitBuilderQuote.test.ts` | 22 | useKitBuilderQuote — payloads · inclui seller_id e chave de idempotência na RPC transacional · anexa a observação do kit ao final das notas do orçamento · não anexa observação quando o kit não tem notas … |
 | `tests/rls/telemetry-logs-connections-access.test.ts` | 22 | Helpers semânticos — alinhamento com gates primitivos · can_view_audit_logs(${r}) === is_dev(${r}) · can_view_telemetry(${r}) === is_supervisor_or_above(${r}) · can_view_connections(${r}) === is_supervisor_or_above(${r}) … |
 | `tests/scripts/check-allowlist-memory-crosscheck.test.mjs` | 22 | .security/ ausente (bug real corrigido) · sai com exit 2 e mensagem ❌ limpa, sem stack trace bruto do Node · exit 2 (erro operacional) é distinto de exit 1 (achado real de cross-check) · .security/ existente e vazio … |
 | `tests/unit/catalog-stock-status.test.ts` | 22 | getCatalogStockStatus · exports CATALOG_LOW_STOCK_THRESHOLD = 10 · returns out-of-stock for null · returns out-of-stock for undefined … |
@@ -7175,7 +7180,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useProducts.test.ts` | 21 | findKnownHex · finds exact match · is case insensitive · handles accents (NFD normalization) … |
 | `tests/hooks/useTechniquePricing.test.ts` | 21 | filterMatchingTables · filters by table_code match · filters by fullcode match · filters case-insensitively … |
 | `tests/hooks/freight/useShippingBoxes.test.ts` | 21 | useShippingBoxes · por padrão lê só as ativas e devolve linhas e caixas do motor · includeInactive traz as inativas nas linhas, mas o motor só recebe ativa e mapeável · caixa excluída que chegue na lista não vai para o motor … |
-| `tests/pages/kit-builder/useKitBuilderQuote.test.ts` | 21 | useKitBuilderQuote — payloads · inclui seller_id e chave de idempotência na RPC transacional · anexa a observação do kit ao final das notas do orçamento · não anexa observação quando o kit não tem notas … |
 | `tests/pages/quote-view/root-quote-helpers.test.ts` | 21 | %s root quote synchronization · accepts the actual Edge success envelope using ok · retains both explicit success envelopes: %j · never treats failure/nonboolean envelopes as success: %j … |
 | `tests/scripts/check-dependency-audit.test.mjs` | 21 | dependency audit policy · accepts only the reviewed image-size propagation before its deadline · fails closed for any new vulnerable package or advisory · requires the complete reviewed advisory set … |
 | `tests/scripts/gates-hardening-regressions.test.mjs` | 21 | check-generated-files-protected · redução real ≥20% num arquivo gerado reprova (100 → 50 linhas) · redução pequena (<20%) passa · GITHUB_BASE_SHA com opção do git ( … |
@@ -7214,7 +7218,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
 | `tests/integration/freight-quest/quote-freight-integration.test.ts` | 20 | quote-sync — integração com frete · sync_quote com shipping_type=fob_pre → total inclui frete · sync_quote com shipping_type=cif → total NÃO inclui frete · quoteId inválido (não-UUID) → 400 validation error … |
 | `tests/lib/rbac-permissions.test.ts` | 20 | RBAC Permission Matrix · admin · has access to everything · manager … |
-| … +2124 linhas — lista completa em `context.json` | | |
+| … +2125 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

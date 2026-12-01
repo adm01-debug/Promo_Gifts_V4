@@ -5341,7 +5341,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 40,
+   "coberto_por_testes": 41,
    "orfao": false
   },
   {
@@ -5416,7 +5416,7 @@
     "generatePriceBreakdown"
    ],
    "export_default": null,
-   "linhas": 232,
+   "linhas": 265,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5438,13 +5438,14 @@
    "camada": "lib",
    "exports": [
     "KIT_UNKNOWN_PRICE_MESSAGE",
+    "KIT_UNPRICED_PERSONALIZATION_MESSAGE",
     "formatKitLinePrice",
     "hasKnownKitPrice",
     "hasKnownKitPrices",
     "resolveKitCatalogPrice"
    ],
    "export_default": null,
-   "linhas": 31,
+   "linhas": 34,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5453,7 +5454,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "usado_por_modulos": [
     "components/kit-builder",
     "hooks/kit-builder",
@@ -10774,7 +10775,7 @@
     "generateKitPDF"
    ],
    "export_default": null,
-   "linhas": 489,
+   "linhas": 501,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

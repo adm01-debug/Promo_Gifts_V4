@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9cd6d2ed8fc28e9349701cee89d90d7133923d09",
+  "sha": "ade497fbeff41cdb3ce4716a3565a3d1669b5123",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 06:49 UTC",
-  "files_total": 11448,
-  "code_files": 9357,
-  "code_lines": 1329933
+  "generated_at": "2026-12-01 07:21 UTC",
+  "files_total": 11449,
+  "code_files": 9358,
+  "code_lines": 1330284
  },
  "version": "1.3.2",
- "facts_hash": "58fceefbcbc96d53",
+ "facts_hash": "788b34366533cd36",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1145,7 +1145,7 @@
   "languages": {
    ".sql": 3592,
    ".ts": 3225,
-   ".tsx": 2057,
+   ".tsx": 2058,
    ".mjs": 464,
    ".py": 18,
    ".js": 7
@@ -156544,7 +156544,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1790,
+  "components_count": 1791,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -161334,7 +161334,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296357,
+   "lines": 296383,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -161995,7 +161995,7 @@
   {
    "module": "src/lib",
    "files": 448,
-   "lines": 70670,
+   "lines": 70744,
    "tables": [
     "...",
     "categories",
@@ -162205,7 +162205,7 @@
   {
    "module": "src/pages",
    "files": 381,
-   "lines": 88075,
+   "lines": 88079,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -162808,7 +162808,7 @@
   {
    "module": "src/utils",
    "files": 62,
-   "lines": 9260,
+   "lines": 9290,
    "tables": [],
    "exports": [
     "br-schemas.ts: cpfOptionalSchema, cepOptionalSchema, phoneBrOptionalSchema, assertPersistableCpf, assertPersistableCep, assertPersistablePhoneBr",
@@ -163481,8 +163481,8 @@
   },
   {
    "module": "tests",
-   "files": 1116,
-   "lines": 178526,
+   "files": 1117,
+   "lines": 178743,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -230193,6 +230193,12 @@
    },
    {
     "file": "src/lib/kit-builder/price-calculator.ts",
+    "name": "isKitPersonalizationPriced",
+    "params": "personalization: KitPersonalization, items: KitItem[], quantity = 1,",
+    "body": "if (isPersonalizationUnpriced(personalization.box, quantity)) return false; return !items.some((item) => isPersonalizationUnpriced( personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id], item.quantity * quantity, ), );"
+   },
+   {
+    "file": "src/lib/kit-builder/price-calculator.ts",
     "name": "calculateBoxPrice",
     "params": "box: KitBox | null, quantity = 1",
     "body": "if (!box) return 0; return box.price * quantity;"
@@ -230213,7 +230219,7 @@
     "file": "src/lib/kit-builder/price-calculator.ts",
     "name": "calculateTotalKitPrice",
     "params": "box: KitBox | null, items: KitItem[], personalization: KitPersonalization, kitQuantity = 1,",
-    "body": "boxPrice: number; itemsPrice: number; /** Caixa + itens, sem personalizacao. E o valor da linha \"Produtos\". */ productsPrice: number; personalizationPrice: number; /** Inclui a personalizacao — e o que o banco grava em quotes.subtotal. */ subtotal: number; total: number; unitPrice: number;"
+    "body": "boxPrice: number; itemsPrice: number; /** Caixa + itens, sem personalizacao. E o valor da linha \"Produtos\". */ productsPrice: number; personalizationPrice: number; /** Falso quando há personalização habilitada sem preço: os totais não são firmes. */ personalizationPriced: boolean; /** Inclui a personalizacao — e o que o banco grava em quotes.subtotal. */ subtotal: number; total: number; unitPrice: number;"
    },
    {
     "file": "src/lib/kit-builder/price-calculator.ts",
@@ -271328,6 +271334,22 @@
     "name": "mantem caixa + itens em productsPrice, separado da personalizacao"
    },
    {
+    "file": "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
+    "name": "P0 #51 - personalização sem preço não vira R$ 0 silencioso"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
+    "name": "marca personalizationPriced=false quando a caixa tem gravação habilitada sem preço"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
+    "name": "marca personalizationPriced=false quando o item tem gravação com preço zero"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
+    "name": "mantém personalizationPriced=true com preço resolvido ou sem personalização"
+   },
+   {
     "file": "src/lib/kit-builder/__tests__/transform-to-kit-box-maxweight.test.ts",
     "name": "transformToKitBox maxWeight (D1)"
    },
@@ -283401,6 +283423,10 @@
    },
    {
     "file": "src/utils/__tests__/kitPdfGenerator.test.ts",
+    "name": "não imprime total com personalização habilitada sem preço (P0 #51)"
+   },
+   {
+    "file": "src/utils/__tests__/kitPdfGenerator.test.ts",
     "name": "imprime o piso/setup da personalização no detalhamento de preços"
    },
    {
@@ -293156,6 +293182,14 @@
     "name": "mantém um único botão interativo no gatilho do drawer"
    },
    {
+    "file": "tests/components/kit-builder/KitMobileSummaryBar.test.tsx",
+    "name": "mostra "
+   },
+   {
+    "file": "tests/components/kit-builder/KitMobileSummaryBar.test.tsx",
+    "name": "mantém o total quando a personalização tem preço"
+   },
+   {
     "file": "tests/components/kit-builder/KitOnboardingTour.test.tsx",
     "name": "KitOnboardingTour"
    },
@@ -293174,6 +293208,18 @@
    {
     "file": "tests/components/kit-builder/KitPresentablePreview.test.tsx",
     "name": "não multiplica novamente o total do lote no investimento"
+   },
+   {
+    "file": "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
+    "name": "KitSummary - simulador de margem (P0 #51)"
+   },
+   {
+    "file": "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
+    "name": "não simula margem com personalização habilitada sem preço"
+   },
+   {
+    "file": "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
+    "name": "simula margem sobre o total com a personalização precificada"
    },
    {
     "file": "tests/components/kit-builder/KitSummary.stock.test.ts",
@@ -293326,6 +293372,14 @@
    {
     "file": "tests/components/kit-builder/financial-availability.test.tsx",
     "name": "does not generate a money breakdown or quantity discount from unknown prices"
+   },
+   {
+    "file": "tests/components/kit-builder/financial-availability.test.tsx",
+    "name": "shows personalization as pending instead of a silent R$ 0 total (P0 #51)"
+   },
+   {
+    "file": "tests/components/kit-builder/financial-availability.test.tsx",
+    "name": "composition personalization row: %o -> %s (P0 #51)"
    },
    {
     "file": "tests/components/kit-builder/financial-availability.test.tsx",
@@ -317098,6 +317152,10 @@
    {
     "file": "tests/pages/kit-builder/useKitBuilderQuote.test.ts",
     "name": "não anexa observação quando o kit não tem notas"
+   },
+   {
+    "file": "tests/pages/kit-builder/useKitBuilderQuote.test.ts",
+    "name": "bloqueia o orçamento quando há personalização sem preço (P0 #51)"
    },
    {
     "file": "tests/pages/kit-builder/useKitBuilderQuote.test.ts",
@@ -479887,7 +479945,7 @@
   },
   "src/components/kit-builder/KitMobileSummaryBar.tsx": {
    "path": "src/components/kit-builder/KitMobileSummaryBar.tsx",
-   "lines": 117,
+   "lines": 125,
    "exports": [
     "function KitMobileSummaryBar"
    ],
@@ -479983,7 +480041,7 @@
   },
   "src/components/kit-builder/KitSummary.tsx": {
    "path": "src/components/kit-builder/KitSummary.tsx",
-   "lines": 329,
+   "lines": 330,
    "exports": [
     "function shouldRenderKitStockForecast",
     "function KitSummary"
@@ -480220,7 +480278,7 @@
   },
   "src/components/kit-builder/kit-summary/KitCompositionCard.tsx": {
    "path": "src/components/kit-builder/kit-summary/KitCompositionCard.tsx",
-   "lines": 238,
+   "lines": 240,
    "exports": [
     "function KitCompositionCard"
    ],
@@ -480243,7 +480301,7 @@
   },
   "src/components/kit-builder/kit-summary/KitPricingCard.tsx": {
    "path": "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
-   "lines": 195,
+   "lines": 210,
    "exports": [
     "function KitPricingCard"
    ]
@@ -516161,7 +516219,7 @@
   },
   "src/lib/kit-builder/price-calculator.ts": {
    "path": "src/lib/kit-builder/price-calculator.ts",
-   "lines": 232,
+   "lines": 265,
    "exports": [
     "function calculateBoxPrice",
     "function calculateItemsPrice",
@@ -516178,6 +516236,11 @@
      "name": "personalizationTotal",
      "params": "personalization: KitPersonalization['box'], quantity: number,",
      "body": "if (!personalization.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.totalPrice ?? 0; } if ( Number.isFinite(personalization.estimatedPrice) && (personalization.estimatedPrice ?? -1) >= 0 ) { return (personalization.estimatedPrice ?? 0) * quantity; } return 0;"
+    },
+    {
+     "name": "isKitPersonalizationPriced",
+     "params": "personalization: KitPersonalization, items: KitItem[], quantity = 1,",
+     "body": "if (isPersonalizationUnpriced(personalization.box, quantity)) return false; return !items.some((item) => isPersonalizationUnpriced( personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id], item.quantity * quantity, ), );"
     },
     {
      "name": "calculateBoxPrice",
@@ -516197,7 +516260,7 @@
     {
      "name": "calculateTotalKitPrice",
      "params": "box: KitBox | null, items: KitItem[], personalization: KitPersonalization, kitQuantity = 1,",
-     "body": "boxPrice: number; itemsPrice: number; /** Caixa + itens, sem personalizacao. E o valor da linha \"Produtos\". */ productsPrice: number; personalizationPrice: number; /** Inclui a personalizacao — e o que o banco grava em quotes.subtotal. */ subtotal: number; total: number; unitPrice: number;"
+     "body": "boxPrice: number; itemsPrice: number; /** Caixa + itens, sem personalizacao. E o valor da linha \"Produtos\". */ productsPrice: number; personalizationPrice: number; /** Falso quando há personalização habilitada sem preço: os totais não são firmes. */ personalizationPriced: boolean; /** Inclui a personalizacao — e o que o banco grava em quotes.subtotal. */ subtotal: number; total: number; unitPrice: number;"
     },
     {
      "name": "calculateSavings",
@@ -516213,13 +516276,14 @@
   },
   "src/lib/kit-builder/pricing-availability.ts": {
    "path": "src/lib/kit-builder/pricing-availability.ts",
-   "lines": 31,
+   "lines": 34,
    "exports": [
     "function hasKnownKitPrice",
     "function hasKnownKitPrices",
     "function formatKitLinePrice",
     "function resolveKitCatalogPrice",
-    "const KIT_UNKNOWN_PRICE_MESSAGE"
+    "const KIT_UNKNOWN_PRICE_MESSAGE",
+    "const KIT_UNPRICED_PERSONALIZATION_MESSAGE"
    ]
   },
   "src/lib/kit-builder/types.ts": {
@@ -516398,7 +516462,7 @@
   },
   "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts": {
    "path": "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
-   "lines": 79,
+   "lines": 117,
    "is_test": true,
    "params": [
     {
@@ -516409,7 +516473,11 @@
    "tests": [
     "ACH-092 - subtotal do kit x subtotal persistido (etapa 113)",
     "o subtotal exibido pelo kit e igual ao subtotal que o banco grava",
-    "mantem caixa + itens em productsPrice, separado da personalizacao"
+    "mantem caixa + itens em productsPrice, separado da personalizacao",
+    "P0 #51 - personalização sem preço não vira R$ 0 silencioso",
+    "marca personalizationPriced=false quando a caixa tem gravação habilitada sem preço",
+    "marca personalizationPriced=false quando o item tem gravação com preço zero",
+    "mantém personalizationPriced=true com preço resolvido ou sem personalização"
    ]
   },
   "src/lib/kit-builder/__tests__/transform-to-kit-box-maxweight.test.ts": {
@@ -524133,7 +524201,7 @@
   },
   "src/pages/kit-builder/useKitBuilderQuote.ts": {
    "path": "src/pages/kit-builder/useKitBuilderQuote.ts",
-   "lines": 484,
+   "lines": 488,
    "exports": [
     "interface KitQuoteClient",
     "function useKitBuilderQuote"
@@ -533932,7 +534000,7 @@
   },
   "src/utils/kitPdfGenerator.ts": {
    "path": "src/utils/kitPdfGenerator.ts",
-   "lines": 489,
+   "lines": 501,
    "exports": [
     "function generateKitPDF",
     "function downloadKitPDF",
@@ -534856,7 +534924,7 @@
   },
   "src/utils/__tests__/kitPdfGenerator.test.ts": {
    "path": "src/utils/__tests__/kitPdfGenerator.test.ts",
-   "lines": 297,
+   "lines": 315,
    "is_test": true,
    "rule_comments": [
     "(c) kit mínimo não lança."
@@ -534867,6 +534935,7 @@
     "usa a personalização da linha certa quando o mesmo produto aparece em duas variantes",
     "cai para a chave legada pelo id do produto quando não há entrada por lineId",
     "não imprime R$ 0,00 para item com priceKnown false",
+    "não imprime total com personalização habilitada sem preço (P0 #51)",
     "imprime o piso/setup da personalização no detalhamento de preços",
     "não lança com kit mínimo (sem caixa, sem itens) e devolve um Blob",
     "imprime a seção de volumes para transporte quando o plano de frete está ok",
@@ -566692,11 +566761,13 @@
   },
   "tests/components/kit-builder/KitMobileSummaryBar.test.tsx": {
    "path": "tests/components/kit-builder/KitMobileSummaryBar.test.tsx",
-   "lines": 38,
+   "lines": 77,
    "is_test": true,
    "tests": [
     "KitMobileSummaryBar",
-    "mantém um único botão interativo no gatilho do drawer"
+    "mantém um único botão interativo no gatilho do drawer",
+    "mostra ",
+    "mantém o total quando a personalização tem preço"
    ]
   },
   "tests/components/kit-builder/KitOnboardingTour.test.tsx": {
@@ -566716,6 +566787,16 @@
    "tests": [
     "KitPresentablePreview",
     "não multiplica novamente o total do lote no investimento"
+   ]
+  },
+  "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx": {
+   "path": "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
+   "lines": 122,
+   "is_test": true,
+   "tests": [
+    "KitSummary - simulador de margem (P0 #51)",
+    "não simula margem com personalização habilitada sem preço",
+    "simula margem sobre o total com a personalização precificada"
    ]
   },
   "tests/components/kit-builder/KitSummary.stock.test.ts": {
@@ -566783,7 +566864,7 @@
   },
   "tests/components/kit-builder/financial-availability.test.tsx": {
    "path": "tests/components/kit-builder/financial-availability.test.tsx",
-   "lines": 217,
+   "lines": 251,
    "is_test": true,
    "tests": [
     "Financial availability is visible without inventing zero prices",
@@ -566792,6 +566873,8 @@
     "does not show a ready badge or partial money total in the hero",
     "keeps composition metadata while showing unknown per-line and total prices",
     "does not generate a money breakdown or quantity discount from unknown prices",
+    "shows personalization as pending instead of a silent R$ 0 total (P0 #51)",
+    "composition personalization row: %o -> %s (P0 #51)",
     "offers the catalog refresh action only while prices are unknown",
     "uses the same honest values in the printable presentation",
     "blocks PDF, quote, draft persistence and WhatsApp while prices are unknown",
@@ -579903,7 +579986,7 @@
   },
   "tests/pages/kit-builder/useKitBuilderQuote.test.ts": {
    "path": "tests/pages/kit-builder/useKitBuilderQuote.test.ts",
-   "lines": 579,
+   "lines": 601,
    "is_test": true,
    "rule_comments": [
     "A RPC injeta quote_id dentro da transação; o cliente não pode criar"
@@ -579914,6 +579997,7 @@
     "inclui seller_id e chave de idempotência na RPC transacional",
     "anexa a observação do kit ao final das notas do orçamento",
     "não anexa observação quando o kit não tem notas",
+    "bloqueia o orçamento quando há personalização sem preço (P0 #51)",
     "faz fail-closed quando a leitura final de estoque é inconclusiva",
     "não cria orçamento quando o preço mudou desde a montagem do kit",
     "não cria orçamento quando o preço vigente não pode ser confirmado",
@@ -588118,10 +588202,41 @@
   }
  },
  "git": {
-  "sha": "9cd6d2ed8fc28e9349701cee89d90d7133923d09",
+  "sha": "ade497fbeff41cdb3ce4716a3565a3d1669b5123",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "ade497f",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(kit): personalização sem preço não vira R$ 0 no total do kit (#4338)",
+    "files": [
+     "src/components/kit-builder/KitMobileSummaryBar.tsx",
+     "src/components/kit-builder/KitSummary.tsx",
+     "src/components/kit-builder/kit-summary/KitCompositionCard.tsx",
+     "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
+     "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
+     "src/lib/kit-builder/price-calculator.ts",
+     "src/lib/kit-builder/pricing-availability.ts",
+     "src/pages/kit-builder/useKitBuilderQuote.ts",
+     "src/utils/__tests__/kitPdfGenerator.test.ts",
+     "src/utils/kitPdfGenerator.ts",
+     "tests/components/kit-builder/KitMobileSummaryBar.test.tsx",
+     "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
+     "tests/components/kit-builder/financial-availability.test.tsx",
+     "tests/pages/kit-builder/useKitBuilderQuote.test.ts"
+    ]
+   },
+   {
+    "sha": "4c2a266",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)",
+    "files": [
+     ".security/policies-baseline.json"
+    ]
+   },
    {
     "sha": "9cd6d2e",
     "date": "2026-12-01",
@@ -588434,33 +588549,20 @@
      ".security/anon-tables-baseline.json",
      ".security/policies-baseline.json"
     ]
-   },
-   {
-    "sha": "6a62371",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): histórico de preços sem expor custo ao catálogo (#4258)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
-     "supabase/rollbacks/20261128140000_rollback.sql",
-     "supabase/rollbacks/20261201000849_rollback.sql"
-    ]
-   },
-   {
-    "sha": "20f7583",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "feat(ci): devolve executor aos 4 E2E de fluxo critico (#4245)",
-    "files": [
-     ".github/workflows/e2e-critical-flows.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    19
+    18
+   ],
+   [
+    ".security/policies-baseline.json",
+    3
+   ],
+   [
+    "src/lib/kit-builder/pricing-availability.ts",
+    2
    ],
    [
     "src/components/ui/FocusTrap.tsx",
@@ -588479,63 +588581,55 @@
     2
    ],
    [
-    ".security/policies-baseline.json",
-    2
-   ],
-   [
-    "supabase/functions/deno.json",
+    "src/components/kit-builder/KitMobileSummaryBar.tsx",
     1
    ],
    [
-    "supabase/functions/mcp-server/index.ts",
+    "src/components/kit-builder/KitSummary.tsx",
     1
    ],
    [
-    "supabase/functions/mcp-server/request_scope_test.ts",
+    "src/components/kit-builder/kit-summary/KitCompositionCard.tsx",
     1
    ],
    [
-    "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
+    "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261201060004_rollback.sql",
+    "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
     1
    ],
    [
-    "qa/migrations-draft/DRAFTS_STATUS.md",
+    "src/lib/kit-builder/price-calculator.ts",
     1
    ],
    [
-    "scripts/test-magazine-hardening-v2.sh",
+    "src/pages/kit-builder/useKitBuilderQuote.ts",
     1
    ],
    [
-    "scripts/test-magazine-sql-contracts.sh",
+    "src/utils/__tests__/kitPdfGenerator.test.ts",
     1
    ],
    [
-    "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+    "src/utils/kitPdfGenerator.ts",
     1
    ],
    [
-    "supabase/rollbacks/20261201060003_rollback.sql",
+    "tests/components/kit-builder/KitMobileSummaryBar.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+    "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261201060002_rollback.sql",
+    "tests/components/kit-builder/financial-availability.test.tsx",
     1
    ],
    [
-    "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
+    "tests/pages/kit-builder/useKitBuilderQuote.test.ts",
     1
    ]
   ]

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2758,
+ "total": 2759,
  "por_tipo": {
   "contrato": 71,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
-  "unit": 1984
+  "unit": 1985
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1099
+   "arquivos": 1100
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -10805,12 +10805,12 @@
   {
    "arquivo": "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
    "tipo": "unit",
-   "linhas": 79,
+   "linhas": 117,
    "testa": [
     "src/lib/kit-builder/price-calculator.ts",
     "src/lib/kit-builder/types.ts"
    ],
-   "casos": 2
+   "casos": 5
   },
   {
    "arquivo": "src/lib/kit-builder/__tests__/transform-to-kit-box-maxweight.test.ts",
@@ -13379,13 +13379,13 @@
   {
    "arquivo": "src/utils/__tests__/kitPdfGenerator.test.ts",
    "tipo": "unit",
-   "linhas": 297,
+   "linhas": 315,
    "testa": [
     "src/lib/freight/index.ts",
     "src/lib/kit-builder/index.ts",
     "src/utils/kitPdfGenerator.ts"
    ],
-   "casos": 8
+   "casos": 9
   },
   {
    "arquivo": "src/utils/__tests__/product-sorting.test.ts",
@@ -14916,7 +14916,7 @@
   {
    "arquivo": "tests/components/kit-builder/financial-availability.test.tsx",
    "tipo": "unit",
-   "linhas": 217,
+   "linhas": 251,
    "testa": [
     "src/components/kit-builder/BoxSelector.tsx",
     "src/components/kit-builder/ItemCard.tsx",
@@ -14928,7 +14928,7 @@
     "src/components/ui/tooltip.tsx",
     "src/lib/kit-builder/index.ts"
    ],
-   "casos": 9
+   "casos": 11
   },
   {
    "arquivo": "tests/components/kit-builder/ItemCard.stock.test.tsx",
@@ -15026,12 +15026,12 @@
   {
    "arquivo": "tests/components/kit-builder/KitMobileSummaryBar.test.tsx",
    "tipo": "unit",
-   "linhas": 38,
+   "linhas": 77,
    "testa": [
     "src/components/kit-builder/KitMobileSummaryBar.tsx",
     "src/lib/kit-builder/index.ts"
    ],
-   "casos": 1
+   "casos": 3
   },
   {
    "arquivo": "tests/components/kit-builder/KitOnboardingTour.test.tsx",
@@ -15051,6 +15051,16 @@
     "src/lib/kit-builder/index.ts"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [
+    "src/components/kit-builder/KitSummary.tsx",
+    "src/lib/kit-builder/index.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "tests/components/kit-builder/KitSummary.stock.test.ts",
@@ -20872,13 +20882,13 @@
   {
    "arquivo": "tests/pages/kit-builder/useKitBuilderQuote.test.ts",
    "tipo": "unit",
-   "linhas": 579,
+   "linhas": 601,
    "testa": [
     "src/lib/db/postgrest.ts",
     "src/lib/kit-builder/types.ts",
     "src/pages/kit-builder/useKitBuilderQuote.ts"
    ],
-   "casos": 20
+   "casos": 21
   },
   {
    "arquivo": "tests/pages/legacy-KitBuilder.partial-preservation.test.tsx",
@@ -23881,7 +23891,7 @@
   "src/components/kit-builder/KitOnboardingTour.tsx": 2,
   "src/components/kit-builder/KitPresentablePreview.tsx": 2,
   "src/components/kit-builder/KitSmartSuggestions.tsx": 1,
-  "src/components/kit-builder/KitSummary.tsx": 1,
+  "src/components/kit-builder/KitSummary.tsx": 2,
   "src/components/kit-builder/KitVisualPreview.tsx": 1,
   "src/components/kit-builder/PersonalizationConfig.tsx": 2,
   "src/components/kit-builder/VirtualizedKitItemList.tsx": 1,
@@ -24400,7 +24410,7 @@
   "src/lib/inventory/supplier-reliability/types.ts": 4,
   "src/lib/json-value.ts": 1,
   "src/lib/kit-builder/ai-composition.ts": 2,
-  "src/lib/kit-builder/index.ts": 40,
+  "src/lib/kit-builder/index.ts": 41,
   "src/lib/kit-builder/item-sort.ts": 1,
   "src/lib/kit-builder/persistence.ts": 6,
   "src/lib/kit-builder/price-calculator.ts": 3,

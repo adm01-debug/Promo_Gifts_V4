@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9cd6d2ed8fc28e9349701cee89d90d7133923d09",
+  "commit": "ade497fbeff41cdb3ce4716a3565a3d1669b5123",
   "branch": "main",
-  "data_commit": "2026-12-01T03:43:50-03:00",
+  "data_commit": "2026-12-01T04:20:21-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ade497f",
+    "data": "2026-12-01",
+    "assunto": "fix(kit): personalização sem preço não vira R$ 0 no total do kit (#4338)"
+   },
+   {
+    "sha": "4c2a266",
+    "data": "2026-12-01",
+    "assunto": "fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)"
+   },
    {
     "sha": "9cd6d2e",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "3857da8",
     "data": "2026-11-30",
     "assunto": "fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)"
-   },
-   {
-    "sha": "f334ec4",
-    "data": "2026-11-30",
-    "assunto": "fix(db): fn_cron_safe_run para de mascarar falha como sucesso (#4255)"
-   },
-   {
-    "sha": "b7c417e",
-    "data": "2026-11-30",
-    "assunto": "fix(db): registra no ledger a guarda admin das 6 RPCs analíticas (#4293)"
    }
   ],
-  "arquivos_mudados_7d": 474,
+  "arquivos_mudados_7d": 485,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,15 +207,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 25
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
@@ -266,6 +266,14 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/components/kit-builder/KitSummary.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/hooks/intelligence/useDropboxFiles.ts",
     "mudancas": 4
    },
@@ -288,31 +296,23 @@
    {
     "arquivo": "src/routes/lazy-pages.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "tests/p0/rls-data-integrity.test.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "tests/security/public-views-columns.test.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 233
+    "commits": 235
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 67
+    "commits": 65
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11516,
-  "arquivos_codigo": 5766,
-  "linhas_codigo": 1093828,
+  "arquivos_total": 11517,
+  "arquivos_codigo": 5767,
+  "linhas_codigo": 1094179,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 536,
   "migrations": 3171,
   "cron_jobs": 122,
-  "testes": 2758,
+  "testes": 2759,
   "workflows": 90,
   "scripts": 289,
   "docs_md": 1574
@@ -1952,7 +1952,7 @@
   },
   "src/components": {
    "arquivos": 1513,
-   "linhas": 296358
+   "linhas": 296384
   },
   "src/config": {
    "arquivos": 1,
@@ -1984,7 +1984,7 @@
   },
   "src/lib": {
    "arquivos": 447,
-   "linhas": 70660
+   "linhas": 70734
   },
   "src/logic": {
    "arquivos": 4,
@@ -1996,7 +1996,7 @@
   },
   "src/pages": {
    "arquivos": 381,
-   "linhas": 88075
+   "linhas": 88079
   },
   "src/routes": {
    "arquivos": 16,
@@ -2024,7 +2024,7 @@
   },
   "src/utils": {
    "arquivos": 62,
-   "linhas": 9260
+   "linhas": 9290
   },
   "supabase/functions": {
    "arquivos": 283,
@@ -2103,8 +2103,8 @@
    "linhas": 141
   },
   "tests/components": {
-   "arquivos": 167,
-   "linhas": 36296
+   "arquivos": 168,
+   "linhas": 36491
   },
   "tests/config": {
    "arquivos": 6,
@@ -2188,7 +2188,7 @@
   },
   "tests/pages": {
    "arquivos": 20,
-   "linhas": 4544
+   "linhas": 4566
   },
   "tests/product-form-improvements.test.ts": {
    "arquivos": 1,
@@ -2439,7 +2439,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 114,
-  "arquivos_acima_500_linhas": 189
+  "arquivos_acima_500_linhas": 190
  },
  "todos": [
   {
