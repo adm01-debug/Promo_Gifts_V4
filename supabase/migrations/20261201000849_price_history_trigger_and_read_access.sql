@@ -1,5 +1,15 @@
--- Migration: 20261128140000_price_history_trigger_and_read_access
+-- Migration: 20261201000849_price_history_trigger_and_read_access
+-- (substitui 20261128140000, nunca aplicada)
 -- Histórico de preços: religa o trigger e libera leitura para o catálogo.
+--
+-- SEGURANÇA (correção sobre 20261128140000): a versão anterior gravava o custo
+-- (`cost`/`cost_price`) no `new_values`/`old_values` de TODA linha e liberava a
+-- tabela inteira para `anon` com `USING (true)` — o front lê `new_values` direto
+-- da tabela (usePriceHistory, PriceSparkline, HistoricalPriceOverlay), então o
+-- custo ficaria público. Agora: linha de preço de venda (`manual_adjustment`)
+-- leva só o preço de venda e é a única visível ao catálogo; linha de custo
+-- (`cost_update`) é gravada à parte e só admin lê (admin_read_price_history).
+-- As 212 linhas históricas (`cost_update`, 2026-02-09) continuam só para admin.
 --
 -- DIAGNÓSTICO (medido em produção, projeto doufsxqlfjyuvxuezpln):
 --   1. O trigger `trg_log_price_change` em `product_variants` chama
@@ -22,8 +32,9 @@
 --   C. Garante os GRANTs de SELECT para anon/authenticated na tabela e na view.
 --
 -- Não altera nenhuma coluna, nenhum dado existente e é idempotente.
-
-BEGIN;
+--
+-- Rollback: supabase/rollbacks/20261201000849_rollback.sql
+-- approved-by: adm01-debug
 
 -- ---------------------------------------------------------------------------
 -- A. Trigger real de histórico de preço
@@ -42,43 +53,44 @@ CREATE OR REPLACE FUNCTION public.fn_log_price_change()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'public'
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $fn$
-DECLARE
-  v_change_type text;
-  v_old_price   numeric;
-  v_new_price   numeric;
 BEGIN
   IF TG_TABLE_NAME = 'products' THEN
-    -- Alteração de preço de venda ou de custo no produto-pai.
-    IF NEW.sale_price IS NOT DISTINCT FROM OLD.sale_price
-       AND NEW.cost_price IS NOT DISTINCT FROM OLD.cost_price THEN
-      RETURN NEW;
+    -- Preço de venda: linha pública (catálogo). NUNCA leva custo no JSON.
+    IF NEW.sale_price IS DISTINCT FROM OLD.sale_price THEN
+      INSERT INTO public.price_history (
+        variant_id, change_type, old_values, new_values, change_reason, changed_by, source
+      )
+      SELECT
+        pv.id,
+        'manual_adjustment',
+        jsonb_build_object('price', OLD.sale_price, 'sale_price', OLD.sale_price),
+        jsonb_build_object('price', NEW.sale_price, 'sale_price', NEW.sale_price),
+        'Alteração em products.sale_price',
+        auth.uid(),
+        'trigger'
+      FROM public.product_variants pv
+      WHERE pv.product_id = NEW.id;
     END IF;
 
-    v_change_type := CASE
-      WHEN NEW.sale_price IS DISTINCT FROM OLD.sale_price THEN 'manual_adjustment'
-      ELSE 'cost_update'
-    END;
-    v_old_price := COALESCE(OLD.sale_price, OLD.cost_price);
-    v_new_price := COALESCE(NEW.sale_price, NEW.cost_price);
-
-    INSERT INTO public.price_history (
-      variant_id, change_type, old_values, new_values, change_reason, changed_by, source
-    )
-    SELECT
-      pv.id,
-      v_change_type,
-      jsonb_build_object('price', v_old_price, 'cost', OLD.cost_price,
-                         'sale_price', OLD.sale_price),
-      jsonb_build_object('price', v_new_price, 'cost', NEW.cost_price,
-                         'sale_price', NEW.sale_price),
-      'Alteração em products.' || CASE WHEN v_change_type = 'cost_update'
-                                       THEN 'cost_price' ELSE 'sale_price' END,
-      auth.uid(),
-      'trigger'
-    FROM public.product_variants pv
-    WHERE pv.product_id = NEW.id;
+    -- Custo: linha separada, legível só por admin (policy do catálogo filtra
+    -- change_type = 'manual_adjustment').
+    IF NEW.cost_price IS DISTINCT FROM OLD.cost_price THEN
+      INSERT INTO public.price_history (
+        variant_id, change_type, old_values, new_values, change_reason, changed_by, source
+      )
+      SELECT
+        pv.id,
+        'cost_update',
+        jsonb_build_object('cost', OLD.cost_price),
+        jsonb_build_object('cost', NEW.cost_price),
+        'Alteração em products.cost_price',
+        auth.uid(),
+        'trigger'
+      FROM public.product_variants pv
+      WHERE pv.product_id = NEW.id;
+    END IF;
 
   ELSE
     -- Alteração direta na variante (ex.: stock/campos). Sem coluna de preço
@@ -117,10 +129,10 @@ CREATE POLICY "catalog_read_price_history"
   ON public.price_history
   FOR SELECT
   TO anon, authenticated
-  USING (true);
+  USING (change_type = 'manual_adjustment');
 
 COMMENT ON POLICY "catalog_read_price_history" ON public.price_history IS
-  'Catálogo precisa mostrar a evolução do preço no PDP. O JSONB cru fica restrito a admin via admin_read_price_history; o front consome v_price_history_safe.';
+  'Catálogo vê só linhas de preço de venda (manual_adjustment), cujo JSON não contém custo. Linhas de custo (cost_update) ficam restritas a admin via admin_read_price_history.';
 
 -- ---------------------------------------------------------------------------
 -- C. GRANTs (a causa do 42501 em produção)
@@ -130,5 +142,3 @@ GRANT SELECT ON TABLE public.v_price_history_safe TO anon, authenticated;
 
 REVOKE ALL ON FUNCTION public.fn_log_price_change() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.fn_log_price_change() TO authenticated, service_role;
-
-COMMIT;

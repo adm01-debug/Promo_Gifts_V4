@@ -6,6 +6,10 @@ const BEARER_RE = /(Bearer\s+)[A-Za-z0-9._-]{8,}/gi;
 const QUERY_SECRET_RE =
   /([?&](?:auth|apikey|api_key|token|access_token|refresh_token|key|secret)=)[^&#\s"']+/gi;
 const SUPABASE_REF_RE = /(https?:\/\/)([a-z0-9]{16,})(\.supabase\.(?:co|in))/gi;
+const EMAIL_RE = /\b[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b/g;
+const CPF_FORMATTED_RE = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g;
+const PHONE_BR_RE = /\(\d{2}\)\s?\d{4,5}-?\d{4}\b|\b(?:\+?55\s?)?\d{2}\s?9?\d{4}-?\d{4}\b/g;
+const CPF_BARE_RE = /\b\d{11}\b/g;
 
 function truncate(value: string, max = 240): string {
   return value.length <= max ? value : `${value.slice(0, max)}...(+${value.length - max} chars)`;
@@ -16,7 +20,11 @@ export function maskLogText(value: unknown, max = 240): string {
     .replace(JWT_RE, '[masked:jwt]')
     .replace(BEARER_RE, '$1[masked]')
     .replace(QUERY_SECRET_RE, '$1[masked]')
-    .replace(SUPABASE_REF_RE, '$1[masked-ref]$3');
+    .replace(SUPABASE_REF_RE, '$1[masked-ref]$3')
+    .replace(EMAIL_RE, '[masked:email]')
+    .replace(CPF_FORMATTED_RE, '[masked:cpf]')
+    .replace(PHONE_BR_RE, '[masked:phone]')
+    .replace(CPF_BARE_RE, '[masked:cpf]');
 }
 
 export function safeErrorFields(error: unknown): Record<string, unknown> {
