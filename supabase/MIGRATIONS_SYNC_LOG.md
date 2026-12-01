@@ -2949,6 +2949,12 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | `20261129020000` | `20261129020000_saved_stock_views_role_authenticated.sql` | `ab17f03a0308437aeeaf25af34ca367793cc32f973ed1b741e326f52538e7064` | aplicada |
 | `20261129030000` | `20261129030000_remove_pg_temp_mcp_kv.sql` | `1c76fe5f23374e330b4afa5aedbc870e8fe9f9f83108d8395d818f6004726750` | — | GitHub Actions (db-apply-migration.yml, aplicado nesta sessao) | E15 | 2026-11-29T02:35:00Z | aplicada | Remove `pg_temp` do `search_path` das 4 funcoes SECURITY DEFINER `mcp_kv_*` (P03/E066). Era o unico vetor aberto de sequestro por objeto temporario num caminho que le o Vault: `mcp_kv_check_secret` compara o segredo compartilhado contra `vault.decrypted_secrets` e devolve `true`, liberando leitura e escrita do KV. As quatro funcoes ja qualificam todos os objetos (`public.mcp_kv`, `vault.decrypted_secrets`, `extensions.digest`), entao a remocao nao altera resolucao legitima. Aplicada via `ALTER FUNCTION ... SET` (nao recria). Verificado: `pg_proc.proconfig` das 4 sem `pg_temp`; contagem de SECURITY DEFINER com `pg_temp` no schema `public` caiu de 4 para 0; `mcp_kv_get` com segredo errado continua levantando `forbidden`. Rollback em `supabase/rollbacks/20261129030000_rollback.sql`. |
 
+## 2026-12-01 — fn_cron_safe_run deixa de mascarar falha de job como sucesso
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261130015015` | `20261130015015_fn_cron_safe_run_surface_failures.sql` | `a2fe92b9ac9337925374583de589c37f913b4774fd4dc5ec043e6972593292eb` | pendente — aplicar via `db-apply-migration.yml` (`version=20261130015015`, `approved_by=adm01-debug`) após merge da PR #4255 (autorizada pelo dono em 2026-11-30). O bloco `EXCEPTION` da função engolia o erro e devolvia texto, então o pg_cron gravava `succeeded` (24.217 execuções `succeeded` em 30 dias); agora relança e o job aparece como `failed`. Revalidado em produção em 2026-12-01: md5 da função = corpo do rollback (`409553c0…`), ACL `{postgres,service_role}`; os 62 jobs fazem 1 chamada cada (nenhuma cadeia interrompida); nenhuma função do banco depende do texto de retorno; em 24h só `refresh-all-mvs` (timeout 601s) passará a aparecer como falha. Assinatura `(bigint, text, integer, text) → text` preservada; ganha `pg_temp` no `search_path`. Réplica PostgreSQL 16: `select 1` → OK, `1/0` → exceção; rollback devolve md5, ACL e `proconfig` idênticos. BOM UTF-8 removido. |
+
 ## 2026-12-01 — Histórico de preços sem expor custo (substitui 20261128140000)
 
 | versão | arquivo | sha256 | status |
