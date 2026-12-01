@@ -2942,6 +2942,12 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 |---|---|---|---|
 | `20261129040000` | `20261129040000_guarda_admin_rpc_analytics.sql` | `dfca2a4b2a42571706a538e72de62fd16e2b9c4dbc99b7671768bbc362dac134` | pendente — aplicar via `db-apply-migration.yml` (`version=20261129040000`, `approved_by=adm01-debug`) após merge (autorizado pelo dono em 2026-11-30). Reconciliação: as 6 funções (`fn_ema_coverage_stats`, `fn_ema_kpi_by_level`, `fn_ruptura_forecast_7_15_30`, `fn_supplier_risk_breakdown`, `fn_variant_sparkline`, `fn_whatif_scenario`) já têm a guarda `is_admin()` em produção (conferido em `pg_proc` em 2026-12-01), aplicada fora do ledger; o arquivo é idempotente (cada função cai em "ja protegida") e o apply só registra a versão. Trabalho original da PR #4250 (outra sessão), recriado em branch própria. Rollback no-op documentado em `supabase/rollbacks/20261129040000_rollback.sql`. |
 
+## 2026-12-01 — art-files: fim da leitura anônima dos PDFs de proposta
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261201050002` | `20261201050002_drop_art_files_quotes_public_read.sql` | `896e7a33146e3b5935ef4656b680e954c757ac0541ac7a6a1b855d093a616390` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201050002`, `approved_by=adm01-debug`) após merge da PR. P0 #4 da auditoria 2026-11-28. Remove a policy `art_files_quotes_public_read` (`FOR SELECT TO public`, `bucket_id = 'art-files' AND name LIKE 'quotes/%'`, criada por `20261108235500`): com a anon key qualquer pessoa listava e baixava as propostas em `quotes/`. Revalidado em produção em 2026-12-01: bucket `art-files` com `public = false` (a URL de `getPublicUrl` já não abria), 3 objetos, todos em `quotes/`; SELECT de usuário logado segue por `art_files_auth_read` (não muda); nenhuma edge lê o bucket. Na mesma PR o front manda ao `sync-quote-bitrix` link assinado de 7 dias (`createSignedUrl`). Réplica PostgreSQL 16: anon via 3 → 0 objetos, authenticated segue com 3; migration reaplicável; rollback (`supabase/rollbacks/20261201050002_rollback.sql`, sha256 `0c49547a765621e6d527eceaf5b3192f1f30080c4a443b0f241e47c56d5e8b01`) recria a policy idêntica à de produção (nome, PERMISSIVE, `{public}`, SELECT, `qual`). |
+
 ## 2026-11-30 — P0: preço autoritativo do Kit Maker no servidor
 
 | versão | arquivo | sha256 | status |

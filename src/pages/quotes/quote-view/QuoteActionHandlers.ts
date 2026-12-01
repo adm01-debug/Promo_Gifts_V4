@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { logger } from '@/lib/logger';
-import { normalizeBitrixQuoteId } from './QuoteBitrixSync';
+import { normalizeBitrixQuoteId, QUOTE_PDF_SIGNED_URL_TTL_SECONDS } from './QuoteBitrixSync';
 import { isValidQuoteTransition } from '@/lib/quote-status-config';
 import type { QuoteStatus } from '@/types/quote';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
@@ -149,8 +149,14 @@ export async function handleSyncBitrix(params: {
       .from('art-files')
       .upload(storagePath, blob, { contentType: 'application/pdf', upsert: true });
     if (!uploadError) {
-      const { data: urlData } = supabase.storage.from('art-files').getPublicUrl(storagePath);
-      pdfStorageUrl = urlData.publicUrl;
+      const { data: signed, error: signError } = await supabase.storage
+        .from('art-files')
+        .createSignedUrl(storagePath, QUOTE_PDF_SIGNED_URL_TTL_SECONDS);
+      if (signError || !signed?.signedUrl) {
+        logger.warn('PDF signed URL failed:', signError);
+      } else {
+        pdfStorageUrl = signed.signedUrl;
+      }
     }
   } catch (pdfErr) {
     logger.warn('PDF generation failed:', pdfErr);

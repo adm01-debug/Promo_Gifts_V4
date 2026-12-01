@@ -13,6 +13,12 @@ import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { isValidQuoteTransition } from '@/lib/quote-status-config';
 import { isQuoteStatus } from '@/types/quote';
 
+/**
+ * Validade do link do PDF da proposta enviado ao Bitrix24/n8n (`pdf_url`).
+ * O bucket `art-files` é privado: o link precisa ser assinado (7 dias).
+ */
+export const QUOTE_PDF_SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7;
+
 interface SyncBitrixParams {
   quote: Quote;
   proposalData: ProposalTemplateData;
@@ -139,8 +145,14 @@ export async function syncQuoteToBitrix({
     if (uploadError) {
       logger.warn('PDF upload failed:', uploadError);
     } else {
-      const { data: urlData } = supabase.storage.from('art-files').getPublicUrl(storagePath);
-      pdfStorageUrl = urlData.publicUrl;
+      const { data: signed, error: signError } = await supabase.storage
+        .from('art-files')
+        .createSignedUrl(storagePath, QUOTE_PDF_SIGNED_URL_TTL_SECONDS);
+      if (signError || !signed?.signedUrl) {
+        logger.warn('PDF signed URL failed:', signError);
+      } else {
+        pdfStorageUrl = signed.signedUrl;
+      }
     }
   } catch (pdfErr) {
     logger.warn('PDF generation failed:', pdfErr);
