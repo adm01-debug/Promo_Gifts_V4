@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(db): registra no ledger a guarda admin das 6 RPCs analíticas (#4293)",
-   "docs: recibos E66 dos 16 deploys de edge function de 2026-12-01 (#4303)",
-   "fix(db): CHECK de order_items.subtotal alinhado ao trigger (#4257)",
-   "fix(security): baselines de policy e anon com price_history (#4302)",
-   "fix(db): histórico de preços sem expor custo ao catálogo (#4258)"
+   "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)",
+   "fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)",
+   "fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)",
+   "fix(db): fn_cron_safe_run para de mascarar falha como sucesso (#4255)",
+   "fix(db): registra no ledger a guarda admin das 6 RPCs analíticas (#4293)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

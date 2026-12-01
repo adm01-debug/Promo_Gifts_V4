@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b7c417e8b8` · branch `main` · 2026-12-01 02:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `491d5e2a6e` · branch `main` · 2026-12-01 02:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1188,9 +1188,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_check_preco_minimo_faixa` | Preço unitário (R$ %) abaixo do mínimo da tabela % (R$ %). Para cadastrar este valor, ajuste preco_minimo_unitario na tabela-mãe primeiro ou revise se este preço está correto. | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `fn_import_spot_image` | Filename não reconhecido: % | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `fn_quote_children_enforce_parent_immutability` | % | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
-| `fn_quotes_enforce_immutability` | % | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
-| `fn_quotes_enforce_immutability` | % | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
-| `fn_quotes_enforce_immutability` | % | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `fn_set_category_min_quantity` | Categoria com slug "%" não encontrada | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `fn_validate_member_supplier` | Produto % não encontrado na tabela products | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `fn_validate_packaging_type_on_compat` | packaging_id (%) não encontrado em products | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
@@ -1421,6 +1418,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_update_metadata_v2` | magazine_content_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_metadata_v2` | magazine_page_order_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_add_items_v2` | magazine_item_limit_exceeded | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | … +138 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições

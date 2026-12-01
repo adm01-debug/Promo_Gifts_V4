@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b7c417e8b8a6e3ed777daca39f1df91c4e75d4a7",
+  "sha": "491d5e2a6e17e107138825122e2770f5a1c8e209",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 02:05 UTC",
-  "files_total": 11417,
-  "code_files": 9326,
-  "code_lines": 1327370
+  "generated_at": "2026-12-01 02:11 UTC",
+  "files_total": 11423,
+  "code_files": 9332,
+  "code_lines": 1327707
  },
  "version": "1.3.2",
- "facts_hash": "05e6b0e7dd8700b6",
+ "facts_hash": "ed2df6fad657492a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1143,7 +1143,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3566,
+   ".sql": 3572,
    ".ts": 3221,
    ".tsx": 2056,
    ".mjs": 464,
@@ -60229,10 +60229,10 @@
     "args": "p_key bigint, p_sql text, p_timeout_ms integer DEFAULT 45000, p_job_label text DEFAULT 'cron'::text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261022193000_rollback.sql",
+    "src": "supabase/rollbacks/20261130015015_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int; BEGIN IF NOT pg_try_advisory_xact_lock(p_key) THEN RETURN format('[%s] SKIP: job ainda em execução (lock=%s)', p_job_label, p_key); END IF; EXECUTE format('SET LOCAL statement_timeout = %L', p_timeout_ms || 'ms'); EXECUTE p_sql; v_duration_ms := EXTRACT(EPOCH FROM (clock_timestamp() - v_start)) * 1000; RETURN format('[%s] OK: %sms', p_job_label, v_duration_ms); EXCEPTION WHEN query_canceled THEN RETURN format('[%s] TIMEOUT após %sms (limite=%sms)', p_job_label, EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms); WHEN OTHERS THEN RETURN format('[%s] ERRO: %s', p_job_label, SQLERRM); END;",
+    "body": "DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int; BEGIN IF NOT pg_try_advisory_xact_lock(p_key) THEN RETURN format('[%s] SKIP: job ainda em execução (lock=%s)', p_job_label, p_key); END IF; EXECUTE format('SET LOCAL statement_timeout = %L', p_timeout_ms || 'ms'); EXECUTE p_sql; v_duration_ms := EXTRACT(EPOCH FROM (clock_timestamp() - v_start)) * 1000; RETURN format('[%s] OK: %sms', p_job_label, v_duration_ms); EXCEPTION WHEN query_canceled THEN RAISE WARNING 'fn_cron_safe_run [%] TIMEOUT após %ms (limite=%ms)', p_job_label, EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms; RETURN format('[%s] TIMEOUT após %sms (limite=%sms)', p_job_label, EXTRACT …",
     "raises": [],
     "tables": []
    },
@@ -63674,10 +63674,10 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _msg text; BEGIN IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN RETURN NEW; END IF; IF OLD.status NOT IN ('approved', 'converted') THEN RETURN NEW; END IF; IF OLD.* IS NOT DISTINCT FROM NEW.* THEN RETURN NEW; END IF; IF OLD.status <> NEW.status THEN IF (OLD.status = 'approved' AND NEW.status IN ('converted', 'expired')) OR (OLD.status = 'converted' AND NEW.status = 'expired') THEN IF ( OLD.client_id IS DISTINCT FROM NEW.client_id OR OLD.client_name IS DISTINCT FROM NEW.client_name OR OLD.subtotal IS DISTINCT FROM NEW.subtotal OR OLD.discount_percent IS DISTINCT FROM NEW.discount_percent OR OLD.discount_amount IS DISTINCT FROM NEW.discount_amount OR OLD.total …",
+    "body": "DECLARE _msg text; BEGIN IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN RETURN NEW; END IF; IF auth.uid() IS NULL THEN RETURN NEW; END IF; IF OLD.status NOT IN ('approved', 'converted') THEN RETURN NEW; END IF; IF OLD.* IS NOT DISTINCT FROM NEW.* THEN RETURN NEW; END IF; IF OLD.status <> NEW.status THEN IF (OLD.status = 'approved' AND NEW.status IN ('converted', 'expired')) OR (OLD.status = 'converted' AND NEW.status = 'expired') THEN IF ( OLD.client_id IS DISTINCT FROM NEW.client_id OR OLD.client_name IS DISTINCT FROM NEW.client_name OR OLD.subtotal IS DISTINCT FROM NEW.subtotal OR OLD.discount_percent IS DISTINCT FROM NEW.discount_percent OR OLD.discount_amount IS …",
     "raises": [
      "%",
      "%",
@@ -93675,8 +93675,11 @@
    "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
    "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
    "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+   "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql",
+   "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
    "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
    "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
+   "supabase/migrations/20261201010041_price_history_anon_column_grant.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93845,8 +93848,11 @@
    "supabase/rollbacks/20261129020000_rollback.sql",
    "supabase/rollbacks/20261129030000_rollback.sql",
    "supabase/rollbacks/20261129040000_rollback.sql",
+   "supabase/rollbacks/20261130015015_rollback.sql",
+   "supabase/rollbacks/20261130015420_rollback.sql",
    "supabase/rollbacks/20261130020002_rollback.sql",
    "supabase/rollbacks/20261201000849_rollback.sql",
+   "supabase/rollbacks/20261201010041_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -142973,6 +142979,22 @@
    },
    {
     "kind": "revoke",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261201010041_price_history_anon_column_grant.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261201010041_price_history_anon_column_grant.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -144445,6 +144467,22 @@
    },
    {
     "kind": "grant",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261201010041_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261201010041_rollback.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete",
     "object": "ai_insights_cache",
     "objkind": "table",
@@ -145041,21 +145079,6 @@
    },
    {
     "function": "fn_quote_children_enforce_parent_immutability",
-    "msg": "%",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
     "msg": "%",
     "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
    },
@@ -146883,6 +146906,21 @@
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
     "src": "supabase/rollbacks/20261128220000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -162967,8 +163005,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3157,
-   "lines": 230990,
+   "files": 3160,
+   "lines": 231209,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163066,8 +163104,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 171,
-   "lines": 6246,
+   "files": 174,
+   "lines": 6364,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -350292,10 +350330,10 @@
     "args": "p_key bigint, p_sql text, p_timeout_ms integer DEFAULT 45000, p_job_label text DEFAULT 'cron'::text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261022193000_rollback.sql",
+    "src": "supabase/rollbacks/20261130015015_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int; BEGIN IF NOT pg_try_advisory_xact_lock(p_key) THEN RETURN format('[%s] SKIP: job ainda em execução (lock=%s)', p_job_label, p_key); END IF; EXECUTE format('SET LOCAL statement_timeout = %L', p_timeout_ms || 'ms'); EXECUTE p_sql; v_duration_ms := EXTRACT(EPOCH FROM (clock_timestamp() - v_start)) * 1000; RETURN format('[%s] OK: %sms', p_job_label, v_duration_ms); EXCEPTION WHEN query_canceled THEN RETURN format('[%s] TIMEOUT após %sms (limite=%sms)', p_job_label, EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms); WHEN OTHERS THEN RETURN format('[%s] ERRO: %s', p_job_label, SQLERRM); END;",
+    "body": "DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int; BEGIN IF NOT pg_try_advisory_xact_lock(p_key) THEN RETURN format('[%s] SKIP: job ainda em execução (lock=%s)', p_job_label, p_key); END IF; EXECUTE format('SET LOCAL statement_timeout = %L', p_timeout_ms || 'ms'); EXECUTE p_sql; v_duration_ms := EXTRACT(EPOCH FROM (clock_timestamp() - v_start)) * 1000; RETURN format('[%s] OK: %sms', p_job_label, v_duration_ms); EXCEPTION WHEN query_canceled THEN RAISE WARNING 'fn_cron_safe_run [%] TIMEOUT após %ms (limite=%ms)', p_job_label, EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms; RETURN format('[%s] TIMEOUT após %sms (limite=%sms)', p_job_label, EXTRACT …",
     "raises": [],
     "tables": []
    },
@@ -353737,10 +353775,10 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _msg text; BEGIN IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN RETURN NEW; END IF; IF OLD.status NOT IN ('approved', 'converted') THEN RETURN NEW; END IF; IF OLD.* IS NOT DISTINCT FROM NEW.* THEN RETURN NEW; END IF; IF OLD.status <> NEW.status THEN IF (OLD.status = 'approved' AND NEW.status IN ('converted', 'expired')) OR (OLD.status = 'converted' AND NEW.status = 'expired') THEN IF ( OLD.client_id IS DISTINCT FROM NEW.client_id OR OLD.client_name IS DISTINCT FROM NEW.client_name OR OLD.subtotal IS DISTINCT FROM NEW.subtotal OR OLD.discount_percent IS DISTINCT FROM NEW.discount_percent OR OLD.discount_amount IS DISTINCT FROM NEW.discount_amount OR OLD.total …",
+    "body": "DECLARE _msg text; BEGIN IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN RETURN NEW; END IF; IF auth.uid() IS NULL THEN RETURN NEW; END IF; IF OLD.status NOT IN ('approved', 'converted') THEN RETURN NEW; END IF; IF OLD.* IS NOT DISTINCT FROM NEW.* THEN RETURN NEW; END IF; IF OLD.status <> NEW.status THEN IF (OLD.status = 'approved' AND NEW.status IN ('converted', 'expired')) OR (OLD.status = 'converted' AND NEW.status = 'expired') THEN IF ( OLD.client_id IS DISTINCT FROM NEW.client_id OR OLD.client_name IS DISTINCT FROM NEW.client_name OR OLD.subtotal IS DISTINCT FROM NEW.subtotal OR OLD.discount_percent IS DISTINCT FROM NEW.discount_percent OR OLD.discount_amount IS …",
     "raises": [
      "%",
      "%",
@@ -364463,21 +364501,6 @@
     "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
    },
    {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
-   },
-   {
     "function": "fn_set_category_min_quantity",
     "msg": "Categoria com slug \"%\" não encontrada",
     "src": "supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql"
@@ -366301,6 +366324,21 @@
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
     "src": "supabase/rollbacks/20261128220000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -378037,6 +378075,7 @@
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+   "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
    "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -378054,6 +378093,7 @@
    "supabase/rollbacks/20261124163000_rollback.sql",
    "supabase/rollbacks/20261125074200_rollback.sql",
    "supabase/rollbacks/20261126191200_rollback.sql",
+   "supabase/rollbacks/20261130015420_rollback.sql",
    "supabase/rollbacks/20261201000849_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
@@ -427247,6 +427287,22 @@
    },
    {
     "kind": "revoke",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261201010041_price_history_anon_column_grant.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261201010041_price_history_anon_column_grant.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -428716,6 +428772,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/rollbacks/20261201000849_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261201010041_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261201010041_rollback.sql"
    },
    {
     "kind": "grant",
@@ -560806,6 +560878,15 @@
    "path": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
    "lines": 124
   },
+  "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql": {
+   "path": "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql",
+   "lines": 59
+  },
+  "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql": {
+   "path": "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
+   "lines": 126,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql": {
    "path": "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
    "lines": 49
@@ -560814,6 +560895,10 @@
    "path": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "lines": 144,
    "uses_service_role": true
+  },
+  "supabase/migrations/20261201010041_price_history_anon_column_grant.sql": {
+   "path": "supabase/migrations/20261201010041_price_history_anon_column_grant.sql",
+   "lines": 34
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
@@ -561513,6 +561598,15 @@
    "path": "supabase/rollbacks/20261129040000_rollback.sql",
    "lines": 14
   },
+  "supabase/rollbacks/20261130015015_rollback.sql": {
+   "path": "supabase/rollbacks/20261130015015_rollback.sql",
+   "lines": 30
+  },
+  "supabase/rollbacks/20261130015420_rollback.sql": {
+   "path": "supabase/rollbacks/20261130015420_rollback.sql",
+   "lines": 75,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20261130020002_rollback.sql": {
    "path": "supabase/rollbacks/20261130020002_rollback.sql",
    "lines": 12
@@ -561521,6 +561615,10 @@
    "path": "supabase/rollbacks/20261201000849_rollback.sql",
    "lines": 38,
    "uses_service_role": true
+  },
+  "supabase/rollbacks/20261201010041_rollback.sql": {
+   "path": "supabase/rollbacks/20261201010041_rollback.sql",
+   "lines": 13
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -587344,10 +587442,52 @@
   }
  },
  "git": {
-  "sha": "b7c417e8b8a6e3ed777daca39f1df91c4e75d4a7",
+  "sha": "491d5e2a6e17e107138825122e2770f5a1c8e209",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "491d5e2",
+    "date": "2026-11-30",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "3d1d7e1",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201010041_price_history_anon_column_grant.sql",
+     "supabase/rollbacks/20261201010041_rollback.sql"
+    ]
+   },
+   {
+    "sha": "3857da8",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
+     "supabase/rollbacks/20261130015420_rollback.sql"
+    ]
+   },
+   {
+    "sha": "f334ec4",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(db): fn_cron_safe_run para de mascarar falha como sucesso (#4255)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql",
+     "supabase/rollbacks/20261130015015_rollback.sql"
+    ]
+   },
    {
     "sha": "b7c417e",
     "date": "2026-11-30",
@@ -587725,54 +587865,12 @@
     "files": [
      "tests/p0/rls-data-integrity.test.ts"
     ]
-   },
-   {
-    "sha": "86cd556",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(e40): normaliza RETURNS public.* no filtro de drift (#4240)",
-    "files": [
-     "scripts/drift-baseline.mjs",
-     "tests/scripts/drift-baseline.test.mjs"
-    ]
-   },
-   {
-    "sha": "4836c28",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
-     "supabase/rollbacks/20261129030000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "b81de50",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "infra: registra aplicacao da 20261128220000 (preco autoritativo do Kit Maker) (#4238)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "53a23a5",
-    "date": "2026-11-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.25.0 (#4187)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    9
    ],
    [
     ".security/policies-baseline.json",

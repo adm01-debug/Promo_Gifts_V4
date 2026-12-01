@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b7c417e8b8a6e3ed777daca39f1df91c4e75d4a7",
+  "commit": "491d5e2a6e17e107138825122e2770f5a1c8e209",
   "branch": "main",
-  "data_commit": "2026-11-30T23:02:34-03:00",
+  "data_commit": "2026-11-30T23:02:54-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "491d5e2",
+    "data": "2026-11-30",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)"
+   },
+   {
+    "sha": "3d1d7e1",
+    "data": "2026-11-30",
+    "assunto": "fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)"
+   },
+   {
+    "sha": "3857da8",
+    "data": "2026-11-30",
+    "assunto": "fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)"
+   },
+   {
+    "sha": "f334ec4",
+    "data": "2026-11-30",
+    "assunto": "fix(db): fn_cron_safe_run para de mascarar falha como sucesso (#4255)"
+   },
    {
     "sha": "b7c417e",
     "data": "2026-11-30",
@@ -111,33 +131,13 @@
     "sha": "99b8c79",
     "data": "2026-11-30",
     "assunto": "docs: recibo de aplicação — 20261128120000 (E15) (#4271)"
-   },
-   {
-    "sha": "2b8fa7d",
-    "data": "2026-11-30",
-    "assunto": "fix(ci): repair-only do db-apply-migration.yml não bloqueia mais no preflight (#4253)"
-   },
-   {
-    "sha": "e2c2004",
-    "data": "2026-11-29",
-    "assunto": "docs(auditoria): incorpora auditoria técnica de 2026-11-28 (24ª fonte) (#4249)"
-   },
-   {
-    "sha": "fa1c836",
-    "data": "2026-11-29",
-    "assunto": "docs(auditoria): planejado × implementado — versão completa (2026-11-28/29) (#4248)"
-   },
-   {
-    "sha": "110dc34",
-    "data": "2026-11-29",
-    "assunto": "fix(ci): registra as 8 views SECURITY DEFINER revisadas no gate do linter (#4246)"
    }
   ],
-  "arquivos_mudados_7d": 418,
+  "arquivos_mudados_7d": 424,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 410
+    "mudancas": 402
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -148,12 +148,12 @@
     "mudancas": 154
    },
    {
-    "pasta": "tests/edge-functions/live",
-    "mudancas": 116
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 117
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 114
+    "pasta": "tests/edge-functions/live",
+    "mudancas": 116
    },
    {
     "pasta": "src/hooks/products",
@@ -177,15 +177,11 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 89
+    "mudancas": 88
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
     "mudancas": 86
-   },
-   {
-    "pasta": "src/lib/freight",
-    "mudancas": 82
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -194,12 +190,16 @@
    {
     "pasta": "src/components/mockup",
     "mudancas": 81
+   },
+   {
+    "pasta": "src/lib/freight",
+    "mudancas": 80
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 114
+    "mudancas": 117
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -254,14 +254,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/lib/freight/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 5
    },
@@ -274,6 +266,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/lib/freight/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": ".github/workflows/deploy-gates.yml",
     "mudancas": 4
    },
@@ -282,11 +278,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/freight/index.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/hooks/freight/keys.ts",
+    "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
     "mudancas": 4
    },
    {
@@ -296,21 +288,29 @@
    {
     "arquivo": "src/lib/fetch-print-areas.ts",
     "mudancas": 4
+   },
+   {
+    "arquivo": "src/lib/rbac/route-matrix.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/admin/AdminCadastrosPage.tsx",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 231
+    "commits": 230
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 69
+    "commits": 70
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11485,
+  "arquivos_total": 11491,
   "arquivos_codigo": 5761,
   "linhas_codigo": 1093202,
   "rotas": 143,
@@ -322,7 +322,7 @@
   "hooks": 656,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3158,
+  "migrations": 3161,
   "cron_jobs": 122,
   "testes": 2754,
   "workflows": 90,
