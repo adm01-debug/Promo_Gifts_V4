@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ae0ec50399cc10805236757404af942bc598d021",
+  "sha": "785db3354ffa82dd476533f5af2650cfc0e44dfe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 12:19 UTC",
+  "generated_at": "2026-12-01 14:30 UTC",
   "files_total": 11464,
   "code_files": 9372,
   "code_lines": 1333029
@@ -588874,10 +588874,19 @@
   }
  },
  "git": {
-  "sha": "ae0ec50399cc10805236757404af942bc598d021",
+  "sha": "785db3354ffa82dd476533f5af2650cfc0e44dfe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "785db33",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)",
+    "files": [
+     ".github/workflows/e2e-critical-flows.yml"
+    ]
+   },
    {
     "sha": "ae0ec50",
     "date": "2026-12-01",
@@ -589210,15 +589219,6 @@
      "docs/pipelines/n8n-workflows-melhorias-2026-06-07.md",
      "docs/suppliers/asia-import-fontes-de-dados.md"
     ]
-   },
-   {
-    "sha": "088dfe9",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(deps): cross-spawn 7.1.2 corrige alerta crítico que travava o CI (#4324)",
-    "files": [
-     "package-lock.json"
-    ]
    }
   ],
   "hot_files": [
@@ -589253,6 +589253,10 @@
    [
     "src/lib/kit-builder/pricing-availability.ts",
     2
+   ],
+   [
+    ".github/workflows/e2e-critical-flows.yml",
+    1
    ],
    [
     "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
@@ -589296,10 +589300,6 @@
    ],
    [
     "src/lib/kit-builder/__tests__/validate-composition.test.ts",
-    1
-   ],
-   [
-    "src/lib/kit-builder/validate-composition.ts",
     1
    ]
   ]

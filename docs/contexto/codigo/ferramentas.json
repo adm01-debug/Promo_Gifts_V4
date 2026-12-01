@@ -1496,6 +1496,8 @@
     "test:e2e:critical"
    ],
    "secrets": [
+    "E2E_USER_EMAIL",
+    "E2E_USER_PASSWORD",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],

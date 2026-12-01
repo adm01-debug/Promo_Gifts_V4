@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)",
    "fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)",
    "fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)",
    "fix(kit): itens do Kit Builder carregam as páginas do catálogo em paralelo (#4378)",
-   "chore(migrations): recibo E15 da 20261201090001 (trigger de estoque/site) (#4375)",
-   "fix(db): trigger de supplier_products_raw não descarta mais update de estoque/site (#4373)"
+   "chore(migrations): recibo E15 da 20261201090001 (trigger de estoque/site) (#4375)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
