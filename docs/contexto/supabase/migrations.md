@@ -3053,4 +3053,9 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261129010000 | [mockup_assets_leitura_por_dono](migrations/20261129010000_mockup_assets_leitura_por_dono.sql) | 0 |
 | 20261129020000 | [saved_stock_views_role_authenticated](migrations/20261129020000_saved_stock_views_role_authenticated.sql) | 0 |
 | 20261129030000 | [remove_pg_temp_mcp_kv](migrations/20261129030000_remove_pg_temp_mcp_kv.sql) | 0 |
+| 20261129040000 | [guarda_admin_rpc_analytics](migrations/20261129040000_guarda_admin_rpc_analytics.sql) | 2 |
+| 20261130015015 | [fn_cron_safe_run_surface_failures](migrations/20261130015015_fn_cron_safe_run_surface_failures.sql) | 1 |
+| 20261130015420 | [fn_quotes_enforce_transition_matrix](migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql) | 1 |
+| 20261130020002 | [fix_order_items_subtotal_check](migrations/20261130020002_fix_order_items_subtotal_check.sql) | 2 |
 | 20261201000849 | [price_history_trigger_and_read_access](migrations/20261201000849_price_history_trigger_and_read_access.sql) | 13 |
+| 20261201010041 | [price_history_anon_column_grant](migrations/20261201010041_price_history_anon_column_grant.sql) | 4 |

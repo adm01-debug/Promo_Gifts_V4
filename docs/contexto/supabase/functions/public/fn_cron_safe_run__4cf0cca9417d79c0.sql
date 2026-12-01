@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_cron_safe_run(p_key bigint, p_sql text, p_t
  RETURNS text
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int;
 BEGIN
@@ -17,9 +17,9 @@ EXCEPTION
   WHEN query_canceled THEN
     RAISE WARNING 'fn_cron_safe_run [%] TIMEOUT após %ms (limite=%ms)', p_job_label,
       EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms;
-    RETURN format('[%s] TIMEOUT após %sms (limite=%sms)', p_job_label,
-      EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms);
+    RAISE EXCEPTION '[%] TIMEOUT após %ms (limite=%ms)', p_job_label,
+      EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms;
   WHEN OTHERS THEN
     RAISE WARNING 'fn_cron_safe_run [%] ERRO: %', p_job_label, SQLERRM;
-    RETURN format('[%s] ERRO: %s', p_job_label, SQLERRM);
+    RAISE EXCEPTION '[%] ERRO: %', p_job_label, SQLERRM;
 END; $function$

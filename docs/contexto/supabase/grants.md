@@ -521,7 +521,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.pipeline_run_log | anon | DELETE, INSERT, REFERENCES, TRIGGER, UPDATE |
 | public.pipeline_run_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.pipeline_run_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.price_history | anon | SELECT |
 | public.price_history | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.price_history | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.print_area_techniques | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -992,7 +991,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_personalization_techniques_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_pipeline_next_step | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_pipeline_progress | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.v_price_history_safe | anon | SELECT |
 | public.v_price_history_safe | authenticated | SELECT |
 | public.v_price_history_safe | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_print_area_techniques_public | anon | SELECT |
@@ -1295,6 +1293,10 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.kit_component_print_areas.max_width | anon | SELECT |
 | public.kit_component_print_areas.shape | anon | SELECT |
 | public.kit_component_print_areas.technique_order | anon | SELECT |
+| public.price_history.change_type | anon | SELECT |
+| public.price_history.changed_at | anon | SELECT |
+| public.price_history.new_values | anon | SELECT |
+| public.price_history.variant_id | anon | SELECT |
 | public.print_area_techniques.created_at | anon | SELECT |
 | public.print_area_techniques.id | anon | SELECT |
 | public.print_area_techniques.is_active | anon | SELECT |

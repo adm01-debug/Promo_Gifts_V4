@@ -525,7 +525,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.pipeline_health_log | pipeline_health_log_service_only | ALL | PERMISSIVE | public | `(( SELECT ( SELECT auth.role() AS role) AS role) = 'service_role'::text)` |  |
 | public.pipeline_known_issues | rls_infra_deny_public | ALL | PERMISSIVE | anon, authenticated | `false` |  |
 | public.pipeline_run_log | rls_infra_deny_public | ALL | PERMISSIVE | anon, authenticated | `false` |  |
-| public.price_history | admin_read_price_history | SELECT | PERMISSIVE | public | `(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'dev'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'supervisor'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'manager'::app_role))` |  |
+| public.price_history | admin_read_price_history | SELECT | PERMISSIVE | authenticated | `(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'dev'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'supervisor'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'manager'::app_role))` |  |
 | public.price_history | catalog_read_price_history | SELECT | PERMISSIVE | anon, authenticated | `((change_type)::text = 'manual_adjustment'::text)` |  |
 | public.print_area_techniques | pat_all_service | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.print_area_techniques | pat_select_anon | SELECT | PERMISSIVE | anon | `(is_active = true)` |  |

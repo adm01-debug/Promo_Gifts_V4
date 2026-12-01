@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 02:36 UTC
+
+- **constraints** alterado (1): `public.order_items.order_items_subtotal_match`
+- **functions** alterado (12): `public.convert_quote_to_order(p_quote_id uuid, p_seller_id uuid, p_organization_id uuid)`, `public.fn_cron_safe_run(p_key bigint, p_sql text, p_timeout_ms integer, p_job_label text)`, `public.fn_ema_coverage_stats()`, `public.fn_ema_kpi_by_level(p_preferred_only boolean)`, `public.fn_quotes_enforce_immutability()`, `public.fn_ruptura_forecast_7_15_30()`, `public.fn_supplier_risk_breakdown(p_preferred_only boolean)`, `public.fn_variant_sparkline(p_variant_id uuid, p_days integer)`, `public.fn_whatif_scenario(p_delta_units_per_sku numeric, p_nivel_filter text, p_supplier_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin()`, `public.is_admin(_user_id uuid)`
+- **grants** removido (2): `public.price_history:anon`, `public.v_price_history_safe:anon`
+- **migrations** adicionado (5): `20261129040000_guarda_admin_rpc_analytics`, `20261130015015_fn_cron_safe_run_surface_failures`, `20261130015420_fn_quotes_enforce_transition_matrix`, `20261130020002_fix_order_items_subtotal_check`, `20261201010041_price_history_anon_column_grant`
+- **policies (RLS)** alterado (1): `public.price_history.admin_read_price_history`
+
 ## 2026-12-01 00:53 UTC
 
 - **functions** alterado (1): `public.fn_log_price_change()`

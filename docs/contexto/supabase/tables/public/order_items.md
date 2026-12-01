@@ -46,7 +46,7 @@
 | order_items_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | order_items_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id)` | NO ACTION | NO ACTION | sim |
 | order_items_qty_pos | CHECK | `CHECK (quantity > 0)` |  |  | sim |
-| order_items_subtotal_match | CHECK | `CHECK (subtotal = round(quantity::numeric * (unit_price - COALESCE(discount_amount, 0::numeric) + COALESCE(personalization_cost, 0::numeric)), 2))` |  |  | sim |
+| order_items_subtotal_match | CHECK | `CHECK (subtotal = round(quantity::numeric * unit_price + COALESCE(personalization_cost, 0::numeric) - COALESCE(discount_amount, 0::numeric), 2))` |  |  | sim |
 | order_items_unit_price_nonneg | CHECK | `CHECK (unit_price >= 0::numeric)` |  |  | sim |
 | order_items_valid_production_status | CHECK | `CHECK (production_status = ANY (ARRAY['pending'::text, 'in_production'::text, 'completed'::text, 'quality_check'::text, 'approved'::text]))` |  |  | sim |
 

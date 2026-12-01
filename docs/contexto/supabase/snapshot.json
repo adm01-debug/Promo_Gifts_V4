@@ -125530,7 +125530,7 @@
           "discount_amount"
         ],
         "deferrable": false,
-        "definition": "CHECK (subtotal = round(quantity::numeric * (unit_price - COALESCE(discount_amount, 0::numeric) + COALESCE(personalization_cost, 0::numeric)), 2))",
+        "definition": "CHECK (subtotal = round(quantity::numeric * unit_price + COALESCE(personalization_cost, 0::numeric) - COALESCE(discount_amount, 0::numeric), 2))",
         "name": "order_items_subtotal_match",
         "on_delete": null,
         "on_update": null,
@@ -147321,9 +147321,13 @@
             {
               "file": "supabase/migrations/20261114170921_fix_rls_orders_order_items_seller_scope.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -155283,7 +155287,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 30,
+          "code_total_files": 31,
           "cron": [
             "204:sync-is-stockout-universal",
             "205:auto-block-offenders",
@@ -155354,10 +155358,10 @@
         },
         "comment": "v2 — Guard universal para cron jobs. Correções: (B1) timeout via set_config(is_local=true) propaga corretamente para SPI calls internas; (B2) duração em ms sem truncamento prematuro.",
         "config": [
-          "search_path=pg_catalog, public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "b3d31b1970e8e02c",
+        "definition_sha": "f1838c2f54e6b7a9",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -156286,9 +156290,13 @@
             {
               "file": "supabase/migrations/20261119220000_create_ema_sister_functions.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -156325,9 +156333,13 @@
             {
               "file": "supabase/migrations/20260626184039_revoke_anon_internal_analytics_rupture_kpi_20260626.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -166668,10 +166680,10 @@
         },
         "comment": "A1-2: Bloqueia mudancas em quotes com status approved/converted. Permite apenas: approved->converted, approved->expired, converted->expired. service_role bypassa.",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "8d24e29a8eaeb3a5",
+        "definition_sha": "15831f833091959d",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -168480,9 +168492,13 @@
             {
               "file": "supabase/migrations/20261119220000_create_ema_sister_functions.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -172969,9 +172985,13 @@
             {
               "file": "supabase/migrations/20261118223000_fn_supplier_risk_breakdown.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -176889,9 +176909,13 @@
             {
               "file": "supabase/migrations/20261119212000_fix_f12_sparkline_ema_kpi.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -177383,9 +177407,13 @@
             {
               "file": "supabase/migrations/20261119220000_create_ema_sister_functions.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -183877,7 +183905,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 189,
+          "code_total_files": 190,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -184543,9 +184571,13 @@
             {
               "file": "supabase/migrations/20261120041000_production_lead_time_calendar.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 28,
+          "code_total_files": 29,
           "cron": [],
           "db": [
             "public.can_grant_mcp_full_to_user",
@@ -184703,9 +184735,13 @@
             {
               "file": "supabase/migrations/20261120041000_production_lead_time_calendar.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 28,
+          "code_total_files": 29,
           "cron": [],
           "db": [
             "public.can_grant_mcp_full_to_user",
@@ -197059,6 +197095,34 @@
           "table": "kit_component_print_areas"
         },
         {
+          "column": "change_type",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "price_history"
+        },
+        {
+          "column": "changed_at",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "price_history"
+        },
+        {
+          "column": "new_values",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "price_history"
+        },
+        {
+          "column": "variant_id",
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "price_history"
+        },
+        {
           "column": "created_at",
           "grantee": "anon",
           "privileges": "SELECT",
@@ -201329,12 +201393,6 @@
           "table": "pipeline_run_log"
         },
         {
-          "grantee": "anon",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "price_history"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -204153,12 +204211,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "v_pipeline_progress"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "v_price_history_safe"
         },
         {
           "grantee": "authenticated",
@@ -243079,10 +243131,40 @@
         "version": "20261129030000"
       },
       {
+        "name": "guarda_admin_rpc_analytics",
+        "statements": 2,
+        "statements_sha": "d8686786419c5a10",
+        "version": "20261129040000"
+      },
+      {
+        "name": "fn_cron_safe_run_surface_failures",
+        "statements": 1,
+        "statements_sha": "10318f0d5292fa72",
+        "version": "20261130015015"
+      },
+      {
+        "name": "fn_quotes_enforce_transition_matrix",
+        "statements": 1,
+        "statements_sha": "6dfa60d360fa1324",
+        "version": "20261130015420"
+      },
+      {
+        "name": "fix_order_items_subtotal_check",
+        "statements": 2,
+        "statements_sha": "9535398308a36bac",
+        "version": "20261130020002"
+      },
+      {
         "name": "price_history_trigger_and_read_access",
         "statements": 13,
         "statements_sha": "bdf320bbae07ffc2",
         "version": "20261201000849"
+      },
+      {
+        "name": "price_history_anon_column_grant",
+        "statements": 4,
+        "statements_sha": "42287fd465648792",
+        "version": "20261201010041"
       }
     ],
     "policies": [
@@ -249351,7 +249433,7 @@
         "name": "admin_read_price_history",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "price_history",
