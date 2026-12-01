@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ade497fbeff41cdb3ce4716a3565a3d1669b5123` (2026-12-01T04:20:21-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c9e5050c680ca8af80ec3ab82742838c7cef4fa2` (2026-12-01T04:20:30-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,13 +601,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51902 nós · 88060 arestas · 2878 comunidades · grafo do commit `ade497fb`
+- 51902 nós · 88060 arestas · 2878 comunidades · grafo do commit `c9e5050c`
 - comunidades maiores: vitest (691), ref_integrations (686), lucide-react (659), ref_components (644), react (616), ref_hooks (488), @tanstack/react-query (451), ref_node_child_process (405), ref_types (395), sonner (346), ref_node_fs (338), ref_utils (325)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (121)
+- supabase/MIGRATIONS_SYNC_LOG.md (122)
 - docs/qa/05-PROGRESSO.md (31)
 - package.json (25)
 - package-lock.json (20)
@@ -1206,6 +1206,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-12-01 `c9e5050` chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)
+- 2026-12-01 `4ca34b4` chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)
 - 2026-12-01 `ade497f` fix(kit): personalização sem preço não vira R$ 0 no total do kit (#4338)
 - 2026-12-01 `4c2a266` fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)
 - 2026-12-01 `9cd6d2e` fix(edge-fn): contexto da chave por requisição, sem variável global (#4335)
@@ -1219,8 +1221,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `5f435eb` fix(db): mudança de papel em user_roles volta a ser auditada (#4318)
 - 2026-12-01 `49635d7` fix(security): PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo (#4317)
 - 2026-12-01 `0027393` fix(security): authenticated deixa de ler integration_credentials.secret_value (#4315)
-- 2026-12-01 `82561ac` fix(edge-fn): fetchWithBreaker bloqueia SSRF e revalida cada redirect (#4320)
-- 2026-12-01 `cf3cbd3` fix(kit): preço do kit usa só sale_price, sem fallback para base_price (#4322)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

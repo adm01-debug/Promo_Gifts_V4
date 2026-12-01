@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ade497fbeff41cdb3ce4716a3565a3d1669b5123",
+  "sha": "c9e5050c680ca8af80ec3ab82742838c7cef4fa2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 07:21 UTC",
+  "generated_at": "2026-12-01 07:26 UTC",
   "files_total": 11449,
   "code_files": 9358,
   "code_lines": 1330284
@@ -588202,10 +588202,28 @@
   }
  },
  "git": {
-  "sha": "ade497fbeff41cdb3ce4716a3565a3d1669b5123",
+  "sha": "c9e5050c680ca8af80ec3ab82742838c7cef4fa2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "c9e5050",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)",
+    "files": [
+     "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
+    ]
+   },
+   {
+    "sha": "4ca34b4",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "ade497f",
     "date": "2026-12-01",
@@ -588527,28 +588545,6 @@
     "files": [
      "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
     ]
-   },
-   {
-    "sha": "f1c01a7",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): CHECK de order_items.subtotal alinhado ao trigger (#4257)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
-     "supabase/rollbacks/20261130020002_rollback.sql"
-    ]
-   },
-   {
-    "sha": "f0c0ef5",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(security): baselines de policy e anon com price_history (#4302)",
-    "files": [
-     ".security/anon-select-allowlist.json",
-     ".security/anon-tables-baseline.json",
-     ".security/policies-baseline.json"
-    ]
    }
   ],
   "hot_files": [
@@ -588557,11 +588553,15 @@
     18
    ],
    [
-    ".security/policies-baseline.json",
-    3
+    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
+    2
    ],
    [
     "src/lib/kit-builder/pricing-availability.ts",
+    2
+   ],
+   [
+    ".security/policies-baseline.json",
     2
    ],
    [
@@ -588570,14 +588570,6 @@
    ],
    [
     "tests/components/ui/FocusTrap.test.tsx",
-    2
-   ],
-   [
-    ".security/anon-select-allowlist.json",
-    2
-   ],
-   [
-    ".security/anon-tables-baseline.json",
     2
    ],
    [
@@ -588630,6 +588622,10 @@
    ],
    [
     "tests/pages/kit-builder/useKitBuilderQuote.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/deno.json",
     1
    ]
   ]

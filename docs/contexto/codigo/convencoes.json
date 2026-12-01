@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)",
+   "chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)",
    "fix(kit): personalização sem preço não vira R$ 0 no total do kit (#4338)",
    "fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)",
-   "fix(edge-fn): contexto da chave por requisição, sem variável global (#4335)",
-   "fix(mockup): dono não aprova o próprio mockup no banco; deleted_at e índice por cliente (#4330)",
-   "fix(magazine): escrita em revistas só pelas RPCs v2 (contrato RPC-only) (#4332)"
+   "fix(edge-fn): contexto da chave por requisição, sem variável global (#4335)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

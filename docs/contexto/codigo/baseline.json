@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ade497fbeff41cdb3ce4716a3565a3d1669b5123",
+  "commit": "c9e5050c680ca8af80ec3ab82742838c7cef4fa2",
   "branch": "main",
-  "data_commit": "2026-12-01T04:20:21-03:00",
+  "data_commit": "2026-12-01T04:20:30-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "c9e5050",
+    "data": "2026-12-01",
+    "assunto": "chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)"
+   },
+   {
+    "sha": "4ca34b4",
+    "data": "2026-12-01",
+    "assunto": "chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)"
+   },
    {
     "sha": "ade497f",
     "data": "2026-12-01",
@@ -121,16 +131,6 @@
     "sha": "491d5e2",
     "data": "2026-11-30",
     "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)"
-   },
-   {
-    "sha": "3d1d7e1",
-    "data": "2026-11-30",
-    "assunto": "fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)"
-   },
-   {
-    "sha": "3857da8",
-    "data": "2026-11-30",
-    "assunto": "fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)"
    }
   ],
   "arquivos_mudados_7d": 485,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
