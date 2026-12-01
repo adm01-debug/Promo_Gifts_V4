@@ -241,7 +241,8 @@ export function KitSummary({
             onKitQuantityChange={onKitQuantityChange}
             priceRefresh={priceRefresh}
           />
-          {pricesKnown && (
+          {/* Sem o preço da gravação, a margem seria simulada sobre um total incompleto. */}
+          {pricesKnown && pricing.personalizationPriced && (
             <KitMarginSimulator
               unitPrice={pricing.unitPrice}
               totalPrice={pricing.total}

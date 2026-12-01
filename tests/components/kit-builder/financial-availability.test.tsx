@@ -147,6 +147,27 @@ describe('Financial availability is visible without inventing zero prices', () =
     expect(screen.getByTestId('kit-summary-total')).toHaveTextContent('Preço pendente');
     assertNoFakeZero();
   });
+  it.each([
+    [{ enabled: true, techniqueName: 'Laser' }, 'Preço pendente'],
+    [{ enabled: true, techniqueName: 'Laser', estimatedPrice: 2 }, 'R$ 2,00'],
+  ])('composition personalization row: %o -> %s (P0 #51)', (boxPersonalization, expected) => {
+    const pricedKit: KitState = {
+      ...kit,
+      box: { ...box, price: 10, priceKnown: true },
+      items: [{ ...item, price: 5, priceKnown: true }],
+      personalization: { box: boxPersonalization, items: {} },
+    };
+    render(
+      <MemoryRouter>
+        <TooltipProvider>
+          <KitCompositionCard kitState={pricedKit} kitQuantity={2} stockByProduct={new Map()} />
+        </TooltipProvider>
+      </MemoryRouter>,
+    );
+    const row = screen.getByText(/Personalização \(1 item\)/).closest('tr');
+    expect(row?.lastElementChild?.textContent?.replace(/\s/g, ' ')).toBe(expected);
+    assertNoFakeZero();
+  });
   it('offers the catalog refresh action only while prices are unknown', () => {
     const refresh = vi.fn();
     const view = render(

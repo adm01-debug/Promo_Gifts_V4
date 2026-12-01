@@ -13,7 +13,7 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer';
 import { Badge } from '@/components/ui/badge';
-import { formatCurrency, type KitState } from '@/lib/kit-builder';
+import { calculateTotalKitPrice, formatCurrency, type KitState } from '@/lib/kit-builder';
 import { formatPlanSummary } from '@/lib/freight';
 import { useKitFreightPlan } from '@/hooks/freight';
 import type { FreightKit } from '@/lib/freight/fromKit';
@@ -31,6 +31,15 @@ export function KitMobileSummaryBar({ kitState, kitQuantity, children }: KitMobi
   // calculateTotalKitPrice). Multiplying it here made the mobile summary show
   // a total inflated by the lot quantity.
   const pricesKnown = hasKnownKitPrices(kitState);
+  // Personalização sem preço não entra como R$ 0: o total fica pendente.
+  const personalizationPriced = calculateTotalKitPrice(
+    kitState.box,
+    kitState.items,
+    kitState.personalization,
+    kitQuantity,
+  ).personalizationPriced;
+  const totalsKnown = pricesKnown && personalizationPriced;
+  const totalLabel = pricesKnown ? 'Preço pendente' : 'Não informado';
   const grandTotal = kitState.totalPrice;
   const volume = Math.round(kitState.volumeUsagePercent);
 
@@ -65,12 +74,11 @@ export function KitMobileSummaryBar({ kitState, kitQuantity, children }: KitMobi
               </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold leading-tight">
-                  {pricesKnown ? formatCurrency(kitState.totalPrice) : 'Não informado'}
+                  {totalsKnown ? formatCurrency(kitState.totalPrice) : totalLabel}
                   <span className="font-normal text-muted-foreground"> /kit</span>
                 </p>
                 <p className="truncate text-[11px] text-muted-foreground">
-                  Total {pricesKnown ? formatCurrency(grandTotal) : 'Não informado'} · {kitQuantity}
-                  x
+                  Total {totalsKnown ? formatCurrency(grandTotal) : totalLabel} · {kitQuantity}x
                 </p>
                 {planSummary && (
                   <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
