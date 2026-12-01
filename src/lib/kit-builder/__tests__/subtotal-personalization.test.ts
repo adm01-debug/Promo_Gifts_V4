@@ -77,3 +77,40 @@ describe('ACH-092 - subtotal do kit x subtotal persistido (etapa 113)', () => {
     expect(pricing.total).toBe(210);
   });
 });
+describe('P0 #51 - personalização sem preço não vira R$ 0 silencioso', () => {
+  it('marca personalizationPriced=false quando a caixa tem gravação habilitada sem preço', () => {
+    const pricing = calculateTotalKitPrice(
+      box,
+      items,
+      { box: { enabled: true, techniqueName: 'Laser' }, items: {} },
+      KIT_QUANTITY,
+    );
+
+    expect(pricing.personalizationPrice).toBe(0);
+    expect(pricing.personalizationPriced).toBe(false);
+  });
+
+  it('marca personalizationPriced=false quando o item tem gravação com preço zero', () => {
+    const pricing = calculateTotalKitPrice(
+      box,
+      items,
+      {
+        box: { enabled: false },
+        items: { 'item-ach-092': { enabled: true, estimatedPrice: 0 } },
+      },
+      KIT_QUANTITY,
+    );
+
+    expect(pricing.personalizationPriced).toBe(false);
+  });
+
+  it('mantém personalizationPriced=true com preço resolvido ou sem personalização', () => {
+    expect(
+      calculateTotalKitPrice(box, items, personalization, KIT_QUANTITY).personalizationPriced,
+    ).toBe(true);
+    expect(
+      calculateTotalKitPrice(box, items, { box: { enabled: false }, items: {} }, KIT_QUANTITY)
+        .personalizationPriced,
+    ).toBe(true);
+  });
+});

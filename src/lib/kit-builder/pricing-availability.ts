@@ -28,3 +28,6 @@ export function resolveKitCatalogPrice(product: { sale_price?: number | null }):
 
 export const KIT_UNKNOWN_PRICE_MESSAGE =
   'Há preço não informado ou inválido. Atualize os preços do catálogo antes de salvar, exportar ou criar um orçamento.';
+
+export const KIT_UNPRICED_PERSONALIZATION_MESSAGE =
+  'Há personalização sem preço. Aguarde o preço da gravação antes de exportar ou criar um orçamento.';

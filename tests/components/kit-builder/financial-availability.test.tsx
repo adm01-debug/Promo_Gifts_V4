@@ -134,6 +134,19 @@ describe('Financial availability is visible without inventing zero prices', () =
     assertNoFakeZero();
     expect(screen.getAllByText(/Não informado/).length).toBeGreaterThan(1);
   });
+  it('shows personalization as pending instead of a silent R$ 0 total (P0 #51)', () => {
+    const pricedKit: KitState = {
+      ...kit,
+      box: { ...box, price: 10, priceKnown: true },
+      items: [{ ...item, price: 5, priceKnown: true }],
+      personalization: { box: { enabled: true, techniqueName: 'Laser' }, items: {} },
+    };
+    render(<KitPricingCard kitState={pricedKit} kitQuantity={2} onKitQuantityChange={vi.fn()} />);
+    expect(screen.getByText('Personalização').nextSibling).toHaveTextContent('Preço pendente');
+    expect(screen.getByRole('status')).toHaveTextContent('Aguarde o preço da gravação');
+    expect(screen.getByTestId('kit-summary-total')).toHaveTextContent('Preço pendente');
+    assertNoFakeZero();
+  });
   it('offers the catalog refresh action only while prices are unknown', () => {
     const refresh = vi.fn();
     const view = render(

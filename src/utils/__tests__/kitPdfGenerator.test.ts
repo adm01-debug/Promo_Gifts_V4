@@ -197,6 +197,24 @@ describe('generateKitPDF', () => {
     expect(printed.some((t) => t.includes('Há preço não informado ou inválido'))).toBe(true);
   });
 
+  it('não imprime total com personalização habilitada sem preço (P0 #51)', () => {
+    generateKitPDF({
+      kitState: makeState({
+        items: [makeItem()],
+        personalization: {
+          box: { enabled: false },
+          items: { 'prod-1:base': { enabled: true, techniqueName: 'Serigrafia' } },
+        },
+      }),
+      kitQuantity: 10,
+    });
+
+    const printed = textCalls.flat().map((v) => JSON.stringify(v));
+    expect(printed.some((t) => t.includes('Há personalização sem preço'))).toBe(true);
+    // O total do lote (só produtos = R$ 250,00) não aparece como se fosse firme.
+    expect(printed.some((t) => t.includes('250,00'))).toBe(false);
+  });
+
   it('imprime o piso/setup da personalização no detalhamento de preços', () => {
     generateKitPDF({
       kitState: makeState({
