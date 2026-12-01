@@ -3,7 +3,7 @@
   "schema": "public",
   "measured_at": "2026-11-25",
   "source": "medicao live via PostgREST com a chave publicavel do bundle (Prefer: count=exact, Range: 0-0) sobre os 61 objetos que o dump de 23/11 concedia SELECT a anon; 12 responderam 401 depois das migrations 20261124140000/20261124163000 e ficaram fora. Segunda passada pelo SQL do gate (has_table_privilege + has_column_privilege) revelou 6 tabelas com grant POR COLUNA que o PostgREST recusa em select=* (401): entraram com as colunas medidas em 2026-11-24",
-  "table_count": 29,
+  "table_count": 30,
   "tables": [
     {
       "table": "categories",
@@ -70,6 +70,12 @@
       "exposure": "catalogo-publico",
       "observed_rows": "11",
       "reason": "Catalogo/vitrine lido pelo site sem login (grant antigo, RLS libera as linhas). Tabela nova legivel por anon fora desta lista falha o gate."
+    },
+    {
+      "table": "price_history",
+      "exposure": "catalogo-publico",
+      "observed_rows": "0 (anon)",
+      "reason": "Historico de preco de venda do PDP (usePriceHistory, PriceSparkline, HistoricalPriceOverlay). GRANT SELECT de tabela inteira veio da migration 20261201000849 (PR #4258). A policy catalog_read_price_history libera ao catalogo so change_type = 'manual_adjustment', cujo JSON (new_values/old_values) leva apenas price/sale_price; linhas de custo (cost_update) ficam so para admin. Medido em 2026-12-01: anon ainda recebe 42501 porque admin_read_price_history (roles public) chama has_role -> user_roles. Estreitar para grant por coluna (variant_id, change_type, new_values, changed_at) e restringir a policy admin a authenticated e o proximo passo."
     },
     {
       "table": "print_area_techniques",

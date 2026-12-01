@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "343c37ec059473d9bef073ff67655cf5ac89bb6fdb0ff0161d062ce35d8b56fd",
+  "sha256": "b6c078f9a748aab66e59df9847829af4c4a9b1f73113a378f4995705e15dd617",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -5224,6 +5224,16 @@
       "roles": "{public}",
       "cmd": "SELECT",
       "qual": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'dev'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'supervisor'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'manager'::app_role))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "price_history",
+      "policyname": "catalog_read_price_history",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "((change_type)::text = 'manual_adjustment'::text)",
       "with_check": ""
     },
     {
