@@ -494,6 +494,9 @@ Uso e tamanho em `stats.md`.
 | public.magazine_public_view_events_2027_02 | magazine_public_view_events_2027_02_magazine_id_idx | btree | magazine_id | não | sim |  |
 | public.magazine_public_view_events_2027_02 | magazine_public_view_events_2027_02_pkey | btree | id, viewed_at | sim | sim |  |
 | public.magazine_public_view_events_2027_02 | magazine_public_view_events_2027_02_token_hash_viewed_at_idx | btree | token_hash, viewed_at | não | sim |  |
+| public.magazine_public_view_events_2027_03 | magazine_public_view_events_2027_03_magazine_id_idx | btree | magazine_id | não | sim |  |
+| public.magazine_public_view_events_2027_03 | magazine_public_view_events_2027_03_pkey | btree | id, viewed_at | sim | sim |  |
+| public.magazine_public_view_events_2027_03 | magazine_public_view_events_2027_03_token_hash_viewed_at_idx | btree | token_hash, viewed_at | não | sim |  |
 | public.magazine_public_view_events_default | magazine_public_view_events_default_magazine_id_idx | btree | magazine_id | não | sim |  |
 | public.magazine_public_view_events_default | magazine_public_view_events_default_pkey | btree | id, viewed_at | sim | sim |  |
 | public.magazine_public_view_events_default | magazine_public_view_events_default_token_hash_viewed_at_idx | btree | token_hash, viewed_at | não | sim |  |

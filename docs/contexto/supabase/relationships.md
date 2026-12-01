@@ -151,6 +151,7 @@
 | public.magazine_public_view_events_2026_12 | magazine_id | public.magazines | id | CASCADE | NO ACTION |
 | public.magazine_public_view_events_2027_01 | magazine_id | public.magazines | id | CASCADE | NO ACTION |
 | public.magazine_public_view_events_2027_02 | magazine_id | public.magazines | id | CASCADE | NO ACTION |
+| public.magazine_public_view_events_2027_03 | magazine_id | public.magazines | id | CASCADE | NO ACTION |
 | public.magazine_public_view_events_default | magazine_id | public.magazines | id | CASCADE | NO ACTION |
 | public.magazine_reader_state | user_id | auth.users | id | SET NULL | NO ACTION |
 | public.magazine_templates | organization_id | public.organizations | id | SET NULL | NO ACTION |

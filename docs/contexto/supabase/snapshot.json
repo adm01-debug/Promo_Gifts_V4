@@ -28004,6 +28004,123 @@
         "nullable": false,
         "position": 1,
         "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "magazine_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "token_hash",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ip_hash",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "user_agent_hash",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "referer_host",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "page_index",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "session_id",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "viewed_at",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "nextval('magazine_public_view_events_id_seq'::regclass)",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
         "table": "magazine_public_view_events_default",
         "type": "bigint"
       },
@@ -123328,6 +123445,43 @@
         ],
         "deferrable": false,
         "definition": "PRIMARY KEY (id, viewed_at)",
+        "name": "magazine_public_view_events_2027_03_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "magazine_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (magazine_id) REFERENCES magazines(id) ON DELETE CASCADE",
+        "name": "magazine_public_view_events_magazine_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "magazines",
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id",
+          "viewed_at"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id, viewed_at)",
         "name": "magazine_public_view_events_default_pkey",
         "on_delete": null,
         "on_update": null,
@@ -200400,6 +200554,12 @@
           "grantee": "service_role",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
+          "table": "magazine_public_view_events_2027_03"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
           "table": "magazine_public_view_events_default"
         },
         {
@@ -212930,6 +213090,50 @@
         "predicate": null,
         "schema": "public",
         "table": "magazine_public_view_events_2027_02"
+      },
+      {
+        "columns": [
+          "magazine_id"
+        ],
+        "definition": "CREATE INDEX magazine_public_view_events_2027_03_magazine_id_idx ON public.magazine_public_view_events_2027_03 USING btree (magazine_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "magazine_public_view_events_2027_03_magazine_id_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03"
+      },
+      {
+        "columns": [
+          "id",
+          "viewed_at"
+        ],
+        "definition": "CREATE UNIQUE INDEX magazine_public_view_events_2027_03_pkey ON public.magazine_public_view_events_2027_03 USING btree (id, viewed_at)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "magazine_public_view_events_2027_03_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03"
+      },
+      {
+        "columns": [
+          "token_hash",
+          "viewed_at"
+        ],
+        "definition": "CREATE INDEX magazine_public_view_events_2027_03_token_hash_viewed_at_idx ON public.magazine_public_view_events_2027_03 USING btree (token_hash, viewed_at DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "magazine_public_view_events_2027_03_token_hash_viewed_at_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03"
       },
       {
         "columns": [
@@ -247559,6 +247763,30 @@
           "authenticated"
         ],
         "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_public_view_events_2027_03.magazine_id) AND (m.owner_id = ( SELECT auth.uid() AS uid))))))",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
+        "name": "view_events_service_all",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "service_role"
+        ],
+        "schema": "public",
+        "table": "magazine_public_view_events_2027_03",
+        "using": "true",
+        "with_check": "true"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "view_events_read",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
         "table": "magazine_public_view_events_default",
         "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_public_view_events_default.magazine_id) AND (m.owner_id = ( SELECT auth.uid() AS uid))))))",
         "with_check": null
@@ -259706,6 +259934,21 @@
         "owner": "postgres",
         "parent": "public.magazine_public_view_events",
         "partition_bound": "FOR VALUES FROM ('2027-02-01 00:00:00+00') TO ('2027-03-01 00:00:00+00')",
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": true,
+        "kind": "table",
+        "name": "magazine_public_view_events_2027_03",
+        "owner": "postgres",
+        "parent": "public.magazine_public_view_events",
+        "partition_bound": "FOR VALUES FROM ('2027-03-01 00:00:00+00') TO ('2027-04-01 00:00:00+00')",
         "partition_key": null,
         "replica_identity": "default",
         "rls_enabled": true,

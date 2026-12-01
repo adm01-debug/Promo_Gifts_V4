@@ -369,6 +369,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.magazine_public_view_events_2027_01 | view_events_service_all | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.magazine_public_view_events_2027_02 | view_events_read | SELECT | PERMISSIVE | authenticated | `(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1    FROM magazines m   WHERE ((m.id = magazine_public_view_events_2027_02.magazine_id) AND (m.owner_id = ( SELECT auth.uid() AS uid))))))` |  |
 | public.magazine_public_view_events_2027_02 | view_events_service_all | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.magazine_public_view_events_2027_03 | view_events_read | SELECT | PERMISSIVE | authenticated | `(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1    FROM magazines m   WHERE ((m.id = magazine_public_view_events_2027_03.magazine_id) AND (m.owner_id = ( SELECT auth.uid() AS uid))))))` |  |
+| public.magazine_public_view_events_2027_03 | view_events_service_all | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.magazine_public_view_events_default | view_events_read | SELECT | PERMISSIVE | authenticated | `(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1    FROM magazines m   WHERE ((m.id = magazine_public_view_events_default.magazine_id) AND (m.owner_id = ( SELECT auth.uid() AS uid))))))` |  |
 | public.magazine_public_view_events_default | view_events_service_all | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.magazine_reader_state | reader_state_owner_read | SELECT | PERMISSIVE | authenticated | `(user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
