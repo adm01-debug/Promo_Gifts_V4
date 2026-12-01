@@ -1628,6 +1628,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261130015015` | `a2fe92b9ac9337925374583de589c37f913b4774fd4dc5ec043e6972593292eb` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-12-01 02:08:35 UTC | job post-check da run 46558516687 confirmou a version no ledger | aplicada |
 | `20261130015420` | `bf6e8dd5f52eeced1eb7d15a865d2bee3c89b0da795d2bd8dfe6f1f082cfa614` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-12-01 02:12:39 UTC | job post-check da run 46558982306 confirmou a version no ledger | aplicada |
 | `20261201010041` | `f4d44e792d928659d17ecb2f1f409a2cdc201238abb9283f099d283924d92a8e` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-12-01 02:18:06 UTC | job post-check da run 46559696871 confirmou a version no ledger | aplicada |
+| `20261201050004` | `0e83f89f2711ab093305ee4d89013871bb51fb6a640ef838de73b6c9b10d55e7` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-12-01 06:11:50 UTC | job post-check da run 46588440316 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 O ledger canônico registra `20260426200011`, `20260426200348` e
