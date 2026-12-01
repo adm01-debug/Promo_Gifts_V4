@@ -26,6 +26,36 @@ function personalizationTotal(
   return 0;
 }
 
+/**
+ * Personalização habilitada sem preço positivo resolvido. `personalizationTotal`
+ * devolve 0 nesse caso e o total pareceria firme sem o custo da gravação.
+ */
+function isPersonalizationUnpriced(
+  personalization: KitPersonalization['box'] | undefined,
+  quantity: number,
+): boolean {
+  if (!personalization?.enabled || quantity <= 0) return false;
+  return !(personalizationTotal(personalization, quantity) > 0);
+}
+
+/**
+ * Indica se toda personalização habilitada no kit já tem preço. Falso enquanto
+ * o preço da gravação não chegou (ou veio inválido): o total não é firme.
+ */
+function isKitPersonalizationPriced(
+  personalization: KitPersonalization,
+  items: KitItem[],
+  quantity = 1,
+): boolean {
+  if (isPersonalizationUnpriced(personalization.box, quantity)) return false;
+  return !items.some((item) =>
+    isPersonalizationUnpriced(
+      personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id],
+      item.quantity * quantity,
+    ),
+  );
+}
+
 // ============================================
 // CÁLCULOS DE PREÇO
 // ============================================
@@ -85,6 +115,8 @@ export function calculateTotalKitPrice(
   /** Caixa + itens, sem personalizacao. E o valor da linha "Produtos". */
   productsPrice: number;
   personalizationPrice: number;
+  /** Falso quando há personalização habilitada sem preço: os totais não são firmes. */
+  personalizationPriced: boolean;
   /** Inclui a personalizacao — e o que o banco grava em quotes.subtotal. */
   subtotal: number;
   total: number;
@@ -110,6 +142,7 @@ export function calculateTotalKitPrice(
     itemsPrice,
     productsPrice,
     personalizationPrice,
+    personalizationPriced: isKitPersonalizationPriced(personalization, items, kitQuantity),
     subtotal,
     total,
     unitPrice,

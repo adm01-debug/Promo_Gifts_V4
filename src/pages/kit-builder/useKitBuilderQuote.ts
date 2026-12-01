@@ -15,6 +15,7 @@ import {
   type KitItemPersonalization,
   type KitState,
 } from '@/lib/kit-builder';
+import { KIT_UNPRICED_PERSONALIZATION_MESSAGE } from '@/lib/kit-builder/pricing-availability';
 import type { Json } from '@/integrations/supabase/types';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { validateKitStockForQuote } from '@/hooks/kit-builder/useKitStockValidation';
@@ -204,6 +205,9 @@ export function useKitBuilderQuote() {
       const itemsRef = kitState.items;
       const personRef = kitState.personalization;
       const pricing = calculateTotalKitPrice(boxRef, itemsRef, personRef, kitQuantity);
+      if (!pricing.personalizationPriced) {
+        throw new KitQuoteValidationError(KIT_UNPRICED_PERSONALIZATION_MESSAGE);
+      }
       const quotePayload = {
         seller_id: user.id,
         status: 'draft',

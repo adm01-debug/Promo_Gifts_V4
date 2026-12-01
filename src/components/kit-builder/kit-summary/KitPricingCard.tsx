@@ -34,6 +34,10 @@ export function KitPricingCard({
   const [basis, setBasis] = useState<'kit' | 'lote'>('lote');
   const divisor = basis === 'kit' ? kitQuantity || 1 : 1;
   const pricesKnown = hasKnownKitPrices(kitState);
+  // Personalização sem preço não entra como R$ 0: o total fica pendente.
+  const personalizationPriced = pricing.personalizationPriced;
+  const totalsKnown = pricesKnown && personalizationPriced;
+  const totalLabel = pricesKnown ? 'Preço pendente' : 'Não informado';
 
   return (
     <>
@@ -124,11 +128,20 @@ export function KitPricingCard({
                 {pricesKnown ? formatCurrency(pricing.productsPrice / divisor) : 'Não informado'}
               </span>
             </div>
-            {pricing.personalizationPrice > 0 && (
+            {(pricing.personalizationPrice > 0 || !personalizationPriced) && (
               <div className="flex justify-between text-sm text-primary">
                 <span>Personalização</span>
-                <span>{formatCurrency(pricing.personalizationPrice / divisor)}</span>
+                <span>
+                  {personalizationPriced
+                    ? formatCurrency(pricing.personalizationPrice / divisor)
+                    : 'Preço pendente'}
+                </span>
               </div>
+            )}
+            {!personalizationPriced && (
+              <p role="status" className="text-xs text-muted-foreground">
+                Aguarde o preço da gravação: o total só fica firme com a personalização precificada.
+              </p>
             )}
           </div>
           <Separator className="my-4" />
@@ -138,11 +151,11 @@ export function KitPricingCard({
                 {basis === 'kit' ? 'Total por kit' : 'Total do lote'}
               </p>
               <p className="text-sm text-muted-foreground">
-                {pricesKnown ? formatCurrency(pricing.unitPrice) : 'Não informado'}/kit
+                {totalsKnown ? formatCurrency(pricing.unitPrice) : totalLabel}/kit
               </p>
             </div>
             <p data-testid="kit-summary-total" className="text-2xl font-bold text-primary">
-              {pricesKnown ? formatCurrency(pricing.total / divisor) : 'Não informado'}
+              {totalsKnown ? formatCurrency(pricing.total / divisor) : totalLabel}
             </p>
           </div>
           <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/50 bg-secondary/30 px-3 py-2">
@@ -180,7 +193,9 @@ export function KitPricingCard({
                 >
                   <p className="text-[11px] text-muted-foreground">{qty} kits</p>
                   <p className={cn('text-sm font-bold', isCurrentQty && 'text-primary')}>
-                    {pricesKnown ? formatCurrency(qtyPricing.unitPrice) : 'Não informado'}
+                    {pricesKnown && qtyPricing.personalizationPriced
+                      ? formatCurrency(qtyPricing.unitPrice)
+                      : totalLabel}
                   </p>
                   <p className="text-[10px] text-muted-foreground">/kit</p>
                 </button>
