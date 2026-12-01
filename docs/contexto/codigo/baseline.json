@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "20f7583e349930a6fac792f33dab9902e0950e5b",
+  "commit": "6a62371baf4d47242f586eaa82022581e3f9948f",
   "branch": "main",
-  "data_commit": "2026-11-30T21:02:33-03:00",
+  "data_commit": "2026-11-30T21:22:44-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6a62371",
+    "data": "2026-11-30",
+    "assunto": "fix(db): histórico de preços sem expor custo ao catálogo (#4258)"
+   },
    {
     "sha": "20f7583",
     "data": "2026-11-30",
@@ -126,11 +131,6 @@
     "sha": "b81de50",
     "data": "2026-11-29",
     "assunto": "infra: registra aplicacao da 20261128220000 (preco autoritativo do Kit Maker) (#4238)"
-   },
-   {
-    "sha": "53a23a5",
-    "data": "2026-11-29",
-    "assunto": "chore(main): release gifts-store 1.25.0 (#4187)"
    }
   ],
   "arquivos_mudados_7d": 413,
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 228
+    "commits": 229
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 72
+    "commits": 71
    }
   ]
  },

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "20f7583e349930a6fac792f33dab9902e0950e5b",
+  "sha": "6a62371baf4d47242f586eaa82022581e3f9948f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 00:03 UTC",
+  "generated_at": "2026-12-01 00:24 UTC",
   "files_total": 11413,
   "code_files": 9322,
-  "code_lines": 1327158
+  "code_lines": 1327171
  },
  "version": "1.3.2",
- "facts_hash": "eb38d473257c7cfb",
+ "facts_hash": "ea68e83447e707e3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -55198,7 +55198,7 @@
     "function": "fn_log_price_change",
     "condition": "",
     "each": "row",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql"
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
    },
    {
     "name": "trigger_update_notification_updated_at",
@@ -63161,7 +63161,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN RETURN NEW; END;",
@@ -93667,13 +93667,13 @@
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
    "supabase/migrations/20261128120000_drop_public_read_component_media.sql",
    "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
-   "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
    "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
    "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
    "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+   "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93835,13 +93835,13 @@
    "supabase/rollbacks/20261127170000_rollback.sql",
    "supabase/rollbacks/20261128120000_rollback.sql",
    "supabase/rollbacks/20261128130000_rollback.sql",
-   "supabase/rollbacks/20261128140000_rollback.sql",
    "supabase/rollbacks/20261128211500_rollback.sql",
    "supabase/rollbacks/20261128220000_rollback.sql",
    "supabase/rollbacks/20261129000600_rollback.sql",
    "supabase/rollbacks/20261129010000_rollback.sql",
    "supabase/rollbacks/20261129020000_rollback.sql",
    "supabase/rollbacks/20261129030000_rollback.sql",
+   "supabase/rollbacks/20261201000849_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -142823,38 +142823,6 @@
     "src": "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql"
    },
    {
-    "kind": "grant",
-    "privs": "select",
-    "object": "price_history",
-    "objkind": "table",
-    "roles": "anon, authenticated",
-    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select",
-    "object": "v_price_history_safe",
-    "objkind": "table",
-    "roles": "anon, authenticated",
-    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_log_price_change",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_log_price_change",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
-   },
-   {
     "kind": "revoke",
     "privs": "all",
     "object": "mcp_kv_check_secret",
@@ -142965,6 +142933,38 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql"
    },
    {
     "kind": "revoke",
@@ -144393,30 +144393,6 @@
    {
     "kind": "revoke",
     "privs": "all",
-    "object": "fn_log_price_change",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "select",
-    "object": "price_history",
-    "objkind": "table",
-    "roles": "anon, authenticated",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "select",
-    "object": "v_price_history_safe",
-    "objkind": "table",
-    "roles": "anon, authenticated",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
     "object": "create_kit_quote_transactional",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -144429,6 +144405,38 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20261128220000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
    },
    {
     "kind": "grant",
@@ -162955,7 +162963,7 @@
   {
    "module": "supabase/migrations",
    "files": 3155,
-   "lines": 230807,
+   "lines": 230817,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163054,7 +163062,7 @@
   {
    "module": "supabase/rollbacks",
    "files": 169,
-   "lines": 6217,
+   "lines": 6220,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -345244,7 +345252,7 @@
     "function": "fn_log_price_change",
     "condition": "",
     "each": "row",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql"
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
    },
    {
     "name": "trigger_update_notification_updated_at",
@@ -353207,7 +353215,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN RETURN NEW; END;",
@@ -378016,10 +378024,10 @@
    "supabase/migrations/20261126211200_admin_classification_audit_rpc.sql",
    "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql",
    "supabase/migrations/20261128120000_drop_public_read_component_media.sql",
-   "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+   "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -378036,6 +378044,7 @@
    "supabase/rollbacks/20261124163000_rollback.sql",
    "supabase/rollbacks/20261125074200_rollback.sql",
    "supabase/rollbacks/20261126191200_rollback.sql",
+   "supabase/rollbacks/20261201000849_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -427083,38 +427092,6 @@
     "src": "supabase/migrations/20261127170000_security_definer_remove_pg_temp.sql"
    },
    {
-    "kind": "grant",
-    "privs": "select",
-    "object": "price_history",
-    "objkind": "table",
-    "roles": "anon, authenticated",
-    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select",
-    "object": "v_price_history_safe",
-    "objkind": "table",
-    "roles": "anon, authenticated",
-    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_log_price_change",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_log_price_change",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql"
-   },
-   {
     "kind": "revoke",
     "privs": "all",
     "object": "mcp_kv_check_secret",
@@ -427225,6 +427202,38 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql"
    },
    {
     "kind": "revoke",
@@ -428653,30 +428662,6 @@
    {
     "kind": "revoke",
     "privs": "all",
-    "object": "fn_log_price_change",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "select",
-    "object": "price_history",
-    "objkind": "table",
-    "roles": "anon, authenticated",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "select",
-    "object": "v_price_history_safe",
-    "objkind": "table",
-    "roles": "anon, authenticated",
-    "src": "supabase/rollbacks/20261128140000_rollback.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
     "object": "create_kit_quote_transactional",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -428689,6 +428674,38 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20261128220000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "price_history",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_price_history_safe",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201000849_rollback.sql"
    },
    {
     "kind": "grant",
@@ -560748,11 +560765,6 @@
    "path": "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
    "lines": 51
   },
-  "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql": {
-   "path": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
-   "lines": 134,
-   "uses_service_role": true
-  },
   "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql": {
    "path": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "lines": 115,
@@ -560779,6 +560791,11 @@
   "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql": {
    "path": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
    "lines": 89
+  },
+  "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql": {
+   "path": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
+   "lines": 144,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
@@ -561450,10 +561467,6 @@
    "path": "supabase/rollbacks/20261128130000_rollback.sql",
    "lines": 25
   },
-  "supabase/rollbacks/20261128140000_rollback.sql": {
-   "path": "supabase/rollbacks/20261128140000_rollback.sql",
-   "lines": 35
-  },
   "supabase/rollbacks/20261128211500_rollback.sql": {
    "path": "supabase/rollbacks/20261128211500_rollback.sql",
    "lines": 16
@@ -561477,6 +561490,11 @@
   "supabase/rollbacks/20261129030000_rollback.sql": {
    "path": "supabase/rollbacks/20261129030000_rollback.sql",
    "lines": 15
+  },
+  "supabase/rollbacks/20261201000849_rollback.sql": {
+   "path": "supabase/rollbacks/20261201000849_rollback.sql",
+   "lines": 38,
+   "uses_service_role": true
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -587300,10 +587318,22 @@
   }
  },
  "git": {
-  "sha": "20f7583e349930a6fac792f33dab9902e0950e5b",
+  "sha": "6a62371baf4d47242f586eaa82022581e3f9948f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6a62371",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(db): histórico de preços sem expor custo ao catálogo (#4258)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
+     "supabase/rollbacks/20261128140000_rollback.sql",
+     "supabase/rollbacks/20261201000849_rollback.sql"
+    ]
+   },
    {
     "sha": "20f7583",
     "date": "2026-11-30",
@@ -587718,18 +587748,6 @@
      "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
      "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
      "supabase/rollbacks/20261129020000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "de29e34",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix: restringe leitura do bucket mockup-assets ao dono ou supervisor (#4233)",
-    "files": [
-     "scripts/check-migration-path-references.mjs",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
-     "supabase/rollbacks/20261129010000_rollback.sql"
     ]
    }
   ],
