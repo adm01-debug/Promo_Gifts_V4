@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f1c01a7b9e9f82087ca285c387e7e7c0c708efb8",
+  "commit": "6bda6ba88fa47ffc6cbf5a900186eb5451f745c2",
   "branch": "main",
-  "data_commit": "2026-11-30T22:32:54-03:00",
+  "data_commit": "2026-11-30T22:34:11-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6bda6ba",
+    "data": "2026-11-30",
+    "assunto": "docs: recibos E66 dos 16 deploys de edge function de 2026-12-01 (#4303)"
+   },
    {
     "sha": "f1c01a7",
     "data": "2026-11-30",
@@ -126,11 +131,6 @@
     "sha": "cfe7097",
     "data": "2026-11-29",
     "assunto": "chore(p0): ativa as 3 ultimas guardas de RLS como assercao de contrato (#4243)"
-   },
-   {
-    "sha": "86cd556",
-    "data": "2026-11-29",
-    "assunto": "fix(e40): normaliza RETURNS public.* no filtro de drift (#4240)"
    }
   ],
   "arquivos_mudados_7d": 415,
@@ -207,15 +207,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 23
+    "mudancas": 22
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 229
+    "commits": 230
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 71
+    "commits": 70
    }
   ]
  },
