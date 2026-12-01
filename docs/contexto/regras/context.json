@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "491d5e2a6e17e107138825122e2770f5a1c8e209",
+  "sha": "5381ccf79cee0537f84590886404c148a619c9b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 02:11 UTC",
+  "generated_at": "2026-12-01 03:03 UTC",
   "files_total": 11423,
   "code_files": 9332,
   "code_lines": 1327707
@@ -587442,10 +587442,22 @@
   }
  },
  "git": {
-  "sha": "491d5e2a6e17e107138825122e2770f5a1c8e209",
+  "sha": "5381ccf79cee0537f84590886404c148a619c9b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5381ccf",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)",
+    "files": [
+     ".security/anon-select-allowlist.json",
+     ".security/anon-tables-baseline.json",
+     ".security/policies-baseline.json",
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "491d5e2",
     "date": "2026-11-30",
@@ -587856,24 +587868,23 @@
     "files": [
      "scripts/check-supabase-linter.mjs"
     ]
-   },
-   {
-    "sha": "cfe7097",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "chore(p0): ativa as 3 ultimas guardas de RLS como assercao de contrato (#4243)",
-    "files": [
-     "tests/p0/rls-data-integrity.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    10
    ],
    [
     ".security/policies-baseline.json",
+    3
+   ],
+   [
+    ".security/anon-select-allowlist.json",
+    2
+   ],
+   [
+    ".security/anon-tables-baseline.json",
     2
    ],
    [
@@ -587938,14 +587949,6 @@
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo.md",
-    2
-   ],
-   [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/edge-functions-parte-2.md",
-    2
-   ],
-   [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/edge-functions.md",
     2
    ]
   ]

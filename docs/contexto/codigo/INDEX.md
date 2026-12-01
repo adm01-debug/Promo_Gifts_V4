@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `491d5e2a6e17e107138825122e2770f5a1c8e209` (2026-11-30T23:02:54-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5381ccf79cee0537f84590886404c148a619c9b0` (2026-11-30T23:56:53-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,7 +601,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51865 nós · 87989 arestas · 2917 comunidades · grafo do commit `491d5e2a`
+- 51865 nós · 87989 arestas · 2917 comunidades · grafo do commit `5381ccf7`
 - comunidades maiores: ref_hooks (780), ref_integrations (766), ref_components (752), vitest (697), ref_node_child_process (544), @tanstack/react-query (431), gotoAndSettle (415), ref_types (376), ref_node_fs (359), sonner (342), react (330), concludeCheck (324)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -612,8 +612,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (28)
 - package-lock.json (22)
 - CHANGELOG.md (19)
-- audit/supabase-reference-catalog.temporary.json (13)
 - docs/coordenacao/conflitos-semanticos.md (13)
+- audit/supabase-reference-catalog.temporary.json (12)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (12)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (12)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (12)
@@ -1206,6 +1206,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-11-30 `5381ccf` fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)
 - 2026-11-30 `491d5e2` docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)
 - 2026-11-30 `3d1d7e1` fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)
 - 2026-11-30 `3857da8` fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)
@@ -1220,7 +1221,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-30 `1ed26c2` fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)
 - 2026-11-30 `4ea7da7` fix(a11y): label no input de quantidade em Estoque (#4251)
 - 2026-11-30 `ed8199f` fix(kit-builder): confete do Kit Maker dispara só na transição para válido (#4277)
-- 2026-11-30 `23dcd58` fix(test): reabilita SidebarFocusVisible.test.ts (#4280)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
