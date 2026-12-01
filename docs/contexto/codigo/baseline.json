@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "127939bd1648ef24414f0e34fc0f47f609b10797",
+  "commit": "be9ad37f5fdc2a08e55e3922ac4728e8c731bf00",
   "branch": "main",
-  "data_commit": "2026-12-01T02:59:29-03:00",
+  "data_commit": "2026-12-01T03:30:47-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "be9ad37",
+    "data": "2026-12-01",
+    "assunto": "chore(migrations): recibos E15 das 6 aplicações do lote P0 de 2026-12-01 (#4336)"
+   },
    {
     "sha": "127939b",
     "data": "2026-12-01",
@@ -126,11 +131,6 @@
     "sha": "20f7583",
     "data": "2026-11-30",
     "assunto": "feat(ci): devolve executor aos 4 E2E de fluxo critico (#4245)"
-   },
-   {
-    "sha": "5fb71fe",
-    "data": "2026-11-30",
-    "assunto": "fix(db): receive-crm-callback reprocessa retry do CRM após erro transiente (#4283)"
    }
   ],
   "arquivos_mudados_7d": 459,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 119
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 119
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
