@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "345d1df89e7c307bad85421a25f4b3020f2300d4",
+  "sha": "cd12e8a3ecaef7c0512e84fd65ec98675da8c803",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 09:45 UTC",
+  "generated_at": "2026-12-01 10:01 UTC",
   "files_total": 11462,
   "code_files": 9370,
   "code_lines": 1332939
@@ -588790,10 +588790,19 @@
   }
  },
  "git": {
-  "sha": "345d1df89e7c307bad85421a25f4b3020f2300d4",
+  "sha": "cd12e8a3ecaef7c0512e84fd65ec98675da8c803",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cd12e8a",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): recibo E15 da 20261201090001 (trigger de estoque/site) (#4375)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "345d1df",
     "date": "2026-12-01",
@@ -589127,26 +589136,12 @@
      "src/components/ui/FocusTrap.tsx",
      "tests/components/ui/FocusTrap.test.tsx"
     ]
-   },
-   {
-    "sha": "a73f715",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(auth): visitante não consulta tabelas sem permissão (system_settings, reset de senha) (#4311)",
-    "files": [
-     "src/components/auth/ForgotPasswordForm.tsx",
-     "src/components/providers/AppBootstrap.tsx",
-     "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
-     "src/hooks/auth/usePasswordResetRequests.ts",
-     "src/lib/cloud-status.ts",
-     "tests/lib/cloud-status.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
+    14
    ],
    [
     "src/hooks/kit-builder/useKitBuilder.ts",

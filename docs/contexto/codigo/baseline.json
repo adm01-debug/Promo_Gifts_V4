@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "345d1df89e7c307bad85421a25f4b3020f2300d4",
+  "commit": "cd12e8a3ecaef7c0512e84fd65ec98675da8c803",
   "branch": "main",
-  "data_commit": "2026-12-01T06:44:36-03:00",
+  "data_commit": "2026-12-01T07:00:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cd12e8a",
+    "data": "2026-12-01",
+    "assunto": "chore(migrations): recibo E15 da 20261201090001 (trigger de estoque/site) (#4375)"
+   },
    {
     "sha": "345d1df",
     "data": "2026-12-01",
@@ -126,11 +131,6 @@
     "sha": "cf3cbd3",
     "data": "2026-12-01",
     "assunto": "fix(kit): preço do kit usa só sale_price, sem fallback para base_price (#4322)"
-   },
-   {
-    "sha": "0813d39",
-    "data": "2026-12-01",
-    "assunto": "chore(docs): remove credenciais de fornecedores versionadas em docs (#4323)"
    }
   ],
   "arquivos_mudados_7d": 503,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
