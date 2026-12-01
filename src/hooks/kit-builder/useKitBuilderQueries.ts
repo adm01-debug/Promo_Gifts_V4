@@ -24,6 +24,7 @@ import { fetchKitStockVariants, evaluateKitStock } from '@/hooks/kit-builder/use
 import { logger } from '@/lib/logger';
 
 const PRODUCT_PAGE_SIZE = 200;
+const PAGE_CONCURRENCY = 6;
 
 // Keep public-view projections as constants so contract tests can protect this
 // module from PostgREST 42703 regressions. The Gold view intentionally exposes
@@ -61,14 +62,11 @@ export async function fetchAllActiveProducts(
   search: string,
   fixedFilters: Record<string, unknown> = {},
 ): Promise<ExternalProductForKit[]> {
-  const records: ExternalProductForKit[] = [];
-  let offset = 0;
-  let total: number | null = null;
+  const filters: Record<string, unknown> = { active: true, ...fixedFilters };
+  if (search) filters._search = search;
 
-  while (true) {
-    const filters: Record<string, unknown> = { active: true, ...fixedFilters };
-    if (search) filters._search = search;
-    const result = await dbInvoke<ExternalProductForKit>({
+  const fetchPage = (offset: number) =>
+    dbInvoke<ExternalProductForKit>({
       table: 'products',
       operation: 'select',
       filters,
@@ -81,14 +79,32 @@ export async function fetchAllActiveProducts(
       countMode: offset === 0 ? 'exact' : 'none',
     });
 
-    if (offset === 0 && result.count !== null) total = result.count;
-    records.push(...(result.records ?? []));
+  const first = await fetchPage(0);
+  const records: ExternalProductForKit[] = [...(first.records ?? [])];
+  if (records.length === 0 || records.length < PRODUCT_PAGE_SIZE) return records;
 
-    if (
-      result.records.length === 0 ||
-      result.records.length < PRODUCT_PAGE_SIZE ||
-      (total !== null && records.length >= total)
-    ) {
+  const total = first.count;
+  if (total !== null && total !== undefined) {
+    // Com o total conhecido, as páginas restantes saem em paralelo (lotes de
+    // PAGE_CONCURRENCY). Em série, o catálogo de ~8 mil itens levava ~19 s
+    // (40 páginas × ~470 ms) até o Kit Builder mostrar o primeiro item.
+    const offsets: number[] = [];
+    for (let offset = PRODUCT_PAGE_SIZE; offset < total; offset += PRODUCT_PAGE_SIZE) {
+      offsets.push(offset);
+    }
+    for (let i = 0; i < offsets.length; i += PAGE_CONCURRENCY) {
+      const pages = await Promise.all(offsets.slice(i, i + PAGE_CONCURRENCY).map(fetchPage));
+      for (const page of pages) records.push(...(page.records ?? []));
+    }
+    return records;
+  }
+
+  // Sem total (count indisponível): segue em série até a página curta.
+  let offset = records.length;
+  while (true) {
+    const result = await fetchPage(offset);
+    records.push(...(result.records ?? []));
+    if (result.records.length === 0 || result.records.length < PRODUCT_PAGE_SIZE) {
       return records;
     }
     offset += result.records.length;

@@ -42,6 +42,44 @@ describe('fetchAllActiveProducts', () => {
       expect.objectContaining({ countMode: 'none', offset: 400 }),
     );
   });
+
+  it('busca as páginas restantes em paralelo e mantém a ordem do catálogo', async () => {
+    const mockedDbInvoke = vi.mocked(dbInvoke);
+    let inFlight = 0;
+    let maxInFlight = 0;
+    mockedDbInvoke.mockImplementation((async (args: { offset: number }) => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      // Páginas mais adiante respondem antes: a ordem final não pode depender disso.
+      await new Promise((resolve) => setTimeout(resolve, 20 - args.offset / 100));
+      inFlight -= 1;
+      const size = Math.min(200, 1250 - args.offset);
+      return { count: args.offset === 0 ? 1250 : null, records: makeProducts(args.offset, size) };
+    }) as never);
+
+    const { fetchAllActiveProducts } = await import('@/hooks/kit-builder/useKitBuilderQueries');
+    const records = await fetchAllActiveProducts('id', '');
+
+    expect(records).toHaveLength(1250);
+    expect(records.map((r) => r.id)).toEqual(makeProducts(0, 1250).map((r) => r.id));
+    expect(mockedDbInvoke).toHaveBeenCalledTimes(7);
+    expect(maxInFlight).toBeGreaterThan(1);
+    mockedDbInvoke.mockReset();
+  });
+
+  it('sem count exato, segue em série até a página curta', async () => {
+    const mockedDbInvoke = vi.mocked(dbInvoke);
+    mockedDbInvoke
+      .mockResolvedValueOnce({ count: null, records: makeProducts(0, 200) })
+      .mockResolvedValueOnce({ count: null, records: makeProducts(200, 30) });
+
+    const { fetchAllActiveProducts } = await import('@/hooks/kit-builder/useKitBuilderQueries');
+    const records = await fetchAllActiveProducts('id', '');
+
+    expect(records).toHaveLength(230);
+    expect(mockedDbInvoke).toHaveBeenCalledTimes(2);
+    expect(mockedDbInvoke).toHaveBeenNthCalledWith(2, expect.objectContaining({ offset: 200 }));
+  });
 });
 
 describe('Kit Maker public catalog contracts', () => {
