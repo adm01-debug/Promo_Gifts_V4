@@ -1,0 +1,213 @@
+/**
+ * P0 #49 (auditoria 2026-11-28, item 146): as pendências impeditivas do kit
+ * saem tipadas (code/category/target) para o checklist agrupar por categoria
+ * e levar ao passo de correção sem casar texto. `getKitValidationErrors`
+ * continua devolvendo as mesmas strings para os consumidores atuais.
+ */
+import { describe, expect, it } from 'vitest';
+
+import {
+  getKitValidationErrors,
+  getKitValidationIssues,
+} from '@/lib/kit-builder/validate-composition';
+import type { KitBox, KitItem, KitPersonalization } from '@/lib/kit-builder';
+
+const box: KitBox = {
+  id: 'box',
+  name: 'Caixa',
+  sku: 'BOX',
+  imageUrl: null,
+  price: 10,
+  internalWidth: 20,
+  internalHeight: 20,
+  internalDepth: 20,
+  internalVolume: 8000,
+};
+
+function item(overrides: Partial<KitItem> = {}): KitItem {
+  return {
+    id: 'item',
+    name: 'Caneta',
+    sku: 'SKU',
+    imageUrl: null,
+    price: 5,
+    quantity: 1,
+    width: 2,
+    height: 2,
+    depth: 2,
+    volume: 8,
+    ...overrides,
+  };
+}
+
+const noPersonalization: KitPersonalization = { box: { enabled: false }, items: {} };
+
+function input(overrides: Partial<Parameters<typeof getKitValidationIssues>[0]> = {}) {
+  return {
+    box,
+    items: [item()],
+    personalization: noPersonalization,
+    kitQuantity: 1,
+    volumeUsagePercent: 1,
+    itemsWeight: 0,
+    ...overrides,
+  };
+}
+
+const codes = (overrides: Parameters<typeof input>[0] = {}) =>
+  getKitValidationIssues(input(overrides)).map((issue) => issue.code);
+
+describe('getKitValidationIssues', () => {
+  it('kit completo não tem pendência', () => {
+    expect(getKitValidationIssues(input())).toEqual([]);
+  });
+
+  describe('cadastral', () => {
+    it('caixa e itens ausentes apontam para o passo de cada um', () => {
+      const issues = getKitValidationIssues(input({ box: null, items: [] }));
+      expect(issues.filter((issue) => issue.category === 'cadastral')).toEqual([
+        expect.objectContaining({ code: 'box_missing', target: 'box' }),
+        expect.objectContaining({ code: 'items_missing', target: 'items' }),
+      ]);
+    });
+
+    it('dimensões não confirmadas da caixa e do item, com a linha do item', () => {
+      const issues = getKitValidationIssues(
+        input({
+          box: { ...box, dimensionsKnown: false },
+          items: [item({ lineId: 'item:base', dimensionsKnown: false })],
+        }),
+      );
+      expect(issues).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            code: 'box_dimensions_unknown',
+            category: 'cadastral',
+            target: 'box',
+          }),
+          expect.objectContaining({
+            code: 'item_dimensions_unknown',
+            category: 'cadastral',
+            target: 'items',
+            lineId: 'item:base',
+          }),
+        ]),
+      );
+    });
+  });
+
+  describe('física', () => {
+    it('volume, encaixe e peso excedidos são físicos e levam aos itens', () => {
+      const big = item({ name: 'Peso de papel', width: 50, height: 50, depth: 50, volume: 125000 });
+      const issues = getKitValidationIssues(
+        input({
+          box: { ...box, maxWeight: 1000 },
+          items: [big],
+          volumeUsagePercent: 150,
+          itemsWeight: 2000,
+        }),
+      );
+      const fisicas = issues.filter((issue) => issue.category === 'fisica');
+      expect(fisicas.map((issue) => issue.code)).toEqual([
+        'volume_exceeded',
+        'item_incompatible',
+        'weight_exceeded',
+      ]);
+      expect(fisicas.every((issue) => issue.target === 'items')).toBe(true);
+      expect(fisicas[1].lineId).toBe('item:base');
+    });
+
+    it('item cujo nome contém "peso" não vira pendência de peso', () => {
+      const issues = getKitValidationIssues(
+        input({ items: [item({ name: 'Peso de papel', width: 50, height: 50, depth: 50 })] }),
+      );
+      expect(issues.map((issue) => issue.code)).toEqual(['item_incompatible']);
+    });
+
+    it('sem limite de peso cadastrado não acusa peso', () => {
+      expect(codes({ itemsWeight: 99999 })).not.toContain('weight_exceeded');
+    });
+  });
+
+  describe('financeira', () => {
+    it('preço desconhecido do item é financeiro', () => {
+      expect(getKitValidationIssues(input({ items: [item({ priceKnown: false })] }))).toEqual([
+        expect.objectContaining({ code: 'price_unknown', category: 'financeira', target: 'items' }),
+      ]);
+    });
+
+    it('personalização sem preço é financeira e leva à personalização', () => {
+      const issues = getKitValidationIssues(
+        input({
+          personalization: {
+            box: { enabled: true, techniqueId: 't', positionCode: 'p' },
+            items: {},
+          },
+        }),
+      );
+      expect(issues).toEqual([
+        expect.objectContaining({
+          code: 'personalization_price_pending',
+          category: 'financeira',
+          target: 'personalization',
+        }),
+      ]);
+    });
+
+    it('personalização com preço para a quantidade atual não acusa pendência', () => {
+      expect(
+        codes({
+          personalization: {
+            box: {
+              enabled: true,
+              techniqueId: 't',
+              positionCode: 'p',
+              estimatedPrice: 2,
+              totalPrice: 2,
+              pricedQuantity: 1,
+            },
+            items: {},
+          },
+        }),
+      ).toEqual([]);
+    });
+  });
+
+  describe('personalização', () => {
+    it('técnica/área faltando é pendência de personalização', () => {
+      const issues = getKitValidationIssues(
+        input({ personalization: { box: { enabled: true }, items: {} } }),
+      );
+      expect(issues[0]).toEqual(
+        expect.objectContaining({
+          code: 'personalization_incomplete',
+          category: 'personalizacao',
+          target: 'personalization',
+        }),
+      );
+    });
+
+    it('personalização desligada não gera pendência', () => {
+      expect(codes({ personalization: { box: { enabled: false }, items: {} } })).toEqual([]);
+    });
+  });
+});
+
+describe('getKitValidationErrors (adaptador string[])', () => {
+  it('devolve exatamente as mensagens das pendências tipadas, na mesma ordem', () => {
+    const scenario = input({
+      box: null,
+      items: [],
+      personalization: { box: { enabled: true }, items: {} },
+    });
+    expect(getKitValidationErrors(scenario)).toEqual(
+      getKitValidationIssues(scenario).map((issue) => issue.message),
+    );
+    expect(getKitValidationErrors(scenario)).toEqual([
+      'Selecione uma caixa',
+      'Adicione pelo menos um item ao kit',
+      'Conclua técnica e área de aplicação da personalização antes de revisar',
+      'Aguarde o preço da personalização antes de revisar ou criar o orçamento',
+    ]);
+  });
+});

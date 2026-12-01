@@ -435,6 +435,7 @@ export default function KitBuilderPage() {
                         notes={state.kitState.notes}
                         onNotesChange={actions.setNotes}
                         onEditBox={() => actions.goToStep('box')}
+                        onFixIssue={actions.goToStep}
                         onSaveDraft={actions.handleSaveKit}
                         isSavingDraft={meta.isSaving}
                         priceRefresh={meta.priceRefresh}

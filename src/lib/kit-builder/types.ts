@@ -202,6 +202,38 @@ export interface KitState {
   // Status
   isValid: boolean;
   validationErrors: string[];
+  /**
+   * Mesmas pendências de `validationErrors`, tipadas (categoria + destino de
+   * correção). Opcional para não quebrar estados montados fora do builder.
+   */
+  validationIssues?: KitValidationIssue[];
+}
+
+/** Categoria de uma pendência que impede revisar/orçar o kit. */
+export type KitValidationCategory = 'cadastral' | 'financeira' | 'fisica' | 'personalizacao';
+
+/** Passo do builder onde a pendência é corrigida. */
+export type KitValidationTarget = 'box' | 'items' | 'personalization';
+
+export type KitValidationCode =
+  | 'box_dimensions_unknown'
+  | 'box_missing'
+  | 'item_dimensions_unknown'
+  | 'item_incompatible'
+  | 'items_missing'
+  | 'personalization_incomplete'
+  | 'personalization_price_pending'
+  | 'price_unknown'
+  | 'volume_exceeded'
+  | 'weight_exceeded';
+
+export interface KitValidationIssue {
+  code: KitValidationCode;
+  category: KitValidationCategory;
+  message: string;
+  target: KitValidationTarget;
+  /** Linha da composição envolvida, quando a pendência é de um item. */
+  lineId?: string;
 }
 
 // ============================================

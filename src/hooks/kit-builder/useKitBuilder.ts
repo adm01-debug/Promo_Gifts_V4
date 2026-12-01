@@ -1,4 +1,4 @@
-import { getKitValidationErrors } from '@/lib/kit-builder/validate-composition';
+import { getKitValidationIssues } from '@/lib/kit-builder/validate-composition';
 /**
  * Kit Builder Hook
  * Gerencia o estado completo do montador de kits
@@ -111,7 +111,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       kitQuantity,
     );
 
-    const validationErrors = getKitValidationErrors({
+    const validationIssues = getKitValidationIssues({
       box: selectedBox,
       items: selectedItems,
       personalization,
@@ -119,6 +119,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       volumeUsagePercent,
       itemsWeight,
     });
+    const validationErrors = validationIssues.map((issue) => issue.message);
 
     return {
       name: kitName,
@@ -139,6 +140,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       totalPrice: pricing.total,
       isValid: validationErrors.length === 0,
       validationErrors,
+      validationIssues,
     };
   }, [
     kitName,
@@ -171,7 +173,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
           selectedItems.length > 0 &&
           (!selectedBox ||
             (kitState.volumeUsagePercent <= 100 &&
-              !kitState.validationErrors.some((error) => error.includes('não é compatível'))));
+              !kitState.validationIssues?.some((issue) => issue.code === 'item_incompatible')));
         break;
       case 'personalization':
         canProceed = kitState.isValid;
