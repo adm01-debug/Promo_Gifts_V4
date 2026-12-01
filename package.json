@@ -94,6 +94,7 @@
     "test": "TZ=America/Sao_Paulo vitest run",
     "test:quote-rpc:postgres": "node scripts/simulate-quote-rpc-proposals.mjs",
     "test:device-trust:postgres": "python3 tests/sql/device-trust/run-tests.py --output-dir work/device-trust-sql",
+    "test:custom-kits-rls:postgres": "python3 tests/sql/custom-kits-rls/run-tests.py --output-dir work/custom-kits-rls-sql",
     "test:quote-transitions:postgres": "python3 tests/sql/quote-status-transitions/run-tests.py --output-dir work/quote-status-transitions-sql",
     "test:quote-discount-invariant:postgres": "python3 tests/sql/quote-discount-invariant/run-tests.py --output-dir work/quote-discount-invariant-sql",
     "check:quote-rpc:canonical": "node scripts/check-quote-rpc-canonical-readiness.mjs",
