@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a73f7154daf7e6c1fef28cf325d0be91a73c373a",
+  "sha": "052e528a393e84eec780a23ae06fb081ab58e82b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 03:44 UTC",
-  "files_total": 11424,
-  "code_files": 9333,
-  "code_lines": 1327782
+  "generated_at": "2026-12-01 04:10 UTC",
+  "files_total": 11425,
+  "code_files": 9334,
+  "code_lines": 1327853
  },
  "version": "1.3.2",
- "facts_hash": "4718e9bd375f1ad0",
+ "facts_hash": "1c634ab6faa6c201",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1145,7 +1145,7 @@
   "languages": {
    ".sql": 3572,
    ".ts": 3222,
-   ".tsx": 2056,
+   ".tsx": 2057,
    ".mjs": 464,
    ".py": 18,
    ".js": 7
@@ -156357,7 +156357,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1789,
+  "components_count": 1790,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -161147,7 +161147,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296330,
+   "lines": 296334,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -163294,8 +163294,8 @@
   },
   {
    "module": "tests",
-   "files": 1114,
-   "lines": 178343,
+   "files": 1115,
+   "lines": 178410,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -294986,6 +294986,22 @@
    {
     "file": "tests/components/ui/Avatar.test.tsx",
     "name": "renders avatar component"
+   },
+   {
+    "file": "tests/components/ui/FocusTrap.test.tsx",
+    "name": "FocusTrap"
+   },
+   {
+    "file": "tests/components/ui/FocusTrap.test.tsx",
+    "name": "autoFocus foca o primeiro elemento real, sem laço entre sentinelas"
+   },
+   {
+    "file": "tests/components/ui/FocusTrap.test.tsx",
+    "name": "foco na sentinela final volta ao primeiro elemento real"
+   },
+   {
+    "file": "tests/components/ui/FocusTrap.test.tsx",
+    "name": "sem filhos focáveis não entra em laço"
    },
    {
     "file": "tests/components/ui/OptimizedImage.test.tsx",
@@ -491328,7 +491344,7 @@
   },
   "src/components/ui/FocusTrap.tsx": {
    "path": "src/components/ui/FocusTrap.tsx",
-   "lines": 287,
+   "lines": 291,
    "exports": [
     "function FocusTrap",
     "function useFocusTrap",
@@ -567377,6 +567393,18 @@
     "renders avatar component"
    ]
   },
+  "tests/components/ui/FocusTrap.test.tsx": {
+   "path": "tests/components/ui/FocusTrap.test.tsx",
+   "lines": 67,
+   "is_test": true,
+   "doc": "Regressão: as sentinelas do FocusTrap (tabIndex=0) entravam na própria lista de focáveis. focusFirst() focava a sentinela inicial → onFocus=focusLast → sentinela final → onFocus=focusFirst → … recursão síncrona (\"Maximum call stack size exceeded\") em /montar-kit (KitOnboardingTour) e na busca por vo …",
+   "tests": [
+    "FocusTrap",
+    "autoFocus foca o primeiro elemento real, sem laço entre sentinelas",
+    "foco na sentinela final volta ao primeiro elemento real",
+    "sem filhos focáveis não entra em laço"
+   ]
+  },
   "tests/components/ui/OptimizedImage.test.tsx": {
    "path": "tests/components/ui/OptimizedImage.test.tsx",
    "lines": 97,
@@ -587511,10 +587539,20 @@
   }
  },
  "git": {
-  "sha": "a73f7154daf7e6c1fef28cf325d0be91a73c373a",
+  "sha": "052e528a393e84eec780a23ae06fb081ab58e82b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "052e528",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): FocusTrap entrava em recursão infinita entre as sentinelas (#4312)",
+    "files": [
+     "src/components/ui/FocusTrap.tsx",
+     "tests/components/ui/FocusTrap.test.tsx"
+    ]
+   },
    {
     "sha": "a73f715",
     "date": "2026-12-01",
@@ -587868,80 +587906,6 @@
      "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/testes-qa-e2e.md",
      "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile.md"
     ]
-   },
-   {
-    "sha": "fa1c836",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): planejado × implementado — versão completa (2026-11-28/29) (#4248)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-3.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-4.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/bi-inteligencia-relatorios.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/catalogo-produtos-medallion-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/catalogo-produtos-medallion.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates-parte-3.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/clientes-crm-integracoes.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo-parte-3.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/edge-functions-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/edge-functions.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/estoque-fornecedores-frete.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/infra-deploy-observabilidade-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/infra-deploy-observabilidade.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/kit-maker-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/kit-maker.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/magazine-revista.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/mockup-magicup-ia.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/notificacoes-comunicacao.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/orcamentos-quotes-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/orcamentos-quotes.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/outro.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/testes-qa-e2e-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/testes-qa-e2e-parte-3.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/testes-qa-e2e.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ui-design-a11y-mobile-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ui-design-a11y-mobile.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/auth-rbac-seguranca-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/auth-rbac-seguranca.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/banco-migrations-rls-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/banco-migrations-rls-parte-3.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/banco-migrations-rls.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/bi-inteligencia-relatorios.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/catalogo-produtos-medallion-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/catalogo-produtos-medallion.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ci-workflows-gates-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ci-workflows-gates.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/clientes-crm-integracoes.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/docs-governanca-processo-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/docs-governanca-processo.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/edge-functions-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/edge-functions.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/estoque-fornecedores-frete.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/infra-deploy-observabilidade-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/infra-deploy-observabilidade.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/kit-maker-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/kit-maker.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/magazine-revista.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/mockup-magicup-ia.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/notificacoes-comunicacao.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/orcamentos-quotes-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/orcamentos-quotes.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/outro.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/testes-qa-e2e-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/testes-qa-e2e-parte-3.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/testes-qa-e2e.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile-parte-2.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile.md"
-    ]
    }
   ],
   "hot_files": [
@@ -587962,68 +587926,68 @@
     2
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    2
+    "src/components/ui/FocusTrap.tsx",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca-parte-2.md",
-    2
+    "tests/components/ui/FocusTrap.test.tsx",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/auth-rbac-seguranca.md",
-    2
+    "src/components/auth/ForgotPasswordForm.tsx",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-2.md",
-    2
+    "src/components/providers/AppBootstrap.tsx",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-3.md",
-    2
+    "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls-parte-4.md",
-    2
+    "src/hooks/auth/usePasswordResetRequests.ts",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/banco-migrations-rls.md",
-    2
+    "src/lib/cloud-status.ts",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/catalogo-produtos-medallion-parte-2.md",
-    2
+    "tests/lib/cloud-status.test.ts",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/catalogo-produtos-medallion.md",
-    2
+    "supabase/migrations/20261201010041_price_history_anon_column_grant.sql",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates-parte-2.md",
-    2
+    "supabase/rollbacks/20261201010041_rollback.sql",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates-parte-3.md",
-    2
+    "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/ci-workflows-gates.md",
-    2
+    "supabase/rollbacks/20261130015420_rollback.sql",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/clientes-crm-integracoes.md",
-    2
+    "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo-parte-2.md",
-    2
+    "supabase/rollbacks/20261130015015_rollback.sql",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo-parte-3.md",
-    2
+    ".security/lint-0029-allowlist.json",
+    1
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/docs-governanca-processo.md",
-    2
+    "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+    1
    ]
   ]
  }

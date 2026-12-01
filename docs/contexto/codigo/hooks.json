@@ -6220,7 +6220,7 @@
    "hooks_exportados": [
     "useFocusTrap"
    ],
-   "linhas": 287,
+   "linhas": 291,
    "dominio": "components/ui",
    "tabelas": [],
    "rpcs": [],
@@ -6237,7 +6237,7 @@
     "src/components/search/VoiceSearchOverlay.tsx",
     "src/components/ui/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/ui/form.tsx",

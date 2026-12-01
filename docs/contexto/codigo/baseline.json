@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a73f7154daf7e6c1fef28cf325d0be91a73c373a",
+  "commit": "052e528a393e84eec780a23ae06fb081ab58e82b",
   "branch": "main",
-  "data_commit": "2026-12-01T00:42:29-03:00",
+  "data_commit": "2026-12-01T01:09:15-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "052e528",
+    "data": "2026-12-01",
+    "assunto": "fix(a11y): FocusTrap entrava em recursão infinita entre as sentinelas (#4312)"
+   },
    {
     "sha": "a73f715",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "e252db1",
     "data": "2026-11-30",
     "assunto": "chore(schema-snapshot): snapshot semanal 2026-W49 (#4272)"
-   },
-   {
-    "sha": "c307d0b",
-    "data": "2026-11-30",
-    "assunto": "chore(security): atualiza policies-baseline após rotação da partição p2026_08 (#4273)"
    }
   ],
-  "arquivos_mudados_7d": 430,
+  "arquivos_mudados_7d": 432,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 117
+    "mudancas": 116
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 73
+    "mudancas": 74
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 117
+    "mudancas": 116
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11492,
-  "arquivos_codigo": 5762,
-  "linhas_codigo": 1093277,
+  "arquivos_total": 11493,
+  "arquivos_codigo": 5763,
+  "linhas_codigo": 1093348,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 536,
   "migrations": 3161,
   "cron_jobs": 122,
-  "testes": 2755,
+  "testes": 2756,
   "workflows": 90,
   "scripts": 289,
   "docs_md": 1574
@@ -1952,7 +1952,7 @@
   },
   "src/components": {
    "arquivos": 1513,
-   "linhas": 296331
+   "linhas": 296335
   },
   "src/config": {
    "arquivos": 1,
@@ -2103,8 +2103,8 @@
    "linhas": 141
   },
   "tests/components": {
-   "arquivos": 166,
-   "linhas": 36169
+   "arquivos": 167,
+   "linhas": 36236
   },
   "tests/config": {
    "arquivos": 6,
