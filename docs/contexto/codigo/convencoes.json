@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1097)",
-   "co-localizado (__tests__) (814)",
+   "co-localizado (__tests__) (815)",
    "e2e/ (636)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(auth): visitante não consulta tabelas sem permissão (system_settings, reset de senha) (#4311)",
    "fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)",
    "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)",
    "fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)",
-   "fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)",
-   "fix(db): fn_cron_safe_run para de mascarar falha como sucesso (#4255)"
+   "fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

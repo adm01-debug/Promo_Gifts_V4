@@ -7368,7 +7368,7 @@
    "hooks_exportados": [
     "usePasswordResetRequests"
    ],
-   "linhas": 189,
+   "linhas": 190,
    "dominio": "hooks/auth",
    "tabelas": [
     "password_reset_requests"
@@ -7386,7 +7386,7 @@
     "src/components/auth/ForgotPasswordForm.tsx",
     "src/hooks/auth/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/auth/useProfileRoles.ts",

@@ -14658,7 +14658,7 @@
     "AppBootstrap"
    ],
    "export_default": null,
-   "linhas": 68,
+   "linhas": 73,
    "dominio": "components/providers",
    "hooks_locais": [],
    "tabelas": [

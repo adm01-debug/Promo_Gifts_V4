@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5381ccf79cee0537f84590886404c148a619c9b0",
+  "sha": "a73f7154daf7e6c1fef28cf325d0be91a73c373a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 03:03 UTC",
-  "files_total": 11423,
-  "code_files": 9332,
-  "code_lines": 1327707
+  "generated_at": "2026-12-01 03:44 UTC",
+  "files_total": 11424,
+  "code_files": 9333,
+  "code_lines": 1327782
  },
  "version": "1.3.2",
- "facts_hash": "ed2df6fad657492a",
+ "facts_hash": "4718e9bd375f1ad0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1144,7 +1144,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3572,
-   ".ts": 3221,
+   ".ts": 3222,
    ".tsx": 2056,
    ".mjs": 464,
    ".py": 18,
@@ -149557,6 +149557,7 @@
      "ai_usage_quotas",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "expert_conversations",
      "expert_messages",
@@ -149759,6 +149760,7 @@
     "file": "tests/pages/ProductDetailHero.priceFreshness.test.tsx",
     "component": "ProductDetailHero.priceFreshness.test",
     "tables_transitive": [
+     "categories",
      "kill_switch_hits",
      "system_kill_switches",
      "system_settings"
@@ -149879,6 +149881,7 @@
      "art_file_attachments",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "component_media",
      "custom_kits",
@@ -149944,6 +149947,7 @@
     "component": "PermissionsPage",
     "tables_transitive": [
      "...",
+     "categories",
      "system_settings",
      "user_onboarding",
      "workspace_notifications"
@@ -149998,6 +150002,7 @@
     "component": "RolePermissionsPage",
     "tables_transitive": [
      "...",
+     "categories",
      "system_settings",
      "user_onboarding",
      "workspace_notifications"
@@ -150016,6 +150021,7 @@
     "component": "RolesPage",
     "tables_transitive": [
      "...",
+     "categories",
      "system_settings",
      "user_onboarding",
      "workspace_notifications"
@@ -150493,6 +150499,7 @@
      "admin_settings",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "frontend_telemetry",
      "order_items",
@@ -150745,6 +150752,7 @@
      "art_file_attachments",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "collection_items",
      "collection_items_trash",
@@ -150820,6 +150828,7 @@
      "ai_usage_quotas",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "expert_conversations",
      "expert_messages",
@@ -151018,6 +151027,7 @@
      "admin_settings",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "collection_items",
      "collection_items_trash",
@@ -151269,6 +151279,7 @@
      "...",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "frontend_telemetry",
      "order_items",
@@ -151324,6 +151335,7 @@
      "admin_settings",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "collection_items",
      "collection_items_trash",
@@ -151464,6 +151476,7 @@
      "...",
      "cart_templates",
      "catalog_analytics",
+     "categories",
      "category_icons",
      "frontend_telemetry",
      "order_items",
@@ -161134,7 +161147,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296325,
+   "lines": 296330,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -161497,8 +161510,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 526,
-   "lines": 95937,
+   "files": 527,
+   "lines": 95979,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -161738,10 +161751,10 @@
     "src/hooks/auth/useStepUpAuth.ts",
     "src/hooks/auth/__tests__/login-flow.test.ts",
     "src/hooks/auth/__tests__/usePasswordResetRequests.approve.test.ts",
+    "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
     "src/hooks/bi/index.ts",
     "src/hooks/bi/useBIDossierExport.ts",
-    "src/hooks/bi/useChurnRisk.ts",
-    "src/hooks/bi/useClientAffinity.ts"
+    "src/hooks/bi/useChurnRisk.ts"
    ]
   },
   {
@@ -161795,9 +161808,10 @@
   {
    "module": "src/lib",
    "files": 448,
-   "lines": 70674,
+   "lines": 70678,
    "tables": [
     "...",
+    "categories",
     "companies",
     "frontend_telemetry",
     "kill_switch_hits",
@@ -163281,7 +163295,7 @@
   {
    "module": "tests",
    "files": 1114,
-   "lines": 178319,
+   "lines": 178343,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -163768,6 +163782,7 @@
    },
    "categories": {
     "select": [
+     "src/lib/cloud-status.ts",
      "supabase/functions/categories-api/index.ts",
      "supabase/functions/expert-chat/index.ts",
      "supabase/functions/product-visual-search/index.ts",
@@ -259749,6 +259764,18 @@
     "name": "errorKind=${kind} → nunca lança, retorna err classificado"
    },
    {
+    "file": "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
+    "name": "usePasswordResetRequests — autoFetch"
+   },
+   {
+    "file": "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
+    "name": "autoFetch=false não consulta password_reset_requests"
+   },
+   {
+    "file": "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
+    "name": "padrão continua buscando a lista (painel admin)"
+   },
+   {
     "file": "src/hooks/bi/__tests__/useClientBI.test.ts",
     "name": "useClientBI — cliente sem pedidos"
    },
@@ -310979,6 +311006,14 @@
    {
     "file": "tests/lib/cloud-status.test.ts",
     "name": "cloud-status"
+   },
+   {
+    "file": "tests/lib/cloud-status.test.ts",
+    "name": "REST probe: sem sessão sonda o catálogo público (anon não lê system_settings)"
+   },
+   {
+    "file": "tests/lib/cloud-status.test.ts",
+    "name": "REST probe: com sessão mantém a consulta a system_settings"
    },
    {
     "file": "tests/lib/cloud-status.test.ts",
@@ -376995,6 +377030,13 @@
     "files": []
    },
    {
+    "table": "categories",
+    "issue": "front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários",
+    "files": [
+     "src/lib/cloud-status.ts"
+    ]
+   },
+   {
     "table": "collection_items",
     "issue": "front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
     "files": [
@@ -433661,6 +433703,13 @@
    },
    {
     "kind": "rls",
+    "msg": "`categories`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários",
+    "where": [
+     "src/lib/cloud-status.ts"
+    ]
+   },
+   {
+    "kind": "rls",
     "msg": "`collection_items`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
     "where": [
      "recovery/src-legacy/src/hooks/useCollections.ts",
@@ -486623,7 +486672,7 @@
   },
   "src/components/providers/AppBootstrap.tsx": {
    "path": "src/components/providers/AppBootstrap.tsx",
-   "lines": 68,
+   "lines": 73,
    "exports": [
     "function AppBootstrap"
    ],
@@ -494254,7 +494303,7 @@
   },
   "src/hooks/auth/usePasswordResetRequests.ts": {
    "path": "src/hooks/auth/usePasswordResetRequests.ts",
-   "lines": 189,
+   "lines": 190,
    "exports": [
     "interface PasswordResetRequest",
     "function usePasswordResetRequests"
@@ -494482,6 +494531,17 @@
     "usePasswordResetRequests.approveRequest — Onda 15",
     "ok → retorna sucesso",
     "errorKind=${kind} → nunca lança, retorna err classificado"
+   ]
+  },
+  "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts": {
+   "path": "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
+   "lines": 41,
+   "is_test": true,
+   "doc": "A tela de login (anon) só envia o pedido via RPC; buscar a lista ali gera 42501 (anon não tem SELECT em password_reset_requests).",
+   "tests": [
+    "usePasswordResetRequests — autoFetch",
+    "autoFetch=false não consulta password_reset_requests",
+    "padrão continua buscando a lista (painel admin)"
    ]
   },
   "src/hooks/bi/index.ts": {
@@ -507830,7 +507890,7 @@
   },
   "src/lib/cloud-status.ts": {
    "path": "src/lib/cloud-status.ts",
-   "lines": 287,
+   "lines": 291,
    "exports": [
     "type CloudStatus",
     "interface CloudStatusSnapshot",
@@ -507851,12 +507911,19 @@
     {
      "table": "system_settings",
      "op": "select"
+    },
+    {
+     "table": "categories",
+     "op": "select"
     }
    ],
    "table_cols": {
     "system_settings": [
      "key",
      "value"
+    ],
+    "categories": [
+     "id"
     ]
    },
    "enums": [
@@ -576539,7 +576606,7 @@
   },
   "tests/lib/cloud-status.test.ts": {
    "path": "tests/lib/cloud-status.test.ts",
-   "lines": 148,
+   "lines": 172,
    "is_test": true,
    "errors": [
     "quota exceeded"
@@ -576549,6 +576616,8 @@
    ],
    "tests": [
     "cloud-status",
+    "REST probe: sem sessão sonda o catálogo público (anon não lê system_settings)",
+    "REST probe: com sessão mantém a consulta a system_settings",
     "returns healthy when all 3 signals pass with low latency",
     "returns warming when 2 of 3 signals pass",
     "returns degraded when only 1 of 3 signals passes",
@@ -587442,10 +587511,24 @@
   }
  },
  "git": {
-  "sha": "5381ccf79cee0537f84590886404c148a619c9b0",
+  "sha": "a73f7154daf7e6c1fef28cf325d0be91a73c373a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "a73f715",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(auth): visitante não consulta tabelas sem permissão (system_settings, reset de senha) (#4311)",
+    "files": [
+     "src/components/auth/ForgotPasswordForm.tsx",
+     "src/components/providers/AppBootstrap.tsx",
+     "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
+     "src/hooks/auth/usePasswordResetRequests.ts",
+     "src/lib/cloud-status.ts",
+     "tests/lib/cloud-status.test.ts"
+    ]
+   },
    {
     "sha": "5381ccf",
     "date": "2026-11-30",
@@ -587858,15 +587941,6 @@
      "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/testes-qa-e2e.md",
      "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile-parte-2.md",
      "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios/ui-design-a11y-mobile.md"
-    ]
-   },
-   {
-    "sha": "110dc34",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(ci): registra as 8 views SECURITY DEFINER revisadas no gate do linter (#4246)",
-    "files": [
-     "scripts/check-supabase-linter.mjs"
     ]
    }
   ],

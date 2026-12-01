@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2754,
+ "total": 2755,
  "por_tipo": {
   "contrato": 70,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
-  "unit": 1981
+  "unit": 1982
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 814
+   "arquivos": 815
   },
   {
    "padrao": "e2e/",
@@ -8629,6 +8629,15 @@
    "linhas": 37,
    "testa": [
     "src/services/authService.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
+   "tipo": "unit",
+   "linhas": 41,
+   "testa": [
+    "src/hooks/auth/usePasswordResetRequests.ts"
    ],
    "casos": 2
   },
@@ -19931,11 +19940,11 @@
   {
    "arquivo": "tests/lib/cloud-status.test.ts",
    "tipo": "unit",
-   "linhas": 148,
+   "linhas": 172,
    "testa": [
     "src/lib/cloud-status.ts"
    ],
-   "casos": 8
+   "casos": 10
   },
   {
    "arquivo": "tests/lib/cn.test.ts",
@@ -24062,6 +24071,7 @@
   "src/hooks/auth/useAccessSecurity.ts": 2,
   "src/hooks/auth/useLoginAttempts.ts": 3,
   "src/hooks/auth/usePasswordBreachCheck.tsx": 1,
+  "src/hooks/auth/usePasswordResetRequests.ts": 1,
   "src/hooks/auth/useRBAC.tsx": 1,
   "src/hooks/auth/useStepUpAuth.ts": 1,
   "src/hooks/bi/useClientBI.ts": 2,
@@ -25043,7 +25053,6 @@
    "src/hooks/auth/index.ts",
    "src/hooks/auth/useAuthHydrationMetrics.ts",
    "src/hooks/auth/useAuthMFA.ts",
-   "src/hooks/auth/usePasswordResetRequests.ts",
    "src/hooks/auth/useProfileRoles.ts",
    "src/hooks/bi/useBIDossierExport.ts",
    "src/hooks/bi/useChurnRisk.ts",
