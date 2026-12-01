@@ -6927,6 +6927,7 @@
     "useMutation",
     "useNavigate",
     "useOverlayInteractivity",
+    "usePersonalizationReview",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useQuery",
@@ -6975,6 +6976,7 @@
     "useKitVariants",
     "useKitWizardShortcuts",
     "useOverlayInteractivity",
+    "usePersonalizationReview",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useRetestCooldownSetting",
@@ -7018,7 +7020,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 105
+   "arquivos_puxados": 106
   },
   {
    "protegida": false,
@@ -25180,6 +25182,7 @@
     "useMutation",
     "useNavigate",
     "useOverlayInteractivity",
+    "usePersonalizationReview",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useQuery",
@@ -25215,6 +25218,7 @@
     "useKitVariants",
     "useKitWizardShortcuts",
     "useOverlayInteractivity",
+    "usePersonalizationReview",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useSimilarKits",
@@ -25254,7 +25258,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 104
+   "arquivos_puxados": 105
   },
   {
    "protegida": false,

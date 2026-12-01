@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 656,
+ "total": 657,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -10095,6 +10095,26 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/kit-builder/personalization-review.ts",
+   "hooks_exportados": [
+    "usePersonalizationReview"
+   ],
+   "linhas": 111,
+   "dominio": "hooks/kit-builder",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/kit-builder/useKitBuilder.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/kit-builder/useCustomKitPersistence.ts",
    "hooks_exportados": [
     "useCustomKitPersistence"
@@ -10211,6 +10231,7 @@
     "useCallback",
     "useKitBuilderQueries",
     "useMemo",
+    "usePersonalizationReview",
     "useState"
    ],
    "canais_realtime": [],

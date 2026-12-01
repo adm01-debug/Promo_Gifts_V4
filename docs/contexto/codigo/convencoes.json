@@ -13,7 +13,7 @@
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (325)",
+   "src/hooks (326)",
    "recovery/src-legacy (196)",
    "src/components (78)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(kit): confirmar personalização do kit sem falso sucesso (#4368)",
    "fix(kit): pendências do kit tipadas por categoria com atalho \"Corrigir\" no checklist (#4369)",
    "test(kit): E2E real do orçamento de kit (Kit Maker → create_kit_quote_transactional), opt-in (#4371)",
    "fix(kit): arredonda preço do kit em centavos por linha como o servidor (#4370)",
-   "chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)",
-   "chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)"
+   "chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

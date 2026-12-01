@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8f7fb1a87bd5f67b09c5180f02f218ad2fe0b3ab",
+  "commit": "0c77156343f2ea8223943c2846a6b74da64a1f5e",
   "branch": "main",
-  "data_commit": "2026-12-01T06:06:10-03:00",
+  "data_commit": "2026-12-01T06:26:19-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0c77156",
+    "data": "2026-12-01",
+    "assunto": "fix(kit): confirmar personalização do kit sem falso sucesso (#4368)"
+   },
    {
     "sha": "8f7fb1a",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "088dfe9",
     "data": "2026-12-01",
     "assunto": "fix(deps): cross-spawn 7.1.2 corrige alerta crítico que travava o CI (#4324)"
-   },
-   {
-    "sha": "c1ce742",
-    "data": "2026-12-01",
-    "assunto": "fix(orders): total do pedido soma o subtotal de cada linha (#4314)"
    }
   ],
-  "arquivos_mudados_7d": 500,
+  "arquivos_mudados_7d": 501,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -310,16 +310,16 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11527,
-  "arquivos_codigo": 5775,
-  "linhas_codigo": 1096109,
+  "arquivos_total": 11528,
+  "arquivos_codigo": 5776,
+  "linhas_codigo": 1096354,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 74,
   "modulos": 175,
   "componentes": 1300,
-  "hooks": 656,
+  "hooks": 657,
   "edge_functions": 112,
   "tabelas": 536,
   "migrations": 3171,
@@ -1975,8 +1975,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 528,
-   "linhas": 96004
+   "arquivos": 529,
+   "linhas": 96115
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2152,7 +2152,7 @@
   },
   "tests/hooks": {
    "arquivos": 171,
-   "linhas": 27918
+   "linhas": 28052
   },
   "tests/integration": {
    "arquivos": 11,

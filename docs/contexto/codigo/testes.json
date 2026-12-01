@@ -18961,12 +18961,12 @@
   {
    "arquivo": "tests/hooks/useKitBuilder-flow.test.tsx",
    "tipo": "unit",
-   "linhas": 266,
+   "linhas": 400,
    "testa": [
     "src/hooks/kit-builder/useKitBuilder.ts",
     "src/lib/kit-builder/index.ts"
    ],
-   "casos": 11
+   "casos": 16
   },
   {
    "arquivo": "tests/hooks/useKitBuilderPageState.financial.test.tsx",
@@ -25203,6 +25203,7 @@
    "src/hooks/intelligence/useZeroResultDiagnosis.ts",
    "src/hooks/inventory/useSupplierReliability.ts",
    "src/hooks/inventory/useSupplierReliabilityServer.ts",
+   "src/hooks/kit-builder/personalization-review.ts",
    "src/hooks/kit-builder/useCustomKitsRealtime.ts",
    "src/hooks/kit-builder/useDuplicateKitDetector.ts",
    "src/hooks/kit-builder/useKitIdentitySuggestion.ts",

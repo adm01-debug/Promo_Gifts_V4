@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8f7fb1a87bd5f67b09c5180f02f218ad2fe0b3ab",
+  "sha": "0c77156343f2ea8223943c2846a6b74da64a1f5e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 09:07 UTC",
-  "files_total": 11459,
-  "code_files": 9367,
-  "code_lines": 1332393
+  "generated_at": "2026-12-01 09:29 UTC",
+  "files_total": 11460,
+  "code_files": 9368,
+  "code_lines": 1332638
  },
  "version": "1.3.2",
- "facts_hash": "798e06e45c5fcde9",
+ "facts_hash": "77c09318a81059b5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1145,7 +1145,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3593,
-   ".ts": 3230,
+   ".ts": 3231,
    ".tsx": 2060,
    ".mjs": 464,
    ".py": 19,
@@ -149149,7 +149149,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 294
+    "deps_count": 295
    },
    {
     "path": "",
@@ -149178,7 +149178,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 95
+    "deps_count": 96
    },
    {
     "path": "",
@@ -149994,7 +149994,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "",
@@ -159044,6 +159044,10 @@
     "file": "src/hooks/inventory/useSupplierReliabilityServer.ts"
    },
    {
+    "name": "usePersonalizationReview",
+    "file": "src/hooks/kit-builder/personalization-review.ts"
+   },
+   {
     "name": "useCustomKitPersistence",
     "file": "src/hooks/kit-builder/useCustomKitPersistence.ts"
    },
@@ -161698,8 +161702,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 528,
-   "lines": 96004,
+   "files": 529,
+   "lines": 96115,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -163483,7 +163487,7 @@
   {
    "module": "tests",
    "files": 1120,
-   "lines": 179847,
+   "lines": 179981,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -221245,6 +221249,12 @@
     "file": "src/hooks/kit-builder/useCustomKitsRealtime.ts",
     "field": "status",
     "value": "TIMED_OUT",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/kit-builder/useKitBuilder.ts",
+    "field": "step",
+    "value": "personalization",
     "kind": "compara"
    },
    {
@@ -306889,6 +306899,22 @@
    },
    {
     "file": "tests/hooks/useKitBuilder-flow.test.tsx",
+    "name": "não avança nem marca personalização revisada com técnica e área faltando"
+   },
+   {
+    "file": "tests/hooks/useKitBuilder-flow.test.tsx",
+    "name": "volta a pendente quando técnica, área ou ativação mudam após a revisão"
+   },
+   {
+    "file": "tests/hooks/useKitBuilder-flow.test.tsx",
+    "name": "volta a pendente quando %s muda após a revisão"
+   },
+   {
+    "file": "tests/hooks/useKitBuilder-flow.test.tsx",
+    "name": "undo/redo invalida a revisão só quando o escopo da personalização muda"
+   },
+   {
+    "file": "tests/hooks/useKitBuilder-flow.test.tsx",
     "name": "exige preço confirmado para uma personalização habilitada"
    },
    {
@@ -371573,6 +371599,10 @@
      "verify": [
       "compara:src/components/security/MfaEnrollmentDialog.tsx"
      ],
+     "personalization": [
+      "compara:src/hooks/kit-builder/useKitBuilder.ts",
+      "compara:src/hooks/quotes/useQuoteBuilderState.helpers.ts"
+     ],
      "client": [
       "compara:src/hooks/quotes/useQuoteBuilderState.helpers.ts"
      ],
@@ -371580,9 +371610,6 @@
       "compara:src/hooks/quotes/useQuoteBuilderState.helpers.ts"
      ],
      "items": [
-      "compara:src/hooks/quotes/useQuoteBuilderState.helpers.ts"
-     ],
-     "personalization": [
       "compara:src/hooks/quotes/useQuoteBuilderState.helpers.ts"
      ],
      "review": [
@@ -499482,6 +499509,19 @@
    "lines": 21,
    "doc": "Exporting all hooks from kit-builder"
   },
+  "src/hooks/kit-builder/personalization-review.ts": {
+   "path": "src/hooks/kit-builder/personalization-review.ts",
+   "lines": 111,
+   "exports": [
+    "function personalizationScopeChanged",
+    "function kitPersonalizationScopeChanged",
+    "function usePersonalizationReview"
+   ],
+   "doc": "Revisão da personalização do kit (P0 #48). A revisão só vale para o escopo confirmado: ativação, técnica, área, cores e medidas. Mudou o escopo (pelo formulário, undo/redo ou backup) → volta a pendente. Preço recalculado pela RPC não muda o escopo e não invalida a revisão.",
+   "hooks": [
+    "usePersonalizationReview"
+   ]
+  },
   "src/hooks/kit-builder/useCustomKitPersistence.ts": {
    "path": "src/hooks/kit-builder/useCustomKitPersistence.ts",
    "lines": 223,
@@ -499618,6 +499658,13 @@
    "errors": [
     "Quantidade inválida",
     "Volume excedido"
+   ],
+   "status_values": [
+    {
+     "field": "step",
+     "value": "personalization",
+     "kind": "compara"
+    }
    ],
    "rule_comments": [
     "Estado do wizard. The journey must be explicit: inferring it from the",
@@ -575233,7 +575280,7 @@
   },
   "tests/hooks/useKitBuilder-flow.test.tsx": {
    "path": "tests/hooks/useKitBuilder-flow.test.tsx",
-   "lines": 266,
+   "lines": 400,
    "is_test": true,
    "tests": [
     "useKitBuilder — fluxos de montagem",
@@ -575241,6 +575288,10 @@
     "item sem peso cadastrado não altera o total (que já o trata como 0g)",
     "não marca personalização como concluída só porque o resumo foi aberto",
     "não permite revisar uma personalização habilitada sem técnica e área",
+    "não avança nem marca personalização revisada com técnica e área faltando",
+    "volta a pendente quando técnica, área ou ativação mudam após a revisão",
+    "volta a pendente quando %s muda após a revisão",
+    "undo/redo invalida a revisão só quando o escopo da personalização muda",
     "exige preço confirmado para uma personalização habilitada",
     "mantém linhas independentes para variantes diferentes do mesmo produto",
     "rejeita quantidades não inteiras ou não positivas sem alterar a linha",
@@ -588729,10 +588780,21 @@
   }
  },
  "git": {
-  "sha": "8f7fb1a87bd5f67b09c5180f02f218ad2fe0b3ab",
+  "sha": "0c77156343f2ea8223943c2846a6b74da64a1f5e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0c77156",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(kit): confirmar personalização do kit sem falso sucesso (#4368)",
+    "files": [
+     "src/hooks/kit-builder/personalization-review.ts",
+     "src/hooks/kit-builder/useKitBuilder.ts",
+     "tests/hooks/useKitBuilder-flow.test.tsx"
+    ]
+   },
    {
     "sha": "8f7fb1a",
     "date": "2026-12-01",
@@ -589070,21 +589132,20 @@
      ".security/policies-baseline.json",
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "491d5e2",
-    "date": "2026-11-30",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    14
+    13
+   ],
+   [
+    "src/hooks/kit-builder/useKitBuilder.ts",
+    2
+   ],
+   [
+    "tests/hooks/useKitBuilder-flow.test.tsx",
+    2
    ],
    [
     "src/components/kit-builder/KitSummary.tsx",
@@ -589119,11 +589180,11 @@
     2
    ],
    [
-    "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
+    "src/hooks/kit-builder/personalization-review.ts",
     1
    ],
    [
-    "src/hooks/kit-builder/useKitBuilder.ts",
+    "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
     1
    ],
    [
@@ -589147,19 +589208,11 @@
     1
    ],
    [
-    "tests/hooks/useKitBuilder-flow.test.tsx",
-    1
-   ],
-   [
     "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
     1
    ],
    [
     "src/lib/kit-builder/__tests__/money-cents.test.ts",
-    1
-   ],
-   [
-    "src/lib/kit-builder/money.ts",
     1
    ]
   ]

@@ -11181,6 +11181,10 @@
    "src/hooks/kit-builder/useSimilarKits.ts",
    "src/hooks/kit-builder/useTemplateSnapshot.ts"
   ],
+  "src/hooks/kit-builder/personalization-review.ts": [
+   "src/lib/kit-builder/index.ts",
+   "src/lib/kit-builder/types.ts"
+  ],
   "src/hooks/kit-builder/useCustomKitPersistence.ts": [
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
@@ -11205,6 +11209,7 @@
    "src/lib/logger.ts"
   ],
   "src/hooks/kit-builder/useKitBuilder.ts": [
+   "src/hooks/kit-builder/personalization-review.ts",
    "src/hooks/kit-builder/useKitBuilderQueries.ts",
    "src/hooks/kit-builder/useKitUndoRedo.ts",
    "src/hooks/kit-builder/wizard-navigation.ts",
