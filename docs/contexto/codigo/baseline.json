@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "785db3354ffa82dd476533f5af2650cfc0e44dfe",
+  "commit": "b8f68398bd67d6d6420eb7e8b982126e13998a0b",
   "branch": "main",
-  "data_commit": "2026-12-01T11:27:10-03:00",
+  "data_commit": "2026-12-01T12:15:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b8f6839",
+    "data": "2026-12-01",
+    "assunto": "fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)"
+   },
    {
     "sha": "785db33",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "bfb7204",
     "data": "2026-12-01",
     "assunto": "fix(security): revoga EXECUTE de authenticated em zapp_catalog_stats (#4319)"
-   },
-   {
-    "sha": "5f435eb",
-    "data": "2026-12-01",
-    "assunto": "fix(db): mudança de papel em user_roles volta a ser auditada (#4318)"
    }
   ],
-  "arquivos_mudados_7d": 498,
+  "arquivos_mudados_7d": 499,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,15 +207,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",

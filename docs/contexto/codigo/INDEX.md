@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `785db3354ffa82dd476533f5af2650cfc0e44dfe` (2026-12-01T11:27:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b8f68398bd67d6d6420eb7e8b982126e13998a0b` (2026-12-01T12:15:59-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,7 +601,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52009 nós · 88245 arestas · 2873 comunidades · grafo do commit `785db335`
+- 52009 nós · 88245 arestas · 2873 comunidades · grafo do commit `b8f68398`
 - comunidades maiores: vitest (1004), ref_components (915), ref_integrations (697), ref_node_child_process (526), ref_hooks (458), @tanstack/react-query (435), ref_types (389), react-router-dom (388), react (364), ref_node_fs (356), sonner (337), scripts (317)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -609,9 +609,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (121)
 - docs/qa/05-PROGRESSO.md (31)
-- package.json (25)
-- package-lock.json (19)
-- CHANGELOG.md (15)
+- package.json (24)
+- package-lock.json (18)
+- CHANGELOG.md (14)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (12)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (12)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (12)
@@ -1207,6 +1207,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-12-01 `b8f6839` fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)
 - 2026-12-01 `785db33` fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)
 - 2026-12-01 `ae0ec50` fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)
 - 2026-12-01 `add4814` fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)
@@ -1221,7 +1222,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `aaaefbc` chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)
 - 2026-12-01 `c9e5050` chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)
 - 2026-12-01 `4ca34b4` chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)
-- 2026-12-01 `ade497f` fix(kit): personalização sem preço não vira R$ 0 no total do kit (#4338)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

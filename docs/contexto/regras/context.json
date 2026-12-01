@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "785db3354ffa82dd476533f5af2650cfc0e44dfe",
+  "sha": "b8f68398bd67d6d6420eb7e8b982126e13998a0b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 14:30 UTC",
+  "generated_at": "2026-12-01 15:19 UTC",
   "files_total": 11464,
   "code_files": 9372,
   "code_lines": 1333029
@@ -588874,10 +588874,19 @@
   }
  },
  "git": {
-  "sha": "785db3354ffa82dd476533f5af2650cfc0e44dfe",
+  "sha": "b8f68398bd67d6d6420eb7e8b982126e13998a0b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b8f6839",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)",
+    "files": [
+     ".github/workflows/deploy-edge-functions.yml"
+    ]
+   },
    {
     "sha": "785db33",
     "date": "2026-12-01",
@@ -589209,16 +589218,6 @@
      "tests/hooks/useKitBuilderTransformers.test.ts",
      "tests/lib/legacy-kit-price-source.test.ts"
     ]
-   },
-   {
-    "sha": "0813d39",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(docs): remove credenciais de fornecedores versionadas em docs (#4323)",
-    "files": [
-     "docs/pipelines/n8n-workflows-melhorias-2026-06-07.md",
-     "docs/suppliers/asia-import-fontes-de-dados.md"
-    ]
    }
   ],
   "hot_files": [
@@ -589253,6 +589252,10 @@
    [
     "src/lib/kit-builder/pricing-availability.ts",
     2
+   ],
+   [
+    ".github/workflows/deploy-edge-functions.yml",
+    1
    ],
    [
     ".github/workflows/e2e-critical-flows.yml",
@@ -589296,10 +589299,6 @@
    ],
    [
     "src/hooks/kit-builder/wizard-navigation.ts",
-    1
-   ],
-   [
-    "src/lib/kit-builder/__tests__/validate-composition.test.ts",
     1
    ]
   ]
