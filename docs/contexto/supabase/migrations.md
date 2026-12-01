@@ -3059,3 +3059,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261130020002 | [fix_order_items_subtotal_check](migrations/20261130020002_fix_order_items_subtotal_check.sql) | 2 |
 | 20261201000849 | [price_history_trigger_and_read_access](migrations/20261201000849_price_history_trigger_and_read_access.sql) | 13 |
 | 20261201010041 | [price_history_anon_column_grant](migrations/20261201010041_price_history_anon_column_grant.sql) | 4 |
+| 20261201043221 | [fix_recalc_order_total_line_subtotal](migrations/20261201043221_fix_recalc_order_total_line_subtotal.sql) | 1 |

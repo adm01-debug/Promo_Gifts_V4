@@ -163353,8 +163353,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201043221_fix_recalc_order_total_line_subtotal.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -190584,8 +190589,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201043221_fix_recalc_order_total_line_subtotal.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -190598,7 +190608,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "47eef5e4c4f3c3ad",
+        "definition_sha": "bfcddaf7e391764f",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -243369,6 +243379,12 @@
         "statements": 4,
         "statements_sha": "42287fd465648792",
         "version": "20261201010041"
+      },
+      {
+        "name": "fix_recalc_order_total_line_subtotal",
+        "statements": 1,
+        "statements_sha": "0709e6be7611fc0f",
+        "version": "20261201043221"
       }
     ],
     "policies": [

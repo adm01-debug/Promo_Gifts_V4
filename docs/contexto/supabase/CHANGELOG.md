@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 05:25 UTC
+
+- **functions** alterado (2): `public.fn_order_items_calc_subtotal()`, `public.recalc_order_total()`
+- **migrations** adicionado (1): `20261201043221_fix_recalc_order_total_line_subtotal`
+
 ## 2026-12-01 04:26 UTC
 
 - **colunas** adicionado (9): `public.magazine_public_view_events_2027_03.id`, `public.magazine_public_view_events_2027_03.ip_hash`, `public.magazine_public_view_events_2027_03.magazine_id`, `public.magazine_public_view_events_2027_03.page_index`, `public.magazine_public_view_events_2027_03.referer_host`, `public.magazine_public_view_events_2027_03.session_id`, `public.magazine_public_view_events_2027_03.token_hash`, `public.magazine_public_view_events_2027_03.user_agent_hash`, `public.magazine_public_view_events_2027_03.viewed_at`
