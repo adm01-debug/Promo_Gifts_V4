@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 12:33 UTC
+
+- **functions** alterado (1): `public.fn_log_price_change()`
+- **migrations** adicionado (1): `20261201105600_revoke_authenticated_execute_fn_log_price_change`
+
 ## 2026-12-01 10:24 UTC
 
 - **functions** alterado (4): `public.fn_sm_site_collect(p_max integer)`, `public.fn_sm_site_enqueue(p_limit integer, p_stale_days integer, p_jina_key text, p_with_auth boolean)`, `public.fn_spr_before_write()`, `public.upsert_supplier_stock_raw(p_supplier_id uuid, p_supplier_reference text, p_stock_data jsonb, p_import_batch_id uuid)`

@@ -162195,9 +162195,13 @@
             {
               "file": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -162212,7 +162216,7 @@
         ],
         "definition": null,
         "definition_sha": "62af6d6d8574aeab",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
@@ -243789,6 +243793,12 @@
         "statements": 1,
         "statements_sha": "ae908810fbdc0739",
         "version": "20261201090001"
+      },
+      {
+        "name": "revoke_authenticated_execute_fn_log_price_change",
+        "statements": 2,
+        "statements_sha": "6ab1d46c1be658b5",
+        "version": "20261201105600"
       }
     ],
     "policies": [

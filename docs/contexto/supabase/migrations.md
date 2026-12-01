@@ -3070,3 +3070,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261201060003 | [magazine_rpc_only_contract](migrations/20261201060003_magazine_rpc_only_contract.sql) | 21 |
 | 20261201060004 | [generated_mockups_approval_guard](migrations/20261201060004_generated_mockups_approval_guard.sql) | 6 |
 | 20261201090001 | [fix_spr_before_write_stock_site_changes](migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql) | 1 |
+| 20261201105600 | [revoke_authenticated_execute_fn_log_price_change](migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql) | 2 |
