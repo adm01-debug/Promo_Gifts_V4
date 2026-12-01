@@ -10202,7 +10202,7 @@
    "hooks_exportados": [
     "useKitBuilder"
    ],
-   "linhas": 714,
+   "linhas": 711,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],

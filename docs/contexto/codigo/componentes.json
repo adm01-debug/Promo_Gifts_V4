@@ -10683,7 +10683,7 @@
     "KitValidationChecklist"
    ],
    "export_default": null,
-   "linhas": 105,
+   "linhas": 128,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -11011,7 +11011,7 @@
     "KitSummary"
    ],
    "export_default": null,
-   "linhas": 330,
+   "linhas": 342,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useKitFreightPlan",
@@ -16875,7 +16875,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 668,
+   "usado_por": 669,
    "orfao": false
   },
   {
@@ -19474,7 +19474,7 @@
     "KitBuilderPage"
    ],
    "export_default": "KitBuilderPage",
-   "linhas": 501,
+   "linhas": 500,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useKitBuilderPageState",

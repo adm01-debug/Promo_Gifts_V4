@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6af3771ec130caffaa01103cb800adda1e95606f",
+  "commit": "8f7fb1a87bd5f67b09c5180f02f218ad2fe0b3ab",
   "branch": "main",
-  "data_commit": "2026-12-01T05:20:52-03:00",
+  "data_commit": "2026-12-01T06:06:10-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8f7fb1a",
+    "data": "2026-12-01",
+    "assunto": "fix(kit): pendências do kit tipadas por categoria com atalho \"Corrigir\" no checklist (#4369)"
+   },
+   {
+    "sha": "6591277",
+    "data": "2026-12-01",
+    "assunto": "test(kit): E2E real do orçamento de kit (Kit Maker → create_kit_quote_transactional), opt-in (#4371)"
+   },
    {
     "sha": "6af3771",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "c1ce742",
     "data": "2026-12-01",
     "assunto": "fix(orders): total do pedido soma o subtotal de cada linha (#4314)"
-   },
-   {
-    "sha": "212b4d1",
-    "data": "2026-12-01",
-    "assunto": "fix(a11y): FocusTrap não disputa foco com outra armadilha nem engole o returnFocus (#4313)"
-   },
-   {
-    "sha": "052e528",
-    "data": "2026-12-01",
-    "assunto": "fix(a11y): FocusTrap entrava em recursão infinita entre as sentinelas (#4312)"
    }
   ],
-  "arquivos_mudados_7d": 492,
+  "arquivos_mudados_7d": 500,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -274,15 +274,15 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/lib/fetch-print-areas.ts",
     "mudancas": 4
    },
    {
     "arquivo": "src/lib/kit-builder/price-calculator.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/lib/kit-builder/types.ts",
     "mudancas": 4
    },
    {
@@ -294,7 +294,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/utils/kitPdfGenerator.ts",
+    "arquivo": "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
     "mudancas": 4
    }
   ],
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11523,
-  "arquivos_codigo": 5771,
-  "linhas_codigo": 1095302,
+  "arquivos_total": 11527,
+  "arquivos_codigo": 5775,
+  "linhas_codigo": 1096109,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 536,
   "migrations": 3171,
   "cron_jobs": 122,
-  "testes": 2762,
+  "testes": 2765,
   "workflows": 90,
   "scripts": 289,
   "docs_md": 1575
@@ -555,8 +555,8 @@
    "linhas": 1598
   },
   "e2e/flows": {
-   "arquivos": 183,
-   "linhas": 25327
+   "arquivos": 184,
+   "linhas": 25617
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -1952,7 +1952,7 @@
   },
   "src/components": {
    "arquivos": 1513,
-   "linhas": 296384
+   "linhas": 296419
   },
   "src/config": {
    "arquivos": 1,
@@ -1975,16 +1975,16 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 527,
-   "linhas": 95981
+   "arquivos": 528,
+   "linhas": 96004
   },
   "src/integrations": {
    "arquivos": 11,
    "linhas": 66760
   },
   "src/lib": {
-   "arquivos": 449,
-   "linhas": 70962
+   "arquivos": 450,
+   "linhas": 71274
   },
   "src/logic": {
    "arquivos": 4,
@@ -1996,7 +1996,7 @@
   },
   "src/pages": {
    "arquivos": 382,
-   "linhas": 88197
+   "linhas": 88196
   },
   "src/routes": {
    "arquivos": 16,
@@ -2103,8 +2103,8 @@
    "linhas": 141
   },
   "tests/components": {
-   "arquivos": 168,
-   "linhas": 36491
+   "arquivos": 169,
+   "linhas": 36609
   },
   "tests/config": {
    "arquivos": 6,
@@ -2152,7 +2152,7 @@
   },
   "tests/hooks": {
    "arquivos": 171,
-   "linhas": 27888
+   "linhas": 27918
   },
   "tests/integration": {
    "arquivos": 11,
@@ -2439,7 +2439,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 112,
-  "arquivos_acima_500_linhas": 190
+  "arquivos_acima_500_linhas": 189
  },
  "todos": [
   {

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6af3771ec130caffaa01103cb800adda1e95606f",
+  "sha": "8f7fb1a87bd5f67b09c5180f02f218ad2fe0b3ab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 08:24 UTC",
-  "files_total": 11455,
-  "code_files": 9363,
-  "code_lines": 1331586
+  "generated_at": "2026-12-01 09:07 UTC",
+  "files_total": 11459,
+  "code_files": 9367,
+  "code_lines": 1332393
  },
  "version": "1.3.2",
- "facts_hash": "50a844ad19b49b51",
+ "facts_hash": "798e06e45c5fcde9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1145,8 +1145,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3593,
-   ".ts": 3227,
-   ".tsx": 2059,
+   ".ts": 3230,
+   ".tsx": 2060,
    ".mjs": 464,
    ".py": 19,
    ".js": 7
@@ -149149,7 +149149,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 293
+    "deps_count": 294
    },
    {
     "path": "",
@@ -149178,7 +149178,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 94
+    "deps_count": 95
    },
    {
     "path": "",
@@ -149994,7 +149994,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 178
+    "deps_count": 179
    },
    {
     "path": "",
@@ -156545,7 +156545,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1791,
+  "components_count": 1792,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -160624,8 +160624,8 @@
   },
   {
    "module": "e2e",
-   "files": 637,
-   "lines": 76845,
+   "files": 638,
+   "lines": 77135,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -161335,7 +161335,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296383,
+   "lines": 296418,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -161698,8 +161698,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 527,
-   "lines": 95981,
+   "files": 528,
+   "lines": 96004,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -161995,8 +161995,8 @@
   },
   {
    "module": "src/lib",
-   "files": 450,
-   "lines": 70972,
+   "files": 451,
+   "lines": 71284,
    "tables": [
     "...",
     "categories",
@@ -162206,7 +162206,7 @@
   {
    "module": "src/pages",
    "files": 382,
-   "lines": 88197,
+   "lines": 88196,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163482,8 +163482,8 @@
   },
   {
    "module": "tests",
-   "files": 1119,
-   "lines": 179699,
+   "files": 1120,
+   "lines": 179847,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -167819,6 +167819,9 @@
     "e2e/helpers/auth.ts",
     "e2e/smoke.spec.ts"
    ],
+   "E2E_ALLOW_PROD_KIT_QUOTE": [
+    "e2e/flows/06b-kit-quote-end-to-end.spec.ts"
+   ],
    "E2E_BASE_URL": [
     "e2e/helpers/dev-only-route.ts",
     "playwright.config.ts",
@@ -168496,6 +168499,7 @@
     "e2e/flows/04cj-discount-approval-retry-intermittent.spec.ts",
     "e2e/flows/04ck-discount-widget-pending-badge-live.spec.ts",
     "e2e/flows/04p-quotes-expiration-column.spec.ts",
+    "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
     "e2e/helpers/discount-approval-seed-page.ts",
     "e2e/helpers/quotes-status-seed.ts",
     "scripts/check-restore-seller-cart-rpc.mjs",
@@ -168974,6 +168978,7 @@
     "e2e/flows/04cj-discount-approval-retry-intermittent.spec.ts",
     "e2e/flows/04ck-discount-widget-pending-badge-live.spec.ts",
     "e2e/flows/04p-quotes-expiration-column.spec.ts",
+    "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
     "e2e/helpers/discount-approval-seed-page.ts",
     "e2e/helpers/quotes-status-seed.ts",
     "e2e/helpers/require-env-base-url.ts",
@@ -169000,6 +169005,7 @@
     "e2e/flows/04cj-discount-approval-retry-intermittent.spec.ts",
     "e2e/flows/04ck-discount-widget-pending-badge-live.spec.ts",
     "e2e/flows/04p-quotes-expiration-column.spec.ts",
+    "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
     "e2e/flows/20-all-features-smoke.spec.ts",
     "e2e/flows/p0/07-rls-enforcement.spec.ts",
     "e2e/helpers/discount-approval-seed-page.ts",
@@ -175008,6 +175014,21 @@
    },
    {
     "file": "src/lib/kit-builder/types.ts",
+    "name": "KitValidationCategory",
+    "values": "cadastral | financeira | fisica | personalizacao"
+   },
+   {
+    "file": "src/lib/kit-builder/types.ts",
+    "name": "KitValidationTarget",
+    "values": "box | items | personalization"
+   },
+   {
+    "file": "src/lib/kit-builder/types.ts",
+    "name": "KitValidationCode",
+    "values": "box_dimensions_unknown | box_missing | item_dimensions_unknown | item_incompatible | items_missing | personalization_incomplete | personalization_price_pending | price_unknown | volume_exceeded | weight_exceeded"
+   },
+   {
+    "file": "src/lib/kit-builder/types.ts",
     "name": "KitBuilderStep",
     "values": "box | items | personalization | summary"
    },
@@ -179089,7 +179110,7 @@
    },
    {
     "file": "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
-    "msg": "\n      : !box\n        ? "
+    "msg": ", issue };\n    // Sem caixa ou sem itens não há o que medir: a checagem física fica pendente.\n    if (category === "
    },
    {
     "file": "src/components/layout/DevRoute.tsx",
@@ -185614,6 +185635,10 @@
    {
     "file": "src/hooks/kit-builder/useTemplateSnapshot.ts",
     "text": "draft and must never cross that publication boundary."
+   },
+   {
+    "file": "src/hooks/kit-builder/wizard-navigation.ts",
+    "text": "* Ordem dos passos do Kit Builder e regra de navegação direta (P0 #49)."
    },
    {
     "file": "src/hooks/mockup/mockupGenerationService.ts",
@@ -218717,7 +218742,19 @@
    {
     "file": "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
     "field": "state",
+    "value": "alert",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
+    "field": "state",
     "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
+    "field": "state",
+    "value": "ok",
     "kind": "escreve"
    },
    {
@@ -229473,6 +229510,12 @@
     "name": "validateKitStockForQuote",
     "params": "items: KitItem[], box: KitBox | null, kitQuantity: number,",
     "body": "const productIds = [...new Set([...(box ? [box.id] : []), ...items.map((item) => item.id)])]; if (productIds.length === 0) { return { status: 'idle' as const, alerts: [] as StockAlert[] }; } const stockData = await fetchKitStockVariants(productIds); const evaluation = evaluateKitStock(stockData, items, box, kitQuantity); const status = resolveKitStockStatus({ hasItemsToValidate: true, isLoading: false, isError: false, hasData: true, alertsCount: evaluation.alerts.length, hasUnknownStock: evaluat …"
+   },
+   {
+    "file": "src/hooks/kit-builder/wizard-navigation.ts",
+    "name": "canGoToStep",
+    "params": "step: KitBuilderStep, currentStep: KitBuilderStep, completedSteps: KitBuilderStep[], flow: KitBuilderFlow,",
+    "body": "if (step === currentStep || completedSteps.includes(step)) return true; const steps = getWizardSteps(flow); return steps.indexOf(step) < steps.indexOf(currentStep);"
    },
    {
     "file": "src/hooks/mockup/mockupGenerationService.ts",
@@ -240587,6 +240630,14 @@
    {
     "file": "e2e/flows/06-kit-builder.spec.ts",
     "name": "acessa página de kit builder"
+   },
+   {
+    "file": "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
+    "name": "Kit Maker — orçamento ponta a ponta REAL (escreve em produção)"
+   },
+   {
+    "file": "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
+    "name": "monta kit com 2 itens + caixa, cria o orçamento e confere ledger, itens e total"
    },
    {
     "file": "e2e/flows/07-collections.spec.ts",
@@ -271449,6 +271500,82 @@
     "name": "valores invalidos (zero/negativo/NaN) nao viram maxWeight falso"
    },
    {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "getKitValidationIssues"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "kit completo não tem pendência"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "cadastral"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "caixa e itens ausentes apontam para o passo de cada um"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "dimensões não confirmadas da caixa e do item, com a linha do item"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "física"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "volume, encaixe e peso excedidos são físicos e levam aos itens"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "item cujo nome contém "
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "sem limite de peso cadastrado não acusa peso"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "financeira"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "preço desconhecido do item é financeiro"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "caixa sem preço leva ao passo da caixa"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "personalização sem preço é financeira e leva à personalização"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "personalização com preço para a quantidade atual não acusa pendência"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "personalização"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "técnica/área faltando é pendência de personalização"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "personalização desligada não gera pendência"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "getKitValidationErrors (adaptador string[])"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "devolve exatamente as mensagens das pendências tipadas, na mesma ordem"
+   },
+   {
     "file": "src/lib/lead-time/__tests__/businessDays.test.ts",
     "name": "addBusinessDays"
    },
@@ -293325,6 +293452,18 @@
     "name": "exibe previsão somente após o estoque ser confirmado"
    },
    {
+    "file": "tests/components/kit-builder/KitValidationChecklist.test.tsx",
+    "name": "KitValidationChecklist"
+   },
+   {
+    "file": "tests/components/kit-builder/KitValidationChecklist.test.tsx",
+    "name": "nome do item com "
+   },
+   {
+    "file": "tests/components/kit-builder/KitValidationChecklist.test.tsx",
+    "name": "kit sem pendência não mostra botão de correção"
+   },
+   {
     "file": "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx",
     "name": "PersonalizationConfig async behavior"
    },
@@ -306767,6 +306906,10 @@
    {
     "file": "tests/hooks/useKitBuilder-flow.test.tsx",
     "name": "restaura o fluxo persistido sem inferi-lo do passo de revisão"
+   },
+   {
+    "file": "tests/hooks/useKitBuilder-flow.test.tsx",
+    "name": "não salta para um passo posterior ainda não concluído"
    },
    {
     "file": "tests/hooks/useKitBuilderPageState.financial.test.tsx",
@@ -371724,7 +371867,8 @@
       "escreve:src/components/intelligence/GoldSyncBadge.tsx"
      ],
      "ok": [
-      "compara:src/components/admin/connections/ExpectedKeysMatchPanel.tsx"
+      "compara:src/components/admin/connections/ExpectedKeysMatchPanel.tsx",
+      "escreve:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx"
      ],
      "CLOSED": [
       "compara:src/components/admin/telemetry/BreakerStatusCard.tsx"
@@ -371743,12 +371887,13 @@
      "stale": [
       "compara:src/components/intelligence/GoldSyncBadge.tsx"
      ],
-     "pending": [
+     "alert": [
       "compara:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
       "escreve:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx"
      ],
-     "alert": [
-      "compara:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx"
+     "pending": [
+      "compara:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
+      "escreve:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx"
      ],
      "sem_regra": [
       "escreve:src/components/mockup/logo-editor/LogoPreviewCanvas.tsx"
@@ -433149,7 +433294,8 @@
     "kind": "status",
     "msg": "valor `alert` para `state` usado no código não existe em nenhum enum do banco/TS",
     "where": [
-     "compara:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx"
+     "compara:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
+     "escreve:src/components/kit-builder/kit-summary/KitValidationChecklist.tsx"
     ]
    },
    {
@@ -442120,6 +442266,41 @@
    "tests": [
     "Fluxo: Kit Builder",
     "acessa página de kit builder"
+   ]
+  },
+  "e2e/flows/06b-kit-quote-end-to-end.spec.ts": {
+   "path": "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
+   "lines": 290,
+   "is_test": true,
+   "env": [
+    "E2E_ALLOW_PROD_KIT_QUOTE",
+    "SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY"
+   ],
+   "rule_comments": [
+    "── Criar orçamento. Se o pedido mínimo de algum item for > 1, o app",
+    "recusa antes de gravar e diz o mínimo; ajusta a quantidade de kits",
+    "para esse mínimo (1 unidade por kit) e tenta de novo uma única vez.",
+    "── Banco (somente SELECT, RLS do vendedor)",
+    "Trigger fn_quote_items_calc_subtotal: subtotal já inclui personalização e desconto."
+   ],
+   "temporal": [
+    ").toBeEnabled({ timeout: 30_000 });",
+    ".waitFor({ state: 'visible', timeout: 3000 })",
+    ".waitFor({ state: 'visible', timeout: 45_000 })",
+    ".waitForURL(quoteUrl, { timeout: 45_000 })",
+    "await expect(firstBox).toBeVisible({ timeout: 15_000 });",
+    "await expect(itemOptions.first()).toBeVisible({ timeout: 15_000 });",
+    "await expect(next).toBeEnabled({ timeout: 10_000 });",
+    "await expect(startBtn).toBeVisible({ timeout: 10_000 });",
+    "await minQtyToast.first().waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => null);",
+    "timeout: 15_000,",
+    "timeout: 20_000,"
+   ],
+   "tests": [
+    "Kit Maker — orçamento ponta a ponta REAL (escreve em produção)",
+    "monta kit com 2 itens + caixa, cria o orçamento e confere ledger, itens e total"
    ]
   },
   "e2e/flows/07-collections.spec.ts": {
@@ -480186,7 +480367,7 @@
   },
   "src/components/kit-builder/KitSummary.tsx": {
    "path": "src/components/kit-builder/KitSummary.tsx",
-   "lines": 330,
+   "lines": 342,
    "exports": [
     "function shouldRenderKitStockForecast",
     "function KitSummary"
@@ -480460,18 +480641,28 @@
   },
   "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx": {
    "path": "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
-   "lines": 105,
+   "lines": 128,
    "exports": [
     "function KitValidationChecklist"
    ],
    "errors": [
     "\n          : ",
-    "\n      : !box\n        ? "
+    ", issue };\n    // Sem caixa ou sem itens não há o que medir: a checagem física fica pendente.\n    if (category === "
    ],
    "status_values": [
     {
      "field": "state",
+     "value": "alert",
+     "kind": "escreve"
+    },
+    {
+     "field": "state",
      "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "state",
+     "value": "ok",
      "kind": "escreve"
     },
     {
@@ -499420,7 +499611,7 @@
   },
   "src/hooks/kit-builder/useKitBuilder.ts": {
    "path": "src/hooks/kit-builder/useKitBuilder.ts",
-   "lines": 714,
+   "lines": 711,
    "exports": [
     "function useKitBuilder"
    ],
@@ -500101,6 +500292,25 @@
    "doc": "useTemplateSnapshot — Captura o estado atual do Kit Builder e persiste como kit_template (admin). Útil para \"Salvar como template do sistema\" diretamente do builder.",
    "hooks": [
     "useTemplateSnapshot"
+   ]
+  },
+  "src/hooks/kit-builder/wizard-navigation.ts": {
+   "path": "src/hooks/kit-builder/wizard-navigation.ts",
+   "lines": 26,
+   "exports": [
+    "function getWizardSteps",
+    "function canGoToStep"
+   ],
+   "rule_comments": [
+    "* Ordem dos passos do Kit Builder e regra de navegação direta (P0 #49)."
+   ],
+   "doc": "Ordem dos passos do Kit Builder e regra de navegação direta (P0 #49).",
+   "calc_fns": [
+    {
+     "name": "canGoToStep",
+     "params": "step: KitBuilderStep, currentStep: KitBuilderStep, completedSteps: KitBuilderStep[], flow: KitBuilderFlow,",
+     "body": "if (step === currentStep || completedSteps.includes(step)) return true; const steps = getWizardSteps(flow); return steps.indexOf(step) < steps.indexOf(currentStep);"
+    }
    ]
   },
   "src/hooks/kit-builder/__tests__/useKitCollaboration.fallback.test.tsx": {
@@ -516456,7 +516666,7 @@
   },
   "src/lib/kit-builder/types.ts": {
    "path": "src/lib/kit-builder/types.ts",
-   "lines": 392,
+   "lines": 424,
    "exports": [
     "type KitType",
     "interface KitBox",
@@ -516468,6 +516678,10 @@
     "interface KitIdentity",
     "type KitOrigin",
     "interface KitState",
+    "type KitValidationCategory",
+    "type KitValidationTarget",
+    "type KitValidationCode",
+    "interface KitValidationIssue",
     "interface CompatibilityResult",
     "type KitBuilderStep",
     "type KitBuilderFlow",
@@ -516489,6 +516703,18 @@
      "values": "ai | manual | template"
     },
     {
+     "name": "KitValidationCategory",
+     "values": "cadastral | financeira | fisica | personalizacao"
+    },
+    {
+     "name": "KitValidationTarget",
+     "values": "box | items | personalization"
+    },
+    {
+     "name": "KitValidationCode",
+     "values": "box_dimensions_unknown | box_missing | item_dimensions_unknown | item_incompatible | items_missing | personalization_incomplete | personalization_price_pending | price_unknown | volume_exceeded | weight_exceeded"
+    },
+    {
      "name": "KitBuilderStep",
      "values": "box | items | personalization | summary"
     },
@@ -516508,8 +516734,9 @@
   },
   "src/lib/kit-builder/validate-composition.ts": {
    "path": "src/lib/kit-builder/validate-composition.ts",
-   "lines": 92,
+   "lines": 152,
    "exports": [
+    "function getKitValidationIssues",
     "function getKitValidationErrors"
    ],
    "rule_comments": [
@@ -516685,6 +516912,33 @@
     "preenche maxWeight em gramas a partir de box_weight_kg (kg)",
     "box_weight_kg ausente/nulo deixa maxWeight indefinido (limite desconhecido)",
     "valores invalidos (zero/negativo/NaN) nao viram maxWeight falso"
+   ]
+  },
+  "src/lib/kit-builder/__tests__/validate-composition.test.ts": {
+   "path": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+   "lines": 220,
+   "is_test": true,
+   "doc": "P0 #49 (auditoria 2026-11-28, item 146): as pendências impeditivas do kit saem tipadas (code/category/target) para o checklist agrupar por categoria e levar ao passo de correção sem casar texto. `getKitValidationErrors` continua devolvendo as mesmas strings para os consumidores atuais.",
+   "tests": [
+    "getKitValidationIssues",
+    "kit completo não tem pendência",
+    "cadastral",
+    "caixa e itens ausentes apontam para o passo de cada um",
+    "dimensões não confirmadas da caixa e do item, com a linha do item",
+    "física",
+    "volume, encaixe e peso excedidos são físicos e levam aos itens",
+    "item cujo nome contém ",
+    "sem limite de peso cadastrado não acusa peso",
+    "financeira",
+    "preço desconhecido do item é financeiro",
+    "caixa sem preço leva ao passo da caixa",
+    "personalização sem preço é financeira e leva à personalização",
+    "personalização com preço para a quantidade atual não acusa pendência",
+    "personalização",
+    "técnica/área faltando é pendência de personalização",
+    "personalização desligada não gera pendência",
+    "getKitValidationErrors (adaptador string[])",
+    "devolve exatamente as mensagens das pendências tipadas, na mesma ordem"
    ]
   },
   "src/lib/kit-builder/snapshot/read-draft.ts": {
@@ -524300,7 +524554,7 @@
   },
   "src/pages/kit-builder/KitBuilderPage.tsx": {
    "path": "src/pages/kit-builder/KitBuilderPage.tsx",
-   "lines": 501,
+   "lines": 500,
    "exports": [
     "function KitBuilderPage"
    ],
@@ -567010,6 +567264,17 @@
     "exibe previsão somente após o estoque ser confirmado"
    ]
   },
+  "tests/components/kit-builder/KitValidationChecklist.test.tsx": {
+   "path": "tests/components/kit-builder/KitValidationChecklist.test.tsx",
+   "lines": 118,
+   "is_test": true,
+   "doc": "P0 #49 (auditoria 2026-11-28, item 146): o checklist agrupa as pendências por categoria (sem casar o texto da mensagem) e cada linha em alerta leva ao passo do builder onde a pendência é corrigida.",
+   "tests": [
+    "KitValidationChecklist",
+    "nome do item com ",
+    "kit sem pendência não mostra botão de correção"
+   ]
+  },
   "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx": {
    "path": "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx",
    "lines": 312,
@@ -574968,7 +575233,7 @@
   },
   "tests/hooks/useKitBuilder-flow.test.tsx": {
    "path": "tests/hooks/useKitBuilder-flow.test.tsx",
-   "lines": 236,
+   "lines": 266,
    "is_test": true,
    "tests": [
     "useKitBuilder — fluxos de montagem",
@@ -574980,7 +575245,8 @@
     "mantém linhas independentes para variantes diferentes do mesmo produto",
     "rejeita quantidades não inteiras ou não positivas sem alterar a linha",
     "aplica a quantidade solicitada junto com a composição da IA",
-    "restaura o fluxo persistido sem inferi-lo do passo de revisão"
+    "restaura o fluxo persistido sem inferi-lo do passo de revisão",
+    "não salta para um passo posterior ainda não concluído"
    ]
   },
   "tests/hooks/useKitBuilderPageState.financial.test.tsx": {
@@ -588463,10 +588729,37 @@
   }
  },
  "git": {
-  "sha": "6af3771ec130caffaa01103cb800adda1e95606f",
+  "sha": "8f7fb1a87bd5f67b09c5180f02f218ad2fe0b3ab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8f7fb1a",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(kit): pendências do kit tipadas por categoria com atalho \"Corrigir\" no checklist (#4369)",
+    "files": [
+     "src/components/kit-builder/KitSummary.tsx",
+     "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
+     "src/hooks/kit-builder/useKitBuilder.ts",
+     "src/hooks/kit-builder/wizard-navigation.ts",
+     "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+     "src/lib/kit-builder/types.ts",
+     "src/lib/kit-builder/validate-composition.ts",
+     "src/pages/kit-builder/KitBuilderPage.tsx",
+     "tests/components/kit-builder/KitValidationChecklist.test.tsx",
+     "tests/hooks/useKitBuilder-flow.test.tsx"
+    ]
+   },
+   {
+    "sha": "6591277",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "test(kit): E2E real do orçamento de kit (Kit Maker → create_kit_quote_transactional), opt-in (#4371)",
+    "files": [
+     "e2e/flows/06b-kit-quote-end-to-end.spec.ts"
+    ]
+   },
    {
     "sha": "6af3771",
     "date": "2026-12-01",
@@ -588786,34 +589079,20 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "3d1d7e1",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201010041_price_history_anon_column_grant.sql",
-     "supabase/rollbacks/20261201010041_rollback.sql"
-    ]
-   },
-   {
-    "sha": "3857da8",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): aplica a matriz de transição de status de orçamento no banco (#4256)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
-     "supabase/rollbacks/20261130015420_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    16
+    14
+   ],
+   [
+    "src/components/kit-builder/KitSummary.tsx",
+    2
+   ],
+   [
+    "src/lib/kit-builder/types.ts",
+    2
    ],
    [
     "src/lib/kit-builder/price-calculator.ts",
@@ -588840,55 +589119,47 @@
     2
    ],
    [
+    "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
+    1
+   ],
+   [
+    "src/hooks/kit-builder/useKitBuilder.ts",
+    1
+   ],
+   [
+    "src/hooks/kit-builder/wizard-navigation.ts",
+    1
+   ],
+   [
+    "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    1
+   ],
+   [
+    "src/lib/kit-builder/validate-composition.ts",
+    1
+   ],
+   [
+    "src/pages/kit-builder/KitBuilderPage.tsx",
+    1
+   ],
+   [
+    "tests/components/kit-builder/KitValidationChecklist.test.tsx",
+    1
+   ],
+   [
+    "tests/hooks/useKitBuilder-flow.test.tsx",
+    1
+   ],
+   [
+    "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
+    1
+   ],
+   [
     "src/lib/kit-builder/__tests__/money-cents.test.ts",
     1
    ],
    [
     "src/lib/kit-builder/money.ts",
-    1
-   ],
-   [
-    "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx",
-    1
-   ],
-   [
-    "tests/p0/webhooks-resilience.test.ts",
-    1
-   ],
-   [
-    "package.json",
-    1
-   ],
-   [
-    "tests/sql/custom-kits-rls/README.md",
-    1
-   ],
-   [
-    "tests/sql/custom-kits-rls/fixture.sql",
-    1
-   ],
-   [
-    "tests/sql/custom-kits-rls/run-tests.py",
-    1
-   ],
-   [
-    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
-    1
-   ],
-   [
-    "src/components/kit-builder/KitMobileSummaryBar.tsx",
-    1
-   ],
-   [
-    "src/components/kit-builder/KitSummary.tsx",
-    1
-   ],
-   [
-    "src/components/kit-builder/kit-summary/KitCompositionCard.tsx",
-    1
-   ],
-   [
-    "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
     1
    ]
   ]

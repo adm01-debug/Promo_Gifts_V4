@@ -23,9 +23,9 @@
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1101)",
-   "co-localizado (__tests__) (817)",
-   "e2e/ (636)"
+   "tests/ (1102)",
+   "co-localizado (__tests__) (818)",
+   "e2e/ (637)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(kit): pendências do kit tipadas por categoria com atalho \"Corrigir\" no checklist (#4369)",
+   "test(kit): E2E real do orçamento de kit (Kit Maker → create_kit_quote_transactional), opt-in (#4371)",
    "fix(kit): arredonda preço do kit em centavos por linha como o servidor (#4370)",
    "chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)",
-   "chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)",
-   "chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)",
-   "chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)"
+   "chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

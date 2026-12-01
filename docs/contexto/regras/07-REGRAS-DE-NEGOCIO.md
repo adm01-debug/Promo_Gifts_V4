@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6af3771ec1` · branch `main` · 2026-12-01 08:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8f7fb1a87b` · branch `main` · 2026-12-01 09:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2081,6 +2081,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | KitMakerGuideChapterId | ai \| box \| items \| personalization \| summary | `src/lib/kit-builder/guide-content.ts` |
 | KitType | montado \| original \| simples | `src/lib/kit-builder/types.ts` |
 | KitOrigin | ai \| manual \| template | `src/lib/kit-builder/types.ts` |
+| KitValidationCategory | cadastral \| financeira \| fisica \| personalizacao | `src/lib/kit-builder/types.ts` |
+| KitValidationTarget | box \| items \| personalization | `src/lib/kit-builder/types.ts` |
+| KitValidationCode | box_dimensions_unknown \| box_missing \| item_dimensions_unknown \| item_incompatible \| items_missing \| personalization_incomplete \| personalization_price_pending \| price_unknown \| volume_exceeded \| weight_exceeded | `src/lib/kit-builder/types.ts` |
 | KitBuilderStep | box \| items \| personalization \| summary | `src/lib/kit-builder/types.ts` |
 | KitBuilderFlow | box-first \| items-first | `src/lib/kit-builder/types.ts` |
 | LeadTimeIssueCode | invalid_input \| personalization_lead_time \| supplier_lead_time | `src/lib/lead-time/types.ts` |
@@ -2164,10 +2167,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ESTADOS_BR | 'AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO', | `src/utils/masks.ts` |
 | PriceFreshnessStatus | aging \| fresh \| stale \| unknown | `src/utils/price-freshness.ts` |
 | AppRole | dev \| supervisor \| admin \| agente \| vendedor | `supabase/functions/_shared/authorize.ts` |
-| TriggeredBy | manual \| cron \| webhook | `supabase/functions/_shared/connection-test-runner.ts` |
-| ErrorKind | timeout \| network \| dns \| http \| auth \| config \| unknown | `supabase/functions/_shared/connection-test-runner.ts` |
-| ConnectionType | supabase \| bitrix24 \| n8n \| mcp \| webhook_outbound | `supabase/functions/_shared/connection-timeouts.ts` |
-| … +25 linhas — lista completa em `context.json` | | |
+| … +28 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -4216,6 +4216,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **validateKitStockForQuote(items: KitItem[], box: KitBox | null, kitQuantity: number,)** — `src/hooks/kit-builder/useKitStockValidation.ts`
   ```
   const productIds = [...new Set([...(box ? [box.id] : []), ...items.map((item) => item.id)])]; if (productIds.length === 0) { return { status: 'idle' as const, alerts: [] as StockAlert[] }; } const stockData = await fetchKitStockVariants(productIds); const evaluation = evaluateKitStock(stockData, items, box, kitQuantity); const status = resolveKitStockStatus({ hasItemsToValidate: true, isLoading: false, isError: false, hasData: true, alertsCount: evaluation.alerts.length, hasUnknownStock: evaluat …
+  ```
+- **canGoToStep(step: KitBuilderStep, currentStep: KitBuilderStep, completedSteps: KitBuilderStep[], flow: KitBuilderFlow,)** — `src/hooks/kit-builder/wizard-navigation.ts`
+  ```
+  if (step === currentStep || completedSteps.includes(step)) return true; const steps = getWizardSteps(flow); return steps.indexOf(step) < steps.indexOf(currentStep);
   ```
 - **generateMockupApi(params: GenerateMockupParams,)** — `src/hooks/mockup/mockupGenerationService.ts`
   ```
@@ -6918,7 +6922,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24330 testes em 2427 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24355 testes em 2430 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7222,7 +7226,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
 | `tests/integration/freight-quest/quote-freight-integration.test.ts` | 20 | quote-sync — integração com frete · sync_quote com shipping_type=fob_pre → total inclui frete · sync_quote com shipping_type=cif → total NÃO inclui frete · quoteId inválido (não-UUID) → 400 validation error … |
-| … +2127 linhas — lista completa em `context.json` | | |
+| … +2130 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7691,4 +7695,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
 | * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1512 linhas — lista completa em `context.json` | |
+| … +1513 linhas — lista completa em `context.json` | |
