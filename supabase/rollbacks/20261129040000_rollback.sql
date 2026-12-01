@@ -1,0 +1,13 @@
+-- Rollback de 20261129040000_guarda_admin_rpc_analytics
+--
+-- NO-OP INTENCIONAL. Quando esta versão entra no ledger (2026-12-01) as 6
+-- funções analíticas JÁ têm a guarda `is_admin()` em produção — o apply só
+-- registra a versão (cada função cai em "ja protegida"). Portanto o estado
+-- "antes do apply" é idêntico ao "depois", e não há nada a reverter.
+--
+-- Remover a guarda reabriria custo, margem por fornecedor, previsão de
+-- ruptura e what-if para qualquer usuário `authenticated` (inclusive conta de
+-- cliente final). Se for preciso, recriar cada função a partir do corpo sem
+-- guarda registrado no baseline (supabase/baseline/), com decisão explícita do
+-- dono.
+SELECT 1;
