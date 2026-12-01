@@ -22,7 +22,9 @@ function resolveProductImageUrl(product: ExternalProductForKit): string | null {
 }
 
 function resolveProductPrice(product: ExternalProductForKit): number | null {
-  const price = product.sale_price ?? product.base_price;
+  // Preço do kit = products.sale_price (fonte única; o servidor rejeita qualquer
+  // outro valor — migration 20261128220000). Sem sale_price não há preço.
+  const price = product.sale_price;
   return typeof price === 'number' && Number.isFinite(price) && price >= 0 ? price : null;
 }
 
