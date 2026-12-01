@@ -53,6 +53,18 @@ export default function KitBuilderPage() {
     state.wizardState.currentStep,
   );
 
+  // Mesmo card de preço na coluna lateral e na barra mobile.
+  const heroPricing = (
+    <KitHeroPricingCard
+      pricesKnown={hasKnownKitPrices(state.kitState)}
+      unitPrice={meta.pricing.unitPrice}
+      total={meta.pricing.total}
+      kitQuantity={state.kitQuantity}
+      isValid={state.kitState.isValid}
+      hasContent={!!state.kitState.box || state.kitState.items.length > 0}
+    />
+  );
+
   const handleExportPDF = (freightPlan?: FreightPlan | null) => {
     exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, freightPlan });
   };
@@ -435,6 +447,7 @@ export default function KitBuilderPage() {
                         notes={state.kitState.notes}
                         onNotesChange={actions.setNotes}
                         onEditBox={() => actions.goToStep('box')}
+                        onFixIssue={actions.goToStep}
                         onSaveDraft={actions.handleSaveKit}
                         isSavingDraft={meta.isSaving}
                         priceRefresh={meta.priceRefresh}
@@ -463,14 +476,7 @@ export default function KitBuilderPage() {
 
               {!usesFullWorkspace && (
                 <div className="space-y-6 lg:col-span-1">
-                  <KitHeroPricingCard
-                    pricesKnown={hasKnownKitPrices(state.kitState)}
-                    unitPrice={meta.pricing.unitPrice}
-                    total={meta.pricing.total}
-                    kitQuantity={state.kitQuantity}
-                    isValid={state.kitState.isValid}
-                    hasContent={!!state.kitState.box || state.kitState.items.length > 0}
-                  />
+                  {heroPricing}
                   <Suspense
                     fallback={<div className="aspect-square animate-pulse rounded-2xl bg-muted" />}
                   >
@@ -481,14 +487,7 @@ export default function KitBuilderPage() {
             </div>
           </div>
           <KitMobileSummaryBar kitState={state.kitState} kitQuantity={state.kitQuantity}>
-            <KitHeroPricingCard
-              pricesKnown={hasKnownKitPrices(state.kitState)}
-              unitPrice={meta.pricing.unitPrice}
-              total={meta.pricing.total}
-              kitQuantity={state.kitQuantity}
-              isValid={state.kitState.isValid}
-              hasContent={!!state.kitState.box || state.kitState.items.length > 0}
-            />
+            {heroPricing}
             <Button className="w-full" onClick={() => actions.goToStep('summary')}>
               Abrir revisão do kit
             </Button>

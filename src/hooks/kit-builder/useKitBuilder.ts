@@ -1,4 +1,4 @@
-import { getKitValidationErrors } from '@/lib/kit-builder/validate-composition';
+import { getKitValidationIssues } from '@/lib/kit-builder/validate-composition';
 /**
  * Kit Builder Hook
  * Gerencia o estado completo do montador de kits
@@ -32,6 +32,7 @@ import {
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
+import { canGoToStep, getWizardSteps } from '@/hooks/kit-builder/wizard-navigation';
 
 // ============================================
 // HOOK PRINCIPAL
@@ -111,7 +112,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       kitQuantity,
     );
 
-    const validationErrors = getKitValidationErrors({
+    const validationIssues = getKitValidationIssues({
       box: selectedBox,
       items: selectedItems,
       personalization,
@@ -119,6 +120,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       volumeUsagePercent,
       itemsWeight,
     });
+    const validationErrors = validationIssues.map((issue) => issue.message);
 
     return {
       name: kitName,
@@ -139,6 +141,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       totalPrice: pricing.total,
       isValid: validationErrors.length === 0,
       validationErrors,
+      validationIssues,
     };
   }, [
     kitName,
@@ -171,7 +174,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
           selectedItems.length > 0 &&
           (!selectedBox ||
             (kitState.volumeUsagePercent <= 100 &&
-              !kitState.validationErrors.some((error) => error.includes('não é compatível'))));
+              !kitState.validationIssues?.some((issue) => issue.code === 'item_incompatible')));
         break;
       case 'personalization':
         canProceed = kitState.isValid;
@@ -432,17 +435,14 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
 
   const goToStep = useCallback(
     (step: KitBuilderStep) => {
-      if (step !== currentStep && !completedSteps.includes(step)) return;
+      if (!canGoToStep(step, currentStep, completedSteps, flow)) return;
       setCurrentStep(step);
     },
-    [completedSteps, currentStep],
+    [completedSteps, currentStep, flow],
   );
 
   const nextStep = useCallback(() => {
-    const steps: KitBuilderStep[] =
-      flow === 'items-first'
-        ? ['items', 'box', 'personalization', 'summary']
-        : ['box', 'items', 'personalization', 'summary'];
+    const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
     const canAdvance =
       (currentStep === 'box' && selectedBox !== null) ||
@@ -455,10 +455,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   }, [currentStep, flow, selectedBox, selectedItems.length, kitState.isValid]);
 
   const prevStep = useCallback(() => {
-    const steps: KitBuilderStep[] =
-      flow === 'items-first'
-        ? ['items', 'box', 'personalization', 'summary']
-        : ['box', 'items', 'personalization', 'summary'];
+    const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
     if (currentIndex > 0) {
       setCurrentStep(steps[currentIndex - 1]);

@@ -232,4 +232,34 @@ describe('useKitBuilder — fluxos de montagem', () => {
     expect(result.current.wizardState.currentStep).toBe('summary');
     expect(result.current.wizardState.flow).toBe('items-first');
   });
+
+  it.each([
+    ['box', { box: null, items: [item] }],
+    ['items', { box, items: [] }],
+  ] as const)('"Corrigir" volta do resumo ao passo %s pendente', async (target, composition) => {
+    const { useKitBuilder } = await import('@/hooks/kit-builder/useKitBuilder');
+    const { result } = renderHook(() => useKitBuilder());
+    act(() => {
+      result.current.loadKit({
+        name: 'Rascunho incompleto',
+        kitType: 'montado',
+        ...composition,
+        personalization: { box: { enabled: false }, items: {} },
+        kitQuantity: 1,
+      });
+    });
+    expect(result.current.wizardState.completedSteps).not.toContain(target);
+
+    act(() => result.current.goToStep(target));
+    expect(result.current.wizardState.currentStep).toBe(target);
+  });
+
+  it('não salta para um passo posterior ainda não concluído', async () => {
+    const { useKitBuilder } = await import('@/hooks/kit-builder/useKitBuilder');
+    const { result } = renderHook(() => useKitBuilder());
+
+    act(() => result.current.goToStep('summary'));
+    act(() => result.current.goToStep('items'));
+    expect(result.current.wizardState.currentStep).toBe('box');
+  });
 });
