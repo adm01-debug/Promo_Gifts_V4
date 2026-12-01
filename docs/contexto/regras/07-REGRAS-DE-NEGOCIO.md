@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f0c0ef5e4b` · branch `main` · 2026-12-01 01:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f1c01a7b9e` · branch `main` · 2026-12-01 01:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -809,7 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `attribute_definitions` | `slug` | obrigatório |
 | `attribute_definitions` | `display_name` | obrigatório |
 | `attribute_definitions` | `data_type` | default 'text'::character |
-| … +3853 linhas — lista completa em `context.json` | | |
+| … +3854 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 

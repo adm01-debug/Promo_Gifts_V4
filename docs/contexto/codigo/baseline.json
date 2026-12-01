@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f0c0ef5e4b5e7edfd05d6296d8da762b2539f1b9",
+  "commit": "f1c01a7b9e9f82087ca285c387e7e7c0c708efb8",
   "branch": "main",
-  "data_commit": "2026-11-30T22:03:51-03:00",
+  "data_commit": "2026-11-30T22:32:54-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f1c01a7",
+    "data": "2026-11-30",
+    "assunto": "fix(db): CHECK de order_items.subtotal alinhado ao trigger (#4257)"
+   },
    {
     "sha": "f0c0ef5",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "86cd556",
     "data": "2026-11-29",
     "assunto": "fix(e40): normaliza RETURNS public.* no filtro de drift (#4240)"
-   },
-   {
-    "sha": "4836c28",
-    "data": "2026-11-29",
-    "assunto": "fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)"
    }
   ],
-  "arquivos_mudados_7d": 413,
+  "arquivos_mudados_7d": 415,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11481,
+  "arquivos_total": 11483,
   "arquivos_codigo": 5761,
   "linhas_codigo": 1093202,
   "rotas": 143,
@@ -322,7 +322,7 @@
   "hooks": 656,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3156,
+  "migrations": 3157,
   "cron_jobs": 122,
   "testes": 2754,
   "workflows": 90,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f0c0ef5e4b5e7edfd05d6296d8da762b2539f1b9",
+  "sha": "f1c01a7b9e9f82087ca285c387e7e7c0c708efb8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 01:30 UTC",
-  "files_total": 11413,
-  "code_files": 9322,
-  "code_lines": 1327171
+  "generated_at": "2026-12-01 01:34 UTC",
+  "files_total": 11415,
+  "code_files": 9324,
+  "code_lines": 1327232
  },
  "version": "1.3.2",
- "facts_hash": "ea68e83447e707e3",
+ "facts_hash": "36253785b5d1ed4c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1143,7 +1143,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3562,
+   ".sql": 3564,
    ".ts": 3221,
    ".tsx": 2056,
    ".mjs": 464,
@@ -17501,7 +17501,8 @@
      }
     ],
     "constraints": [
-     "constraint order_items_order_id_fkey_uuid CHECK (true)"
+     "constraint order_items_order_id_fkey_uuid CHECK (true)",
+     "constraint order_items_subtotal_match CHECK (subtotal = round(((quantity)::numeric * ((unit_price - COALESCE(discount_amount, (0)::numeric)) + COALESCE(personalization_cost, (0)::numeric))), 2))"
     ],
     "src": "supabase/migrations/20260305220938_80f39c81-955b-4452-bbeb-4d133bd3009f.sql",
     "comment": "Linhas de produtos de um pedido. product_id é opcional e os campos de nome/SKU/descrição/imagem preservam um snapshot da linha; quote_item_id pode apontar logicamente para a linha de orçamento de origem. Valores de linha não substituem frete/impostos do cabeçalho.",
@@ -93673,6 +93674,7 @@
    "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
    "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
    "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+   "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
    "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
@@ -93841,6 +93843,7 @@
    "supabase/rollbacks/20261129010000_rollback.sql",
    "supabase/rollbacks/20261129020000_rollback.sql",
    "supabase/rollbacks/20261129030000_rollback.sql",
+   "supabase/rollbacks/20261130020002_rollback.sql",
    "supabase/rollbacks/20261201000849_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
@@ -162962,8 +162965,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3155,
-   "lines": 230817,
+   "files": 3156,
+   "lines": 230866,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163061,8 +163064,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 169,
-   "lines": 6220,
+   "files": 170,
+   "lines": 6232,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -198224,6 +198227,11 @@
     "table": "order_items",
     "column": "(tabela)",
     "rule": "constraint order_items_order_id_fkey_uuid CHECK (true)"
+   },
+   {
+    "table": "order_items",
+    "column": "(tabela)",
+    "rule": "constraint order_items_subtotal_match CHECK (subtotal = round(((quantity)::numeric * ((unit_price - COALESCE(discount_amount, (0)::numeric)) + COALESCE(personalization_cost, (0)::numeric))), 2))"
    },
    {
     "table": "orders",
@@ -560792,6 +560800,10 @@
    "path": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
    "lines": 89
   },
+  "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql": {
+   "path": "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
+   "lines": 49
+  },
   "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql": {
    "path": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "lines": 144,
@@ -561490,6 +561502,10 @@
   "supabase/rollbacks/20261129030000_rollback.sql": {
    "path": "supabase/rollbacks/20261129030000_rollback.sql",
    "lines": 15
+  },
+  "supabase/rollbacks/20261130020002_rollback.sql": {
+   "path": "supabase/rollbacks/20261130020002_rollback.sql",
+   "lines": 12
   },
   "supabase/rollbacks/20261201000849_rollback.sql": {
    "path": "supabase/rollbacks/20261201000849_rollback.sql",
@@ -587318,10 +587334,21 @@
   }
  },
  "git": {
-  "sha": "f0c0ef5e4b5e7edfd05d6296d8da762b2539f1b9",
+  "sha": "f1c01a7b9e9f82087ca285c387e7e7c0c708efb8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f1c01a7",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(db): CHECK de order_items.subtotal alinhado ao trigger (#4257)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
+     "supabase/rollbacks/20261130020002_rollback.sql"
+    ]
+   },
    {
     "sha": "f0c0ef5",
     "date": "2026-11-30",
@@ -587731,20 +587758,6 @@
      "supabase/functions/expert-chat/index.ts",
      "supabase/functions/kit-ai-builder/index.ts",
      "supabase/functions/kit-identity-suggest/index.ts"
-    ]
-   },
-   {
-    "sha": "cf2c6d9",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix(ci): destrava Gate 1 da main (referencias de migration + policies saved_stock_views) (#4237)",
-    "files": [
-     ".migration-refs-baseline.json",
-     "docs/arquivo/2026-06/FAXINA_DB_2026-06-20_TIER3B.md",
-     "docs/arquivo/2026-06/FAXINA_DB_2026-06-20_TIER3b.md",
-     "scripts/check-migration-path-references.mjs",
-     "scripts/migration-ledger-remote-only-allowlist.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
    }
   ],
