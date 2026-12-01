@@ -10,7 +10,12 @@
  *   - BUG-SYNC-STATUS-SILENT-FAIL: loga warning e não lança quando CRM status update falha
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { handleSyncBitrix, formatCurrency, calcPersTotal, formatCNPJ } from '../QuoteActionHandlers';
+import {
+  handleSyncBitrix,
+  formatCurrency,
+  calcPersTotal,
+  formatCNPJ,
+} from '../QuoteActionHandlers';
 import type { Quote } from '@/hooks/quotes';
 import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 
@@ -137,7 +142,10 @@ beforeEach(async () => {
   // Default storage mock
   vi.mocked(supabase.storage.from).mockReturnValue({
     upload: vi.fn().mockResolvedValue({ error: null }),
-    getPublicUrl: vi.fn().mockReturnValue({ data: { publicUrl: 'https://example.com/pdf.pdf' } }),
+    createSignedUrl: vi.fn().mockResolvedValue({
+      data: { signedUrl: 'https://example.com/pdf.pdf?token=t' },
+      error: null,
+    }),
   } as never);
 
   // Default Bitrix invoke mock (success)
@@ -218,6 +226,36 @@ describe('handleSyncBitrix', () => {
     });
 
     expect(mockSetQuote).toHaveBeenCalled();
+  });
+
+  // art-files é bucket privado: getPublicUrl gerava link que não abre no Bitrix24/n8n.
+  it('envia ao sync-quote-bitrix o link ASSINADO do PDF (7 dias), nunca a URL pública', async () => {
+    const { supabase } = await import('@/integrations/supabase/client');
+    const createSignedUrl = vi.fn().mockResolvedValue({
+      data: { signedUrl: 'https://example.com/signed.pdf?token=abc' },
+      error: null,
+    });
+    const getPublicUrl = vi.fn();
+    vi.mocked(supabase.storage.from).mockReturnValue({
+      upload: vi.fn().mockResolvedValue({ error: null }),
+      createSignedUrl,
+      getPublicUrl,
+    } as never);
+
+    await handleSyncBitrix({
+      quote: mockQuote,
+      proposalData: mockProposalData,
+      bitrixCompanyId: 'b-123',
+      userEmail: 'seller@test.com',
+      logQuoteHistory: mockLogQuoteHistory,
+      setQuote: mockSetQuote,
+      selectCrmById: mockSelectCrmById,
+    });
+
+    expect(getPublicUrl).not.toHaveBeenCalled();
+    expect(createSignedUrl).toHaveBeenCalledWith('quotes/q-001/proposta-ORC-001.pdf', 604800);
+    const body = vi.mocked(supabase.functions.invoke).mock.calls[0][1]?.body as { pdfUrl?: string };
+    expect(body.pdfUrl).toBe('https://example.com/signed.pdf?token=abc');
   });
 
   // BUG-SYNC-STATUS-SILENT-FAIL regression:
