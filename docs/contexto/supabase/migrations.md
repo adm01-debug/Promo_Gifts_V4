@@ -3069,3 +3069,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261201060002 | [kit_quote_server_fit_weight_min_qty](migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql) | 6 |
 | 20261201060003 | [magazine_rpc_only_contract](migrations/20261201060003_magazine_rpc_only_contract.sql) | 21 |
 | 20261201060004 | [generated_mockups_approval_guard](migrations/20261201060004_generated_mockups_approval_guard.sql) | 6 |
+| 20261201090001 | [fix_spr_before_write_stock_site_changes](migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql) | 1 |

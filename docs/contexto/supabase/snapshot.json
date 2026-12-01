@@ -170813,9 +170813,13 @@
             {
               "file": "supabase/migrations/20260607124027_fix_sm_site_collect_promote_security.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_sm_site_tick"
@@ -170850,9 +170854,13 @@
             {
               "file": "supabase/migrations/20260607124027_fix_sm_site_collect_promote_security.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_sm_site_tick"
@@ -172425,7 +172433,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "d72772d846fcc646",
+        "definition_sha": "6fabcafdf6279019",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -196257,9 +196265,13 @@
             {
               "file": "supabase/migrations/20260606142744_fase0_ingestao_bronze_foundation.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_ingest_bronze_batch"
@@ -243771,6 +243783,12 @@
         "statements": 6,
         "statements_sha": "7197962529c5edb8",
         "version": "20261201060004"
+      },
+      {
+        "name": "fix_spr_before_write_stock_site_changes",
+        "statements": 1,
+        "statements_sha": "ae908810fbdc0739",
+        "version": "20261201090001"
       }
     ],
     "policies": [

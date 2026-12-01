@@ -64,6 +64,24 @@ BEGIN
      AND NEW.status               IS NOT DISTINCT FROM OLD.status
      AND NEW.product_id           IS NOT DISTINCT FROM OLD.product_id
      AND NEW.supplier_id          IS NOT DISTINCT FROM OLD.supplier_id
+     -- GUARD (fix_version=2026-12-01_spr_stock_site_changes): UPDATE só de estoque/site
+     -- (fora do content_hash) NÃO pode ser descartado. ANTI-REGRESSÃO: NÃO REMOVER.
+     AND NEW.stock_data           IS NOT DISTINCT FROM OLD.stock_data
+     AND NEW.stock_hash           IS NOT DISTINCT FROM OLD.stock_hash
+     AND NEW.stock_status         IS NOT DISTINCT FROM OLD.stock_status
+     AND NEW.stock_synced_at      IS NOT DISTINCT FROM OLD.stock_synced_at
+     AND NEW.stock_processed_at   IS NOT DISTINCT FROM OLD.stock_processed_at
+     AND NEW.site_data            IS NOT DISTINCT FROM OLD.site_data
+     AND NEW.site_hash            IS NOT DISTINCT FROM OLD.site_hash
+     AND NEW.site_status          IS NOT DISTINCT FROM OLD.site_status
+     AND NEW.site_source_url      IS NOT DISTINCT FROM OLD.site_source_url
+     AND NEW.site_scraped_at      IS NOT DISTINCT FROM OLD.site_scraped_at
+     AND NEW.site_processed_at    IS NOT DISTINCT FROM OLD.site_processed_at
+     AND NEW.site_fetch_req_id    IS NOT DISTINCT FROM OLD.site_fetch_req_id
+     AND NEW.site_attempts        IS NOT DISTINCT FROM OLD.site_attempts
+     AND NEW.site_last_error      IS NOT DISTINCT FROM OLD.site_last_error
+     AND NEW.site_enqueued_at     IS NOT DISTINCT FROM OLD.site_enqueued_at
+     AND NEW.site_promoted_at     IS NOT DISTINCT FROM OLD.site_promoted_at
      AND NOT (NEW.product_id IS NOT NULL AND NEW.status = 'pending'::supplier_raw_status)
   THEN
     RETURN NULL;
