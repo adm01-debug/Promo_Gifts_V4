@@ -136,6 +136,12 @@ describe('getKitValidationIssues', () => {
       ]);
     });
 
+    it('caixa sem preço leva ao passo da caixa', () => {
+      expect(getKitValidationIssues(input({ box: { ...box, priceKnown: false } }))).toEqual([
+        expect.objectContaining({ code: 'price_unknown', category: 'financeira', target: 'box' }),
+      ]);
+    });
+
     it('personalização sem preço é financeira e leva à personalização', () => {
       const issues = getKitValidationIssues(
         input({

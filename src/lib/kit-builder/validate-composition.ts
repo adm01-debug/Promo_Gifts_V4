@@ -6,7 +6,7 @@ import {
   type KitPersonalization,
   type KitValidationIssue,
 } from './types';
-import { hasKnownKitPrices } from './pricing-availability';
+import { hasKnownKitPrice, hasKnownKitPrices } from './pricing-availability';
 
 interface KitValidationInput {
   box: KitBox | null;
@@ -45,7 +45,8 @@ export function getKitValidationIssues({
       code: 'price_unknown',
       category: 'financeira',
       message: 'Há preço não informado ou inválido no kit',
-      target: 'items',
+      // Caixa sem preço se corrige no passo da caixa; item sem preço, no de itens.
+      target: selectedBox && !hasKnownKitPrice(selectedBox) ? 'box' : 'items',
     });
   if (volumeUsagePercent > 100)
     issues.push({

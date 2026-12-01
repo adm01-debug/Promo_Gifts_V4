@@ -32,6 +32,7 @@ import {
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
+import { canGoToStep, getWizardSteps } from '@/hooks/kit-builder/wizard-navigation';
 
 // ============================================
 // HOOK PRINCIPAL
@@ -434,17 +435,14 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
 
   const goToStep = useCallback(
     (step: KitBuilderStep) => {
-      if (step !== currentStep && !completedSteps.includes(step)) return;
+      if (!canGoToStep(step, currentStep, completedSteps, flow)) return;
       setCurrentStep(step);
     },
-    [completedSteps, currentStep],
+    [completedSteps, currentStep, flow],
   );
 
   const nextStep = useCallback(() => {
-    const steps: KitBuilderStep[] =
-      flow === 'items-first'
-        ? ['items', 'box', 'personalization', 'summary']
-        : ['box', 'items', 'personalization', 'summary'];
+    const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
     const canAdvance =
       (currentStep === 'box' && selectedBox !== null) ||
@@ -457,10 +455,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   }, [currentStep, flow, selectedBox, selectedItems.length, kitState.isValid]);
 
   const prevStep = useCallback(() => {
-    const steps: KitBuilderStep[] =
-      flow === 'items-first'
-        ? ['items', 'box', 'personalization', 'summary']
-        : ['box', 'items', 'personalization', 'summary'];
+    const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
     if (currentIndex > 0) {
       setCurrentStep(steps[currentIndex - 1]);
