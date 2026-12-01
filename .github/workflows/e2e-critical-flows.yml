@@ -87,9 +87,13 @@ jobs:
         if: steps.cache-playwright.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
-      # Os 4 specs rodam no projeto chromium-public (não chamam requireAuth),
-      # então não dependem das credenciais E2E_USER_* — só da URL pública.
+      # catalog.spec.ts e kit-builder.spec.ts chamam loginAs() no beforeEach.
+      # Em push/schedule (CI estrito, E21) credencial ausente é falha imediata,
+      # então o usuário E2E precisa chegar ao processo do Playwright.
       - name: Fluxos críticos
+        env:
+          E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
+          E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
         run: npm run test:e2e:critical
 
       - name: Upload do relatório
