@@ -20,6 +20,11 @@
  *   `client_name` fica no padrão do app ("Cliente a definir") de propósito:
  *   com prefixo `[E2E]` o DELETE em lote do `e2e-cleanup` bateria na FK
  *   RESTRICT e falharia para todos os orçamentos de teste.
+ *   Remoção manual (admin): achar os orçamentos por
+ *   `quotes.tags->>'kit_name' LIKE '[E2E] kit-quote %'`, apagar antes a linha
+ *   de `kit_quote_requests` com esse `quote_id` e só então o `quotes`.
+ *   Roda só no projeto `chromium-authed` (1 orçamento por execução, não 1 por
+ *   navegador/projeto do playwright.config.ts).
  *
  * Requisitos: E2E_USER_EMAIL/PASSWORD (storageState do setup),
  * VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY para a leitura via REST.
@@ -115,6 +120,7 @@ interface QuoteItemRow {
   unit_price: number;
   subtotal: number;
   personalization_cost: number | null;
+  discount_amount: number | null;
   sort_order: number;
   kit_group_id: string | null;
   kit_name: string | null;
@@ -127,7 +133,14 @@ test.describe('Kit Maker — orçamento ponta a ponta REAL (escreve em produçã
     !ALLOW_PROD_WRITE,
     'Escreve orçamento real em produção (FK RESTRICT impede limpeza) — rode só com E2E_ALLOW_PROD_KIT_QUOTE=1',
   );
-  test.beforeEach(() => requireAuth());
+  test.beforeEach(({}, testInfo) => {
+    // Cada projeto do playwright.config.ts gravaria o seu próprio orçamento real.
+    test.skip(
+      testInfo.project.name !== 'chromium-authed',
+      'Grava orçamento real em produção — roda só em chromium-authed',
+    );
+    requireAuth();
+  });
 
   test('monta kit com 2 itens + caixa, cria o orçamento e confere ledger, itens e total', async ({
     page,
@@ -252,7 +265,7 @@ test.describe('Kit Maker — orçamento ponta a ponta REAL (escreve em produçã
     const items = await restSelect<QuoteItemRow[]>(
       page,
       supabaseUrl,
-      `quote_items?quote_id=eq.${quoteId}&select=product_id,quantity,unit_price,subtotal,personalization_cost,sort_order,kit_group_id,kit_name&order=sort_order.asc`,
+      `quote_items?quote_id=eq.${quoteId}&select=product_id,quantity,unit_price,subtotal,personalization_cost,discount_amount,sort_order,kit_group_id,kit_name&order=sort_order.asc`,
     );
     expect(items, 'caixa + 2 itens').toHaveLength(3);
     const groupIds = new Set(items.map((i) => i.kit_group_id));
@@ -262,12 +275,15 @@ test.describe('Kit Maker — orçamento ponta a ponta REAL (escreve em produçã
       expect(item.kit_name).toBe(kitName);
       expect(item.product_id).toBeTruthy();
       expect(Number(item.quantity)).toBeGreaterThan(0);
-      expect(Number(item.subtotal)).toBeCloseTo(Number(item.unit_price) * Number(item.quantity), 2);
+      // Trigger fn_quote_items_calc_subtotal: subtotal já inclui personalização e desconto.
+      expect(Number(item.subtotal)).toBeCloseTo(
+        Number(item.quantity) * Number(item.unit_price) +
+          Number(item.personalization_cost ?? 0) -
+          Number(item.discount_amount ?? 0),
+        2,
+      );
     }
-    const itemsTotal = items.reduce(
-      (sum, i) => sum + Number(i.subtotal) + Number(i.personalization_cost ?? 0),
-      0,
-    );
+    const itemsTotal = items.reduce((sum, i) => sum + Number(i.subtotal), 0);
     expect(itemsTotal, 'soma das linhas = total do orçamento').toBeCloseTo(Number(quote.total), 2);
   });
 });
