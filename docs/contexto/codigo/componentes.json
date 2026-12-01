@@ -17164,7 +17164,7 @@
     "FocusTrap"
    ],
    "export_default": null,
-   "linhas": 291,
+   "linhas": 314,
    "dominio": "components/ui",
    "hooks_locais": [
     "useFocusTrap"

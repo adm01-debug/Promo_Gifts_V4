@@ -6220,14 +6220,15 @@
    "hooks_exportados": [
     "useFocusTrap"
    ],
-   "linhas": 291,
+   "linhas": 314,
    "dominio": "components/ui",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
-    "useEffect"
+    "useEffect",
+    "useRef"
    ],
    "canais_realtime": [],
    "usado_por": 4,

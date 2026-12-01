@@ -16179,11 +16179,11 @@
   {
    "arquivo": "tests/components/ui/FocusTrap.test.tsx",
    "tipo": "unit",
-   "linhas": 67,
+   "linhas": 127,
    "testa": [
     "src/components/ui/FocusTrap.tsx"
    ],
-   "casos": 3
+   "casos": 6
   },
   {
    "arquivo": "tests/components/ui/OptimizedImage.test.tsx",

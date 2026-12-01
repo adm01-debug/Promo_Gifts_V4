@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `052e528a393e84eec780a23ae06fb081ab58e82b` (2026-12-01T01:09:15-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `212b4d1e6341a904a713f165471e0a168b60e052` (2026-12-01T01:31:34-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11493 |
 | arquivos_codigo | 5763 |
-| linhas_codigo | 1093348 |
+| linhas_codigo | 1093431 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,8 +601,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51870 nós · 87999 arestas · 2904 comunidades · grafo do commit `052e528a`
-- comunidades maiores: vitest (1072), ref_components (862), ref_integrations (674), ref_node_child_process (466), ref_hooks (460), ref_node_fs (429), @tanstack/react-query (427), react-router-dom (414), ref_types (408), react (356), cors.ts (327), sonner (327)
+- 51872 nós · 88002 arestas · 2952 comunidades · grafo do commit `212b4d1e`
+- comunidades maiores: ref_integrations (672), react (564), ref_node_child_process (526), gotoAndSettle (416), vitest (413), lucide-react (366), @testing-library/react (365), ref_hooks (340), @tanstack/react-query (335), ref_types (332), ref_node_fs (320), scripts (316)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -1206,6 +1206,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-12-01 `212b4d1` fix(a11y): FocusTrap não disputa foco com outra armadilha nem engole o returnFocus (#4313)
 - 2026-12-01 `052e528` fix(a11y): FocusTrap entrava em recursão infinita entre as sentinelas (#4312)
 - 2026-12-01 `a73f715` fix(auth): visitante não consulta tabelas sem permissão (system_settings, reset de senha) (#4311)
 - 2026-11-30 `5381ccf` fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)
@@ -1220,7 +1221,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-30 `6a62371` fix(db): histórico de preços sem expor custo ao catálogo (#4258)
 - 2026-11-30 `20f7583` feat(ci): devolve executor aos 4 E2E de fluxo critico (#4245)
 - 2026-11-30 `5fb71fe` fix(db): receive-crm-callback reprocessa retry do CRM após erro transiente (#4283)
-- 2026-11-30 `1ed26c2` fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

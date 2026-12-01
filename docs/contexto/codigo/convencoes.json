@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(a11y): FocusTrap não disputa foco com outra armadilha nem engole o returnFocus (#4313)",
    "fix(a11y): FocusTrap entrava em recursão infinita entre as sentinelas (#4312)",
    "fix(auth): visitante não consulta tabelas sem permissão (system_settings, reset de senha) (#4311)",
    "fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)",
-   "fix(db): histórico de preço legível por visitante sem login, só nas colunas usadas (#4304)"
+   "docs(migrations-log): recibo E15 — aplicação de 20261201000849 (#4295)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
