@@ -8,7 +8,7 @@
    "Markdown (1574)",
    "JavaScript (471)",
    "JSON (145)",
-   "YAML (117)",
+   "YAML (118)",
    "Shell (27)",
    "HTML (20)"
   ],
@@ -1468,6 +1468,38 @@
     "VITE_SUPABASE_URL"
    ],
    "actions": [
+    "actions/checkout",
+    "actions/upload-artifact"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/e2e-critical-flows.yml",
+   "nome": "E2E — Fluxos críticos (catálogo, kit, login, mockup)",
+   "gatilhos": [
+    "pull_request",
+    "push",
+    "workflow_dispatch"
+   ],
+   "crons": [],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "critical-flows"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [
+    "test:e2e:critical"
+   ],
+   "secrets": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "actions": [
+    "actions/cache",
     "actions/checkout",
     "actions/upload-artifact"
    ]
