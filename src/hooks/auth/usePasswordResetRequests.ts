@@ -18,10 +18,10 @@ export interface PasswordResetRequest {
   reviewer_notes: string | null;
 }
 
-export function usePasswordResetRequests() {
+export function usePasswordResetRequests({ autoFetch = true }: { autoFetch?: boolean } = {}) {
   const { toast } = useToast();
   const [requests, setRequests] = useState<PasswordResetRequest[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(autoFetch);
   const [pendingCount, setPendingCount] = useState(0);
 
   const fetchRequests = async () => {
@@ -45,8 +45,9 @@ export function usePasswordResetRequests() {
   };
 
   useEffect(() => {
-    fetchRequests();
-  }, []);
+    // A tela de login (anon) só usa createRequest; buscar a lista ali gera 42501.
+    if (autoFetch) fetchRequests();
+  }, [autoFetch]);
 
   const approveRequest = async (requestId: string, notes?: string) => {
     try {
