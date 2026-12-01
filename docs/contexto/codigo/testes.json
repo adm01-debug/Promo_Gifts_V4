@@ -2658,7 +2658,7 @@
   {
    "arquivo": "e2e/kit-builder.spec.ts",
    "tipo": "e2e",
-   "linhas": 137,
+   "linhas": 144,
    "testa": [],
    "casos": 4
   },

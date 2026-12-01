@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ec294f7784e62119e0e6b12186ebbba4af9a162c",
+  "commit": "ae0ec50399cc10805236757404af942bc598d021",
   "branch": "main",
-  "data_commit": "2026-12-01T08:26:22-03:00",
+  "data_commit": "2026-12-01T09:15:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ae0ec50",
+    "data": "2026-12-01",
+    "assunto": "fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)"
+   },
+   {
+    "sha": "add4814",
+    "data": "2026-12-01",
+    "assunto": "fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)"
+   },
    {
     "sha": "ec294f7",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "49635d7",
     "data": "2026-12-01",
     "assunto": "fix(security): PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo (#4317)"
-   },
-   {
-    "sha": "0027393",
-    "data": "2026-12-01",
-    "assunto": "fix(security): authenticated deixa de ler integration_credentials.secret_value (#4315)"
-   },
-   {
-    "sha": "82561ac",
-    "data": "2026-12-01",
-    "assunto": "fix(edge-fn): fetchWithBreaker bloqueia SSRF e revalida cada redirect (#4320)"
    }
   ],
-  "arquivos_mudados_7d": 504,
+  "arquivos_mudados_7d": 507,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -230,11 +230,11 @@
     "mudancas": 12
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 11
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 10
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 10
    },
    {
@@ -301,18 +301,18 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 236
+    "commits": 237
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 64
+    "commits": 63
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11530,
+  "arquivos_total": 11532,
   "arquivos_codigo": 5776,
-  "linhas_codigo": 1096408,
+  "linhas_codigo": 1096415,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 657,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3172,
+  "migrations": 3173,
   "cron_jobs": 122,
   "testes": 2765,
   "workflows": 90,
@@ -584,7 +584,7 @@
   },
   "e2e/kit-builder.spec.ts": {
    "arquivos": 1,
-   "linhas": 137
+   "linhas": 144
   },
   "e2e/login.spec.ts": {
    "arquivos": 1,

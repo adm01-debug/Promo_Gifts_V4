@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ec294f7784e62119e0e6b12186ebbba4af9a162c",
+  "sha": "ae0ec50399cc10805236757404af942bc598d021",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 11:41 UTC",
-  "files_total": 11462,
-  "code_files": 9370,
-  "code_lines": 1332993
+  "generated_at": "2026-12-01 12:19 UTC",
+  "files_total": 11464,
+  "code_files": 9372,
+  "code_lines": 1333029
  },
  "version": "1.3.2",
- "facts_hash": "fef7a4f7359ad056",
+ "facts_hash": "dc56124191f4c23d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1144,7 +1144,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3595,
+   ".sql": 3597,
    ".ts": 3231,
    ".tsx": 2060,
    ".mjs": 464,
@@ -93681,6 +93681,7 @@
    "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
    "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
    "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
+   "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93865,6 +93866,7 @@
    "supabase/rollbacks/20261201060003_rollback.sql",
    "supabase/rollbacks/20261201060004_rollback.sql",
    "supabase/rollbacks/20261201090001_rollback.sql",
+   "supabase/rollbacks/20261201105600_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -143095,6 +143097,22 @@
    },
    {
     "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -144660,6 +144678,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261201105600_rollback.sql"
    },
    {
     "kind": "grant",
@@ -160631,7 +160657,7 @@
   {
    "module": "e2e",
    "files": 638,
-   "lines": 77135,
+   "lines": 77142,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -163213,8 +163239,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3171,
-   "lines": 232560,
+   "files": 3172,
+   "lines": 232584,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163312,8 +163338,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 185,
-   "lines": 6914,
+   "files": 186,
+   "lines": 6919,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -378786,6 +378812,7 @@
    "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
    "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
    "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
+   "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -428105,6 +428132,22 @@
    },
    {
     "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -429670,6 +429713,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_log_price_change",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261201105600_rollback.sql"
    },
    {
     "kind": "grant",
@@ -437654,8 +437705,12 @@
   },
   "e2e/kit-builder.spec.ts": {
    "path": "e2e/kit-builder.spec.ts",
-   "lines": 137,
+   "lines": 144,
    "is_test": true,
+   "rule_comments": [
+    "Só itens com as 3 medidas no catálogo: o card exibe \"L × A × P cm\" apenas",
+    "`item_dimensions_unknown` e trava o kit na personalização — regra correta"
+   ],
    "doc": "E2E: Kit Builder - Flows and states",
    "temporal": [
     ".waitFor({ state: 'visible', timeout: 3000 })",
@@ -562097,6 +562152,11 @@
    "path": "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
    "lines": 178
   },
+  "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql": {
+   "path": "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
+   "lines": 24,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -562862,6 +562922,10 @@
   "supabase/rollbacks/20261201090001_rollback.sql": {
    "path": "supabase/rollbacks/20261201090001_rollback.sql",
    "lines": 123
+  },
+  "supabase/rollbacks/20261201105600_rollback.sql": {
+   "path": "supabase/rollbacks/20261201105600_rollback.sql",
+   "lines": 5
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -588810,10 +588874,30 @@
   }
  },
  "git": {
-  "sha": "ec294f7784e62119e0e6b12186ebbba4af9a162c",
+  "sha": "ae0ec50399cc10805236757404af942bc598d021",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "ae0ec50",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
+     "supabase/rollbacks/20261201105600_rollback.sql"
+    ]
+   },
+   {
+    "sha": "add4814",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)",
+    "files": [
+     "e2e/kit-builder.spec.ts"
+    ]
+   },
    {
     "sha": "ec294f7",
     "date": "2026-12-01",
@@ -589135,27 +589219,6 @@
     "files": [
      "package-lock.json"
     ]
-   },
-   {
-    "sha": "c1ce742",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(orders): total do pedido soma o subtotal de cada linha (#4314)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201043221_fix_recalc_order_total_line_subtotal.sql",
-     "supabase/rollbacks/20261201043221_rollback.sql"
-    ]
-   },
-   {
-    "sha": "212b4d1",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): FocusTrap não disputa foco com outra armadilha nem engole o returnFocus (#4313)",
-    "files": [
-     "src/components/ui/FocusTrap.tsx",
-     "tests/components/ui/FocusTrap.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -589192,6 +589255,18 @@
     2
    ],
    [
+    "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261201105600_rollback.sql",
+    1
+   ],
+   [
+    "e2e/kit-builder.spec.ts",
+    1
+   ],
+   [
     "src/hooks/kit-builder/useKitBuilderQueries.ts",
     1
    ],
@@ -589225,18 +589300,6 @@
    ],
    [
     "src/lib/kit-builder/validate-composition.ts",
-    1
-   ],
-   [
-    "src/pages/kit-builder/KitBuilderPage.tsx",
-    1
-   ],
-   [
-    "tests/components/kit-builder/KitValidationChecklist.test.tsx",
-    1
-   ],
-   [
-    "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
     1
    ]
   ]
