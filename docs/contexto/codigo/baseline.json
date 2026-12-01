@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0c77156343f2ea8223943c2846a6b74da64a1f5e",
+  "commit": "345d1df89e7c307bad85421a25f4b3020f2300d4",
   "branch": "main",
-  "data_commit": "2026-12-01T06:26:19-03:00",
+  "data_commit": "2026-12-01T06:44:36-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "345d1df",
+    "data": "2026-12-01",
+    "assunto": "fix(db): trigger de supplier_products_raw não descarta mais update de estoque/site (#4373)"
+   },
    {
     "sha": "0c77156",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "0813d39",
     "data": "2026-12-01",
     "assunto": "chore(docs): remove credenciais de fornecedores versionadas em docs (#4323)"
-   },
-   {
-    "sha": "088dfe9",
-    "data": "2026-12-01",
-    "assunto": "fix(deps): cross-spawn 7.1.2 corrige alerta crítico que travava o CI (#4324)"
    }
   ],
-  "arquivos_mudados_7d": 501,
+  "arquivos_mudados_7d": 503,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -310,7 +310,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11528,
+  "arquivos_total": 11530,
   "arquivos_codigo": 5776,
   "linhas_codigo": 1096354,
   "rotas": 143,
@@ -322,7 +322,7 @@
   "hooks": 657,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3171,
+  "migrations": 3172,
   "cron_jobs": 122,
   "testes": 2765,
   "workflows": 90,
