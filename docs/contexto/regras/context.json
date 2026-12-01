@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6bda6ba88fa47ffc6cbf5a900186eb5451f745c2",
+  "sha": "b7c417e8b8a6e3ed777daca39f1df91c4e75d4a7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 01:37 UTC",
-  "files_total": 11415,
-  "code_files": 9324,
-  "code_lines": 1327232
+  "generated_at": "2026-12-01 02:05 UTC",
+  "files_total": 11417,
+  "code_files": 9326,
+  "code_lines": 1327370
  },
  "version": "1.3.2",
- "facts_hash": "36253785b5d1ed4c",
+ "facts_hash": "05e6b0e7dd8700b6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1143,7 +1143,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3564,
+   ".sql": 3566,
    ".ts": 3221,
    ".tsx": 2056,
    ".mjs": 464,
@@ -93674,6 +93674,7 @@
    "supabase/migrations/20261129010000_mockup_assets_leitura_por_dono.sql",
    "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
    "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
+   "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
    "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
    "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
@@ -93843,6 +93844,7 @@
    "supabase/rollbacks/20261129010000_rollback.sql",
    "supabase/rollbacks/20261129020000_rollback.sql",
    "supabase/rollbacks/20261129030000_rollback.sql",
+   "supabase/rollbacks/20261129040000_rollback.sql",
    "supabase/rollbacks/20261130020002_rollback.sql",
    "supabase/rollbacks/20261201000849_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -162965,8 +162967,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3156,
-   "lines": 230866,
+   "files": 3157,
+   "lines": 230990,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163064,8 +163066,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 170,
-   "lines": 6232,
+   "files": 171,
+   "lines": 6246,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -560800,6 +560802,10 @@
    "path": "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
    "lines": 89
   },
+  "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql": {
+   "path": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+   "lines": 124
+  },
   "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql": {
    "path": "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
    "lines": 49
@@ -561502,6 +561508,10 @@
   "supabase/rollbacks/20261129030000_rollback.sql": {
    "path": "supabase/rollbacks/20261129030000_rollback.sql",
    "lines": 15
+  },
+  "supabase/rollbacks/20261129040000_rollback.sql": {
+   "path": "supabase/rollbacks/20261129040000_rollback.sql",
+   "lines": 14
   },
   "supabase/rollbacks/20261130020002_rollback.sql": {
    "path": "supabase/rollbacks/20261130020002_rollback.sql",
@@ -587334,10 +587344,22 @@
   }
  },
  "git": {
-  "sha": "6bda6ba88fa47ffc6cbf5a900186eb5451f745c2",
+  "sha": "b7c417e8b8a6e3ed777daca39f1df91c4e75d4a7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b7c417e",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(db): registra no ledger a guarda admin das 6 RPCs analíticas (#4293)",
+    "files": [
+     ".security/lint-0029-allowlist.json",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+     "supabase/rollbacks/20261129040000_rollback.sql"
+    ]
+   },
    {
     "sha": "6bda6ba",
     "date": "2026-11-30",
@@ -587745,23 +587767,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "16cc1bc",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "﻿fix: bloqueia SSRF nos testes de conexao n8n, webhook e Bitrix (#4234)",
-    "files": [
-     "supabase/functions/_shared/connection-test-runner.ts",
-     "supabase/functions/_shared/ssrf-guard.test.ts",
-     "supabase/functions/_shared/ssrf-guard.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
+    7
    ],
    [
     ".security/policies-baseline.json",
