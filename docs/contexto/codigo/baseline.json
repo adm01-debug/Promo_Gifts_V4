@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6a62371baf4d47242f586eaa82022581e3f9948f",
+  "commit": "f0c0ef5e4b5e7edfd05d6296d8da762b2539f1b9",
   "branch": "main",
-  "data_commit": "2026-11-30T21:22:44-03:00",
+  "data_commit": "2026-11-30T22:03:51-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f0c0ef5",
+    "data": "2026-11-30",
+    "assunto": "fix(security): baselines de policy e anon com price_history (#4302)"
+   },
    {
     "sha": "6a62371",
     "data": "2026-11-30",
@@ -126,11 +131,6 @@
     "sha": "4836c28",
     "data": "2026-11-29",
     "assunto": "fix(security): remove pg_temp do search_path das funcoes mcp_kv_* (#4239)"
-   },
-   {
-    "sha": "b81de50",
-    "data": "2026-11-29",
-    "assunto": "infra: registra aplicacao da 20261128220000 (preco autoritativo do Kit Maker) (#4238)"
    }
   ],
   "arquivos_mudados_7d": 413,
@@ -168,10 +168,6 @@
     "mudancas": 95
    },
    {
-    "pasta": "src/lib/freight",
-    "mudancas": 93
-   },
-   {
     "pasta": "src/pages/magazine",
     "mudancas": 92
    },
@@ -186,6 +182,10 @@
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
     "mudancas": 86
+   },
+   {
+    "pasta": "src/lib/freight",
+    "mudancas": 84
    },
    {
     "pasta": "supabase/functions/_shared",

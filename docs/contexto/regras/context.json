@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "6a62371baf4d47242f586eaa82022581e3f9948f",
+  "sha": "f0c0ef5e4b5e7edfd05d6296d8da762b2539f1b9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 00:24 UTC",
+  "generated_at": "2026-12-01 01:30 UTC",
   "files_total": 11413,
   "code_files": 9322,
   "code_lines": 1327171
@@ -587318,10 +587318,21 @@
   }
  },
  "git": {
-  "sha": "6a62371baf4d47242f586eaa82022581e3f9948f",
+  "sha": "f0c0ef5e4b5e7edfd05d6296d8da762b2539f1b9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f0c0ef5",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix(security): baselines de policy e anon com price_history (#4302)",
+    "files": [
+     ".security/anon-select-allowlist.json",
+     ".security/anon-tables-baseline.json",
+     ".security/policies-baseline.json"
+    ]
+   },
    {
     "sha": "6a62371",
     "date": "2026-11-30",
@@ -587735,26 +587746,12 @@
      "scripts/migration-ledger-remote-only-allowlist.json",
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "4fad8ec",
-    "date": "2026-11-29",
-    "author": "adm01-debug",
-    "subject": "fix: restaura TO authenticated nas policies de saved_stock_views (#4236)",
-    "files": [
-     ".security/policies-baseline.json",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261128130000_rls_initplan_policies_restantes.sql",
-     "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
-     "supabase/rollbacks/20261129020000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    6
    ],
    [
     ".security/policies-baseline.json",

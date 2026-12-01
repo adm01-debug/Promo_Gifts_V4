@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(security): baselines de policy e anon com price_history (#4302)",
    "fix(db): histórico de preços sem expor custo ao catálogo (#4258)",
    "feat(ci): devolve executor aos 4 E2E de fluxo critico (#4245)",
    "fix(db): receive-crm-callback reprocessa retry do CRM após erro transiente (#4283)",
-   "fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)",
-   "fix(a11y): label no input de quantidade em Estoque (#4251)"
+   "fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
