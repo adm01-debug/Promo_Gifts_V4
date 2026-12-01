@@ -982,6 +982,22 @@ manualmente, no mesmo dia, com o método `emergência-MCP`.
 | 2026-11-14T15:44:36.308Z | `crm-db-bridge` | 312 | `892494ca4d0937de238a6ece3e058a84530c090a` | 43608688979 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-11-16T00:29:15.241Z | `mockup-assistant` | 1 | `e4ab7f85d9d32ad142c8f1d8b9d581816fc4cf8c` | 43780066347 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-11-26T13:19:59.536Z | `kit-identity-suggest` | 276 | `b934d25623c5786ff288c8d73595d0dcc10c6105` | 45824995474 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:03:44.731Z | `receive-crm-callback` | 89 | `5fb71fefb9125bc5cef37c1e0a7f5455961f632d` | 46540964565 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:06:14.092Z | `analyze-logo-colors` | 273 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46542064813 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:08:04.739Z | `word-magic` | 137 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46542126283 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:10:01.289Z | `ai-recommendations` | 312 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46542519375 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:12:01.489Z | `bi-copilot` | 275 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46542803327 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:14:55.705Z | `bitrix-sync` | 279 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46543076781 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:16:56.592Z | `categories-api` | 295 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46543528684 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:19:24.155Z | `cleanup-notifications` | 326 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46543806047 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:21:03.915Z | `cleanup-novelties` | 318 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46544090944 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:24:03.558Z | `cnpj-lookup` | 285 | `20f7583e349930a6fac792f33dab9902e0950e5b` | 46544397430 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:27:16.120Z | `comparison-ai-advisor` | 291 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46544716090 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:31:14.084Z | `expert-chat` | 275 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46545212784 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:33:00.025Z | `generate-product-seo` | 289 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46545760285 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:36:10.157Z | `kit-ai-builder` | 302 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46546007994 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:38:00.802Z | `mockup-assistant` | 6 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46546428839 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T00:39:54.920Z | `webhook-inbound` | 313 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46546698495 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 
 ## Retro-registro (casos anteriores a este ledger, E67)
 
