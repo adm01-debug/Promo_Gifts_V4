@@ -998,6 +998,7 @@ manualmente, no mesmo dia, com o método `emergência-MCP`.
 | 2026-12-01T00:36:10.157Z | `kit-ai-builder` | 302 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46546007994 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-12-01T00:38:00.802Z | `mockup-assistant` | 6 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46546428839 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-12-01T00:39:54.920Z | `webhook-inbound` | 313 | `6a62371baf4d47242f586eaa82022581e3f9948f` | 46546698495 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-01T07:01:48.808Z | `sync-quote-bitrix` | 293 | `9cd6d2ed8fc28e9349701cee89d90d7133923d09` | 46594825195 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 
 ## Retro-registro (casos anteriores a este ledger, E67)
 
