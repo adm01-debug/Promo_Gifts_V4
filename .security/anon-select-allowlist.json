@@ -59,20 +59,6 @@
       "reason": "Catalogo de tecnicas de personalizacao oferecidas ao cliente (nome, codigo e se exige contagem de cores)."
     },
     {
-      "object": "v_price_history_safe",
-      "relkind": "v",
-      "columns": [
-        "id",
-        "variant_id",
-        "change_type",
-        "change_reason",
-        "changed_by",
-        "changed_at",
-        "source"
-      ],
-      "reason": "View de historico de preco sem old_values/new_values (security_invoker=true, herda a RLS de price_history: anon so ve linhas manual_adjustment). GRANT SELECT para anon veio da migration 20261201000849 (PR #4258); o front hoje le a tabela direto, nao esta view."
-    },
-    {
       "object": "v_print_area_techniques_public",
       "relkind": "v",
       "columns": [

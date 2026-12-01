@@ -73,9 +73,15 @@
     },
     {
       "table": "price_history",
-      "exposure": "catalogo-publico",
-      "observed_rows": "0 (anon)",
-      "reason": "Historico de preco de venda do PDP (usePriceHistory, PriceSparkline, HistoricalPriceOverlay). GRANT SELECT de tabela inteira veio da migration 20261201000849 (PR #4258). A policy catalog_read_price_history libera ao catalogo so change_type = 'manual_adjustment', cujo JSON (new_values/old_values) leva apenas price/sale_price; linhas de custo (cost_update) ficam so para admin. Medido em 2026-12-01: anon ainda recebe 42501 porque admin_read_price_history (roles public) chama has_role -> user_roles. Estreitar para grant por coluna (variant_id, change_type, new_values, changed_at) e restringir a policy admin a authenticated e o proximo passo."
+      "exposure": "catalogo-publico-por-coluna",
+      "observed_rows": "0 (anon, sem mudanca de preco de venda desde o apply)",
+      "reason": "Historico de preco de venda do PDP (usePriceHistory, PriceSparkline, HistoricalPriceOverlay). Grant por coluna desde 20261201010041 (PR #4304): so variant_id, change_type, new_values, changed_at. A RLS catalog_read_price_history libera ao catalogo apenas change_type = manual_adjustment, cujo JSON leva so price/sale_price; linhas de custo (cost_update) ficam so para admin (admin_read_price_history, TO authenticated).",
+      "columns": [
+        "variant_id",
+        "change_type",
+        "new_values",
+        "changed_at"
+      ]
     },
     {
       "table": "print_area_techniques",
