@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b8f68398bd67d6d6420eb7e8b982126e13998a0b",
+  "sha": "092af71b7760a457c68a9929370406bba3f091b6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 15:19 UTC",
+  "generated_at": "2026-12-01 15:24 UTC",
   "files_total": 11464,
   "code_files": 9372,
   "code_lines": 1333029
@@ -588874,10 +588874,19 @@
   }
  },
  "git": {
-  "sha": "b8f68398bd67d6d6420eb7e8b982126e13998a0b",
+  "sha": "092af71b7760a457c68a9929370406bba3f091b6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "092af71",
+    "date": "2026-12-01",
+    "author": "github-actions[bot]",
+    "subject": "docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)",
+    "files": [
+     "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
+    ]
+   },
    {
     "sha": "b8f6839",
     "date": "2026-12-01",
@@ -589205,25 +589214,16 @@
      "supabase/functions/_shared/external-fetch.ts",
      "supabase/functions/bitrix-sync/handler_characterization_test.ts"
     ]
-   },
-   {
-    "sha": "cf3cbd3",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(kit): preço do kit usa só sale_price, sem fallback para base_price (#4322)",
-    "files": [
-     "src/hooks/kit-builder/useKitBuilderTransformers.ts",
-     "src/lib/kit-builder/pricing-availability.ts",
-     "src/lib/kit-builder/types.ts",
-     "tests/hooks/useKitBuilderTransformers.test.ts",
-     "tests/lib/legacy-kit-price-source.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     14
+   ],
+   [
+    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
+    2
    ],
    [
     "src/hooks/kit-builder/useKitBuilder.ts",
@@ -589238,19 +589238,11 @@
     2
    ],
    [
-    "src/lib/kit-builder/types.ts",
-    2
-   ],
-   [
     "src/lib/kit-builder/price-calculator.ts",
     2
    ],
    [
     "src/pages/kit-builder/useKitBuilderQuote.ts",
-    2
-   ],
-   [
-    "src/lib/kit-builder/pricing-availability.ts",
     2
    ],
    [
@@ -589299,6 +589291,10 @@
    ],
    [
     "src/hooks/kit-builder/wizard-navigation.ts",
+    1
+   ],
+   [
+    "src/lib/kit-builder/__tests__/validate-composition.test.ts",
     1
    ]
   ]

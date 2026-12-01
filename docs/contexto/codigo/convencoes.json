@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)",
    "fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)",
    "fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)",
    "fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)",
-   "fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)",
-   "fix(kit): itens do Kit Builder carregam as páginas do catálogo em paralelo (#4378)"
+   "fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
