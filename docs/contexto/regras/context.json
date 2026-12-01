@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bdadb4a2aaf0d35d502b4491c37a3b7982afc8ef",
+  "sha": "9cd6d2ed8fc28e9349701cee89d90d7133923d09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 06:44 UTC",
-  "files_total": 11440,
-  "code_files": 9349,
-  "code_lines": 1328892
+  "generated_at": "2026-12-01 06:49 UTC",
+  "files_total": 11448,
+  "code_files": 9357,
+  "code_lines": 1329933
  },
  "version": "1.3.2",
- "facts_hash": "78d1d9261ceea3a6",
+ "facts_hash": "58fceefbcbc96d53",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1143,8 +1143,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3586,
-   ".ts": 3223,
+   ".sql": 3592,
+   ".ts": 3225,
    ".tsx": 2057,
    ".mjs": 464,
    ".py": 18,
@@ -42592,16 +42592,6 @@
     "src": "docs/promo-champions/migration.sql"
    },
    {
-    "name": "magazine_items_select_owner_or_org",
-    "table": "magazine_items",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = (SELECT auth.uid()) OR public.has_role((SELECT auth.uid()), 'admin'::public.app_role) OR ( m.organization_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organizatio …",
-    "check": "",
-    "src": "qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql"
-   },
-   {
     "name": "public_read_own_state",
     "table": "magazine_reader_state",
     "cmd": "SELECT",
@@ -49249,16 +49239,6 @@
     "mode": "permissive",
     "using": "has_role((SELECT auth.uid()), 'admin'::app_role) OR EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_public_view_events.magazine_id AND m.owner_id = (SELECT auth.uid()) )",
     "check": "",
-    "src": "supabase/migrations/20260716140340_perf_multiple_permissive_policies.sql"
-   },
-   {
-    "name": "magazines_all",
-    "table": "magazines",
-    "cmd": "ALL",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "has_role((SELECT auth.uid()), 'admin'::app_role) OR ((owner_id = (SELECT auth.uid())) AND (deleted_at IS NULL))",
-    "check": "has_role((SELECT auth.uid()), 'admin'::app_role) OR (owner_id = (SELECT auth.uid()))",
     "src": "supabase/migrations/20260716140340_perf_multiple_permissive_policies.sql"
    },
    {
@@ -57325,10 +57305,10 @@
     "args": "_request_id uuid, _quote jsonb, _items jsonb",
     "returns": "public.quotes",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql",
+    "src": "supabase/rollbacks/20261201060002_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE _actor_id uuid := auth.uid(); _payload_hash text; _existing public.kit_quote_requests%ROWTYPE; _quote_result public.quotes; _item jsonb; _ordinality bigint; _variant_id uuid; _product_id uuid; _artwork_urls jsonb; _updated_count integer; BEGIN IF _actor_id IS NULL THEN RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote' USING ERRCODE = '28000'; END IF; IF _request_id IS NULL THEN RAISE EXCEPTION 'A request id is required for idempotent quote creation' USING ERRCODE = '22023'; END IF; IF jsonb_typeof(_quote) IS DISTINCT FROM 'object' OR jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid quote payload' USING ERRCODE = '22023'; END IF; IF _q …",
+    "body": "DECLARE _actor_id uuid := auth.uid(); _payload_hash text; _existing public.kit_quote_requests%ROWTYPE; _quote_result public.quotes; _item jsonb; _ordinality bigint; _variant_id uuid; _product_id uuid; _artwork_urls jsonb; _updated_count integer; _server_total numeric(14,2); BEGIN IF _actor_id IS NULL THEN RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote' USING ERRCODE = '28000'; END IF; IF _request_id IS NULL THEN RAISE EXCEPTION 'A request id is required for idempotent quote creation' USING ERRCODE = '22023'; END IF; IF jsonb_typeof(_quote) IS DISTINCT FROM 'object' OR jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid quote payload' USING ERR …",
     "raises": [
      "Authentication is required to create a Kit Maker quote",
      "A request id is required for idempotent quote creation",
@@ -88058,6 +88038,14 @@
     "src": "supabase/migrations/20261127010000_perf_fk_indexes_51.sql"
    },
    {
+    "name": "idx_generated_mockups_client_created",
+    "table": "generated_mockups",
+    "columns": "client_id, created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql"
+   },
+   {
     "name": "idx_user_organizations_user",
     "table": "user_organizations",
     "columns": "user_id",
@@ -93688,6 +93676,9 @@
    "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
    "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
    "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
+   "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+   "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+   "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93868,6 +93859,9 @@
    "supabase/rollbacks/20261201050004_rollback.sql",
    "supabase/rollbacks/20261201050005_rollback.sql",
    "supabase/rollbacks/20261201060001_rollback.sql",
+   "supabase/rollbacks/20261201060002_rollback.sql",
+   "supabase/rollbacks/20261201060003_rollback.sql",
+   "supabase/rollbacks/20261201060004_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -143027,6 +143021,78 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_add_items_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_remove_items_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_reorder_items_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_duplicate_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_update_metadata_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_publish_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_generated_mockups_guard_approval",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -144527,6 +144593,70 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20261201050004_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_add_items_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_remove_items_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_reorder_items_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_duplicate_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_update_metadata_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_publish_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
    },
    {
     "kind": "grant",
@@ -146835,6 +146965,11 @@
     "src": "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql"
    },
    {
+    "function": "fn_generated_mockups_guard_approval",
+    "msg": "Só supervisor ou acima pode aprovar o mockup %.",
+    "src": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -146915,64 +147050,64 @@
     "src": "supabase/rollbacks/20261121120000_rollback.sql"
    },
    {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
     "function": "create_kit_quote_transactional",
     "msg": "Authentication is required to create a Kit Maker quote",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "A request id is required for idempotent quote creation",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Invalid quote payload",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote tags must be a JSON object",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "The request id was already used with a different payload",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Idempotency ledger references a missing quote",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "artwork_urls must be a JSON array",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Selected variant does not belong to the quoted product",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/rollbacks/20261130015420_rollback.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/rollbacks/20261130015420_rollback.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -162825,8 +162960,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 282,
-   "lines": 52559,
+   "files": 283,
+   "lines": 52662,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -163071,8 +163206,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3167,
-   "lines": 231715,
+   "files": 3170,
+   "lines": 232382,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163170,8 +163305,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 181,
-   "lines": 6566,
+   "files": 184,
+   "lines": 6791,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -163346,8 +163481,8 @@
   },
   {
    "module": "tests",
-   "files": 1115,
-   "lines": 178480,
+   "files": 1116,
+   "lines": 178526,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -189786,6 +189921,10 @@
    {
     "file": "supabase/migrations/20261122100000_compras_views_canonicas.sql",
     "text": "3969 (faixas por variante) modela OUTRO conceito de negocio: preco de venda"
+   },
+   {
+    "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+    "text": "1000, mesma regra do front)."
    },
    {
     "file": "tests/setup-ref-warning-capture.ts",
@@ -295457,6 +295596,18 @@
     "name": "wraps the existing transactional writer with a non-destructive RLS-protected ledger"
    },
    {
+    "file": "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts",
+    "name": "Kit Maker quote: encaixe, peso e pedido mínimo no servidor"
+   },
+   {
+    "file": "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts",
+    "name": "mantém o preço autoritativo e volta a revalidar encaixe/peso, agora com mínimo"
+   },
+   {
+    "file": "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts",
+    "name": "rollback restaura o wrapper só com preço autoritativo"
+   },
+   {
     "file": "tests/contracts/migrated-endpoints.contract.test.ts",
     "name": "contract: kit-ai-builder"
    },
@@ -332641,6 +332792,10 @@
     "call": "notifyAdmins"
    },
    {
+    "file": "supabase/functions/mcp-server/request_scope_test.ts",
+    "call": "enqueue("
+   },
+   {
     "file": "supabase/functions/send-scheduled-reports/index.ts",
     "call": "sendEmail"
    },
@@ -332855,16 +333010,6 @@
     "using": "true",
     "check": "",
     "src": "docs/promo-champions/migration.sql"
-   },
-   {
-    "name": "magazine_items_select_owner_or_org",
-    "table": "magazine_items",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = (SELECT auth.uid()) OR public.has_role((SELECT auth.uid()), 'admin'::public.app_role) OR ( m.organization_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organizatio …",
-    "check": "",
-    "src": "qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql"
    },
    {
     "name": "public_read_own_state",
@@ -339514,16 +339659,6 @@
     "mode": "permissive",
     "using": "has_role((SELECT auth.uid()), 'admin'::app_role) OR EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_public_view_events.magazine_id AND m.owner_id = (SELECT auth.uid()) )",
     "check": "",
-    "src": "supabase/migrations/20260716140340_perf_multiple_permissive_policies.sql"
-   },
-   {
-    "name": "magazines_all",
-    "table": "magazines",
-    "cmd": "ALL",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "has_role((SELECT auth.uid()), 'admin'::app_role) OR ((owner_id = (SELECT auth.uid())) AND (deleted_at IS NULL))",
-    "check": "has_role((SELECT auth.uid()), 'admin'::app_role) OR (owner_id = (SELECT auth.uid()))",
     "src": "supabase/migrations/20260716140340_perf_multiple_permissive_policies.sql"
    },
    {
@@ -347590,10 +347725,10 @@
     "args": "_request_id uuid, _quote jsonb, _items jsonb",
     "returns": "public.quotes",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql",
+    "src": "supabase/rollbacks/20261201060002_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE _actor_id uuid := auth.uid(); _payload_hash text; _existing public.kit_quote_requests%ROWTYPE; _quote_result public.quotes; _item jsonb; _ordinality bigint; _variant_id uuid; _product_id uuid; _artwork_urls jsonb; _updated_count integer; BEGIN IF _actor_id IS NULL THEN RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote' USING ERRCODE = '28000'; END IF; IF _request_id IS NULL THEN RAISE EXCEPTION 'A request id is required for idempotent quote creation' USING ERRCODE = '22023'; END IF; IF jsonb_typeof(_quote) IS DISTINCT FROM 'object' OR jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid quote payload' USING ERRCODE = '22023'; END IF; IF _q …",
+    "body": "DECLARE _actor_id uuid := auth.uid(); _payload_hash text; _existing public.kit_quote_requests%ROWTYPE; _quote_result public.quotes; _item jsonb; _ordinality bigint; _variant_id uuid; _product_id uuid; _artwork_urls jsonb; _updated_count integer; _server_total numeric(14,2); BEGIN IF _actor_id IS NULL THEN RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote' USING ERRCODE = '28000'; END IF; IF _request_id IS NULL THEN RAISE EXCEPTION 'A request id is required for idempotent quote creation' USING ERRCODE = '22023'; END IF; IF jsonb_typeof(_quote) IS DISTINCT FROM 'object' OR jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid quote payload' USING ERR …",
     "raises": [
      "Authentication is required to create a Kit Maker quote",
      "A request id is required for idempotent quote creation",
@@ -366371,6 +366506,11 @@
     "src": "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql"
    },
    {
+    "function": "fn_generated_mockups_guard_approval",
+    "msg": "Só supervisor ou acima pode aprovar o mockup %.",
+    "src": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -366451,64 +366591,64 @@
     "src": "supabase/rollbacks/20261121120000_rollback.sql"
    },
    {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_enforce_immutability",
+    "msg": "%",
+    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+   },
+   {
     "function": "create_kit_quote_transactional",
     "msg": "Authentication is required to create a Kit Maker quote",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "A request id is required for idempotent quote creation",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Invalid quote payload",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote tags must be a JSON object",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "The request id was already used with a different payload",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Idempotency ledger references a missing quote",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "artwork_urls must be a JSON array",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Selected variant does not belong to the quoted product",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
-    "src": "supabase/rollbacks/20261128220000_rollback.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/rollbacks/20261130015420_rollback.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/rollbacks/20261130015420_rollback.sql"
-   },
-   {
-    "function": "fn_quotes_enforce_immutability",
-    "msg": "%",
-    "src": "supabase/rollbacks/20261130015420_rollback.sql"
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -373598,7 +373738,6 @@
    "magazine_items": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = (SELECT auth.uid()) OR p",
      "authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = auth.uid() OR ( m.organi",
      "authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND m.owner_id = (SELECT auth.uid()) )"
     ],
@@ -373749,19 +373888,15 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: organization_id IS NOT NULL AND deleted_at IS NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organiz",
-     "authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) OR ((owner_id = (SELECT auth.uid())) AND (deleted_at IS NULL))",
      "authenticated: owner_id = (SELECT auth.uid())"
     ],
     "INSERT": [
-     "authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) OR ((owner_id = (SELECT auth.uid())) AND (deleted_at IS NULL))",
      "authenticated: owner_id = (SELECT auth.uid())"
     ],
     "UPDATE": [
-     "authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) OR ((owner_id = (SELECT auth.uid())) AND (deleted_at IS NULL))",
      "authenticated: owner_id = (SELECT auth.uid())"
     ],
     "DELETE": [
-     "authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) OR ((owner_id = (SELECT auth.uid())) AND (deleted_at IS NULL))",
      "authenticated: owner_id = (SELECT auth.uid())"
     ]
    },
@@ -377632,6 +377767,7 @@
    "supabase/functions/mcp-keys-rotate/index.ts",
    "supabase/functions/mcp-keys-update/index.ts",
    "supabase/functions/mcp-server/index.ts",
+   "supabase/functions/mcp-server/request_scope_test.ts",
    "supabase/functions/migrate-helper/source_contract_test.ts",
    "supabase/functions/ownership-audit/index.ts",
    "supabase/functions/process-queue/index.ts",
@@ -378259,6 +378395,9 @@
    "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
    "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
    "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
+   "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+   "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+   "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -378278,6 +378417,7 @@
    "supabase/rollbacks/20261130015420_rollback.sql",
    "supabase/rollbacks/20261201000849_rollback.sql",
    "supabase/rollbacks/20261201050004_rollback.sql",
+   "supabase/rollbacks/20261201060003_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -427504,6 +427644,78 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_add_items_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_remove_items_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_reorder_items_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_duplicate_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_update_metadata_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "magazine_publish_atomic",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_generated_mockups_guard_approval",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -429004,6 +429216,70 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20261201050004_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_kit_quote_transactional",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/rollbacks/20261201060002_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_add_items_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_remove_items_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_reorder_items_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_duplicate_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_update_metadata_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "magazine_publish_atomic",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261201060003_rollback.sql"
    },
    {
     "kind": "grant",
@@ -543363,7 +543639,7 @@
   },
   "supabase/functions/mcp-server/index.ts": {
    "path": "supabase/functions/mcp-server/index.ts",
-   "lines": 540,
+   "lines": 542,
    "tables": [
     {
      "table": "admin_audit_log",
@@ -543569,6 +543845,15 @@
     "Defensive double-check: write/admin tools must NEVER run from a read-only scope.",
     "limit: o handler faz clamp 1..50 — o schema só valida o tipo (coerce",
     "── Caminho 1: chave FULL bloqueada por perda de role dev (auto-revogada na validação)"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/mcp-server/request_scope_test.ts": {
+   "path": "supabase/functions/mcp-server/request_scope_test.ts",
+   "lines": 101,
+   "doc": "Regressão: o contexto de autenticação (escopo da chave) é por requisição. Antes, index.ts guardava o AuthCtx numa variável de módulo (currentCtx) e a lia dentro da ferramenta depois dos awaits do mcp-lite (leitura do corpo): uma requisição concorrente de outra chave trocava o escopo (A executava com …",
+   "side_effects": [
+    "enqueue("
    ],
    "uses_service_role": true
   },
@@ -561200,6 +561485,24 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql": {
+   "path": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+   "lines": 354,
+   "rule_comments": [
+    "1000, mesma regra do front)."
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql": {
+   "path": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+   "lines": 203,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql": {
+   "path": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
+   "lines": 110,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -561948,6 +562251,19 @@
   "supabase/rollbacks/20261201060001_rollback.sql": {
    "path": "supabase/rollbacks/20261201060001_rollback.sql",
    "lines": 112
+  },
+  "supabase/rollbacks/20261201060002_rollback.sql": {
+   "path": "supabase/rollbacks/20261201060002_rollback.sql",
+   "lines": 162
+  },
+  "supabase/rollbacks/20261201060003_rollback.sql": {
+   "path": "supabase/rollbacks/20261201060003_rollback.sql",
+   "lines": 51,
+   "uses_service_role": true
+  },
+  "supabase/rollbacks/20261201060004_rollback.sql": {
+   "path": "supabase/rollbacks/20261201060004_rollback.sql",
+   "lines": 12
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -567923,6 +568239,19 @@
    "tests": [
     "Kit Maker quote idempotency migration contract",
     "wraps the existing transactional writer with a non-destructive RLS-protected ledger"
+   ]
+  },
+  "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts": {
+   "path": "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts",
+   "lines": 46,
+   "is_test": true,
+   "rule_comments": [
+    "Mínimo vale para a quantidade total da linha, com a caixa fora."
+   ],
+   "tests": [
+    "Kit Maker quote: encaixe, peso e pedido mínimo no servidor",
+    "mantém o preço autoritativo e volta a revalidar encaixe/peso, agora com mínimo",
+    "rollback restaura o wrapper só com preço autoritativo"
    ]
   },
   "tests/contracts/migrated-endpoints.contract.test.ts": {
@@ -587789,10 +588118,58 @@
   }
  },
  "git": {
-  "sha": "bdadb4a2aaf0d35d502b4491c37a3b7982afc8ef",
+  "sha": "9cd6d2ed8fc28e9349701cee89d90d7133923d09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9cd6d2e",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(edge-fn): contexto da chave por requisição, sem variável global (#4335)",
+    "files": [
+     "supabase/functions/deno.json",
+     "supabase/functions/mcp-server/index.ts",
+     "supabase/functions/mcp-server/request_scope_test.ts"
+    ]
+   },
+   {
+    "sha": "b346ca4",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(mockup): dono não aprova o próprio mockup no banco; deleted_at e índice por cliente (#4330)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
+     "supabase/rollbacks/20261201060004_rollback.sql"
+    ]
+   },
+   {
+    "sha": "b477f34",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(magazine): escrita em revistas só pelas RPCs v2 (contrato RPC-only) (#4332)",
+    "files": [
+     "qa/migrations-draft/DRAFTS_STATUS.md",
+     "scripts/test-magazine-hardening-v2.sh",
+     "scripts/test-magazine-sql-contracts.sh",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+     "supabase/rollbacks/20261201060003_rollback.sql"
+    ]
+   },
+   {
+    "sha": "abd5eba",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(kit): servidor confere encaixe, peso e pedido mínimo do orçamento de kit (#4327)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+     "supabase/rollbacks/20261201060002_rollback.sql",
+     "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts"
+    ]
+   },
    {
     "sha": "bdadb4a",
     "date": "2026-12-01",
@@ -588078,50 +588455,12 @@
     "files": [
      ".github/workflows/e2e-critical-flows.yml"
     ]
-   },
-   {
-    "sha": "5fb71fe",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): receive-crm-callback reprocessa retry do CRM após erro transiente (#4283)",
-    "files": [
-     "supabase/functions/receive-crm-callback/index.ts"
-    ]
-   },
-   {
-    "sha": "1ed26c2",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(security): mascara e-mail, CPF e telefone em log-safety.ts (#4282)",
-    "files": [
-     "supabase/functions/_shared/log-safety.ts"
-    ]
-   },
-   {
-    "sha": "4ea7da7",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): label no input de quantidade em Estoque (#4251)",
-    "files": [
-     ".file-size-baseline.json",
-     "src/components/inventory/StockFilterToolbar.tsx"
-    ]
-   },
-   {
-    "sha": "ed8199f",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(kit-builder): confete do Kit Maker dispara só na transição para válido (#4277)",
-    "files": [
-     "src/hooks/kit-builder/useKitBuilderPageState.ts",
-     "tests/hooks/useKitBuilderPageState.quantity.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    16
+    19
    ],
    [
     "src/components/ui/FocusTrap.tsx",
@@ -588144,59 +588483,59 @@
     2
    ],
    [
+    "supabase/functions/deno.json",
+    1
+   ],
+   [
+    "supabase/functions/mcp-server/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/mcp-server/request_scope_test.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261201060004_rollback.sql",
+    1
+   ],
+   [
+    "qa/migrations-draft/DRAFTS_STATUS.md",
+    1
+   ],
+   [
+    "scripts/test-magazine-hardening-v2.sh",
+    1
+   ],
+   [
+    "scripts/test-magazine-sql-contracts.sh",
+    1
+   ],
+   [
+    "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261201060003_rollback.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261201060002_rollback.sql",
+    1
+   ],
+   [
+    "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts",
+    1
+   ],
+   [
     "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261201060001_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261201050005_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261201050004_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261201050003_rollback.sql",
-    1
-   ],
-   [
-    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-    1
-   ],
-   [
-    "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    1
-   ],
-   [
-    "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-    1
-   ],
-   [
-    "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261201050002_drop_art_files_quotes_public_read.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261201050002_rollback.sql",
     1
    ]
   ]

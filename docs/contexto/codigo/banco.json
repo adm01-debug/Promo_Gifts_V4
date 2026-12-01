@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3168,
+ "migrations": 3171,
  "seeds": [],
  "avisos": [
   "327 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -647,6 +647,7 @@
   "fn_generate_category_jsonld",
   "fn_generate_market_insights_cache",
   "fn_generate_trends_insights",
+  "fn_generated_mockups_guard_approval",
   "fn_get_all_leaf_categories",
   "fn_get_category_breadcrumb",
   "fn_get_conversion_funnel",
@@ -1913,6 +1914,13 @@
    "evento": "update",
    "tabela": "future_stock_entries",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_gm_guard_approval",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "generated_mockups",
+   "funcao": "fn_generated_mockups_guard_approval"
   },
   {
    "nome": "trigger_update_job_progress",
@@ -18304,6 +18312,13 @@
      "default": "now()",
      "ref": null
     },
+    "deleted_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "error_details": {
      "tipo": "text",
      "nn": false,
@@ -18585,6 +18600,11 @@
      "unico": false
     },
     {
+     "nome": "idx_generated_mockups_client_created",
+     "colunas": "client_id, created_at DESC",
+     "unico": false
+    },
+    {
      "nome": "idx_generated_mockups_created_at",
      "colunas": "created_at DESC",
      "unico": false
@@ -18627,6 +18647,7 @@
    "usada_no_front": 4,
    "usada_em_edges": [],
    "triggers": [
+    "trg_gm_guard_approval",
     "trigger_update_job_progress",
     "trigger_update_mockups_timestamp"
    ],
@@ -21567,8 +21588,8 @@
    "rls": false,
    "policies": [
     {
-     "nome": "magazine_items_via_owner_or_org",
-     "comando": "all",
+     "nome": "magazine_items_select_owner_or_org",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -21821,26 +21842,8 @@
    "rls": false,
    "policies": [
     {
-     "nome": "magazines_delete",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "magazines_insert",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "magazines_select",
      "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "magazines_update",
-     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }

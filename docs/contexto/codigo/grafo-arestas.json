@@ -16438,6 +16438,9 @@
    "supabase/functions/_shared/supabase-client-adapter.ts",
    "supabase/functions/_shared/zod-validate.ts"
   ],
+  "supabase/functions/mcp-server/request_scope_test.ts": [
+   "supabase/functions/mcp-server/index.ts"
+  ],
   "supabase/functions/migrate-helper/index.ts": [
    "supabase/functions/_shared/authorize.ts",
    "supabase/functions/_shared/cors.ts",

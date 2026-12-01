@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bdadb4a2aa` · branch `main` · 2026-12-01 06:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9cd6d2ed8f` · branch `main` · 2026-12-01 06:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -208,7 +208,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `webhook_inbound_dedupe` | webhook_inbound_dedupe_service_all | ALL | service_role | permissive | `true` | `true` |
 | `webhook_inbound_log` | webhook_inbound_log_service_all | ALL | service_role | permissive | `true` | `true` |
 | `webhook_inbound_log` | webhook_inbound_log_authenticated_read | SELECT | authenticated | permissive | `true` |  |
-| `magazine_items` | magazine_items_select_owner_or_org | SELECT | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = (SELECT auth.uid()) OR public.has_role((SELECT auth.uid()), 'admin'::public.app_role) OR ( m.organization_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organizatio …` |  |
 | `magazine_reader_state` | public_read_own_state | SELECT | anon, authenticated | permissive | `true` |  |
 | `magazine_reader_state` | public_upsert_own_state | INSERT | anon, authenticated | permissive |  | `magazine_token IS NOT NULL AND viewer_fingerprint IS NOT NULL AND cardinality(bookmarks) <= 500 AND last_page_index >= 0 AND last_page_index < 10000` |
 | `magazine_reader_state` | public_update_own_state | UPDATE | anon, authenticated | permissive | `true` | `cardinality(bookmarks) <= 500 AND last_page_index >= 0 AND last_page_index < 10000` |
@@ -503,7 +502,8 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_organizations` | uo_delete_admins | DELETE | public | permissive | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |  |
 | `user_organizations` | uo_insert_admins | INSERT | public | permissive |  | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |
 | `user_organizations` | uo_update_admins | UPDATE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` | `("public"."is_org_owner_or_admin"("organization_id") AND CASE WHEN ("role" = ANY (ARRAY['admin'::"public"."org_role", 'owner'::"public"."org_role"])) THEN (EXISTS ( SELECT 1 FROM "public"."user_organizations" "me" WHERE (("me"."organization_id" = "user_organizations"."organization_id") AND ("me"."us …` |
-| … +542 linhas — lista completa em `context.json` | | | | | | |
+| `user_filter_presets` | user_filter_presets_delete | DELETE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
+| … +540 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_item_limit_exceeded | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +139 linhas — lista completa em `context.json` | | |
+| … +140 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -6910,7 +6910,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24289 testes em 2423 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24292 testes em 2424 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7214,7 +7214,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
 | `tests/integration/freight-quest/quote-freight-integration.test.ts` | 20 | quote-sync — integração com frete · sync_quote com shipping_type=fob_pre → total inclui frete · sync_quote com shipping_type=cif → total NÃO inclui frete · quoteId inválido (não-UUID) → 400 validation error … |
 | `tests/lib/rbac-permissions.test.ts` | 20 | RBAC Permission Matrix · admin · has access to everything · manager … |
-| … +2123 linhas — lista completa em `context.json` | | |
+| … +2124 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7336,6 +7336,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `publish(` | `src/services/magazineService.ts` |
 | `invoke(` | `supabase/functions/bitrix-sync/handler_characterization_test.ts` |
 | `notifyAdmins` | `supabase/functions/connections-health-check/index.ts` |
+| `enqueue(` | `supabase/functions/mcp-server/request_scope_test.ts` |
 | `sendEmail` | `supabase/functions/send-scheduled-reports/index.ts` |
 | `invoke(` | `supabase/functions/step-up-verify/index.ts` |
 | `invoke(` | `supabase/functions/webhook-inbound/handler_characterization_test.ts` |
@@ -7682,4 +7683,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
 | * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1510 linhas — lista completa em `context.json` | |
+| … +1511 linhas — lista completa em `context.json` | |

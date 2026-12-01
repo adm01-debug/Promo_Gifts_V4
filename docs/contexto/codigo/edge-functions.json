@@ -2484,8 +2484,8 @@
   {
    "nome": "mcp-server",
    "entrada": "supabase/functions/mcp-server/index.ts",
-   "arquivos": 1,
-   "linhas": 540,
+   "arquivos": 2,
+   "linhas": 643,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [
@@ -2502,7 +2502,9 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "mcp-test.local"
+   ],
    "usa_shared": [
     "audit-log.ts",
     "cors.ts",

@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 2757,
+ "total": 2758,
  "por_tipo": {
-  "contrato": 70,
+  "contrato": 71,
   "e2e": 678,
   "pytest": 8,
   "qa": 17,
@@ -16,7 +16,7 @@
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1098
+   "arquivos": 1099
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -16322,6 +16322,13 @@
    "linhas": 27,
    "testa": [],
    "casos": 1
+  },
+  {
+   "arquivo": "tests/contracts/kit-quote-server-fit-weight-min-qty-migration.test.ts",
+   "tipo": "contrato",
+   "linhas": 46,
+   "testa": [],
+   "casos": 2
   },
   {
    "arquivo": "tests/contracts/migrated-endpoints.contract.test.ts",

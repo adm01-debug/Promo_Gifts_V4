@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5280)",
-   "SQL (3586)",
+   "TypeScript (5282)",
+   "SQL (3592)",
    "Markdown (1574)",
    "JavaScript (471)",
    "JSON (145)",
@@ -5225,6 +5225,10 @@
    },
    {
     "host": "maps.google.com",
+    "arquivos": 1
+   },
+   {
+    "host": "mcp-test.local",
     "arquivos": 1
    },
    {

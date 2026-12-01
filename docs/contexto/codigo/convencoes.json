@@ -23,7 +23,7 @@
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1098)",
+   "tests/ (1099)",
    "co-localizado (__tests__) (815)",
    "e2e/ (636)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(stock): sync SPOT falha quando o bronze está velho em vez de carimbar agora (#4328)",
-   "chore(migrations): recibos E15 das 6 aplicações do lote P0 de 2026-12-01 (#4336)",
-   "fix(quotes): bloqueia exclusão de orçamento aprovado ou convertido no banco (#4321)",
-   "fix(security): revoga EXECUTE de authenticated em zapp_catalog_stats (#4319)",
-   "fix(db): mudança de papel em user_roles volta a ser auditada (#4318)"
+   "fix(edge-fn): contexto da chave por requisição, sem variável global (#4335)",
+   "fix(mockup): dono não aprova o próprio mockup no banco; deleted_at e índice por cliente (#4330)",
+   "fix(magazine): escrita em revistas só pelas RPCs v2 (contrato RPC-only) (#4332)",
+   "fix(kit): servidor confere encaixe, peso e pedido mínimo do orçamento de kit (#4327)",
+   "fix(stock): sync SPOT falha quando o bronze está velho em vez de carimbar agora (#4328)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
