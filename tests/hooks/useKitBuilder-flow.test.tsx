@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { KitBox, KitItem } from '@/lib/kit-builder';
+import { getKitItemLineId, type KitBox, type KitItem } from '@/lib/kit-builder';
 
 vi.mock('@/hooks/kit-builder/useKitBuilderQueries', () => ({
   useKitBuilderQueries: () => ({
@@ -119,6 +119,140 @@ describe('useKitBuilder — fluxos de montagem', () => {
     expect(result.current.kitState.validationErrors).toContain(
       'Conclua técnica e área de aplicação da personalização antes de revisar',
     );
+  });
+
+  it('não avança nem marca personalização revisada com técnica e área faltando', async () => {
+    const { useKitBuilder } = await import('@/hooks/kit-builder/useKitBuilder');
+    const { result } = renderHook(() => useKitBuilder());
+
+    act(() => {
+      result.current.selectBox(box);
+      result.current.addItem(item);
+    });
+    act(() => result.current.nextStep());
+    act(() => result.current.nextStep());
+    act(() => {
+      result.current.setItemPersonalization(item.id, { enabled: true, techniqueId: 'laser' });
+    });
+    act(() => result.current.nextStep());
+
+    expect(result.current.wizardState.currentStep).toBe('personalization');
+    expect(result.current.wizardState.completedSteps).not.toContain('personalization');
+  });
+
+  it('volta a pendente quando técnica, área ou ativação mudam após a revisão', async () => {
+    const { useKitBuilder } = await import('@/hooks/kit-builder/useKitBuilder');
+    const { result } = renderHook(() => useKitBuilder());
+
+    act(() => {
+      result.current.selectBox(box);
+      result.current.addItem(item);
+    });
+    act(() => result.current.nextStep());
+    act(() => result.current.nextStep());
+    act(() => result.current.nextStep());
+    expect(result.current.wizardState.currentStep).toBe('summary');
+    expect(result.current.wizardState.completedSteps).toContain('personalization');
+
+    const lineId = getKitItemLineId(result.current.kitState.items[0]);
+    const priced = {
+      enabled: true,
+      techniqueId: 'laser',
+      positionCode: 'front',
+      estimatedPrice: 2,
+      totalPrice: 2,
+      pricedQuantity: 1,
+    };
+    act(() => result.current.setItemPersonalization(lineId, priced));
+    expect(result.current.wizardState.completedSteps).not.toContain('personalization');
+
+    act(() => result.current.prevStep());
+    act(() => result.current.nextStep());
+    expect(result.current.wizardState.completedSteps).toContain('personalization');
+
+    // Atualizar só o preço não invalida a revisão.
+    act(() => result.current.setItemPersonalization(lineId, { ...priced, estimatedPrice: 3 }));
+    expect(result.current.wizardState.completedSteps).toContain('personalization');
+
+    act(() => result.current.setItemPersonalization(lineId, { ...priced, positionCode: 'back' }));
+    expect(result.current.wizardState.completedSteps).not.toContain('personalization');
+
+    act(() => result.current.prevStep());
+    act(() => result.current.nextStep());
+    act(() => result.current.setBoxPersonalization({ enabled: true }));
+    expect(result.current.wizardState.completedSteps).not.toContain('personalization');
+  });
+
+  const pricedLaser = {
+    enabled: true,
+    techniqueId: 'laser',
+    positionCode: 'front',
+    colors: 1,
+    width: 4,
+    height: 2,
+    artworkColors: ['#000000'],
+    estimatedPrice: 2,
+    totalPrice: 2,
+    pricedQuantity: 1,
+  };
+
+  async function reviewedKit() {
+    const { useKitBuilder } = await import('@/hooks/kit-builder/useKitBuilder');
+    const hook = renderHook(() => useKitBuilder());
+    act(() => {
+      hook.result.current.selectBox(box);
+      hook.result.current.addItem(item);
+    });
+    act(() => hook.result.current.nextStep());
+    act(() => hook.result.current.nextStep());
+    const lineId = getKitItemLineId(hook.result.current.kitState.items[0]);
+    act(() => hook.result.current.setItemPersonalization(lineId, pricedLaser));
+    act(() => hook.result.current.nextStep());
+    expect(hook.result.current.wizardState.completedSteps).toContain('personalization');
+    return { ...hook, lineId };
+  }
+
+  it.each([
+    ['cores', { colors: 2, estimatedPrice: undefined, totalPrice: undefined }],
+    ['paleta da arte', { artworkColors: ['#FF0000'] }],
+    ['largura', { width: 5 }],
+    ['altura', { height: 3 }],
+  ])('volta a pendente quando %s muda após a revisão', async (_label, change) => {
+    const { result, lineId } = await reviewedKit();
+    act(() => result.current.setItemPersonalization(lineId, { ...pricedLaser, ...change }));
+    expect(result.current.wizardState.completedSteps).not.toContain('personalization');
+  });
+
+  it('undo/redo invalida a revisão só quando o escopo da personalização muda', async () => {
+    const { result, lineId } = await reviewedKit();
+    const snapshot = (personalizationItem: typeof pricedLaser) => ({
+      name: '',
+      kitType: 'montado' as const,
+      box,
+      items: result.current.kitState.items,
+      personalization: { box: { enabled: false }, items: { [lineId]: personalizationItem } },
+      kitQuantity: 1,
+    });
+
+    act(() => result.current.restoreKitSnapshot(snapshot({ ...pricedLaser, estimatedPrice: 3 })));
+    expect(result.current.wizardState.completedSteps).toContain('personalization');
+
+    act(() => result.current.restoreKitSnapshot(snapshot({ ...pricedLaser, techniqueId: 'silk' })));
+    expect(result.current.wizardState.completedSteps).not.toContain('personalization');
+  });
+
+  it('"Trocar item" volta para a personalização mesmo com a revisão pendente', async () => {
+    const { result, lineId } = await reviewedKit();
+    act(() => result.current.prevStep());
+    act(() => result.current.setItemPersonalization(lineId, { ...pricedLaser, width: 6 }));
+    act(() => result.current.goToStep('items'));
+    expect(result.current.wizardState.currentStep).toBe('items');
+    expect(result.current.wizardState.completedSteps).not.toContain('personalization');
+
+    act(() => result.current.goToStep('personalization'));
+    expect(result.current.wizardState.currentStep).toBe('personalization');
+    act(() => result.current.goToStep('summary'));
+    expect(result.current.wizardState.currentStep).toBe('personalization');
   });
 
   it('exige preço confirmado para uma personalização habilitada', async () => {
