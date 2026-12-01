@@ -15,6 +15,11 @@ export function AppBootstrap({ children }: { children: ReactNode }) {
 
     const checkMaintenance = async () => {
       try {
+        // anon não tem SELECT em system_settings (20261125120000): sem sessão, a consulta
+        // só gera 42501 no log do banco e deixa maintenanceMode em false de qualquer forma.
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData?.session) return;
+
         const { data, error } = await supabase
           .from('system_settings')
           .select('value')
