@@ -1,0 +1,36 @@
+-- Migration: 20261201050002_drop_art_files_quotes_public_read
+-- Remove a leitura pública/anônima dos PDFs de proposta no bucket art-files.
+--
+-- Causa: a policy art_files_quotes_public_read (criada por 20261108235500)
+-- é FOR SELECT TO public com bucket_id = 'art-files' AND name LIKE 'quotes/%'.
+-- Com a anon key (pública, embarcada no front) qualquer pessoa lista e baixa
+-- as propostas comerciais de clientes em quotes/<id>/proposta-*.pdf pela API
+-- de Storage. O motivo original (Bitrix24 abrir o PDF sem JWT via
+-- getPublicUrl) não se sustenta: o bucket é privado (public = false), então a
+-- URL /object/public/... já não abre. O front passa a mandar ao
+-- sync-quote-bitrix um link assinado (createSignedUrl, 7 dias) na mesma PR
+-- (QuoteActionHandlers.ts e QuoteBitrixSync.ts), que não depende de policy
+-- para anon. P0 #4 da auditoria 2026-11-28.
+--
+-- Verificado ao vivo (produção doufsxqlfjyuvxuezpln, 2026-12-01):
+--   storage.buckets 'art-files': public = false, limite 20 MB, mimes pdf/imagens.
+--   policies SELECT em art-files: art_files_quotes_public_read ({public},
+--   bucket_id = 'art-files' AND name ~~ 'quotes/%') e art_files_auth_read
+--   ({authenticated}, bucket_id = 'art-files'). INSERT/UPDATE/DELETE só
+--   authenticated com owner = auth.uid().
+--   storage.objects em art-files: 3 objetos, todos em quotes/.
+--   Único código que lê o bucket: upload + link do PDF em QuoteActionHandlers.ts
+--   e QuoteBitrixSync.ts (usuário autenticado; coberto por art_files_auth_read,
+--   que não muda). Nenhuma edge function lê art-files.
+--
+-- Rollback: supabase/rollbacks/20261201050002_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT count(*) FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects'
+--     AND policyname = 'art_files_quotes_public_read';  -- 0
+--   SELECT policyname, roles FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects'
+--     AND cmd = 'SELECT' AND qual LIKE '%art-files%';  -- só art_files_auth_read {authenticated}
+--   curl com a anon key em /storage/v1/object/list/art-files (prefix quotes/) -> lista vazia
+
+DROP POLICY IF EXISTS "art_files_quotes_public_read" ON storage.objects;

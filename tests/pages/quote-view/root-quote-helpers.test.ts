@@ -4,7 +4,7 @@ import type { Quote } from '@/hooks/quotes/quoteTypes';
 import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 
 const mocks = vi.hoisted(() => ({
-  pdf: vi.fn(), download: vi.fn(), upload: vi.fn(), publicUrl: vi.fn(),
+  pdf: vi.fn(), download: vi.fn(), upload: vi.fn(), signedUrl: vi.fn(),
   storageFrom: vi.fn(), invoke: vi.fn(), from: vi.fn(), update: vi.fn(), eq: vi.fn(),
   crm: vi.fn<(<T>(table: string, id: string) => Promise<T>)>(),
   success: vi.fn(), warning: vi.fn(), error: vi.fn(), warnLog: vi.fn(), errorLog: vi.fn(),
@@ -62,8 +62,9 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.pdf.mockResolvedValue(pdf);
   mocks.upload.mockResolvedValue({ error: null });
-  mocks.publicUrl.mockReturnValue({ data: { publicUrl: 'https://files.example.test/proposal.pdf' } });
-  mocks.storageFrom.mockReturnValue({ upload: mocks.upload, getPublicUrl: mocks.publicUrl });
+  // PDF da proposta sai por link assinado (art-files é privado): QuoteActionHandlers/QuoteBitrixSync.
+  mocks.signedUrl.mockResolvedValue({ data: { signedUrl: 'https://files.example.test/proposal.pdf' }, error: null });
+  mocks.storageFrom.mockReturnValue({ upload: mocks.upload, createSignedUrl: mocks.signedUrl });
   mocks.eq.mockResolvedValue({ error: null });
   mocks.update.mockReturnValue({ eq: mocks.eq });
   mocks.from.mockReturnValue({ update: mocks.update });
@@ -170,7 +171,7 @@ describe.each(helpers)('%s root quote synchronization', helper => {
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
     expect(mocks.invoke.mock.calls[0][1].body.pdfUrl).toBeUndefined();
     expect(mocks.success).toHaveBeenCalledWith('Sincronizado');
-    expect(mocks.publicUrl).not.toHaveBeenCalled();
+    expect(mocks.signedUrl).not.toHaveBeenCalled();
   });
 
   it.each([
