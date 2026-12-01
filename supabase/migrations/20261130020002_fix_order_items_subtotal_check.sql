@@ -1,4 +1,4 @@
-﻿-- Migration: 20261130020002_fix_order_items_subtotal_check
+-- Migration: 20261130020002_fix_order_items_subtotal_check
 -- Corrige o CHECK de order_items.subtotal para bater com a fórmula do
 -- trigger que de fato calcula o valor, fechando um 23514 real na
 -- conversão de orçamento em pedido.

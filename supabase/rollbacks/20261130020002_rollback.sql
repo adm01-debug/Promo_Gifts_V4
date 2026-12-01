@@ -1,4 +1,4 @@
-﻿-- Rollback de 20261130020002_fix_order_items_subtotal_check
+-- Rollback de 20261130020002_fix_order_items_subtotal_check
 -- Restaura o CHECK anterior (multiplicava personalization_cost e
 -- discount_amount por quantity). NAO usar em condições normais --
 -- reintroduz o 23514 em pedidos com quantity>1 e personalização/desconto.
