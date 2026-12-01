@@ -34,6 +34,10 @@ const SENTINEL_STYLE: React.CSSProperties = {
   opacity: 0,
 };
 
+// Contêineres de FocusTrap ativos: duas armadilhas disjuntas abertas juntas (ex.: sidebar mobile +
+// busca por voz) devolviam o foco uma para a outra pelo focusin do document, sem fim.
+const activeTrapContainers = new Set<HTMLElement>();
+
 export function FocusTrap({
   children,
   active = true,
@@ -43,6 +47,20 @@ export function FocusTrap({
 }: FocusTrapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
+  const trappingRef = useRef(false);
+
+  // Declarado antes dos demais efeitos: no desligamento, a limpeza deste roda primeiro, então o
+  // retorno de foco (returnFocus) não é puxado de volta pelo focusin desta mesma armadilha.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!active || !container) return;
+    trappingRef.current = true;
+    activeTrapContainers.add(container);
+    return () => {
+      trappingRef.current = false;
+      activeTrapContainers.delete(container);
+    };
+  }, [active]);
 
   const getFocusableElements = useCallback(() => {
     if (!containerRef.current) return [];
@@ -116,10 +134,15 @@ export function FocusTrap({
     if (!active) return;
 
     const handleFocusIn = (e: FocusEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        e.stopImmediatePropagation();
-        focusFirst();
+      const container = containerRef.current;
+      const target = e.target as Node;
+      if (!trappingRef.current || !container || container.contains(target)) return;
+      // Foco dentro de outra armadilha ativa que não envolve esta: ela é a dona desse foco.
+      for (const other of activeTrapContainers) {
+        if (other !== container && other.contains(target) && !other.contains(container)) return;
       }
+      e.stopImmediatePropagation();
+      focusFirst();
     };
 
     document.addEventListener('focusin', handleFocusIn);
