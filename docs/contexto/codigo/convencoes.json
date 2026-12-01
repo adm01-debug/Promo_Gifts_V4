@@ -18,13 +18,13 @@
    "src/components (78)"
   ],
   "servicos_logica": [
-   "src/lib (281)",
+   "src/lib (282)",
    "src/utils (34)",
    "src/services (16)"
   ],
   "testes": [
    "tests/ (1101)",
-   "co-localizado (__tests__) (815)",
+   "co-localizado (__tests__) (817)",
    "e2e/ (636)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(kit): arredonda preço do kit em centavos por linha como o servidor (#4370)",
+   "chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)",
    "chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)",
    "chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)",
-   "chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)",
-   "fix(kit): personalização sem preço não vira R$ 0 no total do kit (#4338)",
-   "fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)"
+   "chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

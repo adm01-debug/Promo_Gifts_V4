@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "aaaefbc24d4c1a79e12d04cb70b4c2673d55cbff",
+  "sha": "6af3771ec130caffaa01103cb800adda1e95606f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 08:22 UTC",
-  "files_total": 11452,
-  "code_files": 9360,
-  "code_lines": 1330843
+  "generated_at": "2026-12-01 08:24 UTC",
+  "files_total": 11455,
+  "code_files": 9363,
+  "code_lines": 1331586
  },
  "version": "1.3.2",
- "facts_hash": "2feac747442d1268",
+ "facts_hash": "50a844ad19b49b51",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1145,8 +1145,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3593,
-   ".ts": 3225,
-   ".tsx": 2058,
+   ".ts": 3227,
+   ".tsx": 2059,
    ".mjs": 464,
    ".py": 19,
    ".js": 7
@@ -149149,7 +149149,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 292
+    "deps_count": 293
    },
    {
     "path": "",
@@ -149178,7 +149178,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 93
+    "deps_count": 94
    },
    {
     "path": "",
@@ -149994,7 +149994,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 177
+    "deps_count": 178
    },
    {
     "path": "",
@@ -150667,7 +150667,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 257
+    "deps_count": 258
    },
    {
     "path": "/dropbox",
@@ -161995,8 +161995,8 @@
   },
   {
    "module": "src/lib",
-   "files": 448,
-   "lines": 70744,
+   "files": 450,
+   "lines": 70972,
    "tables": [
     "...",
     "categories",
@@ -162205,8 +162205,8 @@
   },
   {
    "module": "src/pages",
-   "files": 381,
-   "lines": 88079,
+   "files": 382,
+   "lines": 88197,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163483,7 +163483,7 @@
   {
    "module": "tests",
    "files": 1119,
-   "lines": 179302,
+   "lines": 179699,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -169960,9 +169960,6 @@
    ],
    "https://www.virustotal.com": [
     "supabase/functions/secure-upload/index.ts"
-   ],
-   "https://x": [
-    "tests/p0/webhooks-resilience.test.ts"
    ],
    "https://x.supabase.co": [
     "tests/scripts/check-edge-request-id-propagation.test.mjs"
@@ -180799,6 +180796,10 @@
     "msg": "rpc-native: "
    },
    {
+    "file": "src/lib/kit-builder/money.ts",
+    "msg": "Valor monetário inválido: ${value}"
+   },
+   {
     "file": "src/lib/kit-builder/persistence.ts",
     "msg": "A revisão atual do kit é obrigatória para salvar alterações."
    },
@@ -187241,6 +187242,10 @@
    {
     "file": "src/lib/inventory/supplier-reliability/types.ts",
     "text": "* Limite inferior da banda \"medium\". Default 60. */"
+   },
+   {
+    "file": "src/lib/kit-builder/money.ts",
+    "text": "* Arredonda um valor em reais para o centavo, com a mesma regra de `toCents`. */"
    },
    {
     "file": "src/lib/kit-builder/persistence.ts",
@@ -230214,6 +230219,12 @@
     "body": "return boxes .map((box) => evaluateBoxForItems(box, items)) .sort((left, right) => { const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status]; if (statusDifference !== 0) return statusDifference; const occupancyDifference = Math.abs(left.usagePercent - 70) - Math.abs(right.usagePercent - 70); if (occupancyDifference !== 0) return occupancyDifference; return ( left.box.price - right.box.price || left.box.name.localeCompare(right.box.name, 'pt-BR') ); });"
    },
    {
+    "file": "src/lib/kit-builder/money.ts",
+    "name": "roundMoney",
+    "params": "value: number",
+    "body": "return fromCents(toCents(value));"
+   },
+   {
     "file": "src/lib/kit-builder/price-calculator.ts",
     "name": "personalizationTotal",
     "params": "personalization: KitPersonalization['box'], quantity: number,",
@@ -230229,19 +230240,19 @@
     "file": "src/lib/kit-builder/price-calculator.ts",
     "name": "calculateBoxPrice",
     "params": "box: KitBox | null, quantity = 1",
-    "body": "if (!box) return 0; return box.price * quantity;"
+    "body": "if (!box) return 0; return fromCents(lineCents(box.price * quantity));"
    },
    {
     "file": "src/lib/kit-builder/price-calculator.ts",
     "name": "calculateItemsPrice",
-    "params": "items: KitItem[]",
-    "body": "return items.reduce((total, item) => { return total + item.price * item.quantity; }, 0);"
+    "params": "items: KitItem[], kitQuantity = 1",
+    "body": "const cents = items.reduce((total, item) => { return total + lineCents(item.price * (item.quantity * kitQuantity)); }, 0); return fromCents(cents);"
    },
    {
     "file": "src/lib/kit-builder/price-calculator.ts",
     "name": "calculatePersonalizationPrice",
     "params": "personalization: KitPersonalization, items: KitItem[], quantity = 1,",
-    "body": "let total = 0; // Personalização da caixa total += personalizationTotal(personalization.box, quantity); // Personalização dos itens items.forEach((item) => { const itemPersonalization = personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id]; if (itemPersonalization) total += personalizationTotal(itemPersonalization, item.quantity * quantity); }); return total;"
+    "body": "// Cada linha de personalização é arredondada ao centavo antes da soma, como o // servidor faz com `personalization_cost`. let total = 0; // Personalização da caixa total += lineCents(personalizationTotal(personalization.box, quantity)); // Personalização dos itens items.forEach((item) => { const itemPersonalization = personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id]; if (itemPersonalization) total += lineCents(personalizationTotal(itemPersonalization, item.quantity …"
    },
    {
     "file": "src/lib/kit-builder/price-calculator.ts",
@@ -230259,7 +230270,7 @@
     "file": "src/lib/kit-builder/price-calculator.ts",
     "name": "generatePriceBreakdown",
     "params": "box: KitBox | null, items: KitItem[], personalization: KitPersonalization, kitQuantity = 1,",
-    "body": "const breakdown: PriceBreakdownItem[] = []; // Caixa if (box) { breakdown.push({ label: `Caixa: ${box.name}`, quantity: kitQuantity, unitPrice: box.price, totalPrice: box.price * kitQuantity, }); // Personalização da caixa const boxPersonalizationTotal = personalizationTotal(personalization.box, kitQuantity); if (boxPersonalizationTotal > 0) { breakdown.push({ label: `↳ Gravação: ${personalization.box.techniqueName || 'Personalização'}`, quantity: kitQuantity, unitPrice: personalization.box.esti …"
+    "body": "const breakdown: PriceBreakdownItem[] = []; // Caixa if (box) { breakdown.push({ label: `Caixa: ${box.name}`, quantity: kitQuantity, unitPrice: box.price, totalPrice: calculateBoxPrice(box, kitQuantity), }); // Personalização da caixa const boxPersonalizationTotal = personalizationTotal(personalization.box, kitQuantity); if (boxPersonalizationTotal > 0) { breakdown.push({ label: `↳ Gravação: ${personalization.box.techniqueName || 'Personalização'}`, quantity: kitQuantity, unitPrice: personalizat …"
    },
    {
     "file": "src/lib/kit-builder/volume-calculator.ts",
@@ -271338,6 +271349,46 @@
     "name": "não mantém os arquivos abandonados no src"
    },
    {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "toCents / fromCents / roundMoney"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "remove o ruído binário e arredonda meio centavo para longe do zero"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "recusa valor não finito"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "bate com round(numeric, 2) do Postgres em todos os milésimos de 0 a 20"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "calculateTotalKitPrice em centavos"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "soma longa: 1000 linhas de 0,10 × 3 dão 300,00 exatos"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "não muda o total exibido hoje para preços em centavos e personalização em centavos"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "paridade com fn_kit_quote_assert_server_price quando a personalização tem fração de centavo"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "o breakdown mostra cada linha já arredondada ao centavo"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    "name": "valor não finito continua propagando NaN na exibição em vez de lançar"
+   },
+   {
     "file": "src/lib/kit-builder/__tests__/status-classification.test.ts",
     "name": "getKitStatusBadge (KMM-075 / KMX-037)"
    },
@@ -276284,6 +276335,14 @@
    {
     "file": "src/pages/freight/__tests__/FreightSimulatorPage.test.tsx",
     "name": "leva para o orçamento gravando rascunho com itens e mixMode (etapa 57)"
+   },
+   {
+    "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx",
+    "name": "useKitBuilderQuote — centavos por linha (P0 #50)"
+   },
+   {
+    "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx",
+    "name": "envia subtotais e personalização em centavos e o total bate com o servidor"
    },
    {
     "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx",
@@ -316379,43 +316438,95 @@
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "P0 — Webhooks resilientes"
+    "name": "P0 — bitrix-sync (handler real)"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "bitrix-sync: cria deal com sucesso (200)"
+    "name": "create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200)"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "bitrix-sync: faz retry 3x com backoff exponencial em 502"
+    "name": "payload sem campo obrigatório (action) → 400 "
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "bitrix-sync: aborta após timeout de 25s e enfileira para retry"
+    "name": "Bitrix 502 → erro JSON controlado (500) sem vazar o token; hoje 1 tentativa só (sem retry)"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "bitrix-sync: idempotência — mesmo quote_id não cria 2 deals"
+    "name": "Bitrix 401 → resposta não expõe o token do webhook"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "bitrix-sync: rejeita payload sem campos obrigatórios (400)"
+    "name": "timeout: fetch abortado pelo AbortSignal.timeout de 10s → erro JSON controlado (500)"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "n8n-trigger: dispara workflow e retorna executionId"
+    "name": "circuit breaker: 5 respostas 5xx abrem o circuito; a 6ª responde 503 + Retry-After sem tocar no Bitrix"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "n8n-trigger: erro 500 do workflow não derruba edge function"
+    "name": "retry com backoff exponencial + jitter em 5xx/timeout do Bitrix — fetchWithBreaker só tem breaker e timeout, sem retry (_shared/external-fetch.ts)"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "connector-gateway: 401 não expõe API key na resposta"
+    "name": "timeout enfileira para retry — não existe retry_queue nem fila no repo"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "webhook handler: rejeita assinatura HMAC inválida"
+    "name": "P0 — sync-quote-bitrix (handler real, cria o deal via n8n)"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "200: envia quote_id, company_id, seller_id e produtos ao n8n e repassa o result"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "payload inválido (sellerEmail não é e-mail) → 400 "
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "sem bitrixCompanyId → 422, sem chamar o n8n"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "n8n 500 → 502 com upstream_status, sem derrubar a edge"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "falha de rede/timeout no n8n → 502 controlado"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "webhook do n8n não configurado → 503, sem chamar upstream"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "idempotência por quote_id: o mesmo orçamento não cria 2 deals — a edge repassa ao n8n sem chave de idempotência; dedupe (se houver) está no workflow n8n, fora do repo"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "P0 — webhook-inbound (handler real, HMAC)"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "assinatura HMAC inválida → 401 invalid_signature e nada é gravado"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "sem assinatura → 401 e nada é gravado"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "assinatura válida → 200 e grava 1 evento"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "reentrega com o mesmo idempotency_key → 200 duplicate:true, sem 2ª gravação"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "assinado mas sem campo obrigatório (occurred_at) → 422 e nada é gravado"
    },
    {
     "file": "tests/pages/AdminLoginAttemptsPage.test.tsx",
@@ -378533,6 +378644,7 @@
    "tests/magazine/sql/magazine_rpc_expand_compatibility.sql",
    "tests/magazine/sql/magazine_rpc_schema.sql",
    "tests/magazine/sql/magazine_rpc_v2_scenarios.sql",
+   "tests/p0/webhooks-resilience.test.ts",
    "tests/regression/freight-quest-regression-suite.test.ts",
    "tests/rls/critical-tables-rls.test.ts",
    "tests/rls/e2e-cleanup-rate-limit.test.ts",
@@ -516207,6 +516319,29 @@
    ],
    "doc": "Item Sort Comparador puro para a opção \"Mais relevantes\" do ItemSelector."
   },
+  "src/lib/kit-builder/money.ts": {
+   "path": "src/lib/kit-builder/money.ts",
+   "lines": 34,
+   "exports": [
+    "function toCents",
+    "function fromCents",
+    "function roundMoney"
+   ],
+   "errors": [
+    "Valor monetário inválido: ${value}"
+   ],
+   "rule_comments": [
+    "* Arredonda um valor em reais para o centavo, com a mesma regra de `toCents`. */"
+   ],
+   "doc": "Kit Builder - Dinheiro em centavos O servidor (`fn_kit_quote_assert_server_price`) arredonda cada linha com `round(numeric, 2)` (meio centavo para longe do zero), soma as linhas já arredondadas e recusa o orçamento se o total do cliente divergir em 1 centavo. Somar floats crus e arredondar só no fim …",
+   "calc_fns": [
+    {
+     "name": "roundMoney",
+     "params": "value: number",
+     "body": "return fromCents(toCents(value));"
+    }
+   ]
+  },
   "src/lib/kit-builder/persistence.ts": {
    "path": "src/lib/kit-builder/persistence.ts",
    "lines": 217,
@@ -516252,7 +516387,7 @@
   },
   "src/lib/kit-builder/price-calculator.ts": {
    "path": "src/lib/kit-builder/price-calculator.ts",
-   "lines": 265,
+   "lines": 280,
    "exports": [
     "function calculateBoxPrice",
     "function calculateItemsPrice",
@@ -516278,17 +516413,17 @@
     {
      "name": "calculateBoxPrice",
      "params": "box: KitBox | null, quantity = 1",
-     "body": "if (!box) return 0; return box.price * quantity;"
+     "body": "if (!box) return 0; return fromCents(lineCents(box.price * quantity));"
     },
     {
      "name": "calculateItemsPrice",
-     "params": "items: KitItem[]",
-     "body": "return items.reduce((total, item) => { return total + item.price * item.quantity; }, 0);"
+     "params": "items: KitItem[], kitQuantity = 1",
+     "body": "const cents = items.reduce((total, item) => { return total + lineCents(item.price * (item.quantity * kitQuantity)); }, 0); return fromCents(cents);"
     },
     {
      "name": "calculatePersonalizationPrice",
      "params": "personalization: KitPersonalization, items: KitItem[], quantity = 1,",
-     "body": "let total = 0; // Personalização da caixa total += personalizationTotal(personalization.box, quantity); // Personalização dos itens items.forEach((item) => { const itemPersonalization = personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id]; if (itemPersonalization) total += personalizationTotal(itemPersonalization, item.quantity * quantity); }); return total;"
+     "body": "// Cada linha de personalização é arredondada ao centavo antes da soma, como o // servidor faz com `personalization_cost`. let total = 0; // Personalização da caixa total += lineCents(personalizationTotal(personalization.box, quantity)); // Personalização dos itens items.forEach((item) => { const itemPersonalization = personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id]; if (itemPersonalization) total += lineCents(personalizationTotal(itemPersonalization, item.quantity …"
     },
     {
      "name": "calculateTotalKitPrice",
@@ -516303,7 +516438,7 @@
     {
      "name": "generatePriceBreakdown",
      "params": "box: KitBox | null, items: KitItem[], personalization: KitPersonalization, kitQuantity = 1,",
-     "body": "const breakdown: PriceBreakdownItem[] = []; // Caixa if (box) { breakdown.push({ label: `Caixa: ${box.name}`, quantity: kitQuantity, unitPrice: box.price, totalPrice: box.price * kitQuantity, }); // Personalização da caixa const boxPersonalizationTotal = personalizationTotal(personalization.box, kitQuantity); if (boxPersonalizationTotal > 0) { breakdown.push({ label: `↳ Gravação: ${personalization.box.techniqueName || 'Personalização'}`, quantity: kitQuantity, unitPrice: personalization.box.esti …"
+     "body": "const breakdown: PriceBreakdownItem[] = []; // Caixa if (box) { breakdown.push({ label: `Caixa: ${box.name}`, quantity: kitQuantity, unitPrice: box.price, totalPrice: calculateBoxPrice(box, kitQuantity), }); // Personalização da caixa const boxPersonalizationTotal = personalizationTotal(personalization.box, kitQuantity); if (boxPersonalizationTotal > 0) { breakdown.push({ label: `↳ Gravação: ${personalization.box.techniqueName || 'Personalização'}`, quantity: kitQuantity, unitPrice: personalizat …"
     }
    ]
   },
@@ -516479,6 +516614,30 @@
     "kit-builder sem mock nem métrica falsa no bundle",
     "não reexporta fixtures de mock no barrel",
     "não mantém os arquivos abandonados no src"
+   ]
+  },
+  "src/lib/kit-builder/__tests__/money-cents.test.ts": {
+   "path": "src/lib/kit-builder/__tests__/money-cents.test.ts",
+   "lines": 179,
+   "is_test": true,
+   "calc_fns": [
+    {
+     "name": "pgRoundCents",
+     "params": "decimal: string",
+     "body": "const negative = decimal.startsWith('-'); const [int, frac = ''] = decimal.replace('-', '').split('.'); const scaled = BigInt(int + frac.padEnd(3, '0').slice(0, 3)); let cents = scaled / 10n; if (scaled % 10n >= 5n) cents += 1n; return negative ? -cents : cents;"
+    }
+   ],
+   "tests": [
+    "toCents / fromCents / roundMoney",
+    "remove o ruído binário e arredonda meio centavo para longe do zero",
+    "recusa valor não finito",
+    "bate com round(numeric, 2) do Postgres em todos os milésimos de 0 a 20",
+    "calculateTotalKitPrice em centavos",
+    "soma longa: 1000 linhas de 0,10 × 3 dão 300,00 exatos",
+    "não muda o total exibido hoje para preços em centavos e personalização em centavos",
+    "paridade com fn_kit_quote_assert_server_price quando a personalização tem fração de centavo",
+    "o breakdown mostra cada linha já arredondada ao centavo",
+    "valor não finito continua propagando NaN na exibição em vez de lançar"
    ]
   },
   "src/lib/kit-builder/__tests__/status-classification.test.ts": {
@@ -524234,7 +524393,7 @@
   },
   "src/pages/kit-builder/useKitBuilderQuote.ts": {
    "path": "src/pages/kit-builder/useKitBuilderQuote.ts",
-   "lines": 488,
+   "lines": 494,
    "exports": [
     "interface KitQuoteClient",
     "function useKitBuilderQuote"
@@ -524315,6 +524474,15 @@
    "doc": "useKitBuilderQuote — Lógica de criação de orçamento a partir do kit",
    "hooks": [
     "useKitBuilderQuote"
+   ]
+  },
+  "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx": {
+   "path": "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx",
+   "lines": 112,
+   "is_test": true,
+   "tests": [
+    "useKitBuilderQuote — centavos por linha (P0 #50)",
+    "envia subtotais e personalização em centavos e o total bate com o servidor"
    ]
   },
   "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx": {
@@ -579588,24 +579756,48 @@
   },
   "tests/p0/webhooks-resilience.test.ts": {
    "path": "tests/p0/webhooks-resilience.test.ts",
-   "lines": 88,
+   "lines": 485,
    "is_test": true,
-   "external_urls": [
-    "https://x/functions/…"
+   "errors": [
+    "deal data is required"
    ],
-   "doc": "P0 — Webhooks: Bitrix24, n8n, MCP devem ser resilientes a falhas upstream. Cobertura: retry/backoff, idempotência, payload inválido, timeout, 5xx. Mocks em `_mocks.ts`.",
+   "params": [
+    {
+     "name": "EDGE",
+     "value": "'../../supabase/functions'"
+    }
+   ],
+   "rule_comments": [
+    "ssrf-guard e a validação de HMAC/contrato rodam de verdade.",
+    "Token do webhook Bitrix fica no PATH da URL — não pode aparecer em resposta.",
+    "catch genérico (index.ts: `throw new Error('deal data is required')`) e"
+   ],
    "tests": [
-    "P0 — Webhooks resilientes",
-    "bitrix-sync: cria deal com sucesso (200)",
-    "bitrix-sync: faz retry 3x com backoff exponencial em 502",
-    "bitrix-sync: aborta após timeout de 25s e enfileira para retry",
-    "bitrix-sync: idempotência — mesmo quote_id não cria 2 deals",
-    "bitrix-sync: rejeita payload sem campos obrigatórios (400)",
-    "n8n-trigger: dispara workflow e retorna executionId",
-    "n8n-trigger: erro 500 do workflow não derruba edge function",
-    "connector-gateway: 401 não expõe API key na resposta",
-    "webhook handler: rejeita assinatura HMAC inválida"
-   ]
+    "P0 — bitrix-sync (handler real)",
+    "create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200)",
+    "payload sem campo obrigatório (action) → 400 ",
+    "Bitrix 502 → erro JSON controlado (500) sem vazar o token; hoje 1 tentativa só (sem retry)",
+    "Bitrix 401 → resposta não expõe o token do webhook",
+    "timeout: fetch abortado pelo AbortSignal.timeout de 10s → erro JSON controlado (500)",
+    "circuit breaker: 5 respostas 5xx abrem o circuito; a 6ª responde 503 + Retry-After sem tocar no Bitrix",
+    "retry com backoff exponencial + jitter em 5xx/timeout do Bitrix — fetchWithBreaker só tem breaker e timeout, sem retry (_shared/external-fetch.ts)",
+    "timeout enfileira para retry — não existe retry_queue nem fila no repo",
+    "P0 — sync-quote-bitrix (handler real, cria o deal via n8n)",
+    "200: envia quote_id, company_id, seller_id e produtos ao n8n e repassa o result",
+    "payload inválido (sellerEmail não é e-mail) → 400 ",
+    "sem bitrixCompanyId → 422, sem chamar o n8n",
+    "n8n 500 → 502 com upstream_status, sem derrubar a edge",
+    "falha de rede/timeout no n8n → 502 controlado",
+    "webhook do n8n não configurado → 503, sem chamar upstream",
+    "idempotência por quote_id: o mesmo orçamento não cria 2 deals — a edge repassa ao n8n sem chave de idempotência; dedupe (se houver) está no workflow n8n, fora do repo",
+    "P0 — webhook-inbound (handler real, HMAC)",
+    "assinatura HMAC inválida → 401 invalid_signature e nada é gravado",
+    "sem assinatura → 401 e nada é gravado",
+    "assinatura válida → 200 e grava 1 evento",
+    "reentrega com o mesmo idempotency_key → 200 duplicate:true, sem 2ª gravação",
+    "assinado mas sem campo obrigatório (occurred_at) → 422 e nada é gravado"
+   ],
+   "uses_service_role": true
   },
   "tests/pages/AdminLoginAttemptsPage.test.tsx": {
    "path": "tests/pages/AdminLoginAttemptsPage.test.tsx",
@@ -588271,10 +588463,32 @@
   }
  },
  "git": {
-  "sha": "aaaefbc24d4c1a79e12d04cb70b4c2673d55cbff",
+  "sha": "6af3771ec130caffaa01103cb800adda1e95606f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6af3771",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(kit): arredonda preço do kit em centavos por linha como o servidor (#4370)",
+    "files": [
+     "src/lib/kit-builder/__tests__/money-cents.test.ts",
+     "src/lib/kit-builder/money.ts",
+     "src/lib/kit-builder/price-calculator.ts",
+     "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx",
+     "src/pages/kit-builder/useKitBuilderQuote.ts"
+    ]
+   },
+   {
+    "sha": "ac718c8",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)",
+    "files": [
+     "tests/p0/webhooks-resilience.test.ts"
+    ]
+   },
    {
     "sha": "aaaefbc",
     "date": "2026-12-01",
@@ -588594,35 +588808,20 @@
      "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
      "supabase/rollbacks/20261130015420_rollback.sql"
     ]
-   },
-   {
-    "sha": "f334ec4",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): fn_cron_safe_run para de mascarar falha como sucesso (#4255)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql",
-     "supabase/rollbacks/20261130015015_rollback.sql"
-    ]
-   },
-   {
-    "sha": "b7c417e",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(db): registra no ledger a guarda admin das 6 RPCs analíticas (#4293)",
-    "files": [
-     ".security/lint-0029-allowlist.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
-     "supabase/rollbacks/20261129040000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    18
+    16
+   ],
+   [
+    "src/lib/kit-builder/price-calculator.ts",
+    2
+   ],
+   [
+    "src/pages/kit-builder/useKitBuilderQuote.ts",
+    2
    ],
    [
     "src/lib/kit-builder/pricing-availability.ts",
@@ -588639,6 +588838,22 @@
    [
     "tests/components/ui/FocusTrap.test.tsx",
     2
+   ],
+   [
+    "src/lib/kit-builder/__tests__/money-cents.test.ts",
+    1
+   ],
+   [
+    "src/lib/kit-builder/money.ts",
+    1
+   ],
+   [
+    "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx",
+    1
+   ],
+   [
+    "tests/p0/webhooks-resilience.test.ts",
+    1
    ],
    [
     "package.json",
@@ -588674,30 +588889,6 @@
    ],
    [
     "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
-    1
-   ],
-   [
-    "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
-    1
-   ],
-   [
-    "src/lib/kit-builder/price-calculator.ts",
-    1
-   ],
-   [
-    "src/pages/kit-builder/useKitBuilderQuote.ts",
-    1
-   ],
-   [
-    "src/utils/__tests__/kitPdfGenerator.test.ts",
-    1
-   ],
-   [
-    "src/utils/kitPdfGenerator.ts",
-    1
-   ],
-   [
-    "tests/components/kit-builder/KitMobileSummaryBar.test.tsx",
     1
    ]
   ]

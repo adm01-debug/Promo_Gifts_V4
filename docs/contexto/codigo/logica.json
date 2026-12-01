@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 365,
+ "total": 366,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 3,
   "integrations": 8,
-  "lib": 281,
+  "lib": 282,
   "python": 9,
   "services": 16,
   "stores": 9,
@@ -795,7 +795,7 @@
     "services",
     "utils"
    ],
-   "coberto_por_testes": 52,
+   "coberto_por_testes": 53,
    "orfao": false
   },
   {
@@ -5341,7 +5341,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 41,
+   "coberto_por_testes": 42,
    "orfao": false
   },
   {
@@ -5364,6 +5364,32 @@
    "usado_por": 1,
    "usado_por_modulos": [
     "lib/kit-builder"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/kit-builder/money.ts",
+   "camada": "lib",
+   "exports": [
+    "fromCents",
+    "roundMoney",
+    "toCents"
+   ],
+   "export_default": null,
+   "linhas": 34,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "lib/kit-builder",
+    "pages/kit-builder"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -5416,7 +5442,7 @@
     "generatePriceBreakdown"
    ],
    "export_default": null,
-   "linhas": 265,
+   "linhas": 280,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5430,7 +5456,7 @@
     "hooks/kit-builder",
     "lib/kit-builder"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -5532,7 +5558,7 @@
     "lib/freight",
     "lib/kit-builder"
    ],
-   "coberto_por_testes": 7,
+   "coberto_por_testes": 8,
    "orfao": false
   },
   {

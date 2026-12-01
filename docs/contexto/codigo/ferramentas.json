@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5283)",
+   "TypeScript (5286)",
    "SQL (3593)",
    "Markdown (1575)",
    "JavaScript (471)",
@@ -4789,15 +4789,15 @@
     "arquivos": 6
    },
    {
+    "host": "edge.local",
+    "arquivos": 6
+   },
+   {
     "host": "example.test",
     "arquivos": 6
    },
    {
     "host": "api.resend.com",
-    "arquivos": 5
-   },
-   {
-    "host": "edge.local",
     "arquivos": 5
    },
    {
@@ -5053,6 +5053,10 @@
     "arquivos": 1
    },
    {
+    "host": "bitrix-p0.invalid",
+    "arquivos": 1
+   },
+   {
     "host": "bucket.supabase.in",
     "arquivos": 1
    },
@@ -5241,6 +5245,10 @@
     "arquivos": 1
    },
    {
+    "host": "n8n-p0.invalid",
+    "arquivos": 1
+   },
+   {
     "host": "n8n.empresa.com",
     "arquivos": 1
    },
@@ -5354,6 +5362,10 @@
    },
    {
     "host": "stream.test",
+    "arquivos": 1
+   },
+   {
+    "host": "supabase-p0.invalid",
     "arquivos": 1
    },
    {
@@ -5553,7 +5565,7 @@
    },
    {
     "papel": "supervisor",
-    "ocorrencias": 24
+    "ocorrencias": 25
    },
    {
     "papel": "dialog",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `aaaefbc24d` · branch `main` · 2026-12-01 08:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6af3771ec1` · branch `main` · 2026-12-01 08:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4713,6 +4713,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return boxes .map((box) => evaluateBoxForItems(box, items)) .sort((left, right) => { const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status]; if (statusDifference !== 0) return statusDifference; const occupancyDifference = Math.abs(left.usagePercent - 70) - Math.abs(right.usagePercent - 70); if (occupancyDifference !== 0) return occupancyDifference; return ( left.box.price - right.box.price || left.box.name.localeCompare(right.box.name, 'pt-BR') ); });
   ```
+- **roundMoney(value: number)** — `src/lib/kit-builder/money.ts`
+  ```
+  return fromCents(toCents(value));
+  ```
 - **personalizationTotal(personalization: KitPersonalization['box'], quantity: number,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
   if (!personalization.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.totalPrice ?? 0; } if ( Number.isFinite(personalization.estimatedPrice) && (personalization.estimatedPrice ?? -1) >= 0 ) { return (personalization.estimatedPrice ?? 0) * quantity; } return 0;
@@ -4723,15 +4727,15 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **calculateBoxPrice(box: KitBox | null, quantity = 1)** — `src/lib/kit-builder/price-calculator.ts`
   ```
-  if (!box) return 0; return box.price * quantity;
+  if (!box) return 0; return fromCents(lineCents(box.price * quantity));
   ```
-- **calculateItemsPrice(items: KitItem[])** — `src/lib/kit-builder/price-calculator.ts`
+- **calculateItemsPrice(items: KitItem[], kitQuantity = 1)** — `src/lib/kit-builder/price-calculator.ts`
   ```
-  return items.reduce((total, item) => { return total + item.price * item.quantity; }, 0);
+  const cents = items.reduce((total, item) => { return total + lineCents(item.price * (item.quantity * kitQuantity)); }, 0); return fromCents(cents);
   ```
 - **calculatePersonalizationPrice(personalization: KitPersonalization, items: KitItem[], quantity = 1,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
-  let total = 0; // Personalização da caixa total += personalizationTotal(personalization.box, quantity); // Personalização dos itens items.forEach((item) => { const itemPersonalization = personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id]; if (itemPersonalization) total += personalizationTotal(itemPersonalization, item.quantity * quantity); }); return total;
+  // Cada linha de personalização é arredondada ao centavo antes da soma, como o // servidor faz com `personalization_cost`. let total = 0; // Personalização da caixa total += lineCents(personalizationTotal(personalization.box, quantity)); // Personalização dos itens items.forEach((item) => { const itemPersonalization = personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id]; if (itemPersonalization) total += lineCents(personalizationTotal(itemPersonalization, item.quantity …
   ```
 - **calculateTotalKitPrice(box: KitBox | null, items: KitItem[], personalization: KitPersonalization, kitQuantity = 1,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
@@ -4743,7 +4747,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **generatePriceBreakdown(box: KitBox | null, items: KitItem[], personalization: KitPersonalization, kitQuantity = 1,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
-  const breakdown: PriceBreakdownItem[] = []; // Caixa if (box) { breakdown.push({ label: `Caixa: ${box.name}`, quantity: kitQuantity, unitPrice: box.price, totalPrice: box.price * kitQuantity, }); // Personalização da caixa const boxPersonalizationTotal = personalizationTotal(personalization.box, kitQuantity); if (boxPersonalizationTotal > 0) { breakdown.push({ label: `↳ Gravação: ${personalization.box.techniqueName || 'Personalização'}`, quantity: kitQuantity, unitPrice: personalization.box.esti …
+  const breakdown: PriceBreakdownItem[] = []; // Caixa if (box) { breakdown.push({ label: `Caixa: ${box.name}`, quantity: kitQuantity, unitPrice: box.price, totalPrice: calculateBoxPrice(box, kitQuantity), }); // Personalização da caixa const boxPersonalizationTotal = personalizationTotal(personalization.box, kitQuantity); if (boxPersonalizationTotal > 0) { breakdown.push({ label: `↳ Gravação: ${personalization.box.techniqueName || 'Personalização'}`, quantity: kitQuantity, unitPrice: personalizat …
   ```
 - **canFitInSpace(item: Dimensions, space: Dimensions)** — `src/lib/kit-builder/volume-calculator.ts`
   ```
@@ -6788,7 +6792,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém duplicatas | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1415 linhas — lista completa em `context.json` | |
+| … +1416 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6914,7 +6918,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24305 testes em 2425 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24330 testes em 2427 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7130,6 +7134,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/edge-functions/integration/webhooks.test.ts` | 23 | webhook-inbound · payload válido · POST com envelope v2 → 200 · idempotência: segundo request com mesma idempotency_key → 200 sem duplicar … |
 | `tests/hooks/useLegacyLintLifecycle.test.ts` | 23 | legacy advanced filters mount lifecycle · loads all five sources with original predicates and limits once despite changing wrapper objects · keeps the original mount-only contract if a provider returns new fetch callbacks · keeps loading until every source settles and maps hierarchical source data … |
 | `tests/lib/catalog-stock-status.test.ts` | 23 | getCatalogStockStatus — fronteiras do limiar padrão (10) · stock=%s => %s · getCatalogStockStatus — entradas anômalas normalizam para out-of-stock · %s => out-of-stock … |
+| `tests/p0/webhooks-resilience.test.ts` | 23 | P0 — bitrix-sync (handler real) · create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200) · payload sem campo obrigatório (action) → 400  · Bitrix 502 → erro JSON controlado (500) sem vazar o token; hoje 1 tentativa só (sem retry) … |
 | `tests/scripts/check-workflow-contracts-parser.test.mjs` | 23 | hasPullRequestTrigger · %j → %s · C2/C12/C22 agora valem para pull_request_target (gatilho mais perigoso) · comentários não aplicam restrições de PR a um workflow apenas push … |
 | `tests/security/crm-db-bridge-ownership.test.ts` | 23 | crm-db-bridge — resolução de role · papéis amplos não são tratados como vendedor · vendedor e agente têm escopo por carteira · vendedor, agente e coordenador têm escrita restrita … |
 | `tests/unit/db-retry.test.ts` | 23 | A: erro exato do incidente 403 · B: status no texto (coderabbit Major) · C: UUID contendo dígitos de status · 4403 dentro de UUID não vira permanente … |
@@ -7217,8 +7222,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
 | `tests/integration/freight-quest/quote-freight-integration.test.ts` | 20 | quote-sync — integração com frete · sync_quote com shipping_type=fob_pre → total inclui frete · sync_quote com shipping_type=cif → total NÃO inclui frete · quoteId inválido (não-UUID) → 400 validation error … |
-| `tests/lib/rbac-permissions.test.ts` | 20 | RBAC Permission Matrix · admin · has access to everything · manager … |
-| … +2125 linhas — lista completa em `context.json` | | |
+| … +2127 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7687,4 +7691,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
 | * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1511 linhas — lista completa em `context.json` | |
+| … +1512 linhas — lista completa em `context.json` | |

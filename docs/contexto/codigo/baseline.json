@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "aaaefbc24d4c1a79e12d04cb70b4c2673d55cbff",
+  "commit": "6af3771ec130caffaa01103cb800adda1e95606f",
   "branch": "main",
-  "data_commit": "2026-12-01T05:20:43-03:00",
+  "data_commit": "2026-12-01T05:20:52-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6af3771",
+    "data": "2026-12-01",
+    "assunto": "fix(kit): arredonda preço do kit em centavos por linha como o servidor (#4370)"
+   },
+   {
+    "sha": "ac718c8",
+    "data": "2026-12-01",
+    "assunto": "chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)"
+   },
    {
     "sha": "aaaefbc",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "052e528",
     "data": "2026-12-01",
     "assunto": "fix(a11y): FocusTrap entrava em recursão infinita entre as sentinelas (#4312)"
-   },
-   {
-    "sha": "a73f715",
-    "data": "2026-12-01",
-    "assunto": "fix(auth): visitante não consulta tabelas sem permissão (system_settings, reset de senha) (#4311)"
-   },
-   {
-    "sha": "5381ccf",
-    "data": "2026-11-30",
-    "assunto": "fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)"
    }
   ],
-  "arquivos_mudados_7d": 488,
+  "arquivos_mudados_7d": 492,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -254,10 +254,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": ".github/workflows/deploy-gates.yml",
     "mudancas": 4
    },
@@ -266,11 +262,11 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/kit-builder/KitSummary.tsx",
+    "arquivo": "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 4
    },
    {
@@ -286,7 +282,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
+    "arquivo": "src/lib/kit-builder/price-calculator.ts",
     "mudancas": 4
    },
    {
@@ -294,25 +290,29 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/routes/lazy-pages.ts",
+    "arquivo": "src/pages/kit-builder/useKitBuilderQuote.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/utils/kitPdfGenerator.ts",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 235
+    "commits": 236
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 65
+    "commits": 64
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 11520,
-  "arquivos_codigo": 5768,
-  "linhas_codigo": 1094559,
+  "arquivos_total": 11523,
+  "arquivos_codigo": 5771,
+  "linhas_codigo": 1095302,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 536,
   "migrations": 3171,
   "cron_jobs": 122,
-  "testes": 2760,
+  "testes": 2762,
   "workflows": 90,
   "scripts": 289,
   "docs_md": 1575
@@ -1983,8 +1983,8 @@
    "linhas": 66760
   },
   "src/lib": {
-   "arquivos": 447,
-   "linhas": 70734
+   "arquivos": 449,
+   "linhas": 70962
   },
   "src/logic": {
    "arquivos": 4,
@@ -1995,8 +1995,8 @@
    "linhas": 63
   },
   "src/pages": {
-   "arquivos": 381,
-   "linhas": 88079
+   "arquivos": 382,
+   "linhas": 88197
   },
   "src/routes": {
    "arquivos": 16,
@@ -2184,7 +2184,7 @@
   },
   "tests/p0": {
    "arquivos": 6,
-   "linhas": 678
+   "linhas": 1075
   },
   "tests/pages": {
    "arquivos": 20,
@@ -2438,7 +2438,7 @@
   "console_log": 1331,
   "ts_ignore": 0,
   "eslint_disable": 24,
-  "todos": 114,
+  "todos": 112,
   "arquivos_acima_500_linhas": 190
  },
  "todos": [
@@ -2945,18 +2945,6 @@
    "linha": 37,
    "tipo": "TODO",
    "texto": "(P0): VideoPlayer deve esconder player e exibir hero image."
-  },
-  {
-   "arquivo": "tests/p0/webhooks-resilience.test.ts",
-   "linha": 38,
-   "tipo": "TODO",
-   "texto": "(P0): implementar/validar política de retry com jitter."
-  },
-  {
-   "arquivo": "tests/p0/webhooks-resilience.test.ts",
-   "linha": 57,
-   "tipo": "TODO",
-   "texto": "(P0): validar AbortController + persistência em retry_queue."
   },
   {
    "arquivo": "tests/pages/AdminLoginAttemptsPage.test.tsx",

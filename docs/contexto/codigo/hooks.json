@@ -14948,7 +14948,7 @@
    "hooks_exportados": [
     "useKitBuilderQuote"
    ],
-   "linhas": 488,
+   "linhas": 494,
    "dominio": "pages/kit-builder",
    "tabelas": [
     "kit_quote_requests"
@@ -14970,7 +14970,7 @@
     "src/hooks/kit-builder/useKitBuilderPageState.ts",
     "src/lib/kit-builder/snapshot/read-draft.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/pages/magazine/hooks/useBluePremiumTheme.ts",

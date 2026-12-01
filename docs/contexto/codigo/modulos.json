@@ -26304,9 +26304,9 @@
   },
   {
    "modulo": "lib/kit-builder",
-   "arquivos": 13,
-   "testes": 4,
-   "linhas": 2124,
+   "arquivos": 14,
+   "testes": 5,
+   "linhas": 2173,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -32447,8 +32447,8 @@
   {
    "modulo": "pages/kit-builder",
    "arquivos": 3,
-   "testes": 1,
-   "linhas": 1705,
+   "testes": 2,
+   "linhas": 1711,
    "itens_menu": [],
    "telas": [
     "/meus-kits"

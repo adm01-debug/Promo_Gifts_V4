@@ -12855,6 +12855,7 @@
   ],
   "src/lib/kit-builder/price-calculator.ts": [
    "src/lib/format.ts",
+   "src/lib/kit-builder/money.ts",
    "src/lib/kit-builder/types.ts"
   ],
   "src/lib/kit-builder/pricing-availability.ts": [
@@ -14355,6 +14356,7 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/kit-builder/index.ts",
+   "src/lib/kit-builder/money.ts",
    "src/lib/kit-builder/pricing-availability.ts",
    "src/lib/logger.ts",
    "src/lib/telemetry/requestId.ts"
