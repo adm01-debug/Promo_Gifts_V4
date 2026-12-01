@@ -4,6 +4,16 @@
  */
 
 import { getKitItemLineId, type KitItem, type KitBox, type KitPersonalization } from './types';
+import { fromCents, toCents } from './money';
+
+/**
+ * Centavos de uma linha, como o servidor arredonda. Valor não finito continua
+ * propagando NaN (como antes) em vez de lançar dentro da renderização; o
+ * payload do orçamento usa `toCents` direto e recusa.
+ */
+function lineCents(value: number): number {
+  return Number.isFinite(value) ? toCents(value) : Number.NaN;
+}
 
 function personalizationTotal(
   personalization: KitPersonalization['box'],
@@ -65,16 +75,18 @@ function isKitPersonalizationPriced(
  */
 export function calculateBoxPrice(box: KitBox | null, quantity = 1): number {
   if (!box) return 0;
-  return box.price * quantity;
+  return fromCents(lineCents(box.price * quantity));
 }
 
 /**
- * Calcula o preço total dos itens
+ * Calcula o preço total dos itens. Cada linha (item × quantidade × kits) é
+ * arredondada ao centavo antes da soma, como `fn_kit_quote_assert_server_price`.
  */
-export function calculateItemsPrice(items: KitItem[]): number {
-  return items.reduce((total, item) => {
-    return total + item.price * item.quantity;
+export function calculateItemsPrice(items: KitItem[], kitQuantity = 1): number {
+  const cents = items.reduce((total, item) => {
+    return total + lineCents(item.price * (item.quantity * kitQuantity));
   }, 0);
+  return fromCents(cents);
 }
 
 /**
@@ -85,20 +97,22 @@ export function calculatePersonalizationPrice(
   items: KitItem[],
   quantity = 1,
 ): number {
+  // Cada linha de personalização é arredondada ao centavo antes da soma, como o
+  // servidor faz com `personalization_cost`.
   let total = 0;
 
   // Personalização da caixa
-  total += personalizationTotal(personalization.box, quantity);
+  total += lineCents(personalizationTotal(personalization.box, quantity));
 
   // Personalização dos itens
   items.forEach((item) => {
     const itemPersonalization =
       personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id];
     if (itemPersonalization)
-      total += personalizationTotal(itemPersonalization, item.quantity * quantity);
+      total += lineCents(personalizationTotal(itemPersonalization, item.quantity * quantity));
   });
 
-  return total;
+  return fromCents(total);
 }
 
 /**
@@ -123,8 +137,7 @@ export function calculateTotalKitPrice(
   unitPrice: number;
 } {
   const boxPrice = calculateBoxPrice(box, kitQuantity);
-  const itemsPricePerKit = calculateItemsPrice(items);
-  const itemsPrice = itemsPricePerKit * kitQuantity;
+  const itemsPrice = calculateItemsPrice(items, kitQuantity);
   const personalizationPrice = calculatePersonalizationPrice(personalization, items, kitQuantity);
 
   // ACH-092 (etapa 114): o subtotal inclui a personalizacao, que e exatamente o
@@ -132,10 +145,12 @@ export function calculateTotalKitPrice(
   // (SUM(quantity * unit_price + personalization_cost)). Antes ele mostrava
   // caixa + itens e o banco regravava com a personalizacao, entao o numero que o
   // vendedor via ao montar o kit nao era o numero salvo.
-  const productsPrice = Math.round((boxPrice + itemsPrice) * 100) / 100;
-  const subtotal = Math.round((productsPrice + personalizationPrice) * 100) / 100;
+  // Parcelas já estão em centavos exatos: somar centavos inteiros não acumula
+  // ruído de float.
+  const productsPrice = fromCents(lineCents(boxPrice) + lineCents(itemsPrice));
+  const subtotal = fromCents(lineCents(productsPrice) + lineCents(personalizationPrice));
   const total = subtotal;
-  const unitPrice = kitQuantity > 0 ? Math.round((total / kitQuantity) * 100) / 100 : 0;
+  const unitPrice = kitQuantity > 0 ? fromCents(lineCents(total / kitQuantity)) : 0;
 
   return {
     boxPrice,
@@ -215,7 +230,7 @@ export function generatePriceBreakdown(
       label: `Caixa: ${box.name}`,
       quantity: kitQuantity,
       unitPrice: box.price,
-      totalPrice: box.price * kitQuantity,
+      totalPrice: calculateBoxPrice(box, kitQuantity),
     });
 
     // Personalização da caixa
@@ -225,7 +240,7 @@ export function generatePriceBreakdown(
         label: `↳ Gravação: ${personalization.box.techniqueName || 'Personalização'}`,
         quantity: kitQuantity,
         unitPrice: personalization.box.estimatedPrice ?? 0,
-        totalPrice: boxPersonalizationTotal,
+        totalPrice: fromCents(lineCents(boxPersonalizationTotal)),
         isPersonalization: true,
         setupFloor: personalization.box.setupCost,
       });
@@ -239,7 +254,7 @@ export function generatePriceBreakdown(
       label: item.name,
       quantity: totalQty,
       unitPrice: item.price,
-      totalPrice: item.price * totalQty,
+      totalPrice: fromCents(lineCents(item.price * totalQty)),
     });
 
     // Personalização do item
@@ -253,7 +268,7 @@ export function generatePriceBreakdown(
         label: `↳ Gravação: ${itemPersonalization.techniqueName || 'Personalização'}`,
         quantity: totalQty,
         unitPrice: itemPersonalization.estimatedPrice ?? 0,
-        totalPrice: itemPersonalizationTotal,
+        totalPrice: fromCents(lineCents(itemPersonalizationTotal)),
         isPersonalization: true,
         setupFloor: itemPersonalization.setupCost,
       });

@@ -16,6 +16,7 @@ import {
   type KitState,
 } from '@/lib/kit-builder';
 import { KIT_UNPRICED_PERSONALIZATION_MESSAGE } from '@/lib/kit-builder/pricing-availability';
+import { roundMoney } from '@/lib/kit-builder/money';
 import type { Json } from '@/integrations/supabase/types';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { validateKitStockForQuote } from '@/hooks/kit-builder/useKitStockValidation';
@@ -159,9 +160,12 @@ function itemPersonalizationCost(
     throw new Error('Preço de personalização indisponível para criação do orçamento');
   }
   const quantity = item.quantity * kitQuantity;
-  return personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice)
-    ? (personalization.totalPrice ?? 0)
-    : personalization.estimatedPrice * quantity;
+  // Centavos por linha, como `fn_kit_quote_assert_server_price` soma o total.
+  return roundMoney(
+    personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice)
+      ? (personalization.totalPrice ?? 0)
+      : personalization.estimatedPrice * quantity,
+  );
 }
 
 export function useKitBuilderQuote() {
@@ -250,7 +254,7 @@ export function useKitBuilderQuote() {
           product_id: boxRef.id,
           quantity: boxQty,
           unit_price: boxRef.price,
-          subtotal: boxRef.price * boxQty,
+          subtotal: roundMoney(boxRef.price * boxQty),
           sort_order: 0,
           notes: 'Caixa/embalagem do kit',
           color_name: null,
@@ -262,10 +266,12 @@ export function useKitBuilderQuote() {
               )
             : [],
           personalization_cost: personRef.box.enabled
-            ? personRef.box.pricedQuantity === kitQuantity &&
-              Number.isFinite(personRef.box.totalPrice)
-              ? (personRef.box.totalPrice ?? 0)
-              : (personRef.box.estimatedPrice ?? 0) * kitQuantity
+            ? roundMoney(
+                personRef.box.pricedQuantity === kitQuantity &&
+                  Number.isFinite(personRef.box.totalPrice)
+                  ? (personRef.box.totalPrice ?? 0)
+                  : (personRef.box.estimatedPrice ?? 0) * kitQuantity,
+              )
             : 0,
           personalizations: personRef.box.enabled
             ? [toPersonalizationPayload(personRef.box, kitQuantity)]
@@ -282,7 +288,7 @@ export function useKitBuilderQuote() {
           product_id: item.id,
           quantity: itemQty,
           unit_price: item.price,
-          subtotal: item.price * itemQty,
+          subtotal: roundMoney(item.price * itemQty),
           sort_order: index + 1,
           notes: item.isOptional ? 'Item opcional' : null,
           color_name: item.selectedColor?.name || null,
