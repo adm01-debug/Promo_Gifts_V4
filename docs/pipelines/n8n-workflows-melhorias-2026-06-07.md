@@ -17,13 +17,13 @@
 ## MELHORIA 1 — Auth SM via Credential Injection
 
 ### Problema
-O header `Authorization: Basic YWRtMDFAcHJvbW9icmluZGVzLmNvbS5icjpkMDczNGVmNQ==` estava
+O header `Authorization: Basic <redacted — ver credential n8n SÓ MARCAS - API>` estava
 hardcoded nos nós F1 de **ambos** os workflows SM (exposição de credencial no JSON do workflow).
 
 ### Solução
 - Credential `2AEWMg6rT9OwEL8c` ("SÓ MARCAS - API") atualizada para formato httpCustomAuth correto:
   ```json
-  { "headers": { "Authorization": "Basic YWRtMDFAcHJvbW9icmluZGVzLmNvbS5icjpkMDczNGVmNQ==" } }
+  { "headers": { "Authorization": "Basic <redacted — ver credential n8n SÓ MARCAS - API>" } }
   ```
 - Ambos os workflows SM atualizados para usar `predefinedCredentialType: httpCustomAuth`
 - Header hardcoded removido dos nós F1

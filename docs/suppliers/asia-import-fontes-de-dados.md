@@ -61,8 +61,8 @@ Schedule: a cada 30 min · F1 e F2 executam em paralelo
 
 | Chave | Valor |
 |---|---|
-| `api_key` | `6da9003b743b65f4c0ccd295cc484e57` |
-| `secret_key` | `UrNgxMCMffttptllWr92dB6...bJI2` (128 chars) |
+| `api_key` | guardado no Vault (`asia_api_key`) — valor não versionado |
+| `secret_key` | guardado no Vault (`asia_secret_key`) — valor não versionado |
 | Documentação | https://documenter.getpostman.com/view/4852314/2s9YJXa5nC |
 | Contato API | rubens@asiaimport.com.br |
 
