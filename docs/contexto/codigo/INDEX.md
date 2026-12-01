@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c1ce74283eb79a508c763a310ff876beee0980bc` (2026-12-01T01:46:28-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cf3cbd3c9fee16c736bcde6c93b53bec6855e5cd` (2026-12-01T02:51:32-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11495 |
 | arquivos_codigo | 5763 |
-| linhas_codigo | 1093431 |
+| linhas_codigo | 1093434 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,17 +601,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 51872 nós · 88002 arestas · 2952 comunidades · grafo do commit `c1ce7428`
+- 51872 nós · 88002 arestas · 2952 comunidades · grafo do commit `cf3cbd3c`
 - comunidades maiores: ref_integrations (672), react (564), ref_node_child_process (526), gotoAndSettle (416), vitest (413), lucide-react (366), @testing-library/react (365), ref_hooks (340), @tanstack/react-query (335), ref_types (332), ref_node_fs (320), scripts (316)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (116)
+- supabase/MIGRATIONS_SYNC_LOG.md (115)
 - docs/qa/05-PROGRESSO.md (31)
-- package.json (28)
+- package.json (27)
 - package-lock.json (22)
-- CHANGELOG.md (19)
+- CHANGELOG.md (18)
 - docs/coordenacao/conflitos-semanticos.md (13)
 - audit/supabase-reference-catalog.temporary.json (12)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (12)
@@ -1206,6 +1206,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-12-01 `cf3cbd3` fix(kit): preço do kit usa só sale_price, sem fallback para base_price (#4322)
+- 2026-12-01 `0813d39` chore(docs): remove credenciais de fornecedores versionadas em docs (#4323)
+- 2026-12-01 `088dfe9` fix(deps): cross-spawn 7.1.2 corrige alerta crítico que travava o CI (#4324)
 - 2026-12-01 `c1ce742` fix(orders): total do pedido soma o subtotal de cada linha (#4314)
 - 2026-12-01 `212b4d1` fix(a11y): FocusTrap não disputa foco com outra armadilha nem engole o returnFocus (#4313)
 - 2026-12-01 `052e528` fix(a11y): FocusTrap entrava em recursão infinita entre as sentinelas (#4312)
@@ -1218,9 +1221,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-30 `b7c417e` fix(db): registra no ledger a guarda admin das 6 RPCs analíticas (#4293)
 - 2026-11-30 `6bda6ba` docs: recibos E66 dos 16 deploys de edge function de 2026-12-01 (#4303)
 - 2026-11-30 `f1c01a7` fix(db): CHECK de order_items.subtotal alinhado ao trigger (#4257)
-- 2026-11-30 `f0c0ef5` fix(security): baselines de policy e anon com price_history (#4302)
-- 2026-11-30 `6a62371` fix(db): histórico de preços sem expor custo ao catálogo (#4258)
-- 2026-11-30 `20f7583` feat(ci): devolve executor aos 4 E2E de fluxo critico (#4245)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

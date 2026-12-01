@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(kit): preço do kit usa só sale_price, sem fallback para base_price (#4322)",
+   "chore(docs): remove credenciais de fornecedores versionadas em docs (#4323)",
+   "fix(deps): cross-spawn 7.1.2 corrige alerta crítico que travava o CI (#4324)",
    "fix(orders): total do pedido soma o subtotal de cada linha (#4314)",
-   "fix(a11y): FocusTrap não disputa foco com outra armadilha nem engole o returnFocus (#4313)",
-   "fix(a11y): FocusTrap entrava em recursão infinita entre as sentinelas (#4312)",
-   "fix(auth): visitante não consulta tabelas sem permissão (system_settings, reset de senha) (#4311)",
-   "fix(security): baselines da leitura anon de price_history + recibos E15 de 2026-12-01 (#4310)"
+   "fix(a11y): FocusTrap não disputa foco com outra armadilha nem engole o returnFocus (#4313)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

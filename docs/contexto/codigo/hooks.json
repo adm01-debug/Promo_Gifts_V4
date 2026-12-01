@@ -10284,7 +10284,7 @@
   {
    "arquivo": "src/hooks/kit-builder/useKitBuilderTransformers.ts",
    "hooks_exportados": [],
-   "linhas": 165,
+   "linhas": 167,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],

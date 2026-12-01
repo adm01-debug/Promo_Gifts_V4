@@ -5444,7 +5444,7 @@
     "resolveKitCatalogPrice"
    ],
    "export_default": null,
-   "linhas": 34,
+   "linhas": 31,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5515,7 +5515,7 @@
     "normalizeKitItemLine"
    ],
    "export_default": null,
-   "linhas": 397,
+   "linhas": 392,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

@@ -18985,12 +18985,12 @@
   {
    "arquivo": "tests/hooks/useKitBuilderTransformers.test.ts",
    "tipo": "unit",
-   "linhas": 64,
+   "linhas": 68,
    "testa": [
     "src/hooks/kit-builder/useKitBuilderTransformers.ts",
     "src/lib/kit-builder/index.ts"
    ],
-   "casos": 5
+   "casos": 6
   },
   {
    "arquivo": "tests/hooks/useKitCatalogPriceRefresh.race.test.ts",
@@ -20250,7 +20250,7 @@
   {
    "arquivo": "tests/lib/legacy-kit-price-source.test.ts",
    "tipo": "unit",
-   "linhas": 223,
+   "linhas": 228,
    "testa": [
     "src/hooks/kit-builder/useKitBuilderTransformers.ts",
     "src/lib/external-db/product-types.ts",
