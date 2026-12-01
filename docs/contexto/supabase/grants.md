@@ -295,7 +295,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.ingestion_run_log | anon | DELETE, INSERT, REFERENCES, TRIGGER, UPDATE |
 | public.ingestion_run_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ingestion_run_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.integration_credentials | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.integration_credentials | authenticated | DELETE, INSERT, UPDATE |
 | public.integration_credentials | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ip_access_control | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ip_access_control | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1283,6 +1283,21 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 
 | coluna | role | privilégios |
 |---|---|---|
+| public.integration_credentials.created_at | authenticated | SELECT |
+| public.integration_credentials.created_by | authenticated | SELECT |
+| public.integration_credentials.credential_type | authenticated | SELECT |
+| public.integration_credentials.description | authenticated | SELECT |
+| public.integration_credentials.expires_at | authenticated | SELECT |
+| public.integration_credentials.id | authenticated | SELECT |
+| public.integration_credentials.is_active | authenticated | SELECT |
+| public.integration_credentials.length | authenticated | SELECT |
+| public.integration_credentials.masked_suffix | authenticated | SELECT |
+| public.integration_credentials.metadata | authenticated | SELECT |
+| public.integration_credentials.notes | authenticated | SELECT |
+| public.integration_credentials.provider | authenticated | SELECT |
+| public.integration_credentials.secret_name | authenticated | SELECT |
+| public.integration_credentials.updated_at | authenticated | SELECT |
+| public.integration_credentials.updated_by | authenticated | SELECT |
 | public.kit_component_print_areas.id | anon | SELECT |
 | public.kit_component_print_areas.is_active | anon | SELECT |
 | public.kit_component_print_areas.is_curved | anon | SELECT |

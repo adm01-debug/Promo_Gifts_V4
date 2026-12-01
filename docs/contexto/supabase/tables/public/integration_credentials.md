@@ -111,5 +111,26 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, SELECT, UPDATE |
+| authenticated | DELETE, INSERT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| created_at | authenticated | SELECT |
+| created_by | authenticated | SELECT |
+| credential_type | authenticated | SELECT |
+| description | authenticated | SELECT |
+| expires_at | authenticated | SELECT |
+| id | authenticated | SELECT |
+| is_active | authenticated | SELECT |
+| length | authenticated | SELECT |
+| masked_suffix | authenticated | SELECT |
+| metadata | authenticated | SELECT |
+| notes | authenticated | SELECT |
+| provider | authenticated | SELECT |
+| secret_name | authenticated | SELECT |
+| updated_at | authenticated | SELECT |
+| updated_by | authenticated | SELECT |

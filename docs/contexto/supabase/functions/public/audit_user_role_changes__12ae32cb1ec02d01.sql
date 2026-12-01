@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.audit_user_role_changes()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE _actor uuid := auth.uid(); _action text; _target uuid; _old_role text; _new_role text; _details jsonb;
 BEGIN

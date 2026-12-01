@@ -3060,3 +3060,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261201000849 | [price_history_trigger_and_read_access](migrations/20261201000849_price_history_trigger_and_read_access.sql) | 13 |
 | 20261201010041 | [price_history_anon_column_grant](migrations/20261201010041_price_history_anon_column_grant.sql) | 4 |
 | 20261201043221 | [fix_recalc_order_total_line_subtotal](migrations/20261201043221_fix_recalc_order_total_line_subtotal.sql) | 1 |
+| 20261201050001 | [integration_credentials_hide_secret_value](migrations/20261201050001_integration_credentials_hide_secret_value.sql) | 2 |
+| 20261201050002 | [drop_art_files_quotes_public_read](migrations/20261201050002_drop_art_files_quotes_public_read.sql) | 1 |
+| 20261201050003 | [restore_user_roles_audit_trigger](migrations/20261201050003_restore_user_roles_audit_trigger.sql) | 6 |
+| 20261201050004 | [revoke_zapp_catalog_stats_authenticated](migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql) | 3 |
+| 20261201050005 | [quotes_block_delete_approved_converted](migrations/20261201050005_quotes_block_delete_approved_converted.sql) | 3 |

@@ -93,6 +93,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | trg_ensure_seller_discount_limit | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_ensure_seller_discount_limit |
+| trg_user_roles_audit | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_user_role_changes |
 | user_roles_sync_profile_role | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.trg_user_roles_sync_profile_role |
 
 

@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 06:38 UTC
+
+- **functions** adicionado (1): `public.fn_quotes_block_delete_protected()`
+- **functions** alterado (5): `public.audit_user_role_changes()`, `public.cleanup_discount_test_data()`, `public.is_admin_or_above(_user_id uuid)`, `public.tg_integration_credentials_derive()`, `public.zapp_catalog_stats()`
+- **grants** alterado (1): `public.integration_credentials:authenticated`
+- **migrations** adicionado (5): `20261201050001_integration_credentials_hide_secret_value`, `20261201050002_drop_art_files_quotes_public_read`, `20261201050003_restore_user_roles_audit_trigger`, `20261201050004_revoke_zapp_catalog_stats_authenticated`, `20261201050005_quotes_block_delete_approved_converted`
+- **policies (RLS)** removido (1): `storage.objects.art_files_quotes_public_read`
+- **triggers** adicionado (2): `public.quotes.trg_quotes_block_delete_protected`, `public.user_roles.trg_user_roles_audit`
+
 ## 2026-12-01 05:25 UTC
 
 - **functions** alterado (2): `public.fn_order_items_calc_subtotal()`, `public.recalc_order_total()`

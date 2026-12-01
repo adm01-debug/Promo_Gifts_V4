@@ -142673,20 +142673,26 @@
             {
               "file": "supabase/migrations/20261005124501_audit_triggers_critical_tables.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
-          "triggers": [],
+          "triggers": [
+            "public.user_roles.trg_user_roles_audit"
+          ],
           "views": []
         },
         "comment": "Trigger de auditoria de mudanças em user_role. service_role apenas. T28 piloto Fase 3.",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "7b8dcb2c3471a88f",
+        "definition_sha": "753a14e8b187eadc",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -146189,8 +146195,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -166789,6 +166800,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_block_delete_protected"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "6b8186d5a447aebd",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quotes_block_delete_protected",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20260515030000_onda19_numeric_precision.sql",
               "hits": 1
             },
@@ -185068,7 +185116,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 106,
+          "code_total_files": 107,
           "cron": [],
           "db": [
             "public.enforce_user_id_owner",
@@ -193960,8 +194008,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -197024,9 +197077,13 @@
             {
               "file": "supabase/migrations/20260916210000_backfill_catalog_stats_price_range_top_colors_materials_20260916155725.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
+              "hits": 12
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -197038,7 +197095,7 @@
         ],
         "definition": null,
         "definition_sha": "d72a5096265f5aa7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -197181,6 +197238,111 @@
     ],
     "grants": {
       "columns": [
+        {
+          "column": "created_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "created_by",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "credential_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "description",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "expires_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "is_active",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "length",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "masked_suffix",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "metadata",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "notes",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "provider",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "secret_name",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "updated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
+        {
+          "column": "updated_by",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "integration_credentials"
+        },
         {
           "column": "id",
           "grantee": "anon",
@@ -200202,7 +200364,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "privileges": "DELETE, INSERT, UPDATE",
           "schema": "public",
           "table": "integration_credentials"
         },
@@ -243385,6 +243547,36 @@
         "statements": 1,
         "statements_sha": "0709e6be7611fc0f",
         "version": "20261201043221"
+      },
+      {
+        "name": "integration_credentials_hide_secret_value",
+        "statements": 2,
+        "statements_sha": "581584a8783176e3",
+        "version": "20261201050001"
+      },
+      {
+        "name": "drop_art_files_quotes_public_read",
+        "statements": 1,
+        "statements_sha": "c505a181320e2ee4",
+        "version": "20261201050002"
+      },
+      {
+        "name": "restore_user_roles_audit_trigger",
+        "statements": 6,
+        "statements_sha": "cd57d16bfb53d2c3",
+        "version": "20261201050003"
+      },
+      {
+        "name": "revoke_zapp_catalog_stats_authenticated",
+        "statements": 3,
+        "statements_sha": "6de8858b9e46c064",
+        "version": "20261201050004"
+      },
+      {
+        "name": "quotes_block_delete_approved_converted",
+        "statements": 3,
+        "statements_sha": "3543736ffc366857",
+        "version": "20261201050005"
       }
     ],
     "policies": [
@@ -256095,18 +256287,6 @@
         "with_check": "((bucket_id = 'art-files'::text) AND (owner = ( SELECT auth.uid() AS uid)))"
       },
       {
-        "cmd": "SELECT",
-        "name": "art_files_quotes_public_read",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "public"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'art-files'::text) AND (name ~~ 'quotes/%'::text))",
-        "with_check": null
-      },
-      {
         "cmd": "DELETE",
         "name": "avatars_auth_delete",
         "permissive": "PERMISSIVE",
@@ -267737,6 +267917,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_quotes_block_delete_protected BEFORE DELETE ON quotes FOR EACH ROW EXECUTE FUNCTION fn_quotes_block_delete_protected()",
+        "events": "DELETE",
+        "function": "public.fn_quotes_block_delete_protected",
+        "level": "ROW",
+        "name": "trg_quotes_block_delete_protected",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_quotes_calc_real_values BEFORE INSERT OR UPDATE OF subtotal, discount_amount, negotiation_markup_percent ON quotes FOR EACH ROW EXECUTE FUNCTION fn_quotes_calc_real_values()",
         "events": "INSERT OR UPDATE",
         "function": "public.fn_quotes_calc_real_values",
@@ -268512,6 +268703,17 @@
         "function": "public.fn_ensure_seller_discount_limit",
         "level": "ROW",
         "name": "trg_ensure_seller_discount_limit",
+        "schema": "public",
+        "status": "enabled",
+        "table": "user_roles",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_user_roles_audit AFTER INSERT OR DELETE OR UPDATE ON user_roles FOR EACH ROW EXECUTE FUNCTION audit_user_role_changes()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "public.audit_user_role_changes",
+        "level": "ROW",
+        "name": "trg_user_roles_audit",
         "schema": "public",
         "status": "enabled",
         "table": "user_roles",

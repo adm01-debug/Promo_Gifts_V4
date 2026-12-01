@@ -197,6 +197,7 @@
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
 | trg_audit_quotes | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_audit_row_change |
 | trg_notify_quote_status_change | AFTER | UPDATE | ROW | enabled | public.notify_quote_status_change |
+| trg_quotes_block_delete_protected | BEFORE | DELETE | ROW | enabled | public.fn_quotes_block_delete_protected |
 | trg_quotes_calc_real_values | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_calc_real_values |
 | trg_quotes_discount_integrity_deferred | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_deferred_quote_discount_integrity |
 | trg_quotes_immutability | BEFORE | UPDATE | ROW | enabled | public.fn_quotes_enforce_immutability |
