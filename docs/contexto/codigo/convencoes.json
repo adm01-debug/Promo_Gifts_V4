@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(stock): sync SPOT falha quando o bronze está velho em vez de carimbar agora (#4328)",
    "chore(migrations): recibos E15 das 6 aplicações do lote P0 de 2026-12-01 (#4336)",
    "fix(quotes): bloqueia exclusão de orçamento aprovado ou convertido no banco (#4321)",
    "fix(security): revoga EXECUTE de authenticated em zapp_catalog_stats (#4319)",
-   "fix(db): mudança de papel em user_roles volta a ser auditada (#4318)",
-   "fix(security): PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo (#4317)"
+   "fix(db): mudança de papel em user_roles volta a ser auditada (#4318)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

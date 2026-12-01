@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3167,
+ "migrations": 3168,
  "seeds": [],
  "avisos": [
   "327 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -912,6 +912,7 @@
   "fn_spot_reconcile_variant_to_legacy",
   "fn_spot_silver_enrich",
   "fn_spot_split_list",
+  "fn_spot_stock_fast_sync",
   "fn_spot_to_silver",
   "fn_spot_variant_repl_enrich",
   "fn_spr_before_write",

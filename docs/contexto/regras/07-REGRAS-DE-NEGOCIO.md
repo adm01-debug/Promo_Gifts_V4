@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `be9ad37f5f` · branch `main` · 2026-12-01 06:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bdadb4a2aa` · branch `main` · 2026-12-01 06:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6300,7 +6300,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/bi/useClientAffinity.ts` |
 | `const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;` | `src/hooks/bi/useClientCategoryAffinity.ts` |
-| … +411 linhas — lista completa em `context.json` | |
+| … +412 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

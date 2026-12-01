@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "be9ad37f5fdc2a08e55e3922ac4728e8c731bf00",
+  "sha": "bdadb4a2aaf0d35d502b4491c37a3b7982afc8ef",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-01 06:32 UTC",
-  "files_total": 11438,
-  "code_files": 9347,
-  "code_lines": 1328614
+  "generated_at": "2026-12-01 06:44 UTC",
+  "files_total": 11440,
+  "code_files": 9349,
+  "code_lines": 1328892
  },
  "version": "1.3.2",
- "facts_hash": "278a938bbee0bb8c",
+ "facts_hash": "78d1d9261ceea3a6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1143,7 +1143,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3584,
+   ".sql": 3586,
    ".ts": 3223,
    ".tsx": 2057,
    ".mjs": 464,
@@ -73835,6 +73835,24 @@
     "raises": [],
     "tables": []
    },
+   "fn_spot_stock_fast_sync": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261201060001_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_sid CONSTANT uuid := 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'; v_vss int := 0; v_variants int := 0; v_fixed int := 0; BEGIN IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_fast_sync')::bigint) THEN RETURN jsonb_build_object('skipped','lock_ocupado','synced_at',now()); END IF; WITH bronze AS ( SELECT spr.supplier_sku AS sku, COALESCE((spr.stock_data->>'Quantity')::int,0) AS qty, NULLIF(spr.stock_data->>'NextQuantity1','')::int AS nq1, NULLIF(spr.stock_data->>'NextDate1','')::date AS nd1, NULLIF(spr.stock_data->>'NextQuantity2','')::int AS nq2, NULLIF(spr.stock_data->>'NextDate2','')::date AS nd2, NULLIF(spr.stock_data->>'NextQuantity3','')::int AS nq3, NULLIF(spr.stock_data-> …",
+    "raises": [],
+    "tables": [
+     "b",
+     "bronze",
+     "product_variants",
+     "products",
+     "supplier_products_raw",
+     "variant_supplier_sources"
+    ]
+   },
    "admin_revoke_user_sessions": {
     "args": "_user_id uuid",
     "returns": "void",
@@ -93669,6 +93687,7 @@
    "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
    "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
    "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
+   "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93848,6 +93867,7 @@
    "supabase/rollbacks/20261201050003_rollback.sql",
    "supabase/rollbacks/20261201050004_rollback.sql",
    "supabase/rollbacks/20261201050005_rollback.sql",
+   "supabase/rollbacks/20261201060001_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -163051,8 +163071,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3166,
-   "lines": 231549,
+   "files": 3167,
+   "lines": 231715,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163150,8 +163170,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 180,
-   "lines": 6454,
+   "files": 181,
+   "lines": 6566,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -233891,6 +233911,10 @@
    {
     "file": "supabase/migrations/20261126030000_perf005_drop_unused_indexes_concurrently.sql",
     "line": "-- pede ACCESS EXCLUSIVE na tabela e o workflow usa lock_timeout=1s; em"
+   },
+   {
+    "file": "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
+    "line": "IF v_bronze_at IS NULL OR v_bronze_at < now() - interval '6 hours' THEN"
    },
    {
     "file": "supabase/rollbacks/20260917100000_rollback.sql",
@@ -364076,6 +364100,24 @@
     "raises": [],
     "tables": []
    },
+   "fn_spot_stock_fast_sync": {
+    "args": "",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261201060001_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_sid CONSTANT uuid := 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'; v_vss int := 0; v_variants int := 0; v_fixed int := 0; BEGIN IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_fast_sync')::bigint) THEN RETURN jsonb_build_object('skipped','lock_ocupado','synced_at',now()); END IF; WITH bronze AS ( SELECT spr.supplier_sku AS sku, COALESCE((spr.stock_data->>'Quantity')::int,0) AS qty, NULLIF(spr.stock_data->>'NextQuantity1','')::int AS nq1, NULLIF(spr.stock_data->>'NextDate1','')::date AS nd1, NULLIF(spr.stock_data->>'NextQuantity2','')::int AS nq2, NULLIF(spr.stock_data->>'NextDate2','')::date AS nd2, NULLIF(spr.stock_data->>'NextQuantity3','')::int AS nq3, NULLIF(spr.stock_data-> …",
+    "raises": [],
+    "tables": [
+     "b",
+     "bronze",
+     "product_variants",
+     "products",
+     "supplier_products_raw",
+     "variant_supplier_sources"
+    ]
+   },
    "admin_revoke_user_sessions": {
     "args": "_user_id uuid",
     "returns": "void",
@@ -378216,6 +378258,7 @@
    "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
    "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
    "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
+   "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -378623,6 +378666,7 @@
    "fn_spot_process_ref",
    "fn_spot_reconcile_variant_to_legacy",
    "fn_spot_silver_enrich",
+   "fn_spot_stock_fast_sync",
    "fn_spot_variant_repl_enrich",
    "fn_spr_requeue_failed",
    "fn_sre_set_updated_at",
@@ -561148,6 +561192,14 @@
    "lines": 76,
    "uses_service_role": true
   },
+  "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql": {
+   "path": "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
+   "lines": 166,
+   "temporal": [
+    "IF v_bronze_at IS NULL OR v_bronze_at < now() - interval '6 hours' THEN"
+   ],
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -561892,6 +561944,10 @@
   "supabase/rollbacks/20261201050005_rollback.sql": {
    "path": "supabase/rollbacks/20261201050005_rollback.sql",
    "lines": 9
+  },
+  "supabase/rollbacks/20261201060001_rollback.sql": {
+   "path": "supabase/rollbacks/20261201060001_rollback.sql",
+   "lines": 112
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -587733,10 +587789,21 @@
   }
  },
  "git": {
-  "sha": "be9ad37f5fdc2a08e55e3922ac4728e8c731bf00",
+  "sha": "bdadb4a2aaf0d35d502b4491c37a3b7982afc8ef",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "bdadb4a",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(stock): sync SPOT falha quando o bronze está velho em vez de carimbar agora (#4328)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
+     "supabase/rollbacks/20261201060001_rollback.sql"
+    ]
+   },
    {
     "sha": "be9ad37",
     "date": "2026-12-01",
@@ -588049,21 +588116,12 @@
      "src/hooks/kit-builder/useKitBuilderPageState.ts",
      "tests/hooks/useKitBuilderPageState.quantity.test.tsx"
     ]
-   },
-   {
-    "sha": "23dcd58",
-    "date": "2026-11-30",
-    "author": "adm01-debug",
-    "subject": "fix(test): reabilita SidebarFocusVisible.test.ts (#4280)",
-    "files": [
-     "src/components/layout/sidebar/__tests__/SidebarFocusVisible.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    15
+    16
    ],
    [
     "src/components/ui/FocusTrap.tsx",
@@ -588084,6 +588142,14 @@
    [
     ".security/policies-baseline.json",
     2
+   ],
+   [
+    "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261201060001_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
@@ -588131,14 +588197,6 @@
    ],
    [
     "supabase/rollbacks/20261201050002_rollback.sql",
-    1
-   ],
-   [
-    "tests/pages/quote-view/root-quote-helpers.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
     1
    ]
   ]

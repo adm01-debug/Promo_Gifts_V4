@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `be9ad37f5f` · branch `main` · 2026-12-01 06:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bdadb4a2aa` · branch `main` · 2026-12-01 06:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 876 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 877 arquivo(s)
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/full-op-diagnostics/index.ts`
 - `supabase/functions/generate-blurhashes/index.ts`
 - `supabase/functions/generate-mockup/index.ts`
-- … +726 (lista completa em `context.json`)
+- … +727 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -806,6 +806,7 @@
 - `fn_spot_process_ref`
 - `fn_spot_reconcile_variant_to_legacy`
 - `fn_spot_silver_enrich`
+- `fn_spot_stock_fast_sync`
 - `fn_spot_variant_repl_enrich`
 - `fn_spr_requeue_failed`
 - `fn_sre_set_updated_at`
