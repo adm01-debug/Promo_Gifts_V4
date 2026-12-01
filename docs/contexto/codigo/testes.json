@@ -19049,13 +19049,13 @@
   {
    "arquivo": "tests/hooks/useKitBuilderQueries.test.ts",
    "tipo": "unit",
-   "linhas": 436,
+   "linhas": 474,
    "testa": [
     "src/hooks/kit-builder/useKitBuilderQueries.ts",
     "src/lib/db/postgrest.ts",
     "src/lib/kit-builder/index.ts"
    ],
-   "casos": 13
+   "casos": 15
   },
   {
    "arquivo": "tests/hooks/useKitBuilderTransformers.test.ts",

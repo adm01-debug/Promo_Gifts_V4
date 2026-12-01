@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cd12e8a3ec` · branch `main` · 2026-12-01 10:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ec294f7784` · branch `main` · 2026-12-01 11:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5984,6 +5984,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `SNAPSHOT_WINDOW_DAYS` | `180` | `src/hooks/inventory/useSupplierReliability.ts` |
 | `AUTO_SAVE_DELAY_MS` | `5000` | `src/hooks/kit-builder/useKitAutoSave.ts` |
 | `PRODUCT_PAGE_SIZE` | `200` | `src/hooks/kit-builder/useKitBuilderQueries.ts` |
+| `PAGE_CONCURRENCY` | `6` | `src/hooks/kit-builder/useKitBuilderQueries.ts` |
 | `KIT_COMMENTS_FALLBACK_REFETCH_MS` | `45` | `src/hooks/kit-builder/useKitCollaboration.ts` |
 | `BUFFER_DAYS` | `3` | `src/hooks/kit-builder/useKitStockForecast.ts` |
 | `STOCK_PAGE_SIZE` | `500` | `src/hooks/kit-builder/useKitStockValidation.ts` |
@@ -6005,8 +6006,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `NOVELTY_DISPLAY_WINDOW_DAYS` | `30` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_FRESH_DAYS` | `5` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_EXPIRING_SOON_DAYS` | `7` | `src/hooks/products/novelty-core.ts` |
-| `ITEMS_PER_PAGE` | `500` | `src/hooks/products/useCatalogState.helpers.ts` |
-| … +457 linhas — lista completa em `context.json` | | |
+| … +458 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6922,7 +6922,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24359 testes em 2430 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24361 testes em 2430 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|

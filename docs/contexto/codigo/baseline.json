@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cd12e8a3ecaef7c0512e84fd65ec98675da8c803",
+  "commit": "ec294f7784e62119e0e6b12186ebbba4af9a162c",
   "branch": "main",
-  "data_commit": "2026-12-01T07:00:24-03:00",
+  "data_commit": "2026-12-01T08:26:22-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ec294f7",
+    "data": "2026-12-01",
+    "assunto": "fix(kit): itens do Kit Builder carregam as páginas do catálogo em paralelo (#4378)"
+   },
    {
     "sha": "cd12e8a",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "82561ac",
     "data": "2026-12-01",
     "assunto": "fix(edge-fn): fetchWithBreaker bloqueia SSRF e revalida cada redirect (#4320)"
-   },
-   {
-    "sha": "cf3cbd3",
-    "data": "2026-12-01",
-    "assunto": "fix(kit): preço do kit usa só sale_price, sem fallback para base_price (#4322)"
    }
   ],
-  "arquivos_mudados_7d": 503,
+  "arquivos_mudados_7d": 504,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11530,
   "arquivos_codigo": 5776,
-  "linhas_codigo": 1096354,
+  "linhas_codigo": 1096408,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1976,7 +1976,7 @@
   },
   "src/hooks": {
    "arquivos": 529,
-   "linhas": 96115
+   "linhas": 96131
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2152,7 +2152,7 @@
   },
   "tests/hooks": {
    "arquivos": 171,
-   "linhas": 28052
+   "linhas": 28090
   },
   "tests/integration": {
    "arquivos": 11,

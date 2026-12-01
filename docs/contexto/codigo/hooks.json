@@ -10281,7 +10281,7 @@
     "useKitBuilderQueries",
     "useKitComponentPrintAreas"
    ],
-   "linhas": 395,
+   "linhas": 411,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],
