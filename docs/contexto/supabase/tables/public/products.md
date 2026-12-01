@@ -452,6 +452,7 @@ BACKLOG:
 | trg_extract_materials_from_name | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_trigger_extract_materials_from_name |
 | trg_fill_supplier_subtype | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_trigger_fill_supplier_subtype |
 | trg_limpar_nome_produto | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trigger_limpar_nome_produto |
+| trg_log_price_change_products | AFTER | UPDATE | ROW | enabled | public.fn_log_price_change |
 | trg_product_automation | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_trigger_product_automation |
 | trg_product_status_sync_category_count | AFTER | UPDATE | ROW | enabled | public.fn_trigger_product_status_sync_category_count |
 | trg_products_auto_materials | AFTER | UPDATE | ROW | enabled | public.trg_auto_process_product_materials |

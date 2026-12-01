@@ -161948,7 +161948,7 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261128140000_price_history_trigger_and_read_access.sql",
+              "file": "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
               "hits": 5
             }
           ],
@@ -161956,16 +161956,17 @@
           "cron": [],
           "db": [],
           "triggers": [
-            "public.product_variants.trg_log_price_change"
+            "public.product_variants.trg_log_price_change",
+            "public.products.trg_log_price_change_products"
           ],
           "views": []
         },
-        "comment": "Registra automaticamente alterações de preço no histórico",
+        "comment": "Registra alterações de preço/custo em price_history. Válido como trigger em products (grava por variante) e em product_variants (no-op, pois a variante não tem coluna de preço).",
         "config": [
-          "search_path=public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "bfd4c10a16ef03b7",
+        "definition_sha": "62af6d6d8574aeab",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -161976,7 +161977,7 @@
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -201328,6 +201329,12 @@
           "table": "pipeline_run_log"
         },
         {
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "price_history"
+        },
+        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -204146,6 +204153,12 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "v_pipeline_progress"
+        },
+        {
+          "grantee": "anon",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "v_price_history_safe"
         },
         {
           "grantee": "authenticated",
@@ -243064,6 +243077,12 @@
         "name": "remove_pg_temp_mcp_kv",
         "statements": null,
         "version": "20261129030000"
+      },
+      {
+        "name": "price_history_trigger_and_read_access",
+        "statements": 13,
+        "statements_sha": "bdf320bbae07ffc2",
+        "version": "20261201000849"
       }
     ],
     "policies": [
@@ -249337,6 +249356,19 @@
         "schema": "public",
         "table": "price_history",
         "using": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'dev'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'supervisor'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'manager'::app_role))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "catalog_read_price_history",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "anon",
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "price_history",
+        "using": "((change_type)::text = 'manual_adjustment'::text)",
         "with_check": null
       },
       {
@@ -256135,11 +256167,6 @@
         {
           "publication": "supabase_realtime_messages_publication",
           "schema": "realtime",
-          "table": "messages_2026_11_27"
-        },
-        {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
           "table": "messages_2026_11_28"
         },
         {
@@ -256166,6 +256193,11 @@
           "publication": "supabase_realtime_messages_publication",
           "schema": "realtime",
           "table": "messages_2026_12_03"
+        },
+        {
+          "publication": "supabase_realtime_messages_publication",
+          "schema": "realtime",
+          "table": "messages_2026_12_04"
         }
       ]
     },
@@ -266286,7 +266318,7 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_log_price_change AFTER UPDATE ON product_variants FOR EACH ROW EXECUTE FUNCTION fn_log_price_change()",
+        "definition": "CREATE TRIGGER trg_log_price_change AFTER UPDATE ON product_variants FOR EACH ROW WHEN (old.updated_at IS DISTINCT FROM new.updated_at) EXECUTE FUNCTION fn_log_price_change()",
         "events": "UPDATE",
         "function": "public.fn_log_price_change",
         "level": "ROW",
@@ -266614,6 +266646,17 @@
         "status": "enabled",
         "table": "products",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_log_price_change_products AFTER UPDATE OF sale_price, cost_price ON products FOR EACH ROW EXECUTE FUNCTION fn_log_price_change()",
+        "events": "UPDATE",
+        "function": "public.fn_log_price_change",
+        "level": "ROW",
+        "name": "trg_log_price_change_products",
+        "schema": "public",
+        "status": "enabled",
+        "table": "products",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER trg_product_automation AFTER INSERT OR UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(NULLIF(current_setting('app.bulk_import_mode'::text, true), ''::text)::boolean, false)) EXECUTE FUNCTION fn_trigger_product_automation()",

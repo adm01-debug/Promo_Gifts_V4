@@ -3053,3 +3053,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261129010000 | [mockup_assets_leitura_por_dono](migrations/20261129010000_mockup_assets_leitura_por_dono.sql) | 0 |
 | 20261129020000 | [saved_stock_views_role_authenticated](migrations/20261129020000_saved_stock_views_role_authenticated.sql) | 0 |
 | 20261129030000 | [remove_pg_temp_mcp_kv](migrations/20261129030000_remove_pg_temp_mcp_kv.sql) | 0 |
+| 20261201000849 | [price_history_trigger_and_read_access](migrations/20261201000849_price_history_trigger_and_read_access.sql) | 13 |

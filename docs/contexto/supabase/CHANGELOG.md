@@ -2,6 +2,17 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 00:53 UTC
+
+- **functions** alterado (1): `public.fn_log_price_change()`
+- **grants** adicionado (2): `public.price_history:anon`, `public.v_price_history_safe:anon`
+- **migrations** adicionado (1): `20261201000849_price_history_trigger_and_read_access`
+- **policies (RLS)** adicionado (1): `public.price_history.catalog_read_price_history`
+- **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages_2026_12_04`
+- **realtime** removido (1): `supabase_realtime_messages_publication:realtime.messages_2026_11_27`
+- **triggers** adicionado (1): `public.products.trg_log_price_change_products`
+- **triggers** alterado (1): `public.product_variants.trg_log_price_change`
+
 ## 2026-11-30 10:19 UTC
 
 - **migrations** alterado (1): `20261128120000_drop_public_read_component_media`
