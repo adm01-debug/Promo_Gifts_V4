@@ -2,16 +2,36 @@ CREATE OR REPLACE FUNCTION public.fn_spot_stock_fast_sync()
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_sid      CONSTANT uuid := 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0';
   v_vss      int := 0;
   v_variants int := 0;
   v_fixed    int := 0;
+  v_bronze_at timestamptz;
 BEGIN
   IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_fast_sync')::bigint) THEN
     RETURN jsonb_build_object('skipped','lock_ocupado','synced_at',now());
+  END IF;
+
+  -- GUARD bronze velho: sem escrita de estoque SPOT no bronze nas últimas 6h,
+  -- não regrava VSS/Gold com now() nem marca sucesso: a exceção faz
+  -- fn_cron_safe_run/pg_cron registrarem a falha do job.
+  -- Carimbos de escrita: stock_synced_at (upsert_supplier_stock_raw,
+  -- fn_import_stock_from_spot) e stock_data->>'_updated_at'
+  -- (fn_upsert_stocks_bulk_spot, usado pelo n8n "SPOT - ATUALIZAÇÃO ESTOQUE").
+  SELECT GREATEST(
+           max(stock_synced_at),
+           max(CASE WHEN stock_data->>'_updated_at' ~ '^\d{4}-\d{2}-\d{2}'
+                    THEN (stock_data->>'_updated_at')::timestamptz END))
+    INTO v_bronze_at
+    FROM supplier_products_raw
+   WHERE supplier_id=v_sid AND stock_data IS NOT NULL AND stock_data?'Quantity';
+  IF v_bronze_at IS NULL OR v_bronze_at < now() - interval '6 hours' THEN
+    RAISE EXCEPTION 'fn_spot_stock_fast_sync: estoque SPOT no bronze desatualizado (ultima escrita: %, limite 6h) — feed SPOT (n8n) parado; nada foi regravado', COALESCE(v_bronze_at::text,'nunca')
+      USING ERRCODE = 'P0001',
+            HINT = 'Reativar o feed de estoque SPOT no n8n (workflow xOzV2EOv3uJUgKyJ) e conferir que ele grava no bronze.';
   END IF;
 
   -- PASSO 1: Bronze → VSS (6 janelas brutas, sem filtro — auditoria)

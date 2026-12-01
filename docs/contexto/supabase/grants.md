@@ -341,8 +341,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.login_attempts | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.login_attempts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_duplicate_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.magazine_items | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.magazine_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_items | authenticated | REFERENCES, SELECT, TRIGGER |
+| public.magazine_items | service_role | REFERENCES, SELECT, TRIGGER |
 | public.magazine_public_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magazine_public_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_public_view_events | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -365,8 +365,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.magazine_templates_catalog | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_view_rollup_watermark | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magazine_view_rollup_watermark | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.magazines | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.magazines | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazines | authenticated | REFERENCES, SELECT, TRIGGER |
+| public.magazines | service_role | REFERENCES, SELECT, TRIGGER |
 | public.magic_up_brand_kits | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magic_up_brand_kits | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magic_up_campaigns | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |

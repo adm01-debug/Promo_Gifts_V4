@@ -58,15 +58,15 @@
 
 ## Policies (RLS)
 
-### `magazine_items_via_owner_or_org`
+### `magazine_items_select_owner_or_org`
 
 | campo | valor |
 |---|---|
-| comando | ALL |
+| comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(EXISTS ( SELECT 1    FROM magazines m   WHERE ((m.id = magazine_items.magazine_id) AND ((m.owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR ((m.organization_id IS NOT NULL) AND (EXISTS ( SELECT 1            FROM organization_members om           WHERE ((om.organization_id = m.organization_id) AND (om.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))))))` |
-| WITH CHECK | `(EXISTS ( SELECT 1    FROM magazines m   WHERE ((m.id = magazine_items.magazine_id) AND (m.owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))` |
+| USING | `(EXISTS ( SELECT 1    FROM magazines m   WHERE ((m.id = magazine_items.magazine_id) AND ((m.owner_id = ( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((m.organization_id IS NOT NULL) AND (EXISTS ( SELECT 1            FROM organization_members om           WHERE ((om.organization_id = m.organization_id) AND (om.user_id = ( SELECT auth.uid() AS uid))))))))))` |
+| WITH CHECK |  |
 
 
 ## Triggers
@@ -80,5 +80,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | REFERENCES, SELECT, TRIGGER |
+| service_role | REFERENCES, SELECT, TRIGGER |

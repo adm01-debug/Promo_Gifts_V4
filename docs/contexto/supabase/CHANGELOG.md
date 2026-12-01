@@ -2,6 +2,18 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-01 07:30 UTC
+
+- **colunas** adicionado (1): `public.generated_mockups.deleted_at`
+- **functions** adicionado (1): `public.fn_generated_mockups_guard_approval()`
+- **functions** alterado (28): `public.create_kit_quote_transactional(_request_id uuid, _quote jsonb, _items jsonb)`, `public.create_quote_transactional(_quote jsonb, _items jsonb)`, `public.fn_check_item_fits(p_packaging_id uuid, p_product_id uuid, p_current_used_liters numeric)`, `public.fn_cron_safe_run(p_key bigint, p_sql text, p_timeout_ms integer, p_job_label text)`, `public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)`, `public.fn_spot_stock_fast_sync()`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_supervisor_or_above(_user_id uuid)`, `public.magazine_add_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_items jsonb)`, `public.magazine_add_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_items jsonb)`, `public.magazine_archive_v2(p_magazine_id uuid, p_expected_edit_version bigint)`, `public.magazine_create_v2(p_organization_id uuid, p_title text, p_template_id text)`, `public.magazine_duplicate_atomic(p_source_magazine_id uuid, p_title text)`, `public.magazine_duplicate_v2(p_source_magazine_id uuid, p_expected_edit_version bigint, p_idempotency_key text, p_title text)`, `public.magazine_import_local_v2(p_idempotency_key text, p_payload jsonb)`, `public.magazine_publish_atomic(p_magazine_id uuid)`, `public.magazine_publish_v2(p_magazine_id uuid, p_expected_edit_version bigint)`, `public.magazine_reactivate_v2(p_magazine_id uuid, p_expected_edit_version bigint)`, `public.magazine_remove_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_item_ids uuid[])`, `public.magazine_remove_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_item_ids uuid[])`, `public.magazine_reorder_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_ordered_item_ids uuid[])`, `public.magazine_reorder_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_ordered_item_ids uuid[])`, `public.magazine_restore_v2(p_magazine_id uuid, p_expected_edit_version bigint)`, `public.magazine_soft_delete_v2(p_magazine_id uuid, p_expected_edit_version bigint)`, `public.magazine_unpublish_v2(p_magazine_id uuid, p_expected_edit_version bigint)`, `public.magazine_update_item_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_item_id uuid, p_patch jsonb)`, `public.magazine_update_metadata_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_patch jsonb)`, `public.magazine_update_metadata_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_patch jsonb)`
+- **grants** alterado (4): `public.magazine_items:authenticated`, `public.magazine_items:service_role`, `public.magazines:authenticated`, `public.magazines:service_role`
+- **indexes** adicionado (1): `public.idx_generated_mockups_client_created`
+- **migrations** adicionado (4): `20261201060001_fix_spot_stock_fast_sync_stale_guard`, `20261201060002_kit_quote_server_fit_weight_min_qty`, `20261201060003_magazine_rpc_only_contract`, `20261201060004_generated_mockups_approval_guard`
+- **policies (RLS)** adicionado (1): `public.magazine_items.magazine_items_select_owner_or_org`
+- **policies (RLS)** removido (4): `public.magazine_items.magazine_items_via_owner_or_org`, `public.magazines.magazines_delete`, `public.magazines.magazines_insert`, `public.magazines.magazines_update`
+- **triggers** adicionado (1): `public.generated_mockups.trg_gm_guard_approval`
+
 ## 2026-12-01 06:38 UTC
 
 - **functions** adicionado (1): `public.fn_quotes_block_delete_protected()`

@@ -3065,3 +3065,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261201050003 | [restore_user_roles_audit_trigger](migrations/20261201050003_restore_user_roles_audit_trigger.sql) | 6 |
 | 20261201050004 | [revoke_zapp_catalog_stats_authenticated](migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql) | 3 |
 | 20261201050005 | [quotes_block_delete_approved_converted](migrations/20261201050005_quotes_block_delete_approved_converted.sql) | 3 |
+| 20261201060001 | [fix_spot_stock_fast_sync_stale_guard](migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql) | 1 |
+| 20261201060002 | [kit_quote_server_fit_weight_min_qty](migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql) | 6 |
+| 20261201060003 | [magazine_rpc_only_contract](migrations/20261201060003_magazine_rpc_only_contract.sql) | 21 |
+| 20261201060004 | [generated_mockups_approval_guard](migrations/20261201060004_generated_mockups_approval_guard.sql) | 6 |

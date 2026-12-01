@@ -56,6 +56,7 @@
 | 36 | `client_name` | `text` | sim |  |  |  |
 | 37 | `logo_rotation` | `numeric` | sim | `0` |  |  |
 | 38 | `logo_scale` | `numeric` | sim | `100` |  |  |
+| 39 | `deleted_at` | `timestamp with time zone` | sim |  |  |  |
 
 
 ## Constraints
@@ -84,6 +85,7 @@
 |---|---|---|---|---|---|---|
 | generated_mockups_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX generated_mockups_pkey ON public.generated_mockups USING btree (id)` |
 | idx_generated_mockups_approved_by_user_id | btree | approved_by_user_id | não | sim |  | `CREATE INDEX idx_generated_mockups_approved_by_user_id ON public.generated_mockups USING btree (approved_by_user_id)` |
+| idx_generated_mockups_client_created | btree | client_id, created_at | não | sim |  | `CREATE INDEX idx_generated_mockups_client_created ON public.generated_mockups USING btree (client_id, created_at DESC)` |
 | idx_generated_mockups_job_id | btree | job_id | não | sim |  | `CREATE INDEX idx_generated_mockups_job_id ON public.generated_mockups USING btree (job_id)` |
 | idx_generated_mockups_product_id | btree | product_id | não | sim |  | `CREATE INDEX idx_generated_mockups_product_id ON public.generated_mockups USING btree (product_id)` |
 | idx_generated_mockups_technique_id | btree | technique_id | não | sim |  | `CREATE INDEX idx_generated_mockups_technique_id ON public.generated_mockups USING btree (technique_id)` |
@@ -137,6 +139,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_gm_guard_approval | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_generated_mockups_guard_approval |
 | trg_gm_update_job_progress | AFTER | INSERT | ROW | enabled | public.update_mockup_job_progress |
 | trg_gm_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_set_updated_at |
 

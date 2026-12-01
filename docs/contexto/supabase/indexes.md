@@ -349,6 +349,7 @@ Uso e tamanho em `stats.md`.
 | public.frontend_telemetry | idx_fk_frontend_telemetry_user_id | btree | user_id | não | sim |  |
 | public.generated_mockups | generated_mockups_pkey | btree | id | sim | sim |  |
 | public.generated_mockups | idx_generated_mockups_approved_by_user_id | btree | approved_by_user_id | não | sim |  |
+| public.generated_mockups | idx_generated_mockups_client_created | btree | client_id, created_at | não | sim |  |
 | public.generated_mockups | idx_generated_mockups_job_id | btree | job_id | não | sim |  |
 | public.generated_mockups | idx_generated_mockups_product_id | btree | product_id | não | sim |  |
 | public.generated_mockups | idx_generated_mockups_technique_id | btree | technique_id | não | sim |  |

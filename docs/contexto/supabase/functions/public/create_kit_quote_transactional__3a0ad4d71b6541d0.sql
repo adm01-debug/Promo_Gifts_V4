@@ -15,6 +15,22 @@ DECLARE
   _artwork_urls jsonb;
   _updated_count integer;
   _server_total numeric(14,2);
+  -- Revalidação física (KM2-099) e pedido mínimo
+  _box_id uuid;
+  _box_max_weight_kg numeric;
+  _kit_count integer;
+  _items_weight_g bigint := 0;
+  _item_weight_g integer;
+  _used_liters numeric := 0;
+  _fit record;
+  _line_volume numeric;
+  _line_product_id uuid;
+  _line_name text;
+  _line_qty integer;
+  _per_kit_qty integer;
+  _min_qty integer;
+  _violations text[] := '{}';
+  _min_violations text[] := '{}';
 BEGIN
   IF _actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote'
@@ -70,7 +86,102 @@ BEGIN
 
   -- P0: preço conferido contra o catálogo antes de qualquer escrita. Recusa
   -- aqui aborta a transação, então nenhum orçamento parcial fica gravado.
+  -- Também garante que todo produto existe e está ativo antes das checagens
+  -- abaixo.
   _server_total := public.fn_kit_quote_assert_server_price(_quote, _items);
+
+  -- ------------------------------------------------------------------
+  -- KM2-099: revalidação física do kit montado + pedido mínimo por item.
+  -- A caixa entra como linha com product_type='packaging' (sort_order=0 no
+  -- front) e quantidade = número de kits; os itens vêm em seguida com
+  -- quantidade = item.quantity x número de kits. Encaixe e peso valem para
+  -- UM kit (mesma regra de validateKitFitsForQuote e summarizeKitWeight);
+  -- o pedido mínimo vale para a quantidade total da linha (mesma regra de
+  -- validateKitMinQuantityForQuote, caixa fora).
+  -- ------------------------------------------------------------------
+
+  -- 1) Caixa (primeira linha packaging), carga útil e número de kits.
+  SELECT p.id, p.box_weight_kg,
+         greatest(1, coalesce(nullif(j.item->>'quantity','')::integer, 1))
+    INTO _box_id, _box_max_weight_kg, _kit_count
+    FROM jsonb_array_elements(_items) AS j(item)
+    JOIN public.products p ON p.id = nullif(j.item->>'product_id','')::uuid
+   WHERE p.product_type = 'packaging'
+   ORDER BY coalesce(nullif(j.item->>'sort_order','')::integer, 0)
+   LIMIT 1;
+
+  _kit_count := coalesce(_kit_count, 1);
+
+  -- 2) Linha a linha, na ordem do payload.
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(_items)
+  LOOP
+    _line_product_id := nullif(_item->>'product_id','')::uuid;
+    _line_name := coalesce(_item->>'product_name','Item');
+    _line_qty := greatest(1, coalesce(nullif(_item->>'quantity','')::integer, 1));
+    IF _line_product_id IS NULL OR _line_product_id IS NOT DISTINCT FROM _box_id THEN
+      CONTINUE;
+    END IF;
+    _per_kit_qty := greatest(1, ceil(_line_qty::numeric / _kit_count)::integer);
+
+    -- Pedido mínimo: mesma fonte que o cliente (vw_products_min_quantity).
+    SELECT coalesce(v.effective_min_quantity, 1)
+      INTO _min_qty
+      FROM public.vw_products_min_quantity v
+     WHERE v.id = _line_product_id;
+    IF coalesce(_min_qty, 1) > 1 AND _line_qty < _min_qty THEN
+      _min_violations := array_append(_min_violations,
+        format('%s (mín. %s, pedido %s)', _line_name, _min_qty, _line_qty));
+    END IF;
+
+    -- Peso: a caixa é o limite, não soma. Só soma peso conhecido (>0).
+    SELECT max(p.weight_g)
+      INTO _item_weight_g
+      FROM public.products p
+     WHERE p.id = _line_product_id;
+    IF _item_weight_g IS NOT NULL AND _item_weight_g > 0 THEN
+      _items_weight_g := _items_weight_g + (_item_weight_g::bigint * _per_kit_qty::bigint);
+    END IF;
+
+    -- Encaixe: mesmo loop sequencial do cliente; falha comprovada bloqueia.
+    IF _box_id IS NOT NULL THEN
+      SELECT * INTO _fit
+        FROM public.fn_check_item_fits(_box_id, _line_product_id, _used_liters);
+      _line_volume := coalesce(_fit.product_volume, 0) * _per_kit_qty;
+      IF _fit.fits = FALSE
+         OR (_per_kit_qty > 1 AND _fit.fits IS NOT NULL
+             AND (_used_liters + _line_volume) > coalesce(_fit.packaging_volume, 0)) THEN
+        _violations := array_append(_violations,
+          format('%s (cabe: %s, volume: %sL)',
+                 _line_name,
+                 coalesce(_fit.fits::text, 'sem dados'),
+                 round(coalesce(_line_volume,0), 2)));
+      END IF;
+      _used_liters := _used_liters + _line_volume;
+    END IF;
+  END LOOP;
+
+  IF cardinality(_min_violations) > 0 THEN
+    RAISE EXCEPTION 'Quantidade abaixo do mínimo em % item(ns): %. Ajuste as quantidades antes de criar o orçamento.',
+      cardinality(_min_violations), array_to_string(_min_violations, '; ')
+      USING ERRCODE = '23514';
+  END IF;
+
+  -- Violação comprovada de encaixe: rejeita (fail-closed p/ violação
+  -- determinística; dados ausentes seguem fail-open como no front).
+  IF _box_id IS NOT NULL AND cardinality(_violations) > 0 THEN
+    RAISE EXCEPTION 'Kit nao cabe fisicamente na embalagem selecionada (KM2-099): %',
+      array_to_string(_violations, '; ')
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  -- Sobrepeso comprovado (maxWeight = box_weight_kg*1000, mesma regra do front).
+  IF _box_max_weight_kg IS NOT NULL AND _box_max_weight_kg > 0
+     AND _items_weight_g > round(_box_max_weight_kg * 1000)::bigint THEN
+    RAISE EXCEPTION 'Peso dos itens (% kg) excede a carga util da caixa (% kg) (KM2-099)',
+      round(_items_weight_g / 1000.0, 1), round(_box_max_weight_kg, 1)
+      USING ERRCODE = 'P0001';
+  END IF;
 
   SELECT * INTO _quote_result
   FROM public.create_quote_transactional(_quote, _items);

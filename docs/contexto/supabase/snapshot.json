@@ -21327,6 +21327,19 @@
       },
       {
         "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "deleted_at",
+        "nullable": true,
+        "position": 39,
+        "schema": "public",
+        "table": "generated_mockups",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
         "identity": null,
@@ -147571,20 +147584,24 @@
             {
               "file": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+              "hits": 6
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
           "views": []
         },
-        "comment": "Idempotent Kit Maker quote writer; persists Kit context, artwork URLs and the selected catalog variant, and refuses payloads whose prices disagree with the product catalog.",
+        "comment": "Idempotent Kit Maker quote writer; persists Kit context, artwork URLs and the selected catalog variant, refuses payloads whose prices disagree with the product catalog, revalidates per-kit fit/weight in the box (KM2-099) and the minimum order quantity per item.",
         "config": [
           "search_path=pg_catalog, public"
         ],
         "definition": null,
-        "definition_sha": "f3319505de268533",
+        "definition_sha": "4883e8be53dae923",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -147757,9 +147774,13 @@
             {
               "file": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 12,
+          "code_total_files": 13,
           "cron": [],
           "db": [
             "public.create_kit_quote_transactional",
@@ -154067,11 +154088,17 @@
             {
               "file": "supabase/migrations/20261121203000_kit_maker_server_revalidation.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
-          "db": [],
+          "db": [
+            "public.create_kit_quote_transactional"
+          ],
           "triggers": [],
           "views": []
         },
@@ -155452,7 +155479,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 31,
+          "code_total_files": 32,
           "cron": [
             "204:sync-is-stockout-universal",
             "205:auto-block-offenders",
@@ -158642,6 +158669,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.generated_mockups.trg_gm_guard_approval"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "a67bf5b481df27cb",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_generated_mockups_guard_approval",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20260618154511_fix_c_fn_get_all_leaf_categories.sql",
               "hits": 1
             },
@@ -161791,9 +161855,13 @@
             {
               "file": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.create_kit_quote_transactional"
@@ -172181,10 +172249,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "ce9349c09917115e",
+        "definition_sha": "09da0ca6a5887563",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -184112,7 +184180,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 190,
+          "code_total_files": 191,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -186284,7 +186352,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 46,
+          "code_total_files": 47,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -186294,6 +186362,7 @@
             "public.can_view_telemetry",
             "public.clear_user_token_revocations",
             "public.enable_step_up_for_user",
+            "public.fn_generated_mockups_guard_approval",
             "public.fn_get_rupture_alerts",
             "public.fn_get_supplier_reliability",
             "public.fn_quotes_validate_discount",
@@ -187125,8 +187194,13 @@
       {
         "args": "p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_items jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187138,7 +187212,7 @@
         ],
         "definition": null,
         "definition_sha": "ec5f504cf1c2f798",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -187159,9 +187233,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187198,9 +187276,13 @@
             {
               "file": "supabase/migrations/20260909200000_magazine_hardening_v2.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.magazine_import_local_v2"
@@ -187373,9 +187455,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187404,8 +187490,13 @@
       {
         "args": "p_source_magazine_id uuid, p_title text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187417,7 +187508,7 @@
         ],
         "definition": null,
         "definition_sha": "9c1f2a5a7aa65e08",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -187442,9 +187533,13 @@
             {
               "file": "supabase/migrations/20260916201000_e19_comment_rls_deny_intentional.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187546,9 +187641,13 @@
             {
               "file": "supabase/functions/magazine-import-local/logic.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187698,8 +187797,13 @@
       {
         "args": "p_magazine_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187711,7 +187815,7 @@
         ],
         "definition": null,
         "definition_sha": "c53e59eb19c7adc4",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -187732,9 +187836,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187767,9 +187875,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187798,8 +187910,13 @@
       {
         "args": "p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_item_ids uuid[]",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187811,7 +187928,7 @@
         ],
         "definition": null,
         "definition_sha": "7deb3549992888a4",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -187832,9 +187949,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187863,8 +187984,13 @@
       {
         "args": "p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_ordered_item_ids uuid[]",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187876,7 +188002,7 @@
         ],
         "definition": null,
         "definition_sha": "0caa3055e4db6789",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -187897,9 +188023,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -187932,9 +188062,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188006,9 +188140,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188041,9 +188179,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188076,9 +188218,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188107,8 +188253,13 @@
       {
         "args": "p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_patch jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188120,7 +188271,7 @@
         ],
         "definition": null,
         "definition_sha": "49ddd4063dcefcb7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -188141,9 +188292,13 @@
             {
               "file": "src/services/magazineService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -200640,13 +200795,13 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER",
           "schema": "public",
           "table": "magazine_items"
         },
         {
           "grantee": "service_role",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER",
           "schema": "public",
           "table": "magazine_items"
         },
@@ -200784,13 +200939,13 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER",
           "schema": "public",
           "table": "magazines"
         },
         {
           "grantee": "service_role",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "privileges": "REFERENCES, SELECT, TRIGGER",
           "schema": "public",
           "table": "magazines"
         },
@@ -211180,6 +211335,21 @@
         "is_valid": true,
         "method": "btree",
         "name": "idx_generated_mockups_approved_by_user_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "generated_mockups"
+      },
+      {
+        "columns": [
+          "client_id",
+          "created_at"
+        ],
+        "definition": "CREATE INDEX idx_generated_mockups_client_created ON public.generated_mockups USING btree (client_id, created_at DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_generated_mockups_client_created",
         "predicate": null,
         "schema": "public",
         "table": "generated_mockups"
@@ -243577,6 +243747,30 @@
         "statements": 3,
         "statements_sha": "3543736ffc366857",
         "version": "20261201050005"
+      },
+      {
+        "name": "fix_spot_stock_fast_sync_stale_guard",
+        "statements": 1,
+        "statements_sha": "1632f189e3bfdddc",
+        "version": "20261201060001"
+      },
+      {
+        "name": "kit_quote_server_fit_weight_min_qty",
+        "statements": 6,
+        "statements_sha": "49b5ae3aa355d8bb",
+        "version": "20261201060002"
+      },
+      {
+        "name": "magazine_rpc_only_contract",
+        "statements": 21,
+        "statements_sha": "2030c7cffcd52020",
+        "version": "20261201060003"
+      },
+      {
+        "name": "generated_mockups_approval_guard",
+        "statements": 6,
+        "statements_sha": "7197962529c5edb8",
+        "version": "20261201060004"
       }
     ],
     "policies": [
@@ -247712,16 +247906,16 @@
         "with_check": "true"
       },
       {
-        "cmd": "ALL",
-        "name": "magazine_items_via_owner_or_org",
+        "cmd": "SELECT",
+        "name": "magazine_items_select_owner_or_org",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "magazine_items",
-        "using": "(EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_items.magazine_id) AND ((m.owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR ((m.organization_id IS NOT NULL) AND (EXISTS ( SELECT 1\n           FROM organization_members om\n          WHERE ((om.organization_id = m.organization_id) AND (om.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))))))",
-        "with_check": "(EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_items.magazine_id) AND (m.owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))"
+        "using": "(EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_items.magazine_id) AND ((m.owner_id = ( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((m.organization_id IS NOT NULL) AND (EXISTS ( SELECT 1\n           FROM organization_members om\n          WHERE ((om.organization_id = m.organization_id) AND (om.user_id = ( SELECT auth.uid() AS uid))))))))))",
+        "with_check": null
       },
       {
         "cmd": "SELECT",
@@ -248108,30 +248302,6 @@
         "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
       },
       {
-        "cmd": "DELETE",
-        "name": "magazines_delete",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "magazines",
-        "using": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR (owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
-        "with_check": null
-      },
-      {
-        "cmd": "INSERT",
-        "name": "magazines_insert",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "magazines",
-        "using": null,
-        "with_check": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR (owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))"
-      },
-      {
         "cmd": "SELECT",
         "name": "magazines_select",
         "permissive": "PERMISSIVE",
@@ -248142,18 +248312,6 @@
         "table": "magazines",
         "using": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR ((owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (deleted_at IS NULL)) OR ((organization_id IS NOT NULL) AND (deleted_at IS NULL) AND (EXISTS ( SELECT 1\n   FROM organization_members om\n  WHERE ((om.organization_id = magazines.organization_id) AND (om.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))))",
         "with_check": null
-      },
-      {
-        "cmd": "UPDATE",
-        "name": "magazines_update",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "magazines",
-        "using": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR ((owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (deleted_at IS NULL)))",
-        "with_check": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR (owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))"
       },
       {
         "cmd": "INSERT",
@@ -265208,6 +265366,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "frontend_telemetry",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_gm_guard_approval BEFORE INSERT OR UPDATE ON generated_mockups FOR EACH ROW EXECUTE FUNCTION fn_generated_mockups_guard_approval()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.fn_generated_mockups_guard_approval",
+        "level": "ROW",
+        "name": "trg_gm_guard_approval",
+        "schema": "public",
+        "status": "enabled",
+        "table": "generated_mockups",
         "timing": "BEFORE"
       },
       {
