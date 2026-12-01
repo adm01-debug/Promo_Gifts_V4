@@ -2924,6 +2924,12 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 |---|---|---|
 | `20261127010000` | `34db43c6130039f49c6e5e9e81a3df0c2e3ea7bab5d49c136d9d4976f3fa183d` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-11-27 19:33:28 UTC | job post-check da run 46057424376 confirmou a version no ledger | aplicada |
 
+## 2026-12-01 — Kit Maker: servidor confere encaixe, peso e pedido mínimo do orçamento
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261201060002` | `20261201060002_kit_quote_server_fit_weight_min_qty.sql` | `512bd48ffc23d474c44d986707c8e848bb789d62673584ca081ab3ecdcf5ad3c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201060002`, `approved_by=adm01-debug`) após merge da PR. P0 #54/#52/#62 da auditoria 2026-11-28. A `20261128220000` recriou `create_kit_quote_transactional` a partir de um corpo anterior à `20261121203000` (KM2-099) e apagou a revalidação de encaixe/peso (as duas estão no ledger; a definição viva não tem `fn_check_item_fits` nem `box_weight_kg`); o pedido mínimo nunca foi conferido no servidor. A migration recria o wrapper com tudo da `20261128220000` (preço autoritativo, idempotência, tags, artwork_urls, variante) + encaixe/peso por kit + `quantity >= vw_products_min_quantity.effective_min_quantity` por linha (caixa fora, mesma regra de `useKitMinQuantityValidation.ts`). Corrige o bloco KM2-099 original, que multiplicava volume/peso pela quantidade da linha (itens × kits) e recusaria qualquer kit com mais de uma unidade; agora usa quantidade por kit (linha ÷ quantidade da caixa), como o cliente. Revalidado em produção em 2026-12-01: md5 sem CR do wrapper = `6fe71a2fb635feae0bdfff242946c295` (drift guard da migration), SECURITY INVOKER, ACL postgres/authenticated/service_role, `kit_quote_requests` = 0 linhas. Réplica PostgreSQL 16 com `fn_check_item_fits` e `fn_kit_quote_assert_server_price` copiadas de produção: antes, 10 canecas com mínimo 50, garrafa 7 L em caixa 6 L e kit de 2.020 g em caixa de 2 kg eram aceitos; depois, 23514/P0001/P0001; 100 kits válidos, idempotência e preço forjado (23514) iguais; o KM2-099 literal recusava os 100 kits válidos. Drift guard aborta se o corpo vivo mudar. Rollback (`supabase/rollbacks/20261201060002_rollback.sql`, sha256 `93b1595c677c9ab2957dc565cb9ca6c2863d749e2022c15c24d41f35519f9046`) devolve md5 `6fe71a2f…`, igual a produção. |
+
 ## 2026-11-27 — P03: remove `pg_temp` do search_path das SECURITY DEFINER
 
 | version | arquivo | status |
