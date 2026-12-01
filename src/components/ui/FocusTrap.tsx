@@ -48,7 +48,9 @@ export function FocusTrap({
     if (!containerRef.current) return [];
     return Array.from(
       containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-    ).filter((el) => el.offsetParent !== null);
+      // Sentinelas têm tabIndex=0 e casam com o seletor: incluí-las fazia focusFirst() focar a
+      // sentinela inicial (onFocus=focusLast) e entrar em recursão sem fim.
+    ).filter((el) => el.offsetParent !== null && !el.hasAttribute('data-focus-sentinel'));
   }, []);
 
   const focusFirst = useCallback(() => {
@@ -130,6 +132,7 @@ export function FocusTrap({
       <div
         tabIndex={active ? 0 : -1}
         onFocus={focusLast}
+        data-focus-sentinel=""
         style={SENTINEL_STYLE}
         aria-hidden={active ? undefined : true}
       />
@@ -140,6 +143,7 @@ export function FocusTrap({
       <div
         tabIndex={active ? 0 : -1}
         onFocus={focusFirst}
+        data-focus-sentinel=""
         style={SENTINEL_STYLE}
         aria-hidden={active ? undefined : true}
       />
