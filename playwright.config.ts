@@ -55,9 +55,28 @@ export default defineConfig({
   ],
   use: {
     baseURL: externalBaseUrl || 'http://localhost:8080',
-    trace: 'retain-on-failure',
+    // P0 #11 (auditoria 2026-11-28) — trace e video DESLIGADOS no CI.
+    //
+    // `e2e/helpers/auth.ts` faz `passLoc.fill(creds.password)` e o trace do
+    // Playwright guarda o valor do `fill` nos parâmetros da ação. 156 arquivos de
+    // spec chamam `loginAs`, 29 workflows sobem `playwright-report/` como
+    // artefato e este repositório é PÚBLICO: qualquer pessoa baixava o artefato
+    // de um run que falhou e lia a senha do usuário E2E em texto claro.
+    //
+    // `screenshot` fica: o navegador renderiza `type="password"` mascarado, então
+    // a captura não carrega o segredo.
+    //
+    // Para depurar uma falha de E2E: rode a spec localmente (fora do CI o trace
+    // continua `retain-on-failure`, com o mesmo `--trace on` de sempre). NÃO
+    // existe variável de ambiente para religar o trace no CI de propósito — um
+    // interruptor desses reintroduziria o vazamento em um `workflow_dispatch`.
+    // Enquanto o repositório for público, trace de CI e senha real de login não
+    // podem coexistir.
+    //
+    // Guardado por `tests/config/playwright-trace-secrets.test.ts`.
+    trace: process.env.CI ? 'off' : 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    video: process.env.CI ? 'off' : 'retain-on-failure',
     headless: true,
   },
 
