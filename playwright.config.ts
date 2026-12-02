@@ -52,6 +52,12 @@ export default defineConfig({
     ['list'],
     ['github'],
     ['json', { outputFile: 'playwright-report/results.json' }],
+    // Último da lista de propósito. `onExit()` já roda depois de todos os
+    // reporters gravarem, mas deixá-lo por último garante a ordem mesmo se uma
+    // versão futura passar a respeitar a ordem do array. Desligar o trace não
+    // basta: o anexo de contexto de erro do matcher leva a senha para o
+    // relatório. Medição e mecanismo em e2e/reporters/redact-secrets.ts.
+    ['./e2e/reporters/redact-secrets.ts'],
   ],
   use: {
     baseURL: externalBaseUrl || 'http://localhost:8080',

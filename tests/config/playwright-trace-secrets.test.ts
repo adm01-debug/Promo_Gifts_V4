@@ -82,20 +82,44 @@ describe('Playwright: trace/video não vazam segredo em artefato de CI', () => {
     }
   });
 
-  it('não existe interruptor de ambiente que religue trace no CI', () => {
+  it('não existe interruptor de ambiente que religue trace ou video no CI', () => {
     // Um `E2E_TRACE=1` reintroduziria o vazamento num workflow_dispatch. Enquanto
     // o repositório for público, trace de CI e senha real de login não coexistem.
+    //
+    // Varre TODAS as linhas `trace:`/`video:` do arquivo, não só a primeira: uma
+    // segunda linha dentro de um `projects[].use` passaria pela checagem antiga.
     const source = readFileSync(
       path.resolve(import.meta.dirname, '../../playwright.config.ts'),
       'utf8',
     );
-    const traceLine = source
-      .split('\n')
-      .find((line) => /^\s*trace:/.test(line));
+    const lines = source.split('\n').filter((line) => /^\s*(trace|video):/.test(line));
 
-    expect(traceLine, 'linha `trace:` não encontrada em playwright.config.ts').toBeDefined();
-    expect(traceLine).toContain("process.env.CI ? 'off'");
-    // Só `process.env.CI` decide — nenhuma outra variável aparece na expressão.
-    expect(traceLine?.match(/process\.env\.\w+/g)).toEqual(['process.env.CI']);
+    expect(lines.length, 'nenhuma linha `trace:`/`video:` em playwright.config.ts').toBeGreaterThan(
+      0,
+    );
+    for (const line of lines) {
+      const envRefs = line.match(/process\.env\.\w+/g) ?? [];
+      // Ou é um literal ('off'), ou só `process.env.CI` decide.
+      expect(new Set(envRefs), `linha: ${line.trim()}`).toEqual(
+        envRefs.length === 0 ? new Set() : new Set(['process.env.CI']),
+      );
+    }
+  });
+
+  it('o reporter de redação está na lista de reporters', async () => {
+    // Desligar o trace NÃO fecha o vazamento: medido em 2026-12-02 com
+    // Playwright 1.65.1, CI=1, trace off e vídeo off, um teste que falha depois do
+    // `fill` deixa a senha 10 vezes em 4 arquivos de `playwright-report/` e
+    // `test-results/`, pelo aria snapshot que o matcher anexa
+    // (`- textbox: <senha>`). O reporter é o que remove isso antes do upload.
+    process.env.CI = 'true';
+    const config = (await import('../../playwright.config')).default;
+    const reporters = (config.reporter as unknown[]) ?? [];
+    const names = reporters.map((r) => (Array.isArray(r) ? String(r[0]) : String(r)));
+
+    expect(names.some((n) => n.includes('redact-secrets'))).toBe(true);
+    // Por último: `onExit()` já roda depois de todos gravarem, e a posição deixa
+    // a ordem explícita para quem mexer na lista.
+    expect(names[names.length - 1]).toContain('redact-secrets');
   });
 });
