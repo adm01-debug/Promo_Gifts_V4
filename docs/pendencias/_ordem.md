@@ -1,12 +1,93 @@
 # Ordem de execução do backlog (fila priorizada)
 
-1. RP-030 links públicos mortos — ✅ resolvido na main (#2547, 26/10) — verificar só resíduo.
-2. CD-058 LGPD anonymize-user sem gatilho — P1 #18.
-3. KMM-075 filtro "Publicados" Kit Maker — P1 #14.
-4. KM2-096/KM2-099 maxWeight + weight_g=0 — P1 #14 (dinheiro: frete).
-5. RP-021/042-044 dados simulados como reais — P1 #13 (vendedor engana cliente).
-6. KM2-135 preço servidor + pedido mínimo — P0 #8 (dinheiro).
-7. CD-042 painel EMA em /estoque — P1 #17 (2.548 linhas prontas sem tela).
-8. RP-016 Bitrix — P1 #19 (grava em tabelas inexistentes).
-9. MG-003 PDF revista servidor — P1 (5.1 da auditoria).
-10. CD-043..053 órfãos — P2 #24.
+> Reescrita em 2026-12-02 após revalidar os **63 itens P0** da auditoria de 2026-11-28 contra a
+> `main` atual e o banco de produção ao vivo. **A auditoria de 28/11 está desatualizada**: ~25 dos
+> 63 P0 já estavam resolvidos. Evidência item a item em [`_achados-2026-12-02.md`](_achados-2026-12-02.md).
+> A fila anterior (2026-11-20) está em [`_ordem-2026-11-20.md`](_ordem-2026-11-20.md) — seus 10 itens
+> foram reconferidos e o estado de cada um está no fim deste arquivo.
+
+## Em voo — PRs abertas desta sessão, por ordem de merge
+
+A ordem importa: **#4388 destrava as outras**. Com o `Gate 0.5 - Dependency Audit` vermelho, o
+`Gate Final - Deploy Ready` (único required check da `main`) reprova em todas.
+
+| ordem | PR | o que é | depois do merge |
+|---|---|---|---|
+| 1 | #4388 | `minimatch` → `^11.0.8`, `npm audit` zerado | re-rodar os jobs falhos das demais |
+| 2 | #4386 | senha E2E vazando em artefato público (P0 #11) | **rotacionar `E2E_*_PASSWORD` e apagar artefatos antigos** |
+| 3 | #4383 | vazamento cross-tenant de leitura em 3 tabelas de catálogo | aplicar `version=20261130011644` por `db-apply-migration.yml`, depois baseline de policies |
+| 4 | #4384 | preço do orçamento normal validado no servidor (P0 #61) | aplicar `version=20261130013904`; fechar a PR #4254 |
+| 5 | #4387 | desconto somado em vez de subtraído no total do kit | aplicar `version=20261202033000` |
+| 6 | #4391 | veredito das 3 migrations de set/out 2026 (P0 #28) | aplicar nesta ordem: `20260928213000`, `20260928212000`, `20261202040000` — anotando o instante UTC de cada apply (os rollbacks dependem dele) |
+| 7 | #4389 | token do webhook vazando na resposta de erro (10 edges) | deploy por `deploy-edge-functions.yml` cobrindo as 10 funções |
+| 8 | #4390 | rótulo contraditório de "personalização concluída" | — |
+| 9 | #4385 | guarda da política de Actions + postmortem da CI parada | governança: fica aberta para o dono (regra 10) |
+| 10 | #4392 | alerta de job de `pg_cron` falhando ou parado (P0 #44) | governança: fica aberta para o dono (regra 7) |
+
+## Fila do que falta — código, por risco
+
+1. **P0 #5 — buckets `avatars` e `mockup-assets` públicos.** Medido em 2026-12-02: `avatars` tem
+   **0 objetos e 0 perfis** com `avatar_url`, `mockup-assets` tem 4 objetos — **não há backfill a
+   fazer** e a exposição hoje é de dado nenhum; o risco é do dia em que alguém subir a primeira
+   foto. `avatars`: fechar + guardar o *caminho* (não URL assinada, que expira) e assinar nos 5
+   pontos de renderização; a policy não pode ser só do dono porque `useQuoteComments` mostra o
+   avatar do autor para o outro lado. `mockup-assets`: é público **por função** (o cliente anônimo
+   abre o link de aprovação) — fechar exige a edge assinar para o anônimo. Detalhe em
+   `_achados-2026-12-02.md`.
+2. **P0 #2 — MFA não é exigida pelo servidor.** 0 policies com `aal2`; `requireAal2` existe e só 2
+   de 114 edges o usam. **Bloqueado pela decisão #10 do dono** (período de graça) — exigir `aal2`
+   hoje tranca quem não tem MFA.
+3. **P0 #40 — CI/E2E contra o banco de PRODUÇÃO.** 24 fallbacks em 16 workflows. **Em
+   `pull_request` não é escrita**: `e2e-quotes.yml:271-273` usa `E2E_MOCK_AUTH=1` e a chave anônima,
+   por decisão documentada. O risco real está em `push`/`dispatch`, com credenciais de usuário E2E
+   reais contra produção — origem das 56 contas de teste em produção (P0 #7). **Depende de o dono
+   criar o projeto de staging.**
+4. **P0 #38 — deploy Vercel sem porteiro.** `vercel.json` sem `ignoreCommand`; a integração nativa
+   promove qualquer commit da `main` independentemente do `Gate Final`.
+5. **P0 #44 (resto) — raspagem de site XBZ/Só Marcas falhando em massa** (10.361 + 1.289 linhas em
+   `site_status='failed'`, `site_scraped_at` parado em 2026-07-30) e **badge de frescor de estoque**
+   usando a idade do bronze, não `pv.last_sync_at` (que hoje mente: carimbo de 01/12 sobre números
+   de 23/06).
+6. **P0 #63 — 15 specs E2E P0 travados.** **Não há caminho curto:** pôr o `data-testid` no alerta
+   global existente não satisfaz spec nenhuma, porque `GlobalOfflineAlert` é puramente
+   `navigator.onLine` e não dispara em 503 de edge. 4 specs exigem a experiência de degradação de
+   verdade; ~5 podem passar hoje via `[data-sonner-toast]` (que o app já usa) **se** rodadas antes
+   de desmarcar o `skip`; 3 são casca vazia e pedem teste de integração. Detalhe em
+   `_achados-2026-12-02.md`.
+7. **P0 #47 — backup externo de dados inexistente** (`pg_dump` → bucket + restore de validação).
+8. **P0 #3/#20 — proposta 5 do plano mockup**: arquivar 4 tabelas como `zz_arquivado_*`.
+9. **P0 #41 (resto) — 3 `it.todo`** que exigem feature nova (retry com backoff, `retry_queue`,
+   idempotência por `quote_id`).
+
+## Esperando você (não é código)
+
+1. **Alçada de desconto (P0 #56).** Hoje nenhum vendedor pode dar desconto sozinho
+   (`max_discount_percent = 0.00` nos 86) e todo desconto vai para aprovação; as regras escritas
+   dizem 15% livre / 15–30% gerente / >30% PO. Qual vale?
+2. **Kit Maker: múltiplo de venda, prazo e desconto por quantidade (P0 #52).** Regra do sistema ou
+   acerto manual do vendedor?
+3. **`20261013180500`** dropa 14 tabelas de backup (18 MB, ~113 mil linhas, nada depende delas).
+   Apagar, ou marcar como legado?
+4. **Quem pôs a política de Actions em `local_only`** em 2026-12-01 (audit log do GitHub). Se foi
+   automação, vai repetir e a CI para de novo.
+5. **Rotações pendentes** (P0 #6, #13, #14, #18, #22, #23, #24) e **visibilidade do repositório**
+   (P0 #8, #16, #17) — o repo é público e o `secret_scanning_validity_checks` está desligado.
+6. **PITR/backup do banco nunca confirmado** (P0 #35, #45): os 4 checkboxes de
+   `docs/db/BACKUP_STATUS.md` seguem vazios.
+7. **Ruleset da `main` sem porteiro real** (P0 #37, #39): `required_approving_review_count: 0` e
+   `bypass_actors` com `RepositoryRole` em `pull_request`.
+
+## A fila de 2026-11-20, reconferida
+
+| item antigo | estado em 2026-12-02 |
+|---|---|
+| RP-030 links públicos mortos | fechado (já estava) |
+| CD-058 LGPD `anonymize-user` | fechado no código; só falta a prova E2E (P0 #19, não verificável sem sandbox) |
+| KMM-075 filtro "Publicados" do Kit Maker | segue aguardando a decisão D7 do dono |
+| KM2-096/099 `maxWeight` + `weight_g=0` | segue aguardando a decisão D1 do dono |
+| RP-021/042-044 dados simulados como reais | **não reconferido nesta sessão** — fora dos 63 P0 |
+| KM2-135 preço servidor + pedido mínimo | **fechado**: `fn_kit_quote_assert_server_price` + mínimo dentro de `create_kit_quote_transactional` (P0 #54) |
+| CD-042 painel EMA em `/estoque` | **não reconferido nesta sessão** — fora dos 63 P0 |
+| RP-016 Bitrix | **não reconferido nesta sessão** — fora dos 63 P0 |
+| MG-003 PDF revista servidor | **não reconferido nesta sessão** — fora dos 63 P0 |
+| CD-043..053 órfãos | **não reconferido nesta sessão** — fora dos 63 P0 |
