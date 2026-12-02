@@ -3067,3 +3067,9 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261201105600` | `20261201105600_revoke_authenticated_execute_fn_log_price_change.sql` | `18ffc9370c856b6cb2baeeff55aacd11f52e0f9e26d638be9ed7d5d721ab518c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201105600`) após merge da PR. A `20261201000849` deixou `fn_log_price_change()` SECURITY DEFINER com `GRANT EXECUTE ... TO authenticated`; o lint 0029 derruba o Supabase Linter Gate na main. REVOKE de PUBLIC/anon/authenticated, `service_role` mantém. Trigger não confere EXECUTE ao disparar: em Postgres 17 descartável, UPDATE de `products.sale_price` como `authenticated` segue gravando em `price_history` depois do REVOKE; rollback devolve o EXECUTE. |
+
+## 2026-12-02 — gatilho de revogação automática de chave MCP ausente em user_roles
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202160500` | `20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql` | `4ae5c1a55883716501d37a91bed47da4d8b2a0b59f30f7996db22a56ca0a6b52` | pendente — aplicar via `db-apply-migration.yml` (`version=20261202160500`) após merge da PR. A `20260426122751` consta aplicada e a função `trg_auto_revoke_mcp_on_role_loss()` existe, mas `pg_trigger` em `public.user_roles` não tem `trg_user_roles_auto_revoke_mcp`: perder o papel `dev` não revoga chave MCP de escopo `*`. Recria o gatilho em DELETE e UPDATE OF role. Sem impacto em dado existente (`select count(*) from public.mcp_api_keys` => 0); rollback só derruba o gatilho. |
