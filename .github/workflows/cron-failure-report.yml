@@ -75,11 +75,17 @@ jobs:
       - name: Roda checagem de cron
         id: check
         continue-on-error: true
+        # C5/R5 (check-workflow-contracts.mjs:checkC5NoInjection): `inputs.*` nunca
+        # entra interpolado num bloco `run:` — vem por `env:` e é lido como
+        # variável de shell entre aspas. Interpolar `${{ inputs.window_hours }}`
+        # direto no comando é injeção de script via workflow_dispatch.
+        env:
+          WINDOW_HOURS: ${{ inputs.window_hours || '24' }}
         run: |
           set +e
           node scripts/cron-failure-check.mjs \
             --out=/tmp/cron-failure.json \
-            --window-hours="${{ inputs.window_hours || '24' }}"
+            --window-hours="$WINDOW_HOURS"
           code=$?
           set -e
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
