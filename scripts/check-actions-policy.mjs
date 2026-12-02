@@ -107,11 +107,13 @@ function collectThirdPartyUses() {
         if (!m) continue;
         const spec = m[1];
         if (isLocalUses(spec) || isGithubOwned(spec)) continue;
-        // `owner/repo/subpath@ref` → `owner/repo`
+        // Guarda o caminho COMPLETO sem a ref: `owner/repo/subpath@ref` →
+        // `owner/repo/subpath`. Antes reduzia a `owner/repo`, e aí uma action em
+        // subdiretório era conferida só pelo repositório — ver patternCovers.
         const [refless] = spec.split('@');
         const parts = refless.split('/');
         if (parts.length < 2) continue;
-        const key = `${parts[0]}/${parts[1]}`;
+        const key = refless;
         const rel = path.relative(ROOT, file);
         if (!found.has(key)) found.set(key, new Set());
         found.get(key).add(rel);
@@ -123,29 +125,66 @@ function collectThirdPartyUses() {
 
 /**
  * Semântica do GitHub para `patterns_allowed`: o padrão casa com o `uses:` e `*`
- * é curinga. Aqui conferimos o nível que importa — se existe um padrão cujo
- * prefixo `owner/repo` cobre a action (com ou sem subpath, com qualquer ref).
+ * é curinga. Compara SEGMENTO A SEGMENTO o caminho inteiro sem a ref, então um
+ * padrão com menos segmentos que o uso não cobre esse uso.
+ *
+ * Antes isto olhava só `owner` e `repo`: um `uses: acme/tools/sub-action@v1` era
+ * dado como coberto por um padrão `acme/tools@*`. É a mesma classe de erro que
+ * derrubou a CI por ~7h em 2026-12-01 (`oven-sh/setup-bun` aninhada dentro de
+ * `supabase/setup-cli`): o gate dizia "coberta" e o run morria em
+ * `startup_failure`. Ver `coversByRepoOnly` e o postmortem
+ * `docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md`.
  */
-function patternCovers(pattern, ownerRepo) {
-  const [patRefless] = pattern.split('@');
-  const patParts = patRefless.split('/');
-  const target = ownerRepo.split('/');
-  if (patParts.length < 2) {
-    // Padrão só de owner (ex.: "acme/*" tem 2 partes; "acme" só 1 — não cobre nada aqui).
-    return false;
-  }
+export function patternCovers(pattern, usesPath) {
+  const [patRefless] = String(pattern).split('@');
+  const patParts = patRefless.split('/').filter(Boolean);
+  const target = String(usesPath).split('/').filter(Boolean);
+  if (patParts.length < 2 || target.length < 2) return false;
+  if (patParts.length !== target.length) return false;
   const matches = (pat, val) => pat === '*' || pat === val;
-  return matches(patParts[0], target[0]) && matches(patParts[1], target[1]);
+  return patParts.every((pat, i) => matches(pat, target[i]));
 }
 
-function runStatic(policy) {
-  const used = collectThirdPartyUses();
+/**
+ * Verdadeiro quando o padrão cobre o REPOSITÓRIO do uso mas não o caminho
+ * completo — o caso de action em subdiretório coberta só por um padrão de repo.
+ *
+ * A documentação do GitHub não diz se `acme/tools@*` libera
+ * `acme/tools/sub-action@v1` (os exemplos publicados são de repositório e de
+ * owner, nunca de subdiretório). Por isso NÃO tratamos como falha: tratamos
+ * como cobertura não verificável estaticamente, do mesmo jeito que a dependência
+ * transitiva. Afirmar "coberta" sem saber foi o que deixou o buraco passar.
+ */
+export function coversByRepoOnly(pattern, usesPath) {
+  const target = String(usesPath).split('/').filter(Boolean);
+  if (target.length <= 2) return false;
+  return patternCovers(pattern, target.slice(0, 2).join('/'));
+}
+
+/** Frase acrescentada ao resumo quando há action em subdiretório coberta só por padrão de repositório. */
+function subpathCaveat(st) {
+  if (!st.repoOnly?.length) return '';
+  return (
+    ` · ATENÇÃO: ${st.repoOnly.length} action(s) em subdiretório coberta(s) apenas por padrão de` +
+    ` repositório (${st.repoOnly.map((r) => r.action).join(', ')}) — a documentação do GitHub não` +
+    ' diz se isso libera o subdiretório; confira na política viva antes de confiar.'
+  );
+}
+
+export function runStatic(policy, used = collectThirdPartyUses()) {
   const patterns = policy.selected_actions?.patterns_allowed ?? [];
   const uncovered = [];
-  for (const [ownerRepo, files] of used) {
-    if (!patterns.some((p) => patternCovers(p, ownerRepo))) {
-      uncovered.push({ action: ownerRepo, usedIn: [...files].sort().slice(0, 5) });
+  const repoOnly = [];
+  for (const [usesPath, files] of used) {
+    if (patterns.some((p) => patternCovers(p, usesPath))) continue;
+    if (patterns.some((p) => coversByRepoOnly(p, usesPath))) {
+      // Action em subdiretório coberta só por padrão de repositório: pode estar
+      // liberada ou não (ver coversByRepoOnly). Não derruba o CI e não é dada
+      // como coberta — fica registrada como cobertura a conferir.
+      repoOnly.push({ action: usesPath, usedIn: [...files].sort().slice(0, 5) });
+      continue;
     }
+    uncovered.push({ action: usesPath, usedIn: [...files].sort().slice(0, 5) });
   }
   // Padrão que não corresponde a nenhuma action usada: não derruba o CI, mas é
   // permissão a mais — reportado para drenagem, nunca como falha. Os padrões
@@ -157,9 +196,11 @@ function runStatic(policy) {
   const unused = patterns.filter(
     (p) =>
       !transitive.has(p) &&
-      ![...used.keys()].some((ownerRepo) => patternCovers(p, ownerRepo)),
+      ![...used.keys()].some(
+        (usesPath) => patternCovers(p, usesPath) || coversByRepoOnly(p, usesPath),
+      ),
   );
-  return { usedCount: used.size, uncovered, unused };
+  return { usedCount: used.size, uncovered, unused, repoOnly };
 }
 
 function resolveRepo() {
@@ -268,8 +309,10 @@ async function main() {
     concludeCheck({
       check: CHECK,
       status: CHECK_RESULT_STATUS.STATIC_PASS,
-      summary: `${st.usedCount} action(s) de terceiro, todas cobertas pelo SSOT; política viva não conferida (--static-only)`,
-      details: { unusedPatterns: st.unused },
+      summary:
+        `${st.usedCount} action(s) de terceiro, todas cobertas pelo SSOT; política viva não conferida (--static-only)` +
+        subpathCaveat(st),
+      details: { unusedPatterns: st.unused, subpathCoberturaAConferir: st.repoOnly },
     });
     return;
   }
@@ -291,8 +334,14 @@ async function main() {
     concludeCheck({
       check: CHECK,
       status: requireLive ? CHECK_RESULT_STATUS.INCONCLUSIVE : CHECK_RESULT_STATUS.STATIC_PASS,
-      summary: `${st.usedCount} action(s) de terceiro, todas cobertas pelo SSOT; política viva não conferida (${live.skipped})`,
-      details: { reason: 'missing-config', unusedPatterns: st.unused },
+      summary:
+        `${st.usedCount} action(s) de terceiro, todas cobertas pelo SSOT; política viva não conferida (${live.skipped})` +
+        subpathCaveat(st),
+      details: {
+        reason: 'missing-config',
+        unusedPatterns: st.unused,
+        subpathCoberturaAConferir: st.repoOnly,
+      },
     });
     return;
   }
