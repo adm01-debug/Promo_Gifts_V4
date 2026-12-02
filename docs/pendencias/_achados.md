@@ -1,5 +1,11 @@
 # Achados da sessão (2026-11-20)
 
+> **Desatualizado.** A revalidação de 2026-12-02 está em
+> [`_achados-2026-12-02.md`](_achados-2026-12-02.md) e a fila atual em
+> [`_ordem.md`](_ordem.md). Este arquivo fica no lugar porque a auditoria de 2026-11-28 o cita
+> por linha (`docs/pendencias/_achados.md:23`, entre outras) — renomeá-lo quebraria essas
+> referências. Leia-o como registro histórico, não como pendência.
+
 ## RP-030 — links públicos mortos (A01)
 - **Decisão PO (07/05/2026)**: rotas públicas descontinuadas; não restaurar.
 - **Estado real**: fix mergeado na main em 26/10 — PR #2547, commit `5387e52d6` "remove botões e diálogos de link público morto (coleção, comparação, favoritos)".
