@@ -3096,3 +3096,19 @@ antes `91d3e4a9f87891c85698c32750f12ab81b3890043eb9ea30ac914b742b89f28f`, depois
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
 | `20260916200000` | `20260916200000_e17_revoke_public_fn_super_filtro.sql` | `4d4118c4aa29f395c2ca0a136fc5adfdfc5dc9275b58fd46fe0c92b144e25139` | pendente — aplicar via `db-apply-migration.yml` (`version=20260916200000`) após merge da PR e autorização do dono (REGRA #7: é DDL de privilégio em produção). Efeito: nenhuma mudança para anon/authenticated/service_role (seguem com GRANT nomeado, verificado por pós-condição na própria migration); role nova criada depois não herda mais EXECUTE automático nesta SECURITY DEFINER. Rollback: `supabase/rollbacks/20260916200000_rollback.sql`. |
+
+## 2026-12-02 — `20261013180500`: o dono autorizou apagar as 14 tabelas de backup
+
+A revisão B2 (recibo de 2026-10-15, linha 753 deste log) tinha recomendado **não aplicar como está**,
+pedindo export prévio ou troca do `DROP` por mover para schema de arquivo. Essa recomendação foi
+levada ao dono em 2026-12-02 junto com o estado medido, e a decisão dele foi **apagar as 14**, sem
+export prévio. A recomendação anterior fica registrada aqui, não apagada: quem aplicar está passando
+por cima dela com autorização explícita.
+
+Estado medido em produção em 2026-12-02 (somente leitura): as 14 tabelas existem, somam **~18,6 MB**
+e **~113 mil linhas**, com **0 chaves estrangeiras** apontando para elas (`pg_constraint`) e
+**0 views dependentes** (`pg_depend`/`pg_rewrite`). A mais antiga é de 2026-06-19 — 5,5 meses.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261013180500` | `20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql` | `484fd8bb0f07d5d0a09f3e8d11ddd10ad5674f8b43380dc3134b0e73290470fd` | pendente — aplicar via `db-apply-migration.yml` (`version=20261013180500`), autorizado pelo dono em 2026-12-02. **Destrutiva e irreversível por SQL.** Esta PR só acrescenta uma linha de comentário (o cabeçalho `-- Rollback:`) e cria `supabase/rollbacks/20261013180500_rollback.sql` — nenhum SQL executável da migration mudou; o sha256 muda só por causa dessa linha. O arquivo de rollback **recusa executar de propósito** (`RAISE EXCEPTION`, testado em PostgreSQL 16.15: aborta sem alterar nada) e carrega o procedimento real de reversão por Point in Time Recovery, com as contagens de linha de cada tabela para conferir uma restauração e o ponteiro para o DDL coluna a coluna em `docs/incidente-2026-10-13/AGENTE3_INTEGRIDADE_STORAGE.md`. Não é stub: é a verdade de que `DROP` não se desfaz com SQL. Se a janela de retenção do PITR não cobrir a data do apply, não há reversão. **Depois de aplicar:** regenerar `src/integrations/supabase/types.ts` e rodar `npm run check:types-inventory-drift` — as entradas já estão em `docs/TYPES_INVENTORY_REMOVAL_ALLOWLIST.json`. |

@@ -1,4 +1,5 @@
 -- Agente 3 (Integridade de Dados/Storage) — incidente 2026-10-13
+-- Rollback: supabase/rollbacks/20261013180500_rollback.sql
 --
 -- *** PENDENTE DE APLICAÇÃO ***
 -- Escrita, evidenciada (contagens + DDL em
