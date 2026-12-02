@@ -5,6 +5,7 @@ import {
   buildKitMockupRequest,
   type FlatTechnique,
 } from '@/components/kit-builder/PersonalizationConfig';
+import { isPersonalizationConfigured } from '@/lib/kit-builder';
 import {
   medidasAutoritativas,
   recusaPorMedidasAusentes,
@@ -215,5 +216,56 @@ describe('recusaPorMedidasAusentes — o kit-builder recusa antes de chamar a ed
     const dimensoes = medidasAutoritativas({ dimensionsKnown: false }, 8.5, 9.5);
     expect(dimensoes).toBeUndefined();
     expect(recusaPorMedidasAusentes(dimensoes)).not.toBeNull();
+  });
+});
+
+// FT-107 — a condição de "personalização concluída" vivia duplicada em dois
+// lugares de PersonalizationConfig ("Resumo da personalização" e a lista "Itens
+// do seu kit") e as cópias divergiram: a da lista não tinha o termo
+// `estimatedPrice > 0`, então mostrava "Personalização concluída" em verde na
+// mesma linha que o resumo classificava como "Inválido". Agora é uma função só,
+// exportada, e estes casos travam o contrato.
+describe('isPersonalizationConfigured', () => {
+  const base = {
+    enabled: true,
+    techniqueId: 'tech-laser',
+    estimatedPrice: 12.5,
+    totalPrice: 125,
+    pricedQuantity: 10,
+  };
+
+  it('aceita linha com técnica, preço firme e quantidade precificada igual à atual', () => {
+    expect(isPersonalizationConfigured(base, 10)).toBe(true);
+  });
+
+  it('recusa preço zero — era exatamente a divergência entre resumo e lista', () => {
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: 0 }, 10)).toBe(false);
+  });
+
+  it('recusa preço negativo', () => {
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: -1 }, 10)).toBe(false);
+  });
+
+  it('recusa personalização desligada', () => {
+    expect(isPersonalizationConfigured({ ...base, enabled: false }, 10)).toBe(false);
+  });
+
+  it('recusa sem técnica escolhida', () => {
+    expect(isPersonalizationConfigured({ ...base, techniqueId: null }, 10)).toBe(false);
+  });
+
+  it('recusa preço não finito (null, undefined, NaN)', () => {
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: null }, 10)).toBe(false);
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: undefined }, 10)).toBe(false);
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: Number.NaN }, 10)).toBe(false);
+    expect(isPersonalizationConfigured({ ...base, totalPrice: null }, 10)).toBe(false);
+  });
+
+  it('recusa quando a quantidade mudou depois da precificação', () => {
+    expect(isPersonalizationConfigured(base, 20)).toBe(false);
+  });
+
+  it('recusa quando a área nunca foi precificada', () => {
+    expect(isPersonalizationConfigured({ ...base, pricedQuantity: null }, 10)).toBe(false);
   });
 });
