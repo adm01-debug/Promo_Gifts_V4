@@ -99,6 +99,18 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: node scripts/check-required-checks.mjs
 
+      # Action de terceiro usada nos workflows precisa estar coberta por um padrão
+      # de .github/actions-policy.json. Fora da lista, o GitHub recusa a action na
+      # MONTAGEM do run: `startup_failure`, zero jobs, zero log — e em PR isso
+      # aparece como check ausente, não vermelho. Foi assim que a CI inteira ficou
+      # ~7h parada em 2026-12-01 (política em `local_only`); ver
+      # docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md.
+      # A comparação com a política VIVA do repo exige administration:read e está
+      # no job actions-policy-guard de required-checks-guard.yml (cron diário).
+      - name: 'Actions allowlist (uses: × .github/actions-policy.json)'
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/check-actions-policy.mjs --static-only
+
       # ── sitemap-production-preconditions.yml (pedaço sem rede) ─────────────
       # A sonda de produção ficou agendada lá; os testes do coletor são do PR.
       - name: Sitemap — testes do coletor sem rede

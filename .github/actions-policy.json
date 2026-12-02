@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "description": "SSOT da política de GitHub Actions do repositório (Settings → Actions → General → Actions permissions). Consumido por scripts/check-actions-policy.mjs. Existe porque em 2026-12-01 a política foi para `local_only` e TODA a CI do repo passou a terminar em `startup_failure` por ~7h, sem nenhum check vermelho para avisar — ver docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md.",
+  "enabled": true,
+  "allowed_actions": "selected",
+  "selected_actions": {
+    "github_owned_allowed": true,
+    "verified_allowed": false,
+    "patterns_allowed": [
+      "anchore/sbom-action@*",
+      "crazy-max/ghaction-github-labeler@*",
+      "denoland/setup-deno@*",
+      "dorny/paths-filter@*",
+      "gitleaks/gitleaks-action@*",
+      "googleapis/release-please-action@*",
+      "supabase/setup-cli@*"
+    ]
+  },
+  "_notas": {
+    "allowed_actions": "`selected` é o alvo (AGENTS.md: \"action de terceiro só da lista liberada em Settings → Actions\"). `local_only` recusa `actions/checkout` e derruba 100% dos runs antes de o job iniciar. `all` passaria, mas abre a cadeia de suprimentos do CI (A-35/A-37, E96).",
+    "github_owned_allowed": "cobre `actions/*` e `github/*` (codeql-action), usados em praticamente todo workflow.",
+    "verified_allowed": "false de propósito: o criador verificado do Marketplace é um conjunto aberto; o controle aqui é a lista explícita.",
+    "patterns_allowed": "derivado dos `uses:` de .github/workflows/** e .github/actions/**. Toda action de terceiro NOVA precisa entrar aqui E em Settings, senão o workflow que a usa termina em `startup_failure`."
+  }
+}
