@@ -3067,3 +3067,32 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261201105600` | `20261201105600_revoke_authenticated_execute_fn_log_price_change.sql` | `18ffc9370c856b6cb2baeeff55aacd11f52e0f9e26d638be9ed7d5d721ab518c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201105600`) após merge da PR. A `20261201000849` deixou `fn_log_price_change()` SECURITY DEFINER com `GRANT EXECUTE ... TO authenticated`; o lint 0029 derruba o Supabase Linter Gate na main. REVOKE de PUBLIC/anon/authenticated, `service_role` mantém. Trigger não confere EXECUTE ao disparar: em Postgres 17 descartável, UPDATE de `products.sale_price` como `authenticated` segue gravando em `price_history` depois do REVOKE; rollback devolve o EXECUTE. |
+
+## 2026-12-02 — E17 (`fn_super_filtro`): rollback que faltava para destravar a aplicação
+
+A migration de 2026-09-16 que revoga EXECUTE de PUBLIC em
+`public.fn_super_filtro(...)` nunca foi aplicada e não tinha recibo neste log.
+Medido em produção (`doufsxqlfjyuvxuezpln`) em 2026-12-02:
+`supabase_migrations.schema_migrations` não tem a versão, e
+`pg_proc.proacl` da função é
+`{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}`
+— a entrada `=X/postgres` (sem nome de role antes do `=`) é GRANT ao
+pseudo-papel PUBLIC, ou seja o REVOKE de segurança do E17 segue pendente.
+
+A causa de ter ficado parada é de processo, não de SQL:
+`scripts/preflight-migration-apply.mjs:344-356` exige cabeçalho `-- Rollback:`
+nas 40 primeiras linhas **e** `supabase/rollbacks/<versão>_rollback.sql`, e a
+migration não tinha nenhum dos dois — `db-apply-migration.yml` a recusava antes
+de tocar o banco. Achado recuperado da PR #2984 (fechada sem merge em
+2026-09-17 porque truncava 5 migrations reais a uma linha; nada dela foi
+reaproveitado, só o diagnóstico).
+
+Este PR **não muda o SQL executável**: acrescenta uma linha de comentário
+(`-- Rollback: ...`) na migration e cria o arquivo de rollback real
+(`GRANT EXECUTE ... TO PUBLIC`, com pré/pós-condição e o ACL de origem
+registrado). sha256 do arquivo muda só por causa dessa linha de comentário:
+antes `91d3e4a9f87891c85698c32750f12ab81b3890043eb9ea30ac914b742b89f28f`, depois `4d4118c4aa29f395c2ca0a136fc5adfdfc5dc9275b58fd46fe0c92b144e25139`.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20260916200000` | `20260916200000_e17_revoke_public_fn_super_filtro.sql` | `4d4118c4aa29f395c2ca0a136fc5adfdfc5dc9275b58fd46fe0c92b144e25139` | pendente — aplicar via `db-apply-migration.yml` (`version=20260916200000`) após merge da PR e autorização do dono (REGRA #7: é DDL de privilégio em produção). Efeito: nenhuma mudança para anon/authenticated/service_role (seguem com GRANT nomeado, verificado por pós-condição na própria migration); role nova criada depois não herda mais EXECUTE automático nesta SECURITY DEFINER. Rollback: `supabase/rollbacks/20260916200000_rollback.sql`. |

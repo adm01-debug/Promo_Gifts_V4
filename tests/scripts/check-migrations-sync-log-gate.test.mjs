@@ -16,6 +16,7 @@ import {
   evaluateSyncLogGate,
   extractMigrationVersion,
   extractRegisteredVersions,
+  isCommentOnlyAddition,
   resolveBaseRef,
   runCheck,
 } from '../../scripts/check-migrations-sync-log-gate.mjs';
@@ -184,6 +185,112 @@ describe('evaluateSyncLogGate', () => {
       ok: false,
       missing: [{ filename, version, reason: 'pendente_sem_adicao_no_pr' }],
     });
+  });
+});
+
+// ─── E75b: diff que só acrescenta comentário ─────────────────────────────────
+
+/**
+ * A exceção existe para um impasse real: migration que está no repo há meses,
+ * nunca foi aplicada, e precisa receber o cabeçalho `-- Rollback:` que
+ * preflight-migration-apply.mjs exige. Sem a exceção, o recibo correto
+ * ("pendente") é recusado e a migration fica travada entre dois gates.
+ * Estes casos garantem que a porta não abre para mais nada: qualquer linha
+ * executável acrescentada, ou qualquer linha removida, derruba a condição.
+ */
+describe('isCommentOnlyAddition', () => {
+  it('aceita o acréscimo de uma linha de cabeçalho de rollback', () => {
+    const patch = [
+      '--- a/supabase/migrations/20260916200000_x.sql',
+      '+++ b/supabase/migrations/20260916200000_x.sql',
+      '@@ -24,0 +25 @@',
+      '+-- Rollback: supabase/rollbacks/20260916200000_rollback.sql',
+    ].join('\n');
+    expect(isCommentOnlyAddition(patch)).toBe(true);
+  });
+
+  it('aceita comentário com linha em branco, inclusive comentário indentado', () => {
+    const patch = ['@@ -1,0 +2,3 @@', '+', '+  -- nota de contexto', '+-- Rollback: x.sql'].join('\n');
+    expect(isCommentOnlyAddition(patch)).toBe(true);
+  });
+
+  it('recusa quando acrescenta SQL executável junto do comentário', () => {
+    const patch = [
+      '@@ -24,0 +25,2 @@',
+      '+-- Rollback: supabase/rollbacks/20260916200000_rollback.sql',
+      '+GRANT EXECUTE ON FUNCTION public.fn_super_filtro() TO PUBLIC;',
+    ].join('\n');
+    expect(isCommentOnlyAddition(patch)).toBe(false);
+  });
+
+  it('recusa quando remove qualquer linha (reescrita disfarçada de comentário)', () => {
+    const patch = ['@@ -10 +10 @@', '-REVOKE EXECUTE ON FUNCTION public.f() FROM PUBLIC;', '+-- REVOKE removido'].join('\n');
+    expect(isCommentOnlyAddition(patch)).toBe(false);
+  });
+
+  it('recusa patch vazio ou entrada não-string — ausência de diff não é prova', () => {
+    expect(isCommentOnlyAddition('')).toBe(false);
+    expect(isCommentOnlyAddition('   ')).toBe(false);
+    expect(isCommentOnlyAddition(null)).toBe(false);
+    expect(isCommentOnlyAddition(undefined)).toBe(false);
+    expect(isCommentOnlyAddition(42)).toBe(false);
+  });
+
+  it('recusa patch que só tem cabeçalho, sem nenhuma linha acrescentada', () => {
+    const patch = ['--- a/x.sql', '+++ b/x.sql', '@@ -1 +1 @@'].join('\n');
+    expect(isCommentOnlyAddition(patch)).toBe(false);
+  });
+
+  it('não confunde o cabeçalho "+++" do próprio diff com linha acrescentada', () => {
+    const patch = ['--- a/x.sql', '+++ b/x.sql'].join('\n');
+    expect(isCommentOnlyAddition(patch)).toBe(false);
+  });
+});
+
+describe('evaluateSyncLogGate com commentOnlyFilenames (E75b)', () => {
+  const version = '20260916200000';
+  const filename = `${version}_e17_revoke_public_fn_super_filtro.sql`;
+  const logContent = `| \`${version}\` | hash | pendente — aplicar via db-apply-migration.yml |`;
+
+  it('aceita recibo pendente quando o diff da migration só acrescenta comentário', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      commentOnlyFilenames: [filename],
+      logContent,
+    }).ok).toBe(true);
+  });
+
+  it('segue recusando quando a migration não está na lista de comment-only', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      commentOnlyFilenames: ['outra_migration.sql'],
+      logContent,
+    })).toMatchObject({
+      ok: false,
+      missing: [{ filename, version, reason: 'pendente_sem_adicao_no_pr' }],
+    });
+  });
+
+  it('não dispensa o recibo: versão ausente do log continua faltando mesmo sendo comment-only', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      commentOnlyFilenames: [filename],
+      logContent: '| `20991231000000` | outra |',
+    })).toMatchObject({
+      ok: false,
+      missing: [{ filename, version, reason: 'version_not_registered' }],
+    });
+  });
+
+  it('o default de commentOnlyFilenames mantém o comportamento anterior do E75', () => {
+    expect(evaluateSyncLogGate({
+      changedFilenames: [filename],
+      addedFilenames: [],
+      logContent,
+    }).ok).toBe(false);
   });
 });
 
