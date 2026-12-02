@@ -121,6 +121,79 @@ jobs:
           fi
           exit "$FAIL"
 
+  # E180 — Política de Actions do repo (Settings → Actions → General).
+  #
+  # Em 2026-12-01, entre 19:36Z e 21:36Z, `allowed_actions` foi para `local_only`.
+  # Nesse modo o GitHub recusa toda action que não viva no próprio repositório —
+  # `actions/checkout` incluída — e o run termina em `startup_failure` sem criar
+  # job nenhum. Resultado: 100% dos runs (PR, push e cron) morreram por ~7h e as
+  # PRs ficaram SEM check algum — não vermelho, ausente — então nem o required
+  # check "Gate Final - Deploy Ready" reprovava: nunca chegava a existir. Nenhum
+  # gate do repo via isso, porque todo gate do repo é um workflow e nenhum
+  # workflow conseguia iniciar. Ver docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md.
+  #
+  # Este job roda no mesmo cron do guard de branch protection, com o mesmo token
+  # de leitura de administração. A checagem estática (action de terceiro nova sem
+  # padrão na allowlist) está no static-checks.yml, que roda em todo PR.
+  actions-policy-guard:
+    name: Assert Actions policy matches SSOT
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write  # ci-issue action (E12)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # E32
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Actions policy drift (repo × .github/actions-policy.json)
+        id: policy
+        env:
+          # `github.token` NÃO lê /actions/permissions (precisa de administration:read).
+          # Sem o secret, o script devolve exit 2 (inconclusive) e o passo abaixo avisa.
+          GH_TOKEN: ${{ secrets.BRANCH_PROTECTION_READ_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set +e
+          node scripts/check-actions-policy.mjs
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [[ "$code" == "2" ]]; then
+            echo "::warning::Política de Actions não conferida ao vivo (sem token com administration:read). A checagem estática passou."
+            exit 0
+          fi
+          exit "$code"
+      - name: Abrir issue de violação (schedule/push)
+        if: failure() && (github.event_name == 'schedule' || github.event_name == 'push')
+        uses: ./.github/actions/ci-issue
+        with:
+          key: actions-policy-drift
+          title: '[CI] Política de Actions do repo divergente de .github/actions-policy.json'
+          body: |
+            O job `actions-policy-guard` encontrou divergência entre a política de Actions do repositório e `.github/actions-policy.json`.
+
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            **Por que isso é urgente:** com `allowed_actions: local_only`, 100% dos runs terminam em `startup_failure` antes de criar qualquer job — as PRs ficam sem check nenhum e o required check "Gate Final - Deploy Ready" nunca chega a existir. Foi o que aconteceu em 2026-12-01 (~7h de CI parada, sem nenhum sinal vermelho).
+
+            **Ação:** Settings → Actions → General → "Actions permissions" → *Allow <owner>, and select non-<owner>, actions and reusable workflows*, com os padrões de `.github/actions-policy.json`. Depois, rodar este workflow por `workflow_dispatch` para confirmar.
+          labels: 'ci,security'
+          state: open
+      - name: Fechar issue na recuperação (schedule/push)
+        if: success() && (github.event_name == 'schedule' || github.event_name == 'push')
+        uses: ./.github/actions/ci-issue
+        with:
+          key: actions-policy-drift
+          title: '[CI] Política de Actions do repo divergente de .github/actions-policy.json'
+          body: 'Política de Actions do repositório confere com `.github/actions-policy.json`.'
+          state: resolved
+
   # E40 — Inventário de segredos: abre issue quando há referências não documentadas
   secrets-inventory-check:
     name: Secrets Inventory Check (E40)
