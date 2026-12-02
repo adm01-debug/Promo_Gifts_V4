@@ -211,6 +211,7 @@
     "check:lint-0011": "node scripts/check-lint-0011-drift.mjs",
     "check:headers-mirror": "node scripts/check-headers-mirror.mjs",
     "check:secdef-anon": "node scripts/check-secdef-anon-drift.mjs",
+    "check:secdef-search-path": "node scripts/check-secdef-search-path-safety.mjs",
     "check:ddl-out-of-band": "node scripts/check-ddl-out-of-band.mjs",
     "check:ledger-manifest-drift": "node scripts/check-ledger-manifest-drift.mjs",
     "ledger:verify-statements": "node scripts/check-ledger-statements-gate.mjs",
