@@ -201,8 +201,8 @@ describe('evaluateSyncLogGate', () => {
 describe('isCommentOnlyAddition', () => {
   it('aceita o acréscimo de uma linha de cabeçalho de rollback', () => {
     const patch = [
-      '--- a/supabase/migrations/20260916200000_x.sql',
-      '+++ b/supabase/migrations/20260916200000_x.sql',
+      '--- a/supabase/migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql',
+      '+++ b/supabase/migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql',
       '@@ -24,0 +25 @@',
       '+-- Rollback: supabase/rollbacks/20260916200000_rollback.sql',
     ].join('\n');
