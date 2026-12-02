@@ -218,7 +218,7 @@ export function useKitBuilderQuote() {
         // Empty string lets the `set_quote_number` BEFORE INSERT trigger generate it.
         quote_number: '',
         client_id: client.client_id || null,
-        client_name: client.client_name?.trim() || 'Cliente a definir',
+        client_name: client.client_name?.trim() || '',
         client_company: client.client_company?.trim() || null,
         client_email: client.client_email?.trim() || null,
         client_phone: client.client_phone?.trim() || null,
@@ -467,9 +467,9 @@ export function useKitBuilderQuote() {
       retryableRequestRef.current = null;
       clearRetryReceipt(operation.fingerprint);
       toast.success(`Orçamento criado com sucesso!`);
-      // O payload grava o placeholder `Cliente a definir` quando nenhum cliente
-      // foi escolhido. Sem este aviso no momento do salvamento, o vendedor só
-      // descobre depois, na lista, sem saber de qual orçamento se trata.
+      // O payload grava cliente vazio quando nenhum cliente foi escolhido (a
+      // lista e o PDF já tratam o vazio). Sem este aviso no momento do
+      // salvamento, o vendedor só descobre depois, na lista.
       if (!client.client_name?.trim()) {
         toast.warning(
           'Orçamento salvo sem cliente definido. Edite o orçamento para associar um cliente.',
