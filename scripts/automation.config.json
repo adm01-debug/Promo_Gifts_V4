@@ -1801,6 +1801,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-actions-policy-guard",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-actions-policy.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-actions-policy.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Guarda a politica de Actions do repositorio (Settings -> Actions -> General) contra o SSOT .github/actions-policy.json. Referencias literais: package.json:scripts (check:actions-policy), .github/workflows/static-checks.yml (modo --static-only, em toda PR), .github/workflows/required-checks-guard.yml (job actions-policy-guard, comparacao com a politica viva no cron diario). Existe porque em 2026-12-01 a politica foi para local_only e 100% dos runs passaram a terminar em startup_failure por ~7h sem nenhum check vermelho — ver docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-79f5f68eacdb5992",
       "kind": "legacy",
       "files": [

@@ -23,6 +23,16 @@
  *      Pega o caso "PR adicionou uma action nova e esqueceu a allowlist", que
  *      derruba em `startup_failure` o workflow que a usa.
  *
+ *      LIMITE: só vê o que está escrito neste repositório. A allowlist do GitHub
+ *      vale também para as actions ANINHADAS dentro de uma action composta de
+ *      terceiro, e essas vivem no repositório dela — este script não as alcança.
+ *      Exemplo real: `supabase/setup-cli` usa `oven-sh/setup-bun` internamente, e
+ *      sem esse padrão o `Gate E40` morria em `startup_failure` enquanto a
+ *      checagem estática passava (medido na PR #4384, 2026-12-02). Dependência
+ *      transitiva só aparece empiricamente, quando o job falha; ao adicionar uma
+ *      action composta, rode o workflow que a usa antes de considerar a
+ *      allowlist completa.
+ *
  *   2. VIVA (precisa de token com `administration: read`): compara a política
  *      REAL do repo com a do SSOT. É esta que pega a mudança feita no painel.
  *      Sem token, a checagem viva fica `inconclusive` (exit 2) e o job avisa
@@ -138,9 +148,16 @@ function runStatic(policy) {
     }
   }
   // Padrão que não corresponde a nenhuma action usada: não derruba o CI, mas é
-  // permissão a mais — reportado para drenagem, nunca como falha.
+  // permissão a mais — reportado para drenagem, nunca como falha. Os padrões
+  // declarados em `transitive_patterns` ficam fora: por definição não aparecem em
+  // nenhum `uses:` daqui (são dependências internas de actions compostas de
+  // terceiro) e listá-los como "a mais" convidaria a removê-los, derrubando o
+  // workflow que depende deles em `startup_failure`.
+  const transitive = new Set(policy.selected_actions?.transitive_patterns ?? []);
   const unused = patterns.filter(
-    (p) => ![...used.keys()].some((ownerRepo) => patternCovers(p, ownerRepo)),
+    (p) =>
+      !transitive.has(p) &&
+      ![...used.keys()].some((ownerRepo) => patternCovers(p, ownerRepo)),
   );
   return { usedCount: used.size, uncovered, unused };
 }
