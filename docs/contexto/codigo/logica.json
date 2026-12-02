@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 366,
+ "total": 367,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 3,
   "integrations": 8,
-  "lib": 282,
+  "lib": 283,
   "python": 9,
   "services": 16,
   "stores": 9,
@@ -5313,6 +5313,7 @@
     "isAtCapacity",
     "isKnownItemWeight",
     "isNearCapacity",
+    "isPersonalizationConfigured",
     "mmToCm",
     "parseDimensionsString",
     "rankBoxesForItems",
@@ -5321,7 +5322,7 @@
     "summarizeKitWeight"
    ],
    "export_default": null,
-   "linhas": 56,
+   "linhas": 57,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5341,7 +5342,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 44,
+   "coberto_por_testes": 45,
    "orfao": false
   },
   {
@@ -5425,6 +5426,29 @@
     "pages/kit-builder"
    ],
    "coberto_por_testes": 6,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/kit-builder/personalization-status.ts",
+   "camada": "lib",
+   "exports": [
+    "isPersonalizationConfigured"
+   ],
+   "export_default": null,
+   "linhas": 35,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib/kit-builder"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -5555,7 +5579,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 20,
+   "usado_por": 21,
    "usado_por_modulos": [
     "components/kit-builder",
     "hooks/kit-builder",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "82aaacf3bcfa244c2b56487b83796579d16259f9",
+  "sha": "8490f69b7c430b4cfcbece55cbbf7dcd6bb41fed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-02 04:30 UTC",
-  "files_total": 11464,
-  "code_files": 9372,
-  "code_lines": 1333029
+  "generated_at": "2026-12-02 05:37 UTC",
+  "files_total": 11467,
+  "code_files": 9373,
+  "code_lines": 1333114
  },
  "version": "1.3.2",
- "facts_hash": "dc56124191f4c23d",
+ "facts_hash": "c87507a635803c21",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1145,7 +1145,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3597,
-   ".ts": 3231,
+   ".ts": 3232,
    ".tsx": 2060,
    ".mjs": 464,
    ".py": 19,
@@ -149177,7 +149177,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 295
+    "deps_count": 296
    },
    {
     "path": "",
@@ -149206,7 +149206,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 96
+    "deps_count": 97
    },
    {
     "path": "",
@@ -150022,7 +150022,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 180
+    "deps_count": 181
    },
    {
     "path": "",
@@ -150695,7 +150695,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 258
+    "deps_count": 259
    },
    {
     "path": "/dropbox",
@@ -161367,7 +161367,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296418,
+   "lines": 296415,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162027,8 +162027,8 @@
   },
   {
    "module": "src/lib",
-   "files": 451,
-   "lines": 71284,
+   "files": 452,
+   "lines": 71320,
    "tables": [
     "...",
     "categories",
@@ -163515,7 +163515,7 @@
   {
    "module": "tests",
    "files": 1120,
-   "lines": 180019,
+   "lines": 180071,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -187311,6 +187311,10 @@
    {
     "file": "src/lib/kit-builder/persistence.ts",
     "text": "Empty is an explicit clear. A different client must not inherit another"
+   },
+   {
+    "file": "src/lib/kit-builder/personalization-status.ts",
+    "text": "`PersonalizationConfig.tsx` já está muito acima do limite de 500 linhas do"
    },
    {
     "file": "src/lib/kit-builder/types.ts",
@@ -293613,6 +293617,42 @@
    {
     "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
     "name": "estimativa da UI nao libera: medidasAutoritativas devolve undefined e a recusa dispara"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "isPersonalizationConfigured"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "aceita linha com técnica, preço firme e quantidade precificada igual à atual"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "recusa preço zero — era exatamente a divergência entre resumo e lista"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "recusa preço negativo"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "recusa personalização desligada"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "recusa sem técnica escolhida"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "recusa preço não finito (null, undefined, NaN)"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "recusa quando a quantidade mudou depois da precificação"
+   },
+   {
+    "file": "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    "name": "recusa quando a área nunca foi precificada"
    },
    {
     "file": "tests/components/kit-builder/VirtualizedKitItemList.test.tsx",
@@ -480524,7 +480564,7 @@
   },
   "src/components/kit-builder/PersonalizationConfig.tsx": {
    "path": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "lines": 1403,
+   "lines": 1400,
    "exports": [
     "function reconcilePersonalizationForArea",
     "interface FlatTechnique",
@@ -516638,7 +516678,7 @@
   },
   "src/lib/kit-builder/index.ts": {
    "path": "src/lib/kit-builder/index.ts",
-   "lines": 56,
+   "lines": 57,
    "doc": "Kit Builder Module Exportações centralizadas"
   },
   "src/lib/kit-builder/item-sort.ts": {
@@ -516714,6 +516754,16 @@
    "rule_comments": [
     "* Selo exibido na biblioteca: só published/shared são \"Publicado\"; `ready` é apenas válido. */",
     "Empty is an explicit clear. A different client must not inherit another"
+   ]
+  },
+  "src/lib/kit-builder/personalization-status.ts": {
+   "path": "src/lib/kit-builder/personalization-status.ts",
+   "lines": 35,
+   "exports": [
+    "function isPersonalizationConfigured"
+   ],
+   "rule_comments": [
+    "`PersonalizationConfig.tsx` já está muito acima do limite de 500 linhas do"
    ]
   },
   "src/lib/kit-builder/price-calculator.ts": {
@@ -567434,7 +567484,7 @@
   },
   "tests/components/kit-builder/PersonalizationConfig.test.ts": {
    "path": "tests/components/kit-builder/PersonalizationConfig.test.ts",
-   "lines": 220,
+   "lines": 272,
    "is_test": true,
    "tests": [
     "PersonalizationConfig price inputs",
@@ -567454,7 +567504,16 @@
     "sem medida nenhuma: recusa com a mensagem do vendedor e status 422",
     "zero, negativo e NaN nao contam como medida",
     "uma medida valida basta para liberar a geracao",
-    "estimativa da UI nao libera: medidasAutoritativas devolve undefined e a recusa dispara"
+    "estimativa da UI nao libera: medidasAutoritativas devolve undefined e a recusa dispara",
+    "isPersonalizationConfigured",
+    "aceita linha com técnica, preço firme e quantidade precificada igual à atual",
+    "recusa preço zero — era exatamente a divergência entre resumo e lista",
+    "recusa preço negativo",
+    "recusa personalização desligada",
+    "recusa sem técnica escolhida",
+    "recusa preço não finito (null, undefined, NaN)",
+    "recusa quando a quantidade mudou depois da precificação",
+    "recusa quando a área nunca foi precificada"
    ]
   },
   "tests/components/kit-builder/VirtualizedKitItemList.test.tsx": {
@@ -588874,10 +588933,34 @@
   }
  },
  "git": {
-  "sha": "82aaacf3bcfa244c2b56487b83796579d16259f9",
+  "sha": "8490f69b7c430b4cfcbece55cbbf7dcd6bb41fed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8490f69",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(kit): unifica a condicao de \"personalizacao concluida\" na tela do kit (#4390)",
+    "files": [
+     "src/components/kit-builder/PersonalizationConfig.tsx",
+     "src/lib/kit-builder/index.ts",
+     "src/lib/kit-builder/personalization-status.ts",
+     "tests/components/kit-builder/PersonalizationConfig.test.ts"
+    ]
+   },
+   {
+    "sha": "da4ee95",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)",
+    "files": [
+     "docs/pendencias/_achados-2026-12-02.md",
+     "docs/pendencias/_achados.md",
+     "docs/pendencias/_ordem-2026-11-20.md",
+     "docs/pendencias/_ordem.md"
+    ]
+   },
    {
     "sha": "82aaacf",
     "date": "2026-12-02",
@@ -589186,39 +589269,12 @@
      "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
      "supabase/rollbacks/20261201050003_rollback.sql"
     ]
-   },
-   {
-    "sha": "49635d7",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(security): PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo (#4317)",
-    "files": [
-     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-     "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201050002_drop_art_files_quotes_public_read.sql",
-     "supabase/rollbacks/20261201050002_rollback.sql",
-     "tests/pages/quote-view/root-quote-helpers.test.ts"
-    ]
-   },
-   {
-    "sha": "0027393",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(security): authenticated deixa de ler integration_credentials.secret_value (#4315)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
-     "supabase/rollbacks/20261201050001_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    14
+    12
    ],
    [
     "package.json",
@@ -589249,6 +589305,38 @@
     2
    ],
    [
+    "src/components/kit-builder/PersonalizationConfig.tsx",
+    1
+   ],
+   [
+    "src/lib/kit-builder/index.ts",
+    1
+   ],
+   [
+    "src/lib/kit-builder/personalization-status.ts",
+    1
+   ],
+   [
+    "tests/components/kit-builder/PersonalizationConfig.test.ts",
+    1
+   ],
+   [
+    "docs/pendencias/_achados-2026-12-02.md",
+    1
+   ],
+   [
+    "docs/pendencias/_achados.md",
+    1
+   ],
+   [
+    "docs/pendencias/_ordem-2026-11-20.md",
+    1
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    1
+   ],
+   [
     "package-lock.json",
     1
    ],
@@ -589262,38 +589350,6 @@
    ],
    [
     "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261201105600_rollback.sql",
-    1
-   ],
-   [
-    "e2e/kit-builder.spec.ts",
-    1
-   ],
-   [
-    "src/hooks/kit-builder/useKitBuilderQueries.ts",
-    1
-   ],
-   [
-    "tests/hooks/useKitBuilderQueries.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261201090001_rollback.sql",
-    1
-   ],
-   [
-    "src/hooks/kit-builder/personalization-review.ts",
-    1
-   ],
-   [
-    "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
     1
    ]
   ]

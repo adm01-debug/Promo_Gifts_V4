@@ -12848,6 +12848,7 @@
    "src/lib/kit-builder/guide-content.ts",
    "src/lib/kit-builder/item-sort.ts",
    "src/lib/kit-builder/persistence.ts",
+   "src/lib/kit-builder/personalization-status.ts",
    "src/lib/kit-builder/price-calculator.ts",
    "src/lib/kit-builder/types.ts",
    "src/lib/kit-builder/volume-calculator.ts",
@@ -12861,6 +12862,9 @@
    "src/integrations/supabase/types.ts",
    "src/lib/json-value.ts",
    "src/lib/kit-builder/pricing-availability.ts",
+   "src/lib/kit-builder/types.ts"
+  ],
+  "src/lib/kit-builder/personalization-status.ts": [
    "src/lib/kit-builder/types.ts"
   ],
   "src/lib/kit-builder/price-calculator.ts": [

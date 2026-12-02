@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3011,
- "arestas": 11907,
+ "nos": 3012,
+ "arestas": 11909,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
-   "importado_por": 123
+   "importado_por": 124
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "82aaacf3bcfa244c2b56487b83796579d16259f9",
+  "commit": "8490f69b7c430b4cfcbece55cbbf7dcd6bb41fed",
   "branch": "main",
-  "data_commit": "2026-12-02T01:05:33-03:00",
+  "data_commit": "2026-12-02T02:20:31-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8490f69",
+    "data": "2026-12-02",
+    "assunto": "fix(kit): unifica a condicao de \"personalizacao concluida\" na tela do kit (#4390)"
+   },
+   {
+    "sha": "da4ee95",
+    "data": "2026-12-02",
+    "assunto": "docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)"
+   },
    {
     "sha": "82aaacf",
     "data": "2026-12-02",
@@ -121,19 +131,9 @@
     "sha": "abd5eba",
     "data": "2026-12-01",
     "assunto": "fix(kit): servidor confere encaixe, peso e pedido mínimo do orçamento de kit (#4327)"
-   },
-   {
-    "sha": "bdadb4a",
-    "data": "2026-12-01",
-    "assunto": "fix(stock): sync SPOT falha quando o bronze está velho em vez de carimbar agora (#4328)"
-   },
-   {
-    "sha": "be9ad37",
-    "data": "2026-12-01",
-    "assunto": "chore(migrations): recibos E15 das 6 aplicações do lote P0 de 2026-12-01 (#4336)"
    }
   ],
-  "arquivos_mudados_7d": 486,
+  "arquivos_mudados_7d": 494,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -286,15 +286,15 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/lib/kit-builder/types.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
     "mudancas": 4
    },
    {
     "arquivo": "src/pages/kit-builder/useKitBuilderQuote.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "tests/p0/rls-data-integrity.test.ts",
     "mudancas": 4
    }
   ],
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11532,
-  "arquivos_codigo": 5776,
-  "linhas_codigo": 1096415,
+  "arquivos_total": 11535,
+  "arquivos_codigo": 5777,
+  "linhas_codigo": 1096500,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -327,7 +327,7 @@
   "testes": 2765,
   "workflows": 90,
   "scripts": 289,
-  "docs_md": 1575
+  "docs_md": 1577
  },
  "por_pasta": {
   ".github/scripts": {
@@ -1952,7 +1952,7 @@
   },
   "src/components": {
    "arquivos": 1513,
-   "linhas": 296419
+   "linhas": 296416
   },
   "src/config": {
    "arquivos": 1,
@@ -1983,8 +1983,8 @@
    "linhas": 66760
   },
   "src/lib": {
-   "arquivos": 450,
-   "linhas": 71274
+   "arquivos": 451,
+   "linhas": 71310
   },
   "src/logic": {
    "arquivos": 4,
@@ -2104,7 +2104,7 @@
   },
   "tests/components": {
    "arquivos": 169,
-   "linhas": 36609
+   "linhas": 36661
   },
   "tests/config": {
    "arquivos": 6,
@@ -2358,7 +2358,7 @@
   },
   {
    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "linhas": 1403
+   "linhas": 1400
   },
   {
    "arquivo": "src/pages/tools/VisualSearchPage.tsx",

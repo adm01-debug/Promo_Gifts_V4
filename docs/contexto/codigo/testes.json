@@ -15133,13 +15133,14 @@
   {
    "arquivo": "tests/components/kit-builder/PersonalizationConfig.test.ts",
    "tipo": "unit",
-   "linhas": 220,
+   "linhas": 272,
    "testa": [
     "src/components/kit-builder/PersonalizationConfig.tsx",
     "src/components/kit-builder/kitMockupDimensions.ts",
-    "src/hooks/mockup/mockupGeneratorModel.ts"
+    "src/hooks/mockup/mockupGeneratorModel.ts",
+    "src/lib/kit-builder/index.ts"
    ],
-   "casos": 15
+   "casos": 23
   },
   {
    "arquivo": "tests/components/kit-builder/VirtualizedKitItemList.test.tsx",
@@ -24467,7 +24468,7 @@
   "src/lib/inventory/supplier-reliability/types.ts": 4,
   "src/lib/json-value.ts": 1,
   "src/lib/kit-builder/ai-composition.ts": 2,
-  "src/lib/kit-builder/index.ts": 44,
+  "src/lib/kit-builder/index.ts": 45,
   "src/lib/kit-builder/item-sort.ts": 1,
   "src/lib/kit-builder/money.ts": 1,
   "src/lib/kit-builder/persistence.ts": 6,

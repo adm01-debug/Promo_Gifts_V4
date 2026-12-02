@@ -18,7 +18,7 @@
    "src/components (78)"
   ],
   "servicos_logica": [
-   "src/lib (282)",
+   "src/lib (283)",
    "src/utils (34)",
    "src/services (16)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(kit): unifica a condicao de \"personalizacao concluida\" na tela do kit (#4390)",
+   "docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)",
    "fix(deps): sobe o override de minimatch para ^11.0.8 e zera o npm audit (#4388)",
    "docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)",
-   "fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)",
-   "fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)",
-   "fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)"
+   "fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
