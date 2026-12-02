@@ -52,7 +52,7 @@ A ordem importa: **#4388 destrava as outras**. Com o `Gate 0.5 - Dependency Audi
    global existente não satisfaz spec nenhuma, porque `GlobalOfflineAlert` é puramente
    `navigator.onLine` e não dispara em 503 de edge. 4 specs exigem a experiência de degradação de
    verdade; ~5 podem passar hoje via `[data-sonner-toast]` (que o app já usa) **se** rodadas antes
-   de desmarcar o `skip`; 3 são casca vazia e pedem teste de integração. Detalhe em
+   de desmarcar o `skip`; 4 são casca vazia e pedem teste de integração. Detalhe em
    `_achados-2026-12-02.md`.
 7. **P0 #47 — backup externo de dados inexistente** (`pg_dump` → bucket + restore de validação).
 8. **P0 #3/#20 — proposta 5 do plano mockup**: arquivar 4 tabelas como `zz_arquivado_*`.
@@ -61,9 +61,10 @@ A ordem importa: **#4388 destrava as outras**. Com o `Gate 0.5 - Dependency Audi
 
 ## Esperando você (não é código)
 
-1. **Alçada de desconto (P0 #56).** Hoje nenhum vendedor pode dar desconto sozinho
-   (`max_discount_percent = 0.00` nos 86) e todo desconto vai para aprovação; as regras escritas
-   dizem 15% livre / 15–30% gerente / >30% PO. Qual vale?
+1. **Alçada de desconto (P0 #56).** Hoje **10 vendedores que não são supervisores já descontam
+   sozinhos** até o teto próprio (6 com 10%, 4 com 5%); os outros 72 estão em `0.00` e mandam todo
+   desconto para aprovação. As regras escritas dizem 15% livre / 15–30% gerente / >30% PO. Qual
+   vale? Detalhe e os três caminhos em `_achados-2026-12-02.md`.
 2. **Kit Maker: múltiplo de venda, prazo e desconto por quantidade (P0 #52).** Regra do sistema ou
    acerto manual do vendedor?
 3. **`20261013180500`** dropa 14 tabelas de backup (18 MB, ~113 mil linhas, nada depende delas).

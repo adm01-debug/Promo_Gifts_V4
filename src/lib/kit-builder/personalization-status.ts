@@ -17,10 +17,17 @@ import type { KitItemPersonalization } from './types';
  * ratchet de tamanho de arquivo (`scripts/check-file-size-baseline.mjs`).
  */
 export function isPersonalizationConfigured(
-  personalization: Pick<
-    KitItemPersonalization,
-    'enabled' | 'estimatedPrice' | 'pricedQuantity' | 'techniqueId' | 'totalPrice'
-  >,
+  personalization: Pick<KitItemPersonalization, 'enabled'> & {
+    // `null` além do `undefined` do tipo: a personalização chega hidratada de
+    // `jsonb` no banco, onde campo não preenchido vira `null`, não `undefined`.
+    // A função já era defensiva contra os dois (`Number.isFinite(null)` e
+    // `Boolean(null)` são `false`); o tipo é que não dizia isso, e os casos de
+    // teste com `null` eram erro de tipo no ratchet E117.
+    estimatedPrice?: number | null;
+    pricedQuantity?: number | null;
+    techniqueId?: string | null;
+    totalPrice?: number | null;
+  },
   quantity: number,
 ): boolean {
   return (
