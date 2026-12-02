@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-02 03:43 UTC
+
+- **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages_2026_12_05`
+- **realtime** removido (1): `supabase_realtime_messages_publication:realtime.messages_2026_11_28`
+
 ## 2026-12-01 12:33 UTC
 
 - **functions** alterado (1): `public.fn_log_price_change()`
