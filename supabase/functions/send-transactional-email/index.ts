@@ -49,6 +49,24 @@ function buildEmailContent(event: EmailRequest): { subject: string; html: string
         subject: `Pedido ${data.order_number ?? ''} recebido — Promo Gifts`,
         html: `<h2>Pedido recebido, ${name}!</h2><p>Seu pedido <strong>${data.order_number ?? ''}</strong> está em processamento.</p>`,
       };
+    case 'step_up_otp': {
+      // O código fica SÓ no corpo do e-mail. O assunto é propositalmente
+      // genérico porque ele é gravado em `workspace_notifications.title` logo
+      // abaixo e vai no `preview` da resposta de dry-run — um OTP no assunto
+      // viraria OTP em log.
+      const minutes = data.expires_in_minutes ?? 5;
+      const what = data.action ? `a ação <strong>${data.action}</strong>` : 'uma ação privilegiada';
+      return {
+        subject: `Código de confirmação — Promo Gifts`,
+        html:
+          `<h2>Olá, ${name}.</h2>` +
+          `<p>Use o código abaixo para confirmar ${what}:</p>` +
+          `<p style="font-size:28px;font-weight:700;letter-spacing:4px">${data.otp ?? '——————'}</p>` +
+          `<p>Ele vale por ${minutes} minuto(s) e serve uma única vez.</p>` +
+          `<p>Se não foi você que pediu, ignore este e-mail e avise o administrador: ` +
+          `alguém com acesso à sua sessão tentou uma operação privilegiada.</p>`,
+      };
+    }
     default:
       return {
         subject: `Notificação Promo Gifts`,

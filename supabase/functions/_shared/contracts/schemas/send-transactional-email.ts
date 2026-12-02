@@ -11,6 +11,12 @@ const EmailEvent = z.enum([
   "quote_approved",
   "quote_rejected",
   "order_created",
+  // step_up_otp: o código de confirmação em 2 passos. Acrescentado em
+  // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}`
+  // — nome de campo que este contrato não tem — e o parseContract recusava com
+  // 400. Resultado: o OTP nunca era enviado e o audit gravava
+  // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts.
+  "step_up_otp",
 ]);
 
 export const SendTransactionalEmailV1 = z.object({
