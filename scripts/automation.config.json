@@ -4788,6 +4788,21 @@
         "manual"
       ],
       "reason": "Gate Q05: reduz supabase/migrations ao estado final de policy por tabela sensivel (.security/sensitive-tables-rls.json) e falha se RLS estiver desligado ou se alguma policy de SELECT/escrita alcancar anon sem declaracao. Cobre os testes P0 de orders/companies. Referencias literais: package.json:scripts (check:sensitive-rls), .github/workflows/deploy-gates.yml (Gate Q05 - RLS de tabelas sensiveis)."
+    },
+    {
+      "id": "legacy-secdef-search-path-safety",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-secdef-search-path-safety.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-secdef-search-path-safety.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts (check:secdef-search-path), .github/workflows/ci-security-drift.yml. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
