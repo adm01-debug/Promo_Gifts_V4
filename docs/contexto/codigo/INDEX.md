@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `092af71b7760a457c68a9929370406bba3f091b6` (2026-12-01T12:18:04-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `82aaacf3bcfa244c2b56487b83796579d16259f9` (2026-12-02T01:05:33-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,7 +601,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52009 nós · 88245 arestas · 2873 comunidades · grafo do commit `092af71b`
+- 52009 nós · 88245 arestas · 2873 comunidades · grafo do commit `82aaacf3`
 - comunidades maiores: vitest (1004), ref_components (915), ref_integrations (697), ref_node_child_process (526), ref_hooks (458), @tanstack/react-query (435), ref_types (389), react-router-dom (388), react (364), ref_node_fs (356), sonner (337), scripts (317)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -609,8 +609,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (121)
 - docs/qa/05-PROGRESSO.md (31)
-- package.json (24)
-- package-lock.json (18)
+- package.json (25)
+- package-lock.json (19)
 - CHANGELOG.md (14)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (12)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (12)
@@ -1207,6 +1207,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-12-02 `82aaacf` fix(deps): sobe o override de minimatch para ^11.0.8 e zera o npm audit (#4388)
 - 2026-12-01 `092af71` docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)
 - 2026-12-01 `b8f6839` fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)
 - 2026-12-01 `785db33` fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)
@@ -1221,7 +1222,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `6af3771` fix(kit): arredonda preço do kit em centavos por linha como o servidor (#4370)
 - 2026-12-01 `ac718c8` chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)
 - 2026-12-01 `aaaefbc` chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)
-- 2026-12-01 `c9e5050` chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "092af71b7760a457c68a9929370406bba3f091b6",
+  "commit": "82aaacf3bcfa244c2b56487b83796579d16259f9",
   "branch": "main",
-  "data_commit": "2026-12-01T12:18:04-03:00",
+  "data_commit": "2026-12-02T01:05:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "82aaacf",
+    "data": "2026-12-02",
+    "assunto": "fix(deps): sobe o override de minimatch para ^11.0.8 e zera o npm audit (#4388)"
+   },
    {
     "sha": "092af71",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "be9ad37",
     "data": "2026-12-01",
     "assunto": "chore(migrations): recibos E15 das 6 aplicações do lote P0 de 2026-12-01 (#4336)"
-   },
-   {
-    "sha": "127939b",
-    "data": "2026-12-01",
-    "assunto": "fix(quotes): bloqueia exclusão de orçamento aprovado ou convertido no banco (#4321)"
    }
   ],
-  "arquivos_mudados_7d": 499,
+  "arquivos_mudados_7d": 486,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "CHANGELOG.md",
