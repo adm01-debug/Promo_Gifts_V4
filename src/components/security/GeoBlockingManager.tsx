@@ -70,6 +70,7 @@ export function GeoBlockingManager() {
   const {
     countries,
     isLoading,
+    loadError,
     currentCountry,
     isEnabled,
     toggleEnabled,
@@ -218,6 +219,13 @@ export function GeoBlockingManager() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {loadError && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{loadError}</AlertDescription>
+          </Alert>
+        )}
+
         {currentCountry && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <MapPin className="h-4 w-4" />
