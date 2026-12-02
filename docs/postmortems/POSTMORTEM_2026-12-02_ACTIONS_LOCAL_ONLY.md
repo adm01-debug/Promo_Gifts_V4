@@ -72,6 +72,13 @@ Ela só detecta o drift **quando consegue rodar**. Se `allowed_actions` voltar a
 - a checagem estática, que impede que uma PR introduza o problema;
 - e, acima de tudo, deixa a invariante **escrita** em `.github/actions-policy.json`, com a remediação exata no texto do erro: a próxima vez que a CI morrer inteira, o diagnóstico é um comando, não duas horas de investigação.
 
+Dois pontos cegos conhecidos da parte estática, acrescentados em 2026-12-02 depois que a revisão adversarial achou o segundo:
+
+- **Dependência transitiva.** O `uses:` aninhado dentro de uma action composta de terceiro não aparece em nenhum arquivo daqui. Foi exatamente isso no incidente: `oven-sh/setup-bun` está dentro de `supabase/setup-cli`. Por isso existe `transitive_patterns` em `.github/actions-policy.json` — declarado à mão, porque não há como descobrir pelo repositório.
+- **Action em subdiretório.** A documentação do GitHub não diz se um padrão de repositório (`acme/tools@*`) libera `acme/tools/sub-action@v1`: os exemplos publicados são de repositório e de owner, nunca de subdiretório. A primeira versão desta guarda comparava só `owner/repo` e dava o subdiretório como coberto — mesma classe de erro do incidente, com o gate verde. Hoje `patternCovers` compara segmento a segmento e, quando só o padrão de repositório cobre, o caso entra em `subpathCoberturaAConferir` no resultado e numa frase de ATENÇÃO no resumo: não derruba o CI (a semântica é desconhecida), mas também não passa calado como coberto.
+
+Também em 2026-12-02: o passo que fecha a issue de drift passou a exigir `status == 'passed'`. Antes rodava em `success()`, e `static-pass` (sem token com `administration:read`, que é o caso padrão) também sai com exit 0 — ou seja, a guarda **fechava o alerta de drift sem ter lido a política viva**. Uma guarda que mente é pior que guarda nenhuma, porque a issue fechada parece confirmação.
+
 Detecção verdadeiramente externa (um monitor fora do GitHub Actions perguntando "houve run com sucesso nas últimas N horas?") fica como pendência — ver "Próximos passos".
 
 ## Próximos passos (não cobertos por esta PR)

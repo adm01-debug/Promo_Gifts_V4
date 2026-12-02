@@ -160,12 +160,19 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set +e
-          node scripts/check-actions-policy.mjs
-          code=$?
+          node scripts/check-actions-policy.mjs | tee /tmp/actions-policy.out
+          code=${PIPESTATUS[0]}
           set -e
+          # O exit code sozinho não distingue "política viva confere" (passed) de
+          # "não consegui ler a política viva" (static-pass): os dois saem 0. Sem
+          # essa distinção, o passo de fechar a issue rodava em success() e FECHAVA
+          # o alerta de drift sem ter lido nada — exatamente o modo de falha
+          # silenciosa que este guarda existe para evitar.
+          status=$(sed -n 's/.*"status":"\([a-z-]*\)".*/\1/p' /tmp/actions-policy.out | tail -1)
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
-          if [[ "$code" == "2" ]]; then
-            echo "::warning::Política de Actions não conferida ao vivo (sem token com administration:read). A checagem estática passou."
+          echo "status=${status:-desconhecido}" >> "$GITHUB_OUTPUT"
+          if [[ "$status" != "passed" && "$code" != "1" ]]; then
+            echo "::warning::Política de Actions NÃO conferida ao vivo (status=${status:-desconhecido}; falta token com administration:read). A checagem estática passou, mas drift de política não seria detectado."
             exit 0
           fi
           exit "$code"
@@ -186,7 +193,10 @@ jobs:
           labels: 'ci,security'
           state: open
       - name: Fechar issue na recuperação (schedule/push)
-        if: success() && (github.event_name == 'schedule' || github.event_name == 'push')
+        # Só fecha quando a política VIVA foi lida e confere (`passed`). `static-pass` e
+        # `inconclusive` significam "não conferi": fechar ali apagaria um alerta de drift
+        # real sem nenhuma verificação.
+        if: steps.policy.outputs.status == 'passed' && (github.event_name == 'schedule' || github.event_name == 'push')
         uses: ./.github/actions/ci-issue
         with:
           key: actions-policy-drift
