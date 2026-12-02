@@ -1,0 +1,182 @@
+name: cron-failure-report
+
+# =============================================================================
+# Avisa quando um job de `pg_cron` do projeto canônico está falhando — ou parou
+# de rodar.
+#
+# Por que existe: `spot-stock-fast-sync` (jobid 265) falhava de hora em hora
+# desde 2026-12-01 e NINGUÉM era avisado. Medido em 2026-12-02: 20 falhas e 28
+# sucessos nas últimas 48h, `active = true`. Nada no repositório lia
+# `cron.job_run_details` — `grep -rl job_run_details .github/workflows/`
+# devolvia 0 arquivos, e `prod-health.yml` não cobre cron. Um cron de estoque
+# falhando em silêncio é risco de vender produto sem estoque: o vendedor segue
+# vendo o número velho como se fosse de hoje.
+#
+# Dois achados independentes (ver scripts/cron-failure-check.mjs):
+#   1. FALHANDO — falha na janela E a execução mais recente falhou.
+#   2. PARADO  — `active` mas sem execução por mais de 3 períodos da própria
+#                periodicidade. É o modo de falha que nenhum `status` revela.
+#
+# Somente leitura: `SELECT` em `cron.job` e `cron.job_run_details` via
+# Management API (mesmo secret e mesmo padrão de wraparound-monitor-report.yml).
+# Advisory, não gate: não quebra build, abre/fecha issue com dedupe por
+# marcador (E12).
+#
+# A cada 6h e não diário: um cron horário que morre às 03:00 não deve esperar
+# até a manhã seguinte para aparecer.
+# =============================================================================
+
+on:
+  schedule:
+    - cron: '41 */6 * * *' # 00:41, 06:41, 12:41, 18:41 UTC (E19: minuto fora de :00/:30; sem colisão com wraparound 05:19, required-checks-guard 08:45 e edge-functions-drift 09:06)
+  workflow_dispatch:
+    inputs:
+      window_hours:
+        description: 'Janela de análise em horas (padrão 24)'
+        required: false
+        type: string
+        default: '24'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: cron-failure-report
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Jobs de pg_cron falhando ou parados
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # E32
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Roda checagem de cron
+        id: check
+        continue-on-error: true
+        run: |
+          set +e
+          node scripts/cron-failure-check.mjs \
+            --out=/tmp/cron-failure.json \
+            --window-hours="${{ inputs.window_hours || '24' }}"
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: Guarda o relatório
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v5.0.0
+        with:
+          name: cron-failure-report
+          path: /tmp/cron-failure.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Monta o corpo da issue
+        # exit 1 (FAILED) e exit 2 (INCONCLUSIVE) chegam aqui como 'failure' via
+        # continue-on-error. Só abrimos issue quando o relatório existe e lista
+        # >=1 job falhando ou parado — inconclusivo (sem SUPABASE_ACCESS_TOKEN,
+        # Management API fora do ar) só vira warning, sem issue.
+        id: issue_body
+        if: steps.check.outcome == 'failure'
+        run: |
+          node <<'NODEEOF' >> "$GITHUB_OUTPUT"
+          const fs = require('fs');
+          const DELIM = 'BODY_EOF_CRON';
+          let skip = 'true';
+          let title = '';
+          let body = '';
+          try {
+            const r = JSON.parse(fs.readFileSync('/tmp/cron-failure.json', 'utf-8'));
+            const failing = r?.failing || [];
+            const stalled = r?.stalled || [];
+            if (failing.length === 0 && stalled.length === 0) {
+              process.stderr.write('Relatório existe mas failing/stalled estão vazios — nada a fazer.\n');
+            } else {
+              const today = new Date().toISOString().slice(0, 10);
+              const n = failing.length + stalled.length;
+              title = `[cron] ${n} job(s) de pg_cron falhando ou parado(s) — ${today}`;
+              const fmtF = (f) =>
+                `- \`${f.jobname}\` (jobid ${f.jobid}, \`${f.schedule}\`) — ${f.failed} falha(s) / ${f.failed + f.succeeded} execução(ões)` +
+                `${f.chronic ? ' **crônico**' : ''}, última ${f.last_start}` +
+                `${f.last_message ? `\n  - \`${String(f.last_message).replace(/`/g, "'")}\`` : ''}`;
+              const fmtS = (s) =>
+                `- \`${s.jobname}\` (jobid ${s.jobid}, \`${s.schedule}\`) — ${s.reason}`;
+              const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+              body = [
+                '## Jobs de `pg_cron` com problema no projeto canônico',
+                '',
+                ...(failing.length ? ['### Falhando', ...failing.map(fmtF), ''] : []),
+                ...(stalled.length ? ['### Parados (ativos, sem execução)', ...stalled.map(fmtS), ''] : []),
+                `Janela analisada: ${r.window_hours}h · ${r.jobs_active} job(s) ativo(s) de ${r.jobs_total}.`,
+                '',
+                `Run: ${runUrl} (artefato \`cron-failure-report\` com o JSON completo)`,
+                '',
+                '### Como agir',
+                'Advisory, não ordem de execução. O `return_message` da última execução está acima — comece por ele.',
+                'Cron que falha **lendo dado parado** não é o mesmo que cron que não roda: o primeiro aparece em "Falhando" com mensagem, o segundo em "Parados".',
+                'Qualquer DDL resultante (mexer em `cron.job`, recriar função de job) segue a REGRA #8 do AGENTS.md: nasce como migration e vai a produção só por `db-apply-migration.yml`.',
+              ].join('\n');
+              skip = 'false';
+            }
+          } catch (e) {
+            process.stderr.write(`Checagem inconclusiva ou sem relatório (${e.message}) — sem SUPABASE_ACCESS_TOKEN ou Management API indisponível. Não é um achado, apenas logando.\n`);
+          }
+          process.stdout.write(`skip=${skip}\n`);
+          if (skip === 'false') {
+            process.stdout.write(`title=${title}\n`);
+            process.stdout.write(`body<<${DELIM}\n${body}\n${DELIM}\n`);
+          }
+          NODEEOF
+
+      - name: Reportar issue de cron
+        # E12 — dedupe por marcador <!-- ci-issue:cron-failure -->
+        if: steps.check.outcome == 'failure' && steps.issue_body.outputs.skip != 'true'
+        uses: ./.github/actions/ci-issue
+        with:
+          key: cron-failure
+          title: ${{ steps.issue_body.outputs.title }}
+          body: ${{ steps.issue_body.outputs.body }}
+          labels: 'ci,priority/low'
+          state: open
+
+      - name: Fechar issue na recuperação
+        if: steps.check.outcome == 'success'
+        uses: ./.github/actions/ci-issue
+        with:
+          key: cron-failure
+          title: '[cron] jobs de pg_cron falhando ou parados'
+          body: 'Nenhum job de `pg_cron` falhando ou parado na janela analisada.'
+          state: resolved
+
+      - name: Não quebra o build
+        if: steps.check.outcome == 'failure'
+        # E56: tri-state — distingue falha real (exit 1) de inconclusivo (exit 2)
+        run: |
+          if [ "${{ steps.check.outputs.exit_code }}" = "2" ]; then
+            echo "::warning::Checagem de cron inconclusiva (exit 2) — sem SUPABASE_ACCESS_TOKEN ou Management API indisponível. Nenhum job sinalizado."
+          else
+            echo "::warning::Há job(s) de pg_cron falhando ou parado(s) — ver issue/artefato desta run. Job não quebra build (advisory, não gate)."
+          fi

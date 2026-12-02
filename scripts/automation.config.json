@@ -1801,6 +1801,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-cron-failure-check",
+      "kind": "legacy",
+      "files": [
+        "scripts/cron-failure-check.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/cron-failure-check.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Checagem somente-leitura de cron.job_run_details: avisa quando um job de pg_cron esta falhando ou parou de rodar. Referencia literal: .github/workflows/cron-failure-report.yml (cron a cada 6h + dispatch). Existe porque spot-stock-fast-sync (jobid 265) falhava de hora em hora desde 2026-12-01 e nada no repositorio lia cron.job_run_details. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-79f5f68eacdb5992",
       "kind": "legacy",
       "files": [
