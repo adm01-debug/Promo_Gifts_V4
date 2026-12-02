@@ -1809,11 +1809,22 @@
       "manual": [
         "node",
         "scripts/check-actions-policy.mjs"
+      ]
+    },
+    {
+      "id": "legacy-cron-failure-check",
+      "kind": "legacy",
+      "files": [
+        "scripts/cron-failure-check.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/cron-failure-check.mjs"
       ],
       "triggers": [
         "manual"
       ],
-      "reason": "Guarda a politica de Actions do repositorio (Settings -> Actions -> General) contra o SSOT .github/actions-policy.json. Referencias literais: package.json:scripts (check:actions-policy), .github/workflows/static-checks.yml (modo --static-only, em toda PR), .github/workflows/required-checks-guard.yml (job actions-policy-guard, comparacao com a politica viva no cron diario). Existe porque em 2026-12-01 a politica foi para local_only e 100% dos runs passaram a terminar em startup_failure por ~7h sem nenhum check vermelho — ver docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md. O dispatcher nao executa esta operacao."
+      "reason": "Checagem somente-leitura de cron.job_run_details: avisa quando um job de pg_cron esta falhando ou parou de rodar. Referencia literal: .github/workflows/cron-failure-report.yml (cron a cada 6h + dispatch). Existe porque spot-stock-fast-sync (jobid 265) falhava de hora em hora desde 2026-12-01 e nada no repositorio lia cron.job_run_details. O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-79f5f68eacdb5992",
