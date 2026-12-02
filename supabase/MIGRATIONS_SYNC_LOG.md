@@ -3067,3 +3067,34 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261201105600` | `20261201105600_revoke_authenticated_execute_fn_log_price_change.sql` | `18ffc9370c856b6cb2baeeff55aacd11f52e0f9e26d638be9ed7d5d721ab518c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201105600`) após merge da PR. A `20261201000849` deixou `fn_log_price_change()` SECURITY DEFINER com `GRANT EXECUTE ... TO authenticated`; o lint 0029 derruba o Supabase Linter Gate na main. REVOKE de PUBLIC/anon/authenticated, `service_role` mantém. Trigger não confere EXECUTE ao disparar: em Postgres 17 descartável, UPDATE de `products.sale_price` como `authenticated` segue gravando em `price_history` depois do REVOKE; rollback devolve o EXECUTE. |
+
+## 2026-12-02 — Regularização das migrations pendentes de set/out 2026 (P0 #28)
+
+Três migrations estavam no repositório sem nunca chegar a produção (ausentes de `supabase_migrations.schema_migrations`, conferido em 2026-12-02). Veredito por arquivo, com o estado vivo medido no mesmo dia:
+
+### `20260928212000_fix_products_padronizacao_backlink.sql` — **aplicar**
+
+Backfill de `products.padronizacao_id` + `CREATE OR REPLACE fn_promote_padronizacao` para gravar o back-link no INSERT e no UPDATE. **Dado vivo:** 808 de 8.418 padronizações `promoted` seguem sem back-link (eram 522 em 2026-09-28 — o buraco cresce a cada promoção). Idempotente (`UPDATE ... WHERE padronizacao_id IS NULL`), não destrutiva, com pós-check fail-closed na mesma transação e GUCs transação-locais (`app.write_source='pipeline'`, `app.bulk_import_mode='true'`) para não disparar os triggers de classificação/automação nem marcar `locked_fields`.
+
+**Risco levantado e resolvido:** a migration faz `CREATE OR REPLACE` com o corpo da função congelado em 2026-09-28 — aplicar poderia sobrescrever mudança posterior feita em produção. **Conferido linha a linha** (md5 por linha de `pg_proc.prosrc` × corpo do arquivo): o arquivo difere do vivo em **exatamente 4 pontos**, três deles o próprio back-link (`padronizacao_id` na lista do INSERT, `p_id` no VALUES, `padronizacao_id = p_id,` no UPDATE) e o quarto uma reescrita **equivalente** do teste de categoria vazia (`IF NULLIF(TRIM(v_cat_l1), '') IS NOT NULL` no arquivo × `IF v_cat_l1 IS NOT NULL AND TRIM(v_cat_l1) <> ''` no vivo). **Prova:** desfazendo esses 4 pontos no corpo do arquivo, o md5 dá `58120b45793aa202ba2aa028a7dc3436` com 10522 caracteres — idêntico ao `md5(prosrc)` normalizado para LF em produção. Nada de produção se perde no apply.
+
+Rollback criado nesta PR: `supabase/rollbacks/20260928212000_rollback.sql`. Parte 1 devolve a função byte-a-byte (é o corpo reconstruído e conferido acima); parte 2 desfaz o backfill pela janela de `updated_at` do apply, exigindo `-v apply_ts=...` e recusando rodar sem o parâmetro.
+
+### `20260928213000_backfill_products_main_category_id.sql` — **aplicar**
+
+`UPDATE products SET main_category_id = category_id WHERE main_category_id IS NULL AND category_id IS NOT NULL`. Nenhum DDL. **Dado vivo:** 576 de 8.424 produtos sem `main_category_id` (eram 489 em 2026-09-28); dos 7.848 que têm, **100% têm `main_category_id = category_id` e 0 divergem** — a convenção que a migration aplica é a do banco, medida, não suposta. `main_category_id` alimenta `fn_super_filtro`/facets, o SEO (`trg_products_seo_autofill`, `generate_product_jsonld`) e `fn_trigger_fill_supplier_subtype`: produto sem ele não entra corretamente no filtro por categoria. Idempotente, não destrutiva, pós-check fail-closed, mesmos GUCs.
+
+Rollback criado nesta PR: `supabase/rollbacks/20260928213000_rollback.sql`, pela mesma janela de `updated_at`, exigindo `-v apply_ts=...`.
+
+### `20261008230000_restringir_anon_mockup_approval_links.sql` — **SUPERADA, não aplicar**
+
+Aplicar este arquivo hoje causaria **duas regressões**:
+
+1. O item (2) recria a policy de storage `"Authenticated users can view mockup assets"` como `bucket_id='mockup-assets' AND (storage.foldername(name))[1] = auth.uid()::text`. A policy **viva** é `... AND (auth.uid()::text = (storage.foldername(name))[1] OR is_supervisor_or_above(auth.uid()))` — aplicar **removeria o acesso de supervisor/admin** aos mockups dos outros, que foi adicionado depois.
+2. O item (3) recria `fn_verify_anon_catalog_grants` na **v4**; a versão viva é a **v5 (2026-11-25)**, que cobre 22 travas e já trata `mockup_approval_links` como objeto sensível. Aplicar **rebaixaria o tripwire**.
+
+O item (1) (fim do acesso anônimo) já foi feito por outro caminho: `anon` não tem nenhum grant de tabela em `mockup_approval_links` (`information_schema.role_table_grants` devolve só `authenticated`). Restava a policy `mal_public_select_active` (`TO anon`), **inerte** sem o GRANT. A migration abaixo resgata exatamente essa parte e nada mais.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202040000` | `20261202040000_drop_mal_public_select_active.sql` | `96bcc97de9e08ff3248a914261885b67444c77a7e615989f0d8e093a9b561af5` | pendente — aplicar via `db-apply-migration.yml` (`version=20261202040000`, `approved_by=adm01-debug`) após merge da PR. Dropa a policy inerte `mal_public_select_active` de `public.mockup_approval_links` — item (1) da superada `20261008230000`. Estado vivo em 2026-12-02: `anon` sem nenhum grant de tabela (só `authenticated`), policy presente e inerte, tabela com 0 linhas, tripwire `fn_verify_anon_catalog_grants` v5 devolvendo 0 linhas. Defesa em profundidade: a policy é o último vestígio que, se alguém reconceder SELECT a `anon` por engano, volta a liberar leitura anônima de `public_token` e `client_notes` sem mais barreira nenhuma. Não toca grants, não toca as outras 4 policies da tabela (`mal_authenticated_select`, `mal_insert_own_jobs`, `mal_update_own_or_admin`, `mal_delete_admin`) nem o tripwire. Idempotente; rollback recria a policy exatamente como está hoje. Baseline `.security/policies-baseline.json` atualizado em PR separada após o apply. |
