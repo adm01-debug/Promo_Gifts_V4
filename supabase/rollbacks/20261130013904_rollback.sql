@@ -2,6 +2,21 @@
 -- Restaura create_quote_transactional sem a validação de preço e remove a
 -- função nova. NAO usar em condições normais -- reintroduz o vazamento de
 -- preço descrito na migration.
+--
+-- O corpo abaixo é o de produção, byte a byte. Reconstruído a partir do
+-- arquivo da migration MENOS o bloco de 9 linhas que ela acrescenta
+-- (o `IF _uid IS NOT NULL THEN PERFORM fn_quote_assert_server_price(_items)`
+-- e seu comentário), e conferido: md5 do texto reconstruído, com LF e uma
+-- quebra de linha final, é `fc011db1c93cf0022d5af28cb80ba5f0` — idêntico a
+-- `md5(pg_get_functiondef())` lido em produção (doufsxqlfjyuvxuezpln) em
+-- 2026-12-02.
+--
+-- Correção de 2026-12-02 (revisão adversarial): a primeira versão deste
+-- rollback foi reescrita à mão e apagava de produção o bloco de comentário
+-- `-- GUARD:` e a nota sobre SECURITY INVOKER. Rollback que perde comentário de
+-- guarda é regressão silenciosa: a próxima pessoa a ler a função não vê mais o
+-- aviso que impede de mexer nela. Conferido ao vivo que a definição de produção
+-- contém os dois (`like '%-- GUARD:%'` e `like '%SECURITY INVOKER%'` = true).
 
 CREATE OR REPLACE FUNCTION public.create_quote_transactional(_quote jsonb, _items jsonb)
  RETURNS quotes
@@ -28,6 +43,9 @@ BEGIN
   IF jsonb_typeof(coalesce(_items, '[]'::jsonb)) <> 'array' THEN
     RAISE EXCEPTION '_items must be a JSON array' USING ERRCODE = '22023';
   END IF;
+  -- Usuários autenticados só podem usar uma organização à qual pertencem.
+  -- Chamadas internas sem auth.uid() preservam os IDs explícitos e continuam
+  -- sujeitas ao contexto/RLS do chamador porque a função é SECURITY INVOKER.
   IF _uid IS NOT NULL THEN
     IF _org_id IS NULL OR NOT public.user_is_org_member(_org_id) THEN
       SELECT uo.organization_id
@@ -100,6 +118,9 @@ BEGIN
 
     _product_id := nullif(_item->>'product_id', '')::uuid;
     _selection_valid := false;
+    -- GUARD: identidade explícita; nunca inferir variante por SKU/cor. Linhas
+    -- novas só aceitam produto/variante ativos. A FK mantém a identidade;
+    -- endurecimento contra reassociação de product_id requer FK composta separada.
     _variant_id := nullif(_item->>'product_variant_id', '')::uuid;
     IF _variant_id IS NOT NULL THEN
       SELECT true INTO _selection_valid FROM public.product_variants v
