@@ -12,9 +12,25 @@
 -- em 2026-12-02 (doufsxqlfjyuvxuezpln): `pg_get_functiondef` da funcao nao
 -- contem `fn_quote_assert_server_price`.
 --
+-- SEGUNDA CORRECAO NA MESMA FUNCAO (acrescentada em 2026-12-02, resgatada da
+-- PR #1079 fechada sem merge): `client_cnpj` volta a usar
+-- `CASE WHEN _quote_patch ? 'client_cnpj'` em vez de `coalesce`. Com
+-- coalesce, trocar o orcamento para um cliente SEM CNPJ mantem o CNPJ do
+-- cliente anterior para sempre, e esse CNPJ vai para o PDF da proposta
+-- enviada ao cliente. O repo ja tinha o CASE WHEN em 20260620160003 e
+-- 20260620170002; as migrations de frete de 2026-11-21 recriaram a funcao
+-- com coalesce e a correcao regrediu. Conferido na definicao viva:
+-- `prosrc` contem `client_cnpj=coalesce(_quote_patch->>'client_cnpj',client_cnpj)`
+-- e NAO contem `CASE WHEN _quote_patch ? 'client_cnpj'`.
+--
+-- As duas correcoes vao na MESMA migration de proposito: `CREATE OR REPLACE`
+-- reescreve o corpo inteiro, entao duas migrations separadas partindo da
+-- mesma base se apagariam — a segunda a ser aplicada venceria.
+--
 -- Diff: acrescenta 9 linhas (o `IF auth.uid() IS NOT NULL THEN PERFORM ... END IF;`
 -- e seu comentario) logo depois da checagem de `_removed_ids` e antes do
--- primeiro `UPDATE public.quotes SET`, ou seja antes de qualquer escrita. O
+-- primeiro `UPDATE public.quotes SET`, mais a troca de UMA linha em
+-- client_cnpj. O
 -- resto do corpo e byte a byte o de producao: `md5(prosrc)` da definicao viva e
 -- `cc7dea4fe8ccbfea5030e12345325851` (19.351 bytes), identico ao corpo entre
 -- `$_$` em `20261121120000_fix_quote_rpcs_contract_freight.sql`, de onde esta
@@ -100,7 +116,18 @@ BEGIN
     client_email=coalesce(_quote_patch->>'client_email',client_email),
     client_phone=coalesce(_quote_patch->>'client_phone',client_phone),
     client_company=coalesce(_quote_patch->>'client_company',client_company),
-    client_cnpj=coalesce(_quote_patch->>'client_cnpj',client_cnpj),
+    -- client_cnpj: CASE WHEN em vez de coalesce. Com coalesce, mandar
+    -- client_cnpj = null (cliente sem CNPJ) cai no ELSE e MANTÉM o CNPJ do
+    -- cliente anterior para sempre — e esse CNPJ vai para o PDF da proposta
+    -- enviada. O repo já tinha o CASE WHEN (20260620160003 e
+    -- 20260620170002:76-78); as migrations de frete de 2026-11-21
+    -- (20261121000000:225 e 20261121120000:345) recriaram a função com
+    -- coalesce e a correção REGREDIU. contact_id, notes e delivery_time
+    -- seguiram com CASE WHEN; só o CNPJ voltou. Resgatado da PR #1079,
+    -- fechada sem merge, sobreviveu 0/2 na refutação adversarial.
+    client_cnpj=CASE WHEN _quote_patch ? 'client_cnpj'
+                     THEN nullif(_quote_patch->>'client_cnpj','')
+                     ELSE client_cnpj END,
     status=coalesce(_quote_patch->>'status',status),
     shipping_type=coalesce(_quote_patch->>'shipping_type',shipping_type),
     shipping_cost=coalesce((_quote_patch->>'shipping_cost')::numeric,shipping_cost),
