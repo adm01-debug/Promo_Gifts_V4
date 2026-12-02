@@ -3067,3 +3067,9 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261201105600` | `20261201105600_revoke_authenticated_execute_fn_log_price_change.sql` | `18ffc9370c856b6cb2baeeff55aacd11f52e0f9e26d638be9ed7d5d721ab518c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201105600`) após merge da PR. A `20261201000849` deixou `fn_log_price_change()` SECURITY DEFINER com `GRANT EXECUTE ... TO authenticated`; o lint 0029 derruba o Supabase Linter Gate na main. REVOKE de PUBLIC/anon/authenticated, `service_role` mantém. Trigger não confere EXECUTE ao disparar: em Postgres 17 descartável, UPDATE de `products.sale_price` como `authenticated` segue gravando em `price_history` depois do REVOKE; rollback devolve o EXECUTE. |
+
+## 2026-12-02 — submit_quote_response executavel por anon (P1 anon-submit-quote-response)
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202160200` | `20261202160200_revoke_anon_execute_submit_quote_response.sql` | `19b7d342b0157ea820c38c33008b94f70dd5b6eb1ffade1d1f86145e07cd4da6` | pendente — aplicar via `db-apply-migration.yml` (`version=20261202160200`) após merge da PR. ACL medido em produção em 2026-12-02: `submit_quote_response(text,text,text)` = `{postgres=X/postgres,anon=X/postgres,service_role=X/postgres}`, enquanto as leitoras do mesmo fluxo (`get_quote_token_by_value`, `get_quote_token_public`) já estão sem `anon` — revogação feita pela metade. A função é SECURITY DEFINER, grava `response`/`status` em `quote_approval_tokens` e não checa identidade. Nenhum consumidor: grep em `src/`, `e2e/`, `tests/`, `scripts/`, `.github/`, `supabase/functions/` só acha o tipo gerado em `src/integrations/supabase/types.ts:64739`. REVOKE de `anon`, `service_role` mantido; rollback devolve o EXECUTE a `anon`. |
