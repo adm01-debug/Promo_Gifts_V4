@@ -248,6 +248,10 @@
       "reason": "E18 (2026-09-17): fluxo por design — qualquer authenticated pode abrir uma solicitação (requested_by=auth.uid(), status='pending'); a ativação real do efeito (desativar o produto) exige aprovação de admin via fn_approve_product_deactivation. Sem gap: a criação de uma solicitação pendente não é, por si, uma ação privilegiada."
     },
     {
+      "fn": "public.fn_revoke_sessions_on_deactivate(_user_id uuid)",
+      "reason": "P1 (2026-12-02): encerra as sessões de um usuário JÁ desativado no fluxo de desativação. SECURITY DEFINER necessário para escrever em auth.refresh_tokens/auth.sessions; EXECUTE para authenticated porque a edge manage-users chama com o JWT do caller (auth.uid() com service_role seria NULL e a guarda interna rejeitaria). Guarda tripla: is_supervisor_or_above, recusa auto-revogação e recusa alvo ainda ativo — não é kick genérico. Parâmetro uuid previne injection."
+    },
+    {
       "fn": "public.fn_rpc_exists(_fname text)",
       "reason": "E18 (2026-09-17): utilitário que checa existência de função em pg_proc/pg_namespace (usado por outras RPCs); exposição é só nomes de função já públicos via types.ts, sem PII."
     },
