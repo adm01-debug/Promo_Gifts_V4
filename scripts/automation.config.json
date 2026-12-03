@@ -1809,7 +1809,11 @@
       "manual": [
         "node",
         "scripts/check-actions-policy.mjs"
-      ]
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Validador estatico de politica de Actions: confere permissoes, pinagem de actions e uso de secrets nos workflows. Roda como passo do job Static checks (.github/workflows/static-checks.yml) e nao como operacao do dispatcher."
     },
     {
       "id": "legacy-cron-failure-check",
