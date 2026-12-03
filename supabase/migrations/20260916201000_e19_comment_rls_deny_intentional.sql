@@ -35,6 +35,7 @@
 -- levantamento completo e a nota sobre a migration 20260716000055 (sweep
 -- dinâmico, nunca aplicada, que resolveria o lint rls_enabled_no_policy da
 -- Supabase de forma complementar — decisão separada, fora desta migration).
+-- Rollback: supabase/rollbacks/20260916201000_rollback.sql
 
 DO $precondition$
 BEGIN

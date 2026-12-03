@@ -274,7 +274,36 @@ Deno.serve(async (req) => {
         return jsonRes(corsHeaders, { error: 'Usuário não encontrado' }, 404);
       }
 
-      return jsonRes(corsHeaders, { success: true });
+      // P1 (2026-12-02): desativar sem encerrar sessão deixava funcionário
+      // desligado logado e operando até o refresh token expirar sozinho.
+      // `fn_revoke_sessions_on_deactivate` (migration 20261202144500) só aceita
+      // alvo com is_active = false — e o update acima acabou de gravar isso,
+      // nesta ordem de propósito.
+      //
+      // Chamada com callerClient (JWT do caller): a guarda interna usa
+      // auth.uid(), que com service role seria NULL.
+      //
+      // A RPC dev-only admin_revoke_user_sessions não serve aqui: exige papel
+      // dev + aal=aal2, e quem desativa é supervisor+.
+      let sessionsRevoked: boolean | null = null;
+      if (payload.is_active === false) {
+        const { error: revokeErr } = await callerClient.rpc(
+          'fn_revoke_sessions_on_deactivate',
+          { _user_id: payload.user_id },
+        );
+        sessionsRevoked = !revokeErr;
+        if (revokeErr) {
+          // NÃO derruba a desativação: o perfil já está inativo, que é o
+          // efeito principal. Mas o chamador tem de saber que a sessão segue
+          // viva, senão volta o silêncio que criou este bug.
+          log.error('falha ao revogar sessões após desativar usuário', {
+            target_user_id: payload.user_id,
+            error: revokeErr.message,
+          });
+        }
+      }
+
+      return jsonRes(corsHeaders, { success: true, sessions_revoked: sessionsRevoked });
     }
 
     if (payload.action === 'delete') {

@@ -240,12 +240,20 @@
       "reason": "E18 (2026-09-17): escreve (auto-resolve + insere alertas via ON CONFLICT DO NOTHING, idempotente) sem checagem de auth.uid(). Risco de negócio baixo — housekeeping de QA sem input do chamador nem exposição de PII; candidato a hardening futuro de baixa prioridade, não elevado a REQUER-PO nesta rodada."
     },
     {
+      "fn": "public.fn_quote_assert_server_price(_items jsonb)",
+      "reason": "E099/P0 #61 (2026-12-02): valida no servidor o unit_price dos itens de orcamento normal (nao-kit) contra products.sale_price; SECURITY DEFINER para ler public.products (preco ja publico no catalogo) sem SELECT amplo, mesmo padrao de fn_kit_quote_assert_server_price. Nao devolve dado: so levanta 23514 quando o payload divergir do catalogo. EXECUTE revogado de PUBLIC e anon; authenticated e service_role mantidos."
+    },
+    {
       "fn": "public.fn_reject_product_deactivation(p_request_id uuid, p_rejection_reason text)",
       "reason": "E18 (2026-09-17): mesmo gate condicional de fn_approve_product_deactivation ('IF v_uid IS NOT NULL AND NOT is_admin_or_above'); mesma nota de hardening futuro de baixa prioridade."
     },
     {
       "fn": "public.fn_request_product_deactivation(p_product_id uuid, p_reason text, p_reason_code text, p_notes text)",
       "reason": "E18 (2026-09-17): fluxo por design — qualquer authenticated pode abrir uma solicitação (requested_by=auth.uid(), status='pending'); a ativação real do efeito (desativar o produto) exige aprovação de admin via fn_approve_product_deactivation. Sem gap: a criação de uma solicitação pendente não é, por si, uma ação privilegiada."
+    },
+    {
+      "fn": "public.fn_revoke_sessions_on_deactivate(_user_id uuid)",
+      "reason": "P1 (2026-12-02): encerra as sessões de um usuário JÁ desativado no fluxo de desativação. SECURITY DEFINER necessário para escrever em auth.refresh_tokens/auth.sessions; EXECUTE para authenticated porque a edge manage-users chama com o JWT do caller (auth.uid() com service_role seria NULL e a guarda interna rejeitaria). Guarda tripla: is_supervisor_or_above, recusa auto-revogação e recusa alvo ainda ativo — não é kick genérico. Parâmetro uuid previne injection."
     },
     {
       "fn": "public.fn_rpc_exists(_fname text)",
