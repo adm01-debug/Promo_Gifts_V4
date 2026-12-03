@@ -73,8 +73,11 @@ A ordem importa: **#4388 destrava as outras**. Com o `Gate 0.5 - Dependency Audi
    vale? Detalhe e os três caminhos em `_achados-2026-12-02.md`.
 2. **Kit Maker: múltiplo de venda, prazo e desconto por quantidade (P0 #52).** Regra do sistema ou
    acerto manual do vendedor?
-3. **`20261013180500`** dropa 14 tabelas de backup (18 MB, ~113 mil linhas, nada depende delas).
-   Apagar, ou marcar como legado?
+3. **`20261013180500`** dropa 14 tabelas de backup. Reconferido em 2026-12-02: as 14 ainda existem,
+   somam **18,6 MB / ~113 mil linhas**, com **0 FKs** e **0 views** dependentes. Apagar, ou marcar
+   como legado? As outras duas migrations da mesma leva já têm veredito medido e **não devem ser
+   aplicadas** — `20261022100011` derrubaria um índice com 3.501 varreduras. Tudo em
+   [`_decisao-3-migrations-destrutivas-2026-12-02.md`](_decisao-3-migrations-destrutivas-2026-12-02.md).
 4. **Quem pôs a política de Actions em `local_only`** em 2026-12-01 (audit log do GitHub). Se foi
    automação, vai repetir e a CI para de novo.
 5. **Rotações pendentes** (P0 #6, #13, #14, #18, #22, #23, #24) e **visibilidade do repositório**
