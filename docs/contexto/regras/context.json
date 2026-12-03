@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "486fc85593bb6094e0c3a292c2a7b2e6f0c7e651",
+  "sha": "e01d363d8ad1a3415c247ccb87fb63c187616540",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-03 12:18 UTC",
+  "generated_at": "2026-12-03 12:27 UTC",
   "files_total": 11469,
   "code_files": 9373,
   "code_lines": 1333255
@@ -588958,10 +588958,29 @@
   }
  },
  "git": {
-  "sha": "486fc85593bb6094e0c3a292c2a7b2e6f0c7e651",
+  "sha": "e01d363d8ad1a3415c247ccb87fb63c187616540",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "e01d363",
+    "date": "2026-12-03",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release gifts-store 1.26.0 (#4241)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "cadd1e4",
+    "date": "2026-12-03",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261201105600 (#4380)",
+    "files": []
+   },
    {
     "sha": "486fc85",
     "date": "2026-12-03",
@@ -589269,41 +589288,24 @@
      "supabase/functions/mcp-server/index.ts",
      "supabase/functions/mcp-server/request_scope_test.ts"
     ]
-   },
-   {
-    "sha": "b346ca4",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(mockup): dono não aprova o próprio mockup no banco; deleted_at e índice por cliente (#4330)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
-     "supabase/rollbacks/20261201060004_rollback.sql"
-    ]
-   },
-   {
-    "sha": "b477f34",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(magazine): escrita em revistas só pelas RPCs v2 (contrato RPC-only) (#4332)",
-    "files": [
-     "qa/migrations-draft/DRAFTS_STATUS.md",
-     "scripts/test-magazine-hardening-v2.sh",
-     "scripts/test-magazine-sql-contracts.sh",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
-     "supabase/rollbacks/20261201060003_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    6
    ],
    [
     "docs/pendencias/_ordem.md",
     4
+   ],
+   [
+    "package.json",
+    3
+   ],
+   [
+    "package-lock.json",
+    2
    ],
    [
     "docs/pendencias/_achados-2026-12-02.md",
@@ -589315,10 +589317,6 @@
    ],
    [
     "tests/p0/webhooks-resilience.test.ts",
-    2
-   ],
-   [
-    "package.json",
     2
    ],
    [
@@ -589346,6 +589344,14 @@
     2
    ],
    [
+    ".release-please-manifest.json",
+    1
+   ],
+   [
+    "CHANGELOG.md",
+    1
+   ],
+   [
     "docs/pendencias/_decisao-3-migrations-destrutivas-2026-12-02.md",
     1
    ],
@@ -589363,18 +589369,6 @@
    ],
    [
     "src/components/cart/CartCompanyPickerDialog.tsx",
-    1
-   ],
-   [
-    "src/components/cart/cart-utils/CartExport.ts",
-    1
-   ],
-   [
-    "docs/pendencias/_p1-revalidado-2026-12-02.md",
-    1
-   ],
-   [
-    "supabase/functions/_shared/external-fetch.ts",
     1
    ]
   ]

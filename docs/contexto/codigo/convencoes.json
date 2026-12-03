@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release gifts-store 1.26.0 (#4241)",
+   "docs(migrations-log): recibo E15 — aplicação de 20261201105600 (#4380)",
    "docs(db): veredito medido das 3 migrations destrutivas da leva #2984 (#4400)",
    "fix(docs): corrige a alçada de desconto e a contagem de specs vazias (#4396)",
-   "fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)",
-   "docs(pendencias): registra a revalidacao dos 406 P1 contra a main e o banco (#4397)",
-   "fix(edge): resposta de erro nao vaza a URL do webhook e campo ausente vira 400 (#4389)"
+   "fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
