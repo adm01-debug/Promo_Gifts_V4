@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8c560e325a` · branch `main` · 2026-12-03 23:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3d44b91f92` · branch `main` · 2026-12-03 23:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 893 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 897 arquivo(s)
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
@@ -342,6 +342,7 @@
 - `e2e/flows/04cb-discount-approval-idempotency-db.spec.ts`
 - `e2e/flows/28-error-boundaries.spec.ts`
 - `e2e/flows/webhook-fuzzing.spec.ts`
+- `e2e/reporters/redact-secrets.ts`
 - `qa/migrations-draft/2026-06-18_security_definer_acl.sql`
 - `qa/migrations-draft/2026-06-19_reposicao_variants_summary.sql`
 - `qa/migrations-draft/2026-06-20_revoke_secdef_from_authenticated.sql`
@@ -384,11 +385,13 @@
 - `scripts/check-restore-seller-cart-rpc.mjs`
 - `scripts/check-rls-no-policy-drift.mjs`
 - `scripts/check-secdef-anon-drift.mjs`
+- `scripts/check-secdef-search-path-safety.mjs`
 - `scripts/check-security-definer-acl.mjs`
 - `scripts/check-sensitive-tables-rls.mjs`
 - `scripts/check-service-role-rpc-consumers.mjs`
 - `scripts/ci-cron-table.mjs`
 - `scripts/contract-testing.mjs`
+- `scripts/cron-failure-check.mjs`
 - `scripts/drift-baseline.mjs`
 - `scripts/e2e-check-stock-seed.mjs`
 - `scripts/freight-quest-load-test.mjs`
@@ -476,10 +479,7 @@
 - `supabase/functions/external-db-inspect/index.ts`
 - `supabase/functions/favorites-watcher/index.ts`
 - `supabase/functions/force-global-logout/index.ts`
-- `supabase/functions/full-op-diagnostics/index.ts`
-- `supabase/functions/generate-blurhashes/index.ts`
-- `supabase/functions/generate-mockup/index.ts`
-- … +743 (lista completa em `context.json`)
+- … +747 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

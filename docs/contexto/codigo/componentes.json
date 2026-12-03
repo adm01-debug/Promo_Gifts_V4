@@ -7697,7 +7697,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 15,
+   "usado_por": 16,
    "orfao": false
   },
   {
@@ -20704,7 +20704,7 @@
     "QuotesKanbanPage"
    ],
    "export_default": "QuotesKanbanPage",
-   "linhas": 214,
+   "linhas": 231,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useQuotes"

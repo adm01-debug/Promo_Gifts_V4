@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8c560e325a5f0f9ad6c19f501c456dbf4d5d4436",
+  "sha": "3d44b91f9296659c9e8ac3c8c20a65848073726b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-03 23:00 UTC",
-  "files_total": 11491,
-  "code_files": 9395,
-  "code_lines": 1336880
+  "generated_at": "2026-12-03 23:26 UTC",
+  "files_total": 11505,
+  "code_files": 9406,
+  "code_lines": 1338981
  },
  "version": "1.3.2",
- "facts_hash": "8ac72428933fc0c3",
+ "facts_hash": "4c63122618bd9055",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -149,6 +149,7 @@
    "check:bundle-size": "node scripts/check-bundle-size.mjs",
    "check:chunk-cycles": "node scripts/check-chunk-cycles.mjs",
    "check:production-harnesses": "node scripts/check-production-harnesses.mjs",
+   "check:actions-policy": "node scripts/check-actions-policy.mjs",
    "check:dependency-audit": "node scripts/check-dependency-audit.mjs",
    "check:pptx-image-parser-exposure": "node scripts/check-pptx-image-parser-exposure.mjs",
    "check:bundle-size:update": "node scripts/check-bundle-size.mjs --update-baseline",
@@ -305,6 +306,7 @@
    "check:lint-0011": "node scripts/check-lint-0011-drift.mjs",
    "check:headers-mirror": "node scripts/check-headers-mirror.mjs",
    "check:secdef-anon": "node scripts/check-secdef-anon-drift.mjs",
+   "check:secdef-search-path": "node scripts/check-secdef-search-path-safety.mjs",
    "check:ddl-out-of-band": "node scripts/check-ddl-out-of-band.mjs",
    "check:ledger-manifest-drift": "node scripts/check-ledger-manifest-drift.mjs",
    "ledger:verify-statements": "node scripts/check-ledger-statements-gate.mjs",
@@ -528,6 +530,14 @@
     "name": "Contract Tests",
     "triggers": [
      "pull_request",
+     "workflow_dispatch"
+    ]
+   },
+   {
+    "file": ".github/workflows/cron-failure-report.yml",
+    "name": "cron-failure-report",
+    "triggers": [
+     "schedule",
      "workflow_dispatch"
     ]
    },
@@ -1145,9 +1155,9 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3618,
-   ".ts": 3233,
-   ".tsx": 2060,
-   ".mjs": 464,
+   ".ts": 3238,
+   ".tsx": 2061,
+   ".mjs": 469,
    ".py": 19,
    ".js": 7
   },
@@ -156718,6 +156728,11 @@
    },
    {
     "kind": "GitHub Actions cron",
+    "detail": "25 1,7,13,19 * * *",
+    "file": ".github/workflows/cron-failure-report.yml"
+   },
+   {
+    "kind": "GitHub Actions cron",
     "detail": "12 6 * * *",
     "file": ".github/workflows/daily-flows-simulation.yml"
    },
@@ -160750,7 +160765,7 @@
   {
    "module": "(raiz)",
    "files": 10,
-   "lines": 3469,
+   "lines": 3494,
    "tables": [],
    "exports": [
     "playwright.config.ts: defineConfig",
@@ -160950,8 +160965,8 @@
   },
   {
    "module": "e2e",
-   "files": 638,
-   "lines": 77142,
+   "files": 639,
+   "lines": 77304,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -161420,8 +161435,8 @@
   },
   {
    "module": "scripts",
-   "files": 305,
-   "lines": 67208,
+   "files": 308,
+   "lines": 68168,
    "tables": [
     "a",
     "b",
@@ -161451,6 +161466,7 @@
     "build-drafts-pr-comment.mjs: MARKER",
     "bundle-size-report.mjs: buildReport",
     "capacity-growth-projection.mjs: computeProjections",
+    "check-actions-policy.mjs: patternCovers, coversByRepoOnly, runStatic",
     "check-anon-insert-rate-guard.mjs: REQUIRED_TABLES, LIVE_SQL, validateManifest, computeMissingGuards, migrationCreatesGuard, findPlannedGuards",
     "check-anon-write-grants.mjs: ANON_WRITE_GRANTS_SQL, loadAllowlist, computeViolations",
     "check-chunk-cycles.mjs: auditChunkCycles",
@@ -161467,6 +161483,7 @@
     "check-public-views-drift.mjs: PUBLIC_VIEWS, SENSITIVE_PATTERNS, loadContract, findUnacknowledgedSensitiveColumns, validateContractStructure, diffLive",
     "check-result-contract.mjs: CHECK_RESULT_STATUS, shouldRequireLive, maskUrl, formatCheckResultLine, emitCheckResult, exitCodeForStatus",
     "check-runtime-contract.mjs: parseVersion, evaluateRuntimeContract, runCli",
+    "check-secdef-search-path-safety.mjs: PAPEIS_BLOQUEANTES, PAPEIS_INFORMATIVOS, schemasDoSearchPath, avaliar",
     "check-security-definer-audit.mjs: computeViolations",
     "check-security-headers.mjs: ESSENTIAL_HEADERS, normalizeHeaderValue, extractVercelHeaders, parseHeadersFile, compareHeaders",
     "check-sensitive-tables-rls.mjs: stripLineComments, statementEnd, parsePolicyRole, reduceSchema, loadMigrations, checkTable",
@@ -161478,13 +161495,11 @@
     "check-types-inventory-drift.mjs: DEFAULT_BASE_REF, DEFAULT_ALLOWLIST_PATH, readFileAtGitRef, diffInventories, loadRemovalAllowlist, diffContracts",
     "check-workflow-contracts.mjs: checkC1Permissions, hasPullRequestTrigger, checkC2Concurrency, checkC3Timeout, checkC4NoDeadBranches, checkC5NoInjection",
     "ci-performance-gate.ts: TestResult, METRICS_FILE, THRESHOLDS, isStrictRun, evaluate, loadResults",
+    "cron-failure-check.mjs: schedulePeriodMinutes",
     "diagnose-personalization-artifact.py: DiagnosticError, Budget, NoRedirect, _pairs, strict_json, trusted_asset",
     "drift-baseline.mjs: BASELINE_DIR, BASELINE_NAME_RE, SHADOW_MAJOR_VERSION, REPLAY_SEED_NAME, REPLAY_SEED_SQL, REPLAY_CRON_SEED_FILE",
     "extract-types-inventory.mjs: ROOT, DEFAULT_TYPES_PATH, CATEGORY_KEYS, extractTypesInventory, extractTypesContracts, countsOf",
-    "fix_migrations_idempotent.py: should_process, extract_quoted_name, fix_simple_regex, fix_create_type_enum, fix_create_materialized_view, fix_create_trigger",
-    "fuzz-edge-uploads.mjs: HMAC_SIGNATURES_ADVERSARIAIS, validateFuzzCorpus",
-    "fuzz-testing.mjs: serializeFuzzPayload",
-    "generate-audit-report.mjs: resolveVerdict, buildReport"
+    "fix_migrations_idempotent.py: should_process, extract_quoted_name, fix_simple_regex, fix_create_type_enum, fix_create_materialized_view, fix_create_trigger"
    ],
    "docs": [
     "append-edge-deploy-receipt.mjs: !/usr/bin/env node",
@@ -161550,6 +161565,7 @@
     "scripts/bundle-size-report.mjs",
     "scripts/capacity-growth-projection.mjs",
     "scripts/check-403-sweep.sql",
+    "scripts/check-actions-policy.mjs",
     "scripts/check-allowlist-memory-crosscheck.mjs",
     "scripts/check-anon-insert-rate-guard.mjs",
     "scripts/check-anon-write-grants.mjs",
@@ -161612,8 +161628,7 @@
     "scripts/check-migration-path-references.mjs",
     "scripts/check-migration-receipts.mjs",
     "scripts/check-migrations-sync-log-gate.mjs",
-    "scripts/check-min-tests-executed.mjs",
-    "scripts/check-mojibake.mjs"
+    "scripts/check-min-tests-executed.mjs"
    ]
   },
   {
@@ -162025,7 +162040,7 @@
   {
    "module": "src/hooks",
    "files": 529,
-   "lines": 96131,
+   "lines": 96143,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162531,8 +162546,8 @@
   },
   {
    "module": "src/pages",
-   "files": 382,
-   "lines": 88197,
+   "files": 383,
+   "lines": 88296,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163288,7 +163303,7 @@
   {
    "module": "supabase/functions",
    "files": 283,
-   "lines": 52745,
+   "lines": 52801,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -163808,8 +163823,8 @@
   },
   {
    "module": "tests",
-   "files": 1121,
-   "lines": 180308,
+   "files": 1127,
+   "lines": 181095,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -167974,6 +167989,7 @@
     "scripts/kit-enrichment/xbz-dims-batch.py",
     "src/lib/inventory/__tests__/stock-filter.perf.test.ts",
     "tests/config/playwright-config-smoke.test.ts",
+    "tests/config/playwright-trace-secrets.test.ts",
     "tests/sql/custom-kits-rls/run-tests.py",
     "tests/sql/device-trust/run-tests.py"
    ],
@@ -168153,6 +168169,7 @@
     "playwright.config.ts",
     "scripts/e2e-mock-auth-setup.mjs",
     "tests/config/playwright-config-smoke.test.ts",
+    "tests/config/playwright-trace-secrets.test.ts",
     "tests/scripts/check-no-prod-leak.test.mjs",
     "tests/scripts/e2e-mock-auth-setup.test.mjs"
    ],
@@ -168191,7 +168208,8 @@
    ],
    "E2E_FORCE_START_SERVER": [
     "playwright.config.ts",
-    "tests/config/playwright-config-smoke.test.ts"
+    "tests/config/playwright-config-smoke.test.ts",
+    "tests/config/playwright-trace-secrets.test.ts"
    ],
    "E2E_MANAGER_EMAIL": [
     "e2e/helpers/auth.ts"
@@ -168228,7 +168246,8 @@
    ],
    "E2E_REUSE_EXISTING_SERVER": [
     "playwright.config.ts",
-    "tests/config/playwright-config-smoke.test.ts"
+    "tests/config/playwright-config-smoke.test.ts",
+    "tests/config/playwright-trace-secrets.test.ts"
    ],
    "E2E_SELLER_EMAIL": [
     "e2e/helpers/auth.ts"
@@ -168239,7 +168258,8 @@
    "E2E_SERVER_MODE": [
     "e2e/helpers/dev-only-route.ts",
     "playwright.config.ts",
-    "tests/config/playwright-config-smoke.test.ts"
+    "tests/config/playwright-config-smoke.test.ts",
+    "tests/config/playwright-trace-secrets.test.ts"
    ],
    "E2E_SMOKE_PROJECT": [
     "scripts/e2e-smoke-summary.mjs"
@@ -168372,6 +168392,7 @@
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "GH_TOKEN": [
+    "scripts/check-actions-policy.mjs",
     "scripts/ci-metrics.mjs",
     "scripts/validate-lovable-sync-target.mjs",
     "tests/scripts/ci-local.test.mjs"
@@ -168414,6 +168435,7 @@
     "scripts/ci-local/shims/paths-filter/index.mjs"
    ],
    "GITHUB_REPOSITORY": [
+    "scripts/check-actions-policy.mjs",
     "scripts/ci-metrics.mjs"
    ],
    "GITHUB_SHA": [
@@ -168430,6 +168452,7 @@
     "src/test/detect-flaky-vitest.mjs"
    ],
    "GITHUB_TOKEN": [
+    "scripts/check-actions-policy.mjs",
     "scripts/ci-metrics.mjs",
     "scripts/diagnose-personalization-artifact.py",
     "scripts/validate-lovable-sync-target.mjs",
@@ -168465,6 +168488,7 @@
     "tests/security/lint-0011-drift.test.ts",
     "tests/security/lint-0029-drift.test.ts",
     "tests/security/secdef-anon-drift.test.ts",
+    "tests/security/secdef-search-path-safety.test.ts",
     "tests/security/security-definer-acl-gate.test.ts"
    ],
    "IMAGE_PROXY_ALLOW_LOCALHOST": [
@@ -168607,6 +168631,7 @@
     "tests/security/lint-0011-drift.test.ts",
     "tests/security/lint-0029-drift.test.ts",
     "tests/security/secdef-anon-drift.test.ts",
+    "tests/security/secdef-search-path-safety.test.ts",
     "tests/security/security-definer-acl-gate.test.ts"
    ],
    "PDF_VISUAL_THRESHOLD_PCT": [
@@ -170253,6 +170278,7 @@
     "supabase/functions/_shared/ai-usage.ts"
    ],
    "https://api.github.com": [
+    "scripts/check-actions-policy.mjs",
     "supabase/functions/github-credentials-test/index.ts"
    ],
    "https://api.ipify.org": [
@@ -172601,7 +172627,7 @@
     "file": "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
     "name": "EmailEvent",
     "kind": "enum",
-    "body": "[ \"quote_sent\", \"quote_approved\", \"quote_rejected\", \"order_created\", ]",
+    "body": "[ \"quote_sent\", \"quote_approved\", \"quote_rejected\", \"order_created\", // step_up_otp: o código de confirmação em 2 passos. Acrescentado em // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}` // — nome de campo que este contrato não tem — e o parseContract recusava com // 400. Resultado: o OTP nunca era enviado e o audit gravava // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts. \"step_up_otp\", ]",
     "refines": [],
     "chain": []
    },
@@ -176976,6 +177002,10 @@
    {
     "file": "scripts/build-migration-ledger-manifest.mjs",
     "msg": "Manifestos de entrada não possuem o formato esperado"
+   },
+   {
+    "file": "scripts/check-actions-policy.mjs",
+    "msg": "GET ${pathname} → HTTP ${res.status} ${body.slice(0, 200)}"
    },
    {
     "file": "scripts/check-edge-zod-ratchet.mjs",
@@ -190024,6 +190054,10 @@
    {
     "file": "supabase/functions/step-up-verify/index.ts",
     "text": "ACH-030: mensagem de negócio — esconde detalhe do banco mas mantém"
+   },
+   {
+    "file": "supabase/functions/step-up-verify/index.ts",
+    "text": "expira em 5 minutos sozinho."
    },
    {
     "file": "supabase/functions/step-up-verify/index.ts",
@@ -276837,6 +276871,10 @@
    },
    {
     "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx",
+    "name": "não grava o placeholder "
+   },
+   {
+    "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx",
     "name": "avisa também quando o nome do cliente é só espaço em branco"
    },
    {
@@ -279950,6 +279988,22 @@
    {
     "file": "src/pages/quotes/__tests__/QuotesDashboardPage.pdfDisabled.test.tsx",
     "name": "dados carregados: botão PDF habilitado e clique exporta"
+   },
+   {
+    "file": "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx",
+    "name": "QuotesKanbanPage — estado de erro"
+   },
+   {
+    "file": "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx",
+    "name": "mostra estado de erro com "
+   },
+   {
+    "file": "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx",
+    "name": "chama fetchQuotes ao clicar em "
+   },
+   {
+    "file": "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx",
+    "name": "renderiza o board e nenhum estado de erro quando error === null"
    },
    {
     "file": "src/pages/quotes/__tests__/QuotesListPage.deleteDisabled.test.tsx",
@@ -296036,6 +296090,94 @@
     "name": "does not start a local server when a remote E2E_BASE_URL is provided"
    },
    {
+    "file": "tests/config/playwright-trace-secrets.test.ts",
+    "name": "Playwright: trace/video não vazam segredo em artefato de CI"
+   },
+   {
+    "file": "tests/config/playwright-trace-secrets.test.ts",
+    "name": "desliga trace e video quando CI=true"
+   },
+   {
+    "file": "tests/config/playwright-trace-secrets.test.ts",
+    "name": "mantém trace e video retain-on-failure fora do CI"
+   },
+   {
+    "file": "tests/config/playwright-trace-secrets.test.ts",
+    "name": "mantém screenshot only-on-failure nos dois modos (campo de senha é mascarado pelo navegador)"
+   },
+   {
+    "file": "tests/config/playwright-trace-secrets.test.ts",
+    "name": "nenhum projeto religa trace ou video por conta própria"
+   },
+   {
+    "file": "tests/config/playwright-trace-secrets.test.ts",
+    "name": "não existe interruptor de ambiente que religue trace ou video no CI"
+   },
+   {
+    "file": "tests/config/playwright-trace-secrets.test.ts",
+    "name": "o reporter de redação está na lista de reporters"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "collectSecrets"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "pega as variáveis de senha/token que os workflows passam"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "ignora valor curto, vazio e variável desconhecida"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "ordena do maior para o menor, para um segredo não deixar resto do outro"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "não repete o mesmo valor usado em duas variáveis"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "redactText"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "troca o trecho do aria snapshot que vaza a senha"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "troca todas as ocorrências, não só a primeira"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "não mexe em texto sem segredo"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "com um segredo prefixo do outro, não sobra resto do mais longo"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "sem segredo nenhum é identidade"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "redactDirs"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "limpa os 4 arquivos de texto do relatório e deixa o binário intacto"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "pasta inexistente não é erro — rodada sem falha não gera relatório"
+   },
+   {
+    "file": "tests/config/redact-secrets-reporter.test.ts",
+    "name": "sem segredo conhecido não toca em arquivo nenhum"
+   },
+   {
     "file": "tests/config/vercel-headers-precedence.test.ts",
     "name": "vercel.json — precedência de Cache-Control (regressão BUG-SW-23/24 header collision)"
    },
@@ -296850,6 +296992,58 @@
    {
     "file": "tests/contracts/send-transactional-email.contract.test.ts",
     "name": "versão não suportada → 406 unsupported_version"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "contract: OTP de step-up por e-mail"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "o payload ANTIGO é recusado pelo contrato — é o defeito, reproduzido"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "o payload NOVO passa na v2 estrita, com idempotency_key = challenge_id"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "a v2 é estrita: campo a mais é recusado (não deixa voltar o shape antigo por engano)"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "idempotency_key tem de ser UUID — "
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "o assunto do e-mail de OTP não pode conter o código"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "o caso step_up_otp usa assunto genérico e põe o código só no corpo"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "step-up-verify trata a falha de envio como falha"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "confere o "
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "manda o shape do contrato, não o antigo"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "pede a v2 explicitamente (a v1 venceu em 2026-10-31)"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "devolve 503 quando o e-mail não sai, em vez de 200 com desafio inútil"
+   },
+   {
+    "file": "tests/contracts/step-up-otp-email.contract.test.ts",
+    "name": "o front traduz o código em vez de mostrar a string crua"
    },
    {
     "file": "tests/contracts/step-up-verify.contract.test.ts",
@@ -319224,6 +319418,74 @@
     "name": "degrada para inconclusive (exit 2) com --require-live e sem credenciais"
    },
    {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "patternCovers"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "casa owner/repo exato e com curinga"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "não casa owner ou repo diferente"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "NÃO dá um padrão de repositório como cobrindo o subdiretório"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "casa o subdiretório quando o padrão tem o caminho completo"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "recusa padrão ou uso degenerado em vez de chutar"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "coversByRepoOnly"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "identifica o subdiretório coberto apenas pelo padrão de repositório"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "é falso para uso sem subdiretório (aí patternCovers já decide)"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "é falso quando o padrão não cobre nem o repositório"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "runStatic"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "aprova quando todo uso tem padrão de caminho completo"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "acusa uso sem nenhum padrão — é o que evita o startup_failure"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "subdiretório coberto só por padrão de repo vira "
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "padrão de repo que só serve a um subdiretório não entra em "
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "reporta padrão que não serve a nenhum uso"
+   },
+   {
+    "file": "tests/scripts/check-actions-policy.test.mjs",
+    "name": "sem patterns_allowed, todo uso de terceiro fica descoberto"
+   },
+   {
     "file": "tests/scripts/check-allowlist-memory-crosscheck.test.mjs",
     "name": ".security/ ausente (bug real corrigido)"
    },
@@ -323652,6 +323914,42 @@
     "name": "cron em lista de minutos (o ci-cron-table.mjs não entende faixa com passo)"
    },
    {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "schedulePeriodMinutes"
+   },
+   {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "interpreta */N minutos"
+   },
+   {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "interpreta minuto fixo de hora em hora (o caso do spot-stock-fast-sync)"
+   },
+   {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "interpreta a cada N horas"
+   },
+   {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "interpreta diário"
+   },
+   {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "interpreta semanal (dia-da-semana fixo)"
+   },
+   {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "interpreta os atalhos @hourly, @daily e @weekly"
+   },
+   {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "devolve null — em vez de chutar — para o que não cobre"
+   },
+   {
+    "file": "tests/scripts/cron-failure-check.test.mjs",
+    "name": "tolera espaço extra e caixa alta nos atalhos"
+   },
+   {
     "file": "tests/scripts/db-apply-migration-workflow.test.mjs",
     "name": "workflow db-apply-migration E051 — ack de rotação"
    },
@@ -327390,6 +327688,78 @@
    {
     "file": "tests/security/secdef-anon-drift.test.ts",
     "name": "reporta inconclusive quando falta credencial e live é obrigatório"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "schemasDoSearchPath"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "lê a lista e tira espaço e aspas"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "descarta pg_catalog e pg_temp — não são criáveis por outro papel"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "search_path vazio (o mais fechado que existe) não cita schema"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "descarta $user, que resolve para o nome do papel e não é alvo deste guarda"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "entrada que não é search_path devolve lista vazia em vez de chutar"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "avaliar"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "aprova o estado medido em produção: ninguém cria em schema nenhum"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "bloqueia quando authenticated ganha CREATE em public — o cenário que importa"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "bloqueia também para anon e para o pseudo-papel PUBLIC"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "service_role com CREATE é aviso, não bloqueio"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "ordena do maior raio de alcance para o menor"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "entrada vazia ou indefinida aprova sem estourar"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "contrato de execução"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "aprova com o estado real e devolve exit 0"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "reprova com exit 1 quando a invariante cai, e diz o raio de alcance"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "sem credencial fica static-pass (exit 0) — ausência de prova não é reprovação"
+   },
+   {
+    "file": "tests/security/secdef-search-path-safety.test.ts",
+    "name": "com --require-live, sem credencial vira inconclusive (exit 2), não aprovação"
    },
    {
     "file": "tests/security/security-definer-acl-gate.test.ts",
@@ -378714,6 +379084,7 @@
    "e2e/flows/04cb-discount-approval-idempotency-db.spec.ts",
    "e2e/flows/28-error-boundaries.spec.ts",
    "e2e/flows/webhook-fuzzing.spec.ts",
+   "e2e/reporters/redact-secrets.ts",
    "qa/migrations-draft/2026-06-18_security_definer_acl.sql",
    "qa/migrations-draft/2026-06-19_reposicao_variants_summary.sql",
    "qa/migrations-draft/2026-06-20_revoke_secdef_from_authenticated.sql",
@@ -378756,11 +379127,13 @@
    "scripts/check-restore-seller-cart-rpc.mjs",
    "scripts/check-rls-no-policy-drift.mjs",
    "scripts/check-secdef-anon-drift.mjs",
+   "scripts/check-secdef-search-path-safety.mjs",
    "scripts/check-security-definer-acl.mjs",
    "scripts/check-sensitive-tables-rls.mjs",
    "scripts/check-service-role-rpc-consumers.mjs",
    "scripts/ci-cron-table.mjs",
    "scripts/contract-testing.mjs",
+   "scripts/cron-failure-check.mjs",
    "scripts/drift-baseline.mjs",
    "scripts/e2e-check-stock-seed.mjs",
    "scripts/freight-quest-load-test.mjs",
@@ -379584,6 +379957,7 @@
    "tests/security/restore-seller-cart-rpc.test.ts",
    "tests/security/rls-ach013-tautologia.test.ts",
    "tests/security/rls-validation.test.ts",
+   "tests/security/secdef-search-path-safety.test.ts",
    "tests/security/security-definer-acl.test.ts",
    "tests/security/supabase-read-only-query.test.ts",
    "tests/sql/approved_plan_execution_test.sql",
@@ -436800,7 +437174,7 @@
   },
   "playwright.config.ts": {
    "path": "playwright.config.ts",
-   "lines": 183,
+   "lines": 208,
    "exports": [
     "default defineConfig"
    ],
@@ -448246,6 +448620,26 @@
     "Deve rejeitar arquivos acima do limite de tamanho",
     "Deve retornar erro para tipos de arquivos inválidos (Fuzzing)"
    ]
+  },
+  "e2e/reporters/redact-secrets.ts": {
+   "path": "e2e/reporters/redact-secrets.ts",
+   "lines": 162,
+   "exports": [
+    "function collectSecrets",
+    "function redactText",
+    "function redactDirs",
+    "default RedactSecretsReporter"
+   ],
+   "params": [
+    {
+     "name": "PLACEHOLDER",
+     "value": "'***REDACTED-BY-redact-secrets-REPORTER***'"
+    }
+   ],
+   "rule_comments": [
+    "* Variáveis cujo VALOR não pode sobrar no relatório. */"
+   ],
+   "uses_service_role": true
   },
   "e2e/routes/_catalog.ts": {
    "path": "e2e/routes/_catalog.ts",
@@ -460103,6 +460497,41 @@
    "path": "scripts/check-403-sweep.sql",
    "lines": 64
   },
+  "scripts/check-actions-policy.mjs": {
+   "path": "scripts/check-actions-policy.mjs",
+   "lines": 381,
+   "exports": [
+    "function patternCovers",
+    "function coversByRepoOnly",
+    "function runStatic"
+   ],
+   "external_urls": [
+    "https://api.github.com/repos/${repo}/…"
+   ],
+   "env": [
+    "GH_TOKEN",
+    "GITHUB_REPOSITORY",
+    "GITHUB_TOKEN"
+   ],
+   "errors": [
+    "GET ${pathname} → HTTP ${res.status} ${body.slice(0, 200)}"
+   ],
+   "params": [
+    {
+     "name": "CHECK",
+     "value": "'actions-policy'"
+    }
+   ],
+   "rule_comments": [
+    "algum (não vermelho: ausente), então nem o required check \"Gate Final -",
+    "*      LIMITE: só vê o que está escrito neste repositório. A allowlist do GitHub",
+    "permissão a mais — reportado para drenagem, nunca como falha. Os padrões"
+   ],
+   "doc": "!/usr/bin/env node",
+   "percents": [
+    "* 100% dos runs (PR, push e cron) morreram por ~7h; as PRs ficaram sem check"
+   ]
+  },
   "scripts/check-allowlist-memory-crosscheck.mjs": {
    "path": "scripts/check-allowlist-memory-crosscheck.mjs",
    "lines": 118,
@@ -461558,6 +461987,24 @@
    "doc": "!/usr/bin/env node",
    "uses_service_role": true
   },
+  "scripts/check-secdef-search-path-safety.mjs": {
+   "path": "scripts/check-secdef-search-path-safety.mjs",
+   "lines": 222,
+   "exports": [
+    "const PAPEIS_BLOQUEANTES",
+    "const PAPEIS_INFORMATIVOS",
+    "function schemasDoSearchPath",
+    "function avaliar"
+   ],
+   "params": [
+    {
+     "name": "CHECK",
+     "value": "'secdef-search-path-safety'"
+    }
+   ],
+   "doc": "!/usr/bin/env node",
+   "uses_service_role": true
+  },
   "scripts/check-secrets-inventory.mjs": {
    "path": "scripts/check-secrets-inventory.mjs",
    "lines": 366,
@@ -462204,6 +462651,37 @@
      "name": "CONTRACT_USER_AGENT",
      "value": "'PromoGiftsContractSmoke/1.0'"
     }
+   ],
+   "doc": "!/usr/bin/env node",
+   "uses_service_role": true
+  },
+  "scripts/cron-failure-check.mjs": {
+   "path": "scripts/cron-failure-check.mjs",
+   "lines": 357,
+   "exports": [
+    "function schedulePeriodMinutes"
+   ],
+   "params": [
+    {
+     "name": "CHECK",
+     "value": "'cron-failure'"
+    },
+    {
+     "name": "DEFAULT_WINDOW_HOURS",
+     "value": "24"
+    },
+    {
+     "name": "MISSED_PERIODS_LIMIT",
+     "value": "3"
+    },
+    {
+     "name": "MIN_SILENCE_MINUTES",
+     "value": "15"
+    }
+   ],
+   "rule_comments": [
+    "* Checagem somente-leitura de `cron.job_run_details`: avisa quando um job de",
+    "(os testes importam `schedulePeriodMinutes`) nao pode disparar a checagem nem"
    ],
    "doc": "!/usr/bin/env node",
    "uses_service_role": true
@@ -496155,7 +496633,7 @@
   },
   "src/hooks/auth/useStepUpAuth.ts": {
    "path": "src/hooks/auth/useStepUpAuth.ts",
-   "lines": 166,
+   "lines": 178,
    "exports": [
     "type StepUpAction",
     "function useStepUpAuth"
@@ -525637,11 +526115,12 @@
   },
   "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx": {
    "path": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx",
-   "lines": 123,
+   "lines": 137,
    "is_test": true,
    "tests": [
     "useKitBuilderQuote — aviso de orçamento salvo sem cliente",
     "avisa no salvamento quando nenhum cliente foi informado",
+    "não grava o placeholder ",
     "avisa também quando o nome do cliente é só espaço em branco",
     "não avisa quando o cliente foi informado",
     "não avisa de salvamento quando a criação do orçamento falha"
@@ -529393,7 +529872,7 @@
   },
   "src/pages/quotes/QuotesKanbanPage.tsx": {
    "path": "src/pages/quotes/QuotesKanbanPage.tsx",
-   "lines": 214,
+   "lines": 231,
    "exports": [
     "function QuotesKanbanPage"
    ],
@@ -529656,6 +530135,18 @@
     "isLoading=true: botão PDF fica disabled e cliques não exportam",
     "error preenchido: botão PDF fica disabled e cliques não exportam",
     "dados carregados: botão PDF habilitado e clique exporta"
+   ]
+  },
+  "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx": {
+   "path": "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx",
+   "lines": 68,
+   "is_test": true,
+   "doc": "Regressão: o kanban de orçamentos precisa distinguir \"falha ao carregar\" de \"não há orçamento\". Antes, a página só lia `quotes`/`isLoading` de useQuotes e renderizava colunas vazias quando a consulta falhava.",
+   "tests": [
+    "QuotesKanbanPage — estado de erro",
+    "mostra estado de erro com ",
+    "chama fetchQuotes ao clicar em ",
+    "renderiza o board e nenhum estado de erro quando error === null"
    ]
   },
   "src/pages/quotes/__tests__/QuotesListPage.deleteDisabled.test.tsx": {
@@ -538904,7 +539395,7 @@
   },
   "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts": {
    "path": "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
-   "lines": 46,
+   "lines": 52,
    "exports": [
     "const SendTransactionalEmailV1",
     "const SendTransactionalEmailV2",
@@ -538914,7 +539405,7 @@
     {
      "name": "EmailEvent",
      "kind": "enum",
-     "body": "[ \"quote_sent\", \"quote_approved\", \"quote_rejected\", \"order_created\", ]",
+     "body": "[ \"quote_sent\", \"quote_approved\", \"quote_rejected\", \"order_created\", // step_up_otp: o código de confirmação em 2 passos. Acrescentado em // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}` // — nome de campo que este contrato não tem — e o parseContract recusava com // 400. Resultado: o OTP nunca era enviado e o audit gravava // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts. \"step_up_otp\", ]",
      "refines": [],
      "chain": []
     },
@@ -547028,7 +547519,7 @@
   },
   "supabase/functions/send-transactional-email/index.ts": {
    "path": "supabase/functions/send-transactional-email/index.ts",
-   "lines": 157,
+   "lines": 175,
    "tables": [
     {
      "table": "workspace_notifications",
@@ -547119,7 +547610,7 @@
   },
   "supabase/functions/step-up-verify/index.ts": {
    "path": "supabase/functions/step-up-verify/index.ts",
-   "lines": 385,
+   "lines": 417,
    "tables": [
     {
      "table": "step_up_audit_log",
@@ -547214,6 +547705,7 @@
    ],
    "rule_comments": [
     "ACH-030: mensagem de negócio — esconde detalhe do banco mas mantém",
+    "expira em 5 minutos sozinho.",
     "ACH-030: mensagem de negócio clara para o usuário (código inválido"
    ],
    "side_effects": [
@@ -569621,6 +570113,49 @@
     "does not start a local server when a remote E2E_BASE_URL is provided"
    ]
   },
+  "tests/config/playwright-trace-secrets.test.ts": {
+   "path": "tests/config/playwright-trace-secrets.test.ts",
+   "lines": 126,
+   "is_test": true,
+   "env": [
+    "CI",
+    "E2E_BASE_URL",
+    "E2E_FORCE_START_SERVER",
+    "E2E_REUSE_EXISTING_SERVER",
+    "E2E_SERVER_MODE"
+   ],
+   "tests": [
+    "Playwright: trace/video não vazam segredo em artefato de CI",
+    "desliga trace e video quando CI=true",
+    "mantém trace e video retain-on-failure fora do CI",
+    "mantém screenshot only-on-failure nos dois modos (campo de senha é mascarado pelo navegador)",
+    "nenhum projeto religa trace ou video por conta própria",
+    "não existe interruptor de ambiente que religue trace ou video no CI",
+    "o reporter de redação está na lista de reporters"
+   ]
+  },
+  "tests/config/redact-secrets-reporter.test.ts": {
+   "path": "tests/config/redact-secrets-reporter.test.ts",
+   "lines": 144,
+   "is_test": true,
+   "tests": [
+    "collectSecrets",
+    "pega as variáveis de senha/token que os workflows passam",
+    "ignora valor curto, vazio e variável desconhecida",
+    "ordena do maior para o menor, para um segredo não deixar resto do outro",
+    "não repete o mesmo valor usado em duas variáveis",
+    "redactText",
+    "troca o trecho do aria snapshot que vaza a senha",
+    "troca todas as ocorrências, não só a primeira",
+    "não mexe em texto sem segredo",
+    "com um segredo prefixo do outro, não sobra resto do mais longo",
+    "sem segredo nenhum é identidade",
+    "redactDirs",
+    "limpa os 4 arquivos de texto do relatório e deixa o binário intacto",
+    "pasta inexistente não é erro — rodada sem falha não gera relatório",
+    "sem segredo conhecido não toca em arquivo nenhum"
+   ]
+  },
   "tests/config/vercel-headers-precedence.test.ts": {
    "path": "tests/config/vercel-headers-precedence.test.ts",
    "lines": 117,
@@ -570015,6 +570550,29 @@
     "aceita payload v2 completo via accept-version header",
     "v2 sem idempotency_key → 422",
     "versão não suportada → 406 unsupported_version"
+   ]
+  },
+  "tests/contracts/step-up-otp-email.contract.test.ts": {
+   "path": "tests/contracts/step-up-otp-email.contract.test.ts",
+   "lines": 168,
+   "is_test": true,
+   "tests": [
+    "contract: OTP de step-up por e-mail",
+    "o payload ANTIGO é recusado pelo contrato — é o defeito, reproduzido",
+    "o payload NOVO passa na v2 estrita, com idempotency_key = challenge_id",
+    "a v2 é estrita: campo a mais é recusado (não deixa voltar o shape antigo por engano)",
+    "idempotency_key tem de ser UUID — ",
+    "o assunto do e-mail de OTP não pode conter o código",
+    "o caso step_up_otp usa assunto genérico e põe o código só no corpo",
+    "step-up-verify trata a falha de envio como falha",
+    "confere o ",
+    "manda o shape do contrato, não o antigo",
+    "pede a v2 explicitamente (a v1 venceu em 2026-10-31)",
+    "devolve 503 quando o e-mail não sai, em vez de 200 com desafio inútil",
+    "o front traduz o código em vez de mostrar a string crua"
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "tests/contracts/step-up-verify.contract.test.ts": {
@@ -582337,6 +582895,33 @@
     "degrada para inconclusive (exit 2) com --require-live e sem credenciais"
    ]
   },
+  "tests/scripts/check-actions-policy.test.mjs": {
+   "path": "tests/scripts/check-actions-policy.test.mjs",
+   "lines": 109,
+   "is_test": true,
+   "rule_comments": [
+    "Senão a drenagem de permissão a mais sugeriria removê-lo e derrubaria o run."
+   ],
+   "tests": [
+    "patternCovers",
+    "casa owner/repo exato e com curinga",
+    "não casa owner ou repo diferente",
+    "NÃO dá um padrão de repositório como cobrindo o subdiretório",
+    "casa o subdiretório quando o padrão tem o caminho completo",
+    "recusa padrão ou uso degenerado em vez de chutar",
+    "coversByRepoOnly",
+    "identifica o subdiretório coberto apenas pelo padrão de repositório",
+    "é falso para uso sem subdiretório (aí patternCovers já decide)",
+    "é falso quando o padrão não cobre nem o repositório",
+    "runStatic",
+    "aprova quando todo uso tem padrão de caminho completo",
+    "acusa uso sem nenhum padrão — é o que evita o startup_failure",
+    "subdiretório coberto só por padrão de repo vira ",
+    "padrão de repo que só serve a um subdiretório não entra em ",
+    "reporta padrão que não serve a nenhum uso",
+    "sem patterns_allowed, todo uso de terceiro fica descoberto"
+   ]
+  },
   "tests/scripts/check-allowlist-memory-crosscheck.test.mjs": {
    "path": "tests/scripts/check-allowlist-memory-crosscheck.test.mjs",
    "lines": 246,
@@ -584696,6 +585281,22 @@
     "cron em lista de minutos (o ci-cron-table.mjs não entende faixa com passo)"
    ],
    "uses_service_role": true
+  },
+  "tests/scripts/cron-failure-check.test.mjs": {
+   "path": "tests/scripts/cron-failure-check.test.mjs",
+   "lines": 74,
+   "is_test": true,
+   "tests": [
+    "schedulePeriodMinutes",
+    "interpreta */N minutos",
+    "interpreta minuto fixo de hora em hora (o caso do spot-stock-fast-sync)",
+    "interpreta a cada N horas",
+    "interpreta diário",
+    "interpreta semanal (dia-da-semana fixo)",
+    "interpreta os atalhos @hourly, @daily e @weekly",
+    "devolve null — em vez de chutar — para o que não cobre",
+    "tolera espaço extra e caixa alta nos atalhos"
+   ]
   },
   "tests/scripts/db-apply-migration-workflow.test.mjs": {
    "path": "tests/scripts/db-apply-migration-workflow.test.mjs",
@@ -587132,6 +587733,36 @@
     "reporta static-pass quando falta credencial e live não é obrigatório",
     "reporta inconclusive quando falta credencial e live é obrigatório"
    ]
+  },
+  "tests/security/secdef-search-path-safety.test.ts": {
+   "path": "tests/security/secdef-search-path-safety.test.ts",
+   "lines": 166,
+   "is_test": true,
+   "env": [
+    "HOME",
+    "PATH"
+   ],
+   "tests": [
+    "schemasDoSearchPath",
+    "lê a lista e tira espaço e aspas",
+    "descarta pg_catalog e pg_temp — não são criáveis por outro papel",
+    "search_path vazio (o mais fechado que existe) não cita schema",
+    "descarta $user, que resolve para o nome do papel e não é alvo deste guarda",
+    "entrada que não é search_path devolve lista vazia em vez de chutar",
+    "avaliar",
+    "aprova o estado medido em produção: ninguém cria em schema nenhum",
+    "bloqueia quando authenticated ganha CREATE em public — o cenário que importa",
+    "bloqueia também para anon e para o pseudo-papel PUBLIC",
+    "service_role com CREATE é aviso, não bloqueio",
+    "ordena do maior raio de alcance para o menor",
+    "entrada vazia ou indefinida aprova sem estourar",
+    "contrato de execução",
+    "aprova com o estado real e devolve exit 0",
+    "reprova com exit 1 quando a invariante cai, e diz o raio de alcance",
+    "sem credencial fica static-pass (exit 0) — ausência de prova não é reprovação",
+    "com --require-live, sem credencial vira inconclusive (exit 2), não aprovação"
+   ],
+   "uses_service_role": true
   },
   "tests/security/security-definer-acl-gate.test.ts": {
    "path": "tests/security/security-definer-acl-gate.test.ts",
@@ -589791,10 +590422,47 @@
   }
  },
  "git": {
-  "sha": "8c560e325a5f0f9ad6c19f501c456dbf4d5d4436",
+  "sha": "3d44b91f9296659c9e8ac3c8c20a65848073726b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3d44b91",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)",
+    "files": [
+     ".github/actions-policy.json",
+     ".github/workflows/ci-security-drift.yml",
+     ".github/workflows/cron-failure-report.yml",
+     ".github/workflows/required-checks-guard.yml",
+     ".github/workflows/static-checks.yml",
+     "docs/ci/SEGREDOS.md",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md",
+     "e2e/reporters/redact-secrets.ts",
+     "package.json",
+     "playwright.config.ts",
+     "scripts/automation.config.json",
+     "scripts/check-actions-policy.mjs",
+     "scripts/check-secdef-search-path-safety.mjs",
+     "scripts/cron-failure-check.mjs",
+     "src/hooks/auth/useStepUpAuth.ts",
+     "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx",
+     "src/pages/kit-builder/useKitBuilderQuote.ts",
+     "src/pages/quotes/QuotesKanbanPage.tsx",
+     "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx",
+     "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
+     "supabase/functions/send-transactional-email/index.ts",
+     "supabase/functions/step-up-verify/index.ts",
+     "tests/config/playwright-trace-secrets.test.ts",
+     "tests/config/redact-secrets-reporter.test.ts",
+     "tests/contracts/step-up-otp-email.contract.test.ts",
+     "tests/scripts/check-actions-policy.test.mjs",
+     "tests/scripts/cron-failure-check.test.mjs",
+     "tests/security/secdef-search-path-safety.test.ts"
+    ]
+   },
    {
     "sha": "8c560e3",
     "date": "2026-12-03",
@@ -590208,35 +590876,28 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "345d1df",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(db): trigger de supplier_products_raw não descarta mais update de estoque/site (#4373)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
-     "supabase/rollbacks/20261201090001_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
+    "package.json",
     6
+   ],
+   [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    5
    ],
    [
     "package-lock.json",
     5
    ],
    [
-    "package.json",
-    5
-   ],
-   [
     "docs/pendencias/_ordem.md",
     4
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    2
    ],
    [
     "src/components/cart/CartCompanyPickerDialog.tsx",
@@ -590255,51 +590916,47 @@
     2
    ],
    [
-    ".security/lint-0029-allowlist.json",
+    ".github/actions-policy.json",
     1
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
+    ".github/workflows/ci-security-drift.yml",
     1
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
+    ".github/workflows/cron-failure-report.yml",
     1
    ],
    [
-    "scripts/check-migrations-sync-log-gate.mjs",
+    ".github/workflows/required-checks-guard.yml",
     1
    ],
    [
-    "supabase/functions/manage-users/index.ts",
+    ".github/workflows/static-checks.yml",
     1
    ],
    [
-    "supabase/migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql",
+    "docs/ci/SEGREDOS.md",
     1
    ],
    [
-    "supabase/migrations/20260916201000_e19_comment_rls_deny_intentional.sql",
+    "docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md",
     1
    ],
    [
-    "supabase/migrations/20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql",
+    "e2e/reporters/redact-secrets.ts",
     1
    ],
    [
-    "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql",
+    "playwright.config.ts",
     1
    ],
    [
-    "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
+    "scripts/automation.config.json",
     1
    ],
    [
-    "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202040000_drop_mal_public_select_active.sql",
+    "scripts/check-actions-policy.mjs",
     1
    ]
   ]

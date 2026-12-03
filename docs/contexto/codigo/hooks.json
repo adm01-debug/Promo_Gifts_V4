@@ -7442,7 +7442,7 @@
    "hooks_exportados": [
     "useStepUpAuth"
    ],
-   "linhas": 166,
+   "linhas": 178,
    "dominio": "hooks/auth",
    "tabelas": [],
    "rpcs": [],

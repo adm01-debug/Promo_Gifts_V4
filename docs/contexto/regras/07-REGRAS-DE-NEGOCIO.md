@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8c560e325a` · branch `main` · 2026-12-03 23:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3d44b91f92` · branch `main` · 2026-12-03 23:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2551,7 +2551,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   - Regras cruzadas (refine): “product and products are mutually exclusive”
 - **EmailEvent** (`supabase/functions/_shared/contracts/schemas/send-transactional-email.ts`, z.enum):
   ```ts
-  [ "quote_sent", "quote_approved", "quote_rejected", "order_created", ]
+  [ "quote_sent", "quote_approved", "quote_rejected", "order_created", // step_up_otp: o código de confirmação em 2 passos. Acrescentado em // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}` // — nome de campo que este contrato não tem — e o parseContract recusava com // 400. Resultado: o OTP nunca era enviado e o audit gravava // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts. "step_up_otp", ]
   ```
 - **SendTransactionalEmailV1** (`supabase/functions/_shared/contracts/schemas/send-transactional-email.ts`, z.object):
   ```ts
@@ -6762,6 +6762,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | seção  | `scripts/append-migration-receipt.mjs` |
 | falha fixture | `scripts/automation.unit.mjs` |
 | Manifestos de entrada não possuem o formato esperado | `scripts/build-migration-ledger-manifest.mjs` |
+| GET ${pathname} → HTTP ${res.status} ${body.slice(0, 200)} | `scripts/check-actions-policy.mjs` |
 | functions não é array | `scripts/check-edge-zod-ratchet.mjs` |
 | public/_headers: linha Content-Security-Policy não encontrada | `scripts/check-headers-mirror.mjs` |
 | vercel.json: bloco Content-Security-Policy sem  | `scripts/check-headers-mirror.mjs` |
@@ -6795,8 +6796,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| allowlist inválida: versions contém duplicatas | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1415 linhas — lista completa em `context.json` | |
+| … +1416 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6922,7 +6922,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24402 testes em 2431 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24486 testes em 2438 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7226,7 +7226,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
-| … +2131 linhas — lista completa em `context.json` | | |
+| … +2138 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7695,4 +7695,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
 | * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1514 linhas — lista completa em `context.json` | |
+| … +1515 linhas — lista completa em `context.json` | |

@@ -17835,7 +17835,7 @@
    "modulo": "hooks/auth",
    "arquivos": 11,
    "testes": 3,
-   "linhas": 1648,
+   "linhas": 1660,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -34645,8 +34645,8 @@
   {
    "modulo": "pages/quotes",
    "arquivos": 16,
-   "testes": 44,
-   "linhas": 4732,
+   "testes": 45,
+   "linhas": 4749,
    "itens_menu": [
     "Gestão de Orçamentos",
     "Novo Orçamento",

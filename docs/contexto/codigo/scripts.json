@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 289,
+ "total": 292,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -243,6 +243,24 @@
    "env": [],
    "npm_scripts": [],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-actions-policy.mjs",
+   "descricao": "* check-actions-policy.mjs",
+   "linhas": 381,
+   "env": [
+    "GH_TOKEN",
+    "GITHUB_REPOSITORY",
+    "GITHUB_TOKEN"
+   ],
+   "npm_scripts": [
+    "check:actions-policy"
+   ],
+   "workflows": [
+    "required-checks-guard.yml",
+    "static-checks.yml"
+   ],
    "orfao": false
   },
   {
@@ -1429,6 +1447,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/check-secdef-search-path-safety.mjs",
+   "descricao": "* check-secdef-search-path-safety.mjs",
+   "linhas": 222,
+   "env": [],
+   "npm_scripts": [
+    "check:secdef-search-path"
+   ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/check-secrets-inventory.mjs",
    "descricao": "* check-secrets-inventory.mjs — E40/E98",
    "linhas": 366,
@@ -1995,6 +2024,17 @@
     "test:contract"
    ],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/cron-failure-check.mjs",
+   "descricao": "* cron-failure-check.mjs",
+   "linhas": 357,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "cron-failure-report.yml"
+   ],
    "orfao": false
   },
   {

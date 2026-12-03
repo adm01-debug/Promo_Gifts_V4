@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8c560e325a5f0f9ad6c19f501c456dbf4d5d4436",
+  "commit": "3d44b91f9296659c9e8ac3c8c20a65848073726b",
   "branch": "main",
-  "data_commit": "2026-12-03T19:59:33-03:00",
+  "data_commit": "2026-12-03T23:24:58Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "3d44b91",
+    "data": "2026-12-03",
+    "assunto": "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)"
+   },
    {
     "sha": "8c560e3",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "b8f6839",
     "data": "2026-12-01",
     "assunto": "fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)"
-   },
-   {
-    "sha": "785db33",
-    "data": "2026-12-01",
-    "assunto": "fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)"
    }
   ],
-  "arquivos_mudados_7d": 438,
+  "arquivos_mudados_7d": 463,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -152,11 +152,11 @@
     "mudancas": 116
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 113
+    "pasta": "src/hooks/products",
+    "mudancas": 112
    },
    {
-    "pasta": "src/hooks/products",
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
     "mudancas": 112
    },
    {
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 85
+    "mudancas": 86
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 113
+    "mudancas": 112
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "arquivo": "package-lock.json",
@@ -218,11 +218,11 @@
     "mudancas": 13
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 11
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 12
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 11
    },
    {
@@ -251,7 +251,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": ".github/workflows/deploy-gates.yml",
@@ -263,6 +263,10 @@
    },
    {
     "arquivo": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/kit-builder/useKitBuilderQuote.ts",
     "mudancas": 5
    },
    {
@@ -292,20 +296,16 @@
    {
     "arquivo": "src/lib/kit-builder/price-calculator.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/kit-builder/useKitBuilderQuote.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 235
+    "commits": 236
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 59
+    "commits": 58
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11559,
-  "arquivos_codigo": 5778,
-  "linhas_codigo": 1096966,
+  "arquivos_total": 11573,
+  "arquivos_codigo": 5789,
+  "linhas_codigo": 1099067,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 536,
   "migrations": 3181,
   "cron_jobs": 122,
-  "testes": 2766,
-  "workflows": 90,
-  "scripts": 289,
-  "docs_md": 1579
+  "testes": 2774,
+  "workflows": 91,
+  "scripts": 292,
+  "docs_md": 1580
  },
  "por_pasta": {
   ".github/scripts": {
@@ -826,6 +826,10 @@
    "arquivos": 1,
    "linhas": 115
   },
+  "e2e/reporters": {
+   "arquivos": 1,
+   "linhas": 162
+  },
   "e2e/reports-bi-module.spec.ts": {
    "arquivos": 1,
    "linhas": 480
@@ -936,7 +940,7 @@
   },
   "playwright.config.ts": {
    "arquivos": 1,
-   "linhas": 183
+   "linhas": 208
   },
   "postcss.config.js": {
    "arquivos": 1,
@@ -1021,6 +1025,10 @@
   "scripts/capacity-growth-projection.mjs": {
    "arquivos": 1,
    "linhas": 203
+  },
+  "scripts/check-actions-policy.mjs": {
+   "arquivos": 1,
+   "linhas": 381
   },
   "scripts/check-allowlist-memory-crosscheck.mjs": {
    "arquivos": 1,
@@ -1406,6 +1414,10 @@
    "arquivos": 1,
    "linhas": 206
   },
+  "scripts/check-secdef-search-path-safety.mjs": {
+   "arquivos": 1,
+   "linhas": 222
+  },
   "scripts/check-secrets-inventory.mjs": {
    "arquivos": 1,
    "linhas": 366
@@ -1537,6 +1549,10 @@
   "scripts/contract-testing.mjs": {
    "arquivos": 1,
    "linhas": 393
+  },
+  "scripts/cron-failure-check.mjs": {
+   "arquivos": 1,
+   "linhas": 357
   },
   "scripts/diagnose-personalization-artifact.py": {
    "arquivos": 1,
@@ -1980,7 +1996,7 @@
   },
   "src/hooks": {
    "arquivos": 529,
-   "linhas": 96131
+   "linhas": 96143
   },
   "src/integrations": {
    "arquivos": 11,
@@ -1999,8 +2015,8 @@
    "linhas": 63
   },
   "src/pages": {
-   "arquivos": 382,
-   "linhas": 88197
+   "arquivos": 383,
+   "linhas": 88296
   },
   "src/routes": {
    "arquivos": 16,
@@ -2032,7 +2048,7 @@
   },
   "supabase/functions": {
    "arquivos": 283,
-   "linhas": 52745
+   "linhas": 52801
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2111,16 +2127,16 @@
    "linhas": 36661
   },
   "tests/config": {
-   "arquivos": 6,
-   "linhas": 391
+   "arquivos": 8,
+   "linhas": 661
   },
   "tests/contexts": {
    "arquivos": 2,
    "linhas": 387
   },
   "tests/contracts": {
-   "arquivos": 21,
-   "linhas": 5297
+   "arquivos": 22,
+   "linhas": 5465
   },
   "tests/db": {
    "arquivos": 1,
@@ -2219,16 +2235,16 @@
    "linhas": 89
   },
   "tests/scripts": {
-   "arquivos": 186,
-   "linhas": 30863
+   "arquivos": 188,
+   "linhas": 31046
   },
   "tests/search": {
    "arquivos": 1,
    "linhas": 54
   },
   "tests/security": {
-   "arquivos": 30,
-   "linhas": 3145
+   "arquivos": 31,
+   "linhas": 3311
   },
   "tests/setup-ref-warning-capture.ts": {
    "arquivos": 1,
@@ -2443,7 +2459,7 @@
  ],
  "qualidade": {
   "any": 698,
-  "console_log": 1331,
+  "console_log": 1334,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 112,

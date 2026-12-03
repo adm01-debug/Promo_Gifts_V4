@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5293)",
+   "TypeScript (5299)",
    "SQL (3618)",
-   "Markdown (1579)",
-   "JavaScript (471)",
-   "JSON (145)",
-   "YAML (118)",
+   "Markdown (1580)",
+   "JavaScript (476)",
+   "JSON (146)",
+   "YAML (119)",
    "Shell (27)",
    "HTML (20)"
   ],
@@ -63,6 +63,7 @@
    "build:cors-snapshot": "node scripts/build-cors-snapshot.mjs",
    "build:dev": "vite build --mode development",
    "build:verify": "npm run typecheck && npm run lint:baseline && npm run build",
+   "check:actions-policy": "node scripts/check-actions-policy.mjs",
    "check:ai-key-contract": "node scripts/simulate-ai-key-scenarios.mjs",
    "check:allowlist-memory": "node scripts/check-allowlist-memory-crosscheck.mjs",
    "check:anon-rate-guard": "node scripts/check-anon-insert-rate-guard.mjs --gate",
@@ -131,6 +132,7 @@
    "check:runtime": "node scripts/check-runtime-contract.mjs",
    "check:schema-reference-drift": "node scripts/check-schema-reference-drift.mjs",
    "check:secdef-anon": "node scripts/check-secdef-anon-drift.mjs",
+   "check:secdef-search-path": "node scripts/check-secdef-search-path-safety.mjs",
    "check:secrets-inventory": "node scripts/check-secrets-inventory.mjs --gate",
    "check:security-definer-acl": "node scripts/check-security-definer-acl.mjs --baseline .security-definer-acl-baseline.json",
    "check:security-headers": "node scripts/check-security-headers.mjs",
@@ -685,6 +687,7 @@
     "check:outline-none",
     "check:removed-phrases",
     "check:secdef-anon",
+    "check:secdef-search-path",
     "lint:baseline",
     "test:quality"
    ],
@@ -882,6 +885,37 @@
     "actions/checkout",
     "actions/setup-node",
     "supabase/setup-cli"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/cron-failure-report.yml",
+   "nome": "cron-failure-report",
+   "gatilhos": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "25 1,7,13,19 * * *"
+   ],
+   "branches": [],
+   "jobs": [
+    "check"
+   ],
+   "permissoes": [
+    "contents: read",
+    "issues: write"
+   ],
+   "scripts_usados": [
+    "scripts/cron-failure-check.mjs"
+   ],
+   "npm_scripts": [],
+   "secrets": [
+    "SUPABASE_ACCESS_TOKEN"
+   ],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node",
+    "actions/upload-artifact"
    ]
   },
   {
@@ -2872,12 +2906,14 @@
    ],
    "jobs": [
     "assert-required-checks",
+    "actions-policy-guard",
     "secrets-inventory-check"
    ],
    "permissoes": [
     "contents: read"
    ],
    "scripts_usados": [
+    "scripts/check-actions-policy.mjs",
     "scripts/check-secrets-inventory.mjs"
    ],
    "npm_scripts": [],
@@ -3138,6 +3174,7 @@
    ],
    "scripts_usados": [
     "scripts/automation.mjs",
+    "scripts/check-actions-policy.mjs",
     "scripts/check-migrations-sync-log-gate.mjs",
     "scripts/check-no-prod-leak.mjs",
     "scripts/check-required-checks.mjs",
@@ -4466,6 +4503,10 @@
    "arquivos_md": 2
   },
   {
+   "pasta": "docs/postmortems",
+   "arquivos_md": 2
+  },
+  {
    "pasta": "docs/prompts",
    "arquivos_md": 2
   },
@@ -4487,10 +4528,6 @@
   },
   {
    "pasta": "docs/pipelines",
-   "arquivos_md": 1
-  },
-  {
-   "pasta": "docs/postmortems",
    "arquivos_md": 1
   },
   {
@@ -5596,7 +5633,7 @@
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 13
+    "ocorrencias": 14
    },
    {
     "papel": "option",
@@ -5605,6 +5642,10 @@
    {
     "papel": "region",
     "ocorrencias": 11
+   },
+   {
+    "papel": "anon",
+    "ocorrencias": 10
    },
    {
     "papel": "combobox",
@@ -5617,10 +5658,6 @@
    {
     "papel": "tablist",
     "ocorrencias": 10
-   },
-   {
-    "papel": "anon",
-    "ocorrencias": 9
    },
    {
     "papel": "img",
@@ -5711,6 +5748,10 @@
     "ocorrencias": 2
    },
    {
+    "papel": "PUBLIC",
+    "ocorrencias": 2
+   },
+   {
     "papel": "agent",
     "ocorrencias": 2
    },
@@ -5743,12 +5784,12 @@
     "ocorrencias": 2
    },
    {
-    "papel": "table",
+    "papel": "service_role",
     "ocorrencias": 2
    },
    {
-    "papel": "PUBLIC",
-    "ocorrencias": 1
+    "papel": "table",
+    "ocorrencias": 2
    },
    {
     "papel": "Paperclip",
@@ -5788,10 +5829,6 @@
    },
    {
     "papel": "searchbox",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "service_role",
     "ocorrencias": 1
    },
    {

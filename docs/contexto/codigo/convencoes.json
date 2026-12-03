@@ -23,9 +23,9 @@
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1103)",
-   "co-localizado (__tests__) (818)",
-   "e2e/ (637)"
+   "tests/ (1109)",
+   "co-localizado (__tests__) (819)",
+   "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)",
    "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)",
    "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)",
    "chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)",
-   "chore: inventário do estado real 2026-W49 (#4275)",
-   "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)"
+   "chore: inventário do estado real 2026-W49 (#4275)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
