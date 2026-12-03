@@ -4064,7 +4064,7 @@
     "OwnershipRepairDialog"
    ],
    "export_default": null,
-   "linhas": 351,
+   "linhas": 354,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -7084,7 +7084,7 @@
     "CartCompanyPickerDialog"
    ],
    "export_default": null,
-   "linhas": 456,
+   "linhas": 459,
    "dominio": "components/cart",
    "hooks_locais": [
     "useAuth",

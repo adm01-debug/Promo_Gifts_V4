@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2bebb8f66bf0428630bd3b3a5f046c7a5f298d3c",
+  "commit": "1641e5c2e472bc91a0bb2d70d02837be3aff23ea",
   "branch": "main",
-  "data_commit": "2026-12-03T09:06:07-03:00",
+  "data_commit": "2026-12-03T09:12:11-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1641e5c",
+    "data": "2026-12-03",
+    "assunto": "fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)"
+   },
+   {
+    "sha": "ab98047",
+    "data": "2026-12-03",
+    "assunto": "docs(pendencias): registra a revalidacao dos 406 P1 contra a main e o banco (#4397)"
+   },
    {
     "sha": "2bebb8f",
     "data": "2026-12-03",
@@ -121,23 +131,13 @@
     "sha": "4c2a266",
     "data": "2026-12-01",
     "assunto": "fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)"
-   },
-   {
-    "sha": "9cd6d2e",
-    "data": "2026-12-01",
-    "assunto": "fix(edge-fn): contexto da chave por requisição, sem variável global (#4335)"
-   },
-   {
-    "sha": "b346ca4",
-    "data": "2026-12-01",
-    "assunto": "fix(mockup): dono não aprova o próprio mockup no banco; deleted_at e índice por cliente (#4330)"
    }
   ],
-  "arquivos_mudados_7d": 398,
+  "arquivos_mudados_7d": 404,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 377
+    "mudancas": 379
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 120
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 120
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11535,
+  "arquivos_total": 11536,
   "arquivos_codigo": 5777,
-  "linhas_codigo": 1096555,
+  "linhas_codigo": 1096634,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -327,7 +327,7 @@
   "testes": 2765,
   "workflows": 90,
   "scripts": 289,
-  "docs_md": 1577
+  "docs_md": 1578
  },
  "por_pasta": {
   ".github/scripts": {
@@ -1952,7 +1952,7 @@
   },
   "src/components": {
    "arquivos": 1513,
-   "linhas": 296416
+   "linhas": 296495
   },
   "src/config": {
    "arquivos": 1,
@@ -2434,7 +2434,7 @@
   }
  ],
  "qualidade": {
-  "any": 695,
+  "any": 698,
   "console_log": 1331,
   "ts_ignore": 0,
   "eslint_disable": 24,

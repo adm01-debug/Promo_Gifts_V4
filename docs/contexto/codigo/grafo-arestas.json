@@ -2205,7 +2205,7 @@
    "src/components/ui/table.tsx",
    "src/lib/edge/safeInvokeCall.ts",
    "src/lib/logger.ts",
-   "src/lib/to-error-message.ts"
+   "src/lib/security/sanitize-error.ts"
   ],
   "src/components/admin/PasswordResetApproval.tsx": [
    "src/components/ui/badge.tsx",

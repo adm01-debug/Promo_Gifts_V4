@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2bebb8f66bf0428630bd3b3a5f046c7a5f298d3c",
+  "sha": "1641e5c2e472bc91a0bb2d70d02837be3aff23ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-03 12:07 UTC",
-  "files_total": 11467,
+  "generated_at": "2026-12-03 12:13 UTC",
+  "files_total": 11468,
   "code_files": 9373,
-  "code_lines": 1333169
+  "code_lines": 1333248
  },
  "version": "1.3.2",
- "facts_hash": "53a0d5772baa85d7",
+ "facts_hash": "64997f0a67c9d105",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161367,7 +161367,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296415,
+   "lines": 296494,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -177618,7 +177618,7 @@
    },
    {
     "file": "src/components/admin/OwnershipRepairDialog.tsx",
-    "msg": "Falha no reparo: ${toErrorMessage(e)}"
+    "msg": "Falha no reparo: ${sanitizeError(e)}"
    },
    {
     "file": "src/components/admin/ProductPersonalizationManager.tsx",
@@ -245621,6 +245621,14 @@
    {
     "file": "src/components/ThemeInitializer.test.tsx",
     "name": "applies theme configuration when context is available"
+   },
+   {
+    "file": "src/components/ThemeInitializer.test.tsx",
+    "name": "cross-tab sync: aplica o tema recebido por storage event"
+   },
+   {
+    "file": "src/components/ThemeInitializer.test.tsx",
+    "name": "cross-tab sync: ignora evento de outra chave e payload malformado"
    },
    {
     "file": "src/components/__tests__/cnpj-render.test.tsx",
@@ -465368,12 +465376,18 @@
   },
   "src/components/ThemeInitializer.test.tsx": {
    "path": "src/components/ThemeInitializer.test.tsx",
-   "lines": 54,
+   "lines": 122,
    "is_test": true,
+   "rule_comments": [
+    "Outra chave do localStorage não pode mexer no tema.",
+    "JSON inválido na chave certa não pode derrubar o app (o handler tem catch)."
+   ],
    "tests": [
     "ThemeInitializer",
     "waits for ThemeContext to be available",
-    "applies theme configuration when context is available"
+    "applies theme configuration when context is available",
+    "cross-tab sync: aplica o tema recebido por storage event",
+    "cross-tab sync: ignora evento de outra chave e payload malformado"
    ]
   },
   "src/components/ThemeInitializer.tsx": {
@@ -466066,13 +466080,13 @@
   },
   "src/components/admin/OwnershipRepairDialog.tsx": {
    "path": "src/components/admin/OwnershipRepairDialog.tsx",
-   "lines": 351,
+   "lines": 354,
    "exports": [
     "function OwnershipRepairDialog"
    ],
    "errors": [
     ";\nimport { toast } from ",
-    "Falha no reparo: ${toErrorMessage(e)}"
+    "Falha no reparo: ${sanitizeError(e)}"
    ],
    "doc": "OwnershipRepairDialog — reparo automático de órfãos detectados pela auditoria. Fluxo seguro: simulação obrigatória primeiro (dry-run), depois aplicação real com confirmação explícita. Cada execução grava logs em `ownership_repair_logs`.",
    "calc_fns": [
@@ -474425,7 +474439,7 @@
   },
   "src/components/cart/CartCompanyPickerDialog.tsx": {
    "path": "src/components/cart/CartCompanyPickerDialog.tsx",
-   "lines": 456,
+   "lines": 459,
    "exports": [
     "function CartCompanyPickerDialog"
    ],
@@ -475043,7 +475057,7 @@
   },
   "src/components/cart/cart-utils/CartExport.ts": {
    "path": "src/components/cart/cart-utils/CartExport.ts",
-   "lines": 149,
+   "lines": 154,
    "exports": [
     "function csvCell",
     "function safeCartFileName",
@@ -588944,10 +588958,33 @@
   }
  },
  "git": {
-  "sha": "2bebb8f66bf0428630bd3b3a5f046c7a5f298d3c",
+  "sha": "1641e5c2e472bc91a0bb2d70d02837be3aff23ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1641e5c",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)",
+    "files": [
+     "src/components/ThemeInitializer.test.tsx",
+     "src/components/admin/OwnershipRepairDialog.tsx",
+     "src/components/admin/connections/DataSourceDebugTab.tsx",
+     "src/components/cart/CartCompanyPickerDialog.tsx",
+     "src/components/cart/cart-utils/CartExport.ts"
+    ]
+   },
+   {
+    "sha": "ab98047",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "docs(pendencias): registra a revalidacao dos 406 P1 contra a main e o banco (#4397)",
+    "files": [
+     "docs/pendencias/_ordem.md",
+     "docs/pendencias/_p1-revalidado-2026-12-02.md"
+    ]
+   },
    {
     "sha": "2bebb8f",
     "date": "2026-12-03",
@@ -589258,32 +589295,16 @@
      "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
      "supabase/rollbacks/20261201060001_rollback.sql"
     ]
-   },
-   {
-    "sha": "be9ad37",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(migrations): recibos E15 das 6 aplicações do lote P0 de 2026-12-01 (#4336)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "127939b",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(quotes): bloqueia exclusão de orçamento aprovado ou convertido no banco (#4321)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
-     "supabase/rollbacks/20261201050005_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    11
+    9
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    2
    ],
    [
     "tests/p0/webhooks-resilience.test.ts",
@@ -589318,6 +589339,30 @@
     2
    ],
    [
+    "src/components/ThemeInitializer.test.tsx",
+    1
+   ],
+   [
+    "src/components/admin/OwnershipRepairDialog.tsx",
+    1
+   ],
+   [
+    "src/components/admin/connections/DataSourceDebugTab.tsx",
+    1
+   ],
+   [
+    "src/components/cart/CartCompanyPickerDialog.tsx",
+    1
+   ],
+   [
+    "src/components/cart/cart-utils/CartExport.ts",
+    1
+   ],
+   [
+    "docs/pendencias/_p1-revalidado-2026-12-02.md",
+    1
+   ],
+   [
     "supabase/functions/_shared/external-fetch.ts",
     1
    ],
@@ -589331,34 +589376,6 @@
    ],
    [
     "src/lib/kit-builder/index.ts",
-    1
-   ],
-   [
-    "src/lib/kit-builder/personalization-status.ts",
-    1
-   ],
-   [
-    "tests/components/kit-builder/PersonalizationConfig.test.ts",
-    1
-   ],
-   [
-    "docs/pendencias/_achados-2026-12-02.md",
-    1
-   ],
-   [
-    "docs/pendencias/_achados.md",
-    1
-   ],
-   [
-    "docs/pendencias/_ordem-2026-11-20.md",
-    1
-   ],
-   [
-    "docs/pendencias/_ordem.md",
-    1
-   ],
-   [
-    "package-lock.json",
     1
    ]
   ]

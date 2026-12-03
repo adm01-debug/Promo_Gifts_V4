@@ -8152,13 +8152,13 @@
   {
    "arquivo": "src/components/ThemeInitializer.test.tsx",
    "tipo": "unit",
-   "linhas": 54,
+   "linhas": 122,
    "testa": [
     "src/components/ThemeInitializer.tsx",
     "src/contexts/ThemeContext.tsx",
     "src/lib/theme-presets.ts"
    ],
-   "casos": 2
+   "casos": 4
   },
   {
    "arquivo": "src/components/ui/__tests__/calendar.dimensions.test.tsx",
