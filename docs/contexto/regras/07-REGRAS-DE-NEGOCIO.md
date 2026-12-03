@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9cf0a896e5` · branch `main` · 2026-12-03 11:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2bebb8f66b` · branch `main` · 2026-12-03 12:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6922,7 +6922,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24370 testes em 2430 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24372 testes em 2430 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7111,6 +7111,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useKitBuilderPageState.legacy.test.tsx` | 25 | Original PageState operational integration preserves its state/actions · empty save is rejected without success or network mutation · manual save uses real state and response, cancels debounce and acknowledges ID/revision · does not race with %s save … |
 | `tests/hooks/voice/retry.test.ts` | 25 | withRetry · returns result on first success · retries on retryable error and succeeds · does not retry on non-retryable error … |
 | `tests/integration/magazine-service-fuzz.test.ts` | 25 | magazineService — lifecycle happy path · snapshot legado ao editar título não apaga itens quando INSERT está indisponível · snapshot legado de metadados preserva IDs e ordem dos itens · falha de inclusão rejeita, nunca confirma o snapshot antigo como sucesso … |
+| `tests/p0/webhooks-resilience.test.ts` | 25 | P0 — bitrix-sync (handler real) · create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200) · payload sem campo obrigatório (action) → 400  · Bitrix 502 → erro JSON controlado (500) sem vazar o token; hoje 1 tentativa só (sem retry) … |
 | `scripts/__tests__/promote-draft-migration.test.ts` | 24 | parseHandleList · retorna [] para vazio/undefined/null · aceita separador vírgula · aceita separador espaço … |
 | `src/hooks/quotes/__tests__/useAutoSaveQuote.test.ts` | 24 | migratePayload · migra payload v1 (sem campo version) para v2 · retorna payload v2 sem modificação (passthrough) · retorna null para versão futura (previne corrupção) … |
 | `src/lib/ai/__tests__/quota-summary.test.ts` | 24 | parseAiQuotaRows · devolve lista vazia quando o payload nao e um array · descarta linhas sem user_id e mantem as validas · normaliza numeros e booleanos vindos como texto … |
@@ -7139,7 +7140,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/edge-functions/integration/webhooks.test.ts` | 23 | webhook-inbound · payload válido · POST com envelope v2 → 200 · idempotência: segundo request com mesma idempotency_key → 200 sem duplicar … |
 | `tests/hooks/useLegacyLintLifecycle.test.ts` | 23 | legacy advanced filters mount lifecycle · loads all five sources with original predicates and limits once despite changing wrapper objects · keeps the original mount-only contract if a provider returns new fetch callbacks · keeps loading until every source settles and maps hierarchical source data … |
 | `tests/lib/catalog-stock-status.test.ts` | 23 | getCatalogStockStatus — fronteiras do limiar padrão (10) · stock=%s => %s · getCatalogStockStatus — entradas anômalas normalizam para out-of-stock · %s => out-of-stock … |
-| `tests/p0/webhooks-resilience.test.ts` | 23 | P0 — bitrix-sync (handler real) · create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200) · payload sem campo obrigatório (action) → 400  · Bitrix 502 → erro JSON controlado (500) sem vazar o token; hoje 1 tentativa só (sem retry) … |
 | `tests/scripts/check-workflow-contracts-parser.test.mjs` | 23 | hasPullRequestTrigger · %j → %s · C2/C12/C22 agora valem para pull_request_target (gatilho mais perigoso) · comentários não aplicam restrições de PR a um workflow apenas push … |
 | `tests/security/crm-db-bridge-ownership.test.ts` | 23 | crm-db-bridge — resolução de role · papéis amplos não são tratados como vendedor · vendedor e agente têm escopo por carteira · vendedor, agente e coordenador têm escrita restrita … |
 | `tests/unit/db-retry.test.ts` | 23 | A: erro exato do incidente 403 · B: status no texto (coderabbit Major) · C: UUID contendo dígitos de status · 4403 dentro de UUID não vira permanente … |
@@ -7695,4 +7695,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
 | * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1514 linhas — lista completa em `context.json` | |
+| … +1515 linhas — lista completa em `context.json` | |

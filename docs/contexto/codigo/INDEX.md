@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9cf0a896e5bc001885efba7a659dacf3b6ffe13b` (2026-12-03T08:47:56-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2bebb8f66bf0428630bd3b3a5f046c7a5f298d3c` (2026-12-03T09:06:07-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11535 |
 | arquivos_codigo | 5777 |
-| linhas_codigo | 1096500 |
+| linhas_codigo | 1096555 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,13 +601,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52027 nós · 88278 arestas · 2946 comunidades · grafo do commit `9cf0a896`
-- comunidades maiores: vitest (968), ref_components (839), react (587), ref_node_child_process (524), @tanstack/react-query (452), ref_hooks (422), react-router-dom (421), ref_integrations (417), ref_types (387), sonner (386), gotoAndSettle (366), ref_utils (345)
+- 52029 nós · 88280 arestas · 2939 comunidades · grafo do commit `2bebb8f6`
+- comunidades maiores: vitest (1039), ref_components (927), react (597), ref_node_child_process (508), gotoAndSettle (449), @tanstack/react-query (443), ref_integrations (428), react-router-dom (414), ref_hooks (407), ref_types (402), sonner (398), ref_node_fs (325)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (122)
+- supabase/MIGRATIONS_SYNC_LOG.md (121)
 - docs/qa/05-PROGRESSO.md (31)
 - package.json (25)
 - package-lock.json (19)
@@ -1207,6 +1207,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 ## Últimos commits
+- 2026-12-03 `2bebb8f` fix(edge): resposta de erro nao vaza a URL do webhook e campo ausente vira 400 (#4389)
 - 2026-12-03 `9cf0a89` docs(migrations): recibo aplicada de 20261201105600 (destrava a CI do repo) (#4399)
 - 2026-12-02 `8490f69` fix(kit): unifica a condicao de "personalizacao concluida" na tela do kit (#4390)
 - 2026-12-02 `da4ee95` docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)
@@ -1221,7 +1222,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `345d1df` fix(db): trigger de supplier_products_raw não descarta mais update de estoque/site (#4373)
 - 2026-12-01 `0c77156` fix(kit): confirmar personalização do kit sem falso sucesso (#4368)
 - 2026-12-01 `8f7fb1a` fix(kit): pendências do kit tipadas por categoria com atalho "Corrigir" no checklist (#4369)
-- 2026-12-01 `6591277` test(kit): E2E real do orçamento de kit (Kit Maker → create_kit_quote_transactional), opt-in (#4371)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

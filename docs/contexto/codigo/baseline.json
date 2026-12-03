@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9cf0a896e5bc001885efba7a659dacf3b6ffe13b",
+  "commit": "2bebb8f66bf0428630bd3b3a5f046c7a5f298d3c",
   "branch": "main",
-  "data_commit": "2026-12-03T08:47:56-03:00",
+  "data_commit": "2026-12-03T09:06:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "2bebb8f",
+    "data": "2026-12-03",
+    "assunto": "fix(edge): resposta de erro nao vaza a URL do webhook e campo ausente vira 400 (#4389)"
+   },
    {
     "sha": "9cf0a89",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "b346ca4",
     "data": "2026-12-01",
     "assunto": "fix(mockup): dono não aprova o próprio mockup no banco; deleted_at e índice por cliente (#4330)"
-   },
-   {
-    "sha": "b477f34",
-    "data": "2026-12-01",
-    "assunto": "fix(magazine): escrita em revistas só pelas RPCs v2 (contrato RPC-only) (#4332)"
    }
   ],
-  "arquivos_mudados_7d": 397,
+  "arquivos_mudados_7d": 398,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 84
+    "mudancas": 85
    },
    {
     "pasta": "src/components/mockup",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -312,7 +312,7 @@
  "contagens": {
   "arquivos_total": 11535,
   "arquivos_codigo": 5777,
-  "linhas_codigo": 1096500,
+  "linhas_codigo": 1096555,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2028,7 +2028,7 @@
   },
   "supabase/functions": {
    "arquivos": 283,
-   "linhas": 52662
+   "linhas": 52716
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2184,7 +2184,7 @@
   },
   "tests/p0": {
    "arquivos": 6,
-   "linhas": 1075
+   "linhas": 1076
   },
   "tests/pages": {
    "arquivos": 20,

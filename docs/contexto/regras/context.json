@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9cf0a896e5bc001885efba7a659dacf3b6ffe13b",
+  "sha": "2bebb8f66bf0428630bd3b3a5f046c7a5f298d3c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-03 11:49 UTC",
+  "generated_at": "2026-12-03 12:07 UTC",
   "files_total": 11467,
   "code_files": 9373,
-  "code_lines": 1333114
+  "code_lines": 1333169
  },
  "version": "1.3.2",
- "facts_hash": "c87507a635803c21",
+ "facts_hash": "53a0d5772baa85d7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -162994,7 +162994,7 @@
   {
    "module": "supabase/functions",
    "files": 283,
-   "lines": 52662,
+   "lines": 52716,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -163515,7 +163515,7 @@
   {
    "module": "tests",
    "files": 1120,
-   "lines": 180071,
+   "lines": 180072,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -189135,6 +189135,10 @@
    {
     "file": "supabase/functions/bitrix-sync/index.ts",
     "text": "').limit(100);"
+   },
+   {
+    "file": "supabase/functions/bitrix-sync/index.ts",
+    "text": "caminho (`.../rest/<id>/<token>/`). Nenhuma mensagem deve devolvê-la, e"
    },
    {
     "file": "supabase/functions/block-ip-temporarily/index.ts",
@@ -316713,6 +316717,14 @@
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
     "name": "circuit breaker: 5 respostas 5xx abrem o circuito; a 6ª responde 503 + Retry-After sem tocar no Bitrix"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "credencial http:// nao vaza o token do webhook na resposta"
+   },
+   {
+    "file": "tests/p0/webhooks-resilience.test.ts",
+    "name": "create_deal sem data.deal responde 400"
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
@@ -536821,7 +536833,7 @@
   },
   "supabase/functions/_shared/external-fetch.ts": {
    "path": "supabase/functions/_shared/external-fetch.ts",
-   "lines": 179,
+   "lines": 198,
    "exports": [
     "class CircuitOpenError",
     "class InsecureUrlError",
@@ -538875,7 +538887,7 @@
   },
   "supabase/functions/bitrix-sync/index.ts": {
    "path": "supabase/functions/bitrix-sync/index.ts",
-   "lines": 272,
+   "lines": 307,
    "tables": [
     {
      "table": "bitrix_clients",
@@ -538918,7 +538930,8 @@
    ],
    "rule_comments": [
     "').limit(100);",
-    "').limit(100);"
+    "').limit(100);",
+    "caminho (`.../rest/<id>/<token>/`). Nenhuma mensagem deve devolvê-la, e"
    ],
    "pagination": [
     "100",
@@ -580226,11 +580239,8 @@
   },
   "tests/p0/webhooks-resilience.test.ts": {
    "path": "tests/p0/webhooks-resilience.test.ts",
-   "lines": 485,
+   "lines": 486,
    "is_test": true,
-   "errors": [
-    "deal data is required"
-   ],
    "params": [
     {
      "name": "EDGE",
@@ -580239,8 +580249,7 @@
    ],
    "rule_comments": [
     "ssrf-guard e a validação de HMAC/contrato rodam de verdade.",
-    "Token do webhook Bitrix fica no PATH da URL — não pode aparecer em resposta.",
-    "catch genérico (index.ts: `throw new Error('deal data is required')`) e"
+    "Token do webhook Bitrix fica no PATH da URL — não pode aparecer em resposta."
    ],
    "tests": [
     "P0 — bitrix-sync (handler real)",
@@ -580250,6 +580259,8 @@
     "Bitrix 401 → resposta não expõe o token do webhook",
     "timeout: fetch abortado pelo AbortSignal.timeout de 10s → erro JSON controlado (500)",
     "circuit breaker: 5 respostas 5xx abrem o circuito; a 6ª responde 503 + Retry-After sem tocar no Bitrix",
+    "credencial http:// nao vaza o token do webhook na resposta",
+    "create_deal sem data.deal responde 400",
     "retry com backoff exponencial + jitter em 5xx/timeout do Bitrix — fetchWithBreaker só tem breaker e timeout, sem retry (_shared/external-fetch.ts)",
     "timeout enfileira para retry — não existe retry_queue nem fila no repo",
     "P0 — sync-quote-bitrix (handler real, cria o deal via n8n)",
@@ -588933,10 +588944,21 @@
   }
  },
  "git": {
-  "sha": "9cf0a896e5bc001885efba7a659dacf3b6ffe13b",
+  "sha": "2bebb8f66bf0428630bd3b3a5f046c7a5f298d3c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "2bebb8f",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(edge): resposta de erro nao vaza a URL do webhook e campo ausente vira 400 (#4389)",
+    "files": [
+     "supabase/functions/_shared/external-fetch.ts",
+     "supabase/functions/bitrix-sync/index.ts",
+     "tests/p0/webhooks-resilience.test.ts"
+    ]
+   },
    {
     "sha": "9cf0a89",
     "date": "2026-12-03",
@@ -589256,23 +589278,16 @@
      "supabase/migrations/20261201050005_quotes_block_delete_approved_converted.sql",
      "supabase/rollbacks/20261201050005_rollback.sql"
     ]
-   },
-   {
-    "sha": "bfb7204",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(security): revoga EXECUTE de authenticated em zapp_catalog_stats (#4319)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
-     "supabase/rollbacks/20261201050004_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    11
+   ],
+   [
+    "tests/p0/webhooks-resilience.test.ts",
+    2
    ],
    [
     "package.json",
@@ -589301,6 +589316,14 @@
    [
     "src/pages/kit-builder/useKitBuilderQuote.ts",
     2
+   ],
+   [
+    "supabase/functions/_shared/external-fetch.ts",
+    1
+   ],
+   [
+    "supabase/functions/bitrix-sync/index.ts",
+    1
    ],
    [
     "src/components/kit-builder/PersonalizationConfig.tsx",
@@ -589336,18 +589359,6 @@
    ],
    [
     "package-lock.json",
-    1
-   ],
-   [
-    ".github/workflows/deploy-edge-functions.yml",
-    1
-   ],
-   [
-    ".github/workflows/e2e-critical-flows.yml",
-    1
-   ],
-   [
-    "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
     1
    ]
   ]
