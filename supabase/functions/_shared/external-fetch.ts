@@ -18,9 +18,28 @@ export class CircuitOpenError extends Error {
   }
 }
 
+/**
+ * Destino recusado por nao ser https.
+ *
+ * A mensagem NAO carrega a URL. A URL de um webhook costuma ter o segredo no
+ * proprio caminho (ex.: Bitrix24 `https://<host>/rest/<id>/<token>/`), e 10 edge
+ * functions que chamam `fetchWithBreaker` devolvem `err.message` no corpo da
+ * resposta de erro (bitrix-sync, quote-sync, expert-chat, cnpj-lookup,
+ * dropbox-list, elevenlabs-tts, elevenlabs-scribe-token, get-visitor-info,
+ * send-transactional-email, sync-quote-bitrix). Com a URL na mensagem, bastava
+ * uma credencial salva como `http://` para o token sair na resposta —
+ * documentado por `tests/p0/webhooks-resilience.test.ts` ("credencial http://
+ * faz a resposta vazar o token do webhook").
+ *
+ * `maskLogText` de `_shared/log-safety.ts` nao resolve isso: ele mascara JWT,
+ * Bearer, segredo em query string e ref do Supabase, nao segredo em segmento de
+ * caminho. Por isso a correcao e na origem.
+ *
+ * A URL continua disponivel em `.url` para quem precisa dela em log proprio.
+ */
 export class InsecureUrlError extends Error {
   constructor(public url: string) {
-    super(`insecure_url:${url}`);
+    super("insecure_url");
     this.name = "InsecureUrlError";
   }
 }
