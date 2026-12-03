@@ -164,6 +164,40 @@ export function isOnlyPending(logContent, version) {
 }
 
 /**
+ * E75b: um diff de migration que SÓ acrescenta linhas de comentário SQL (e não
+ * remove nem altera nenhuma linha executável) não muda o que o banco executa.
+ *
+ * Existe porque a exceção do E75 ("pendente" só vale para migration adicionada
+ * no PR) tem um falso positivo real: migration que está no repo há meses, nunca
+ * foi aplicada (ausente de `supabase_migrations.schema_migrations`) e que
+ * precisa receber o cabeçalho `-- Rollback:` exigido por
+ * preflight-migration-apply.mjs para poder ser aplicada. Sem esta exceção, o
+ * recibo correto ("pendente") é recusado e a migration fica travada para
+ * sempre: o gate de rollback impede aplicar, e este gate impede adicionar o
+ * rollback.
+ *
+ * A exceção é estreita e verificável aqui mesmo — não é confiança no autor:
+ * qualquer linha adicionada que não seja comentário, e qualquer linha removida,
+ * derruba a condição.
+ *
+ * Recebe o patch unificado (`git diff -U0`) de UM arquivo.
+ */
+export function isCommentOnlyAddition(patch) {
+  if (typeof patch !== 'string' || patch.trim() === '') return false;
+  let sawAddition = false;
+  for (const line of patch.split('\n')) {
+    if (line.startsWith('+++') || line.startsWith('---')) continue;
+    if (line.startsWith('-')) return false; // remoção de linha: não é só acréscimo
+    if (!line.startsWith('+')) continue;
+    const body = line.slice(1).trim();
+    if (body === '') continue; // linha em branco acrescentada é inócua
+    if (!body.startsWith('--')) return false; // acrescentou SQL executável
+    sawAddition = true;
+  }
+  return sawAddition;
+}
+
+/**
  * Função pura central do gate: dado o conjunto de arquivos de migration
  * alterados (nome, não caminho completo) e o conteúdo de
  * MIGRATIONS_SYNC_LOG.md, decide quais não têm recibo.
@@ -172,7 +206,7 @@ export function isOnlyPending(logContent, version) {
  * rejeita entradas com APENAS status "pendente" para migrations que não estão
  * sendo adicionadas neste PR (apenas modificadas).
  */
-export function evaluateSyncLogGate({ changedFilenames, logContent, addedFilenames = null }) {
+export function evaluateSyncLogGate({ changedFilenames, logContent, addedFilenames = null, commentOnlyFilenames = [] }) {
   const registered = extractRegisteredVersions(logContent);
   const versionCounts = countVersionOccurrences(logContent);
   const missing = [];
@@ -197,7 +231,10 @@ export function evaluateSyncLogGate({ changedFilenames, logContent, addedFilenam
     // adicionada neste PR (não só modificada). Se addedFilenames não foi
     // injetado (compatibilidade), aceita pendente.
     if (addedFilenames !== null && isOnlyPending(logContent, version)) {
-      if (!addedFilenames.includes(filename)) {
+      // E75b: diff que só acrescenta comentário (ex.: o cabeçalho
+      // `-- Rollback:` que preflight-migration-apply.mjs exige) não muda o SQL
+      // executado, então o recibo "pendente" continua válido.
+      if (!addedFilenames.includes(filename) && !commentOnlyFilenames.includes(filename)) {
         missing.push({ filename, version, reason: 'pendente_sem_adicao_no_pr' });
       }
     }
@@ -306,7 +343,29 @@ export function runCheck({
     }
   }
 
-  const result = evaluateSyncLogGate({ changedFilenames, logContent, addedFilenames });
+  // E75b: para cada migration modificada, olha o patch e marca as que só
+  // ganharam linha de comentário. Só roda com git real (teste injeta o diff).
+  let commentOnlyFilenames = [];
+  if (injectedDiffOutput === null) {
+    const ranges = [`origin/${baseRef}...HEAD`, `${baseRef}...HEAD`, 'HEAD~1...HEAD'];
+    for (const path of diffOutput.split('\n').map((l) => l.trim()).filter(Boolean)) {
+      for (const range of ranges) {
+        try {
+          const patch = execFileSync('git', ['diff', '-U0', range, '--', path], {
+            cwd: root,
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+          });
+          if (isCommentOnlyAddition(patch)) commentOnlyFilenames.push(path.split('/').pop());
+          break;
+        } catch {
+          /* tenta o próximo range */
+        }
+      }
+    }
+  }
+
+  const result = evaluateSyncLogGate({ changedFilenames, logContent, addedFilenames, commentOnlyFilenames });
 
   if (result.ok) {
     return {
