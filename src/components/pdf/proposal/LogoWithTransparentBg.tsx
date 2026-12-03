@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // ── Module-level cache so the image is processed once and reused instantly ──
 const logoCache = new Map<string, string>();

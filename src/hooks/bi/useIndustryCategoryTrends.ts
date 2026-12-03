@@ -93,7 +93,7 @@ export function useIndustryCategoryTrends(ramoAtividade?: string | null) {
     queryFn: async () => {
       if (!ramoAtividade) return buildMockResult(null);
 
-      let companyIds: string[] = [];
+      let companyIds: string[];
       try {
         const companies = await selectCrm<{ id: string }>('companies', {
           select: 'id',

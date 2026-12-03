@@ -4,7 +4,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useQuoteBuilderState } from '@/hooks/quotes/useQuoteBuilderState';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import * as React from 'react';
+import type * as React from 'react';
 
 // Mocks
 vi.mock('react-router-dom', async () => {

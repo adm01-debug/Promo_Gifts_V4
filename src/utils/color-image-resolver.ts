@@ -174,7 +174,7 @@ export function resolveColorStock(
     return undefined;
   };
 
-  let stock = 0;
+  let stock: number;
 
   // Prioridade 1: Variação específica
   if (activeColors.variations.length > 0) {

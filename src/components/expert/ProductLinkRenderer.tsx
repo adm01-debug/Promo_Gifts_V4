@@ -3,7 +3,7 @@
  * Converts product link syntax to markdown links before ReactMarkdown processes them,
  * then uses a custom <a> component to render them as styled product cards with images.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Package, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';

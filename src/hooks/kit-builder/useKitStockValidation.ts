@@ -53,7 +53,7 @@ export async function fetchKitStockVariants(productIds: string[]): Promise<Varia
         const batch = batches[batchIndex];
         const rows: VariantStock[] = [];
         let offset = 0;
-        let expectedCount: number | null = null;
+        let expectedCount: number | null;
         do {
           const page = await dbInvoke<VariantStock>({
             table: 'product_variants',

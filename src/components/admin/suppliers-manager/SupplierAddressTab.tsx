@@ -6,7 +6,7 @@ import { TabsContent } from '@/components/ui/tabs';
 import { X, Search, Loader2, Truck } from 'lucide-react';
 import { ESTADOS_BR } from '@/utils/masks';
 import { type Supplier } from './types';
-import React from 'react';
+import type React from 'react';
 
 interface SupplierAddressTabProps {
   editingSupplier: Partial<Supplier>;

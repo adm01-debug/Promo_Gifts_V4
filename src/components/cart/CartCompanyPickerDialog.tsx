@@ -2,7 +2,7 @@
  * CartCompanyPickerDialog - Modal de seleção de empresa com Recentes/Favoritas/Buscar.
  * Substitui o picker inline que empurrava conteúdo. Usa localStorage para persistência leve.
  */
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Fuse from 'fuse.js';
 import { Building2, Search, Loader2, Star, Clock, Globe } from 'lucide-react';

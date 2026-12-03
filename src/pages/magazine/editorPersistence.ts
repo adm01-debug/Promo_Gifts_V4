@@ -196,6 +196,7 @@ export class EditorPersistence {
             this.changed();
             throw new Error(
               'A conexão foi interrompida após a operação. A versão mais recente foi carregada; revise antes de tentar novamente.',
+              { cause: error },
             );
           }
           throw error;

@@ -222,6 +222,7 @@ export async function fetchPromobrindProducts(options?: {
             if (options?.requireComplete) {
               throw new Error(
                 `Catálogo incompleto: ${MAX_CONSECUTIVE_ERRORS} timeouts consecutivos no offset ${offset}.`,
+                { cause: err },
               );
             }
             logger.warn(
@@ -259,7 +260,7 @@ export async function fetchPromobrindProducts(options?: {
             consecutiveErrors++;
             if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
               if (options?.requireComplete) {
-                throw new Error(`Catálogo incompleto: timeout no offset ${offset}.`);
+                throw new Error(`Catálogo incompleto: timeout no offset ${offset}.`, { cause: fallbackErr });
               }
               logger.warn(
                 `[external-db] Stopping pagination (fallback) at offset=${offset}. Got ${products.length} products.`,
@@ -426,7 +427,7 @@ async function enrichProducts(
     });
   }
 
-  let batchResults: InvokeResult<unknown>[] = [];
+  let batchResults: InvokeResult<unknown>[];
   try {
     batchResults = await Promise.all(
       batchQueries.map((query) => dbInvoke({ ...query, signal: options?.signal })),

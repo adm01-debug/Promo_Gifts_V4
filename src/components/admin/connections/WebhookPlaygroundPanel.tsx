@@ -68,7 +68,7 @@ export function WebhookPlaygroundPanel({ webhooks }: Props) {
       toast.error('Selecione webhook e evento');
       return;
     }
-    let parsed: unknown = null;
+    let parsed: unknown;
     try {
       parsed = payload.trim() ? JSON.parse(payload) : null;
       setParseError(null);

@@ -5,7 +5,7 @@
 // selecionado em círculo preenchido, números grandes e espaçados como no
 // app Calendário do iPhone.
 
-import * as React from 'react';
+import type * as React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { DayPicker } from 'react-day-picker';
 import type { Day } from 'date-fns';
