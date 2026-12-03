@@ -5,6 +5,12 @@
 > 63 P0 já estavam resolvidos. Evidência item a item em [`_achados-2026-12-02.md`](_achados-2026-12-02.md).
 > A fila anterior (2026-11-20) está em [`_ordem-2026-11-20.md`](_ordem-2026-11-20.md) — seus 10 itens
 > foram reconferidos e o estado de cada um está no fim deste arquivo.
+>
+> **Os 406 P1 também já foram revalidados** (2026-12-02), mesmo método: 403 linhas P1 reais nos 18
+> arquivos de domínio, todas conferidas contra a `main` e o banco vivo, **45 já resolvidas** e
+> **232 confirmadas como pendentes** (155 fazíveis sem decisão de negócio, 37 de decisão técnica,
+> 38 só do dono, 2 não verificáveis sem painel). Item a item, com evidência e correção proposta, em
+> [`_p1-revalidado-2026-12-02.md`](_p1-revalidado-2026-12-02.md). Não refaça essa conferência.
 
 ## Em voo — PRs abertas desta sessão, por ordem de merge
 
