@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2765,
+ "total": 2766,
  "por_tipo": {
   "contrato": 71,
   "e2e": 679,
   "pytest": 9,
   "qa": 17,
-  "unit": 1989
+  "unit": 1990
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1102
+   "arquivos": 1103
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -16527,6 +16527,13 @@
    "casos": 21
   },
   {
+   "arquivo": "tests/db/revoke-sessions-twins.test.ts",
+   "tipo": "unit",
+   "linhas": 129,
+   "testa": [],
+   "casos": 15
+  },
+  {
    "arquivo": "tests/e2e-customization/mask-config.test.ts",
    "tipo": "unit",
    "linhas": 165,
@@ -21582,12 +21589,12 @@
   {
    "arquivo": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
    "tipo": "unit",
-   "linhas": 267,
+   "linhas": 374,
    "testa": [
     "scripts/check-migrations-sync-log-gate.mjs",
     "scripts/check-result-contract.mjs"
    ],
-   "casos": 22
+   "casos": 33
   },
   {
    "arquivo": "tests/scripts/check-min-tests-executed.test.mjs",

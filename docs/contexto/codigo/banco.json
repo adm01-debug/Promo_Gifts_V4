@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3173,
+ "migrations": 3181,
  "seeds": [],
  "avisos": [
   "327 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -814,6 +814,7 @@
   "fn_purge_spr_history",
   "fn_qa_orcamento_regression",
   "fn_qip_propagate_to_quote_items",
+  "fn_quote_assert_server_price",
   "fn_quote_children_enforce_parent_immutability",
   "fn_quote_items_calc_subtotal",
   "fn_quotes_block_delete_protected",
@@ -848,6 +849,7 @@
   "fn_resync_product_image_urls",
   "fn_resync_product_media",
   "fn_resync_product_physical_all",
+  "fn_revoke_sessions_on_deactivate",
   "fn_revoke_view_write_grants_on_create",
   "fn_rpc_exists",
   "fn_run_and_persist_smoke_tests",
@@ -6377,7 +6379,9 @@
      "unico": false
     }
    ],
-   "fks": [],
+   "fks": [
+    "updated_by->auth"
+   ],
    "criada_em": null,
    "usada_no_front": 2,
    "usada_em_edges": [],
@@ -6423,7 +6427,10 @@
      "unico": false
     }
    ],
-   "fks": [],
+   "fks": [
+    "created_by->auth",
+    "updated_by->auth"
+   ],
    "criada_em": null,
    "usada_no_front": 2,
    "usada_em_edges": [
@@ -6454,7 +6461,9 @@
      "unico": false
     }
    ],
-   "fks": [],
+   "fks": [
+    "user_id->auth"
+   ],
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -6695,7 +6704,9 @@
      "unico": false
     }
    ],
-   "fks": [],
+   "fks": [
+    "user_id->auth"
+   ],
    "criada_em": "20260406202212_20735579-941a-46d2-b872-abe769fe774a.sql",
    "usada_no_front": 2,
    "usada_em_edges": [
@@ -8169,6 +8180,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "attribute_definitions_select_policy",
+     "comando": "select",
+     "para": "public",
+     "tipo": "permissive"
+    },
+    {
      "nome": "attribute_definitions_update_policy",
      "comando": "update",
      "para": "authenticated",
@@ -8385,6 +8402,12 @@
      "nome": "attribute_groups_insert_policy",
      "comando": "insert",
      "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "attribute_groups_select_policy",
+     "comando": "select",
+     "para": "public",
      "tipo": "permissive"
     },
     {
@@ -10114,8 +10137,10 @@
     }
    ],
    "fks": [
+    "created_by->auth",
     "organization_id->organizations",
-    "parent_id->categories"
+    "parent_id->categories",
+    "updated_by->auth"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
    "usada_no_front": 1,
@@ -20239,7 +20264,9 @@
      "unico": false
     }
    ],
-   "fks": [],
+   "fks": [
+    "imported_by->auth"
+   ],
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -20524,7 +20551,9 @@
      "unico": false
     }
    ],
-   "fks": [],
+   "fks": [
+    "reviewed_by->auth"
+   ],
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -23064,6 +23093,12 @@
      "nome": "mv_insert",
      "comando": "insert",
      "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "mv_select",
+     "comando": "select",
+     "para": "public",
      "tipo": "permissive"
     },
     {
@@ -30879,7 +30914,11 @@
      "unico": false
     }
    ],
-   "fks": [],
+   "fks": [
+    "approved_by->auth",
+    "rejected_by->auth",
+    "requested_by->auth"
+   ],
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -45308,6 +45347,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "recibos_authenticated_read",
+     "comando": "select",
+     "para": "authenticated, service_role",
+     "tipo": "permissive"
+    },
+    {
      "nome": "recibos_authenticated_update",
      "comando": "update",
      "para": "authenticated, service_role",
@@ -51877,6 +51922,11 @@
   },
   {
    "nome": "fn_global_search",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_revoke_sessions_on_deactivate",
    "definida": true,
    "usada_em": 1
   },

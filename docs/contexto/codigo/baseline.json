@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dae53c8f888f1481d5649eb5986c206150af51da",
+  "commit": "8c560e325a5f0f9ad6c19f501c456dbf4d5d4436",
   "branch": "main",
-  "data_commit": "2026-12-03T19:34:07-03:00",
+  "data_commit": "2026-12-03T19:59:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8c560e3",
+    "data": "2026-12-03",
+    "assunto": "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)"
+   },
    {
     "sha": "dae53c8",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "785db33",
     "data": "2026-12-01",
     "assunto": "fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)"
-   },
-   {
-    "sha": "ae0ec50",
-    "data": "2026-12-01",
-    "assunto": "fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)"
    }
   ],
-  "arquivos_mudados_7d": 422,
+  "arquivos_mudados_7d": 438,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -152,11 +152,11 @@
     "mudancas": 116
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 112
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 113
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "pasta": "src/hooks/products",
     "mudancas": 112
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 112
+    "mudancas": 113
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -218,27 +218,27 @@
     "mudancas": 13
    },
    {
-    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 11
-   },
-   {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
     "mudancas": 10
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11537,
-  "arquivos_codigo": 5777,
-  "linhas_codigo": 1096642,
+  "arquivos_total": 11559,
+  "arquivos_codigo": 5778,
+  "linhas_codigo": 1096966,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 657,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3173,
+  "migrations": 3181,
   "cron_jobs": 122,
-  "testes": 2765,
+  "testes": 2766,
   "workflows": 90,
   "scripts": 289,
   "docs_md": 1579
@@ -1268,7 +1268,7 @@
   },
   "scripts/check-migrations-sync-log-gate.mjs": {
    "arquivos": 1,
-   "linhas": 408
+   "linhas": 467
   },
   "scripts/check-min-tests-executed.mjs": {
    "arquivos": 1,
@@ -2032,7 +2032,7 @@
   },
   "supabase/functions": {
    "arquivos": 283,
-   "linhas": 52716
+   "linhas": 52745
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2121,6 +2121,10 @@
   "tests/contracts": {
    "arquivos": 21,
    "linhas": 5297
+  },
+  "tests/db": {
+   "arquivos": 1,
+   "linhas": 129
   },
   "tests/e2e": {
    "arquivos": 38,
@@ -2216,7 +2220,7 @@
   },
   "tests/scripts": {
    "arquivos": 186,
-   "linhas": 30756
+   "linhas": 30863
   },
   "tests/search": {
    "arquivos": 1,

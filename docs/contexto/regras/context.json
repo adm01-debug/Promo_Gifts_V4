@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "dae53c8f888f1481d5649eb5986c206150af51da",
+  "sha": "8c560e325a5f0f9ad6c19f501c456dbf4d5d4436",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-03 22:35 UTC",
-  "files_total": 11469,
-  "code_files": 9373,
-  "code_lines": 1333256
+  "generated_at": "2026-12-03 23:00 UTC",
+  "files_total": 11491,
+  "code_files": 9395,
+  "code_lines": 1336880
  },
  "version": "1.3.2",
- "facts_hash": "1637e293774c41e0",
+ "facts_hash": "8ac72428933fc0c3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1144,8 +1144,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3597,
-   ".ts": 3232,
+   ".sql": 3618,
+   ".ts": 3233,
    ".tsx": 2060,
    ".mjs": 464,
    ".py": 19,
@@ -3903,7 +3903,7 @@
      "checked_at timestamptz NOT NULL DEFAULT now()"
     ],
     "src": "supabase/migrations/20260717144811_schedule_anon_catalog_grant_audit_v1.sql",
-    "comment": "RLS deny-all intencional (E19, 2026-09-16): RLS ligada, zero policies — só ",
+    "comment": "Snapshots de auditoria dos grants de leitura do catálogo para anon, com contagem de violações e detalhes JSON da checagem.",
     "origin": "migration"
    },
    "anon_insert_rate": {
@@ -13382,7 +13382,7 @@
      "CONSTRAINT magazine_duplicate_requests_key_len CHECK (char_length(idempotency_key) BETWEEN 1 AND 120)"
     ],
     "src": "supabase/migrations/20260909200000_magazine_hardening_v2.sql",
-    "comment": "RLS deny-all intencional (E19, 2026-09-16): RLS ligada, zero policies — só ",
+    "comment": "Ledger de idempotência para pedidos de duplicação de revistas. A chave composta por ator e idempotency_key impede cópias duplicadas e relaciona origem/edição solicitada ao novo registro.",
     "origin": "migration"
    },
    "magazine_items": {
@@ -44543,26 +44543,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "attribute_definitions_select_policy",
-    "table": "attribute_definitions",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_groups_select_policy",
-    "table": "attribute_groups",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "categories_delete",
     "table": "categories",
     "cmd": "DELETE",
@@ -44840,16 +44820,6 @@
     "mode": "permissive",
     "using": "\"public\".\"is_admin_or_above\"(( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))",
     "check": "\"public\".\"is_admin_or_above\"(( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mv_select",
-    "table": "material_variations",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
@@ -49583,16 +49553,6 @@
     "src": "supabase/migrations/20261101150003_st002_st003_avatars_recibos_policies.sql"
    },
    {
-    "name": "recibos_authenticated_update",
-    "table": "storage.objects",
-    "cmd": "UPDATE",
-    "roles": "authenticated, service_role",
-    "mode": "permissive",
-    "using": "bucket_id = 'recibos-entrega'",
-    "check": "bucket_id = 'recibos-entrega'",
-    "src": "supabase/migrations/20261101150003_st002_st003_avatars_recibos_policies.sql"
-   },
-   {
     "name": "admins_select_e2e_cleanup_audit",
     "table": "e2e_cleanup_audit",
     "cmd": "SELECT",
@@ -50713,6 +50673,36 @@
     "src": "supabase/rollbacks/20261129010000_rollback.sql"
    },
    {
+    "name": "attribute_definitions_select_policy",
+    "table": "attribute_definitions",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )",
+    "check": "",
+    "src": "supabase/rollbacks/20261130011644_rollback.sql"
+   },
+   {
+    "name": "attribute_groups_select_policy",
+    "table": "attribute_groups",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )",
+    "check": "",
+    "src": "supabase/rollbacks/20261130011644_rollback.sql"
+   },
+   {
+    "name": "mv_select",
+    "table": "material_variations",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )",
+    "check": "",
+    "src": "supabase/rollbacks/20261130011644_rollback.sql"
+   },
+   {
     "name": "art_files_quotes_public_read",
     "table": "storage.objects",
     "cmd": "SELECT",
@@ -50721,6 +50711,36 @@
     "using": "(bucket_id = 'art-files'::text) AND (name ~~ 'quotes/%'::text)",
     "check": "",
     "src": "supabase/rollbacks/20261201050002_rollback.sql"
+   },
+   {
+    "name": "mal_public_select_active",
+    "table": "mockup_approval_links",
+    "cmd": "SELECT",
+    "roles": "anon",
+    "mode": "permissive",
+    "using": "is_active = true",
+    "check": "",
+    "src": "supabase/rollbacks/20261202040000_rollback.sql"
+   },
+   {
+    "name": "recibos_authenticated_write",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated, service_role",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'recibos-entrega'::text",
+    "src": "supabase/rollbacks/20261202143000_rollback.sql"
+   },
+   {
+    "name": "recibos_authenticated_update",
+    "table": "storage.objects",
+    "cmd": "UPDATE",
+    "roles": "authenticated, service_role",
+    "mode": "permissive",
+    "using": "bucket_id = 'recibos-entrega'::text",
+    "check": "bucket_id = 'recibos-entrega'::text",
+    "src": "supabase/rollbacks/20261202143000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -68443,7 +68463,7 @@
     "args": "p_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260928212000_fix_products_padronizacao_backlink.sql",
+    "src": "supabase/rollbacks/20260928212000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE s public.produtos_padronizacao%ROWTYPE; v_pid uuid; v_org uuid; v_locked text[]; v_is_new boolean := false; v_cat_id uuid := NULL; v_cat_src text; v_cat_l1 text; v_existing_cat uuid := NULL; v_min_qty integer := NULL; v_display_name text; BEGIN SELECT * INTO s FROM public.produtos_padronizacao WHERE id = p_id FOR UPDATE; IF NOT FOUND THEN RETURN jsonb_build_object('success', false, 'error', 'padronizacao_nao_encontrada', 'id', p_id); END IF; IF s.status <> 'standardized' THEN RETURN jsonb_build_object('success', false, 'error', 'status_invalido', 'status', s.status); END IF; PERFORM set_config('app.write_source', 'pipeline', true); PERFORM set_config('app.bulk_import_mode', 'true', t …",
@@ -71399,27 +71419,45 @@
     ]
    },
    "update_quote_transactional": {
-    "args": "_quote_id uuid, _quote_patch jsonb, _items jsonb, _expected_version integer DEFAULT NULL",
-    "returns": "public.quotes",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261121120000_rollback.sql",
+    "args": "\"_quote_id\" \"uuid\", \"_quote_patch\" \"jsonb\", \"_items\" \"jsonb\", \"_expected_version\" integer DEFAULT NULL::integer",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "DECLARE _updated_quote public.quotes; _current_version integer; _prev_status text; _prev_total numeric; _item jsonb; _pers jsonb; _new_item_id uuid; _actor_id uuid; _action text; _desc text; BEGIN SELECT version, status, total INTO _current_version, _prev_status, _prev_total FROM public.quotes WHERE id = _quote_id; IF _expected_version IS NOT NULL THEN IF _current_version IS NULL THEN RAISE EXCEPTION 'Orçamento não encontrado: %', _quote_id USING errcode = 'no_data_found'; END IF; IF _current_version <> _expected_version THEN RAISE EXCEPTION 'Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.', _current_version, …",
+    "body": "DECLARE _updated_quote public.quotes; _current_version integer; _prev_status text; _prev_total numeric; _item jsonb; _pers jsonb; _item_id uuid; _actor_id uuid; _action text; _desc text; _variant_id uuid; _effective_product_id uuid; _existing public.quote_items%ROWTYPE; _seen_ids uuid[] := '{}'::uuid[]; _removed_ids uuid[] := '{}'::uuid[]; _matches integer; _selection_valid boolean; BEGIN IF jsonb_typeof(coalesce(_quote_patch,'{}'::jsonb)) <> 'object' THEN RAISE EXCEPTION '_quote_patch must be a JSON object' USING ERRCODE='22023'; END IF; IF jsonb_typeof(coalesce(_items,'[]'::jsonb)) <> 'array' THEN RAISE EXCEPTION '_items must be a JSON array' USING ERRCODE='22023'; END IF; IF _quote_patch …",
     "raises": [
+     "_quote_patch must be a JSON object",
+     "_items must be a JSON array",
+     "_removed_item_ids must be a JSON array",
+     "_removed_item_ids contains an invalid UUID",
+     "_removed_item_ids contains duplicates",
      "Orçamento não encontrado: %",
+     "_expected_version is required for authenticated updates",
      "Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.",
-     "Orçamento não encontrado: %"
+     "Removed item id does not belong to this quote",
+     "Each quote item must be a JSON object"
     ],
     "tables": [
      "_current_version",
-     "_new_item_id",
+     "_existing",
+     "_item",
+     "_item_id",
+     "_matches",
+     "_removed_ids",
+     "_selection_valid",
      "_updated_quote",
+     "e",
      "jsonb_array_elements",
+     "jsonb_array_elements_text",
+     "nullif",
+     "product_variants",
+     "products",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
-     "quotes"
+     "quotes",
+     "unnest"
     ]
    },
    "fn_get_recent_restocks": {
@@ -73848,6 +73886,30 @@
     ],
     "tables": [
      "auth"
+    ]
+   },
+   "fn_kit_quote_assert_server_price": {
+    "args": "_quote jsonb, _items jsonb",
+    "returns": "numeric",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _item jsonb; _product_id uuid; _quantity integer; _line_subtotal numeric(14,2); _lines_total numeric(14,2) := 0; _server_price numeric; _active boolean; _deleted boolean; _payload_unit numeric; _payload_subtotal numeric; _client_total numeric; _server_total numeric; _personalization numeric(14,2); BEGIN FOR _item IN SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb)) LOOP _product_id := nullif(_item->>'product_id', '')::uuid; _quantity := coalesce((_item->>'quantity')::integer, 0); IF _product_id IS NULL THEN RAISE EXCEPTION 'Item \"%\" não informa produto do catálogo; o preço não pode ser validado.', coalesce(_item->>'product_name', '(sem nome)') USING ERRCODE = '235 …",
+    "raises": [
+     "Item \"%\" não informa produto do catálogo; o preço não pode ser validado.",
+     "Item \"%\" tem quantidade inválida (%); o preço não pode ser validado.",
+     "Produto % não existe mais no catálogo; revise o kit antes de salvar.",
+     "Produto \"%\" não está mais ativo no catálogo; revise o kit antes de salvar.",
+     "Produto \"%\" está sem preço de venda no catálogo; revise o kit antes de salvar.",
+     "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+     "O subtotal de \"%\" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+     "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento."
+    ],
+    "tables": [
+     "_server_price",
+     "jsonb_array_elements",
+     "products"
     ]
    },
    "update_notification_updated_at": {
@@ -93665,6 +93727,8 @@
    "supabase/migrations/20261129020000_saved_stock_views_role_authenticated.sql",
    "supabase/migrations/20261129030000_remove_pg_temp_mcp_kv.sql",
    "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
+   "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql",
+   "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
    "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql",
    "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
    "supabase/migrations/20261130020002_fix_order_items_subtotal_check.sql",
@@ -93682,6 +93746,12 @@
    "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
    "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
    "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
+   "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
+   "supabase/migrations/20261202040000_drop_mal_public_select_active.sql",
+   "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+   "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
+   "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
+   "supabase/migrations/20261202154500_fk_auth_users_on_delete.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93689,6 +93759,8 @@
    "supabase/rollbacks/20260620190001_rollback.sql",
    "supabase/rollbacks/20260629142224_rollback.sql",
    "supabase/rollbacks/20260916193000_rollback.sql",
+   "supabase/rollbacks/20260916200000_rollback.sql",
+   "supabase/rollbacks/20260916201000_rollback.sql",
    "supabase/rollbacks/20260916202000_rollback.sql",
    "supabase/rollbacks/20260916211500_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
@@ -93697,6 +93769,9 @@
    "supabase/rollbacks/20260917100000_rollback.sql",
    "supabase/rollbacks/20260917150000_rollback.sql",
    "supabase/rollbacks/20260917160000_rollback.sql",
+   "supabase/rollbacks/20260928212000_rollback.sql",
+   "supabase/rollbacks/20260928213000_rollback.sql",
+   "supabase/rollbacks/20261013180500_rollback.sql",
    "supabase/rollbacks/20261015150000_rollback.sql",
    "supabase/rollbacks/20261018000041_rollback.sql",
    "supabase/rollbacks/20261018000042_rollback.sql",
@@ -93850,6 +93925,8 @@
    "supabase/rollbacks/20261129020000_rollback.sql",
    "supabase/rollbacks/20261129030000_rollback.sql",
    "supabase/rollbacks/20261129040000_rollback.sql",
+   "supabase/rollbacks/20261130011644_rollback.sql",
+   "supabase/rollbacks/20261130013904_rollback.sql",
    "supabase/rollbacks/20261130015015_rollback.sql",
    "supabase/rollbacks/20261130015420_rollback.sql",
    "supabase/rollbacks/20261130020002_rollback.sql",
@@ -93867,6 +93944,12 @@
    "supabase/rollbacks/20261201060004_rollback.sql",
    "supabase/rollbacks/20261201090001_rollback.sql",
    "supabase/rollbacks/20261201105600_rollback.sql",
+   "supabase/rollbacks/20261202033000_rollback.sql",
+   "supabase/rollbacks/20261202040000_rollback.sql",
+   "supabase/rollbacks/20261202134500_rollback.sql",
+   "supabase/rollbacks/20261202143000_rollback.sql",
+   "supabase/rollbacks/20261202144500_rollback.sql",
+   "supabase/rollbacks/20261202154500_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -142960,6 +143043,30 @@
     "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "price_history",
@@ -143114,6 +143221,30 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_revoke_sessions_on_deactivate",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_revoke_sessions_on_deactivate",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_revoke_sessions_on_deactivate",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -143190,6 +143321,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_super_filtro",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20260916200000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -146944,49 +147083,29 @@
     "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
    },
    {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Item \"%\" não informa produto do catálogo; o preço não pode ser validado.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Item \"%\" tem quantidade inválida (%); o preço não pode ser validado.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Produto % não existe mais no catálogo; revise o kit antes de salvar.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Produto \"%\" não está mais ativo no catálogo; revise o kit antes de salvar.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Produto \"%\" está sem preço de venda no catálogo; revise o kit antes de salvar.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "O subtotal de \"%\" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
     "function": "fn_profiles_guard_privileged_columns",
     "msg": "profiles: role, is_active e organization_id mudam so pelo fluxo administrativo",
     "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
+   },
+   {
+    "function": "fn_quote_assert_server_price",
+    "msg": "Produto \"%\" não existe mais no catálogo; revise o orçamento antes de salvar.",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "function": "fn_quote_assert_server_price",
+    "msg": "Produto \"%\" não está mais ativo no catálogo; revise o orçamento antes de salvar.",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "function": "fn_quote_assert_server_price",
+    "msg": "Produto \"%\" está sem preço de venda no catálogo; revise o orçamento antes de salvar.",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "function": "fn_quote_assert_server_price",
+    "msg": "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
    },
    {
     "function": "fn_quotes_block_delete_protected",
@@ -146997,6 +147116,31 @@
     "function": "fn_generated_mockups_guard_approval",
     "msg": "Só supervisor ou acima pode aprovar o mockup %.",
     "src": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "insufficient_privilege: chamada sem usuário autenticado",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "insufficient_privilege: requer supervisor ou acima",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "self_revocation_denied: use o logout em outros dispositivos",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "user_not_found",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "target_still_active: esta função só revoga sessão de usuário já desativado",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -147064,21 +147208,6 @@
     "src": "supabase/rollbacks/20261112120700_rollback.sql"
    },
    {
-    "function": "update_quote_transactional",
-    "msg": "Orçamento não encontrado: %",
-    "src": "supabase/rollbacks/20261121120000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.",
-    "src": "supabase/rollbacks/20261121120000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Orçamento não encontrado: %",
-    "src": "supabase/rollbacks/20261121120000_rollback.sql"
-   },
-   {
     "function": "fn_quotes_enforce_immutability",
     "msg": "%",
     "src": "supabase/rollbacks/20261130015420_rollback.sql"
@@ -147137,6 +147266,171 @@
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
     "src": "supabase/rollbacks/20261201060002_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Item \"%\" não informa produto do catálogo; o preço não pode ser validado.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Item \"%\" tem quantidade inválida (%); o preço não pode ser validado.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto % não existe mais no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto \"%\" não está mais ativo no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto \"%\" está sem preço de venda no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O subtotal de \"%\" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_quote_patch must be a JSON object",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_items must be a JSON array",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids must be a JSON array",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids contains an invalid UUID",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids contains duplicates",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Orçamento não encontrado: %",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_expected_version is required for authenticated updates",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Removed item id does not belong to this quote",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Each quote item must be a JSON object",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "quote item id is invalid",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Item id does not belong to this quote",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Ambiguous legacy item: send quote item id",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Duplicate quote item identity",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Item cannot be retained and removed in the same request",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Changing product requires explicit variant and artwork payload",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "artwork_urls must contain at most 20 safe strings",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "mockup_urls must contain at most 20 safe strings",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "personalizations must be a JSON array",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Each personalization must be a JSON object",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Selected variant is inactive or does not belong to an active quoted product",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Selected product is inactive or deleted",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Every omitted persisted item must be listed in _removed_item_ids",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Conflito de versão durante atualização dos itens",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Version must advance exactly once per transaction",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -147881,7 +148175,7 @@
    "table:ai_usage_logs": "Per-call AI usage events. Inserted as status=pending by acquire_ai_quota, then UPDATEd to success/error after the call completes. Read by useAiUsage hook for dashboards.",
    "table:ai_usage_quotas": "Per-role monthly AI request limits. Looked up by check_ai_quota using user primary role. Editable by admin/dev via UI.",
    "table:analytics_events": "[Etapa 7] RLS corrigido: SELECT escopado a self+supervisor (era USING true vazando). INSERT permite anon (tracking público) sem atribuir a user. DELETE só dev.",
-   "table:anon_catalog_grant_audit_log": "RLS deny-all intencional (E19, 2026-09-16): RLS ligada, zero policies — só ",
+   "table:anon_catalog_grant_audit_log": "Snapshots de auditoria dos grants de leitura do catálogo para anon, com contagem de violações e detalhes JSON da checagem.",
    "table:anon_insert_rate": "Contadores (tabela|ip|minuto) do guard fn_anon_insert_rate_guard. Só o trigger (SECURITY DEFINER) escreve; purga via cron anon-insert-rate-purge.",
    "table:art_file_attachments": "Arquivos de arte anexados por usuário a mockup e/ou cotação, com metadados do arquivo, caminho/URL e notas.",
    "table:asia_image_import_queue": "Fila de ingestão de imagens do fornecedor Asia Import. Cada registro identifica produto-pai/variante, URL de origem, tipo/ordem da imagem, tentativas e estado de upload/promoção para product_images.",
@@ -148213,7 +148507,7 @@
    "table:kit_variants": "Variações nomeadas de um kit mestre, com snapshots de caixa/itens/personalização, quantidade, preço e ordenação próprios.",
    "table:login_attempts": "Tabela legada com 203 registros. auth_login_attempts e a versao mais nova (campo metadata adicional) mas esta vazia. Consolidacao pendente.",
    "column:login_attempts.verified": "true somente quando a edge log-login-attempt validou a sessão do usuário (Authorization Bearer + e-mail casado) para linhas success=true. fn_check_login_allowed ignora success não verificado ao zerar o contador de lockout.",
-   "table:magazine_duplicate_requests": "RLS deny-all intencional (E19, 2026-09-16): RLS ligada, zero policies — só ",
+   "table:magazine_duplicate_requests": "Ledger de idempotência para pedidos de duplicação de revistas. A chave composta por ator e idempotency_key impede cópias duplicadas e relaciona origem/edição solicitada ao novo registro.",
    "table:magazine_items": "Produtos incluídos em uma revista, com posição/página, variante de cor opcional, snapshot do produto e overrides específicos da publicação.",
    "table:magazine_public_reactions": "Reações de visitantes a uma revista pública, página ou item, identificadas por fingerprint e hash de IP para reduzir duplicidade e exposição de dados.",
    "table:magazine_public_view_events": "Eventos particionados de visualização de revistas públicas. Guarda hashes de token/IP/agente, página, sessão e referer host; usar a tabela pai para consultas unificadas.",
@@ -161127,7 +161421,7 @@
   {
    "module": "scripts",
    "files": 305,
-   "lines": 67149,
+   "lines": 67208,
    "tables": [
     "a",
     "b",
@@ -162994,7 +163288,7 @@
   {
    "module": "supabase/functions",
    "files": 283,
-   "lines": 52716,
+   "lines": 52745,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -163239,8 +163533,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3172,
-   "lines": 232584,
+   "files": 3180,
+   "lines": 234380,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163338,8 +163632,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 186,
-   "lines": 6919,
+   "files": 199,
+   "lines": 8423,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -163353,6 +163647,8 @@
     "supabase/rollbacks/20260620190001_rollback.sql",
     "supabase/rollbacks/20260629142224_rollback.sql",
     "supabase/rollbacks/20260916193000_rollback.sql",
+    "supabase/rollbacks/20260916200000_rollback.sql",
+    "supabase/rollbacks/20260916201000_rollback.sql",
     "supabase/rollbacks/20260916202000_rollback.sql",
     "supabase/rollbacks/20260916211500_rollback.sql",
     "supabase/rollbacks/20260917061500_rollback.sql",
@@ -163361,6 +163657,9 @@
     "supabase/rollbacks/20260917100000_rollback.sql",
     "supabase/rollbacks/20260917150000_rollback.sql",
     "supabase/rollbacks/20260917160000_rollback.sql",
+    "supabase/rollbacks/20260928212000_rollback.sql",
+    "supabase/rollbacks/20260928213000_rollback.sql",
+    "supabase/rollbacks/20261013180500_rollback.sql",
     "supabase/rollbacks/20261015150000_rollback.sql",
     "supabase/rollbacks/20261018000041_rollback.sql",
     "supabase/rollbacks/20261018000042_rollback.sql",
@@ -163420,12 +163719,7 @@
     "supabase/rollbacks/20261108120000_rollback.sql",
     "supabase/rollbacks/20261108223000_rollback.sql",
     "supabase/rollbacks/20261108223100_rollback.sql",
-    "supabase/rollbacks/20261108230000_rollback.sql",
-    "supabase/rollbacks/20261108230100_rollback.sql",
-    "supabase/rollbacks/20261108235500_rollback.sql",
-    "supabase/rollbacks/20261111191000_rollback.sql",
-    "supabase/rollbacks/20261111222500_rollback.sql",
-    "supabase/rollbacks/20261112011000_rollback.sql"
+    "supabase/rollbacks/20261108230000_rollback.sql"
    ]
   },
   {
@@ -163514,8 +163808,8 @@
   },
   {
    "module": "tests",
-   "files": 1120,
-   "lines": 180072,
+   "files": 1121,
+   "lines": 180308,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -169328,6 +169622,9 @@
    ],
    "fn_promote_kit_component_padronizacao": [
     "scripts/kit-ai-enrichment.js"
+   ],
+   "fn_revoke_sessions_on_deactivate": [
+    "supabase/functions/manage-users/index.ts"
    ],
    "fn_run_and_persist_smoke_tests": [
     "qa/migrations-draft/2026-06-20_revoke_secdef_from_authenticated.sql"
@@ -234195,6 +234492,14 @@
     "line": "WHERE status='processing' AND locked_at < now() - interval '2 hours' AND attempts < max_attempts;"
    },
    {
+    "file": "supabase/rollbacks/20260928212000_rollback.sql",
+    "line": "AND p.updated_at < :'apply_ts'::timestamptz + interval '2 minutes'"
+   },
+   {
+    "file": "supabase/rollbacks/20260928213000_rollback.sql",
+    "line": "AND updated_at < :'apply_ts'::timestamptz + interval '2 minutes';"
+   },
+   {
     "file": "tests/sql/wave1_forward_only_migrations_test.sql",
     "line": "_approved_quote, 'approved', now() + interval '1 day', 20,"
    },
@@ -297207,6 +297512,66 @@
     "name": "v2 não aceita payload extra fora do schema (strict)"
    },
    {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "as duas funções de revogação de sessão não podem divergir"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "a função dev-only tem o passo: ${passo.nome}"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "a função de desativação tem o passo: ${passo.nome}"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "a função de desativação é consequência da desativação, não um kick genérico"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "exige supervisor ou acima"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "recusa alvo que ainda está ativo — é o que limita o poder novo"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "recusa auto-revogação, igual à função dev-only"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "recusa chamada sem usuário autenticado (service_role não passa pela guarda)"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "não dá EXECUTE a anon nem a PUBLIC, e dá a authenticated"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "é SECURITY DEFINER com search_path fechado e pg_temp por último"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "a edge manage-users encerra a sessão ao desativar"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "chama a RPC quando is_active vira false"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "chama com o JWT do caller, não com service role"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "devolve sessions_revoked para o chamador saber se a sessão caiu"
+   },
+   {
+    "file": "tests/db/revoke-sessions-twins.test.ts",
+    "name": "a falha de revogação NÃO derruba a desativação, mas é logada"
+   },
+   {
     "file": "tests/e2e/admin-module.test.ts",
     "name": "E2E Admin — User Management"
    },
@@ -320616,6 +320981,58 @@
    },
    {
     "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "isCommentOnlyAddition"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "aceita o acréscimo de uma linha de cabeçalho de rollback"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "aceita comentário com linha em branco, inclusive comentário indentado"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa quando acrescenta SQL executável junto do comentário"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa quando remove qualquer linha (reescrita disfarçada de comentário)"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa patch vazio ou entrada não-string — ausência de diff não é prova"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "recusa patch que só tem cabeçalho, sem nenhuma linha acrescentada"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "não confunde o cabeçalho "
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "evaluateSyncLogGate com commentOnlyFilenames (E75b)"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "aceita recibo pendente quando o diff da migration só acrescenta comentário"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "segue recusando quando a migration não está na lista de comment-only"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "não dispensa o recibo: versão ausente do log continua faltando mesmo sendo comment-only"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
+    "name": "o default de commentOnlyFilenames mantém o comportamento anterior do E75"
+   },
+   {
+    "file": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
     "name": "resolveBaseRef"
    },
    {
@@ -335425,26 +335842,6 @@
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
-    "name": "attribute_definitions_select_policy",
-    "table": "attribute_definitions",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "attribute_groups_select_policy",
-    "table": "attribute_groups",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
     "name": "categories_delete",
     "table": "categories",
     "cmd": "DELETE",
@@ -335722,16 +336119,6 @@
     "mode": "permissive",
     "using": "\"public\".\"is_admin_or_above\"(( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))",
     "check": "\"public\".\"is_admin_or_above\"(( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))",
-    "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
-   },
-   {
-    "name": "mv_select",
-    "table": "material_variations",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "(\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SELECT \"auth\".\"uid\"() AS \"uid\") AS \"uid\"))))",
-    "check": "",
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
    {
@@ -340465,16 +340852,6 @@
     "src": "supabase/migrations/20261101150003_st002_st003_avatars_recibos_policies.sql"
    },
    {
-    "name": "recibos_authenticated_update",
-    "table": "storage.objects",
-    "cmd": "UPDATE",
-    "roles": "authenticated, service_role",
-    "mode": "permissive",
-    "using": "bucket_id = 'recibos-entrega'",
-    "check": "bucket_id = 'recibos-entrega'",
-    "src": "supabase/migrations/20261101150003_st002_st003_avatars_recibos_policies.sql"
-   },
-   {
     "name": "admins_select_e2e_cleanup_audit",
     "table": "e2e_cleanup_audit",
     "cmd": "SELECT",
@@ -341595,6 +341972,36 @@
     "src": "supabase/rollbacks/20261129010000_rollback.sql"
    },
    {
+    "name": "attribute_definitions_select_policy",
+    "table": "attribute_definitions",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )",
+    "check": "",
+    "src": "supabase/rollbacks/20261130011644_rollback.sql"
+   },
+   {
+    "name": "attribute_groups_select_policy",
+    "table": "attribute_groups",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )",
+    "check": "",
+    "src": "supabase/rollbacks/20261130011644_rollback.sql"
+   },
+   {
+    "name": "mv_select",
+    "table": "material_variations",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )",
+    "check": "",
+    "src": "supabase/rollbacks/20261130011644_rollback.sql"
+   },
+   {
     "name": "art_files_quotes_public_read",
     "table": "storage.objects",
     "cmd": "SELECT",
@@ -341603,6 +342010,36 @@
     "using": "(bucket_id = 'art-files'::text) AND (name ~~ 'quotes/%'::text)",
     "check": "",
     "src": "supabase/rollbacks/20261201050002_rollback.sql"
+   },
+   {
+    "name": "mal_public_select_active",
+    "table": "mockup_approval_links",
+    "cmd": "SELECT",
+    "roles": "anon",
+    "mode": "permissive",
+    "using": "is_active = true",
+    "check": "",
+    "src": "supabase/rollbacks/20261202040000_rollback.sql"
+   },
+   {
+    "name": "recibos_authenticated_write",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated, service_role",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'recibos-entrega'::text",
+    "src": "supabase/rollbacks/20261202143000_rollback.sql"
+   },
+   {
+    "name": "recibos_authenticated_update",
+    "table": "storage.objects",
+    "cmd": "UPDATE",
+    "roles": "authenticated, service_role",
+    "mode": "permissive",
+    "using": "bucket_id = 'recibos-entrega'::text",
+    "check": "bucket_id = 'recibos-entrega'::text",
+    "src": "supabase/rollbacks/20261202143000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -359325,7 +359762,7 @@
     "args": "p_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260928212000_fix_products_padronizacao_backlink.sql",
+    "src": "supabase/rollbacks/20260928212000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE s public.produtos_padronizacao%ROWTYPE; v_pid uuid; v_org uuid; v_locked text[]; v_is_new boolean := false; v_cat_id uuid := NULL; v_cat_src text; v_cat_l1 text; v_existing_cat uuid := NULL; v_min_qty integer := NULL; v_display_name text; BEGIN SELECT * INTO s FROM public.produtos_padronizacao WHERE id = p_id FOR UPDATE; IF NOT FOUND THEN RETURN jsonb_build_object('success', false, 'error', 'padronizacao_nao_encontrada', 'id', p_id); END IF; IF s.status <> 'standardized' THEN RETURN jsonb_build_object('success', false, 'error', 'status_invalido', 'status', s.status); END IF; PERFORM set_config('app.write_source', 'pipeline', true); PERFORM set_config('app.bulk_import_mode', 'true', t …",
@@ -362281,27 +362718,45 @@
     ]
    },
    "update_quote_transactional": {
-    "args": "_quote_id uuid, _quote_patch jsonb, _items jsonb, _expected_version integer DEFAULT NULL",
-    "returns": "public.quotes",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261121120000_rollback.sql",
+    "args": "\"_quote_id\" \"uuid\", \"_quote_patch\" \"jsonb\", \"_items\" \"jsonb\", \"_expected_version\" integer DEFAULT NULL::integer",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "DECLARE _updated_quote public.quotes; _current_version integer; _prev_status text; _prev_total numeric; _item jsonb; _pers jsonb; _new_item_id uuid; _actor_id uuid; _action text; _desc text; BEGIN SELECT version, status, total INTO _current_version, _prev_status, _prev_total FROM public.quotes WHERE id = _quote_id; IF _expected_version IS NOT NULL THEN IF _current_version IS NULL THEN RAISE EXCEPTION 'Orçamento não encontrado: %', _quote_id USING errcode = 'no_data_found'; END IF; IF _current_version <> _expected_version THEN RAISE EXCEPTION 'Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.', _current_version, …",
+    "body": "DECLARE _updated_quote public.quotes; _current_version integer; _prev_status text; _prev_total numeric; _item jsonb; _pers jsonb; _item_id uuid; _actor_id uuid; _action text; _desc text; _variant_id uuid; _effective_product_id uuid; _existing public.quote_items%ROWTYPE; _seen_ids uuid[] := '{}'::uuid[]; _removed_ids uuid[] := '{}'::uuid[]; _matches integer; _selection_valid boolean; BEGIN IF jsonb_typeof(coalesce(_quote_patch,'{}'::jsonb)) <> 'object' THEN RAISE EXCEPTION '_quote_patch must be a JSON object' USING ERRCODE='22023'; END IF; IF jsonb_typeof(coalesce(_items,'[]'::jsonb)) <> 'array' THEN RAISE EXCEPTION '_items must be a JSON array' USING ERRCODE='22023'; END IF; IF _quote_patch …",
     "raises": [
+     "_quote_patch must be a JSON object",
+     "_items must be a JSON array",
+     "_removed_item_ids must be a JSON array",
+     "_removed_item_ids contains an invalid UUID",
+     "_removed_item_ids contains duplicates",
      "Orçamento não encontrado: %",
+     "_expected_version is required for authenticated updates",
      "Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.",
-     "Orçamento não encontrado: %"
+     "Removed item id does not belong to this quote",
+     "Each quote item must be a JSON object"
     ],
     "tables": [
      "_current_version",
-     "_new_item_id",
+     "_existing",
+     "_item",
+     "_item_id",
+     "_matches",
+     "_removed_ids",
+     "_selection_valid",
      "_updated_quote",
+     "e",
      "jsonb_array_elements",
+     "jsonb_array_elements_text",
+     "nullif",
+     "product_variants",
+     "products",
      "quote_history",
      "quote_item_personalizations",
      "quote_items",
-     "quotes"
+     "quotes",
+     "unnest"
     ]
    },
    "fn_get_recent_restocks": {
@@ -364732,6 +365187,30 @@
      "auth"
     ]
    },
+   "fn_kit_quote_assert_server_price": {
+    "args": "_quote jsonb, _items jsonb",
+    "returns": "numeric",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _item jsonb; _product_id uuid; _quantity integer; _line_subtotal numeric(14,2); _lines_total numeric(14,2) := 0; _server_price numeric; _active boolean; _deleted boolean; _payload_unit numeric; _payload_subtotal numeric; _client_total numeric; _server_total numeric; _personalization numeric(14,2); BEGIN FOR _item IN SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb)) LOOP _product_id := nullif(_item->>'product_id', '')::uuid; _quantity := coalesce((_item->>'quantity')::integer, 0); IF _product_id IS NULL THEN RAISE EXCEPTION 'Item \"%\" não informa produto do catálogo; o preço não pode ser validado.', coalesce(_item->>'product_name', '(sem nome)') USING ERRCODE = '235 …",
+    "raises": [
+     "Item \"%\" não informa produto do catálogo; o preço não pode ser validado.",
+     "Item \"%\" tem quantidade inválida (%); o preço não pode ser validado.",
+     "Produto % não existe mais no catálogo; revise o kit antes de salvar.",
+     "Produto \"%\" não está mais ativo no catálogo; revise o kit antes de salvar.",
+     "Produto \"%\" está sem preço de venda no catálogo; revise o kit antes de salvar.",
+     "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+     "O subtotal de \"%\" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+     "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento."
+    ],
+    "tables": [
+     "_server_price",
+     "jsonb_array_elements",
+     "products"
+    ]
+   },
    "update_notification_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -366919,49 +367398,29 @@
     "src": "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql"
    },
    {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Item \"%\" não informa produto do catálogo; o preço não pode ser validado.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Item \"%\" tem quantidade inválida (%); o preço não pode ser validado.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Produto % não existe mais no catálogo; revise o kit antes de salvar.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Produto \"%\" não está mais ativo no catálogo; revise o kit antes de salvar.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "Produto \"%\" está sem preço de venda no catálogo; revise o kit antes de salvar.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "O subtotal de \"%\" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
-    "function": "fn_kit_quote_assert_server_price",
-    "msg": "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
-    "src": "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql"
-   },
-   {
     "function": "fn_profiles_guard_privileged_columns",
     "msg": "profiles: role, is_active e organization_id mudam so pelo fluxo administrativo",
     "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
+   },
+   {
+    "function": "fn_quote_assert_server_price",
+    "msg": "Produto \"%\" não existe mais no catálogo; revise o orçamento antes de salvar.",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "function": "fn_quote_assert_server_price",
+    "msg": "Produto \"%\" não está mais ativo no catálogo; revise o orçamento antes de salvar.",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "function": "fn_quote_assert_server_price",
+    "msg": "Produto \"%\" está sem preço de venda no catálogo; revise o orçamento antes de salvar.",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "function": "fn_quote_assert_server_price",
+    "msg": "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
    },
    {
     "function": "fn_quotes_block_delete_protected",
@@ -366972,6 +367431,31 @@
     "function": "fn_generated_mockups_guard_approval",
     "msg": "Só supervisor ou acima pode aprovar o mockup %.",
     "src": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "insufficient_privilege: chamada sem usuário autenticado",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "insufficient_privilege: requer supervisor ou acima",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "self_revocation_denied: use o logout em outros dispositivos",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "user_not_found",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_revoke_sessions_on_deactivate",
+    "msg": "target_still_active: esta função só revoga sessão de usuário já desativado",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -367039,21 +367523,6 @@
     "src": "supabase/rollbacks/20261112120700_rollback.sql"
    },
    {
-    "function": "update_quote_transactional",
-    "msg": "Orçamento não encontrado: %",
-    "src": "supabase/rollbacks/20261121120000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.",
-    "src": "supabase/rollbacks/20261121120000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Orçamento não encontrado: %",
-    "src": "supabase/rollbacks/20261121120000_rollback.sql"
-   },
-   {
     "function": "fn_quotes_enforce_immutability",
     "msg": "%",
     "src": "supabase/rollbacks/20261130015420_rollback.sql"
@@ -367112,6 +367581,171 @@
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
     "src": "supabase/rollbacks/20261201060002_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Item \"%\" não informa produto do catálogo; o preço não pode ser validado.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Item \"%\" tem quantidade inválida (%); o preço não pode ser validado.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto % não existe mais no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto \"%\" não está mais ativo no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "Produto \"%\" está sem preço de venda no catálogo; revise o kit antes de salvar.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O preço de \"%\" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O subtotal de \"%\" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "fn_kit_quote_assert_server_price",
+    "msg": "O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.",
+    "src": "supabase/rollbacks/20261202033000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_quote_patch must be a JSON object",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_items must be a JSON array",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids must be a JSON array",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids contains an invalid UUID",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids contains duplicates",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Orçamento não encontrado: %",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_expected_version is required for authenticated updates",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Removed item id does not belong to this quote",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Each quote item must be a JSON object",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "quote item id is invalid",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Item id does not belong to this quote",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Ambiguous legacy item: send quote item id",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Duplicate quote item identity",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Item cannot be retained and removed in the same request",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Changing product requires explicit variant and artwork payload",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "artwork_urls must contain at most 20 safe strings",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "mockup_urls must contain at most 20 safe strings",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "personalizations must be a JSON array",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Each personalization must be a JSON object",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Selected variant is inactive or does not belong to an active quoted product",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Selected product is inactive or deleted",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Every omitted persisted item must be listed in _removed_item_ids",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Conflito de versão durante atualização dos itens",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Version must advance exactly once per transaction",
+    "src": "supabase/rollbacks/20261202134500_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -372679,7 +373313,7 @@
    "attribute_definitions": {
     "rls": "enabled",
     "SELECT": [
-     "public: (\"organization_id\" IN ( SELECT \"attribute_definitions\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT "
+     "public: organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )"
     ],
     "INSERT": [
      "public: (organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() A"
@@ -372710,7 +373344,7 @@
    "attribute_groups": {
     "rls": "enabled",
     "SELECT": [
-     "public: (\"organization_id\" IN ( SELECT \"attribute_groups\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( SEL"
+     "public: organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )"
     ],
     "INSERT": [
      "public: (organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid"
@@ -374487,7 +375121,7 @@
    "material_variations": {
     "rls": "enabled",
     "SELECT": [
-     "public: (\"organization_id\" IN ( SELECT \"material_variations\".\"organization_id\" FROM \"public\".\"profiles\" WHERE (\"profiles\".\"id\" = ( SELECT ( "
+     "public: organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE profiles.id = (SELECT (SELECT auth.uid())) )"
     ],
     "INSERT": [
      "public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS "
@@ -374576,7 +375210,9 @@
    },
    "mockup_approval_links": {
     "rls": "enabled",
-    "SELECT": [],
+    "SELECT": [
+     "anon: is_active = true"
+    ],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
@@ -378854,6 +379490,7 @@
    "supabase/migrations/20261128211500_mirror_mcp_kv_vault_search_path.sql",
    "supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql",
    "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
+   "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
    "supabase/migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql",
    "supabase/migrations/20261201000849_price_history_trigger_and_read_access.sql",
    "supabase/migrations/20261201050001_integration_credentials_hide_secret_value.sql",
@@ -378865,8 +379502,13 @@
    "supabase/migrations/20261201060003_magazine_rpc_only_contract.sql",
    "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql",
    "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
+   "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
+   "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+   "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
+   "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
+   "supabase/rollbacks/20260916200000_rollback.sql",
    "supabase/rollbacks/20260917061500_rollback.sql",
    "supabase/rollbacks/20261022000000_rollback.sql",
    "supabase/rollbacks/20261022000100_rollback.sql",
@@ -378885,6 +379527,7 @@
    "supabase/rollbacks/20261201000849_rollback.sql",
    "supabase/rollbacks/20261201050004_rollback.sql",
    "supabase/rollbacks/20261201060003_rollback.sql",
+   "supabase/rollbacks/20261202143000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -378897,6 +379540,7 @@
    "supabase/sql-legacy/create_process_notifications_queue_rpcs_20260623.sql",
    "tests/components/admin/connections/connectionStatus.test.ts",
    "tests/contracts/production-lead-time-calendar-migration.test.ts",
+   "tests/db/revoke-sessions-twins.test.ts",
    "tests/edge-functions/catalog-integration.test.ts",
    "tests/edge-functions/integration/freight-quest-webhook-simulation.test.ts",
    "tests/edge-functions/integration/generate-mockup.handler.test.ts",
@@ -379178,6 +379822,7 @@
    "fn_is_graphic_material",
    "fn_kcvs_guard_not_sellable",
    "fn_kit_from_ficha",
+   "fn_kit_quote_assert_server_price",
    "fn_log_search_analytics",
    "fn_magazine_public_token",
    "fn_match_canonical_color",
@@ -428047,6 +428692,30 @@
     "src": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_quote_assert_server_price",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "price_history",
@@ -428201,6 +428870,30 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_revoke_sessions_on_deactivate",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_revoke_sessions_on_deactivate",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_revoke_sessions_on_deactivate",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -428277,6 +428970,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_super_filtro",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20260916200000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -435259,6 +435960,13 @@
     "where": [
      "src/lib/supabase-untyped.ts",
      "tests/scripts/check-supabase-reference-catalog.test.mjs"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `fn_revoke_sessions_on_deactivate` chamada mas não definida nas migrations/types",
+    "where": [
+     "supabase/functions/manage-users/index.ts"
     ]
    },
    {
@@ -460303,7 +461011,7 @@
   },
   "scripts/check-migrations-sync-log-gate.mjs": {
    "path": "scripts/check-migrations-sync-log-gate.mjs",
-   "lines": 408,
+   "lines": 467,
    "exports": [
     "const ROOT",
     "const CHECK_NAME",
@@ -460317,6 +461025,7 @@
     "function addedOrRenamedMigrationFilenames",
     "function countVersionOccurrences",
     "function isOnlyPending",
+    "function isCommentOnlyAddition",
     "function evaluateSyncLogGate",
     "function resolveBaseRef",
     "function runCheck",
@@ -543494,7 +544203,7 @@
   },
   "supabase/functions/manage-users/index.ts": {
    "path": "supabase/functions/manage-users/index.ts",
-   "lines": 459,
+   "lines": 488,
    "tables": [
     {
      "table": "user_roles",
@@ -543549,6 +544258,7 @@
    },
    "rpc": [
     "admin_revoke_user_sessions",
+    "fn_revoke_sessions_on_deactivate",
     "has_role",
     "is_supervisor_or_above"
    ],
@@ -561065,12 +561775,12 @@
   },
   "supabase/migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql": {
    "path": "supabase/migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql",
-   "lines": 70,
+   "lines": 71,
    "uses_service_role": true
   },
   "supabase/migrations/20260916201000_e19_comment_rls_deny_intentional.sql": {
    "path": "supabase/migrations/20260916201000_e19_comment_rls_deny_intentional.sql",
-   "lines": 92,
+   "lines": 93,
    "uses_service_role": true
   },
   "supabase/migrations/20260916202000_e23_force_rls_secret_tables.sql": {
@@ -561246,7 +561956,7 @@
   },
   "supabase/migrations/20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql": {
    "path": "supabase/migrations/20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql",
-   "lines": 57,
+   "lines": 58,
    "rule_comments": [
     "4), então o gate deve passar sem necessidade de nova"
    ]
@@ -562139,6 +562849,15 @@
    "path": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
    "lines": 124
   },
+  "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql": {
+   "path": "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql",
+   "lines": 107
+  },
+  "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql": {
+   "path": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
+   "lines": 372,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql": {
    "path": "supabase/migrations/20261130015015_fn_cron_safe_run_surface_failures.sql",
    "lines": 59
@@ -562224,6 +562943,34 @@
    "lines": 24,
    "uses_service_role": true
   },
+  "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql": {
+   "path": "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
+   "lines": 158,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202040000_drop_mal_public_select_active.sql": {
+   "path": "supabase/migrations/20261202040000_drop_mal_public_select_active.sql",
+   "lines": 41
+  },
+  "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql": {
+   "path": "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+   "lines": 348,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql": {
+   "path": "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
+   "lines": 140,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql": {
+   "path": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
+   "lines": 148,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202154500_fk_auth_users_on_delete.sql": {
+   "path": "supabase/migrations/20261202154500_fk_auth_users_on_delete.sql",
+   "lines": 479
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -562256,6 +563003,15 @@
    "errors": [
     ") THEN\n    PERFORM cron.unschedule("
    ]
+  },
+  "supabase/rollbacks/20260916200000_rollback.sql": {
+   "path": "supabase/rollbacks/20260916200000_rollback.sql",
+   "lines": 54,
+   "uses_service_role": true
+  },
+  "supabase/rollbacks/20260916201000_rollback.sql": {
+   "path": "supabase/rollbacks/20260916201000_rollback.sql",
+   "lines": 42
   },
   "supabase/rollbacks/20260916202000_rollback.sql": {
    "path": "supabase/rollbacks/20260916202000_rollback.sql",
@@ -562293,6 +563049,24 @@
   "supabase/rollbacks/20260917160000_rollback.sql": {
    "path": "supabase/rollbacks/20260917160000_rollback.sql",
    "lines": 6
+  },
+  "supabase/rollbacks/20260928212000_rollback.sql": {
+   "path": "supabase/rollbacks/20260928212000_rollback.sql",
+   "lines": 217,
+   "temporal": [
+    "AND p.updated_at < :'apply_ts'::timestamptz + interval '2 minutes'"
+   ]
+  },
+  "supabase/rollbacks/20260928213000_rollback.sql": {
+   "path": "supabase/rollbacks/20260928213000_rollback.sql",
+   "lines": 60,
+   "temporal": [
+    "AND updated_at < :'apply_ts'::timestamptz + interval '2 minutes';"
+   ]
+  },
+  "supabase/rollbacks/20261013180500_rollback.sql": {
+   "path": "supabase/rollbacks/20261013180500_rollback.sql",
+   "lines": 69
   },
   "supabase/rollbacks/20261015150000_rollback.sql": {
    "path": "supabase/rollbacks/20261015150000_rollback.sql",
@@ -562922,6 +563696,14 @@
    "path": "supabase/rollbacks/20261129040000_rollback.sql",
    "lines": 14
   },
+  "supabase/rollbacks/20261130011644_rollback.sql": {
+   "path": "supabase/rollbacks/20261130011644_rollback.sql",
+   "lines": 49
+  },
+  "supabase/rollbacks/20261130013904_rollback.sql": {
+   "path": "supabase/rollbacks/20261130013904_rollback.sql",
+   "lines": 274
+  },
   "supabase/rollbacks/20261130015015_rollback.sql": {
    "path": "supabase/rollbacks/20261130015015_rollback.sql",
    "lines": 30
@@ -562993,6 +563775,31 @@
   "supabase/rollbacks/20261201105600_rollback.sql": {
    "path": "supabase/rollbacks/20261201105600_rollback.sql",
    "lines": 5
+  },
+  "supabase/rollbacks/20261202033000_rollback.sql": {
+   "path": "supabase/rollbacks/20261202033000_rollback.sql",
+   "lines": 116
+  },
+  "supabase/rollbacks/20261202040000_rollback.sql": {
+   "path": "supabase/rollbacks/20261202040000_rollback.sql",
+   "lines": 12
+  },
+  "supabase/rollbacks/20261202134500_rollback.sql": {
+   "path": "supabase/rollbacks/20261202134500_rollback.sql",
+   "lines": 295
+  },
+  "supabase/rollbacks/20261202143000_rollback.sql": {
+   "path": "supabase/rollbacks/20261202143000_rollback.sql",
+   "lines": 51,
+   "uses_service_role": true
+  },
+  "supabase/rollbacks/20261202144500_rollback.sql": {
+   "path": "supabase/rollbacks/20261202144500_rollback.sql",
+   "lines": 21
+  },
+  "supabase/rollbacks/20261202154500_rollback.sql": {
+   "path": "supabase/rollbacks/20261202154500_rollback.sql",
+   "lines": 244
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -569729,6 +570536,29 @@
     "mode inválido → 422",
     "v2 não aceita payload extra fora do schema (strict)"
    ]
+  },
+  "tests/db/revoke-sessions-twins.test.ts": {
+   "path": "tests/db/revoke-sessions-twins.test.ts",
+   "lines": 129,
+   "is_test": true,
+   "tests": [
+    "as duas funções de revogação de sessão não podem divergir",
+    "a função dev-only tem o passo: ${passo.nome}",
+    "a função de desativação tem o passo: ${passo.nome}",
+    "a função de desativação é consequência da desativação, não um kick genérico",
+    "exige supervisor ou acima",
+    "recusa alvo que ainda está ativo — é o que limita o poder novo",
+    "recusa auto-revogação, igual à função dev-only",
+    "recusa chamada sem usuário autenticado (service_role não passa pela guarda)",
+    "não dá EXECUTE a anon nem a PUBLIC, e dá a authenticated",
+    "é SECURITY DEFINER com search_path fechado e pg_temp por último",
+    "a edge manage-users encerra a sessão ao desativar",
+    "chama a RPC quando is_active vira false",
+    "chama com o JWT do caller, não com service role",
+    "devolve sessions_revoked para o chamador saber se a sessão caiu",
+    "a falha de revogação NÃO derruba a desativação, mas é logada"
+   ],
+   "uses_service_role": true
   },
   "tests/e2e/admin-module.test.ts": {
    "path": "tests/e2e/admin-module.test.ts",
@@ -582488,7 +583318,7 @@
   },
   "tests/scripts/check-migrations-sync-log-gate.test.mjs": {
    "path": "tests/scripts/check-migrations-sync-log-gate.test.mjs",
-   "lines": 267,
+   "lines": 374,
    "is_test": true,
    "rule_comments": [
     "só a versão real deve ser capturada — os dois hashes têm letras a-f",
@@ -582515,6 +583345,19 @@
     "sinaliza version_unparseable para um nome de arquivo sem prefixo numérico",
     "avalia múltiplos arquivos independentemente (mistura de presente/ausente)",
     "aceita recibo pendente para migration nova renomeada, mas não para migration só modificada",
+    "isCommentOnlyAddition",
+    "aceita o acréscimo de uma linha de cabeçalho de rollback",
+    "aceita comentário com linha em branco, inclusive comentário indentado",
+    "recusa quando acrescenta SQL executável junto do comentário",
+    "recusa quando remove qualquer linha (reescrita disfarçada de comentário)",
+    "recusa patch vazio ou entrada não-string — ausência de diff não é prova",
+    "recusa patch que só tem cabeçalho, sem nenhuma linha acrescentada",
+    "não confunde o cabeçalho ",
+    "evaluateSyncLogGate com commentOnlyFilenames (E75b)",
+    "aceita recibo pendente quando o diff da migration só acrescenta comentário",
+    "segue recusando quando a migration não está na lista de comment-only",
+    "não dispensa o recibo: versão ausente do log continua faltando mesmo sendo comment-only",
+    "o default de commentOnlyFilenames mantém o comportamento anterior do E75",
     "resolveBaseRef",
     "usa GITHUB_BASE_REF quando presente (evento pull_request em CI)",
     "cai para ",
@@ -588948,10 +589791,50 @@
   }
  },
  "git": {
-  "sha": "dae53c8f888f1481d5649eb5986c206150af51da",
+  "sha": "8c560e325a5f0f9ad6c19f501c456dbf4d5d4436",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8c560e3",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)",
+    "files": [
+     ".security/lint-0029-allowlist.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "scripts/check-migrations-sync-log-gate.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/functions/manage-users/index.ts",
+     "supabase/migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql",
+     "supabase/migrations/20260916201000_e19_comment_rls_deny_intentional.sql",
+     "supabase/migrations/20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql",
+     "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql",
+     "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
+     "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
+     "supabase/migrations/20261202040000_drop_mal_public_select_active.sql",
+     "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+     "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
+     "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
+     "supabase/migrations/20261202154500_fk_auth_users_on_delete.sql",
+     "supabase/rollbacks/20260916200000_rollback.sql",
+     "supabase/rollbacks/20260916201000_rollback.sql",
+     "supabase/rollbacks/20260928212000_rollback.sql",
+     "supabase/rollbacks/20260928213000_rollback.sql",
+     "supabase/rollbacks/20261013180500_rollback.sql",
+     "supabase/rollbacks/20261130011644_rollback.sql",
+     "supabase/rollbacks/20261130013904_rollback.sql",
+     "supabase/rollbacks/20261202033000_rollback.sql",
+     "supabase/rollbacks/20261202040000_rollback.sql",
+     "supabase/rollbacks/20261202134500_rollback.sql",
+     "supabase/rollbacks/20261202143000_rollback.sql",
+     "supabase/rollbacks/20261202144500_rollback.sql",
+     "supabase/rollbacks/20261202154500_rollback.sql",
+     "tests/db/revoke-sessions-twins.test.ts",
+     "tests/scripts/check-migrations-sync-log-gate.test.mjs"
+    ]
+   },
    {
     "sha": "dae53c8",
     "date": "2026-12-03",
@@ -589336,30 +590219,19 @@
      "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
      "supabase/rollbacks/20261201090001_rollback.sql"
     ]
-   },
-   {
-    "sha": "0c77156",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(kit): confirmar personalização do kit sem falso sucesso (#4368)",
-    "files": [
-     "src/hooks/kit-builder/personalization-review.ts",
-     "src/hooks/kit-builder/useKitBuilder.ts",
-     "tests/hooks/useKitBuilder-flow.test.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    6
+   ],
    [
     "package-lock.json",
     5
    ],
    [
     "package.json",
-    5
-   ],
-   [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
     5
    ],
    [
@@ -589383,51 +590255,51 @@
     2
    ],
    [
-    "src/components/a11y/AccessibilityProvider.tsx",
+    ".security/lint-0029-allowlist.json",
     1
    ],
    [
-    "src/components/a11y/VisuallyHidden.tsx",
+    "audit/supabase-reference-catalog.temporary.json",
     1
    ],
    [
-    "src/components/admin/ImageUploadButton.tsx",
+    "docs/coordenacao/conflitos-semanticos.md",
     1
    ],
    [
-    "src/components/admin/InlineEditField.tsx",
+    "scripts/check-migrations-sync-log-gate.mjs",
     1
    ],
    [
-    "src/components/admin/SortableItem.tsx",
+    "supabase/functions/manage-users/index.ts",
     1
    ],
    [
-    "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
+    "supabase/migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql",
     1
    ],
    [
-    "src/components/admin/connections/CredentialCacheMetricsPanel.tsx",
+    "supabase/migrations/20260916201000_e19_comment_rls_deny_intentional.sql",
     1
    ],
    [
-    "src/components/admin/connections/ErrorDetailsDialog.tsx",
+    "supabase/migrations/20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql",
     1
    ],
    [
-    "src/components/admin/connections/ExplainModeContext.tsx",
+    "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql",
     1
    ],
    [
-    "src/components/admin/connections/SmokeTestChecklist.tsx",
+    "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
     1
    ],
    [
-    "src/components/admin/connections/WebhookPlaygroundPanel.tsx",
+    "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
     1
    ],
    [
-    "src/components/admin/products/ProductFormFullscreen.tsx",
+    "supabase/migrations/20261202040000_drop_mal_public_select_active.sql",
     1
    ]
   ]

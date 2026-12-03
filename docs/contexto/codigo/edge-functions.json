@@ -2171,7 +2171,7 @@
    "nome": "manage-users",
    "entrada": "supabase/functions/manage-users/index.ts",
    "arquivos": 1,
-   "linhas": 459,
+   "linhas": 488,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2183,6 +2183,7 @@
    ],
    "rpcs": [
     "admin_revoke_user_sessions",
+    "fn_revoke_sessions_on_deactivate",
     "has_role",
     "is_supervisor_or_above"
    ],
