@@ -83,7 +83,10 @@ export function useGeoBlocking() {
 
       if (settingsRes.error) throw settingsRes.error;
       if (settingsRes.data) {
-        setSettings(settingsRes.data.setting_value as unknown as GeoBlockingSettings);
+        const stored = settingsRes.data.setting_value;
+        if (stored && typeof stored === 'object') {
+          setSettings({ ...settings, ...stored });
+        }
         setLoadError(null);
       } else {
         setLoadError(MISSING_SETTING_MESSAGE);
