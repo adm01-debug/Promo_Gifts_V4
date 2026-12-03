@@ -2,6 +2,7 @@ import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { untypedFrom } from '@/lib/supabase-untyped';
+import { supabase } from '@/integrations/supabase/client';
 
 interface AllowedCountry {
   id: string;
@@ -16,6 +17,9 @@ interface GeoBlockingSettings {
   mode: 'blacklist' | 'whitelist';
 }
 
+const MISSING_SETTING_MESSAGE =
+  'A configuracao "geo_blocking" nao existe em security_settings: a tela mostra o padrao e nada e salvo.';
+
 export function useGeoBlocking() {
   const { user } = useAuth();
   const [countries, setCountries] = useState<AllowedCountry[]>([]);
@@ -24,6 +28,7 @@ export function useGeoBlocking() {
     mode: 'whitelist',
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [currentCountry, setCurrentCountry] = useState<{ code: string; name: string } | null>(null);
 
   /**
@@ -64,10 +69,11 @@ export function useGeoBlocking() {
         untypedFrom('geo_allowed_countries')
           .select('id, country_code, country_name, is_active, created_at')
           .order('country_name'),
-        untypedFrom('security_settings')
-          .select('id, setting_key, setting_value')
+        supabase
+          .from('security_settings')
+          .select('setting_key, setting_value')
           .eq('setting_key', 'geo_blocking')
-          .single(),
+          .maybeSingle(),
       ]);
 
       if (!mountedRef.current) return; // BUG-21 FIX: guard pós-await (componente pode ter desmontado)
@@ -75,14 +81,22 @@ export function useGeoBlocking() {
       if (countriesRes.error) throw countriesRes.error;
       setCountries(countriesRes.data || []);
 
-      const settingsResult = settingsRes as unknown as {
-        data: { setting_value: GeoBlockingSettings } | null;
-      };
-      if (settingsResult.data) {
-        setSettings(settingsResult.data.setting_value);
+      if (settingsRes.error) throw settingsRes.error;
+      if (settingsRes.data) {
+        setSettings(settingsRes.data.setting_value as unknown as GeoBlockingSettings);
+        setLoadError(null);
+      } else {
+        setLoadError(MISSING_SETTING_MESSAGE);
       }
     } catch (error) {
       logger.error('Error fetching geo blocking data:', error);
+      if (mountedRef.current) {
+        setLoadError(
+          error instanceof Error
+            ? `Falha ao carregar o bloqueio geografico: ${error.message}`
+            : 'Falha ao carregar o bloqueio geografico.',
+        );
+      }
     } finally {
       if (mountedRef.current) setIsLoading(false); // BUG-21 FIX: só atualiza se montado
     }
@@ -104,15 +118,21 @@ export function useGeoBlocking() {
     async (enabled: boolean): Promise<{ success: boolean; error?: string }> => {
       try {
         const newSettings = { ...settings, enabled };
-        const { error } = await untypedFrom('security_settings')
+        const { data, error } = await supabase
+          .from('security_settings')
           .update({
             setting_value: newSettings,
             updated_at: new Date().toISOString(),
             updated_by: user?.id,
           })
-          .eq('setting_key', 'geo_blocking');
+          .eq('setting_key', 'geo_blocking')
+          .select('setting_key');
 
         if (error) throw error;
+        if (!data || data.length === 0) {
+          setLoadError(MISSING_SETTING_MESSAGE);
+          return { success: false, error: MISSING_SETTING_MESSAGE };
+        }
         setSettings(newSettings);
         return { success: true };
       } catch (error: unknown) {
@@ -216,6 +236,7 @@ export function useGeoBlocking() {
     countries,
     settings,
     isLoading,
+    loadError,
     currentCountry,
     isEnabled: settings.enabled,
     toggleEnabled,
