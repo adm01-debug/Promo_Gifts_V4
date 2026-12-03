@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useQuoteBuilderState } from '@/hooks/quotes/useQuoteBuilderState';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import React from 'react';
+import type React from 'react';
 
 // Mock dependencies
 vi.mock('react-router-dom', () => ({

@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { Clock, Flame, X, Sparkles, Eye, ChevronRight, Zap, Compass } from 'lucide-react';
 import { m as motion } from 'framer-motion';

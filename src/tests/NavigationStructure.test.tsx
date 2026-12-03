@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import App from '../App';
-import React from 'react';
+import type React from 'react';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { ThemeInitializer } from '../components/ThemeInitializer';
 

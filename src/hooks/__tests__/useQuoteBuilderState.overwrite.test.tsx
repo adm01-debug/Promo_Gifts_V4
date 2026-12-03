@@ -10,7 +10,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { useQuoteBuilderState } from '@/hooks/quotes/useQuoteBuilderState';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import type React from 'react';
 
 // Spies e fixtures em vi.hoisted: a factory de vi.mock('@/hooks/quotes') é içada
 // ao topo do arquivo e avaliada ao resolver useQuoteBuilderState; declarar estes

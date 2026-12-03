@@ -14,7 +14,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { useQuoteBuilderState } from '@/hooks/quotes/useQuoteBuilderState';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import type React from 'react';
 
 // vi.hoisted garante que os spies estão inicializados antes da factory de vi.mock
 // (que é içada ao topo do arquivo pelo bundler).

@@ -395,7 +395,7 @@ export function QuoteItemsTable({ items }: QuoteItemsTableProps) {
       }
       const line = 88; // altura aproximada de uma linha
       const page = el.clientHeight - line;
-      let delta = 0;
+      let delta: number;
       switch (e.key) {
         case 'ArrowDown':
           delta = line;

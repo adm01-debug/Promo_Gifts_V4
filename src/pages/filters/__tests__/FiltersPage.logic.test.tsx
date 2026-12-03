@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useFiltersPageState } from '../useFiltersPageState';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import * as React from 'react';
+import type * as React from 'react';
 
 // Mock dependencies
 vi.mock('react-router-dom', async () => {

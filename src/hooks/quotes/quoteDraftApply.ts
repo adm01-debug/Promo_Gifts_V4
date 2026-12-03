@@ -121,7 +121,7 @@ export type EstadoRascunho =
  * senão ele acha que não havia nada para recuperar.
  */
 export function inspectStoredQuoteDraft(storageKey: string): EstadoRascunho {
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = localStorage.getItem(storageKey);
   } catch (err) {

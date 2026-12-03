@@ -5,7 +5,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { useSimilarProducts } from './useSimilarProducts';
 import { dbInvoke } from '@/lib/db/postgrest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import type React from 'react';
 
 // Mock do dbInvoke
 vi.mock('@/lib/db/postgrest', () => ({

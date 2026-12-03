@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useOnboarding as useOnboardingHook } from '@/hooks/ui';
 
 type OnboardingContextType = ReturnType<typeof useOnboardingHook>;

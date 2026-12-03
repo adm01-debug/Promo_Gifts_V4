@@ -12,7 +12,7 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import type React from 'react';
 import { useSellerDiscountLimits } from '@/hooks/quotes/useSellerDiscountLimits';
 
 // "Banco" mutavel: o mock le e escreve aqui, simulando seller_discount_limits.
