@@ -2,11 +2,56 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e01d363d8ad1a3415c247ccb87fb63c187616540",
+  "commit": "54ac38c61a50981730b8e5786a2b314cdc48f11a",
   "branch": "main",
-  "data_commit": "2026-12-03T09:26:05-03:00",
+  "data_commit": "2026-12-03T09:27:44-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "54ac38c",
+    "data": "2026-12-03",
+    "assunto": "chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)"
+   },
+   {
+    "sha": "46a7311",
+    "data": "2026-12-03",
+    "assunto": "chore: inventário do estado real 2026-W49 (#4275)"
+   },
+   {
+    "sha": "9bffa3f",
+    "data": "2026-12-03",
+    "assunto": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)"
+   },
+   {
+    "sha": "bb56d6f",
+    "data": "2026-12-03",
+    "assunto": "chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)"
+   },
+   {
+    "sha": "63eacc5",
+    "data": "2026-12-03",
+    "assunto": "chore(ci)(deps): bump github/codeql-action/upload-sarif (#4267)"
+   },
+   {
+    "sha": "c47db88",
+    "data": "2026-12-03",
+    "assunto": "chore(ci)(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#4266)"
+   },
+   {
+    "sha": "4fb7ad8",
+    "data": "2026-12-03",
+    "assunto": "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 11 updates (#4265)"
+   },
+   {
+    "sha": "42bf05b",
+    "data": "2026-12-03",
+    "assunto": "chore: ratchet semanal — baselines melhoraram (#4264)"
+   },
+   {
+    "sha": "b6f2723",
+    "data": "2026-12-03",
+    "assunto": "chore(ci): métricas semanais 2026-W49 (#4262)"
+   },
    {
     "sha": "e01d363",
     "data": "2026-12-03",
@@ -86,54 +131,9 @@
     "sha": "add4814",
     "data": "2026-12-01",
     "assunto": "fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)"
-   },
-   {
-    "sha": "ec294f7",
-    "data": "2026-12-01",
-    "assunto": "fix(kit): itens do Kit Builder carregam as páginas do catálogo em paralelo (#4378)"
-   },
-   {
-    "sha": "cd12e8a",
-    "data": "2026-12-01",
-    "assunto": "chore(migrations): recibo E15 da 20261201090001 (trigger de estoque/site) (#4375)"
-   },
-   {
-    "sha": "345d1df",
-    "data": "2026-12-01",
-    "assunto": "fix(db): trigger de supplier_products_raw não descarta mais update de estoque/site (#4373)"
-   },
-   {
-    "sha": "0c77156",
-    "data": "2026-12-01",
-    "assunto": "fix(kit): confirmar personalização do kit sem falso sucesso (#4368)"
-   },
-   {
-    "sha": "8f7fb1a",
-    "data": "2026-12-01",
-    "assunto": "fix(kit): pendências do kit tipadas por categoria com atalho \"Corrigir\" no checklist (#4369)"
-   },
-   {
-    "sha": "6591277",
-    "data": "2026-12-01",
-    "assunto": "test(kit): E2E real do orçamento de kit (Kit Maker → create_kit_quote_transactional), opt-in (#4371)"
-   },
-   {
-    "sha": "6af3771",
-    "data": "2026-12-01",
-    "assunto": "fix(kit): arredonda preço do kit em centavos por linha como o servidor (#4370)"
-   },
-   {
-    "sha": "ac718c8",
-    "data": "2026-12-01",
-    "assunto": "chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)"
-   },
-   {
-    "sha": "aaaefbc",
-    "data": "2026-12-01",
-    "assunto": "chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)"
    }
   ],
-  "arquivos_mudados_7d": 405,
+  "arquivos_mudados_7d": 412,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -148,12 +148,12 @@
     "mudancas": 154
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
-   },
-   {
     "pasta": "tests/edge-functions/live",
     "mudancas": 116
+   },
+   {
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 112
    },
    {
     "pasta": "src/hooks/products",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 112
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -207,27 +207,27 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -254,16 +254,16 @@
     "mudancas": 6
    },
    {
+    "arquivo": ".github/workflows/deploy-gates.yml",
+    "mudancas": 5
+   },
+   {
     "arquivo": "docs/pendencias/_ordem.md",
     "mudancas": 5
    },
    {
     "arquivo": "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
     "mudancas": 5
-   },
-   {
-    "arquivo": ".github/workflows/deploy-gates.yml",
-    "mudancas": 4
    },
    {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
@@ -301,11 +301,15 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 238
+    "commits": 234
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 62
+    "commits": 60
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 6
    }
   ]
  },

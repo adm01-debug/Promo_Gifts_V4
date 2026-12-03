@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(main): release gifts-store 1.26.0 (#4241)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261201105600 (#4380)",
-   "docs(db): veredito medido das 3 migrations destrutivas da leva #2984 (#4400)",
-   "fix(docs): corrige a alçada de desconto e a contagem de specs vazias (#4396)",
-   "fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)"
+   "chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)",
+   "chore: inventário do estado real 2026-W49 (#4275)",
+   "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)",
+   "chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)",
+   "chore(ci)(deps): bump github/codeql-action/upload-sarif (#4267)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

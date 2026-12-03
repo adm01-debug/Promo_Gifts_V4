@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e01d363d8ad1a3415c247ccb87fb63c187616540",
+  "sha": "54ac38c61a50981730b8e5786a2b314cdc48f11a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-03 12:27 UTC",
+  "generated_at": "2026-12-03 12:32 UTC",
   "files_total": 11469,
   "code_files": 9373,
   "code_lines": 1333255
  },
  "version": "1.3.2",
- "facts_hash": "95f09d984f61697d",
+ "facts_hash": "fefdf0d78f266baa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -27,7 +27,7 @@
     "in": "package.json"
    },
    "@tanstack/react-query": {
-    "version": "^5.108.2",
+    "version": "^5.108.4",
     "role": "Cache/fetch de dados (TanStack Query)",
     "in": "package.json"
    },
@@ -42,7 +42,7 @@
     "in": "package.json"
    },
    "lucide-react": {
-    "version": "1.77.0",
+    "version": "1.83.0",
     "role": "Ícones Lucide",
     "in": "package.json"
    },
@@ -57,7 +57,7 @@
     "in": "package.json"
    },
    "react-router-dom": {
-    "version": "^7.18.6",
+    "version": "^7.18.7",
     "role": "Roteamento (React Router)",
     "in": "package.json"
    },
@@ -82,12 +82,12 @@
     "in": "package.json"
    },
    "tailwindcss": {
-    "version": "^3.4.17",
+    "version": "^3.4.19",
     "role": "Tailwind CSS",
     "in": "package.json"
    },
    "vite": {
-    "version": "^8.3.8",
+    "version": "^8.4.0",
     "role": "Bundler Vite",
     "in": "package.json"
    },
@@ -588958,10 +588958,95 @@
   }
  },
  "git": {
-  "sha": "e01d363d8ad1a3415c247ccb87fb63c187616540",
+  "sha": "54ac38c61a50981730b8e5786a2b314cdc48f11a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "54ac38c",
+    "date": "2026-12-03",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "46a7311",
+    "date": "2026-12-03",
+    "author": "github-actions[bot]",
+    "subject": "chore: inventário do estado real 2026-W49 (#4275)",
+    "files": [
+     "inventario/estado/banco.json",
+     "inventario/estado/edges.json",
+     "inventario/estado/rotas.json"
+    ]
+   },
+   {
+    "sha": "9bffa3f",
+    "date": "2026-12-03",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)",
+    "files": [
+     ".github/workflows/codeql.yml"
+    ]
+   },
+   {
+    "sha": "bb56d6f",
+    "date": "2026-12-03",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)",
+    "files": [
+     ".github/workflows/deploy-gates.yml"
+    ]
+   },
+   {
+    "sha": "63eacc5",
+    "date": "2026-12-03",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump github/codeql-action/upload-sarif (#4267)",
+    "files": [
+     ".github/workflows/gitleaks-history-audit.yml"
+    ]
+   },
+   {
+    "sha": "c47db88",
+    "date": "2026-12-03",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#4266)",
+    "files": [
+     ".github/workflows/codeql.yml"
+    ]
+   },
+   {
+    "sha": "4fb7ad8",
+    "date": "2026-12-03",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 11 updates (#4265)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "42bf05b",
+    "date": "2026-12-03",
+    "author": "github-actions[bot]",
+    "subject": "chore: ratchet semanal — baselines melhoraram (#4264)",
+    "files": [
+     "bundle-size-baseline.json"
+    ]
+   },
+   {
+    "sha": "b6f2723",
+    "date": "2026-12-03",
+    "author": "github-actions[bot]",
+    "subject": "chore(ci): métricas semanais 2026-W49 (#4262)",
+    "files": [
+     "docs/ci/METRICAS_SEMANAIS.md"
+    ]
+   },
    {
     "sha": "e01d363",
     "date": "2026-12-03",
@@ -589185,126 +589270,27 @@
      "tests/components/kit-builder/KitValidationChecklist.test.tsx",
      "tests/hooks/useKitBuilder-flow.test.tsx"
     ]
-   },
-   {
-    "sha": "6591277",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "test(kit): E2E real do orçamento de kit (Kit Maker → create_kit_quote_transactional), opt-in (#4371)",
-    "files": [
-     "e2e/flows/06b-kit-quote-end-to-end.spec.ts"
-    ]
-   },
-   {
-    "sha": "6af3771",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(kit): arredonda preço do kit em centavos por linha como o servidor (#4370)",
-    "files": [
-     "src/lib/kit-builder/__tests__/money-cents.test.ts",
-     "src/lib/kit-builder/money.ts",
-     "src/lib/kit-builder/price-calculator.ts",
-     "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx",
-     "src/pages/kit-builder/useKitBuilderQuote.ts"
-    ]
-   },
-   {
-    "sha": "ac718c8",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(test): P0 webhooks-resilience contra os handlers reais das edges (#4367)",
-    "files": [
-     "tests/p0/webhooks-resilience.test.ts"
-    ]
-   },
-   {
-    "sha": "aaaefbc",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(kit): testes de RLS de custom_kits com dois usuários e concorrência real (#4366)",
-    "files": [
-     "package.json",
-     "tests/sql/custom-kits-rls/README.md",
-     "tests/sql/custom-kits-rls/fixture.sql",
-     "tests/sql/custom-kits-rls/run-tests.py"
-    ]
-   },
-   {
-    "sha": "c9e5050",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(edge-fn): recibos E66 dos 21 deploys de edge functions de 2026-12-01 (#4365)",
-    "files": [
-     "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
-    ]
-   },
-   {
-    "sha": "4ca34b4",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(migrations): recibos E15 das 4 aplicações do lote P0-b de 2026-12-01 (#4363)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "ade497f",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(kit): personalização sem preço não vira R$ 0 no total do kit (#4338)",
-    "files": [
-     "src/components/kit-builder/KitMobileSummaryBar.tsx",
-     "src/components/kit-builder/KitSummary.tsx",
-     "src/components/kit-builder/kit-summary/KitCompositionCard.tsx",
-     "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
-     "src/lib/kit-builder/__tests__/subtotal-personalization.test.ts",
-     "src/lib/kit-builder/price-calculator.ts",
-     "src/lib/kit-builder/pricing-availability.ts",
-     "src/pages/kit-builder/useKitBuilderQuote.ts",
-     "src/utils/__tests__/kitPdfGenerator.test.ts",
-     "src/utils/kitPdfGenerator.ts",
-     "tests/components/kit-builder/KitMobileSummaryBar.test.tsx",
-     "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
-     "tests/components/kit-builder/financial-availability.test.tsx",
-     "tests/pages/kit-builder/useKitBuilderQuote.test.ts"
-    ]
-   },
-   {
-    "sha": "4c2a266",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(security): baseline de policies reflete o contrato RPC-only da revista (#4359)",
-    "files": [
-     ".security/policies-baseline.json"
-    ]
-   },
-   {
-    "sha": "9cd6d2e",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(edge-fn): contexto da chave por requisição, sem variável global (#4335)",
-    "files": [
-     "supabase/functions/deno.json",
-     "supabase/functions/mcp-server/index.ts",
-     "supabase/functions/mcp-server/request_scope_test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
+    5
+   ],
+   [
+    "package-lock.json",
+    4
+   ],
+   [
+    "package.json",
+    4
    ],
    [
     "docs/pendencias/_ordem.md",
     4
    ],
    [
-    "package.json",
-    3
-   ],
-   [
-    "package-lock.json",
+    ".github/workflows/codeql.yml",
     2
    ],
    [
@@ -589316,14 +589302,6 @@
     2
    ],
    [
-    "tests/p0/webhooks-resilience.test.ts",
-    2
-   ],
-   [
-    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
-    2
-   ],
-   [
     "src/hooks/kit-builder/useKitBuilder.ts",
     2
    ],
@@ -589332,16 +589310,32 @@
     2
    ],
    [
-    "src/components/kit-builder/KitSummary.tsx",
-    2
+    "inventario/estado/banco.json",
+    1
    ],
    [
-    "src/lib/kit-builder/price-calculator.ts",
-    2
+    "inventario/estado/edges.json",
+    1
    ],
    [
-    "src/pages/kit-builder/useKitBuilderQuote.ts",
-    2
+    "inventario/estado/rotas.json",
+    1
+   ],
+   [
+    ".github/workflows/deploy-gates.yml",
+    1
+   ],
+   [
+    ".github/workflows/gitleaks-history-audit.yml",
+    1
+   ],
+   [
+    "bundle-size-baseline.json",
+    1
+   ],
+   [
+    "docs/ci/METRICAS_SEMANAIS.md",
+    1
    ],
    [
     ".release-please-manifest.json",
@@ -589357,18 +589351,6 @@
    ],
    [
     "src/components/ThemeInitializer.test.tsx",
-    1
-   ],
-   [
-    "src/components/admin/OwnershipRepairDialog.tsx",
-    1
-   ],
-   [
-    "src/components/admin/connections/DataSourceDebugTab.tsx",
-    1
-   ],
-   [
-    "src/components/cart/CartCompanyPickerDialog.tsx",
     1
    ]
   ]

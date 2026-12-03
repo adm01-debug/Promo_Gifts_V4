@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e01d363d8ad1a3415c247ccb87fb63c187616540` (2026-12-03T09:26:05-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `54ac38c61a50981730b8e5786a2b314cdc48f11a` (2026-12-03T09:27:44-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,27 +601,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52291 nós · 88542 arestas · 2950 comunidades · grafo do commit `e01d363d`
+- 52291 nós · 88542 arestas · 2950 comunidades · grafo do commit `54ac38c6`
 - comunidades maiores: ref_hooks (874), ref_components (806), vitest (665), react (609), @tanstack/react-query (480), ref_node_child_process (449), ref_types (394), ref_integrations (386), sonner (384), cors.ts (370), nav.ts (335), scripts (317)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (118)
+- supabase/MIGRATIONS_SYNC_LOG.md (112)
 - docs/qa/05-PROGRESSO.md (31)
-- package.json (25)
-- package-lock.json (19)
-- CHANGELOG.md (14)
-- supabase/migrations-snapshot/ALL_IN_ONE.sql (12)
-- supabase/migrations-snapshot/SCHEMA_LIVE.sql (12)
-- supabase/migrations-snapshot/SNAPSHOT_META.json (12)
+- package.json (26)
+- package-lock.json (20)
+- CHANGELOG.md (13)
+- supabase/migrations-snapshot/ALL_IN_ONE.sql (11)
+- supabase/migrations-snapshot/SCHEMA_LIVE.sql (11)
+- supabase/migrations-snapshot/SNAPSHOT_META.json (11)
 - audit/supabase-reference-catalog.temporary.json (10)
 - docs/coordenacao/conflitos-semanticos.md (10)
 - scripts/drift-baseline.mjs (10)
 - tests/scripts/drift-baseline.test.mjs (10)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
 - scripts/automation.config.json (6)
-- docs/pendencias/_ordem.md (5)
+- .github/workflows/deploy-gates.yml (5)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1207,21 +1207,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-03 `54ac38c` chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)
+- 2026-12-03 `46a7311` chore: inventário do estado real 2026-W49 (#4275)
+- 2026-12-03 `9bffa3f` chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)
+- 2026-12-03 `bb56d6f` chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)
+- 2026-12-03 `63eacc5` chore(ci)(deps): bump github/codeql-action/upload-sarif (#4267)
+- 2026-12-03 `c47db88` chore(ci)(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#4266)
+- 2026-12-03 `4fb7ad8` chore(deps)(deps): bump the production-minor-patch group across 1 directory with 11 updates (#4265)
+- 2026-12-03 `42bf05b` chore: ratchet semanal — baselines melhoraram (#4264)
+- 2026-12-03 `b6f2723` chore(ci): métricas semanais 2026-W49 (#4262)
 - 2026-12-03 `e01d363` chore(main): release gifts-store 1.26.0 (#4241)
 - 2026-12-03 `cadd1e4` docs(migrations-log): recibo E15 — aplicação de 20261201105600 (#4380)
 - 2026-12-03 `486fc85` docs(db): veredito medido das 3 migrations destrutivas da leva #2984 (#4400)
 - 2026-12-03 `1087b8c` fix(docs): corrige a alçada de desconto e a contagem de specs vazias (#4396)
 - 2026-12-03 `1641e5c` fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)
 - 2026-12-03 `ab98047` docs(pendencias): registra a revalidacao dos 406 P1 contra a main e o banco (#4397)
-- 2026-12-03 `2bebb8f` fix(edge): resposta de erro nao vaza a URL do webhook e campo ausente vira 400 (#4389)
-- 2026-12-03 `9cf0a89` docs(migrations): recibo aplicada de 20261201105600 (destrava a CI do repo) (#4399)
-- 2026-12-02 `8490f69` fix(kit): unifica a condicao de "personalizacao concluida" na tela do kit (#4390)
-- 2026-12-02 `da4ee95` docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)
-- 2026-12-02 `82aaacf` fix(deps): sobe o override de minimatch para ^11.0.8 e zera o npm audit (#4388)
-- 2026-12-01 `092af71` docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)
-- 2026-12-01 `b8f6839` fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)
-- 2026-12-01 `785db33` fix(ci): E2E de fluxos críticos recebe as credenciais do usuário E2E (#4377)
-- 2026-12-01 `ae0ec50` fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
