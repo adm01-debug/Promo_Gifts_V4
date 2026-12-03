@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8490f69b7c430b4cfcbece55cbbf7dcd6bb41fed",
+  "commit": "9cf0a896e5bc001885efba7a659dacf3b6ffe13b",
   "branch": "main",
-  "data_commit": "2026-12-02T02:20:31-03:00",
+  "data_commit": "2026-12-03T08:47:56-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9cf0a89",
+    "data": "2026-12-03",
+    "assunto": "docs(migrations): recibo aplicada de 20261201105600 (destrava a CI do repo) (#4399)"
+   },
    {
     "sha": "8490f69",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "b477f34",
     "data": "2026-12-01",
     "assunto": "fix(magazine): escrita em revistas só pelas RPCs v2 (contrato RPC-only) (#4332)"
-   },
-   {
-    "sha": "abd5eba",
-    "data": "2026-12-01",
-    "assunto": "fix(kit): servidor confere encaixe, peso e pedido mínimo do orçamento de kit (#4327)"
    }
   ],
-  "arquivos_mudados_7d": 494,
+  "arquivos_mudados_7d": 397,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 106
+    "mudancas": 105
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8490f69b7c430b4cfcbece55cbbf7dcd6bb41fed",
+  "sha": "9cf0a896e5bc001885efba7a659dacf3b6ffe13b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-02 05:37 UTC",
+  "generated_at": "2026-12-03 11:49 UTC",
   "files_total": 11467,
   "code_files": 9373,
   "code_lines": 1333114
@@ -588933,10 +588933,19 @@
   }
  },
  "git": {
-  "sha": "8490f69b7c430b4cfcbece55cbbf7dcd6bb41fed",
+  "sha": "9cf0a896e5bc001885efba7a659dacf3b6ffe13b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9cf0a89",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "docs(migrations): recibo aplicada de 20261201105600 (destrava a CI do repo) (#4399)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "8490f69",
     "date": "2026-12-02",
@@ -589257,17 +589266,6 @@
      "supabase/MIGRATIONS_SYNC_LOG.md",
      "supabase/migrations/20261201050004_revoke_zapp_catalog_stats_authenticated.sql",
      "supabase/rollbacks/20261201050004_rollback.sql"
-    ]
-   },
-   {
-    "sha": "5f435eb",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(db): mudança de papel em user_roles volta a ser auditada (#4318)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261201050003_restore_user_roles_audit_trigger.sql",
-     "supabase/rollbacks/20261201050003_rollback.sql"
     ]
    }
   ],

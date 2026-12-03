@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(migrations): recibo aplicada de 20261201105600 (destrava a CI do repo) (#4399)",
    "fix(kit): unifica a condicao de \"personalizacao concluida\" na tela do kit (#4390)",
    "docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)",
    "fix(deps): sobe o override de minimatch para ^11.0.8 e zera o npm audit (#4388)",
-   "docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)",
-   "fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)"
+   "docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
