@@ -13,6 +13,21 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 // had no effect until the Deno isolate was restarted.
 import { resolveCredential } from '../_shared/credentials.ts';
 
+/**
+ * Erro de ENTRADA do chamador (campo obrigatório ausente, ação desconhecida).
+ * Vira 400 com a mensagem — ela é controlada por nós e destinada ao usuário,
+ * como `_shared/error-response.ts` documenta. Antes, `throw new Error(...)` caía
+ * no catch genérico e virava 500, indistinguível de falha de infraestrutura:
+ * documentado por `tests/p0/webhooks-resilience.test.ts` ("create_deal sem
+ * data.deal deveria ser 400").
+ */
+class BitrixRequestError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'BitrixRequestError';
+  }
+}
+
 const BitrixSyncSchema = z.object({
   action: z.enum([
     'get_companies',
@@ -43,12 +58,17 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Capturada fora do try para o catch poder redigir a URL (que tem o token no
+  // caminho) de qualquer mensagem de erro antes de responder.
+  let webhookUrlForRedaction: string | undefined;
+
   try {
     const auth = await authorize(req, { requireRole: 'supervisor', enforceServerSide: true });
     if (!auth.ok) return auth.response;
 
     // BUG-015 FIX: use resolveCredential() (DB-first SSOT) instead of Deno.env.get().
     const { value: bitrixWebhookUrl } = await resolveCredential('BITRIX24_WEBHOOK_URL');
+    webhookUrlForRedaction = bitrixWebhookUrl ?? undefined;
 
     if (!bitrixWebhookUrl) {
       return new Response(JSON.stringify({ error: 'Bitrix24 webhook URL not configured' }), {
@@ -205,7 +225,7 @@ Deno.serve(async (req) => {
 
       case 'create_deal': {
         const dealData = data?.deal as Record<string, unknown> | undefined;
-        if (!dealData) throw new Error('deal data is required');
+        if (!dealData) throw new BitrixRequestError('deal data is required');
         const response = await fetchWithBreaker('bitrix', `${bitrixWebhookUrl}/crm.deal.add`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -219,7 +239,7 @@ Deno.serve(async (req) => {
       case 'update_deal': {
         const dealId = numField('id', 0);
         const fields = data?.fields as Record<string, unknown> | undefined;
-        if (!dealId || !fields) throw new Error('id and fields are required');
+        if (!dealId || !fields) throw new BitrixRequestError('id and fields are required');
         const response = await fetchWithBreaker('bitrix', `${bitrixWebhookUrl}/crm.deal.update`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -243,7 +263,7 @@ Deno.serve(async (req) => {
       }
 
       default:
-        throw new Error(`Unknown action: ${action}`);
+        throw new BitrixRequestError(`Unknown action: ${action}`);
     }
 
     return new Response(JSON.stringify({ success: true, data: result }), {
@@ -252,7 +272,22 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.error('bitrix-sync error:', safeErrorFields(err));
     if (err instanceof CircuitOpenError) return circuitOpenResponse(err, corsHeaders);
-    const message = err instanceof Error ? err.message : 'Unknown error';
+    // Erro de entrada do chamador → 400, não 500.
+    if (err instanceof BitrixRequestError) {
+      return new Response(JSON.stringify({ error: err.message }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    let message = err instanceof Error ? err.message : 'Unknown error';
+    // Cinto e suspensório: a URL do webhook Bitrix24 tem o token no próprio
+    // caminho (`.../rest/<id>/<token>/`). Nenhuma mensagem deve devolvê-la, e
+    // `maskLogText` não mascara segredo em segmento de caminho. A origem já foi
+    // corrigida (InsecureUrlError não carrega mais a URL), mas uma mensagem de
+    // upstream ou de biblioteca ainda pode ecoá-la.
+    if (webhookUrlForRedaction && message.includes(webhookUrlForRedaction)) {
+      message = message.split(webhookUrlForRedaction).join('[redacted:webhook_url]');
+    }
     return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

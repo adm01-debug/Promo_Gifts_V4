@@ -286,11 +286,12 @@ describe('P0 — bitrix-sync (handler real)', () => {
     expect(upstream).toHaveBeenCalledTimes(5);
   });
 
-  // BUG (reportado, não corrigido nesta PR): com a credencial salva como
-  // http://, assertSecureUrl lança InsecureUrlError(`insecure_url:${url}`) e o
-  // catch genérico de bitrix-sync devolve err.message — a URL com o token vai
-  // na resposta. `it.fails` passa enquanto o bug existir; corrigido, vira `it`.
-  it.fails('BUG: credencial http:// faz a resposta vazar o token do webhook', async () => {
+  // CORRIGIDO (2026-12-02): `InsecureUrlError` nao carrega mais a URL na
+  // mensagem (`_shared/external-fetch.ts`) — a URL de webhook Bitrix24 tem o
+  // token no proprio caminho e 10 edges devolvem `err.message` no corpo do erro.
+  // bitrix-sync ainda redige a URL de qualquer mensagem antes de responder
+  // (cinto e suspensorio, para mensagem vinda de upstream ou de biblioteca).
+  it('credencial http:// nao vaza o token do webhook na resposta', async () => {
     shared.resolveCredential.mockResolvedValue({
       value: BITRIX_URL.replace('https://', 'http://'),
       source: 'db',
@@ -301,10 +302,10 @@ describe('P0 — bitrix-sync (handler real)', () => {
     expect(await res.text()).not.toContain(BITRIX_TOKEN);
   });
 
-  // BUG (reportado, não corrigido): campo obrigatório da ação ausente cai no
-  // catch genérico (index.ts: `throw new Error('deal data is required')`) e
-  // vira 500, não 400.
-  it.fails('BUG: create_deal sem data.deal deveria ser 400 (hoje 500)', async () => {
+  // CORRIGIDO (2026-12-02): campo obrigatorio ausente lanca `BitrixRequestError`
+  // e o catch devolve 400 com a mensagem (controlada por nos). Antes caia no
+  // catch generico e virava 500, indistinguivel de falha de infraestrutura.
+  it('create_deal sem data.deal responde 400', async () => {
     const res = await handlers.bitrix(post('bitrix-sync', { action: 'create_deal', data: {} }));
 
     expect(res.status).toBe(400);
