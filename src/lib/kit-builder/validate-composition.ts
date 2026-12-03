@@ -1,6 +1,12 @@
 import { checkItemFits } from './volume-calculator';
-import { getKitItemLineId, type KitBox, type KitItem, type KitPersonalization } from './types';
-import { hasKnownKitPrices } from './pricing-availability';
+import {
+  getKitItemLineId,
+  type KitBox,
+  type KitItem,
+  type KitPersonalization,
+  type KitValidationIssue,
+} from './types';
+import { hasKnownKitPrice, hasKnownKitPrices } from './pricing-availability';
 
 interface KitValidationInput {
   box: KitBox | null;
@@ -11,46 +17,87 @@ interface KitValidationInput {
   itemsWeight: number;
 }
 
-export function getKitValidationErrors({
+export function getKitValidationIssues({
   box: selectedBox,
   items: selectedItems,
   personalization,
   kitQuantity,
   volumeUsagePercent,
   itemsWeight,
-}: KitValidationInput): string[] {
-  const validationErrors: string[] = [];
-  if (!selectedBox) validationErrors.push('Selecione uma caixa');
-  if (selectedItems.length === 0) validationErrors.push('Adicione pelo menos um item ao kit');
+}: KitValidationInput): KitValidationIssue[] {
+  const issues: KitValidationIssue[] = [];
+  if (!selectedBox)
+    issues.push({
+      code: 'box_missing',
+      category: 'cadastral',
+      message: 'Selecione uma caixa',
+      target: 'box',
+    });
+  if (selectedItems.length === 0)
+    issues.push({
+      code: 'items_missing',
+      category: 'cadastral',
+      message: 'Adicione pelo menos um item ao kit',
+      target: 'items',
+    });
   if (!hasKnownKitPrices({ box: selectedBox, items: selectedItems }))
-    validationErrors.push('Há preço não informado ou inválido no kit');
+    issues.push({
+      code: 'price_unknown',
+      category: 'financeira',
+      message: 'Há preço não informado ou inválido no kit',
+      // Caixa sem preço se corrige no passo da caixa; item sem preço, no de itens.
+      target: selectedBox && !hasKnownKitPrice(selectedBox) ? 'box' : 'items',
+    });
   if (volumeUsagePercent > 100)
-    validationErrors.push('Volume dos itens excede a capacidade da caixa');
+    issues.push({
+      code: 'volume_exceeded',
+      category: 'fisica',
+      message: 'Volume dos itens excede a capacidade da caixa',
+      target: 'items',
+    });
 
   if (selectedBox) {
     if (selectedBox.dimensionsKnown === false) {
-      validationErrors.push('A caixa selecionada não possui dimensões internas confirmadas');
+      issues.push({
+        code: 'box_dimensions_unknown',
+        category: 'cadastral',
+        message: 'A caixa selecionada não possui dimensões internas confirmadas',
+        target: 'box',
+      });
     }
     const itemWithUnknownDimensions = selectedItems.find((item) => item.dimensionsKnown === false);
     if (itemWithUnknownDimensions) {
-      validationErrors.push(
-        `${itemWithUnknownDimensions.name} não possui dimensões confirmadas para validação`,
-      );
+      issues.push({
+        code: 'item_dimensions_unknown',
+        category: 'cadastral',
+        message: `${itemWithUnknownDimensions.name} não possui dimensões confirmadas para validação`,
+        target: 'items',
+        lineId: getKitItemLineId(itemWithUnknownDimensions),
+      });
     }
     const incompatibleItem = selectedItems.find((item) => {
       const otherItems = selectedItems.filter((candidate) => candidate !== item);
       return !checkItemFits(item, selectedBox, otherItems, item.quantity).fits;
     });
     if (incompatibleItem) {
-      validationErrors.push(`${incompatibleItem.name} não é compatível com a caixa selecionada`);
+      issues.push({
+        code: 'item_incompatible',
+        category: 'fisica',
+        message: `${incompatibleItem.name} não é compatível com a caixa selecionada`,
+        target: 'items',
+        lineId: getKitItemLineId(incompatibleItem),
+      });
     }
   }
 
   // Weight validation
   if (selectedBox?.maxWeight && itemsWeight > selectedBox.maxWeight) {
-    validationErrors.push(
-      `Peso dos itens (${(itemsWeight / 1000).toFixed(1)}kg) excede o limite da caixa (${(selectedBox.maxWeight / 1000).toFixed(1)}kg)`,
-    );
+    issues.push({
+      code: 'weight_exceeded',
+      category: 'fisica',
+      message: `Peso dos itens (${(itemsWeight / 1000).toFixed(1)}kg) excede o limite da caixa (${(selectedBox.maxWeight / 1000).toFixed(1)}kg)`,
+      target: 'items',
+    });
   }
 
   const incompletePersonalization = [
@@ -62,7 +109,12 @@ export function getKitValidationErrors({
       (!config.techniqueId || !(config.positionCode || config.position || config.positionName)),
   );
   if (incompletePersonalization) {
-    validationErrors.push('Conclua técnica e área de aplicação da personalização antes de revisar');
+    issues.push({
+      code: 'personalization_incomplete',
+      category: 'personalizacao',
+      message: 'Conclua técnica e área de aplicação da personalização antes de revisar',
+      target: 'personalization',
+    });
   }
 
   const personalizationPricingTargets = [
@@ -82,10 +134,18 @@ export function getKitValidationErrors({
         (config.totalPrice ?? -1) <= 0),
   );
   if (personalizationWithoutPrice) {
-    validationErrors.push(
-      'Aguarde o preço da personalização antes de revisar ou criar o orçamento',
-    );
+    issues.push({
+      code: 'personalization_price_pending',
+      category: 'financeira',
+      message: 'Aguarde o preço da personalização antes de revisar ou criar o orçamento',
+      target: 'personalization',
+    });
   }
 
-  return validationErrors;
+  return issues;
+}
+
+/** Adaptador string[] para os consumidores atuais (resumo, PDF, barra mobile, gating). */
+export function getKitValidationErrors(input: KitValidationInput): string[] {
+  return getKitValidationIssues(input).map((issue) => issue.message);
 }

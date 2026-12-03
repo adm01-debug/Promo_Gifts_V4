@@ -18,11 +18,8 @@ export function formatKitLinePrice(line: PricedKitLine, quantity = 1): string {
 }
 
 /** Missing prices keep a numeric view sentinel, always accompanied by false. */
-export function resolveKitCatalogPrice(product: {
-  sale_price?: number | null;
-  base_price?: number | null;
-}): PricedKitLine {
-  const price = product.sale_price ?? product.base_price;
+export function resolveKitCatalogPrice(product: { sale_price?: number | null }): PricedKitLine {
+  const price = product.sale_price;
   return {
     price: price ?? 0,
     priceKnown: typeof price === 'number' && Number.isFinite(price) && price >= 0,
@@ -31,3 +28,6 @@ export function resolveKitCatalogPrice(product: {
 
 export const KIT_UNKNOWN_PRICE_MESSAGE =
   'Há preço não informado ou inválido. Atualize os preços do catálogo antes de salvar, exportar ou criar um orçamento.';
+
+export const KIT_UNPRICED_PERSONALIZATION_MESSAGE =
+  'Há personalização sem preço. Aguarde o preço da gravação antes de exportar ou criar um orçamento.';

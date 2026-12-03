@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T11:52:00.844Z",
+  "generatedAt": "2026-11-30T01:04:33.014Z",
   "description": "Baseline de arquivos src/ com mais de 500 linhas (excluindo testes). Falha em arquivo novo acima do limite ou em crescimento.",
   "maxLines": 500,
   "meta": {
@@ -44,7 +44,7 @@
     "src/components/inventory/FutureStockDialog.tsx": 726,
     "src/components/inventory/StockAlertsIndicator.tsx": 531,
     "src/components/inventory/StockDashboard.tsx": 768,
-    "src/components/inventory/StockFilterToolbar.tsx": 814,
+    "src/components/inventory/StockFilterToolbar.tsx": 815,
     "src/components/inventory/VariantStockTable.tsx": 816,
     "src/components/kit-builder/BoxSelector.tsx": 1259,
     "src/components/kit-builder/ItemSelector.tsx": 579,
@@ -114,9 +114,9 @@
     "src/lib/external-db/products.ts": 653,
     "src/lib/external-db/rest-native.ts": 808,
     "src/lib/rbac/route-matrix.ts": 505,
-  "src/lib/theme-presets.ts": 1106,
+    "src/lib/theme-presets.ts": 1106,
     "src/pages/admin/AdminProductFormPage.tsx": 705,
-    "src/pages/admin/AdminSegurancaAcessoPage.tsx": 742,
+    "src/pages/admin/AdminSegurancaAcessoPage.tsx": 731,
     "src/pages/admin/AdminTelemetriaPage.tsx": 642,
     "src/pages/admin/RolePermissionsPage.tsx": 513,
     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx": 567,

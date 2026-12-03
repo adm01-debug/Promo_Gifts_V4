@@ -7,6 +7,7 @@
  * Cada função pode passar o valor correto para o serviço que está chamando.
  */
 import { getBreaker, getAllBreakerStatuses } from "./circuit-breaker.ts";
+import { assertSafeFetchTarget, type SsrfOptions } from "./ssrf-guard.ts";
 
 export { getAllBreakerStatuses };
 
@@ -17,10 +18,87 @@ export class CircuitOpenError extends Error {
   }
 }
 
+/**
+ * Destino recusado por nao ser https.
+ *
+ * A mensagem NAO carrega a URL. A URL de um webhook costuma ter o segredo no
+ * proprio caminho (ex.: Bitrix24 `https://<host>/rest/<id>/<token>/`), e 10 edge
+ * functions que chamam `fetchWithBreaker` devolvem `err.message` no corpo da
+ * resposta de erro (bitrix-sync, quote-sync, expert-chat, cnpj-lookup,
+ * dropbox-list, elevenlabs-tts, elevenlabs-scribe-token, get-visitor-info,
+ * send-transactional-email, sync-quote-bitrix). Com a URL na mensagem, bastava
+ * uma credencial salva como `http://` para o token sair na resposta —
+ * documentado por `tests/p0/webhooks-resilience.test.ts` ("credencial http://
+ * faz a resposta vazar o token do webhook").
+ *
+ * `maskLogText` de `_shared/log-safety.ts` nao resolve isso: ele mascara JWT,
+ * Bearer, segredo em query string e ref do Supabase, nao segredo em segmento de
+ * caminho. Por isso a correcao e na origem.
+ *
+ * A URL continua disponivel em `.url` para quem precisa dela em log proprio.
+ */
 export class InsecureUrlError extends Error {
   constructor(public url: string) {
-    super(`insecure_url:${url}`);
+    super("insecure_url");
     this.name = "InsecureUrlError";
+  }
+}
+
+/** Destino recusado pelo ssrf-guard (IP privado/reservado, metadata cloud, host interno). */
+export class SsrfBlockedError extends Error {
+  constructor(public url: string, public reason: string) {
+    super(`ssrf_blocked:${reason}`);
+    this.name = "SsrfBlockedError";
+  }
+}
+
+/** Resolvedor DNS injetavel so para testes (default: DNS do runtime, via ssrf-guard). */
+let guardResolve: SsrfOptions["resolve"];
+export function __setSsrfResolverForTests(fn: SsrfOptions["resolve"]): void {
+  guardResolve = fn;
+}
+
+async function assertSafeTarget(url: string): Promise<void> {
+  const verdict = await assertSafeFetchTarget(url, {
+    allowHttp: Deno.env.get("ALLOW_HTTP_FETCH") === "1",
+    resolve: guardResolve,
+  });
+  if (!verdict.ok) throw new SsrfBlockedError(url, verdict.reason);
+}
+
+const MAX_REDIRECTS = 5;
+
+/**
+ * Segue redirect manualmente, revalidando CADA destino no ssrf-guard. Com o
+ * `redirect: "follow"` padrao, um host publico podia responder 302 para
+ * 169.254.169.254 ou localhost e o runtime seguiria sem checagem.
+ * Semantica do fetch preservada: 303 (e 301/302 de POST) vira GET sem corpo;
+ * Authorization sai quando o redirect troca de origem.
+ */
+async function fetchFollowingSafeRedirects(url: string, init: RequestInit): Promise<Response> {
+  let current = url;
+  let reqInit: RequestInit = { ...init, redirect: "manual" };
+  for (let hop = 0; ; hop++) {
+    const res = await fetch(current, reqInit);
+    const location = res.headers.get("location");
+    if (res.status < 300 || res.status > 399 || res.status === 304 || !location) return res;
+    if (hop >= MAX_REDIRECTS) {
+      await res.body?.cancel();
+      throw new SsrfBlockedError(current, "Redirects demais");
+    }
+    const next = new URL(location, current).toString();
+    await res.body?.cancel();
+    await assertSafeTarget(next);
+    const method = (reqInit.method ?? "GET").toUpperCase();
+    if (res.status === 303 ? method !== "HEAD" : (res.status === 301 || res.status === 302) && method === "POST") {
+      reqInit = { ...reqInit, method: "GET", body: undefined };
+    }
+    if (new URL(next).origin !== new URL(current).origin && reqInit.headers) {
+      const headers = new Headers(reqInit.headers);
+      headers.delete("authorization");
+      reqInit = { ...reqInit, headers };
+    }
+    current = next;
   }
 }
 
@@ -58,6 +136,9 @@ export async function fetchWithBreaker(
   init?: RequestInit,
 ): Promise<Response> {
   assertSecureUrl(url);
+  // P0 #42 (auditoria 2026-11-28): destino validado contra SSRF antes do fetch.
+  // Erro de destino nao conta como falha do upstream no breaker.
+  await assertSafeTarget(url.toString());
 
   const breaker = getBreaker(service);
   if (!breaker.canRequest()) {
@@ -73,7 +154,10 @@ export async function fetchWithBreaker(
   };
 
   try {
-    const res = await fetch(url, initWithTimeout);
+    const follow = init?.redirect === undefined || init.redirect === "follow";
+    const res = follow
+      ? await fetchFollowingSafeRedirects(url.toString(), initWithTimeout)
+      : await fetch(url, initWithTimeout);
     if (res.status >= 500) {
       breaker.recordFailure();
     } else {
@@ -81,7 +165,7 @@ export async function fetchWithBreaker(
     }
     return res;
   } catch (err) {
-    breaker.recordFailure();
+    if (!(err instanceof SsrfBlockedError)) breaker.recordFailure();
     throw err;
   }
 }

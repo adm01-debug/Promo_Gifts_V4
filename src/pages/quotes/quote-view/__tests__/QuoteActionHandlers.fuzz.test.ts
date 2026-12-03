@@ -114,7 +114,7 @@ beforeEach(async () => {
   vi.mocked(generateProposalPDFv2).mockResolvedValue(new Blob(['x']));
   vi.mocked(supabase.storage.from).mockReturnValue({
     upload: vi.fn().mockResolvedValue({ error: null }),
-    getPublicUrl: vi.fn().mockReturnValue({ data: { publicUrl: 'u' } }),
+    createSignedUrl: vi.fn().mockResolvedValue({ data: { signedUrl: 'u' }, error: null }),
   } as never);
   vi.mocked(supabase.functions.invoke).mockResolvedValue({
     data: { ok: true, result: { quote_id: '1' } },
@@ -153,23 +153,22 @@ describe('handleSyncBitrix — fuzz de status', () => {
       } as never);
       vi.mocked(supabase.storage.from).mockReturnValue({
         upload: vi.fn().mockResolvedValue({ error: null }),
-        getPublicUrl: vi.fn().mockReturnValue({ data: { publicUrl: 'u' } }),
+        createSignedUrl: vi.fn().mockResolvedValue({ data: { signedUrl: 'u' }, error: null }),
       } as never);
 
       await call({ status });
 
       if (status === 'draft') {
-        expect(vi.mocked(toast.error), `status=${status} deveria bloquear`)
-          .toHaveBeenCalledWith(
-            'Rascunho não pode ser sincronizado',
-            expect.objectContaining({ description: expect.stringContaining('Promova') }),
-          );
+        expect(vi.mocked(toast.error), `status=${status} deveria bloquear`).toHaveBeenCalledWith(
+          'Rascunho não pode ser sincronizado',
+          expect.objectContaining({ description: expect.stringContaining('Promova') }),
+        );
         expect(setQuote, `status=${status} não pode chamar setQuote`).not.toHaveBeenCalled();
       } else {
         // Nenhum outro status pode ser bloqueado com a mensagem de rascunho
-        const blockedAsDraft = vi.mocked(toast.error).mock.calls.some(
-          (c) => c[0] === 'Rascunho não pode ser sincronizado',
-        );
+        const blockedAsDraft = vi
+          .mocked(toast.error)
+          .mock.calls.some((c) => c[0] === 'Rascunho não pode ser sincronizado');
         expect(blockedAsDraft, `status=${status} bloqueado incorretamente como draft`).toBe(false);
       }
     }
@@ -181,10 +180,12 @@ describe('handleSyncBitrix — fuzz de status', () => {
     for (const status of weirdos) {
       vi.clearAllMocks();
       await call({ status: status as never });
-      const blockedAsDraft = vi.mocked(toast.error).mock.calls.some(
-        (c) => c[0] === 'Rascunho não pode ser sincronizado',
+      const blockedAsDraft = vi
+        .mocked(toast.error)
+        .mock.calls.some((c) => c[0] === 'Rascunho não pode ser sincronizado');
+      expect(blockedAsDraft, `status=${JSON.stringify(status)} bloqueado incorretamente`).toBe(
+        false,
       );
-      expect(blockedAsDraft, `status=${JSON.stringify(status)} bloqueado incorretamente`).toBe(false);
     }
   });
 
@@ -193,9 +194,9 @@ describe('handleSyncBitrix — fuzz de status', () => {
     await call({ id: '', status: 'draft' } as Partial<Quote>);
     expect(vi.mocked(toast.error)).toHaveBeenCalledWith('Orçamento sem identificador válido');
     // Não deve ter emitido a mensagem de rascunho — a de id vem primeiro.
-    const draftMsg = vi.mocked(toast.error).mock.calls.some(
-      (c) => c[0] === 'Rascunho não pode ser sincronizado',
-    );
+    const draftMsg = vi
+      .mocked(toast.error)
+      .mock.calls.some((c) => c[0] === 'Rascunho não pode ser sincronizado');
     expect(draftMsg).toBe(false);
   });
 

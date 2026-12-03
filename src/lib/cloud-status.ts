@@ -164,10 +164,14 @@ async function checkBridge(timeoutMs: number): Promise<{ ok: boolean; ms: number
 async function checkRest(): Promise<{ ok: boolean; ms: number }> {
   const t0 = performance.now();
   try {
+    // anon não tem SELECT em system_settings (20261125120000) → 42501 e sinal REST falso
+    // para o visitante. Sem sessão, sonda uma tabela do catálogo público.
+    const { data: sessionData } = await supabase.auth.getSession();
+    const probe = sessionData?.session
+      ? supabase.from('system_settings').select('value').eq('key', 'maintenance_mode').limit(1)
+      : supabase.from('categories').select('id').limit(1);
     const { error } = await withTimeout(
-      Promise.resolve(
-        supabase.from('system_settings').select('value').eq('key', 'maintenance_mode').limit(1),
-      ) as Promise<{ error: unknown }>,
+      Promise.resolve(probe) as Promise<{ error: unknown }>,
       PROBE_TIMEOUT_MS,
     );
     return { ok: !error, ms: Math.round(performance.now() - t0) };

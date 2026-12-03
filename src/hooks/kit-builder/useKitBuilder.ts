@@ -1,4 +1,4 @@
-import { getKitValidationErrors } from '@/lib/kit-builder/validate-composition';
+import { getKitValidationIssues } from '@/lib/kit-builder/validate-composition';
 /**
  * Kit Builder Hook
  * Gerencia o estado completo do montador de kits
@@ -14,7 +14,6 @@ import {
   type KitType,
   type KitIdentity,
   type KitPersonalization,
-  type KitItemPersonalization,
   type KitBuilderStep,
   type KitBuilderFlow,
   type KitBuilderWizardState,
@@ -32,6 +31,8 @@ import {
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
+import { canGoToStep, getWizardSteps } from '@/hooks/kit-builder/wizard-navigation';
+import { usePersonalizationReview } from '@/hooks/kit-builder/personalization-review';
 
 // ============================================
 // HOOK PRINCIPAL
@@ -67,7 +68,15 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   const [currentStep, setCurrentStep] = useState<KitBuilderStep>(
     initialFlow === 'items-first' ? 'items' : 'box',
   );
-  const [personalizationReviewed, setPersonalizationReviewed] = useState(false);
+  const {
+    personalizationReviewed,
+    personalizationEverReviewed,
+    markReviewed,
+    resetReview,
+    setItemPersonalization,
+    setBoxPersonalization,
+    replacePersonalization,
+  } = usePersonalizationReview(personalization, setPersonalization, selectedItems);
   const [kitOrigin, setKitOrigin] = useState<KitOrigin | undefined>(undefined);
 
   // Queries isoladas em hook separado
@@ -111,7 +120,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       kitQuantity,
     );
 
-    const validationErrors = getKitValidationErrors({
+    const validationIssues = getKitValidationIssues({
       box: selectedBox,
       items: selectedItems,
       personalization,
@@ -119,6 +128,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       volumeUsagePercent,
       itemsWeight,
     });
+    const validationErrors = validationIssues.map((issue) => issue.message);
 
     return {
       name: kitName,
@@ -139,6 +149,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       totalPrice: pricing.total,
       isValid: validationErrors.length === 0,
       validationErrors,
+      validationIssues,
     };
   }, [
     kitName,
@@ -171,7 +182,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
           selectedItems.length > 0 &&
           (!selectedBox ||
             (kitState.volumeUsagePercent <= 100 &&
-              !kitState.validationErrors.some((error) => error.includes('não é compatível'))));
+              !kitState.validationIssues?.some((issue) => issue.code === 'item_incompatible')));
         break;
       case 'personalization':
         canProceed = kitState.isValid;
@@ -406,59 +417,33 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     });
   }, []);
 
-  const setItemPersonalization = useCallback(
-    (itemId: string, config: KitItemPersonalization) => {
-      const selectedItem =
-        selectedItems.find((item) => getKitItemLineId(item) === itemId) ??
-        selectedItems.find((item) => item.id === itemId);
-      const canonicalLineId = selectedItem ? getKitItemLineId(selectedItem) : itemId;
-      setPersonalization((prev) => ({
-        ...prev,
-        items: {
-          ...prev.items,
-          [canonicalLineId]: config,
-        },
-      }));
-    },
-    [selectedItems],
-  );
-
-  const setBoxPersonalization = useCallback((config: KitItemPersonalization) => {
-    setPersonalization((prev) => ({
-      ...prev,
-      box: config,
-    }));
-  }, []);
-
   const goToStep = useCallback(
     (step: KitBuilderStep) => {
-      if (step !== currentStep && !completedSteps.includes(step)) return;
+      // Personalização já revisada segue navegável mesmo pendente (ex.: volta de "Trocar item").
+      const reachable =
+        canGoToStep(step, currentStep, completedSteps, flow) ||
+        (step === 'personalization' && personalizationEverReviewed);
+      if (!reachable) return;
       setCurrentStep(step);
     },
-    [completedSteps, currentStep],
+    [completedSteps, currentStep, flow, personalizationEverReviewed],
   );
 
   const nextStep = useCallback(() => {
-    const steps: KitBuilderStep[] =
-      flow === 'items-first'
-        ? ['items', 'box', 'personalization', 'summary']
-        : ['box', 'items', 'personalization', 'summary'];
+    const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
     const canAdvance =
       (currentStep === 'box' && selectedBox !== null) ||
       (currentStep === 'items' && selectedItems.length > 0 && (!selectedBox || kitState.isValid)) ||
-      currentStep === 'personalization';
+      (currentStep === 'personalization' && kitState.isValid);
     if (canAdvance && currentIndex < steps.length - 1) {
-      if (currentStep === 'personalization') setPersonalizationReviewed(true);
+      if (currentStep === 'personalization') markReviewed();
       setCurrentStep(steps[currentIndex + 1]);
     }
-  }, [currentStep, flow, selectedBox, selectedItems.length, kitState.isValid]);
+  }, [currentStep, flow, selectedBox, selectedItems.length, kitState.isValid, markReviewed]);
 
   const prevStep = useCallback(() => {
-    const steps: KitBuilderStep[] =
-      flow === 'items-first'
-        ? ['items', 'box', 'personalization', 'summary']
-        : ['box', 'items', 'personalization', 'summary'];
+    const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
     if (currentIndex > 0) {
       setCurrentStep(steps[currentIndex - 1]);
@@ -483,24 +468,33 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     setKitQuantityState(1);
     setNotes('');
     setIdentity({ color: '#3B82F6', icon: 'Package', tag: '', description: '', isFavorite: false });
-    setPersonalizationReviewed(false);
+    resetReview();
     setCurrentStep(flow === 'items-first' ? 'items' : 'box');
-  }, [flow]);
+  }, [flow, resetReview]);
 
-  const startNewFlow = useCallback((nextFlow: KitBuilderFlow, origin?: KitOrigin) => {
-    setKitName('');
-    setKitType('montado');
-    setSelectedBox(null);
-    setSelectedItems([]);
-    setPersonalization({ box: { enabled: false }, items: {} });
-    setKitQuantityState(1);
-    setNotes('');
-    setIdentity({ color: '#3B82F6', icon: 'Package', tag: '', description: '', isFavorite: false });
-    setPersonalizationReviewed(false);
-    setKitOrigin(origin);
-    setFlow(nextFlow);
-    setCurrentStep(nextFlow === 'items-first' ? 'items' : 'box');
-  }, []);
+  const startNewFlow = useCallback(
+    (nextFlow: KitBuilderFlow, origin?: KitOrigin) => {
+      setKitName('');
+      setKitType('montado');
+      setSelectedBox(null);
+      setSelectedItems([]);
+      setPersonalization({ box: { enabled: false }, items: {} });
+      setKitQuantityState(1);
+      setNotes('');
+      setIdentity({
+        color: '#3B82F6',
+        icon: 'Package',
+        tag: '',
+        description: '',
+        isFavorite: false,
+      });
+      resetReview();
+      setKitOrigin(origin);
+      setFlow(nextFlow);
+      setCurrentStep(nextFlow === 'items-first' ? 'items' : 'box');
+    },
+    [resetReview],
+  );
 
   /** Load a saved kit (from custom_kits JSONB snapshots) into the wizard */
   const loadKit = useCallback(
@@ -550,29 +544,32 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       if (data.flow === 'box-first' || data.flow === 'items-first') {
         setFlow(data.flow);
       }
-      setPersonalizationReviewed(true);
+      markReviewed();
       setCurrentStep('summary');
     },
-    [],
+    [markReviewed],
   );
 
   /**
    * Restaura um snapshot completo (undo/redo). Diferente de `loadKit`, NÃO
    * força o passo "summary" — undo/redo preserva o passo atual do usuário.
    */
-  const restoreKitSnapshot = useCallback((snap: KitSnapshot) => {
-    setKitName(snap.name);
-    setKitType(snap.kitType);
-    setSelectedBox(snap.box);
-    setSelectedItems(snap.items.map(normalizeKitItemLine));
-    setPersonalization(snap.personalization ?? { box: { enabled: false }, items: {} });
-    setKitQuantityState(
-      Number.isSafeInteger(snap.kitQuantity) && snap.kitQuantity > 0 ? snap.kitQuantity : 1,
-    );
-    setNotes(snap.notes || '');
-    if (snap.identity) setIdentity(snap.identity);
-    if (snap.flow === 'box-first' || snap.flow === 'items-first') setFlow(snap.flow);
-  }, []);
+  const restoreKitSnapshot = useCallback(
+    (snap: KitSnapshot) => {
+      setKitName(snap.name);
+      setKitType(snap.kitType);
+      setSelectedBox(snap.box);
+      setSelectedItems(snap.items.map(normalizeKitItemLine));
+      replacePersonalization(snap.personalization ?? { box: { enabled: false }, items: {} });
+      setKitQuantityState(
+        Number.isSafeInteger(snap.kitQuantity) && snap.kitQuantity > 0 ? snap.kitQuantity : 1,
+      );
+      setNotes(snap.notes || '');
+      if (snap.identity) setIdentity(snap.identity);
+      if (snap.flow === 'box-first' || snap.flow === 'items-first') setFlow(snap.flow);
+    },
+    [replacePersonalization],
+  );
 
   const applyAIComposition = useCallback(
     (composition: KitAIComposition, requestedQuantity?: number) => {
@@ -585,11 +582,11 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       if (requestedQuantity && Number.isSafeInteger(requestedQuantity) && requestedQuantity > 0) {
         setKitQuantityState(requestedQuantity);
       }
-      setPersonalizationReviewed(false);
+      resetReview();
       setFlow('items-first');
       setCurrentStep('items');
     },
-    [],
+    [resetReview],
   );
 
   // ============================================

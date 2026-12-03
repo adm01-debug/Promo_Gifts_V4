@@ -11,7 +11,12 @@ import { KitMarginSimulator } from './KitMarginSimulator';
 import { KitVisualPreview } from './KitVisualPreview';
 import { DiscontinuedItemsAlert } from './DiscontinuedItemsAlert';
 import { useKitStockValidation, type KitStockStatus } from '@/hooks/kit-builder';
-import { calculateTotalKitPrice, type KitIdentity, type KitState } from '@/lib/kit-builder';
+import {
+  calculateTotalKitPrice,
+  type KitIdentity,
+  type KitState,
+  type KitValidationTarget,
+} from '@/lib/kit-builder';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { useKitFreightPlan } from '@/hooks/freight';
 import type { FreightKit } from '@/lib/freight/fromKit';
@@ -49,6 +54,8 @@ interface KitSummaryProps {
   onNotesChange?: (notes: string) => void;
   /** Navigates back to the box step, preserving state. */
   onEditBox?: () => void;
+  /** Navega ao passo onde a pendência do checklist é corrigida. */
+  onFixIssue?: (target: KitValidationTarget) => void;
   onSaveDraft?: () => void;
   isSavingDraft?: boolean;
   priceRefresh?: KitPriceRefresh;
@@ -75,6 +82,7 @@ export function KitSummary({
   notes = '',
   onNotesChange,
   onEditBox,
+  onFixIssue,
   onSaveDraft,
   isSavingDraft,
   priceRefresh,
@@ -225,7 +233,11 @@ export function KitSummary({
             itemsCount={items.length}
             personalizedCount={personalizedCount}
           />
-          <KitValidationChecklist kitState={kitState} stockStatus={stockStatus} />
+          <KitValidationChecklist
+            kitState={kitState}
+            stockStatus={stockStatus}
+            onFixIssue={onFixIssue}
+          />
           <KitVisualPreview kitState={kitState} />
           <KitPresentablePreview
             kitState={kitState}
@@ -241,7 +253,8 @@ export function KitSummary({
             onKitQuantityChange={onKitQuantityChange}
             priceRefresh={priceRefresh}
           />
-          {pricesKnown && (
+          {/* Sem o preço da gravação, a margem seria simulada sobre um total incompleto. */}
+          {pricesKnown && pricing.personalizationPriced && (
             <KitMarginSimulator
               unitPrice={pricing.unitPrice}
               totalPrice={pricing.total}

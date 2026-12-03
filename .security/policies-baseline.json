@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "343c37ec059473d9bef073ff67655cf5ac89bb6fdb0ff0161d062ce35d8b56fd",
+  "sha256": "6a8c86458eeec69cef2898ec9847ae57275b9b6d9cbc4906fad11e681e7b7ac1",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -3449,12 +3449,12 @@
     {
       "schemaname": "public",
       "tablename": "magazine_items",
-      "policyname": "magazine_items_via_owner_or_org",
+      "policyname": "magazine_items_select_owner_or_org",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "(EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_items.magazine_id) AND ((m.owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR ((m.organization_id IS NOT NULL) AND (EXISTS ( SELECT 1\n           FROM organization_members om\n          WHERE ((om.organization_id = m.organization_id) AND (om.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))))))",
-      "with_check": "(EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_items.magazine_id) AND (m.owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))"
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_items.magazine_id) AND ((m.owner_id = ( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((m.organization_id IS NOT NULL) AND (EXISTS ( SELECT 1\n           FROM organization_members om\n          WHERE ((om.organization_id = m.organization_id) AND (om.user_id = ( SELECT auth.uid() AS uid))))))))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -3759,42 +3759,12 @@
     {
       "schemaname": "public",
       "tablename": "magazines",
-      "policyname": "magazines_delete",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "DELETE",
-      "qual": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR (owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "magazines",
-      "policyname": "magazines_insert",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR (owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "magazines",
       "policyname": "magazines_select",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR ((owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (deleted_at IS NULL)) OR ((organization_id IS NOT NULL) AND (deleted_at IS NULL) AND (EXISTS ( SELECT 1\n   FROM organization_members om\n  WHERE ((om.organization_id = magazines.organization_id) AND (om.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))))",
       "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "magazines",
-      "policyname": "magazines_update",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "UPDATE",
-      "qual": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR ((owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (deleted_at IS NULL)))",
-      "with_check": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR (owner_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))"
     },
     {
       "schemaname": "public",
@@ -5221,9 +5191,19 @@
       "tablename": "price_history",
       "policyname": "admin_read_price_history",
       "permissive": "PERMISSIVE",
-      "roles": "{public}",
+      "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'dev'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'supervisor'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'manager'::app_role))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "price_history",
+      "policyname": "catalog_read_price_history",
+      "permissive": "PERMISSIVE",
+      "roles": "{anon,authenticated}",
+      "cmd": "SELECT",
+      "qual": "((change_type)::text = 'manual_adjustment'::text)",
       "with_check": ""
     },
     {

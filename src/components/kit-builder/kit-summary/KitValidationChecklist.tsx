@@ -1,12 +1,20 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { CheckCircle2, AlertTriangle, Loader2, CircleDashed } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { KitState } from '@/lib/kit-builder';
+import type {
+  KitState,
+  KitValidationCategory,
+  KitValidationIssue,
+  KitValidationTarget,
+} from '@/lib/kit-builder';
 import type { KitStockStatus } from '@/hooks/kit-builder/useKitStockValidation';
 
 interface KitValidationChecklistProps {
   kitState: KitState;
   stockStatus: KitStockStatus;
+  /** Leva ao passo do builder onde a pendência é corrigida. */
+  onFixIssue?: (target: KitValidationTarget) => void;
 }
 
 type ChecklistState = 'alert' | 'ok' | 'pending';
@@ -14,11 +22,17 @@ type ChecklistState = 'alert' | 'ok' | 'pending';
 interface ChecklistLine {
   label: string;
   state: ChecklistState;
+  /** Primeira pendência da linha — define o destino do botão "Corrigir". */
+  issue?: KitValidationIssue;
 }
 
-function hasError(errors: string[], ...keywords: string[]): boolean {
-  return errors.some((error) => keywords.some((keyword) => error.toLowerCase().includes(keyword)));
-}
+/** Uma linha por categoria de pendência; o agrupamento usa `category`, nunca o texto. */
+const CATEGORY_LINES: Array<{ category: KitValidationCategory; label: string }> = [
+  { category: 'cadastral', label: 'Caixa, itens e dimensões cadastrados' },
+  { category: 'fisica', label: 'Itens compatíveis com a caixa (encaixe, volume e peso)' },
+  { category: 'personalizacao', label: 'Personalização com técnica e área definidas' },
+  { category: 'financeira', label: 'Preços do kit e da personalização confirmados' },
+];
 
 const ICON_BY_STATE: Record<ChecklistState, typeof CheckCircle2> = {
   ok: CheckCircle2,
@@ -32,27 +46,20 @@ const CLASS_BY_STATE: Record<ChecklistState, string> = {
   alert: 'text-warning',
 };
 
-export function KitValidationChecklist({ kitState, stockStatus }: KitValidationChecklistProps) {
-  const { box, items, validationErrors, isValid } = kitState;
+export function KitValidationChecklist({
+  kitState,
+  stockStatus,
+  onFixIssue,
+}: KitValidationChecklistProps) {
+  const { box, items, isValid } = kitState;
+  const issues = kitState.validationIssues ?? [];
 
-  const lines: ChecklistLine[] = [];
-
-  if (!box || items.length === 0) {
-    lines.push({ label: 'Itens compatíveis com a caixa', state: 'pending' });
-  } else {
-    lines.push({
-      label: 'Itens compatíveis com a caixa',
-      state: hasError(validationErrors, 'compatível') ? 'alert' : 'ok',
-    });
-  }
-
-  lines.push({
-    label: 'Dimensões e peso dentro dos limites',
-    state: hasError(validationErrors, 'dimensõ', 'peso', 'volume', 'capacidade')
-      ? 'alert'
-      : !box
-        ? 'pending'
-        : 'ok',
+  const lines: ChecklistLine[] = CATEGORY_LINES.map(({ category, label }) => {
+    const issue = issues.find((candidate) => candidate.category === category);
+    if (issue) return { label, state: 'alert', issue };
+    // Sem caixa ou sem itens não há o que medir: a checagem física fica pendente.
+    if (category === 'fisica' && (!box || items.length === 0)) return { label, state: 'pending' };
+    return { label, state: 'ok' };
   });
 
   lines.push({
@@ -82,18 +89,34 @@ export function KitValidationChecklist({ kitState, stockStatus }: KitValidationC
               line.state === 'pending' && stockStatus === 'checking'
                 ? Loader2
                 : ICON_BY_STATE[line.state];
+            const { issue } = line;
             return (
-              <li key={line.label} className="flex items-center gap-2 text-sm">
+              <li key={line.label} className="flex items-start gap-2 text-sm">
                 <Icon
                   className={cn(
-                    'h-4 w-4 flex-shrink-0',
+                    'mt-0.5 h-4 w-4 flex-shrink-0',
                     CLASS_BY_STATE[line.state],
                     line.state === 'pending' && stockStatus === 'checking' && 'animate-spin',
                   )}
                 />
-                <span className={line.state === 'alert' ? 'text-warning' : undefined}>
-                  {line.label}
-                </span>
+                <div className="min-w-0 flex-1">
+                  <span className={line.state === 'alert' ? 'text-warning' : undefined}>
+                    {line.label}
+                  </span>
+                  {issue && <p className="text-xs text-muted-foreground">{issue.message}</p>}
+                </div>
+                {issue && onFixIssue && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="h-auto p-0 text-xs"
+                    aria-label={`Corrigir: ${issue.message}`}
+                    onClick={() => onFixIssue(issue.target)}
+                  >
+                    Corrigir
+                  </Button>
+                )}
               </li>
             );
           })}

@@ -20,6 +20,7 @@ import {
   formatKitLinePrice,
   hasKnownKitPrices,
   KIT_UNKNOWN_PRICE_MESSAGE,
+  KIT_UNPRICED_PERSONALIZATION_MESSAGE,
 } from '@/lib/kit-builder/pricing-availability';
 import { formatPlanForClient, type FreightPlan } from '@/lib/freight';
 import {
@@ -304,6 +305,17 @@ function drawPriceBreakdown(
 
   const breakdown = generatePriceBreakdown(box, items, personalization, kitQuantity);
   const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
+
+  // Personalização habilitada sem preço somaria R$ 0 ao total: não imprime
+  // número falso, como no preço de catálogo desconhecido acima.
+  if (!pricing.personalizationPriced) {
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    setText(doc, GRAY_500);
+    const lines: string[] = doc.splitTextToSize(KIT_UNPRICED_PERSONALIZATION_MESSAGE, 182);
+    doc.text(lines, 14, y);
+    return y + lines.length * 4 + 6;
+  }
 
   const rows = breakdown.map((item) => {
     // `label` already carries the "↳ Gravação:" marker on personalization rows.

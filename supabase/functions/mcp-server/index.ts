@@ -212,6 +212,13 @@ function authorizeTool(ctx: AuthCtx | null, toolName: string, guard: ToolGuard):
 // ────────────────────────────────────────────────────────────────────────────
 
 type ToolResult = { content: Array<{ type: "text"; text: string }> };
+// Contexto por requisição: o AuthCtx viaja em authInfo.extra (API do mcp-lite:
+// httpHandler(req, { authInfo }) → ctx.authInfo no handler da ferramenta).
+// Nunca usar estado de módulo: requisições concorrentes trocariam de escopo.
+type McpRequestCtx = { authInfo?: { extra?: Record<string, unknown> } };
+function authCtxFrom(mcpCtx: McpRequestCtx | undefined): AuthCtx | null {
+  return (mcpCtx?.authInfo?.extra?.authCtx as AuthCtx | undefined) ?? null;
+}
 type ToolHandler<I> = (input: I, ctx: AuthCtx) => Promise<ToolResult> | ToolResult;
 
 function defineTool<I>(
@@ -225,8 +232,8 @@ function defineTool<I>(
   mcpServer.tool(name, {
     description: `${description} [scope: ${guard.scope} | mode: ${guard.mode}]`,
     inputSchema,
-    handler: async (input: I): Promise<ToolResult> => {
-      const ctx = currentCtx;
+    handler: async (input: I, mcpCtx?: McpRequestCtx): Promise<ToolResult> => {
+      const ctx = authCtxFrom(mcpCtx);
       const startedAt = Date.now();
       const payloadSummary = summarizePayload(input);
       try {
@@ -286,9 +293,6 @@ const mcpServer = new McpServer({
   name: "promogifts-mcp",
   version: "1.1.0",
 });
-
-// We resolve the auth context from a per-request module-level holder.
-let currentCtx: AuthCtx | null = null;
 
 // ────────────────────────────────────────────────────────────────────────────
 // READ tools
@@ -391,9 +395,10 @@ defineTool<{ limit?: number }>(
 mcpServer.tool("ping", {
   description: "Verifica conectividade do MCP. [scope: nenhum | mode: read]",
   inputSchema: { type: "object", properties: {} },
-  handler: () => {
-    if (!currentCtx) throw new Error(`[${ERR.UNAUTHENTICATED}] Chave MCP inválida ou ausente.`);
-    return { content: [{ type: "text", text: `pong (key ${currentCtx.keyId.slice(0, 8)}…, scopes: ${[...currentCtx.scopes].join(",") || "—"})` }] };
+  handler: (_input: unknown, mcpCtx?: McpRequestCtx) => {
+    const ctx = authCtxFrom(mcpCtx);
+    if (!ctx) throw new Error(`[${ERR.UNAUTHENTICATED}] Chave MCP inválida ou ausente.`);
+    return { content: [{ type: "text", text: `pong (key ${ctx.keyId.slice(0, 8)}…, scopes: ${[...ctx.scopes].join(",") || "—"})` }] };
   },
 });
 
@@ -524,16 +529,13 @@ app.all("/*", async (c: Context) => {
 
   // ── Caminho feliz
   const ctx = auth.ctx;
-  currentCtx = ctx;
-  try {
-    const res = await httpHandler(c.req.raw);
-    const merged = new Headers(res.headers);
-    for (const [k, v] of Object.entries(getCorsHeaders(c.req.raw))) merged.set(k, v);
-    merged.set(REQUEST_ID_HEADER, ctx.requestId);
-    return new Response(res.body, { status: res.status, headers: merged });
-  } finally {
-    currentCtx = null;
-  }
+  const res = await httpHandler(c.req.raw, {
+    authInfo: { token: ctx.keyId, scopes: [...ctx.scopes], extra: { authCtx: ctx } },
+  });
+  const merged = new Headers(res.headers);
+  for (const [k, v] of Object.entries(getCorsHeaders(c.req.raw))) merged.set(k, v);
+  merged.set(REQUEST_ID_HEADER, ctx.requestId);
+  return new Response(res.body, { status: res.status, headers: merged });
 });
 
 Deno.serve(app.fetch);
