@@ -153,7 +153,7 @@ export function SmokeTestChecklist({ availableSecrets = [] }: Props) {
     // STEP 1 — rotate
     updateStep('rotate', { status: 'running' });
     const t1 = performance.now();
-    let rotateResult: Awaited<ReturnType<typeof rotateSecret>> | null = null;
+    let rotateResult: Awaited<ReturnType<typeof rotateSecret>> | null;
     try {
       rotateResult = await rotateSecret(secretName, newValue, `smoke-test ${sessionId}`);
       const took = Math.round(performance.now() - t1);

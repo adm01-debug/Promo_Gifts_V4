@@ -263,7 +263,7 @@ export const ProductTableView = memo(
         // Desempate determinístico por id (independente de dir) → ordem estável
         // entre renders com virtualização + carregamento progressivo.
         const idTie = a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-        let primary = 0;
+        let primary: number;
         switch (sortCol) {
           case 'name':
             primary = compareNamePtBR(a.name, b.name);

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useOrganization, OrganizationProvider } from './OrganizationContext';
-import React from 'react';
+import type React from 'react';
 
 describe('OrganizationContext Single-Tenant', () => {
   it('should always return Promo Brindes organization', () => {

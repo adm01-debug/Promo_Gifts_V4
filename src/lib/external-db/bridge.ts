@@ -203,7 +203,7 @@ export async function invokeExternalDb<T>(options: InvokeOptions): Promise<Invok
     });
   };
 
-  let bridgeEnabled = true;
+  let bridgeEnabled;
   try {
     const switchState = await getKillSwitchState(KILL_SWITCH_NAME);
     bridgeEnabled = switchState.enabled;

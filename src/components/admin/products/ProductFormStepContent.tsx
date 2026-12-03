@@ -4,7 +4,7 @@
  * Sprint 3 (26/05/2026):
  *   BUG-03: pass engravingFlushRef down to ProductEngravingSection
  */
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
-import React from 'react';
+import type React from 'react';
 
 // Mock storage
 const localStorageMock = (() => {

@@ -6,7 +6,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { HelmetProvider } from 'react-helmet-async';
-import React from 'react';
+import type React from 'react';
 
 // Mock specific logic
 vi.mock('@/contexts/DevChallengeContext', () => ({
