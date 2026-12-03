@@ -478,6 +478,7 @@ export const duplicateSellerCart = async (args: {
     if (isCartLimitError(cartErr)) {
       const err = new Error(
         `Você já tem ${MAX_SELLER_CARTS} carrinhos ativos. Finalize ou exclua um antes de duplicar.`,
+        { cause: cartErr },
       );
       (err as Error & { code?: string }).code = 'LIMIT';
       throw err;
@@ -712,17 +713,15 @@ export const restoreSellerCartSnapshot = async (
 ): Promise<RestoredSellerCart> => {
   if (!userId) throw new Error('Não autenticado');
 
-  // Payload enxuto: apenas o que a RPC lê. Descarta id/timestamps por design.
-  const payload = buildRestorePayload(userId, snapshot);
+  // Payload enxuto: o que a RPC lê (sem id/timestamps).
   let result: RestoreRpcResponse;
+  const payload = buildRestorePayload(userId, snapshot);
   try {
     result = await restoreViaRpc(payload);
   } catch (err) {
     if (isCartLimitError(err as { code?: string; message?: string | null })) {
-      throw new Error(
-        `Você já tem ${MAX_SELLER_CARTS} carrinhos ativos. Finalize ou exclua um antes de restaurar.`,
-        { cause: err },
-      );
+      const limite = `Você já tem ${MAX_SELLER_CARTS} carrinhos ativos. Finalize ou exclua um antes de restaurar.`;
+      throw new Error(limite, { cause: err });
     }
     if (!isRestoreRpcUnavailableError(err)) throw err;
 
