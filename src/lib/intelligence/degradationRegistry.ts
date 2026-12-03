@@ -82,7 +82,7 @@ function persist(): void {
 export function hydrateDegradationLog(): void {
   const store = safeSessionStorage();
   if (!store) return;
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = store.getItem(STORAGE_KEY);
   } catch {

@@ -5,7 +5,7 @@ import { applyDraftToBuilder } from '@/hooks/quotes/quoteDraftApply';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import type React from 'react';
 
 // Mock dependências externas
 vi.mock('sonner', () => ({

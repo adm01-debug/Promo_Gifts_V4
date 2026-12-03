@@ -13,7 +13,7 @@ import {
 import { ImagePlus, Loader2, Search, X } from 'lucide-react';
 import { maskCnpj, maskPhone, ESTADOS_BR, normalizeCnpj, validateCnpj } from '@/utils/masks';
 import { type Supplier } from './types';
-import React from 'react';
+import type React from 'react';
 
 interface SupplierBasicTabProps {
   editingSupplier: Partial<Supplier>;

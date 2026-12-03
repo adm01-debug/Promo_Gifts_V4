@@ -721,6 +721,7 @@ export const restoreSellerCartSnapshot = async (
     if (isCartLimitError(err as { code?: string; message?: string | null })) {
       throw new Error(
         `Você já tem ${MAX_SELLER_CARTS} carrinhos ativos. Finalize ou exclua um antes de restaurar.`,
+        { cause: err },
       );
     }
     if (!isRestoreRpcUnavailableError(err)) throw err;

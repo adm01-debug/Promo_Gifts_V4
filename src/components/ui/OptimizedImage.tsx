@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { ImageOff, Loader2 } from 'lucide-react';
 import { getBlurhashDominantColor } from '@/utils/image-utils';
