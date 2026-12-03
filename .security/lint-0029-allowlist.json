@@ -240,6 +240,10 @@
       "reason": "E18 (2026-09-17): escreve (auto-resolve + insere alertas via ON CONFLICT DO NOTHING, idempotente) sem checagem de auth.uid(). Risco de negócio baixo — housekeeping de QA sem input do chamador nem exposição de PII; candidato a hardening futuro de baixa prioridade, não elevado a REQUER-PO nesta rodada."
     },
     {
+      "fn": "public.fn_quote_assert_server_price(_items jsonb)",
+      "reason": "E099/P0 #61 (2026-12-02): valida no servidor o unit_price dos itens de orcamento normal (nao-kit) contra products.sale_price; SECURITY DEFINER para ler public.products (preco ja publico no catalogo) sem SELECT amplo, mesmo padrao de fn_kit_quote_assert_server_price. Nao devolve dado: so levanta 23514 quando o payload divergir do catalogo. EXECUTE revogado de PUBLIC e anon; authenticated e service_role mantidos."
+    },
+    {
       "fn": "public.fn_reject_product_deactivation(p_request_id uuid, p_rejection_reason text)",
       "reason": "E18 (2026-09-17): mesmo gate condicional de fn_approve_product_deactivation ('IF v_uid IS NOT NULL AND NOT is_admin_or_above'); mesma nota de hardening futuro de baixa prioridade."
     },
