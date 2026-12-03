@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "54ac38c61a50981730b8e5786a2b314cdc48f11a",
+  "sha": "dae53c8f888f1481d5649eb5986c206150af51da",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-03 12:32 UTC",
+  "generated_at": "2026-12-03 22:35 UTC",
   "files_total": 11469,
   "code_files": 9373,
-  "code_lines": 1333255
+  "code_lines": 1333256
  },
  "version": "1.3.2",
- "facts_hash": "fefdf0d78f266baa",
+ "facts_hash": "1637e293774c41e0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -162238,7 +162238,7 @@
   {
    "module": "src/pages",
    "files": 382,
-   "lines": 88196,
+   "lines": 88197,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -180206,10 +180206,6 @@
    },
    {
     "file": "src/hooks/products/useSellerCarts.helpers.ts",
-    "msg": "Você já tem ${MAX_SELLER_CARTS} carrinhos ativos. Finalize ou exclua um antes de restaurar."
-   },
-   {
-    "file": "src/hooks/products/useSellerCarts.helpers.ts",
     "msg": "restore_seller_cart não retornou cart_id"
    },
    {
@@ -180810,7 +180806,7 @@
    },
    {
     "file": "src/lib/external-db/products.ts",
-    "msg": "Catálogo incompleto: timeout no offset ${offset}."
+    "msg": "Catálogo incompleto: timeout ${offset}."
    },
    {
     "file": "src/lib/external-db/rest-native.ts",
@@ -186111,10 +186107,6 @@
    {
     "file": "src/hooks/products/useSellerCarts.helpers.ts",
     "text": "carrinho vazio órfão consumindo o limite de 3 (canCreateCart) e"
-   },
-   {
-    "file": "src/hooks/products/useSellerCarts.helpers.ts",
-    "text": "Payload enxuto: apenas o que a RPC lê. Descarta id/timestamps por design."
    },
    {
     "file": "src/hooks/products/useSellerCarts.ts",
@@ -503229,7 +503221,6 @@
     "Item não encontrado",
     "Não autenticado",
     "Restauração não retornou id do carrinho",
-    "Você já tem ${MAX_SELLER_CARTS} carrinhos ativos. Finalize ou exclua um antes de restaurar.",
     "restore_seller_cart não retornou cart_id"
    ],
    "enums": [
@@ -503261,8 +503252,7 @@
     "de campos do carrinho (notas, status, prazo). Opcional: fixtures e caches",
     "acima do limite da UI e (sem o CHECK de teto) até estourar o int4 no banco.",
     "Validação prévia: garante NOT NULLs de product_name/product_price nos itens",
-    "carrinho vazio órfão consumindo o limite de 3 (canCreateCart) e",
-    "Payload enxuto: apenas o que a RPC lê. Descarta id/timestamps por design."
+    "carrinho vazio órfão consumindo o limite de 3 (canCreateCart) e"
    ],
    "doc": "useSellerCarts.helpers — tipos, constantes, helpers de domínio e data-access extraídos de useSellerCarts.ts (refatoração pura, sem mudança de comportamento)."
   },
@@ -513909,7 +513899,7 @@
     "Catálogo incompleto: limite de segurança de ${HARD_MAX} itens atingido.",
     "Catálogo incompleto: página sem resposta.",
     "Catálogo incompleto: tempo limite atingido após ${products.length} produtos.",
-    "Catálogo incompleto: timeout no offset ${offset}."
+    "Catálogo incompleto: timeout ${offset}."
    ],
    "params": [
     {
@@ -525155,7 +525145,7 @@
   },
   "src/pages/magazine/editorPersistence.ts": {
    "path": "src/pages/magazine/editorPersistence.ts",
-   "lines": 210,
+   "lines": 211,
    "exports": [
     "type EditorPatch",
     "class EditorPersistence"
@@ -588958,10 +588948,115 @@
   }
  },
  "git": {
-  "sha": "54ac38c61a50981730b8e5786a2b314cdc48f11a",
+  "sha": "dae53c8f888f1481d5649eb5986c206150af51da",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "dae53c8",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)",
+    "files": [
+     "package-lock.json",
+     "package.json",
+     "src/components/a11y/AccessibilityProvider.tsx",
+     "src/components/a11y/VisuallyHidden.tsx",
+     "src/components/admin/ImageUploadButton.tsx",
+     "src/components/admin/InlineEditField.tsx",
+     "src/components/admin/SortableItem.tsx",
+     "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
+     "src/components/admin/connections/CredentialCacheMetricsPanel.tsx",
+     "src/components/admin/connections/ErrorDetailsDialog.tsx",
+     "src/components/admin/connections/ExplainModeContext.tsx",
+     "src/components/admin/connections/SmokeTestChecklist.tsx",
+     "src/components/admin/connections/WebhookPlaygroundPanel.tsx",
+     "src/components/admin/products/ProductFormFullscreen.tsx",
+     "src/components/admin/products/ProductFormStepContent.tsx",
+     "src/components/admin/products/image-gallery/useProductImageGallery.ts",
+     "src/components/admin/products/video-gallery/useProductVideoGallery.ts",
+     "src/components/admin/security/SecureUploadManager.tsx",
+     "src/components/admin/suppliers-manager/SupplierAddressTab.tsx",
+     "src/components/admin/suppliers-manager/SupplierBasicTab.tsx",
+     "src/components/admin/suppliers-manager/SupplierFormDialog.tsx",
+     "src/components/auth/PasswordStrengthIndicator.tsx",
+     "src/components/auth/StepUpAuthDialog.tsx",
+     "src/components/cart/CartCompanyPickerDialog.tsx",
+     "src/components/catalog/CatalogToolbar.tsx",
+     "src/components/common/EntityBadge/EntityBadge.tsx",
+     "src/components/expert/ProductLinkRenderer.tsx",
+     "src/components/filters/ExternalCategoryFilter.tsx",
+     "src/components/filters/FilterPanel.tsx",
+     "src/components/filters/FilterSection.tsx",
+     "src/components/filters/filter-panel/FilterSection.tsx",
+     "src/components/filters/filter-panel/sections/SimpleFilters.tsx",
+     "src/components/inventory/StockStatCard.tsx",
+     "src/components/inventory/supplier-reliability/SupplierReliabilityTable.tsx",
+     "src/components/layout/LayoutComponents.tsx",
+     "src/components/layout/PanelComponents.tsx",
+     "src/components/layout/sidebar/SidebarNavGroup.tsx",
+     "src/components/mockup/MockupBeforeAfter.tsx",
+     "src/components/pdf/ProposalSections.tsx",
+     "src/components/pdf/proposal/LogoWithTransparentBg.tsx",
+     "src/components/products/PriceFreshnessBadge.snapshots.test.tsx",
+     "src/components/products/ProductStatusBadge.tsx",
+     "src/components/products/ProductTableView.tsx",
+     "src/components/products/inline-price/QuantityCalculator.tsx",
+     "src/components/products/kit-composition/KitComponentCard.tsx",
+     "src/components/quotes/QuoteItemsTable.tsx",
+     "src/components/replenishments/ReplenishmentCards.tsx",
+     "src/components/search/GlobalSearchHelpers.tsx",
+     "src/components/search/GlobalSearchIdleState.tsx",
+     "src/components/search/__tests__/AdvancedSearch.test.tsx",
+     "src/components/search/__tests__/GlobalSearchIdleStateCrashes.test.tsx",
+     "src/components/search/__tests__/GlobalSearchIdleStateInteractions.test.tsx",
+     "src/components/search/__tests__/VoiceOverlaySections.test.tsx",
+     "src/components/ui/FocusTrap.tsx",
+     "src/components/ui/OptimizedImage.tsx",
+     "src/components/ui/ShortcutsHelpDialog.tsx",
+     "src/components/ui/calendar.tsx",
+     "src/components/ui/timeline.tsx",
+     "src/contexts/OnboardingContext.tsx",
+     "src/contexts/OrganizationContext.test.tsx",
+     "src/contexts/TooltipStyle.test.tsx",
+     "src/hooks/__tests__/replenishment-test-utils.tsx",
+     "src/hooks/__tests__/useCatalogState.unit.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
+     "src/hooks/__tests__/useSellerDiscountLimits.propagation.test.tsx",
+     "src/hooks/bi/useIndustryCategoryTrends.ts",
+     "src/hooks/bi/useIndustryTrends.ts",
+     "src/hooks/customization/useCustomizationCollapsePrefs.ts",
+     "src/hooks/kit-builder/useKitStockValidation.ts",
+     "src/hooks/products/__tests__/useProductsColorsBatch.aggregation.test.tsx",
+     "src/hooks/products/useSellerCarts.helpers.ts",
+     "src/hooks/products/useSimilarProducts.test.tsx",
+     "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
+     "src/hooks/quotes/quoteDraftApply.ts",
+     "src/hooks/quotes/useQuoteBuilderState.test.tsx",
+     "src/hooks/voice/processTranscript.ts",
+     "src/lib/auth/invoke-full-scope.ts",
+     "src/lib/external-db/bridge.ts",
+     "src/lib/external-db/products.ts",
+     "src/lib/intelligence/degradationRegistry.ts",
+     "src/pages/admin/AdminSegurancaAcessoPage.tsx",
+     "src/pages/filters/__tests__/FiltersPage.logic.test.tsx",
+     "src/pages/filters/__tests__/FiltersPage.minStock.test.tsx",
+     "src/pages/filters/__tests__/FiltersPage.sorting.test.tsx",
+     "src/pages/magazine/editorPersistence.ts",
+     "src/pages/products/__tests__/CartNotesInternalOnly.test.ts",
+     "src/pages/products/__tests__/CartNotesLeakGuards.test.tsx",
+     "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
+     "src/tests/AdminStandardRules.test.tsx",
+     "src/tests/AdminStructuralComparison.test.tsx",
+     "src/tests/CatalogSortingIntegration.test.tsx",
+     "src/tests/NavigationStructure.test.tsx",
+     "src/utils/color-image-resolver.ts"
+    ]
+   },
    {
     "sha": "54ac38c",
     "date": "2026-12-03",
@@ -589252,42 +589347,28 @@
      "src/hooks/kit-builder/useKitBuilder.ts",
      "tests/hooks/useKitBuilder-flow.test.tsx"
     ]
-   },
-   {
-    "sha": "8f7fb1a",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(kit): pendências do kit tipadas por categoria com atalho \"Corrigir\" no checklist (#4369)",
-    "files": [
-     "src/components/kit-builder/KitSummary.tsx",
-     "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
-     "src/hooks/kit-builder/useKitBuilder.ts",
-     "src/hooks/kit-builder/wizard-navigation.ts",
-     "src/lib/kit-builder/__tests__/validate-composition.test.ts",
-     "src/lib/kit-builder/types.ts",
-     "src/lib/kit-builder/validate-composition.ts",
-     "src/pages/kit-builder/KitBuilderPage.tsx",
-     "tests/components/kit-builder/KitValidationChecklist.test.tsx",
-     "tests/hooks/useKitBuilder-flow.test.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "package-lock.json",
+    5
+   ],
+   [
+    "package.json",
+    5
+   ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     5
    ],
    [
-    "package-lock.json",
-    4
-   ],
-   [
-    "package.json",
-    4
-   ],
-   [
     "docs/pendencias/_ordem.md",
     4
+   ],
+   [
+    "src/components/cart/CartCompanyPickerDialog.tsx",
+    2
    ],
    [
     ".github/workflows/codeql.yml",
@@ -589302,55 +589383,51 @@
     2
    ],
    [
-    "src/hooks/kit-builder/useKitBuilder.ts",
-    2
-   ],
-   [
-    "tests/hooks/useKitBuilder-flow.test.tsx",
-    2
-   ],
-   [
-    "inventario/estado/banco.json",
+    "src/components/a11y/AccessibilityProvider.tsx",
     1
    ],
    [
-    "inventario/estado/edges.json",
+    "src/components/a11y/VisuallyHidden.tsx",
     1
    ],
    [
-    "inventario/estado/rotas.json",
+    "src/components/admin/ImageUploadButton.tsx",
     1
    ],
    [
-    ".github/workflows/deploy-gates.yml",
+    "src/components/admin/InlineEditField.tsx",
     1
    ],
    [
-    ".github/workflows/gitleaks-history-audit.yml",
+    "src/components/admin/SortableItem.tsx",
     1
    ],
    [
-    "bundle-size-baseline.json",
+    "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
     1
    ],
    [
-    "docs/ci/METRICAS_SEMANAIS.md",
+    "src/components/admin/connections/CredentialCacheMetricsPanel.tsx",
     1
    ],
    [
-    ".release-please-manifest.json",
+    "src/components/admin/connections/ErrorDetailsDialog.tsx",
     1
    ],
    [
-    "CHANGELOG.md",
+    "src/components/admin/connections/ExplainModeContext.tsx",
     1
    ],
    [
-    "docs/pendencias/_decisao-3-migrations-destrutivas-2026-12-02.md",
+    "src/components/admin/connections/SmokeTestChecklist.tsx",
     1
    ],
    [
-    "src/components/ThemeInitializer.test.tsx",
+    "src/components/admin/connections/WebhookPlaygroundPanel.tsx",
+    1
+   ],
+   [
+    "src/components/admin/products/ProductFormFullscreen.tsx",
     1
    ]
   ]

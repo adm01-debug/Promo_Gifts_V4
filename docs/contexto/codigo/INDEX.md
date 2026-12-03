@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `54ac38c61a50981730b8e5786a2b314cdc48f11a` (2026-12-03T09:27:44-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dae53c8f888f1481d5649eb5986c206150af51da` (2026-12-03T19:34:07-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11537 |
 | arquivos_codigo | 5777 |
-| linhas_codigo | 1096641 |
+| linhas_codigo | 1096642 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,7 +601,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52291 nós · 88542 arestas · 2950 comunidades · grafo do commit `54ac38c6`
+- 52291 nós · 88542 arestas · 2950 comunidades · grafo do commit `dae53c8f`
 - comunidades maiores: ref_hooks (874), ref_components (806), vitest (665), react (609), @tanstack/react-query (480), ref_node_child_process (449), ref_types (394), ref_integrations (386), sonner (384), cors.ts (370), nav.ts (335), scripts (317)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -609,8 +609,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (112)
 - docs/qa/05-PROGRESSO.md (31)
-- package.json (26)
-- package-lock.json (20)
+- package.json (27)
+- package-lock.json (21)
 - CHANGELOG.md (13)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (11)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (11)
@@ -1207,6 +1207,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-03 `dae53c8` fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)
 - 2026-12-03 `54ac38c` chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)
 - 2026-12-03 `46a7311` chore: inventário do estado real 2026-W49 (#4275)
 - 2026-12-03 `9bffa3f` chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)
@@ -1221,7 +1222,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `486fc85` docs(db): veredito medido das 3 migrations destrutivas da leva #2984 (#4400)
 - 2026-12-03 `1087b8c` fix(docs): corrige a alçada de desconto e a contagem de specs vazias (#4396)
 - 2026-12-03 `1641e5c` fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)
-- 2026-12-03 `ab98047` docs(pendencias): registra a revalidacao dos 406 P1 contra a main e o banco (#4397)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

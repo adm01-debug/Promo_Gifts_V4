@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "54ac38c61a50981730b8e5786a2b314cdc48f11a",
+  "commit": "dae53c8f888f1481d5649eb5986c206150af51da",
   "branch": "main",
-  "data_commit": "2026-12-03T09:27:44-03:00",
+  "data_commit": "2026-12-03T19:34:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "dae53c8",
+    "data": "2026-12-03",
+    "assunto": "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)"
+   },
    {
     "sha": "54ac38c",
     "data": "2026-12-03",
@@ -126,18 +131,13 @@
     "sha": "ae0ec50",
     "data": "2026-12-01",
     "assunto": "fix(db): tira EXECUTE de authenticated da função de trigger fn_log_price_change (#4376)"
-   },
-   {
-    "sha": "add4814",
-    "data": "2026-12-01",
-    "assunto": "fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)"
    }
   ],
-  "arquivos_mudados_7d": 412,
+  "arquivos_mudados_7d": 422,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 379
+    "mudancas": 396
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -145,35 +145,35 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 154
+    "mudancas": 159
    },
    {
     "pasta": "tests/edge-functions/live",
     "mudancas": 116
    },
    {
+    "pasta": "src/hooks/products",
+    "mudancas": 112
+   },
+   {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
     "mudancas": 112
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 109
-   },
-   {
     "pasta": "src/components/quotes",
-    "mudancas": 105
+    "mudancas": 106
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
     "mudancas": 95
    },
    {
-    "pasta": "src/pages/magazine",
-    "mudancas": 92
+    "pasta": "src/components/inventory",
+    "mudancas": 93
    },
    {
-    "pasta": "src/components/inventory",
-    "mudancas": 91
+    "pasta": "src/pages/magazine",
+    "mudancas": 93
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
@@ -185,15 +185,15 @@
    },
    {
     "pasta": "src/components/mockup",
-    "mudancas": 81
+    "mudancas": 82
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 75
+    "mudancas": 80
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -262,6 +262,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
     "mudancas": 5
    },
@@ -270,11 +274,11 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "arquivo": "src/components/ui/FocusTrap.tsx",
     "mudancas": 4
    },
    {
@@ -290,10 +294,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/pages/kit-builder/useKitBuilderQuote.ts",
     "mudancas": 4
    }
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 234
+    "commits": 235
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 60
+    "commits": 59
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11537,
   "arquivos_codigo": 5777,
-  "linhas_codigo": 1096641,
+  "linhas_codigo": 1096642,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2000,7 +2000,7 @@
   },
   "src/pages": {
    "arquivos": 382,
-   "linhas": 88196
+   "linhas": 88197
   },
   "src/routes": {
    "arquivos": 16,

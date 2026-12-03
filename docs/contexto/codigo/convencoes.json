@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)",
    "chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)",
    "chore: inventário do estado real 2026-W49 (#4275)",
    "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)",
-   "chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)",
-   "chore(ci)(deps): bump github/codeql-action/upload-sarif (#4267)"
+   "chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
