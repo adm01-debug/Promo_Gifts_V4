@@ -5,6 +5,73 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
+
+
+### Features
+
+* **ci:** devolve executor aos 4 E2E de fluxo critico ([#4245](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4245)) ([20f7583](https://github.com/adm01-debug/Promo_Gifts_V4/commit/20f7583e349930a6fac792f33dab9902e0950e5b))
+* **test:** auditoria axe-core do KitOnboardingTour ([#4279](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4279)) ([68ea0e2](https://github.com/adm01-debug/Promo_Gifts_V4/commit/68ea0e20872a2278b5801d29c3c526dd4f38295e))
+
+
+### Bug Fixes
+
+* **a11y:** área de toque de 44px no Kit Maker e legenda na tabela de Revisão ([#4259](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4259)) ([079c7e3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/079c7e33ce46128e3c3e3cba986115d83192a609))
+* **a11y:** armadilha de foco no VoiceSearchOverlay ([#4261](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4261)) ([42b1f26](https://github.com/adm01-debug/Promo_Gifts_V4/commit/42b1f26b2ad576de307a34c71cf85b697a1b4407))
+* **a11y:** foco preso e Escape no tour de boas-vindas do Kit Maker ([#4260](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4260)) ([8ce5b92](https://github.com/adm01-debug/Promo_Gifts_V4/commit/8ce5b92cf076bc050d40a36bfcd0e438dd944d75))
+* **a11y:** FocusTrap entrava em recursão infinita entre as sentinelas ([#4312](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4312)) ([052e528](https://github.com/adm01-debug/Promo_Gifts_V4/commit/052e528a393e84eec780a23ae06fb081ab58e82b))
+* **a11y:** FocusTrap não disputa foco com outra armadilha nem engole o returnFocus ([#4313](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4313)) ([212b4d1](https://github.com/adm01-debug/Promo_Gifts_V4/commit/212b4d1e6341a904a713f165471e0a168b60e052))
+* **a11y:** label no input de quantidade em Estoque ([#4251](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4251)) ([4ea7da7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4ea7da7d338326dd0d32a44de9370d98cdce9e96))
+* **auth:** visitante não consulta tabelas sem permissão (system_settings, reset de senha) ([#4311](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4311)) ([a73f715](https://github.com/adm01-debug/Promo_Gifts_V4/commit/a73f7154daf7e6c1fef28cf325d0be91a73c373a))
+* **ci:** deploy de edge functions pede uma aprovação por run, não por função ([#4382](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4382)) ([b8f6839](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b8f68398bd67d6d6420eb7e8b982126e13998a0b))
+* **ci:** E2E de fluxos críticos recebe as credenciais do usuário E2E ([#4377](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4377)) ([785db33](https://github.com/adm01-debug/Promo_Gifts_V4/commit/785db3354ffa82dd476533f5af2650cfc0e44dfe))
+* **ci:** registra as 8 views SECURITY DEFINER revisadas no gate do linter ([#4246](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4246)) ([110dc34](https://github.com/adm01-debug/Promo_Gifts_V4/commit/110dc341f0a5344b7b28e841a6f19d5d41c631b7))
+* **ci:** repair-only do db-apply-migration.yml não bloqueia mais no preflight ([#4253](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4253)) ([2b8fa7d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/2b8fa7df4f4e40e0fd62cb60174473afbe40320b))
+* **db:** aplica a matriz de transição de status de orçamento no banco ([#4256](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4256)) ([3857da8](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3857da8871edb20d6f2ab47e085bb9bb1447a8a5))
+* **db:** CHECK de order_items.subtotal alinhado ao trigger ([#4257](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4257)) ([f1c01a7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f1c01a7b9e9f82087ca285c387e7e7c0c708efb8))
+* **db:** fn_cron_safe_run para de mascarar falha como sucesso ([#4255](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4255)) ([f334ec4](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f334ec43cbdb112a1cfa16ce032ed805c8e8c84d))
+* **db:** histórico de preço legível por visitante sem login, só nas colunas usadas ([#4304](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4304)) ([3d1d7e1](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3d1d7e1186f965dce6e93f37ae46a26ce91f9ee2))
+* **db:** histórico de preços sem expor custo ao catálogo ([#4258](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4258)) ([6a62371](https://github.com/adm01-debug/Promo_Gifts_V4/commit/6a62371baf4d47242f586eaa82022581e3f9948f))
+* **db:** mudança de papel em user_roles volta a ser auditada ([#4318](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4318)) ([5f435eb](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5f435ebbc3edc83ae2dc74b4b36b646187e75a94))
+* **db:** receive-crm-callback reprocessa retry do CRM após erro transiente ([#4283](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4283)) ([5fb71fe](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5fb71fefb9125bc5cef37c1e0a7f5455961f632d))
+* **db:** recibo da migration 20261128120000 atualizado para aplicada ([#4281](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4281)) ([b811fe3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b811fe318efc2f0589376ee6200c11486ac27a3c))
+* **db:** registra no ledger a guarda admin das 6 RPCs analíticas ([#4293](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4293)) ([b7c417e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b7c417e8b8a6e3ed777daca39f1df91c4e75d4a7))
+* **db:** tira EXECUTE de authenticated da função de trigger fn_log_price_change ([#4376](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4376)) ([ae0ec50](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ae0ec50399cc10805236757404af942bc598d021))
+* **db:** trigger de supplier_products_raw não descarta mais update de estoque/site ([#4373](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4373)) ([345d1df](https://github.com/adm01-debug/Promo_Gifts_V4/commit/345d1df89e7c307bad85421a25f4b3020f2300d4))
+* **deps:** cross-spawn 7.1.2 corrige alerta crítico que travava o CI ([#4324](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4324)) ([088dfe9](https://github.com/adm01-debug/Promo_Gifts_V4/commit/088dfe9955c2e6271e2440b2ea487190611c984f))
+* **deps:** sobe o override de minimatch para ^11.0.8 e zera o npm audit ([#4388](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4388)) ([82aaacf](https://github.com/adm01-debug/Promo_Gifts_V4/commit/82aaacf3bcfa244c2b56487b83796579d16259f9))
+* **docs:** corrige a alçada de desconto e a contagem de specs vazias ([#4396](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4396)) ([1087b8c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1087b8caaadf9eef43542a29b709e023f69636fc))
+* **e2e:** montagem completa do kit escolhe itens com medidas conhecidas ([#4379](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4379)) ([add4814](https://github.com/adm01-debug/Promo_Gifts_V4/commit/add4814062427767550eb07ca31c74e80fd63c06))
+* **e40:** normaliza RETURNS public.* no filtro de drift ([#4240](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4240)) ([86cd556](https://github.com/adm01-debug/Promo_Gifts_V4/commit/86cd556c387cd0f35381653217e706ea7e0060f4))
+* **edge-fn:** contexto da chave por requisição, sem variável global ([#4335](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4335)) ([9cd6d2e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/9cd6d2ed8fc28e9349701cee89d90d7133923d09))
+* **edge-fn:** fetchWithBreaker bloqueia SSRF e revalida cada redirect ([#4320](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4320)) ([82561ac](https://github.com/adm01-debug/Promo_Gifts_V4/commit/82561ac029ae2577b5f44c773b097e2c38d0931b))
+* **edge:** resposta de erro nao vaza a URL do webhook e campo ausente vira 400 ([#4389](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4389)) ([2bebb8f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/2bebb8f66bf0428630bd3b3a5f046c7a5f298d3c))
+* **kit-builder:** confete do Kit Maker dispara só na transição para válido ([#4277](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4277)) ([ed8199f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ed8199fe93f573d93b551fd64061baeb276f5ae7))
+* **kit:** arredonda preço do kit em centavos por linha como o servidor ([#4370](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4370)) ([6af3771](https://github.com/adm01-debug/Promo_Gifts_V4/commit/6af3771ec130caffaa01103cb800adda1e95606f))
+* **kit:** confirmar personalização do kit sem falso sucesso ([#4368](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4368)) ([0c77156](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0c77156343f2ea8223943c2846a6b74da64a1f5e))
+* **kit:** itens do Kit Builder carregam as páginas do catálogo em paralelo ([#4378](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4378)) ([ec294f7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ec294f7784e62119e0e6b12186ebbba4af9a162c))
+* **kit:** pendências do kit tipadas por categoria com atalho "Corrigir" no checklist ([#4369](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4369)) ([8f7fb1a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/8f7fb1a87bd5f67b09c5180f02f218ad2fe0b3ab))
+* **kit:** personalização sem preço não vira R$ 0 no total do kit ([#4338](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4338)) ([ade497f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ade497fbeff41cdb3ce4716a3565a3d1669b5123))
+* **kit:** preço do kit usa só sale_price, sem fallback para base_price ([#4322](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4322)) ([cf3cbd3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/cf3cbd3c9fee16c736bcde6c93b53bec6855e5cd))
+* **kit:** servidor confere encaixe, peso e pedido mínimo do orçamento de kit ([#4327](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4327)) ([abd5eba](https://github.com/adm01-debug/Promo_Gifts_V4/commit/abd5eba103924720fd185f19d0708f9c3eeff7e7))
+* **kit:** unifica a condicao de "personalizacao concluida" na tela do kit ([#4390](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4390)) ([8490f69](https://github.com/adm01-debug/Promo_Gifts_V4/commit/8490f69b7c430b4cfcbece55cbbf7dcd6bb41fed))
+* **magazine:** escrita em revistas só pelas RPCs v2 (contrato RPC-only) ([#4332](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4332)) ([b477f34](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b477f349aa1f3bce8774f7116ec45ad09c30d988))
+* **mockup:** dono não aprova o próprio mockup no banco; deleted_at e índice por cliente ([#4330](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4330)) ([b346ca4](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b346ca4b4335692d326799f86dcce8092f354b58))
+* **orders:** total do pedido soma o subtotal de cada linha ([#4314](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4314)) ([c1ce742](https://github.com/adm01-debug/Promo_Gifts_V4/commit/c1ce74283eb79a508c763a310ff876beee0980bc))
+* **quotes:** bloqueia exclusão de orçamento aprovado ou convertido no banco ([#4321](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4321)) ([127939b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/127939bd1648ef24414f0e34fc0f47f609b10797))
+* **security:** authenticated deixa de ler integration_credentials.secret_value ([#4315](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4315)) ([0027393](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0027393a528d0b9e9598964f8dc54c395a9f7274))
+* **security:** baseline de policies reflete o contrato RPC-only da revista ([#4359](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4359)) ([4c2a266](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4c2a266f11d0c3e16700aac2b580910c48e561f4))
+* **security:** baselines da leitura anon de price_history + recibos E15 de 2026-12-01 ([#4310](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4310)) ([5381ccf](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5381ccf79cee0537f84590886404c148a619c9b0))
+* **security:** baselines de policy e anon com price_history ([#4302](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4302)) ([f0c0ef5](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f0c0ef5e4b5e7edfd05d6296d8da762b2539f1b9))
+* **security:** mascara e-mail, CPF e telefone em log-safety.ts ([#4282](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4282)) ([1ed26c2](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1ed26c29f9d4250267b6c19f29770afdaee404cc))
+* **security:** PDF de proposta sai por link assinado e art-files deixa de ser lido por anônimo ([#4317](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4317)) ([49635d7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/49635d7b189f61da622f44de31315957d8d7ecbc))
+* **security:** remove pg_temp do search_path das funcoes mcp_kv_* ([#4239](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4239)) ([4836c28](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4836c28b2913a324c91de58f5ccd6629462c9e6a))
+* **security:** revoga EXECUTE de authenticated em zapp_catalog_stats ([#4319](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4319)) ([bfb7204](https://github.com/adm01-debug/Promo_Gifts_V4/commit/bfb7204dd95563167e62b1a1b03e24cf7366066b))
+* **simulation:** guarda de hidratação em useSimulatorPreferences ([#4278](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4278)) ([ffef837](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ffef837a785a208a710eb1c1a36c5f6d693e7857))
+* **stock:** sync SPOT falha quando o bronze está velho em vez de carimbar agora ([#4328](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4328)) ([bdadb4a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/bdadb4a2aaf0d35d502b4491c37a3b7982afc8ef))
+* **test:** reabilita SidebarFocusVisible.test.ts ([#4280](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4280)) ([23dcd58](https://github.com/adm01-debug/Promo_Gifts_V4/commit/23dcd58e95fd9deaec2a0776452581cd46b5c834))
+* **ui:** resgata 4 correcoes de PRs fechadas sem merge ([#4406](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4406)) ([1641e5c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1641e5c2e472bc91a0bb2d70d02837be3aff23ea))
+
 ## [1.25.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.24.0...gifts-store-v1.25.0) (2026-11-29)
 
 
