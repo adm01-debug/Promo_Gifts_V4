@@ -221,8 +221,7 @@ export async function fetchPromobrindProducts(options?: {
           if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
             if (options?.requireComplete) {
               throw new Error(
-                `Catálogo incompleto: ${MAX_CONSECUTIVE_ERRORS} timeouts consecutivos no offset ${offset}.`,
-                { cause: err },
+                `Catálogo incompleto: ${MAX_CONSECUTIVE_ERRORS} timeouts consecutivos no offset ${offset}.`, { cause: err },
               );
             }
             logger.warn(
@@ -260,7 +259,7 @@ export async function fetchPromobrindProducts(options?: {
             consecutiveErrors++;
             if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
               if (options?.requireComplete) {
-                throw new Error(`Catálogo incompleto: timeout no offset ${offset}.`, { cause: fallbackErr });
+                throw new Error(`Catálogo incompleto: timeout ${offset}.`, { cause: fallbackErr });
               }
               logger.warn(
                 `[external-db] Stopping pagination (fallback) at offset=${offset}. Got ${products.length} products.`,
