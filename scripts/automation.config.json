@@ -1801,6 +1801,36 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-actions-policy-guard",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-actions-policy.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-actions-policy.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Validador estatico de politica de Actions: confere permissoes, pinagem de actions e uso de secrets nos workflows. Roda como passo do job Static checks (.github/workflows/static-checks.yml) e nao como operacao do dispatcher."
+    },
+    {
+      "id": "legacy-cron-failure-check",
+      "kind": "legacy",
+      "files": [
+        "scripts/cron-failure-check.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/cron-failure-check.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Checagem somente-leitura de cron.job_run_details: avisa quando um job de pg_cron esta falhando ou parou de rodar. Referencia literal: .github/workflows/cron-failure-report.yml (cron a cada 6h + dispatch). Existe porque spot-stock-fast-sync (jobid 265) falhava de hora em hora desde 2026-12-01 e nada no repositorio lia cron.job_run_details. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-79f5f68eacdb5992",
       "kind": "legacy",
       "files": [
@@ -4773,6 +4803,21 @@
         "manual"
       ],
       "reason": "Gate Q05: reduz supabase/migrations ao estado final de policy por tabela sensivel (.security/sensitive-tables-rls.json) e falha se RLS estiver desligado ou se alguma policy de SELECT/escrita alcancar anon sem declaracao. Cobre os testes P0 de orders/companies. Referencias literais: package.json:scripts (check:sensitive-rls), .github/workflows/deploy-gates.yml (Gate Q05 - RLS de tabelas sensiveis)."
+    },
+    {
+      "id": "legacy-secdef-search-path-safety",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-secdef-search-path-safety.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-secdef-search-path-safety.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts (check:secdef-search-path), .github/workflows/ci-security-drift.yml. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
