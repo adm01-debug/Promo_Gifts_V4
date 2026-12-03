@@ -3070,6 +3070,7 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | `20261201105600` | `20261201105600_revoke_authenticated_execute_fn_log_price_change.sql` | `18ffc9370c856b6cb2baeeff55aacd11f52e0f9e26d638be9ed7d5d721ab518c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201105600`) após merge da PR. A `20261201000849` deixou `fn_log_price_change()` SECURITY DEFINER com `GRANT EXECUTE ... TO authenticated`; o lint 0029 derruba o Supabase Linter Gate na main. REVOKE de PUBLIC/anon/authenticated, `service_role` mantém. Trigger não confere EXECUTE ao disparar: em Postgres 17 descartável, UPDATE de `products.sale_price` como `authenticated` segue gravando em `price_history` depois do REVOKE; rollback devolve o EXECUTE. |
 
 HEAD
+HEAD
 ## 2026-12-02 — Veredito medido das 2 migrations de performance de 2026-10-22
 
 Reavaliadas contra produção em 2026-12-02 (somente leitura) e, onde precisou, contra réplica
