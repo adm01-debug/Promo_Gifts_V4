@@ -3071,6 +3071,7 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 
 HEAD
 HEAD
+HEAD
 ## 2026-12-02 — Veredito medido das 2 migrations de performance de 2026-10-22
 
 Reavaliadas contra produção em 2026-12-02 (somente leitura) e, onde precisou, contra réplica
