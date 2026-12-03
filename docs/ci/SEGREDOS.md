@@ -135,7 +135,7 @@ Não precisam de entrada na tabela acima; estão no allowlist de `check-secrets-
 | Segredo | Motivo do allowlist |
 |---|---|
 | `PGPORT` | Fallback hardcoded: `${{ secrets.PGPORT \|\| '5432' }}` — porta padrão 5432 usada se ausente |
-| `BRANCH_PROTECTION_READ_TOKEN` | Fallback: `${{ secrets.BRANCH_PROTECTION_READ_TOKEN \|\| github.token }}` |
+| `BRANCH_PROTECTION_READ_TOKEN` | Fallback: `${{ secrets.BRANCH_PROTECTION_READ_TOKEN \|\| github.token }}`. Usado sem fallback no job `actions-policy-guard` (`required-checks-guard.yml`), que lê `/actions/permissions` — `github.token` não tem `administration: read`; sem o segredo o gate resolve `inconclusive` (exit 2) e o job emite `::warning::` em vez de falhar |
 | `LHCI_GITHUB_APP_TOKEN` | Gate 4 opcional (Lighthouse) — allowlistado também em check-workflow-contracts |
 
 ---

@@ -198,17 +198,40 @@ Deno.serve(async (req) => {
         return json({ error: "challenge_failed" }, 500);
       }
 
-      // Envia OTP por e-mail (best-effort)
+      // Envia OTP por e-mail.
+      //
+      // NÃO é best-effort: se o e-mail não sai, o usuário não tem como
+      // confirmar, e dizer que saiu é pior que falhar. Até 2026-12-02 este
+      // bloco mandava `{templateName, recipientEmail, idempotencyKey,
+      // templateData}` — nomes de campo que o contrato
+      // `send-transactional-email` não tem — então `parseContract` recusava com
+      // 400 e o OTP nunca era enviado. E o `catch` abaixo não pegava nada:
+      // `functions.invoke` resolve com `{ error }` em resposta não-2xx, sem
+      // lançar, então `emailDispatched` ficava `true` e o audit gravava
+      // `email_dispatched: true` para um e-mail que nunca existiu.
+      //
+      // Agora: shape do contrato (v2, estrito), `accept-version: 2` para sair
+      // da v1 vencida (sunset 2026-10-31), e o `{ error }` do retorno é
+      // conferido como falha de verdade.
       let emailDispatched = true;
       try {
-        await admin.functions.invoke("send-transactional-email", {
-          body: {
-            templateName: "step-up-otp",
-            recipientEmail: user.email,
-            idempotencyKey: `stepup-${row.challenge_id}`,
-            templateData: { otp: row.otp_plain, action, expiresInMinutes: 5 },
+        const { error: emailError } = await admin.functions.invoke(
+          "send-transactional-email",
+          {
+            headers: { "accept-version": "2" },
+            body: {
+              event_type: "step_up_otp",
+              recipient_email: user.email,
+              idempotency_key: row.challenge_id,
+              data: {
+                otp: row.otp_plain,
+                action,
+                expires_in_minutes: 5,
+              },
+            },
           },
-        });
+        );
+        if (emailError) throw emailError;
       } catch (_) {
         emailDispatched = false;
         await audit({
@@ -235,6 +258,15 @@ Deno.serve(async (req) => {
         challenge_id: row.challenge_id,
         metadata: { email_dispatched: emailDispatched },
       });
+
+      // Sem e-mail não existe desafio: o código só chega por ali. Devolver 200
+      // aqui deixava o usuário olhando uma tela de "digite o código" para um
+      // código que nunca foi enviado. 503 porque é indisponibilidade do envio,
+      // não erro do pedido — o cliente pode tentar de novo. O desafio criado
+      // expira em 5 minutos sozinho.
+      if (!emailDispatched) {
+        return json({ error: "otp_email_dispatch_failed" }, 503);
+      }
 
       return json({ challenge_id: row.challenge_id, expires_at: row.expires_at });
     }

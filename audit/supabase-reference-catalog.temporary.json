@@ -365,6 +365,14 @@
   "exceptions": [
     {
       "kind": "rpc",
+      "name": "fn_revoke_sessions_on_deactivate",
+      "file": "supabase/functions/manage-users/index.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql (SECURITY DEFINER com search_path fixo; exige is_supervisor_or_above(_caller), recusa _user_id = _caller e levanta target_still_active se o alvo ainda esta ativo) e chamada pela edge manage-users quando is_active passa a false. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
       "name": "fn_dev_ops_infra_telemetry",
       "file": "src/hooks/admin/useOpsInfraTelemetry.ts",
       "occurrences": 1,
