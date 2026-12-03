@@ -20,6 +20,16 @@ interface GeoBlockingSettings {
 const MISSING_SETTING_MESSAGE =
   'A configuracao "geo_blocking" nao existe em security_settings: a tela mostra o padrao e nada e salvo.';
 
+/** Lê `setting_value` (JSONB) sem asserção de tipo: devolve null se o formato não for o esperado. */
+function parseSettings(value: unknown): GeoBlockingSettings | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const record = Object.fromEntries(Object.entries(value));
+  const { enabled, mode } = record;
+  if (typeof enabled !== 'boolean') return null;
+  if (mode !== 'blacklist' && mode !== 'whitelist') return null;
+  return { enabled, mode };
+}
+
 export function useGeoBlocking() {
   const { user } = useAuth();
   const [countries, setCountries] = useState<AllowedCountry[]>([]);
@@ -82,14 +92,13 @@ export function useGeoBlocking() {
       setCountries(countriesRes.data || []);
 
       if (settingsRes.error) throw settingsRes.error;
-      if (settingsRes.data) {
-        const stored = settingsRes.data.setting_value;
-        if (stored && typeof stored === 'object') {
-          setSettings({ ...settings, ...stored });
-        }
-        setLoadError(null);
-      } else {
+      const stored = settingsRes.data?.setting_value;
+      const parsed = parseSettings(stored);
+      if (!parsed) {
         setLoadError(MISSING_SETTING_MESSAGE);
+      } else {
+        setSettings(parsed);
+        setLoadError(null);
       }
     } catch (error) {
       logger.error('Error fetching geo blocking data:', error);
