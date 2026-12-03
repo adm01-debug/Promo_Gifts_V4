@@ -1639,6 +1639,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261201060003` | `ceacf09c15f7be7bceceff86896290e65566c15e10c23ce955ee75d2d4697c6a` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-12-01 06:49:24 UTC | job post-check da run 46593345978 confirmou a version no ledger | aplicada |
 | `20261201060004` | `c0bc042f3aad342a2c22168725e84a47879485c0dfa143c6a47828d11921d069` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-12-01 06:53:28 UTC | job post-check da run 46593690332 confirmou a version no ledger | aplicada |
 | `20261201090001` | `dcf25546353a3913064a9991e59b3d08235fc731d2daa48b93602584c9ac7d89` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por adm01-debug) | E15 | 2026-12-01 09:46:00 UTC | job post-check da run 46619551444 confirmou a version no ledger | aplicada |
+| `20261201105600` | `18ffc9370c856b6cb2baeeff55aacd11f52e0f9e26d638be9ed7d5d721ab518c` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug (dono, aprovado no chat em 01/12)) | E15 | 2026-12-01 12:19:52 UTC | job post-check da run 46644399973 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 O ledger canônico registra `20260426200011`, `20260426200348` e
@@ -3067,3 +3068,15 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261201105600` | `20261201105600_revoke_authenticated_execute_fn_log_price_change.sql` | `18ffc9370c856b6cb2baeeff55aacd11f52e0f9e26d638be9ed7d5d721ab518c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201105600`) após merge da PR. A `20261201000849` deixou `fn_log_price_change()` SECURITY DEFINER com `GRANT EXECUTE ... TO authenticated`; o lint 0029 derruba o Supabase Linter Gate na main. REVOKE de PUBLIC/anon/authenticated, `service_role` mantém. Trigger não confere EXECUTE ao disparar: em Postgres 17 descartável, UPDATE de `products.sale_price` como `authenticated` segue gravando em `price_history` depois do REVOKE; rollback devolve o EXECUTE. |
+
+## 2026-12-02 — Veredito medido das 2 migrations de performance de 2026-10-22
+
+Reavaliadas contra produção em 2026-12-02 (somente leitura) e, onde precisou, contra réplica
+PostgreSQL 16.15. Evidência completa em
+`docs/pendencias/_decisao-3-migrations-destrutivas-2026-12-02.md`. Nenhuma das duas deve ser
+aplicada; ficam registradas aqui para nenhuma sessão futura tentar.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261022100010` | `20261022100010_perf_rls_auth_uid_wrapper.sql` | `8ff71060a255026b55cfd1a7bbd817b7a0de05b79aac68a2b2d8a3d766a35ac7` | obsoleta — NÃO APLICAR. O problema que ela ataca não existe mais: `pg_policies` em produção tem **0** policies com `auth.uid()` cru fora de um `SELECT` (610 usam a função, 476 na forma `( SELECT ( SELECT auth.uid() AS uid) AS uid)`, de 1005 policies). E a forma já presente entrega o ganho: em réplica PostgreSQL 16.15, tabela de 20 mil linhas com RLS, `using (owner = auth.uid())` gera `Filter: (owner = (NULLIF(current_setting(...))::uuid))` — avaliação por linha — enquanto `using (owner = (select (select auth.uid())))` gera `InitPlan 1`, `InitPlan 2` e `Filter: (owner = $1)` — uma vez por query. Aplicar seria 50 `ALTER POLICY` em 24 tabelas para ganho zero medível. O trabalho do agente autor não foi perdido: foi resolvido por outro caminho. |
+| `20261022100011` | `20261022100011_perf_drop_unused_indexes.sql` | `19392e733d888cb4147bf5ccaace6007d99f4b7870eb8d7c1eaa7b07cf90670d` | obsoleta — NÃO APLICAR, causaria regressão. Ela derrubaria `idx_sds_variant_id`, que hoje tem **3.501 varreduras** em `pg_stat_user_indexes` (26 MB, `stock_daily_summary`), e `idx_snapshots_captured_at`, com 14. A leitura é confiável: `pg_stat_database.stats_reset` é NULL, os contadores nunca foram zerados. Dos 13 índices nomeados, **7 já não existem** (derrubados por outro caminho) e só 4 estão de fato sem uso: `idx_product_relationships_canonical_pair` (18 MB), `idx_pi_content_hash` (6.592 kB), `idx_product_images_product_type_active` (6.224 kB) e `idx_stock_snapshots_supplier_branch_id` (1.736 kB) — **~32 MB**, não os 840 MB do cabeçalho dela, porque os índices grandes de `stock_snapshots` já foram removidos. Se o espaço importar, migration nova só com esses 4. O sha256 desta linha é o do arquivo no repo em 2026-12-02; o cabeçalho original da migration já avisava "confirm with DBA before applying" e ninguém confirmou. |

@@ -50,4 +50,72 @@ describe('ThemeInitializer', () => {
       expect(themePresets.applyRadius).toHaveBeenCalledWith(14);
     });
   });
+
+  /**
+   * Resgatado da PR #1293, fechada sem merge. O handler de `storage` em
+   * ThemeInitializer.tsx:40-53 é o que faz o tema escolhido numa aba valer nas
+   * outras, e não tinha NENHUM teste: a própria PR documentava que ele já havia
+   * ficado silenciosamente quebrado uma vez. Sem cobertura, quebra de novo sem
+   * ninguém ver — a tela só não troca de cor na outra aba.
+   */
+  it('cross-tab sync: aplica o tema recebido por storage event', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    vi.mocked(themePresets.loadThemeConfig).mockReturnValue({
+      presetId: 'corporate',
+      radius: 14,
+      mode: 'dark',
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    render(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      <ThemeContext.Provider value={{ actualTheme: 'dark' } as any}>
+        <ThemeInitializer />
+      </ThemeContext.Provider>,
+    );
+
+    // Limpa o que o efeito de montagem chamou, para a asserção falar só do
+    // storage event.
+    await waitFor(() => expect(themePresets.applyThemePreset).toHaveBeenCalled());
+    vi.clearAllMocks();
+
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: themePresets.STORAGE_KEY,
+        newValue: JSON.stringify({ presetId: 'neon-pulse', radius: 8, mode: 'dark' }),
+      }),
+    );
+
+    await waitFor(() => {
+      expect(themePresets.applyThemePreset).toHaveBeenCalledWith('neon-pulse', 'dark');
+      expect(themePresets.applyRadius).toHaveBeenCalledWith(8);
+    });
+  });
+
+  it('cross-tab sync: ignora evento de outra chave e payload malformado', async () => {
+    render(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      <ThemeContext.Provider value={{ actualTheme: 'dark' } as any}>
+        <ThemeInitializer />
+      </ThemeContext.Provider>,
+    );
+    await waitFor(() => expect(themePresets.applyThemePreset).toHaveBeenCalled());
+    vi.clearAllMocks();
+
+    // Outra chave do localStorage não pode mexer no tema.
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'outra-chave', newValue: '{"presetId":"x"}' }),
+    );
+    // JSON inválido na chave certa não pode derrubar o app (o handler tem catch).
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: themePresets.STORAGE_KEY, newValue: '{nao-e-json' }),
+    );
+    // newValue nulo (item removido) também é ignorado.
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: themePresets.STORAGE_KEY, newValue: null }),
+    );
+
+    expect(themePresets.applyThemePreset).not.toHaveBeenCalled();
+    expect(themePresets.applyRadius).not.toHaveBeenCalled();
+  });
 });

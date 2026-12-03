@@ -41,6 +41,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   formatCurrency,
   getKitItemLineId,
+  isPersonalizationConfigured,
   type KitBox,
   type KitItem,
   type KitItemPersonalization,
@@ -1060,6 +1061,7 @@ interface PersonalizationTarget {
   quantity: number;
 }
 
+
 /** Read-only projection of the left-hand target list — no new domain data. */
 function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarget[] }) {
   return (
@@ -1069,13 +1071,10 @@ function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarg
       </CardHeader>
       <CardContent className="space-y-2">
         {targets.map((target) => {
-          const configured =
-            target.personalization.enabled &&
-            Boolean(target.personalization.techniqueId) &&
-            Number.isFinite(target.personalization.estimatedPrice) &&
-            (target.personalization.estimatedPrice ?? 0) > 0 &&
-            Number.isFinite(target.personalization.totalPrice) &&
-            target.personalization.pricedQuantity === target.quantity;
+          const configured = isPersonalizationConfigured(
+            target.personalization,
+            target.quantity,
+          );
           // FT-107: estado inválido — técnica selecionada mas preço retornou 0 ou negativo
           const invalid =
             target.personalization.enabled &&
@@ -1304,12 +1303,10 @@ export function PersonalizationConfig({
               </CardHeader>
               <CardContent className="space-y-2">
                 {targets.map((target) => {
-                  const configured =
-                    target.personalization.enabled &&
-                    Boolean(target.personalization.techniqueId) &&
-                    Number.isFinite(target.personalization.estimatedPrice) &&
-                    Number.isFinite(target.personalization.totalPrice) &&
-                    target.personalization.pricedQuantity === target.quantity;
+                  const configured = isPersonalizationConfigured(
+                    target.personalization,
+                    target.quantity,
+                  );
                   return (
                     <button
                       key={target.key}

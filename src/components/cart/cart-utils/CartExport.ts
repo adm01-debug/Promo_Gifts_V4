@@ -84,8 +84,13 @@ export function exportCartToCSV(cart: SellerCart): void {
 }
 
 export async function exportCartToPDF(cart: SellerCart): Promise<void> {
-  const { default: jsPDF } = await import('jspdf');
-  const { default: autoTable } = await import('jspdf-autotable');
+  // Os dois chunks são independentes: em série, o segundo só começa a baixar
+  // depois do primeiro terminar. Em paralelo, o PDF abre mais rápido na
+  // primeira exportação da sessão. Resgatado da PR #1075.
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
 
   const doc = new jsPDF();
   const total = cart.items.reduce(
