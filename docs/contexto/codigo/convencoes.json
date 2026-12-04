@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)",
+   "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)",
    "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)",
    "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)",
-   "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)",
-   "docs(test): atualiza o estado real da suite P0 (#4433)",
-   "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)"
+   "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

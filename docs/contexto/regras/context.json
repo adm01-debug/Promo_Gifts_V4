@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "920ade3e3aebba3258418a563019b39c8cbcc6e4",
+  "sha": "a8df72aa15cbd0267ac365d61dd7be226be064c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 10:59 UTC",
+  "generated_at": "2026-12-04 14:44 UTC",
   "files_total": 11530,
   "code_files": 9431,
-  "code_lines": 1341049
+  "code_lines": 1341076
  },
  "version": "1.3.2",
- "facts_hash": "e2f6f62e1a567c35",
+ "facts_hash": "9bd5b85dbf4caa1e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161522,7 +161522,7 @@
   {
    "module": "scripts",
    "files": 308,
-   "lines": 68168,
+   "lines": 68172,
    "tables": [
     "a",
     "b",
@@ -163636,7 +163636,7 @@
   {
    "module": "supabase/migrations",
    "files": 3186,
-   "lines": 234631,
+   "lines": 234650,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163735,7 +163735,7 @@
   {
    "module": "supabase/rollbacks",
    "files": 205,
-   "lines": 8489,
+   "lines": 8493,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -462325,7 +462325,7 @@
   },
   "scripts/check-quote-rpc-canonical-readiness.mjs": {
    "path": "scripts/check-quote-rpc-canonical-readiness.mjs",
-   "lines": 212,
+   "lines": 216,
    "env": [
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_PROJECT_REF",
@@ -564220,12 +564220,12 @@
   },
   "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql": {
    "path": "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
-   "lines": 348,
+   "lines": 354,
    "uses_service_role": true
   },
   "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql": {
    "path": "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
-   "lines": 140,
+   "lines": 153,
    "uses_service_role": true
   },
   "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql": {
@@ -565094,7 +565094,7 @@
   },
   "supabase/rollbacks/20261202143000_rollback.sql": {
    "path": "supabase/rollbacks/20261202143000_rollback.sql",
-   "lines": 51,
+   "lines": 55,
    "uses_service_role": true
   },
   "supabase/rollbacks/20261202144500_rollback.sql": {
@@ -591316,10 +591316,35 @@
   }
  },
  "git": {
-  "sha": "920ade3e3aebba3258418a563019b39c8cbcc6e4",
+  "sha": "a8df72aa15cbd0267ac365d61dd7be226be064c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "a8df72a",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)",
+    "files": [
+     ".security/policies-baseline.json",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+     "scripts/check-quote-rpc-canonical-readiness.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+     "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
+     "supabase/rollbacks/20261202143000_rollback.sql",
+     "tests/fixtures/quote-rpc-readiness-hardened.json"
+    ]
+   },
+   {
+    "sha": "3145d3c",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md"
+    ]
+   },
    {
     "sha": "920ade3",
     "date": "2026-12-04",
@@ -591786,55 +591811,40 @@
      "docs/pendencias/_ordem.md",
      "src/lib/kit-builder/personalization-status.ts"
     ]
-   },
-   {
-    "sha": "1641e5c",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)",
-    "files": [
-     "src/components/ThemeInitializer.test.tsx",
-     "src/components/admin/OwnershipRepairDialog.tsx",
-     "src/components/admin/connections/DataSourceDebugTab.tsx",
-     "src/components/cart/CartCompanyPickerDialog.tsx",
-     "src/components/cart/cart-utils/CartExport.ts"
-    ]
-   },
-   {
-    "sha": "ab98047",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "docs(pendencias): registra a revalidacao dos 406 P1 contra a main e o banco (#4397)",
-    "files": [
-     "docs/pendencias/_ordem.md",
-     "docs/pendencias/_p1-revalidado-2026-12-02.md"
-    ]
    }
   ],
   "hot_files": [
    [
-    "package.json",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     5
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    5
+   ],
+   [
+    "package.json",
+    5
    ],
    [
     "package-lock.json",
     4
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    3
-   ],
-   [
     "docs/coordenacao/conflitos-semanticos.md",
     3
    ],
    [
-    "docs/pendencias/_ordem.md",
-    3
+    "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
+    2
+   ],
+   [
+    "supabase/rollbacks/20261202143000_rollback.sql",
+    2
    ],
    [
     "src/components/quotes/QuoteItemsTable.tsx",
@@ -591877,20 +591887,12 @@
     2
    ],
    [
-    "src/components/cart/CartCompanyPickerDialog.tsx",
-    2
-   ],
-   [
     ".github/workflows/codeql.yml",
     2
    ],
    [
-    "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/QuoteTotalsSummary.tsx",
-    1
+    "docs/pendencias/_ordem.md",
+    2
    ]
   ]
  }

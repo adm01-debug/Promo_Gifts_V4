@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "920ade3e3aebba3258418a563019b39c8cbcc6e4",
+  "commit": "a8df72aa15cbd0267ac365d61dd7be226be064c3",
   "branch": "main",
-  "data_commit": "2026-12-04T07:54:07-03:00",
+  "data_commit": "2026-12-04T11:38:47-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "a8df72a",
+    "data": "2026-12-04",
+    "assunto": "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)"
+   },
+   {
+    "sha": "3145d3c",
+    "data": "2026-12-04",
+    "assunto": "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)"
+   },
    {
     "sha": "920ade3",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "42bf05b",
     "data": "2026-12-03",
     "assunto": "chore: ratchet semanal — baselines melhoraram (#4264)"
-   },
-   {
-    "sha": "b6f2723",
-    "data": "2026-12-03",
-    "assunto": "chore(ci): métricas semanais 2026-W49 (#4262)"
-   },
-   {
-    "sha": "e01d363",
-    "data": "2026-12-03",
-    "assunto": "chore(main): release gifts-store 1.26.0 (#4241)"
    }
   ],
-  "arquivos_mudados_7d": 500,
+  "arquivos_mudados_7d": 502,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 113
+    "mudancas": 114
    },
    {
     "pasta": "src/hooks/products",
@@ -199,19 +199,19 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 113
+    "mudancas": 114
    },
    {
     "arquivo": "package.json",
     "mudancas": 28
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 22
-   },
-   {
     "arquivo": "package-lock.json",
     "mudancas": 21
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 20
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -246,16 +246,16 @@
     "mudancas": 10
    },
    {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+    "mudancas": 8
+   },
+   {
     "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     "mudancas": 8
    },
    {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 8
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    "mudancas": 6
    },
    {
     "arquivo": ".github/workflows/deploy-gates.yml",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11598,
   "arquivos_codigo": 5802,
-  "linhas_codigo": 1100818,
+  "linhas_codigo": 1100822,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1364,7 +1364,7 @@
   },
   "scripts/check-quote-rpc-canonical-readiness.mjs": {
    "arquivos": 1,
-   "linhas": 212
+   "linhas": 216
   },
   "scripts/check-removed-phrases.mjs": {
    "arquivos": 1,

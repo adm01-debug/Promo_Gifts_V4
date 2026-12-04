@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `920ade3e3aebba3258418a563019b39c8cbcc6e4` (2026-12-04T07:54:07-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a8df72aa15cbd0267ac365d61dd7be226be064c3` (2026-12-04T11:38:47-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11598 |
 | arquivos_codigo | 5802 |
-| linhas_codigo | 1100818 |
+| linhas_codigo | 1100822 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,16 +601,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52452 nós · 88904 arestas · 2916 comunidades · grafo do commit `920ade3e`
-- comunidades maiores: vitest (932), ref_components (930), ref_integrations (676), ref_node_child_process (508), ref_lib (503), ref_hooks (485), @tanstack/react-query (398), ref_types (377), ref_node_fs (374), react-router-dom (341), sonner (328), scripts (319)
+- 52453 nós · 88905 arestas · 2853 comunidades · grafo do commit `a8df72aa`
+- comunidades maiores: vitest (1282), ref_components (854), ref_integrations (615), ref_lib (535), ref_node_child_process (528), @tanstack/react-query (452), sonner (399), nav.ts (369), ref_types (359), ref_node_fs (347), react (341), ref_utils (327)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (113)
+- supabase/MIGRATIONS_SYNC_LOG.md (114)
 - package.json (28)
-- docs/qa/05-PROGRESSO.md (22)
 - package-lock.json (21)
+- docs/qa/05-PROGRESSO.md (20)
 - CHANGELOG.md (13)
 - docs/coordenacao/conflitos-semanticos.md (13)
 - audit/supabase-reference-catalog.temporary.json (11)
@@ -619,9 +619,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (10)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (10)
 - tests/scripts/drift-baseline.test.mjs (10)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (8)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
 - scripts/automation.config.json (8)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (6)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1210,6 +1210,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-04 `a8df72a` fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)
+- 2026-12-04 `3145d3c` docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)
 - 2026-12-04 `920ade3` test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)
 - 2026-12-04 `1209ca4` docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)
 - 2026-12-04 `cb7a59f` fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)
@@ -1223,8 +1225,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `6f21204` fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)
 - 2026-12-03 `da274d9` chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)
 - 2026-12-03 `3d44b91` chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)
-- 2026-12-03 `8c560e3` chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)
-- 2026-12-03 `dae53c8` fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
