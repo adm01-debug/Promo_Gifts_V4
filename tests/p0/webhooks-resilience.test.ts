@@ -218,7 +218,7 @@ describe('P0 — bitrix-sync (handler real)', () => {
     expect(upstream).not.toHaveBeenCalled();
   });
 
-  it('Bitrix 502 → erro JSON controlado (500) sem vazar o token; hoje 1 tentativa só (sem retry)', async () => {
+  it('Bitrix 502 → tentativas com backoff + jitter e erro JSON controlado (500) sem vazar o token', async () => {
     upstream.mockResolvedValue(json(502, { error: 'Bad Gateway', echo: BITRIX_URL }));
 
     const res = await handlers.bitrix(
@@ -229,7 +229,30 @@ describe('P0 — bitrix-sync (handler real)', () => {
     const text = await res.text();
     expect(JSON.parse(text)).toEqual({ error: 'Bitrix24 API error: 502' });
     expect(text).not.toContain(BITRIX_TOKEN);
-    // fetchWithBreaker não tem retry (_shared/external-fetch.ts) — ver it.todo abaixo.
+    // P0 #41: 3 tentativas contra 5xx transiente (_shared/external-fetch.ts).
+    expect(upstream).toHaveBeenCalledTimes(3);
+  });
+
+  it('Bitrix 502 passageiro → 2ª tentativa devolve 200 e o deal é criado', async () => {
+    upstream
+      .mockResolvedValueOnce(json(502, { error: 'Bad Gateway' }))
+      .mockResolvedValueOnce(json(200, { result: 999 }));
+
+    const res = await handlers.bitrix(
+      post('bitrix-sync', { action: 'create_deal', data: { deal: { TITLE: 'x' } } }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ success: true, data: { result: 999 } });
+    expect(upstream).toHaveBeenCalledTimes(2);
+  });
+
+  it('Bitrix 400 não é repetido — erro de pedido não é transiente', async () => {
+    upstream.mockResolvedValue(json(400, { error: 'bad request' }));
+
+    const res = await handlers.bitrix(post('bitrix-sync', { action: 'create_deal', data: { deal: { TITLE: 'x' } } }));
+
+    expect(res.status).toBe(500);
     expect(upstream).toHaveBeenCalledTimes(1);
   });
 
@@ -260,9 +283,11 @@ describe('P0 — bitrix-sync (handler real)', () => {
 
     const res = await handlers.bitrix(post('bitrix-sync', { action: 'get_deals' }));
 
-    expect(timeouts).toEqual([10_000]);
+    // Um signal novo por tentativa (sinal já abortado não é reaproveitável).
+    expect(timeouts).toEqual([10_000, 10_000, 10_000]);
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: 'Signal timed out.' });
+    expect(upstream).toHaveBeenCalledTimes(3);
   });
 
   it('circuit breaker: 5 respostas 5xx abrem o circuito; a 6ª responde 503 + Retry-After sem tocar no Bitrix', async () => {
@@ -271,7 +296,8 @@ describe('P0 — bitrix-sync (handler real)', () => {
       const res = await handlers.bitrix(post('bitrix-sync', { action: 'get_deals' }));
       expect(res.status).toBe(500);
     }
-    expect(upstream).toHaveBeenCalledTimes(5);
+    // O breaker conta a chamada lógica: 5 jobs × 3 tentativas = 15 fetches.
+    expect(upstream).toHaveBeenCalledTimes(15);
     expect(getBreaker('bitrix').getState()).toBe('OPEN');
 
     const res = await handlers.bitrix(post('bitrix-sync', { action: 'get_deals' }));
@@ -283,7 +309,7 @@ describe('P0 — bitrix-sync (handler real)', () => {
       service: 'bitrix',
       retry_after_seconds: 5,
     });
-    expect(upstream).toHaveBeenCalledTimes(5);
+    expect(upstream).toHaveBeenCalledTimes(15);
   });
 
   // CORRIGIDO (2026-12-02): `InsecureUrlError` nao carrega mais a URL na
@@ -311,9 +337,6 @@ describe('P0 — bitrix-sync (handler real)', () => {
     expect(res.status).toBe(400);
   });
 
-  it.todo(
-    'retry com backoff exponencial + jitter em 5xx/timeout do Bitrix — fetchWithBreaker só tem breaker e timeout, sem retry (_shared/external-fetch.ts)',
-  );
   it.todo('timeout enfileira para retry — não existe retry_queue nem fila no repo');
 });
 
