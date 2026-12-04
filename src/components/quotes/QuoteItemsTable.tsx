@@ -19,11 +19,12 @@ import { formatCurrency } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { qvSpacing, qvType } from './quote-view-typography';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
+import { roundMoney } from '@/lib/money';
 import { SectionEyebrow } from './SectionEyebrow';
 import { EngravingBadge } from './EngravingBadge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = roundMoney;
 
 export interface QuotePersonalization {
   id?: string;
