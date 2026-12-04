@@ -50,7 +50,10 @@ const CONTRACTS = {
     // 2026-11-21: corpo passou a incluir as 3 colunas de frete
     // (freight_plan, freight_mix_mode, show_freight_plan_to_client)
     // mantendo todo o contrato transacional (baseline 20261015140000).
-    bodyMd5: '562108d34294856d24dc27e2159b704f',
+    // 2026-12-04: a migration 20261130013904 (P0 #61) passou a chamar
+    // fn_quote_assert_server_price antes de gravar itens. Aplicada em
+    // producao em 2026-12-04; este hash vinha do corpo anterior.
+    bodyMd5: '5ffd358024588ba90f75570fd9092b0b',
     proconfig: 'search_path=public',
     markers: [
       'has_product_variant_id',
