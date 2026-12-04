@@ -23,9 +23,6 @@ import { roundMoney } from '@/lib/money';
 import { SectionEyebrow } from './SectionEyebrow';
 import { EngravingBadge } from './EngravingBadge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-
-const round2 = roundMoney;
-
 export interface QuotePersonalization {
   id?: string;
   technique_name?: string | null;
@@ -132,7 +129,7 @@ export function QuoteItemsTable({ items }: QuoteItemsTableProps) {
       (acc: number, p: QuotePersonalization) => acc + (p.total_cost ?? 0),
       0,
     );
-    const itemTotal = round2(item.quantity * item.unit_price + personalizationCost);
+    const itemTotal = roundMoney(item.quantity * item.unit_price + personalizationCost);
     // FIX: product_id == null indica produto removido (FK ON DELETE SET NULL)
     // fix_version: quote_items_null_product_graceful_20260627
     const isProductRemoved = item.product_id === null || item.product_id === undefined;
