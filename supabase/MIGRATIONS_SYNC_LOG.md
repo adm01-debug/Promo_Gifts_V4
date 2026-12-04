@@ -3069,15 +3069,47 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 |---|---|---|---|
 | `20261201105600` | `20261201105600_revoke_authenticated_execute_fn_log_price_change.sql` | `18ffc9370c856b6cb2baeeff55aacd11f52e0f9e26d638be9ed7d5d721ab518c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261201105600`) após merge da PR. A `20261201000849` deixou `fn_log_price_change()` SECURITY DEFINER com `GRANT EXECUTE ... TO authenticated`; o lint 0029 derruba o Supabase Linter Gate na main. REVOKE de PUBLIC/anon/authenticated, `service_role` mantém. Trigger não confere EXECUTE ao disparar: em Postgres 17 descartável, UPDATE de `products.sale_price` como `authenticated` segue gravando em `price_history` depois do REVOKE; rollback devolve o EXECUTE. |
 
-## 2026-12-02 — Veredito medido das 2 migrations de performance de 2026-10-22
-
-Reavaliadas contra produção em 2026-12-02 (somente leitura) e, onde precisou, contra réplica
-PostgreSQL 16.15. Evidência completa em
-`docs/pendencias/_decisao-3-migrations-destrutivas-2026-12-02.md`. Nenhuma das duas deve ser
-aplicada; ficam registradas aqui para nenhuma sessão futura tentar.
+## 2026-12-02 — Excluir usuario com item no carrinho volta a funcionar (touch_seller_cart_on_item_change)
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
+| `20261111222500` | `20261111222500_fix_touch_seller_cart_secdef.sql` | `e4d2a698e1325a9967d0a6645ab0187bce03d5a186460c73980fc9fd3b14175c` | aplicada em producao antes de virar migration - arquivo em main corrige o corpo sem nova escrita; registro conferido ao vivo em 2026-12-03 (#4413) |
+
+## 2026-12-02 — submit_quote_response executavel por anon (P1 anon-submit-quote-response)
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202160200` | `20261202160200_revoke_anon_execute_submit_quote_response.sql` | `19b7d342b0157ea820c38c33008b94f70dd5b6eb1ffade1d1f86145e07cd4da6` | pendente — aplicar via `db-apply-migration.yml` (verde para o #4417) |
+
+## 2026-12-02 — funcoes do Kit Maker sem EXECUTE para anon/PUBLIC
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202160300` | `20261202160300_revoke_anon_execute_kit_maker_fns.sql` | `e38ec9f73a3219835a9292c0ed095049c7fce79951aff7e3a42cf64c56d209f3` | pendente — aplicar via `db-apply-migration.yml` (verde para o #4412) |
+
+## 2026-12-02 — gatilho de revogacao automatica de chave MCP em user_roles
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202160500` | `20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql` | `4ae5c1a55883716501d37a91bed47da4d8b2a0b59f30f7996db22a56ca0a6b52` | pendente — aplicar via `db-apply-migration.yml` (verde para o #4415) |
+
+## 2026-12-02 — 4 tabelas assinadas pelo front entram na publicacao do Realtime
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202160600` | `20261202160600_add_realtime_publication_kits_prefs_analytics.sql` | `89908b1bd5d32a05d83b05fb85ca24f7bf2077bd09292eb346d5c7a8d275bee8` | pendente — aplicar via `db-apply-migration.yml` (verde para o #4416) |
+
+## 2026-12-02 — Trilha de auditoria em quote_items (trg_audit_quote_items)
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202160700` | `20261202160700_audit_trigger_quote_items.sql` | `1118864ca787309dea14a8a081f6eba2d15d1cba6c0a83c44df7a68d5f63d8c1` | pendente — aplicar via `db-apply-migration.yml` (verde para o #4411) |
+
+## 2026-12-02 — Linha geo_blocking em security_settings (tela de bloqueio geografico)
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261202161500` | `20261202161500_seed_security_settings_geo_blocking.sql` | `e438b2039f6152fd317b2d5cbbacbedee7a92ece5390e7b5013c771bd5822497` | pendente — aplicar via `db-apply-migration.yml` (verde para o #4414) |
 | `20261022100010` | `20261022100010_perf_rls_auth_uid_wrapper.sql` | `8ff71060a255026b55cfd1a7bbd817b7a0de05b79aac68a2b2d8a3d766a35ac7` | obsoleta — NÃO APLICAR. O problema que ela ataca não existe mais: `pg_policies` em produção tem **0** policies com `auth.uid()` cru fora de um `SELECT` (610 usam a função, 476 na forma `( SELECT ( SELECT auth.uid() AS uid) AS uid)`, de 1005 policies). E a forma já presente entrega o ganho: em réplica PostgreSQL 16.15, tabela de 20 mil linhas com RLS, `using (owner = auth.uid())` gera `Filter: (owner = (NULLIF(current_setting(...))::uuid))` — avaliação por linha — enquanto `using (owner = (select (select auth.uid())))` gera `InitPlan 1`, `InitPlan 2` e `Filter: (owner = $1)` — uma vez por query. Aplicar seria 50 `ALTER POLICY` em 24 tabelas para ganho zero medível. O trabalho do agente autor não foi perdido: foi resolvido por outro caminho. |
 | `20261022100011` | `20261022100011_perf_drop_unused_indexes.sql` | `19392e733d888cb4147bf5ccaace6007d99f4b7870eb8d7c1eaa7b07cf90670d` | obsoleta — NÃO APLICAR, causaria regressão. Ela derrubaria `idx_sds_variant_id`, que hoje tem **3.501 varreduras** em `pg_stat_user_indexes` (26 MB, `stock_daily_summary`), e `idx_snapshots_captured_at`, com 14. A leitura é confiável: `pg_stat_database.stats_reset` é NULL, os contadores nunca foram zerados. Dos 13 índices nomeados, **7 já não existem** (derrubados por outro caminho) e só 4 estão de fato sem uso: `idx_product_relationships_canonical_pair` (18 MB), `idx_pi_content_hash` (6.592 kB), `idx_product_images_product_type_active` (6.224 kB) e `idx_stock_snapshots_supplier_branch_id` (1.736 kB) — **~32 MB**, não os 840 MB do cabeçalho dela, porque os índices grandes de `stock_snapshots` já foram removidos. Se o espaço importar, migration nova só com esses 4. O sha256 desta linha é o do arquivo no repo em 2026-12-02; o cabeçalho original da migration já avisava "confirm with DBA before applying" e ninguém confirmou. |
 
