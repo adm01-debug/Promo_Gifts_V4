@@ -1,6 +1,10 @@
 -- Migration: 20261204150000_fn_variant_stock_freshness
 -- P0 #44 — badge de frescor de estoque usando a idade REAL da fonte.
 --
+-- Rollback: supabase/rollbacks/20261204150000_rollback.sql
+-- (DROP FUNCTION public.fn_variant_stock_freshness(uuid[]) + DROP INDEX
+--  idx_spr_variant_stock_synced; nenhum dado é tocado.)
+--
 -- Causa: `products.last_stock_update_at` e `product_variants.last_sync_at` são
 -- gravados com `now()` por `fn_sync_variant_to_product`/`fn_recalculate_all_stock`
 -- a cada execução, mesmo quando o fornecedor não entregou nada novo. Medido em
@@ -41,7 +45,7 @@ RETURNS TABLE (variant_id uuid, stock_synced_at timestamptz)
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, pg_temp
 AS $$
   -- Lê só do bronze. `stock_synced_at` nulo nunca foi sincronizado: a variante
   -- simplesmente não aparece no resultado e o front cai em "sem informação".
