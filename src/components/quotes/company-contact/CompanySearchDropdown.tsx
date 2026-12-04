@@ -4,7 +4,16 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Fuse from 'fuse.js';
-import { Building2, Search, X, Loader2, Clock, Trash2 } from 'lucide-react';
+import {
+  Building2,
+  Search,
+  X,
+  Loader2,
+  Clock,
+  Trash2,
+  AlertTriangle,
+  RefreshCw,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -45,7 +54,12 @@ export function CompanySearchDropdown({
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const { data: companies, isLoading: loadingCompanies } = useQuery<CompanyOption[]>({
+  const {
+    data: companies,
+    isLoading: loadingCompanies,
+    isError: companiesError,
+    refetch: refetchCompanies,
+  } = useQuery<CompanyOption[]>({
     queryKey: ['quote-companies-selector'],
     queryFn: async () => {
       const data = await selectCrm<CrmCompany>('companies', {
@@ -383,7 +397,36 @@ export function CompanySearchDropdown({
                     })}
                   </div>
                 )}
-                {filteredCompanies.length === 0 && !loadingCompanies ? (
+                {companiesError && filteredCompanies.length === 0 && !loadingCompanies ? (
+                  <div
+                    data-testid="company-search-offline"
+                    className="flex flex-col items-center justify-center gap-2 px-4 py-6 text-center"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10">
+                      <AlertTriangle className="h-5 w-5 text-destructive" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        Busca de empresas indisponível
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        O CRM não respondeu. Continuam disponíveis as empresas recentes no
+                        histórico.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="company-search-retry"
+                      onClick={() => {
+                        refetchCompanies().catch(() => {});
+                      }}
+                      className="mt-1 inline-flex items-center gap-1 rounded-md border border-border/60 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      Tentar novamente
+                    </button>
+                  </div>
+                ) : filteredCompanies.length === 0 && !loadingCompanies ? (
                   <div className="flex flex-col items-center justify-center gap-2 px-4 py-6 text-center">
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted/50">
                       <Building2 className="h-5 w-5 text-muted-foreground/60" />

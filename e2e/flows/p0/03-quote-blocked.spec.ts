@@ -4,6 +4,8 @@
  */
 import { test, expect } from "../../fixtures/test-base";
 import { Sel } from "../../fixtures/selectors";
+import { gotoAndSettle } from "../../helpers/nav";
+import { e2eName } from "../../fixtures/test-user";
 import { mockBitrixWebhookFail, mockCrmBridgeOffline } from "./_mocks";
 
 test.describe("P0 — Orçamento bloqueado", () => {
@@ -13,10 +15,22 @@ test.describe("P0 — Orçamento bloqueado", () => {
     await expect(page.locator(Sel.app.toast).or(page.locator(Sel.app.errorBanner))).toBeVisible();
   });
 
-  test.skip("crm-db-bridge 503: seletor de empresa cai pra busca local sem travar", async ({ page }) => {
+  test("crm-db-bridge 503: seletor de empresa cai pra busca local sem travar", async ({ page }) => {
     await mockCrmBridgeOffline(page);
-    await page.goto("/orcamentos/novo");
-    expect(true).toBe(true);
+    await gotoAndSettle(page, "/orcamentos/novo");
+
+    // O seletor de empresa vive no cabeçalho do builder. Com o CRM fora ele
+    // precisa exibir o estado de indisponibilidade (ou o histórico local),
+    // nunca travar em spinner nem afirmar que não existe nenhuma empresa.
+    const searchInput = page.locator('[data-testid="company-search-input"]').first();
+    await searchInput.click();
+    await searchInput.fill(e2eName("crm-offline"));
+
+    await expect(
+      page
+        .locator('[data-testid="company-search-offline"]')
+        .or(page.locator('[data-testid="search-history-section"]')),
+    ).toBeVisible({ timeout: 15_000 });
   });
 
   test.skip("aprovação pública: token inválido NÃO expõe outros orçamentos", async ({ page }) => {
