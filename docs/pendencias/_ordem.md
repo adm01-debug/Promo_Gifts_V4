@@ -75,8 +75,16 @@ e `supabase/migrations/` da `main` (3182 arquivos), mais leitura de diff das 40 
    por decisão documentada. O risco real está em `push`/`dispatch`, com credenciais de usuário E2E
    reais contra produção — origem das 56 contas de teste em produção (P0 #7). **Depende de o dono
    criar o projeto de staging.**
-4. **P0 #38 — deploy Vercel sem porteiro.** `vercel.json` sem `ignoreCommand`; a integração nativa
-   promove qualquer commit da `main` independentemente do `Gate Final`.
+4. **P0 #38 — RESOLVIDO em 04/12.** Porteiro implementado: `vercel.json` passou a ter
+   `ignoreCommand` apontando para `scripts/check-vercel-promotion-gate.mjs`, que libera a promoção
+   só quando o check run `Gate Final - Deploy Ready` está `success` no commit exato que a Vercel
+   constrói. Preview (`branch != main`), commit sem run do `deploy-gates.yml` e execução sem SHA
+   continuam construindo; falha de rede sai 75 e não libera. `GATE_VERCEL_FORCE=deploy|skip` é o
+   escape operacional para rollback de emergência. Cobertura: `scripts/check-vercel-promotion-gate.unit.mjs`
+   (7 casos). **Pendência do dono:** cadastrar `GITHUB_TOKEN` (somente leitura em Actions/Checks)
+   nas variáveis do projeto na Vercel. Até lá o `ignoreCommand` sai 75 e a Vercel **não publica**
+   — é o efeito desejado de "fechar antes de abrir": o deploy para em vez de passar sem gate.
+   Publicação emergencial enquanto o token não existe: `GATE_VERCEL_FORCE=deploy`.
 5. **P0 #44 (resto) — raspagem de site XBZ/Só Marcas falhando em massa** (10.361 + 1.289 linhas em
    `site_status='failed'`, `site_scraped_at` parado em 2026-07-30) e **badge de frescor de estoque**
    usando a idade do bronze, não `pv.last_sync_at` (que hoje mente: carimbo de 01/12 sobre números
