@@ -142208,9 +142208,13 @@
             {
               "file": "supabase/migrations/20261018160000_admin_revoke_sessions_db_guard_audit.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -143471,9 +143475,13 @@
             {
               "file": "supabase/migrations/20261022100010_perf_rls_auth_uid_wrapper.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -143767,9 +143775,13 @@
             {
               "file": "supabase/migrations/20260611183100_p2_acl_01_restore_admin_rpcs_frontend.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -147778,9 +147790,13 @@
             {
               "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 13,
+          "code_total_files": 14,
           "cron": [],
           "db": [
             "public.create_kit_quote_transactional",
@@ -151817,9 +151833,13 @@
             {
               "file": "supabase/migrations/20261005124502_audit_redact_sensitive_columns.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
@@ -153322,9 +153342,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -154092,9 +154116,13 @@
             {
               "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.create_kit_quote_transactional"
@@ -161857,11 +161885,19 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.create_kit_quote_transactional"
@@ -166984,9 +167020,13 @@
             {
               "file": "supabase/migrations/20260519225000_fix_fn_quotes_recalc_only_fob_pre.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -182654,9 +182694,13 @@
             {
               "file": "supabase/migrations/20260904111000_audit_r4_sec009_revoke_quote_token_legacy.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -182709,9 +182753,13 @@
             {
               "file": "supabase/migrations/20261119094500_reafirma_revogacoes_anteriores_ao_baseline.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -184192,7 +184240,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 191,
+          "code_total_files": 192,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -186174,9 +186222,13 @@
             {
               "file": "supabase/migrations/20261129000600_rls_paridade_viva_e_trava_catalogo_profiles.sql",
               "hits": 25
+            },
+            {
+              "file": "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 20,
+          "code_total_files": 21,
           "cron": [],
           "db": [
             "public.fn_run_smoke_tests"
@@ -186364,7 +186416,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 47,
+          "code_total_files": 49,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -189519,9 +189571,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -192249,9 +192305,13 @@
             {
               "file": "supabase/migrations/20261018160000_admin_revoke_sessions_db_guard_audit.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.admin_revoke_user_sessions"
@@ -193389,9 +193449,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -193855,9 +193919,13 @@
             {
               "file": "supabase/migrations/20260716000057_final_sweep_anon_secdef_and_validation.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -194506,9 +194574,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -196330,9 +196402,13 @@
             {
               "file": "supabase/migrations/20261117073000_p06_security_invoker_v_product_properties_public.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql",
+              "hits": 5
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -196520,7 +196596,7 @@
               "hits": 4
             }
           ],
-          "code_total_files": 30,
+          "code_total_files": 31,
           "cron": [],
           "db": [
             "public.can_access_quote",

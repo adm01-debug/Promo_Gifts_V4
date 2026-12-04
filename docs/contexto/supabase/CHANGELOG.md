@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-04 11:15 UTC
+
+- **functions** alterado (21): `public.admin_revoke_user_sessions(_user_id uuid)`, `public.can_view_audit_logs(_user_id uuid)`, `public.check_hardening_status()`, `public.create_quote_transactional(_quote jsonb, _items jsonb)`, `public.fn_audit_row_change()`, `public.fn_calculate_kit_dimensions(p_kit_id uuid)`, `public.fn_check_item_fits(p_packaging_id uuid, p_product_id uuid, p_current_used_liters numeric)`, `public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)`, `public.fn_quotes_recalc_subtotal_from_items()`, `public.get_quote_token_by_value(_token text)`, `public.get_quote_token_public(_token text)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_org_owner_or_admin(org_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`, `public.notify_hardening_regression()`, `public.revoke_all_user_tokens(_user_id uuid)`, `public.snapshot_hardening_status()`, `public.submit_quote_response(_token text, _response text, _response_notes text)`, `public.trg_auto_revoke_mcp_on_role_loss()`, `public.user_belongs_to_org(org_id uuid)`, `public.user_is_org_member(org_id uuid)`
+
 ## 2026-12-03 22:07 UTC
 
 - **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages`
