@@ -365,6 +365,14 @@
   "exceptions": [
     {
       "kind": "rpc",
+      "name": "fn_variant_stock_freshness",
+      "file": "src/hooks/products/useStockFreshness.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261204150000_fn_variant_stock_freshness.sql (RETURNS TABLE(variant_id uuid, stock_synced_at timestamptz); STABLE, SECURITY INVOKER, search_path fixo; REVOKE de anon e GRANT EXECUTE para authenticated) e consumida pelo badge de frescor de estoque do detalhe do produto. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
       "name": "fn_revoke_sessions_on_deactivate",
       "file": "supabase/functions/manage-users/index.ts",
       "occurrences": 1,

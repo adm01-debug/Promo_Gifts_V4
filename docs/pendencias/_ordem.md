@@ -30,6 +30,33 @@ A ordem importa: **#4388 destrava as outras**. Com o `Gate 0.5 - Dependency Audi
 | 9 | #4385 | guarda da política de Actions + postmortem da CI parada | governança: fica aberta para o dono (regra 10) |
 | 10 | #4392 | alerta de job de `pg_cron` falhando ou parado (P0 #44) | governança: fica aberta para o dono (regra 7) |
 
+## Auditoria de migrations (2026-12-04) — nenhuma perda de trabalho de agente
+
+Comparação **de conteúdo** entre o ledger vivo (`supabase_migrations.schema_migrations`, 3080 entradas)
+e `supabase/migrations/` da `main` (3182 arquivos), mais leitura de diff das 40 branches `claude/*`:
+
+- **Nenhuma migration de produção ausente da `main`** — não existe banco rodando código não versionado.
+- **Verificação arquivo por arquivo das 40 branches `claude/*`** (teste: para cada arquivo alterado, o blob da branch difere do blob da `main`?). Resultado: **nenhuma branch carrega código de aplicação único**. As divergências restantes são:
+  - `MIGRATIONS_SYNC_LOG.md` — recibos de quando a migration foi escrita; a `main` já tem os recibos finais. Sem conteúdo a resgatar.
+  - `package.json` / `scripts/automation.config.json` (`chore-gestao-produtos`, `fix-deps-eslint`, `feat-guarda-search-path`, `infra-guard-actions-policy`, `feat-alerta-cron-falho`) — base em **v1.25.0** contra a v1.26.0 da `main` e **remoção** de `check:actions-policy`, `check:secdef-search-path` e dos blocos `legacy-actions-policy-guard`/`legacy-secdef-search-path-safety` do config. Regressão.
+  - `.security/lint-0029-allowlist.json` (`fix-quote-price-server`, `fix-revoga-sessao`) — a branch **remove** entradas da allowlist que a `main` mantém com justificativa. Regressão.
+  - `20261130011644` e `20261202143000` — a `main` está **mais avançada** (traz a trava executável que aborta a aplicação com 72/86 usuários sem vínculo, e o `INSERT` do bucket no lugar do `RAISE`).
+  - `feat-quote-status-transitions-guard` (PR #4426) e `infra-p0-40-sem-fallback-prod` (PR #4437) — trabalho desta sessão, ainda aberto.
+- As branches `claude/*` que ainda diferem da `main` **não têm código único**: ou já foram entregues
+  (arquivo idêntico), ou estão em base antiga e **revertem gates de segurança**
+  (`.github/actions-policy.json`, step SECURITY DEFINER search_path, pin do CodeQL, scripts
+  `check:actions-policy`/`check:secdef-search-path`). Nada a resgatar.
+- **Único trabalho parcial real:** `20261130013904` — filha `20261202134500` aplicada em produção sem
+  ela, `update_quote_transactional` chama função inexistente e **editar orçamento falha em silêncio**
+  (`SAVE EXCEPTION` engole o `42883`). Correção: aplicar por `db-apply-migration.yml`.
+- `update_company_fields` não existe em produção, mas **não é chamada** por `src/**` nem por
+  `supabase/functions/**` — sem impacto.
+- `20261130011644` segue **deliberadamente** não aplicada: revogaria acesso a 72 de 86 usuários.
+- `spot-stock-fast-sync`: 82 falhas em 7 dias por `estoque SPOT no bronze desatualizado
+  (ultima escrita 2026-06-23, limite 6h) — feed SPOT (n8n) parado`. O guard funciona; a causa é o
+  feed externo, não o código.
+
+
 ## Fila do que falta — código, por risco
 
 1. **P0 #5 — buckets `avatars` e `mockup-assets` públicos.** Medido em 2026-12-02: `avatars` tem
