@@ -35,7 +35,7 @@ import {
   ChevronDown,
   RotateCcw,
 } from 'lucide-react';
-// FIX-C01: adicionado startOfDay para corrigir Calendar disabled — hoje sempre era bloqueado
+// FIX-C01: startOfDay corrige Calendar disabled — hoje sempre era bloqueado
 import { format, addDays, startOfDay } from 'date-fns';
 
 import { QuoteItemEditorSheet } from '@/components/quotes/QuoteItemEditorSheet';
@@ -704,7 +704,7 @@ export default function QuoteBuilderPage() {
                 )}
               </div>
 
-              {/* BUG-K FIX: Notes UI — previously only populated via templates */}
+              {/* BUG-K FIX: notes antes só vinham de templates */}
               <QuoteBuilderNotesCard
                 notes={s.notes}
                 setNotes={s.setNotes}
@@ -716,9 +716,7 @@ export default function QuoteBuilderPage() {
             </div>
           </div>
 
-          {/* COL 2 removida — agora migrada para QuoteItemEditorSheet (drawer lateral) */}
-
-          {/* COL 3 — Resumo */}
+          {/* COL 3 — Resumo (COL 2 migrou para QuoteItemEditorSheet) */}
           <QuoteBuilderSummaryColumn
             items={s.items}
             activeItemIndex={s.activeItemIndex}

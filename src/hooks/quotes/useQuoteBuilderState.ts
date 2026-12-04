@@ -18,6 +18,8 @@ import { supabase } from '@/integrations/supabase/client';
 import type { ConflictInfo } from '@/hooks/quotes/useQuoteConcurrencyGuard';
 import { format, addDays } from 'date-fns';
 import { toast } from 'sonner';
+import { blockIfDiscountBeyondApproval, exceedsThreshold } from './discount-approval-guard';
+import { blockIfStalePricesUnconfirmed } from './stale-price-guard';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { formatCurrency as fmtCurrency } from '@/lib/format';
 import { validateQuoteForm, QUOTE_FIELD_LABELS } from '@/lib/validations';
@@ -691,18 +693,10 @@ export function useQuoteBuilderState() {
   const isFormValid = validationErrors.length === 0;
   const isDraftValid = !!clientId;
 
-  // P0 #56: duas alçadas distintas. `maxDiscountPercent` é onde o desconto passa
-  // a exigir aprovação do gestor; `myBlockingThreshold` é onde ele fica bloqueado
-  // mesmo com aprovação (em produção nunca é maior que o limite de aprovação).
-  const isDiscountExceeded = useMemo(() => {
-    if (maxDiscountPercent === null) return false;
-    return realDiscountPercent > maxDiscountPercent;
-  }, [maxDiscountPercent, realDiscountPercent]);
-
-  const isDiscountBeyondApproval = useMemo(() => {
-    if (myBlockingThreshold === null) return false;
-    return realDiscountPercent > myBlockingThreshold;
-  }, [myBlockingThreshold, realDiscountPercent]);
+  // P0 #56: duas alçadas — `maxDiscountPercent` exige aprovação do gestor,
+  // `myBlockingThreshold` bloqueia mesmo com aprovação.
+  const isDiscountExceeded = exceedsThreshold(realDiscountPercent, maxDiscountPercent);
+  const isDiscountBeyondApproval = exceedsThreshold(realDiscountPercent, myBlockingThreshold);
 
   // ── Save ──
   const handleSaveQuote = useCallback(
@@ -713,18 +707,14 @@ export function useQuoteBuilderState() {
       }
       isSavingRef.current = true;
       try {
-        // P0 #56: acima da alçada máxima o desconto não tem como ser autorizado por
-        // ninguém — nem o gestor pode aprovar. A RPC
-        // `request_discount_approval_transactional` gravaria o pedido e o admin o
-        // negaria; a tela de admin também não salva. Bloquear aqui é o único ponto
-        // que impede o orçamento de sair com desconto fora da política. Vem antes
-        // da validação de formulário para que o vendedor veja a causa que nenhuma
-        // edição de cliente/pagamento resolve.
-        if (status !== 'draft' && isDiscountBeyondApproval) {
-          toast.error('Desconto acima da alçada máxima', {
-            description: `O desconto real é de ${realDiscountPercent.toFixed(2)}%, mas a alçada máxima é ${(myBlockingThreshold ?? 0).toFixed(2)}%. Reduza o desconto para até esse valor.`,
-            duration: 8000,
-          });
+        if (
+          blockIfDiscountBeyondApproval({
+            status,
+            isDiscountBeyondApproval,
+            realDiscountPercent,
+            myBlockingThreshold,
+          })
+        ) {
           return;
         }
 
@@ -775,32 +765,8 @@ export function useQuoteBuilderState() {
         }
 
         // Bloqueio de fechamento: preços defasados precisam de confirmação
-        if (status !== 'draft') {
-          const staleUnconfirmed = items.filter((item) => {
-            // BUG-STALE-CONFIRM FIX: a confirmation is only valid when it postdates
-            // the last price update. If price_updated_at is newer, re-flag as unconfirmed.
-            if (
-              item.price_confirmed_at &&
-              (!item.price_updated_at || item.price_confirmed_at >= item.price_updated_at)
-            )
-              return false;
-            const f = getPriceFreshness(item.price_updated_at, item.price_freshness_threshold_days);
-            return f.isStale;
-          });
-          if (staleUnconfirmed.length > 0) {
-            const names = staleUnconfirmed
-              .slice(0, 3)
-              .map((i) => i.product_name)
-              .filter(Boolean)
-              .join(', ');
-            const extra =
-              staleUnconfirmed.length > 3 ? ` e mais ${staleUnconfirmed.length - 3}` : '';
-            toast.error('Confirme os preços defasados antes de fechar o orçamento', {
-              description: `${staleUnconfirmed.length} ${staleUnconfirmed.length === 1 ? 'item está' : 'itens estão'} com preço possivelmente defasado: ${names}${extra}. Use o botão "Confirmar com fornecedor" em cada item ou "Confirmar todos" no resumo.`,
-              duration: 8000,
-            });
-            return;
-          }
+        if (status !== 'draft' && blockIfStalePricesUnconfirmed(items)) {
+          return;
         }
 
         const effectiveStatus = status === 'pending_approval' ? 'pending_approval' : status;
