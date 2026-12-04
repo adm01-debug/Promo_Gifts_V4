@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f90629c47df82dea5abc33c37ff301710764420d` (2026-12-04T02:16:30-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1a3a5fb3207e51b75bbbb66b1163f322d25b109b` (2026-12-04T03:44:04-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11593 |
 | arquivos_codigo | 5797 |
-| linhas_codigo | 1100003 |
+| linhas_codigo | 1100091 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,14 +601,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52412 nós · 88813 arestas · 2938 comunidades · grafo do commit `f90629c4`
-- comunidades maiores: ref_components (981), vitest (956), ref_integrations (899), ref_node_child_process (546), react-router-dom (458), ref_hooks (452), @tanstack/react-query (436), ref_types (397), ref_node_fs (379), react (354), concludeCheck (338), scripts (319)
+- 52416 nós · 88824 arestas · 2864 comunidades · grafo do commit `1a3a5fb3`
+- comunidades maiores: vitest (825), ref_integrations (735), ref_lib (548), ref_hooks (461), ref_node_child_process (430), @tanstack/react-query (423), sonner (392), gotoAndSettle (361), ref_components (343), cors.ts (333), react (323), scripts (319)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (113)
-- docs/qa/05-PROGRESSO.md (30)
+- docs/qa/05-PROGRESSO.md (28)
 - package.json (28)
 - package-lock.json (21)
 - CHANGELOG.md (13)
@@ -1210,6 +1210,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-04 `1a3a5fb` feat(edge-fn): retry com backoff + jitter em 5xx/timeout das chamadas externas (#4430)
+- 2026-12-04 `97671f2` docs(audit): corrige o status de 9 itens P0 conferidos no código e no banco (#4429)
 - 2026-12-04 `f90629c` fix(quotes): seletor de empresa não mente quando o CRM externo cai (P0 #63) (#4428)
 - 2026-12-04 `1b32f40` fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)
 - 2026-12-03 `6f21204` fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)
@@ -1223,8 +1225,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `bb56d6f` chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)
 - 2026-12-03 `63eacc5` chore(ci)(deps): bump github/codeql-action/upload-sarif (#4267)
 - 2026-12-03 `c47db88` chore(ci)(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#4266)
-- 2026-12-03 `4fb7ad8` chore(deps)(deps): bump the production-minor-patch group across 1 directory with 11 updates (#4265)
-- 2026-12-03 `42bf05b` chore: ratchet semanal — baselines melhoraram (#4264)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f90629c47df82dea5abc33c37ff301710764420d",
+  "commit": "1a3a5fb3207e51b75bbbb66b1163f322d25b109b",
   "branch": "main",
-  "data_commit": "2026-12-04T02:16:30-03:00",
+  "data_commit": "2026-12-04T03:44:04-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1a3a5fb",
+    "data": "2026-12-04",
+    "assunto": "feat(edge-fn): retry com backoff + jitter em 5xx/timeout das chamadas externas (#4430)"
+   },
+   {
+    "sha": "97671f2",
+    "data": "2026-12-04",
+    "assunto": "docs(audit): corrige o status de 9 itens P0 conferidos no código e no banco (#4429)"
+   },
    {
     "sha": "f90629c",
     "data": "2026-12-04",
@@ -121,16 +131,6 @@
     "sha": "2bebb8f",
     "data": "2026-12-03",
     "assunto": "fix(edge): resposta de erro nao vaza a URL do webhook e campo ausente vira 400 (#4389)"
-   },
-   {
-    "sha": "9cf0a89",
-    "data": "2026-12-03",
-    "assunto": "docs(migrations): recibo aplicada de 20261201105600 (destrava a CI do repo) (#4399)"
-   },
-   {
-    "sha": "8490f69",
-    "data": "2026-12-02",
-    "assunto": "fix(kit): unifica a condicao de \"personalizacao concluida\" na tela do kit (#4390)"
    }
   ],
   "arquivos_mudados_7d": 490,
@@ -176,11 +176,11 @@
     "mudancas": 93
    },
    {
-    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
-    "mudancas": 86
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 87
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
     "mudancas": 86
    },
    {
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 30
+    "mudancas": 28
    },
    {
     "arquivo": "package.json",
@@ -274,6 +274,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
     "mudancas": 4
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/lib/fetch-print-areas.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/lib/kit-builder/price-calculator.ts",
     "mudancas": 4
    }
   ],
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11593,
   "arquivos_codigo": 5797,
-  "linhas_codigo": 1100003,
+  "linhas_codigo": 1100091,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2048,7 +2048,7 @@
   },
   "supabase/functions": {
    "arquivos": 283,
-   "linhas": 52801
+   "linhas": 52866
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2208,7 +2208,7 @@
   },
   "tests/p0": {
    "arquivos": 6,
-   "linhas": 1076
+   "linhas": 1099
   },
   "tests/pages": {
    "arquivos": 20,
