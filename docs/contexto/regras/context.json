@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8d92c2b0a1e11f4070b41e4729a2318fd1292a04",
+  "sha": "0fba7b125e40758e62b410f683628ef6c37655e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 20:28 UTC",
+  "generated_at": "2026-12-04 21:16 UTC",
   "files_total": 11533,
   "code_files": 9434,
   "code_lines": 1341285
@@ -591386,10 +591386,40 @@
   }
  },
  "git": {
-  "sha": "8d92c2b0a1e11f4070b41e4729a2318fd1292a04",
+  "sha": "0fba7b125e40758e62b410f683628ef6c37655e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0fba7b1",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)",
+    "files": [
+     ".github/workflows/delivery-quality.yml",
+     ".github/workflows/deploy-gates.yml",
+     ".github/workflows/e2e-cart.yml",
+     ".github/workflows/e2e-color-swatch-grid.yml",
+     ".github/workflows/e2e-critical-flows.yml",
+     ".github/workflows/e2e-crm-callback-approved.yml",
+     ".github/workflows/e2e-customization-collapse.yml",
+     ".github/workflows/e2e-flows.yml",
+     ".github/workflows/e2e-focused.yml",
+     ".github/workflows/e2e-freight.yml",
+     ".github/workflows/e2e-magazine-header.yml",
+     ".github/workflows/e2e-pdf-dialog.yml",
+     ".github/workflows/e2e-personalization.yml",
+     ".github/workflows/e2e-quotes.yml",
+     ".github/workflows/e2e-stock.yml",
+     ".github/workflows/e2e-swatch-quickview.yml",
+     ".github/workflows/e2e-visual-preview-button.yml",
+     ".github/workflows/e2e.yml",
+     ".github/workflows/global-search-gate.yml",
+     ".github/workflows/nightly-full.yml",
+     ".github/workflows/replenishment-quality.yml",
+     ".github/workflows/update-snapshots.yml"
+    ]
+   },
    {
     "sha": "8d92c2b",
     "date": "2026-12-04",
@@ -591874,13 +591904,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "cadd1e4",
-    "date": "2026-12-03",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261201105600 (#4380)",
-    "files": []
    }
   ],
   "hot_files": [
@@ -591903,6 +591926,10 @@
    [
     "docs/coordenacao/conflitos-semanticos.md",
     3
+   ],
+   [
+    ".github/workflows/deploy-gates.yml",
+    2
    ],
    [
     "scripts/check-quote-rpc-canonical-readiness.mjs",
@@ -591958,10 +591985,6 @@
    ],
    [
     "scripts/automation.config.json",
-    2
-   ],
-   [
-    ".github/workflows/codeql.yml",
     2
    ]
   ]

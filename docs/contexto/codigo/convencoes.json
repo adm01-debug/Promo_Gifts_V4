@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)",
    "docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)",
    "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)",
    "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)",
-   "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)",
-   "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)"
+   "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
