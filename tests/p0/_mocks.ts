@@ -2,8 +2,8 @@
  * Mocks compartilhados para os skeletons de cenários P0.
  *
  * Cada factory devolve um objeto descartável e tipado, evitando vazar estado
- * entre testes. Importe apenas o que precisar — os testes ainda estão `.skip`,
- * mas os mocks já refletem o contrato esperado das integrações externas.
+ * entre testes. Importe apenas o que precisar — os mocks refletem o contrato
+ * das integrações externas usado pelos testes de webhook e resiliência.
  */
 import { vi } from "vitest";
 
