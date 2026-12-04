@@ -7,7 +7,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Heart,
-  Package,
   Clock,
   Tag,
   Layers,
@@ -31,8 +30,9 @@ import { BulkVariantWizard } from '@/components/catalog/BulkVariantWizard';
 import { DynamicTrustBadges, type SupplierTrustData } from '@/components/common/SocialProof';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PriceFreshnessBadge } from '@/components/products/PriceFreshnessBadge';
+import { useProductStockSyncedAt } from '@/hooks/products/useProductStockSyncedAt';
+import { ProductStockByColor } from './ProductStockByColor';
 import { IntelligenceBadges } from '@/components/common/IntelligenceBadges';
 
 import {
@@ -42,7 +42,6 @@ import {
 } from '@/hooks/products';
 import { DEFAULT_PRICE_FRESHNESS_THRESHOLD_DAYS } from '@/utils/price-freshness';
 import { cn } from '@/lib/utils';
-import { sortVariationsByColor } from '@/utils/colorSorting';
 import type { ProductVariation } from '@/types/product-catalog';
 import { formatCurrency } from '@/lib/format';
 import { useWordMagic } from '@/hooks/word-magic/useWordMagic';
@@ -110,6 +109,10 @@ export function ProductDetailHero({
 
   const minQuantity = product.minQuantity || 1;
   const stockInfo = getStockStatusInfo(product.stockStatus);
+
+  // P0 #44 — idade real da sincronização de estoque vinda do bronze
+  // (`last_sync_at`/`last_stock_update_at` recebem now() e não servem).
+  const stockSyncedAt = useProductStockSyncedAt(product.variations, selectedVariation?.id);
 
   const { badges: intelBadges } = useProductIntelligenceBadges(id, {
     featured: product.featured,
@@ -302,90 +305,14 @@ export function ProductDetailHero({
                 </div>
               </div>
 
-              {/* Stock per color */}
-              {product.variations && product.variations.length > 0 ? (
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">
-                    Estoque por cor
-                  </p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {sortVariationsByColor(product.variations).map(
-                      (variation: ProductVariation) => {
-                        const isSelected = selectedVariation?.id === variation.id;
-                        const stock = Math.max(0, variation.stock ?? 0);
-                        return (
-                          <Tooltip key={variation.id}>
-                            <TooltipTrigger asChild>
-                              <button
-                                onClick={() => setSelectedVariation(variation)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
-                                    setSelectedVariation(variation);
-                                  }
-                                }}
-                                aria-label={`Cor ${variation.color?.name || 'sem nome'}, ${stock} unidades`}
-                                className={cn(
-                                  'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11.5px] font-medium transition-all duration-200',
-                                  !isSelected &&
-                                    'border border-border/30 bg-secondary/30 hover:bg-secondary/50',
-                                  stock === 0 && 'opacity-40',
-                                )}
-                                style={
-                                  isSelected
-                                    ? {
-                                        backgroundColor: variation.color?.hex
-                                          ? `${variation.color.hex}15`
-                                          : undefined,
-                                        border: variation.color?.hex
-                                          ? `1.5px solid ${variation.color.hex}`
-                                          : undefined,
-                                        boxShadow: variation.color?.hex
-                                          ? `0 0 0 2px ${variation.color.hex}20`
-                                          : undefined,
-                                      }
-                                    : undefined
-                                }
-                              >
-                                <div
-                                  className="h-3 w-3 shrink-0 rounded-full border border-border/40"
-                                  style={{ backgroundColor: variation.color?.hex || '#CCC' }}
-                                />
-                                <span
-                                  className={cn(
-                                    stock === 0
-                                      ? 'text-destructive'
-                                      : stock < 100
-                                        ? 'text-warning'
-                                        : 'text-muted-foreground',
-                                  )}
-                                >
-                                  {stock >= 1000
-                                    ? `${(stock / 1000).toFixed(1)}k`
-                                    : stock.toLocaleString('pt-BR')}
-                                </span>
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              {variation.color?.name || 'Cor'}: {stock.toLocaleString('pt-BR')} un.
-                            </TooltipContent>
-                          </Tooltip>
-                        );
-                      },
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <span
-                  className={cn(
-                    'inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
-                    stockInfo.class,
-                  )}
-                >
-                  <Package className="h-3.5 w-3.5" />
-                  {Math.max(0, product.stock ?? 0).toLocaleString('pt-BR')} un.
-                </span>
-              )}
+              <ProductStockByColor
+                variations={product.variations}
+                selectedVariation={selectedVariation}
+                onSelectVariation={setSelectedVariation}
+                stockSyncedAt={stockSyncedAt}
+                fallbackStockClass={stockInfo.class}
+                totalStock={product.stock}
+              />
 
               {/* Compact info */}
               <div className="flex items-center gap-4 rounded-lg border border-border/20 bg-secondary/20 px-3 py-2.5">
