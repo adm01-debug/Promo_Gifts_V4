@@ -30,6 +30,27 @@ A ordem importa: **#4388 destrava as outras**. Com o `Gate 0.5 - Dependency Audi
 | 9 | #4385 | guarda da política de Actions + postmortem da CI parada | governança: fica aberta para o dono (regra 10) |
 | 10 | #4392 | alerta de job de `pg_cron` falhando ou parado (P0 #44) | governança: fica aberta para o dono (regra 7) |
 
+## Auditoria de migrations (2026-12-04) — nenhuma perda de trabalho de agente
+
+Comparação **de conteúdo** entre o ledger vivo (`supabase_migrations.schema_migrations`, 3080 entradas)
+e `supabase/migrations/` da `main` (3182 arquivos), mais leitura de diff das 40 branches `claude/*`:
+
+- **Nenhuma migration de produção ausente da `main`** — não existe banco rodando código não versionado.
+- As branches `claude/*` que ainda diferem da `main` **não têm código único**: ou já foram entregues
+  (arquivo idêntico), ou estão em base antiga e **revertem gates de segurança**
+  (`.github/actions-policy.json`, step SECURITY DEFINER search_path, pin do CodeQL, scripts
+  `check:actions-policy`/`check:secdef-search-path`). Nada a resgatar.
+- **Único trabalho parcial real:** `20261130013904` — filha `20261202134500` aplicada em produção sem
+  ela, `update_quote_transactional` chama função inexistente e **editar orçamento falha em silêncio**
+  (`SAVE EXCEPTION` engole o `42883`). Correção: aplicar por `db-apply-migration.yml`.
+- `update_company_fields` não existe em produção, mas **não é chamada** por `src/**` nem por
+  `supabase/functions/**` — sem impacto.
+- `20261130011644` segue **deliberadamente** não aplicada: revogaria acesso a 72 de 86 usuários.
+- `spot-stock-fast-sync`: 82 falhas em 7 dias por `estoque SPOT no bronze desatualizado
+  (ultima escrita 2026-06-23, limite 6h) — feed SPOT (n8n) parado`. O guard funciona; a causa é o
+  feed externo, não o código.
+
+
 ## Fila do que falta — código, por risco
 
 1. **P0 #5 — buckets `avatars` e `mockup-assets` públicos.** Medido em 2026-12-02: `avatars` tem
