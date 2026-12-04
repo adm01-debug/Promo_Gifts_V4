@@ -130,6 +130,42 @@ const SERVICE_TIMEOUT_MS: Record<string, number> = {
 };
 const DEFAULT_FETCH_TIMEOUT_MS = 10_000;
 
+/**
+ * P0 #41 (auditoria 2026-11-28): falha transiente de upstream (5xx/timeout) era
+ * definitiva — um 502 passageiro do Bitrix derrubava o webhook inteiro. Aqui a
+ * tentativa é repetida com backoff exponencial + jitter.
+ *
+ * Só repete o que é transiente: 5xx e timeout/rede. 4xx não repete (o pedido
+ * está errado; repetir só gasta cota) e resposta 2xx/3xx nunca é repetida.
+ * O breaker conta a chamada LÓGICA, não cada tentativa: um erro final continua
+ * registrando 1 falha e um sucesso 5xx passageiro não abre o circuito.
+ */
+const FETCH_MAX_ATTEMPTS = 3;
+const FETCH_BASE_DELAY_MS = 250;
+const FETCH_MAX_DELAY_MS = 4_000;
+
+/** Jitter multiplicativo em [0.75, 1.25] — evita rajada sincronizada de retries. */
+function retryDelayMs(attempt: number, retryAfterHeader: string | null): number {
+  const suggested = Number(retryAfterHeader);
+  if (Number.isFinite(suggested) && suggested > 0 && suggested <= 30) {
+    return Math.min(suggested * 1000, FETCH_MAX_DELAY_MS);
+  }
+  const base = Math.min(FETCH_BASE_DELAY_MS * 2 ** (attempt - 1), FETCH_MAX_DELAY_MS);
+  return Math.round(base * (0.75 + Math.random() * 0.5));
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Timeout e falha de rede são transientes; abort explícito do chamador não é. */
+function isRetryableError(err: unknown, callerSignal: AbortSignal | null | undefined): boolean {
+  if (callerSignal?.aborted) return false;
+  if (err instanceof SsrfBlockedError || err instanceof InsecureUrlError) return false;
+  if (err instanceof CircuitOpenError) return false;
+  return true;
+}
+
 export async function fetchWithBreaker(
   service: string,
   url: string | URL,
@@ -148,26 +184,55 @@ export async function fetchWithBreaker(
 
   // E091: AbortSignal.timeout para evitar que upstream que pendura nunca registre falha no breaker
   const timeoutMs = SERVICE_TIMEOUT_MS[service] ?? DEFAULT_FETCH_TIMEOUT_MS;
-  const initWithTimeout: RequestInit = {
-    ...init,
-    signal: init?.signal ?? AbortSignal.timeout(timeoutMs),
-  };
+  const follow = init?.redirect === undefined || init.redirect === "follow";
+  const callerSignal = init?.signal ?? null;
 
-  try {
-    const follow = init?.redirect === undefined || init.redirect === "follow";
-    const res = follow
-      ? await fetchFollowingSafeRedirects(url.toString(), initWithTimeout)
-      : await fetch(url, initWithTimeout);
-    if (res.status >= 500) {
-      breaker.recordFailure();
-    } else {
-      breaker.recordSuccess();
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= FETCH_MAX_ATTEMPTS; attempt++) {
+    const initWithTimeout: RequestInit = {
+      ...init,
+      // Signal novo por tentativa: AbortSignal.timeout dispara uma vez e o
+      // retry herdaria um signal já abortado.
+      signal: callerSignal ?? AbortSignal.timeout(timeoutMs),
+    };
+
+    let res: Response;
+    try {
+      res = follow
+        ? await fetchFollowingSafeRedirects(url.toString(), initWithTimeout)
+        : await fetch(url, initWithTimeout);
+    } catch (err) {
+      lastError = err;
+      const canRetry = attempt < FETCH_MAX_ATTEMPTS && isRetryableError(err, callerSignal);
+      if (!canRetry) {
+        if (!(err instanceof SsrfBlockedError)) breaker.recordFailure();
+        throw err;
+      }
+      await sleep(retryDelayMs(attempt, null));
+      continue;
     }
-    return res;
-  } catch (err) {
-    if (!(err instanceof SsrfBlockedError)) breaker.recordFailure();
-    throw err;
+
+    const retryableStatus = res.status >= 500;
+    if (!retryableStatus || attempt === FETCH_MAX_ATTEMPTS) {
+      if (retryableStatus) breaker.recordFailure();
+      else breaker.recordSuccess();
+      return res;
+    }
+
+    // Drena o corpo antes de repetir para liberar a conexão. Lê do clone: o
+    // original continua legível caso o upstream devolva o MESMO objeto (mock
+    // reaproveitando a Response entre chamadas).
+    const delay = retryDelayMs(attempt, res.headers.get("retry-after"));
+    try {
+      await res.clone().text();
+    } catch {
+      // Melhor esforço: corpo que não pode ser lido não impede o retry.
+    }
+    await sleep(delay);
   }
+
+  // Inalcançável: o laço sai por `return` ou `throw`.
+  throw lastError;
 }
 
 /**
