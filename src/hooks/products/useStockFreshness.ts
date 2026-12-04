@@ -31,6 +31,22 @@ interface FreshnessRow {
 /** Map<variantId, ISO stock_synced_at>. */
 export type StockFreshnessByVariant = ReadonlyMap<string, string>;
 
+/** Narrowing sem asserção de tipo: descarta linha que não tenha os dois campos string. */
+function toFreshnessRows(data: unknown): FreshnessRow[] {
+  if (!Array.isArray(data)) return [];
+  const rows: FreshnessRow[] = [];
+  for (const row of data) {
+    if (row === null || typeof row !== 'object') continue;
+    const record: Record<string, unknown> = Object.fromEntries(Object.entries(row));
+    const variantId = record.variant_id;
+    const syncedAt = record.stock_synced_at;
+    if (typeof variantId === 'string' && variantId && typeof syncedAt === 'string' && syncedAt) {
+      rows.push({ variant_id: variantId, stock_synced_at: syncedAt });
+    }
+  }
+  return rows;
+}
+
 export async function fetchStockFreshness(
   variantIds: readonly string[],
 ): Promise<StockFreshnessByVariant> {
@@ -51,10 +67,8 @@ export async function fetchStockFreshness(
       return result;
     }
 
-    for (const row of (data ?? []) as FreshnessRow[]) {
-      if (row?.variant_id && row?.stock_synced_at) {
-        result.set(row.variant_id, row.stock_synced_at);
-      }
+    for (const row of toFreshnessRows(data)) {
+      result.set(row.variant_id, row.stock_synced_at);
     }
   }
 
