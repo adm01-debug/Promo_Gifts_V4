@@ -64,7 +64,8 @@ export function useQuoteBuilderState() {
   const { user } = useAuth();
   const { createQuote, updateQuote, fetchQuote, isLoading: quotesLoading } = useQuotes();
 
-  const { myLimit: maxDiscountPercent } = useSellerDiscountLimits();
+  const { myApprovalThreshold: maxDiscountPercent, myBlockingThreshold } =
+    useSellerDiscountLimits();
 
   // ── State ──
   const [clientId, setClientId] = useState('');
@@ -690,10 +691,18 @@ export function useQuoteBuilderState() {
   const isFormValid = validationErrors.length === 0;
   const isDraftValid = !!clientId;
 
+  // P0 #56: duas alçadas distintas. `maxDiscountPercent` é onde o desconto passa
+  // a exigir aprovação do gestor; `myBlockingThreshold` é onde ele fica bloqueado
+  // mesmo com aprovação (em produção nunca é maior que o limite de aprovação).
   const isDiscountExceeded = useMemo(() => {
     if (maxDiscountPercent === null) return false;
     return realDiscountPercent > maxDiscountPercent;
   }, [maxDiscountPercent, realDiscountPercent]);
+
+  const isDiscountBeyondApproval = useMemo(() => {
+    if (myBlockingThreshold === null) return false;
+    return realDiscountPercent > myBlockingThreshold;
+  }, [myBlockingThreshold, realDiscountPercent]);
 
   // ── Save ──
   const handleSaveQuote = useCallback(
@@ -704,6 +713,21 @@ export function useQuoteBuilderState() {
       }
       isSavingRef.current = true;
       try {
+        // P0 #56: acima da alçada máxima o desconto não tem como ser autorizado por
+        // ninguém — nem o gestor pode aprovar. A RPC
+        // `request_discount_approval_transactional` gravaria o pedido e o admin o
+        // negaria; a tela de admin também não salva. Bloquear aqui é o único ponto
+        // que impede o orçamento de sair com desconto fora da política. Vem antes
+        // da validação de formulário para que o vendedor veja a causa que nenhuma
+        // edição de cliente/pagamento resolve.
+        if (status !== 'draft' && isDiscountBeyondApproval) {
+          toast.error('Desconto acima da alçada máxima', {
+            description: `O desconto real é de ${realDiscountPercent.toFixed(2)}%, mas a alçada máxima é ${(myBlockingThreshold ?? 0).toFixed(2)}%. Reduza o desconto para até esse valor.`,
+            duration: 8000,
+          });
+          return;
+        }
+
         if (status === 'draft') {
           if (!isDraftValid) {
             toast.error('Selecione uma empresa para salvar o rascunho.');
@@ -902,6 +926,9 @@ export function useQuoteBuilderState() {
       quoteId,
       currentStatus,
       items,
+      isDiscountBeyondApproval,
+      myBlockingThreshold,
+      realDiscountPercent,
       navigate,
       updateQuote,
       createQuote,
@@ -1042,7 +1069,9 @@ export function useQuoteBuilderState() {
     isDraftValid,
     quotesLoading,
     maxDiscountPercent,
+    maxApprovalPercent: myBlockingThreshold,
     isDiscountExceeded,
+    isDiscountBeyondApproval,
     validateStep,
     nextStep,
     prevStep,

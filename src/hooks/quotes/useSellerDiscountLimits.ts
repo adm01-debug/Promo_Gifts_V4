@@ -31,15 +31,39 @@ export interface SellerDiscountLimit {
 /** Chave-raiz compartilhada com os paineis de admin (invalidação por prefixo). */
 export const SELLER_DISCOUNT_LIMITS_KEY = 'seller-discount-limits';
 
+/**
+ * As duas alçadas de desconto do vendedor logado.
+ *
+ * - `maxDiscountPercent` — acima disso o orçamento precisa de aprovação do gestor
+ *   ("Solicitar Aprovação"); é o limite que a RPC
+ *   `request_discount_approval_transactional` valida no servidor.
+ * - `approvalRequiredAbove` — acima disso o desconto está bloqueado **mesmo com
+ *   aprovação**; `null` quando a coluna não foi preenchida.
+ *
+ * P0 #56 da auditoria de 2026-11-28: em produção `approval_required_above` nunca é
+ * maior que `max_discount_percent` (10 vendedores iguais, 76 com alçada de bloqueio
+ * abaixo do limite), ou seja, é ela que decide de verdade. Ler só
+ * `max_discount_percent` deixava o vendedor pedir aprovação para um desconto que
+ * o gestor não tem poder de autorizar.
+ */
+export interface MyDiscountLimit {
+  maxDiscountPercent: number;
+  approvalRequiredAbove: number | null;
+}
+
 export function useSellerDiscountLimits() {
   const { user } = useAuth();
   const qc = useQueryClient();
 
   // Limite do proprio vendedor (ativo no mount, como antes).
+  // P0 #56: a query lê também `approval_required_above`. São duas alçadas distintas:
+  // `max_discount_percent` é onde o desconto passa a exigir aprovação do gestor;
+  // `approval_required_above` é onde ele passa a estar bloqueado mesmo com
+  // aprovação. Antes esta query devolvia só o primeiro valor.
   const myLimitQuery = useQuery({
     queryKey: [SELLER_DISCOUNT_LIMITS_KEY, user?.id ?? 'anon', 'my'],
     enabled: Boolean(user),
-    queryFn: async (): Promise<number | null> => {
+    queryFn: async (): Promise<MyDiscountLimit | null> => {
       const { data, error } = await supabase
         .from('seller_discount_limits')
         .select('*')
@@ -49,7 +73,13 @@ export function useSellerDiscountLimits() {
       // A network failure or RLS denial would leave myLimit=null, treating it
       // as "no limit configured" and allowing unlimited discounts.
       if (error) logger.error('Error fetching seller discount limit:', error);
-      return data?.max_discount_percent ?? null;
+      if (!data) return null;
+      return {
+        maxDiscountPercent: Number(data.max_discount_percent),
+        // Sem coluna preenchida não há alçada de bloqueio: só a de aprovação vale.
+        approvalRequiredAbove:
+          data.approval_required_above === null ? null : Number(data.approval_required_above),
+      };
     },
   });
 
@@ -141,9 +171,20 @@ export function useSellerDiscountLimits() {
     [qc],
   );
 
+  const myLimit = myLimitQuery.data ?? null;
+
   return {
     limits: allQuery.data ?? [],
-    myLimit: myLimitQuery.data ?? null,
+    myLimit: myLimit?.maxDiscountPercent ?? null,
+    /** Alçada em que o desconto passa a exigir aprovação do gestor. */
+    myApprovalThreshold: myLimit
+      ? Math.min(
+          myLimit.maxDiscountPercent,
+          myLimit.approvalRequiredAbove ?? myLimit.maxDiscountPercent,
+        )
+      : null,
+    /** Alçada em que o desconto está bloqueado mesmo com aprovação. */
+    myBlockingThreshold: myLimit?.approvalRequiredAbove ?? null,
     isLoading: allQuery.isFetching,
     fetchAllLimits,
     fetchMyLimit,

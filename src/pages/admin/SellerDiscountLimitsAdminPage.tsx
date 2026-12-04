@@ -41,6 +41,7 @@ interface SellerRow {
   full_name: string | null;
   email: string | null;
   max_discount_percent: number;
+  approval_required_above: number | null;
   notes: string | null;
   hasCustomLimit: boolean;
 }
@@ -67,7 +68,9 @@ interface ExceededRequest {
 export default function SellerDiscountLimitsAdminPage() {
   const qc = useQueryClient();
   const { isAdmin, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
-  const [edits, setEdits] = useState<Record<string, { percent?: number; notes?: string }>>({});
+  const [edits, setEdits] = useState<
+    Record<string, { percent?: number; approvalAbove?: number | null; notes?: string }>
+  >({});
 
   // ---------- Vendedores + limites ----------
   const { data: sellers, isLoading: loadingSellers } = useQuery({
@@ -99,13 +102,18 @@ export default function SellerDiscountLimitsAdminPage() {
 
       const { data: limits } = await supabase
         .from('seller_discount_limits')
-        .select('user_id, max_discount_percent, notes')
+        .select('user_id, max_discount_percent, approval_required_above, notes')
         .in('user_id', ids);
 
       const byId = new Map(
         (limits ?? []).map((l) => [
           l.user_id,
-          { pct: Number(l.max_discount_percent), notes: l.notes ?? null },
+          {
+            pct: Number(l.max_discount_percent),
+            approvalAbove:
+              l.approval_required_above === null ? null : Number(l.approval_required_above),
+            notes: l.notes ?? null,
+          },
         ]),
       );
 
@@ -116,6 +124,7 @@ export default function SellerDiscountLimitsAdminPage() {
           full_name: p.full_name,
           email: p.email,
           max_discount_percent: lim?.pct ?? DEFAULT_LIMIT,
+          approval_required_above: lim?.approvalAbove ?? null,
           notes: lim?.notes ?? null,
           hasCustomLimit: !!lim,
         };
@@ -188,10 +197,12 @@ export default function SellerDiscountLimitsAdminPage() {
     mutationFn: async ({
       userId,
       percent,
+      approvalAbove,
       notes,
     }: {
       userId: string;
       percent: number;
+      approvalAbove: number | null;
       notes: string;
     }) => {
       const { data: u } = await supabase.auth.getUser();
@@ -200,6 +211,7 @@ export default function SellerDiscountLimitsAdminPage() {
         {
           user_id: userId,
           max_discount_percent: percent,
+          approval_required_above: approvalAbove,
           notes: notes || null,
           set_by: u.user.id,
         },
@@ -350,9 +362,15 @@ export default function SellerDiscountLimitsAdminPage() {
                   {(sellers ?? []).map((row) => {
                     const edit = edits[row.user_id] ?? {};
                     const currentPct = edit.percent ?? row.max_discount_percent;
+                    const currentAbove =
+                      edit.approvalAbove !== undefined
+                        ? edit.approvalAbove
+                        : row.approval_required_above;
                     const currentNotes = edit.notes ?? row.notes ?? '';
                     const dirty =
-                      currentPct !== row.max_discount_percent || currentNotes !== (row.notes ?? '');
+                      currentPct !== row.max_discount_percent ||
+                      currentAbove !== row.approval_required_above ||
+                      currentNotes !== (row.notes ?? '');
                     const imp = impact?.get(row.user_id);
                     const stress = imp && imp.max_requested > row.max_discount_percent;
 
@@ -390,6 +408,27 @@ export default function SellerDiscountLimitsAdminPage() {
                               aria-label="Limite máximo de desconto em porcentagem"
                             />
                             <span className="text-xs text-muted-foreground">%</span>
+                            <Input
+                              type="number"
+                              min={0}
+                              max={100}
+                              step={0.5}
+                              value={currentAbove ?? ''}
+                              placeholder="—"
+                              onChange={(e) =>
+                                setEdits((p) => ({
+                                  ...p,
+                                  [row.user_id]: {
+                                    ...p[row.user_id],
+                                    approvalAbove: e.target.value === '' ? null : +e.target.value,
+                                  },
+                                }))
+                              }
+                              className="w-24"
+                              aria-label="Alçada máxima de desconto — acima dela nem a aprovação do gestor libera"
+                              title="Alçada máxima: acima deste desconto o orçamento não pode ser enviado nem com aprovação. Em branco = não há bloqueio."
+                            />
+                            <span className="text-xs text-muted-foreground">% máx.</span>
                             <Button
                               size="sm"
                               disabled={!dirty || save.isPending}
@@ -397,6 +436,7 @@ export default function SellerDiscountLimitsAdminPage() {
                                 save.mutate({
                                   userId: row.user_id,
                                   percent: currentPct,
+                                  approvalAbove: currentAbove,
                                   notes: currentNotes,
                                 })
                               }

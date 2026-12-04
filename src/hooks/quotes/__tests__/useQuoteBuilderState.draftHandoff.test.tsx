@@ -38,7 +38,11 @@ vi.mock('@/hooks/quotes', async (orig) => {
       fetchQuote: vi.fn(),
       isLoading: false,
     }),
-    useSellerDiscountLimits: () => ({ myLimit: 50 }),
+    useSellerDiscountLimits: () => ({
+      myLimit: 50,
+      myApprovalThreshold: 50,
+      myBlockingThreshold: null,
+    }),
   };
 });
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));

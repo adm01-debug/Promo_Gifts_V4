@@ -16,6 +16,7 @@ import {
   Save,
   Send,
   Shield,
+  ShieldAlert,
   ShoppingCart,
   Plus,
   X,
@@ -27,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import type { QuoteItem } from '@/hooks/quotes';
 import { useQuoteSummaryState } from './useQuoteSummaryState';
 import { QuoteBuilderSummaryItems } from './QuoteBuilderSummaryItems';
@@ -55,6 +57,9 @@ interface Props {
   onSave: (status: 'draft' | 'pending_approval' | 'pending', sellerNotes?: string) => void;
   maxDiscountPercent?: number | null;
   isDiscountExceeded?: boolean;
+  /** P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */
+  maxApprovalPercent?: number | null;
+  isDiscountBeyondApproval?: boolean;
   negotiationMarkup?: number;
   setNegotiationMarkup?: (v: number) => void;
   realSubtotal?: number;
@@ -100,6 +105,8 @@ export function QuoteBuilderSummaryColumn({
   onSave,
   maxDiscountPercent,
   isDiscountExceeded,
+  maxApprovalPercent,
+  isDiscountBeyondApproval = false,
   negotiationMarkup = 0,
   setNegotiationMarkup,
   realSubtotal = 0,
@@ -382,6 +389,8 @@ export function QuoteBuilderSummaryColumn({
             presentedSubtotal={presentedSubtotal}
             handleDiscountTypeChange={handleDiscountTypeChange}
             isDiscountExceeded={isDiscountExceeded}
+            maxApprovalPercent={maxApprovalPercent}
+            isDiscountBeyondApproval={isDiscountBeyondApproval}
             maxDiscountPercent={maxDiscountPercent}
             negotiationMarkup={negotiationMarkup}
             setNegotiationMarkup={setNegotiationMarkup}
@@ -488,7 +497,24 @@ export function QuoteBuilderSummaryColumn({
                       </PopoverContent>
                     </Popover>
                   )}
-                  {isDiscountExceeded ? (
+                  {isDiscountBeyondApproval ? (
+                    <Button
+                      size="lg"
+                      data-testid="quote-discount-over-approval-button"
+                      variant="destructive"
+                      className="h-12 flex-1 gap-2 text-sm font-bold"
+                      onClick={() =>
+                        toast.error('Desconto acima da alçada máxima', {
+                          description: `Reduza o desconto para até ${maxApprovalPercent ?? 0}%: acima disso nem a aprovação do gestor libera a proposta.`,
+                          duration: 8000,
+                        })
+                      }
+                      disabled={quotesLoading}
+                    >
+                      <ShieldAlert className="h-5 w-5" />
+                      Acima da alçada máxima
+                    </Button>
+                  ) : isDiscountExceeded ? (
                     <Button
                       size="lg"
                       data-testid="quote-request-approval-button"

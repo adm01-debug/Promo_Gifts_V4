@@ -743,6 +743,8 @@ export default function QuoteBuilderPage() {
             onSave={handleSaveQuoteWithSignal}
             maxDiscountPercent={s.maxDiscountPercent}
             isDiscountExceeded={s.isDiscountExceeded}
+            maxApprovalPercent={s.maxApprovalPercent}
+            isDiscountBeyondApproval={s.isDiscountBeyondApproval}
             negotiationMarkup={s.negotiationMarkup}
             setNegotiationMarkup={s.setNegotiationMarkup}
             realSubtotal={s.realSubtotal}

@@ -97,7 +97,11 @@ vi.mock('@/hooks/quotes', () => ({
     isLoading: false,
   }),
   // myLimit = 100 → evita aprovação mesmo com desconto real de 100%
-  useSellerDiscountLimits: () => ({ myLimit: 100 }),
+  useSellerDiscountLimits: () => ({
+    myLimit: 100,
+    myApprovalThreshold: 100,
+    myBlockingThreshold: null,
+  }),
   useDiscountApproval: () => ({ requestApproval: requestApprovalSpy }),
   useQuoteItems: () => ({
     items: [VALID_ITEM],
@@ -224,17 +228,26 @@ describe('useQuoteBuilderState — BUG-01: discount_amount clamp antes de enviar
     await waitFor(() => expect(result.current.isFormValid).toBe(true));
 
     // 1) Entra em modo amount e deixa o clamp effect assentar (discountValue=0 → nada a clampar).
-    await act(async () => { result.current.setDiscountType('amount'); });
+    await act(async () => {
+      result.current.setDiscountType('amount');
+    });
     // 2) Eleva discountValue ACIMA do subtotal SEM mudar [subtotal, discountType]:
     //    o clamp effect NÃO re-dispara, então discountValue permanece BRUTO (1200 > 1000).
-    await act(async () => { result.current.setDiscountValue(1200); });
+    await act(async () => {
+      result.current.setDiscountValue(1200);
+    });
 
     expect(result.current.discountValue).toBe(1200); // bruto, NÃO clampado pelo effect
     expect(result.current.discountAmount).toBe(1000); // memo clampa de forma síncrona
 
-    await act(async () => { await result.current.handleSaveQuote('pending'); });
+    await act(async () => {
+      await result.current.handleSaveQuote('pending');
+    });
     expect(updateQuoteSpy).toHaveBeenCalledTimes(1);
-    const [, quoteArg] = updateQuoteSpy.mock.calls[0] as unknown as [string, { discount_amount: number }];
+    const [, quoteArg] = updateQuoteSpy.mock.calls[0] as unknown as [
+      string,
+      { discount_amount: number },
+    ];
     expect(quoteArg.discount_amount).toBe(1000); // MATA mutação: discountValue bruto enviaria 1200
   });
 });
