@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a8df72aa15cbd0267ac365d61dd7be226be064c3",
+  "commit": "9d5ea957e93ee84046332c759dd6990c66bf0f7b",
   "branch": "main",
-  "data_commit": "2026-12-04T11:38:47-03:00",
+  "data_commit": "2026-12-04T15:43:00-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9d5ea95",
+    "data": "2026-12-04",
+    "assunto": "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)"
+   },
    {
     "sha": "a8df72a",
     "data": "2026-12-04",
@@ -126,11 +131,6 @@
     "sha": "4fb7ad8",
     "data": "2026-12-03",
     "assunto": "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 11 updates (#4265)"
-   },
-   {
-    "sha": "42bf05b",
-    "data": "2026-12-03",
-    "assunto": "chore: ratchet semanal — baselines melhoraram (#4264)"
    }
   ],
   "arquivos_mudados_7d": 502,
@@ -152,11 +152,11 @@
     "mudancas": 116
    },
    {
-    "pasta": "src/components/quotes",
-    "mudancas": 114
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 115
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "pasta": "src/components/quotes",
     "mudancas": 114
    },
    {
@@ -176,12 +176,12 @@
     "mudancas": 93
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 87
-   },
-   {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
     "mudancas": 86
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 85
    },
    {
     "pasta": "src/pages/admin",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": "CHANGELOG.md",

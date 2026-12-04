@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a8df72aa15cbd0267ac365d61dd7be226be064c3",
+  "sha": "9d5ea957e93ee84046332c759dd6990c66bf0f7b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 14:44 UTC",
+  "generated_at": "2026-12-04 18:56 UTC",
   "files_total": 11530,
   "code_files": 9431,
   "code_lines": 1341076
@@ -591316,10 +591316,19 @@
   }
  },
  "git": {
-  "sha": "a8df72aa15cbd0267ac365d61dd7be226be064c3",
+  "sha": "9d5ea957e93ee84046332c759dd6990c66bf0f7b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9d5ea95",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "a8df72a",
     "date": "2026-12-04",
@@ -591800,26 +591809,15 @@
      "docs/pendencias/_ordem.md",
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "1087b8c",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(docs): corrige a alçada de desconto e a contagem de specs vazias (#4396)",
-    "files": [
-     "docs/pendencias/_achados-2026-12-02.md",
-     "docs/pendencias/_ordem.md",
-     "src/lib/kit-builder/personalization-status.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    5
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    6
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     5
    ],
    [
@@ -591891,8 +591889,8 @@
     2
    ],
    [
-    "docs/pendencias/_ordem.md",
-    2
+    ".security/policies-baseline.json",
+    1
    ]
   ]
  }

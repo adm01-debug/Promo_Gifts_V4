@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)",
    "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)",
    "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)",
    "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)",
-   "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)",
-   "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)"
+   "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

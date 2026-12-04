@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a8df72aa15cbd0267ac365d61dd7be226be064c3` (2026-12-04T11:38:47-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9d5ea957e93ee84046332c759dd6990c66bf0f7b` (2026-12-04T15:43:00-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,16 +601,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52453 nós · 88905 arestas · 2853 comunidades · grafo do commit `a8df72aa`
+- 52453 nós · 88905 arestas · 2853 comunidades · grafo do commit `9d5ea957`
 - comunidades maiores: vitest (1282), ref_components (854), ref_integrations (615), ref_lib (535), ref_node_child_process (528), @tanstack/react-query (452), sonner (399), nav.ts (369), ref_types (359), ref_node_fs (347), react (341), ref_utils (327)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (114)
+- supabase/MIGRATIONS_SYNC_LOG.md (115)
 - package.json (28)
 - package-lock.json (21)
-- docs/qa/05-PROGRESSO.md (20)
+- docs/qa/05-PROGRESSO.md (19)
 - CHANGELOG.md (13)
 - docs/coordenacao/conflitos-semanticos.md (13)
 - audit/supabase-reference-catalog.temporary.json (11)
@@ -1210,6 +1210,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-04 `9d5ea95` fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)
 - 2026-12-04 `a8df72a` fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)
 - 2026-12-04 `3145d3c` docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)
 - 2026-12-04 `920ade3` test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)
@@ -1224,7 +1225,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `1b32f40` fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)
 - 2026-12-03 `6f21204` fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)
 - 2026-12-03 `da274d9` chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)
-- 2026-12-03 `3d44b91` chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
