@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3d44b91f92` · branch `main` · 2026-12-03 23:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `da274d94bb` · branch `main` · 2026-12-04 00:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1115,7 +1115,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | update_seller_discount_limits_updated_at | BEFORE UPDATE | `seller_discount_limits` | `update_updated_at_column` |  |
 | update_discount_approval_requests_updated_at | BEFORE UPDATE | `discount_approval_requests` | `update_updated_at_column` |  |
 | validate_discount_approval_status_trigger | BEFORE INSERT OR UPDATE | `discount_approval_requests` | `validate_discount_approval_status` |  |
-| … +179 linhas — lista completa em `context.json` | | | | |
+| … +178 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -5927,6 +5927,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `REPLENISHMENT_WINDOW_DAYS` | `30` | `src/hooks/useReplenishments.ts` |
 | `MIN_REPLENISHMENT_DELTA_MS` | `86` | `src/hooks/useReplenishments.ts` |
 | `AI_QUOTA_SUMMARY_LIMIT` | `200` | `src/hooks/admin/useAiQuotaSummary.ts` |
+| `MISSING_SETTING_MESSAGE` | `'A configuracao "` | `src/hooks/admin/useGeoBlocking.ts` |
 | `REFRESH_INTERVAL_MS` | `30` | `src/hooks/admin/useKillSwitchObservability.ts` |
 | `DEFAULT_MS` | `3000` | `src/hooks/admin/useRetestCooldownSetting.ts` |
 | `DEFAULT_LIMIT` | `1000` | `src/hooks/admin/useV4Callbacks.ts` |
@@ -6005,8 +6006,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_DISPLAY_WINDOW_DAYS` | `30` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_FRESH_DAYS` | `5` | `src/hooks/products/novelty-core.ts` |
-| `NOVELTY_EXPIRING_SOON_DAYS` | `7` | `src/hooks/products/novelty-core.ts` |
-| … +458 linhas — lista completa em `context.json` | | |
+| … +459 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -7389,6 +7389,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `notify` | `supabase/migrations/20260627130450_reconcile_unarchive_7_live_tables_faxina20260620.sql` |
 | `notify` | `supabase/migrations/20260710113150_fn_notify_champions_on_quote_status.sql` |
 | `notify_discount_approval_request` | `supabase/migrations/20261114170845_fix_workspace_notifications_insert_policy_reapply.sql` |
+| `notify_hardening_regression` | `supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql` |
 | `invoke(` | `tests/hooks/_helpers/mock-supabase-builder.ts` |
 
 ## N. Regras citadas em comentários do código
@@ -7695,4 +7696,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
 | * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1515 linhas — lista completa em `context.json` | |
+| … +1516 linhas — lista completa em `context.json` | |

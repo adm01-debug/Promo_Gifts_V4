@@ -8,10 +8,10 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3181,
+ "migrations": 3187,
  "seeds": [],
  "avisos": [
-  "327 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "328 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -2884,6 +2884,13 @@
    "funcao": "enforce_quote_comment_mutation"
   },
   {
+   "nome": "trg_audit_quote_items",
+   "quando": "after",
+   "evento": "insert or update or delete",
+   "tabela": "quote_items",
+   "funcao": "fn_audit_row_change"
+  },
+  {
    "nome": "trg_prevent_non_admin_quote_item_price_change",
    "quando": "before",
    "evento": "update of unit_price",
@@ -3292,7 +3299,7 @@
   {
    "nome": "trg_user_roles_auto_revoke_mcp",
    "quando": "after",
-   "evento": "delete",
+   "evento": "delete or update of role",
    "tabela": "user_roles",
    "funcao": "trg_auto_revoke_mcp_on_role_loss"
   },
@@ -39116,6 +39123,7 @@
     "quote-sync"
    ],
    "triggers": [
+    "trg_audit_quote_items",
     "trg_prevent_non_admin_quote_item_price_change",
     "trg_validate_selected_packaging",
     "update_quote_items_updated_at"
@@ -42789,7 +42797,7 @@
     "updated_by->auth"
    ],
    "criada_em": "20251231130817_8aeff4f3-66df-41e0-a380-c7ffe3c03f96.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,

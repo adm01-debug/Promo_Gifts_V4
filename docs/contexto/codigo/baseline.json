@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3d44b91f9296659c9e8ac3c8c20a65848073726b",
+  "commit": "da274d94bb77157a5e6748c4ae292d4419d5b941",
   "branch": "main",
-  "data_commit": "2026-12-03T23:24:58Z",
+  "data_commit": "2026-12-03T21:15:28-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "da274d9",
+    "data": "2026-12-03",
+    "assunto": "chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)"
+   },
    {
     "sha": "3d44b91",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "092af71",
     "data": "2026-12-01",
     "assunto": "docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)"
-   },
-   {
-    "sha": "b8f6839",
-    "data": "2026-12-01",
-    "assunto": "fix(ci): deploy de edge functions pede uma aprovação por run, não por função (#4382)"
    }
   ],
-  "arquivos_mudados_7d": 463,
+  "arquivos_mudados_7d": 472,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -152,11 +152,11 @@
     "mudancas": 116
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 112
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 113
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "pasta": "src/hooks/products",
     "mudancas": 112
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 112
+    "mudancas": 113
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11573,
+  "arquivos_total": 11585,
   "arquivos_codigo": 5789,
-  "linhas_codigo": 1099067,
+  "linhas_codigo": 1099108,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 657,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3181,
+  "migrations": 3187,
   "cron_jobs": 122,
   "testes": 2774,
   "workflows": 91,
@@ -1972,7 +1972,7 @@
   },
   "src/components": {
    "arquivos": 1513,
-   "linhas": 296495
+   "linhas": 296503
   },
   "src/config": {
    "arquivos": 1,
@@ -1996,7 +1996,7 @@
   },
   "src/hooks": {
    "arquivos": 529,
-   "linhas": 96143
+   "linhas": 96176
   },
   "src/integrations": {
    "arquivos": 11,

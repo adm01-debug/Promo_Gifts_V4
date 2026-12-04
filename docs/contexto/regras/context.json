@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3d44b91f9296659c9e8ac3c8c20a65848073726b",
+  "sha": "da274d94bb77157a5e6748c4ae292d4419d5b941",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-03 23:26 UTC",
-  "files_total": 11505,
-  "code_files": 9406,
-  "code_lines": 1338981
+  "generated_at": "2026-12-04 00:17 UTC",
+  "files_total": 11517,
+  "code_files": 9418,
+  "code_lines": 1339339
  },
  "version": "1.3.2",
- "facts_hash": "4c63122618bd9055",
+ "facts_hash": "03436a56b9b68a4f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1154,7 +1154,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3618,
+   ".sql": 3630,
    ".ts": 3238,
    ".tsx": 2061,
    ".mjs": 469,
@@ -54089,15 +54089,6 @@
     "src": "supabase/migrations/20260425214848_66d5769e-6e89-4d0d-b49b-c44d1dd2285b.sql"
    },
    {
-    "name": "trg_user_roles_auto_revoke_mcp",
-    "when": "AFTER DELETE",
-    "table": "user_roles",
-    "function": "trg_auto_revoke_mcp_on_role_loss",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260426122751_c0bc82e4-dc78-47da-8da4-74691b181d3d.sql"
-   },
-   {
     "name": "trg_set_seller_id_default_quotes",
     "when": "BEFORE INSERT",
     "table": "quotes",
@@ -93762,6 +93753,12 @@
    "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
    "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
    "supabase/migrations/20261202154500_fk_auth_users_on_delete.sql",
+   "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
+   "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
+   "supabase/migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql",
+   "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
+   "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
+   "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93960,6 +93957,12 @@
    "supabase/rollbacks/20261202143000_rollback.sql",
    "supabase/rollbacks/20261202144500_rollback.sql",
    "supabase/rollbacks/20261202154500_rollback.sql",
+   "supabase/rollbacks/20261202160200_rollback.sql",
+   "supabase/rollbacks/20261202160300_rollback.sql",
+   "supabase/rollbacks/20261202160500_rollback.sql",
+   "supabase/rollbacks/20261202160600_rollback.sql",
+   "supabase/rollbacks/20261202160700_rollback.sql",
+   "supabase/rollbacks/20261202161500_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -143254,6 +143257,54 @@
    },
    {
     "kind": "revoke",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_calculate_kit_dimensions",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_check_item_fits",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_calculate_kit_dimensions",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_check_item_fits",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -144835,6 +144886,30 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20261201105600_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261202160200_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_calculate_kit_dimensions",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/rollbacks/20261202160300_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_check_item_fits",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/rollbacks/20261202160300_rollback.sql"
    },
    {
     "kind": "grant",
@@ -147620,6 +147695,12 @@
     "columns": "id, code, name, outer_height_cm, outer_width_cm, outer_length_cm, wall_thickness_mm, empty_weight_g, max_weight_g, fill_factor, is_active, sort_order",
     "values": "('1a43b67a-2bea-856c-aae0-268d914f9d21', 'P', 'Caixa P', 27.00, 33.00, 33.00, 3, 0, 10000, 0.90, true, 1), ('184c412a-392e-8bc9-bccd-3852f0ecd0d1', 'M', 'Caixa M', 33.00, 33.00, 47.00, 3, 0, 20000, 0.90, true, 2), ('3f990d5d-b2aa-8c2c-a1d1-e76c6c089525', 'G', 'Caixa G', 36.00, 36.00, 54.00, 3, 0, 25000, 0.90, true, 3), ('3d412436-292c-89af-a179-5b9433cc75e8', 'GG', 'Caixa GG', 40.00, 50.00, 60.00, …",
     "src": "supabase/migrations/20261120030100_seed_shipping_boxes.sql"
+   },
+   {
+    "table": "security_settings",
+    "columns": "setting_key, setting_value, description",
+    "values": "( 'geo_blocking', jsonb_build_object('enabled', false, 'mode', 'whitelist'), 'Bloqueio geografico por pais (whitelist). Lido/escrito por src/hooks/admin/useGeoBlocking.ts.' ) ON CONFLICT (setting_key) DO NOTHING",
+    "src": "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql"
    }
   ],
   "comments": {
@@ -150492,6 +150573,7 @@
      "profiles",
      "role_migration_batches",
      "role_migration_items",
+     "security_settings",
      "user_roles"
     ],
     "invokes_transitive": [
@@ -160597,6 +160679,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "tests/admin/reduced-app-navigation.test.tsx"
    },
    {
@@ -161676,7 +161762,7 @@
   {
    "module": "src/components",
    "files": 1513,
-   "lines": 296494,
+   "lines": 296502,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162040,7 +162126,7 @@
   {
    "module": "src/hooks",
    "files": 529,
-   "lines": 96143,
+   "lines": 96176,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162100,6 +162186,7 @@
     "sales_goals",
     "scheduled_reports",
     "search_analytics",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -163548,8 +163635,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3180,
-   "lines": 234380,
+   "files": 3186,
+   "lines": 234631,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163647,8 +163734,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 199,
-   "lines": 8423,
+   "files": 205,
+   "lines": 8489,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -166058,10 +166145,12 @@
    },
    "security_settings": {
     "select": [
-     "recovery/src-legacy/src/hooks/useGeoBlocking.ts"
+     "recovery/src-legacy/src/hooks/useGeoBlocking.ts",
+     "src/hooks/admin/useGeoBlocking.ts"
     ],
     "update": [
-     "recovery/src-legacy/src/hooks/useGeoBlocking.ts"
+     "recovery/src-legacy/src/hooks/useGeoBlocking.ts",
+     "src/hooks/admin/useGeoBlocking.ts"
     ]
    },
    "seller_cart_items": {
@@ -167674,7 +167763,8 @@
     "secret_name"
    ],
    "security_settings": [
-    "setting_key"
+    "setting_key",
+    "setting_value"
    ],
    "seller_cart_items": [
     "cart_id",
@@ -169609,7 +169699,8 @@
     "src/hooks/products/useSellerCarts.ts"
    ],
    "fn_check_item_fits": [
-    "src/hooks/kit-builder/useKitFitsValidation.ts"
+    "src/hooks/kit-builder/useKitFitsValidation.ts",
+    "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
    ],
    "fn_check_login_allowed": [
     "supabase/functions/check-login/index.ts"
@@ -190346,6 +190437,10 @@
    {
     "file": "supabase/migrations/20261201060002_kit_quote_server_fit_weight_min_qty.sql",
     "text": "1000, mesma regra do front)."
+   },
+   {
+    "file": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
+    "text": "nao mexe no whitelist de `fn_auto_revoke_secdef_public_execute` — o event trigger apenas"
    },
    {
     "file": "tests/setup-ref-warning-capture.ts",
@@ -212421,6 +212516,11 @@
     "file": "src/hooks/admin/useAiQuotaSummary.ts",
     "name": "AI_QUOTA_SUMMARY_LIMIT",
     "value": "200"
+   },
+   {
+    "file": "src/hooks/admin/useGeoBlocking.ts",
+    "name": "MISSING_SETTING_MESSAGE",
+    "value": "'A configuracao \""
    },
    {
     "file": "src/hooks/admin/useKillSwitchObservability.ts",
@@ -334206,6 +334306,10 @@
     "call": "notify_discount_approval_request"
    },
    {
+    "file": "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
+    "call": "notify_hardening_regression"
+   },
+   {
     "file": "tests/hooks/_helpers/mock-supabase-builder.ts",
     "call": "invoke("
    }
@@ -345746,15 +345850,6 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260425214848_66d5769e-6e89-4d0d-b49b-c44d1dd2285b.sql"
-   },
-   {
-    "name": "trg_user_roles_auto_revoke_mcp",
-    "when": "AFTER DELETE",
-    "table": "user_roles",
-    "function": "trg_auto_revoke_mcp_on_role_loss",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260426122751_c0bc82e4-dc78-47da-8da4-74691b181d3d.sql"
    },
    {
     "name": "trg_set_seller_id_default_quotes",
@@ -378973,7 +379068,8 @@
     "table": "security_settings",
     "issue": "RLS ligado sem nenhuma política → só service_role acessa",
     "files": [
-     "recovery/src-legacy/src/hooks/useGeoBlocking.ts"
+     "recovery/src-legacy/src/hooks/useGeoBlocking.ts",
+     "src/hooks/admin/useGeoBlocking.ts"
     ]
    },
    {
@@ -379879,6 +379975,8 @@
    "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
    "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
    "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
+   "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
+   "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -429267,6 +429365,54 @@
    },
    {
     "kind": "revoke",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_calculate_kit_dimensions",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_check_item_fits",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_calculate_kit_dimensions",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_check_item_fits",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -430851,6 +430997,30 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261202160200_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_calculate_kit_dimensions",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/rollbacks/20261202160300_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_check_item_fits",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/rollbacks/20261202160300_rollback.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete",
     "object": "ai_insights_cache",
     "objkind": "table",
@@ -431170,6 +431340,10 @@
    {
     "guard": "ProtectedRoute",
     "file": "supabase/migrations/20261118223000_fn_supplier_risk_breakdown.sql"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql"
    },
    {
     "guard": "ProtectedRoute",
@@ -435921,7 +436095,8 @@
     "kind": "rls",
     "msg": "`security_settings`: RLS ligado sem nenhuma política → só service_role acessa",
     "where": [
-     "recovery/src-legacy/src/hooks/useGeoBlocking.ts"
+     "recovery/src-legacy/src/hooks/useGeoBlocking.ts",
+     "src/hooks/admin/useGeoBlocking.ts"
     ]
    },
    {
@@ -492514,7 +492689,7 @@
   },
   "src/components/security/GeoBlockingManager.tsx": {
    "path": "src/components/security/GeoBlockingManager.tsx",
-   "lines": 412,
+   "lines": 420,
    "exports": [
     "function GeoBlockingManager"
    ],
@@ -495784,12 +495959,34 @@
   },
   "src/hooks/admin/useGeoBlocking.ts": {
    "path": "src/hooks/admin/useGeoBlocking.ts",
-   "lines": 229,
+   "lines": 262,
    "exports": [
     "function useGeoBlocking"
    ],
+   "tables": [
+    {
+     "table": "security_settings",
+     "op": "select"
+    },
+    {
+     "table": "security_settings",
+     "op": "select,update"
+    }
+   ],
+   "table_cols": {
+    "security_settings": [
+     "setting_key",
+     "setting_value"
+    ]
+   },
    "external_urls": [
     "https://ipapi.co/json/…"
+   ],
+   "params": [
+    {
+     "name": "MISSING_SETTING_MESSAGE",
+     "value": "'A configuracao \""
+    }
    ],
    "hooks": [
     "useGeoBlocking"
@@ -562864,7 +563061,7 @@
   },
   "supabase/migrations/20261111222500_fix_touch_seller_cart_secdef.sql": {
    "path": "supabase/migrations/20261111222500_fix_touch_seller_cart_secdef.sql",
-   "lines": 36
+   "lines": 37
   },
   "supabase/migrations/20261112011000_fix_sb0003_fn_get_rupture_alerts.sql": {
    "path": "supabase/migrations/20261112011000_fix_sb0003_fn_get_rupture_alerts.sql",
@@ -563462,6 +563659,44 @@
   "supabase/migrations/20261202154500_fk_auth_users_on_delete.sql": {
    "path": "supabase/migrations/20261202154500_fk_auth_users_on_delete.sql",
    "lines": 479
+  },
+  "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql": {
+   "path": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
+   "lines": 54,
+   "rule_comments": [
+    "nao mexe no whitelist de `fn_auto_revoke_secdef_public_execute` — o event trigger apenas"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql": {
+   "path": "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
+   "lines": 32,
+   "rpc": [
+    "fn_check_item_fits"
+   ],
+   "guards": [
+    "ProtectedRoute"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql": {
+   "path": "supabase/migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql",
+   "lines": 32
+  },
+  "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql": {
+   "path": "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
+   "lines": 61,
+   "side_effects": [
+    "notify_hardening_regression"
+   ]
+  },
+  "supabase/migrations/20261202160700_audit_trigger_quote_items.sql": {
+   "path": "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
+   "lines": 41
+  },
+  "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql": {
+   "path": "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
+   "lines": 30
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
@@ -564292,6 +564527,30 @@
   "supabase/rollbacks/20261202154500_rollback.sql": {
    "path": "supabase/rollbacks/20261202154500_rollback.sql",
    "lines": 244
+  },
+  "supabase/rollbacks/20261202160200_rollback.sql": {
+   "path": "supabase/rollbacks/20261202160200_rollback.sql",
+   "lines": 9
+  },
+  "supabase/rollbacks/20261202160300_rollback.sql": {
+   "path": "supabase/rollbacks/20261202160300_rollback.sql",
+   "lines": 6
+  },
+  "supabase/rollbacks/20261202160500_rollback.sql": {
+   "path": "supabase/rollbacks/20261202160500_rollback.sql",
+   "lines": 6
+  },
+  "supabase/rollbacks/20261202160600_rollback.sql": {
+   "path": "supabase/rollbacks/20261202160600_rollback.sql",
+   "lines": 27
+  },
+  "supabase/rollbacks/20261202160700_rollback.sql": {
+   "path": "supabase/rollbacks/20261202160700_rollback.sql",
+   "lines": 7
+  },
+  "supabase/rollbacks/20261202161500_rollback.sql": {
+   "path": "supabase/rollbacks/20261202161500_rollback.sql",
+   "lines": 11
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -590422,10 +590681,35 @@
   }
  },
  "git": {
-  "sha": "3d44b91f9296659c9e8ac3c8c20a65848073726b",
+  "sha": "da274d94bb77157a5e6748c4ae292d4419d5b941",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "da274d9",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/security/GeoBlockingManager.tsx",
+     "src/hooks/admin/useGeoBlocking.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261111222500_fix_touch_seller_cart_secdef.sql",
+     "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
+     "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
+     "supabase/migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql",
+     "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
+     "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
+     "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
+     "supabase/rollbacks/20261202160200_rollback.sql",
+     "supabase/rollbacks/20261202160300_rollback.sql",
+     "supabase/rollbacks/20261202160500_rollback.sql",
+     "supabase/rollbacks/20261202160600_rollback.sql",
+     "supabase/rollbacks/20261202160700_rollback.sql",
+     "supabase/rollbacks/20261202161500_rollback.sql"
+    ]
+   },
    {
     "sha": "3d44b91",
     "date": "2026-12-03",
@@ -590867,15 +591151,6 @@
      "src/hooks/kit-builder/useKitBuilderQueries.ts",
      "tests/hooks/useKitBuilderQueries.test.ts"
     ]
-   },
-   {
-    "sha": "cd12e8a",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(migrations): recibo E15 da 20261201090001 (trigger de estoque/site) (#4375)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
@@ -590897,7 +591172,7 @@
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    2
+    3
    ],
    [
     "src/components/cart/CartCompanyPickerDialog.tsx",
@@ -590916,47 +591191,47 @@
     2
    ],
    [
-    ".github/actions-policy.json",
+    "src/components/security/GeoBlockingManager.tsx",
     1
    ],
    [
-    ".github/workflows/ci-security-drift.yml",
+    "src/hooks/admin/useGeoBlocking.ts",
     1
    ],
    [
-    ".github/workflows/cron-failure-report.yml",
+    "supabase/migrations/20261111222500_fix_touch_seller_cart_secdef.sql",
     1
    ],
    [
-    ".github/workflows/required-checks-guard.yml",
+    "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
     1
    ],
    [
-    ".github/workflows/static-checks.yml",
+    "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
     1
    ],
    [
-    "docs/ci/SEGREDOS.md",
+    "supabase/migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql",
     1
    ],
    [
-    "docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md",
+    "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
     1
    ],
    [
-    "e2e/reporters/redact-secrets.ts",
+    "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
     1
    ],
    [
-    "playwright.config.ts",
+    "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
     1
    ],
    [
-    "scripts/automation.config.json",
+    "supabase/rollbacks/20261202160200_rollback.sql",
     1
    ],
    [
-    "scripts/check-actions-policy.mjs",
+    "supabase/rollbacks/20261202160300_rollback.sql",
     1
    ]
   ]

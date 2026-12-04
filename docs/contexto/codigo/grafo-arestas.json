@@ -10433,6 +10433,7 @@
   ],
   "src/hooks/admin/useGeoBlocking.ts": [
    "src/contexts/AuthContext.tsx",
+   "src/integrations/supabase/client.ts",
    "src/lib/logger.ts",
    "src/lib/supabase-untyped.ts"
   ],

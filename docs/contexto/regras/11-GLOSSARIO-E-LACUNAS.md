@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3d44b91f92` · branch `main` · 2026-12-03 23:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `da274d94bb` · branch `main` · 2026-12-04 00:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -340,6 +340,7 @@
 | `order_items` | `order_id, product_id, product_sku, product_name, product_image_url, quantity, unit_price, subtotal, discount_amount, personalization_cost, created_at` | `('11308c8e-fc34-400a-8217-5b85cd57c0f7', 'e0ad65da-6812-404e-bf7e-debf68774d6c', '18904', 'Garrafa térmica inox 320ml', 'https://imagedelivery.net/vKMs9Ow8bA_enuhLXZ2HAw/xbz-18904-01/public', 50, 45.00, 2250.00, 0, 0, now()), ('11308c8e-fc34-400a-8217-5b85cd57c0f7', '818883b9-11ca-4408-8f97-d472b5e299fe', 'KT-9094Q', 'Kit para café - 5 pçs', 'https://imagedelivery.net/vKMs9Ow8bA_enuhLXZ2HAw/sm-kt- …` | `supabase/migrations/20260612130502_seed_order_items_correct_subtotals.sql` |
 | `product_badge_definitions` | `badge_key,name,short_label,description,business_rule,category,source_kind,data_source,placements,surfaces,icon_lucide,icon_emoji,color_token,class_bg,class_text,class_border,priority,sort_order,config,supports_expiration,is_enabled` | `('stockout','Fora de estoque','Esgotado','Produto sem saldo disponível em estoque.','products.is_stockout = TRUE (equivale a stock_quantity menor ou igual a 0).','status_estoque','computed','products.is_stockout',ARRAY['card_header_right'],ARRAY['catalog','super_filter','product_detail','comparison'],'PackageX','❌','red',NULL,NULL,NULL,99,10,'{}'::jsonb,false,true), ('low_stock','Estoque baixo','B …` | `supabase/migrations/20260627140133_seed_product_badge_definitions_pbd_v1.sql` |
 | `shipping_boxes` | `id, code, name, outer_height_cm, outer_width_cm, outer_length_cm, wall_thickness_mm, empty_weight_g, max_weight_g, fill_factor, is_active, sort_order` | `('1a43b67a-2bea-856c-aae0-268d914f9d21', 'P', 'Caixa P', 27.00, 33.00, 33.00, 3, 0, 10000, 0.90, true, 1), ('184c412a-392e-8bc9-bccd-3852f0ecd0d1', 'M', 'Caixa M', 33.00, 33.00, 47.00, 3, 0, 20000, 0.90, true, 2), ('3f990d5d-b2aa-8c2c-a1d1-e76c6c089525', 'G', 'Caixa G', 36.00, 36.00, 54.00, 3, 0, 25000, 0.90, true, 3), ('3d412436-292c-89af-a179-5b9433cc75e8', 'GG', 'Caixa GG', 40.00, 50.00, 60.00, …` | `supabase/migrations/20261120030100_seed_shipping_boxes.sql` |
+| `security_settings` | `setting_key, setting_value, description` | `( 'geo_blocking', jsonb_build_object('enabled', false, 'mode', 'whitelist'), 'Bloqueio geografico por pais (whitelist). Lido/escrito por src/hooks/admin/useGeoBlocking.ts.' ) ON CONFLICT (setting_key) DO NOTHING` | `supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql` |
 
 ## Auditoria de consistência (código × schema) — trate como NÃO VERIFICADO
 

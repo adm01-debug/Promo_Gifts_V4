@@ -16082,7 +16082,7 @@
     "GeoBlockingManager"
    ],
    "export_default": null,
-   "linhas": 412,
+   "linhas": 420,
    "dominio": "components/security",
    "hooks_locais": [
     "useGeoBlocking",

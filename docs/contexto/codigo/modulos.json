@@ -792,6 +792,7 @@
     "scheduled_reports",
     "search_analytics",
     "secret_rotation_log",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -1564,6 +1565,7 @@
     "profiles",
     "role_migration_batches",
     "role_migration_items",
+    "security_settings",
     "user_roles"
    ],
    "rpcs": [
@@ -5405,6 +5407,7 @@
     "profiles",
     "role_migration_batches",
     "role_migration_items",
+    "security_settings",
     "user_roles"
    ],
    "rpcs": [
@@ -5703,6 +5706,7 @@
     "profiles",
     "role_migration_batches",
     "role_migration_items",
+    "security_settings",
     "user_roles"
    ],
    "rpcs": [
@@ -9725,6 +9729,7 @@
     "saved_trends_views",
     "scheduled_reports",
     "search_analytics",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -11026,6 +11031,7 @@
     "saved_trends_views",
     "scheduled_reports",
     "search_analytics",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -15900,7 +15906,7 @@
    "modulo": "components/security",
    "arquivos": 10,
    "testes": 0,
-   "linhas": 2517,
+   "linhas": 2525,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15975,6 +15981,7 @@
     "role_migration_batches",
     "role_migration_items",
     "role_permissions",
+    "security_settings",
     "system_kill_switches",
     "system_settings",
     "user_known_devices",
@@ -16186,6 +16193,7 @@
     "profiles",
     "role_migration_batches",
     "role_migration_items",
+    "security_settings",
     "user_roles"
    ],
    "rpcs": [
@@ -17593,7 +17601,7 @@
    "modulo": "hooks/admin",
    "arquivos": 23,
    "testes": 1,
-   "linhas": 3019,
+   "linhas": 3052,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17681,6 +17689,7 @@
     "profiles",
     "role_migration_batches",
     "role_migration_items",
+    "security_settings",
     "system_settings",
     "user_roles"
    ],
@@ -17722,6 +17731,7 @@
      "kit_templates",
      "role_migration_batches",
      "role_migration_items",
+     "security_settings",
      "system_settings"
     ],
     "rpcs": [
@@ -24260,6 +24270,7 @@
     "saved_trends_views",
     "scheduled_reports",
     "search_analytics",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -28082,6 +28093,7 @@
     "sales_goals",
     "scheduled_reports",
     "search_analytics",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -29350,6 +29362,7 @@
     "scheduled_reports",
     "search_analytics",
     "secret_rotation_log",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -35999,6 +36012,7 @@
     "sales_goals",
     "scheduled_reports",
     "search_analytics",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "simulator_wizard_drafts",
@@ -36860,6 +36874,7 @@
     "scheduled_reports",
     "search_analytics",
     "secret_rotation_log",
+    "security_settings",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
