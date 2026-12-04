@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1111)",
-   "co-localizado (__tests__) (823)",
+   "co-localizado (__tests__) (824)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)",
+   "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)",
    "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)",
    "docs(test): atualiza o estado real da suite P0 (#4433)",
-   "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)",
-   "test(p0): exercita o handler real de full-op-diagnostics (#4431)",
-   "feat(edge-fn): retry com backoff + jitter em 5xx/timeout das chamadas externas (#4430)"
+   "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

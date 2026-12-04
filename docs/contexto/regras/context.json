@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cb7a59f1ee4a1a4a3c4fcb84593fc370a13bd23d",
+  "sha": "920ade3e3aebba3258418a563019b39c8cbcc6e4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 10:17 UTC",
-  "files_total": 11529,
-  "code_files": 9430,
-  "code_lines": 1340909
+  "generated_at": "2026-12-04 10:59 UTC",
+  "files_total": 11530,
+  "code_files": 9431,
+  "code_lines": 1341049
  },
  "version": "1.3.2",
- "facts_hash": "44298b017d94834e",
+ "facts_hash": "e2f6f62e1a567c35",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   "languages": {
    ".sql": 3630,
    ".ts": 3244,
-   ".tsx": 2067,
+   ".tsx": 2068,
    ".mjs": 469,
    ".py": 19,
    ".js": 7
@@ -156964,7 +156964,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1795,
+  "components_count": 1796,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -161761,8 +161761,8 @@
   },
   {
    "module": "src/components",
-   "files": 1516,
-   "lines": 296771,
+   "files": 1517,
+   "lines": 296911,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -251404,6 +251404,34 @@
    {
     "file": "src/components/kit-builder/__tests__/KitComparisonDialog.test.tsx",
     "name": "mostra travessão quando o kit não tem plano de volumes"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+    "name": "KitValidationChecklist"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+    "name": "com kit válido e estoque disponível marca a linha final como ok"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+    "name": "com pendência aberta mantém a linha final em pending, mesmo com isValid true"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+    "name": "pendência física fica pending quando não há caixa ou itens para medir"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+    "name": "cada categoria pendente acende a própria linha e expõe o botão Corrigir com o destino do issue"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+    "name": "estoque indisponível derruba a linha final mesmo com kit válido"
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+    "name": "sem onFixIssue não renderiza botão de correção (modo leitura)"
    },
    {
     "file": "src/components/kit-library/__tests__/KitLibraryStats.test.tsx",
@@ -482528,6 +482556,29 @@
     }
    ]
   },
+  "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx": {
+   "path": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+   "lines": 140,
+   "is_test": true,
+   "errors": [
+    "linha não encontrada para "
+   ],
+   "params": [
+    {
+     "name": "READY_LABEL",
+     "value": "'Kit pronto para orçamento'"
+    }
+   ],
+   "tests": [
+    "KitValidationChecklist",
+    "com kit válido e estoque disponível marca a linha final como ok",
+    "com pendência aberta mantém a linha final em pending, mesmo com isValid true",
+    "pendência física fica pending quando não há caixa ou itens para medir",
+    "cada categoria pendente acende a própria linha e expõe o botão Corrigir com o destino do issue",
+    "estoque indisponível derruba a linha final mesmo com kit válido",
+    "sem onFixIssue não renderiza botão de correção (modo leitura)"
+   ]
+  },
   "src/components/kit-library/KitCard.tsx": {
    "path": "src/components/kit-library/KitCard.tsx",
    "lines": 288,
@@ -591265,10 +591316,28 @@
   }
  },
  "git": {
-  "sha": "cb7a59f1ee4a1a4a3c4fcb84593fc370a13bd23d",
+  "sha": "920ade3e3aebba3258418a563019b39c8cbcc6e4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "920ade3",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)",
+    "files": [
+     "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx"
+    ]
+   },
+   {
+    "sha": "1209ca4",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md"
+    ]
+   },
    {
     "sha": "cb7a59f",
     "date": "2026-12-04",
@@ -591740,40 +591809,24 @@
      "docs/pendencias/_ordem.md",
      "docs/pendencias/_p1-revalidado-2026-12-02.md"
     ]
-   },
-   {
-    "sha": "2bebb8f",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(edge): resposta de erro nao vaza a URL do webhook e campo ausente vira 400 (#4389)",
-    "files": [
-     "supabase/functions/_shared/external-fetch.ts",
-     "supabase/functions/bitrix-sync/index.ts",
-     "tests/p0/webhooks-resilience.test.ts"
-    ]
-   },
-   {
-    "sha": "9cf0a89",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "docs(migrations): recibo aplicada de 20261201105600 (destrava a CI do repo) (#4399)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
-   ],
    [
     "package.json",
     5
    ],
    [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    4
+   ],
+   [
     "package-lock.json",
     4
+   ],
+   [
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+    3
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -591784,19 +591837,7 @@
     3
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    2
-   ],
-   [
     "src/components/quotes/QuoteItemsTable.tsx",
-    2
-   ],
-   [
-    "supabase/functions/_shared/external-fetch.ts",
-    2
-   ],
-   [
-    "tests/p0/webhooks-resilience.test.ts",
     2
    ],
    [
@@ -591842,6 +591883,14 @@
    [
     ".github/workflows/codeql.yml",
     2
+   ],
+   [
+    "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
+    1
+   ],
+   [
+    "src/components/quotes/QuoteTotalsSummary.tsx",
+    1
    ]
   ]
  }

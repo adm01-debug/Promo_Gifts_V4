@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cb7a59f1ee4a1a4a3c4fcb84593fc370a13bd23d",
+  "commit": "920ade3e3aebba3258418a563019b39c8cbcc6e4",
   "branch": "main",
-  "data_commit": "2026-12-04T07:12:48-03:00",
+  "data_commit": "2026-12-04T07:54:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "920ade3",
+    "data": "2026-12-04",
+    "assunto": "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)"
+   },
+   {
+    "sha": "1209ca4",
+    "data": "2026-12-04",
+    "assunto": "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)"
+   },
    {
     "sha": "cb7a59f",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "e01d363",
     "data": "2026-12-03",
     "assunto": "chore(main): release gifts-store 1.26.0 (#4241)"
-   },
-   {
-    "sha": "cadd1e4",
-    "data": "2026-12-03",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261201105600 (#4380)"
-   },
-   {
-    "sha": "486fc85",
-    "data": "2026-12-03",
-    "assunto": "docs(db): veredito medido das 3 migrations destrutivas da leva #2984 (#4400)"
    }
   ],
-  "arquivos_mudados_7d": 499,
+  "arquivos_mudados_7d": 500,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 24
+    "mudancas": 22
    },
    {
     "arquivo": "package-lock.json",
@@ -254,11 +254,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": ".github/workflows/deploy-gates.yml",
-    "mudancas": 5
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+    "mudancas": 6
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+    "arquivo": ".github/workflows/deploy-gates.yml",
     "mudancas": 5
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11597,
-  "arquivos_codigo": 5801,
-  "linhas_codigo": 1100678,
+  "arquivos_total": 11598,
+  "arquivos_codigo": 5802,
+  "linhas_codigo": 1100818,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 536,
   "migrations": 3187,
   "cron_jobs": 122,
-  "testes": 2780,
+  "testes": 2781,
   "workflows": 91,
   "scripts": 292,
   "docs_md": 1580
@@ -1971,8 +1971,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1516,
-   "linhas": 296772
+   "arquivos": 1517,
+   "linhas": 296912
   },
   "src/config": {
    "arquivos": 1,
