@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2784,
+ "total": 2785,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2006
+  "unit": 2007
  },
  "onde_ficam": [
   {
@@ -32,7 +32,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 51
+   "arquivos": 52
   }
  ],
  "arquivos": [
@@ -4750,6 +4750,15 @@
     "scripts/automation.mjs"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "scripts/check-vercel-promotion-gate.unit.mjs",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "scripts/check-vercel-promotion-gate.mjs"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "scripts/graphify-local.unit.mjs",
@@ -23933,6 +23942,7 @@
   "scripts/check-supabase-migration-ledger.mjs": 1,
   "scripts/check-supabase-reference-catalog.mjs": 1,
   "scripts/check-types-inventory-drift.mjs": 1,
+  "scripts/check-vercel-promotion-gate.mjs": 1,
   "scripts/check-workflow-contracts.mjs": 3,
   "scripts/ci-local/compare.mjs": 1,
   "scripts/ci-local/inventory.mjs": 1,

@@ -6,7 +6,7 @@
    "TypeScript (5320)",
    "SQL (3634)",
    "Markdown (1580)",
-   "JavaScript (476)",
+   "JavaScript (478)",
    "JSON (146)",
    "YAML (119)",
    "Shell (27)",
@@ -149,6 +149,7 @@
    "check:todo-baseline:update": "node scripts/check-todo-baseline.mjs --update",
    "check:types-inventory": "node scripts/extract-types-inventory.mjs",
    "check:types-inventory-drift": "node scripts/check-types-inventory-drift.mjs",
+   "check:vercel-promotion-gate": "node scripts/check-vercel-promotion-gate.mjs",
    "check:visual-preview-suite": "node scripts/check-visual-preview-suite.mjs",
    "ci:build": "npm run ci:verify && node scripts/check-build-warnings.mjs",
    "ci:build:warnings": "node scripts/check-build-log.mjs",
@@ -354,6 +355,7 @@
    "test:strict-ref": "TZ=America/Sao_Paulo STRICT_REF_WARNINGS=1 vitest run && node scripts/consolidate-console-snapshot.mjs",
    "test:supplier-comparison": "TZ=America/Sao_Paulo vitest run src/hooks/products/useSupplierComparison.ts tests/hooks/useSupplierComparison.property.test.ts tests/hooks/useSupplierComparison.test.ts --coverage --coverage.include=src/hooks/products/useSupplierComparison.ts --coverage.thresholds.lines=90 --coverage.thresholds.functions=90 --coverage.thresholds.branches=85 --coverage.thresholds.statements=90",
    "test:theme-validation": "npx playwright test e2e/theme-validation.spec.ts --project=chromium-public --project=chromium-authed --project=mobile-chrome && node scripts/generate-theme-report.mjs",
+   "test:vercel-promotion-gate": "node --test scripts/check-vercel-promotion-gate.unit.mjs",
    "test:watch": "TZ=America/Sao_Paulo vitest",
    "typecheck": "npm run typecheck:full",
    "typecheck:baseline:update": "node scripts/tsc-baseline-generate.mjs",
@@ -4751,7 +4753,7 @@
    "rewrites": 2,
    "redirects": 0,
    "headers": 11,
-   "ignore_command": null,
+   "ignore_command": "node scripts/check-vercel-promotion-gate.mjs",
    "crons": []
   }
  },

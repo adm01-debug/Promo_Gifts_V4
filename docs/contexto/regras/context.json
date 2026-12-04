@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0883c6c128ca4997dce810883d62e7f00da5e983",
+  "sha": "5cb72cfdec069ed8659b88e2f201b0bdc46c65ef",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 21:56 UTC",
-  "files_total": 11542,
-  "code_files": 9443,
-  "code_lines": 1341898
+  "generated_at": "2026-12-04 22:48 UTC",
+  "files_total": 11544,
+  "code_files": 9445,
+  "code_lines": 1342123
  },
  "version": "1.3.2",
- "facts_hash": "29ff0591a206a29e",
+ "facts_hash": "2bc4b6bba9c914ab",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -145,6 +145,8 @@
    "build:dev": "vite build --mode development",
    "preview": "vite preview",
    "check:no-prod-leak": "node scripts/check-no-prod-leak.mjs",
+   "check:vercel-promotion-gate": "node scripts/check-vercel-promotion-gate.mjs",
+   "test:vercel-promotion-gate": "node --test scripts/check-vercel-promotion-gate.unit.mjs",
    "check:select-columns": "node scripts/check-select-columns.mjs",
    "check:bundle-size": "node scripts/check-bundle-size.mjs",
    "check:chunk-cycles": "node scripts/check-chunk-cycles.mjs",
@@ -1157,7 +1159,7 @@
    ".sql": 3634,
    ".ts": 3249,
    ".tsx": 2071,
-   ".mjs": 469,
+   ".mjs": 471,
    ".py": 19,
    ".js": 7
   },
@@ -161570,8 +161572,8 @@
   },
   {
    "module": "scripts",
-   "files": 308,
-   "lines": 68175,
+   "files": 310,
+   "lines": 68400,
    "tables": [
     "a",
     "b",
@@ -161628,13 +161630,13 @@
     "check-supabase-migration-ledger.mjs: versionsDigest, validateRemoteOnlyAllowlist, auditSupabaseMigrationLedger, parseSupabaseMigrationLedgerOutput, parseCliOptions, runCli",
     "check-supabase-reference-catalog.mjs: scanSupabaseReferences, collectProjectSupabaseReferences, auditSupabaseReferences, loadReferenceCatalog, runCli",
     "check-types-inventory-drift.mjs: DEFAULT_BASE_REF, DEFAULT_ALLOWLIST_PATH, readFileAtGitRef, diffInventories, loadRemovalAllowlist, diffContracts",
+    "check-vercel-promotion-gate.mjs: avaliar",
     "check-workflow-contracts.mjs: checkC1Permissions, hasPullRequestTrigger, checkC2Concurrency, checkC3Timeout, checkC4NoDeadBranches, checkC5NoInjection",
     "ci-performance-gate.ts: TestResult, METRICS_FILE, THRESHOLDS, isStrictRun, evaluate, loadResults",
     "cron-failure-check.mjs: schedulePeriodMinutes",
     "diagnose-personalization-artifact.py: DiagnosticError, Budget, NoRedirect, _pairs, strict_json, trusted_asset",
     "drift-baseline.mjs: BASELINE_DIR, BASELINE_NAME_RE, SHADOW_MAJOR_VERSION, REPLAY_SEED_NAME, REPLAY_SEED_SQL, REPLAY_CRON_SEED_FILE",
-    "extract-types-inventory.mjs: ROOT, DEFAULT_TYPES_PATH, CATEGORY_KEYS, extractTypesInventory, extractTypesContracts, countsOf",
-    "fix_migrations_idempotent.py: should_process, extract_quoted_name, fix_simple_regex, fix_create_type_enum, fix_create_materialized_view, fix_create_trigger"
+    "extract-types-inventory.mjs: ROOT, DEFAULT_TYPES_PATH, CATEGORY_KEYS, extractTypesInventory, extractTypesContracts, countsOf"
    ],
    "docs": [
     "append-edge-deploy-receipt.mjs: !/usr/bin/env node",
@@ -168531,11 +168533,15 @@
    "FUZZ_STRESS": [
     "tests/edge-functions/integration/log-login-attempt-fuzz.test.ts"
    ],
+   "GATE_VERCEL_FORCE": [
+    "scripts/check-vercel-promotion-gate.mjs"
+   ],
    "GEN_TYPES": [
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "GH_TOKEN": [
     "scripts/check-actions-policy.mjs",
+    "scripts/check-vercel-promotion-gate.mjs",
     "scripts/ci-metrics.mjs",
     "scripts/validate-lovable-sync-target.mjs",
     "tests/scripts/ci-local.test.mjs"
@@ -168549,6 +168555,9 @@
     "scripts/kit-enrichment/xbz-dims-batch.py",
     "tests/sql/custom-kits-rls/run-tests.py",
     "tests/sql/device-trust/run-tests.py"
+   ],
+   "GITHUB_API_URL": [
+    "scripts/check-vercel-promotion-gate.mjs"
    ],
    "GITHUB_BASE_REF": [
     "scripts/check-conflict-ledger.mjs",
@@ -168588,6 +168597,7 @@
     "e2e/scripts/detect-flaky.mjs",
     "scripts/bundle-size-report.mjs",
     "scripts/check-result-contract.mjs",
+    "scripts/check-vercel-promotion-gate.mjs",
     "scripts/e2e-smoke-coverage-doc.mjs",
     "scripts/magazine-flakiness-report.mjs",
     "scripts/mutation-test-magazine.mjs",
@@ -168596,6 +168606,7 @@
    ],
    "GITHUB_TOKEN": [
     "scripts/check-actions-policy.mjs",
+    "scripts/check-vercel-promotion-gate.mjs",
     "scripts/ci-metrics.mjs",
     "scripts/diagnose-personalization-artifact.py",
     "scripts/validate-lovable-sync-target.mjs",
@@ -169410,8 +169421,15 @@
     "scripts/vercel-gate.mjs",
     "scripts/vercel-gate.unit.mjs"
    ],
+   "VERCEL_GIT_COMMIT_REF": [
+    "scripts/check-vercel-promotion-gate.mjs"
+   ],
    "VERCEL_GIT_COMMIT_SHA": [
-    "api/health.ts"
+    "api/health.ts",
+    "scripts/check-vercel-promotion-gate.mjs"
+   ],
+   "VERCEL_GIT_REPO_SLUG": [
+    "scripts/check-vercel-promotion-gate.mjs"
    ],
    "VISUAL_THRESHOLD_DEFAULT": [
     "e2e/quotes/quote-view-timeline-order.spec.ts",
@@ -177350,6 +177368,10 @@
    {
     "file": "scripts/check-types-inventory-drift.mjs",
     "msg": "Entrada #${index}: member deve ser um array de nomes de propriedades."
+   },
+   {
+    "file": "scripts/check-vercel-promotion-gate.mjs",
+    "msg": "${pathname} → HTTP ${res.status} ${(await res.text()).slice(0, 200)}"
    },
    {
     "file": "scripts/check-workflow-contracts.mjs",
@@ -463227,6 +463249,53 @@
    ],
    "doc": "!/usr/bin/env node"
   },
+  "scripts/check-vercel-promotion-gate.mjs": {
+   "path": "scripts/check-vercel-promotion-gate.mjs",
+   "lines": 172,
+   "exports": [
+    "function avaliar"
+   ],
+   "env": [
+    "GATE_VERCEL_FORCE",
+    "GH_TOKEN",
+    "GITHUB_API_URL",
+    "GITHUB_STEP_SUMMARY",
+    "GITHUB_TOKEN",
+    "VERCEL_GIT_COMMIT_REF",
+    "VERCEL_GIT_COMMIT_SHA",
+    "VERCEL_GIT_REPO_SLUG"
+   ],
+   "errors": [
+    "${pathname} → HTTP ${res.status} ${(await res.text()).slice(0, 200)}"
+   ],
+   "params": [
+    {
+     "name": "GATE_CHECK",
+     "value": "'Gate Final - Deploy Ready'"
+    },
+    {
+     "name": "GATE_WORKFLOW",
+     "value": "'deploy-gates.yml'"
+    },
+    {
+     "name": "DEFAULT_REPO",
+     "value": "'adm01-debug/Promo_Gifts_V4'"
+    }
+   ],
+   "rule_comments": [
+    "o `deploy-gates.yml` vermelho — `Gate Final - Deploy Ready` é o único required",
+    "* Regra: promove apenas quando, no commit exato que a Vercel está construindo,",
+    "Escape operacional: rollback de emergência não pode ficar preso a um gate",
+    "Falha de rede não pode virar \"libera\": a próxima tentativa da Vercel",
+    "e não pode disparar process.exit por tabela."
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/check-vercel-promotion-gate.unit.mjs": {
+   "path": "scripts/check-vercel-promotion-gate.unit.mjs",
+   "lines": 53,
+   "doc": "Testes do porteiro de promoção da Vercel (P0 #38). O contrato é de saída: exit 1 = constrói e promove, exit 0 = ignora o build. Aqui exercitamos só a decisão pura — sem rede, sem subprocesso."
+  },
   "scripts/check-visual-baselines.mjs": {
    "path": "scripts/check-visual-baselines.mjs",
    "lines": 113,
@@ -591748,10 +591817,24 @@
   }
  },
  "git": {
-  "sha": "0883c6c128ca4997dce810883d62e7f00da5e983",
+  "sha": "5cb72cfdec069ed8659b88e2f201b0bdc46c65ef",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5cb72cf",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)",
+    "files": [
+     "docs/pendencias/_ordem.md",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/check-vercel-promotion-gate.mjs",
+     "scripts/check-vercel-promotion-gate.unit.mjs",
+     "vercel.json"
+    ]
+   },
    {
     "sha": "0883c6c",
     "date": "2026-12-04",
@@ -592266,15 +592349,6 @@
     "files": [
      "bundle-size-baseline.json"
     ]
-   },
-   {
-    "sha": "b6f2723",
-    "date": "2026-12-03",
-    "author": "github-actions[bot]",
-    "subject": "chore(ci): métricas semanais 2026-W49 (#4262)",
-    "files": [
-     "docs/ci/METRICAS_SEMANAIS.md"
-    ]
    }
   ],
   "hot_files": [
@@ -592283,12 +592357,16 @@
     7
    ],
    [
+    "package.json",
+    5
+   ],
+   [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     5
    ],
    [
-    "package.json",
-    4
+    "scripts/automation.config.json",
+    3
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -592297,6 +592375,10 @@
    [
     "package-lock.json",
     3
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    2
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -592348,14 +592430,6 @@
    ],
    [
     "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
-    2
-   ],
-   [
-    "src/hooks/quotes/useQuoteBuilderState.test.tsx",
-    2
-   ],
-   [
-    "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
     2
    ]
   ]

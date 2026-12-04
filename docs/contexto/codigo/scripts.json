@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 292,
+ "total": 293,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -1738,6 +1738,26 @@
     "deploy-gates.yml",
     "regenerate-supabase-types.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-vercel-promotion-gate.mjs",
+   "descricao": "* check-vercel-promotion-gate.mjs (P0 #38)",
+   "linhas": 172,
+   "env": [
+    "GATE_VERCEL_FORCE",
+    "GH_TOKEN",
+    "GITHUB_API_URL",
+    "GITHUB_STEP_SUMMARY",
+    "GITHUB_TOKEN",
+    "VERCEL_GIT_COMMIT_REF",
+    "VERCEL_GIT_COMMIT_SHA",
+    "VERCEL_GIT_REPO_SLUG"
+   ],
+   "npm_scripts": [
+    "check:vercel-promotion-gate"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {

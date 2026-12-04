@@ -1893,6 +1893,9 @@
   "scripts/check-types-inventory-drift.mjs": [
    "scripts/extract-types-inventory.mjs"
   ],
+  "scripts/check-vercel-promotion-gate.mjs": [
+   "scripts/check-result-contract.mjs"
+  ],
   "scripts/ci-local/index.mjs": [
    "scripts/ci-local/compare.mjs",
    "scripts/ci-local/extras.mjs",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0883c6c128ca4997dce810883d62e7f00da5e983` (2026-12-04T18:47:23-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5cb72cfdec069ed8659b88e2f201b0bdc46c65ef` (2026-12-04T19:30:06-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5320), SQL (3634), Markdown (1580), JavaScript (476), JSON (146), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5320), SQL (3634), Markdown (1580), JavaScript (478), JSON (146), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11610 |
-| arquivos_codigo | 5810 |
-| linhas_codigo | 1101447 |
+| arquivos_total | 11612 |
+| arquivos_codigo | 5812 |
+| linhas_codigo | 1101672 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,9 +48,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 536 |
 | migrations | 3189 |
 | cron_jobs | 122 |
-| testes | 2784 |
+| testes | 2785 |
 | workflows | 91 |
-| scripts | 292 |
+| scripts | 293 |
 | docs_md | 1580 |
 
 ## Onde ficam as coisas
@@ -601,14 +601,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52483 nós · 88965 arestas · 2931 comunidades · grafo do commit `0883c6c1`
-- comunidades maiores: vitest (902), ref_components (799), ref_integrations (634), ref_lib (573), ref_node_child_process (515), @tanstack/react-query (421), ref_hooks (406), react-router-dom (395), ref_types (368), sonner (333), cors.ts (326), scripts (319)
+- 52500 nós · 88987 arestas · 2935 comunidades · grafo do commit `5cb72cfd`
+- comunidades maiores: ref_components (874), ref_hooks (770), vitest (724), ref_node_child_process (587), react (579), @tanstack/react-query (477), ref_integrations (420), react-router-dom (414), ref_types (388), sonner (373), ref_node_fs (367), concludeCheck (338)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (117)
-- package.json (27)
+- package.json (28)
 - package-lock.json (21)
 - docs/qa/05-PROGRESSO.md (17)
 - CHANGELOG.md (13)
@@ -619,9 +619,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (10)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (10)
 - tests/scripts/drift-baseline.test.mjs (10)
+- scripts/automation.config.json (9)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (8)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
-- scripts/automation.config.json (8)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -764,6 +764,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `build:dev`: `vite build --mode development`
 - `preview`: `vite preview`
 - `check:no-prod-leak`: `node scripts/check-no-prod-leak.mjs`
+- `check:vercel-promotion-gate`: `node scripts/check-vercel-promotion-gate.mjs`
+- `test:vercel-promotion-gate`: `node --test scripts/check-vercel-promotion-gate.unit.mjs`
 - `check:select-columns`: `node scripts/check-select-columns.mjs`
 - `check:bundle-size`: `node scripts/check-bundle-size.mjs`
 - `check:chunk-cycles`: `node scripts/check-chunk-cycles.mjs`
@@ -1210,6 +1212,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-04 `5cb72cf` infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)
 - 2026-12-04 `0883c6c` feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)
 - 2026-12-04 `0fba7b1` infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)
 - 2026-12-04 `8d92c2b` docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)
@@ -1224,7 +1227,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `86b1be2` test(p0): exercita o handler real de full-op-diagnostics (#4431)
 - 2026-12-04 `1a3a5fb` feat(edge-fn): retry com backoff + jitter em 5xx/timeout das chamadas externas (#4430)
 - 2026-12-04 `97671f2` docs(audit): corrige o status de 9 itens P0 conferidos no código e no banco (#4429)
-- 2026-12-04 `f90629c` fix(quotes): seletor de empresa não mente quando o CRM externo cai (P0 #63) (#4428)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

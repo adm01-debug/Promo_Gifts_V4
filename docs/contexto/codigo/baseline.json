@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0883c6c128ca4997dce810883d62e7f00da5e983",
+  "commit": "5cb72cfdec069ed8659b88e2f201b0bdc46c65ef",
   "branch": "main",
-  "data_commit": "2026-12-04T18:47:23-03:00",
+  "data_commit": "2026-12-04T19:30:06-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5cb72cf",
+    "data": "2026-12-04",
+    "assunto": "infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)"
+   },
    {
     "sha": "0883c6c",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "9bffa3f",
     "data": "2026-12-03",
     "assunto": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)"
-   },
-   {
-    "sha": "bb56d6f",
-    "data": "2026-12-03",
-    "assunto": "chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)"
    }
   ],
-  "arquivos_mudados_7d": 524,
+  "arquivos_mudados_7d": 527,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "arquivo": "package-lock.json",
@@ -246,6 +246,10 @@
     "mudancas": 10
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
+   },
+   {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     "mudancas": 8
    },
@@ -254,15 +258,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 8
+    "arquivo": "docs/pendencias/_ordem.md",
+    "mudancas": 7
    },
    {
     "arquivo": ".github/workflows/deploy-gates.yml",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "docs/pendencias/_ordem.md",
     "mudancas": 6
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11610,
-  "arquivos_codigo": 5810,
-  "linhas_codigo": 1101447,
+  "arquivos_total": 11612,
+  "arquivos_codigo": 5812,
+  "linhas_codigo": 1101672,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,9 +328,9 @@
   "tabelas": 536,
   "migrations": 3189,
   "cron_jobs": 122,
-  "testes": 2784,
+  "testes": 2785,
   "workflows": 91,
-  "scripts": 292,
+  "scripts": 293,
   "docs_md": 1580
  },
  "por_pasta": {
@@ -1502,6 +1502,14 @@
    "arquivos": 1,
    "linhas": 509
   },
+  "scripts/check-vercel-promotion-gate.mjs": {
+   "arquivos": 1,
+   "linhas": 172
+  },
+  "scripts/check-vercel-promotion-gate.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 53
+  },
   "scripts/check-visual-baselines.mjs": {
    "arquivos": 1,
    "linhas": 113
@@ -2459,7 +2467,7 @@
  ],
  "qualidade": {
   "any": 704,
-  "console_log": 1334,
+  "console_log": 1335,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 111,
