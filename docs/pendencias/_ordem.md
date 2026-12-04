@@ -36,6 +36,12 @@ Comparação **de conteúdo** entre o ledger vivo (`supabase_migrations.schema_m
 e `supabase/migrations/` da `main` (3182 arquivos), mais leitura de diff das 40 branches `claude/*`:
 
 - **Nenhuma migration de produção ausente da `main`** — não existe banco rodando código não versionado.
+- **Verificação arquivo por arquivo das 40 branches `claude/*`** (teste: para cada arquivo alterado, o blob da branch difere do blob da `main`?). Resultado: **nenhuma branch carrega código de aplicação único**. As divergências restantes são:
+  - `MIGRATIONS_SYNC_LOG.md` — recibos de quando a migration foi escrita; a `main` já tem os recibos finais. Sem conteúdo a resgatar.
+  - `package.json` / `scripts/automation.config.json` (`chore-gestao-produtos`, `fix-deps-eslint`, `feat-guarda-search-path`, `infra-guard-actions-policy`, `feat-alerta-cron-falho`) — base em **v1.25.0** contra a v1.26.0 da `main` e **remoção** de `check:actions-policy`, `check:secdef-search-path` e dos blocos `legacy-actions-policy-guard`/`legacy-secdef-search-path-safety` do config. Regressão.
+  - `.security/lint-0029-allowlist.json` (`fix-quote-price-server`, `fix-revoga-sessao`) — a branch **remove** entradas da allowlist que a `main` mantém com justificativa. Regressão.
+  - `20261130011644` e `20261202143000` — a `main` está **mais avançada** (traz a trava executável que aborta a aplicação com 72/86 usuários sem vínculo, e o `INSERT` do bucket no lugar do `RAISE`).
+  - `feat-quote-status-transitions-guard` (PR #4426) e `infra-p0-40-sem-fallback-prod` (PR #4437) — trabalho desta sessão, ainda aberto.
 - As branches `claude/*` que ainda diferem da `main` **não têm código único**: ou já foram entregues
   (arquivo idêntico), ou estão em base antiga e **revertem gates de segurança**
   (`.github/actions-policy.json`, step SECURITY DEFINER search_path, pin do CodeQL, scripts
