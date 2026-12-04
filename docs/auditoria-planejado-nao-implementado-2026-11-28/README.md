@@ -124,6 +124,35 @@ de produção `doufsxqlfjyuvxuezpln`. A lista abaixo registra a evidência de ca
 | 43 | `AuthCtx` viaja em `authInfo.extra.authCtx` de cada request (nenhuma variável de módulo com escopo de chave em `mcp-server/index.ts`); regressão coberta por `supabase/functions/mcp-server/request_scope_test.ts` (2 casos verdes: concorrência de chaves distintas e caminho SSE), rodado no job `edge-functions-deno-tests.yml` |
 | 57 | Ao vivo em `doufsxqlfjyuvxuezpln`: `order_items_subtotal_match` = `CHECK (subtotal = round(quantity*unit_price + COALESCE(personalization_cost,0) - COALESCE(discount_amount,0), 2))` (migration `20261130020002` no ledger) e `recalc_order_total` soma `SUM(oi.subtotal)` (migration `20261201043221` no ledger); `orders.subtotal` divergente da soma das linhas = 0 |
 | 56 | PR #4427 mergeada em 2026-12-04 (`1b32f4088`) — alçada máxima chega ao builder e à tela de admin |
+
+## Auditoria das branches `claude/*` (2026-12-04)
+
+Trinta e cinco branches remotas `origin/claude/*` foram comparadas com a `main` **por conteúdo**
+(`git diff origin/main...<branch>`, blob `git rev-parse`), não por histórico. Veredito:
+
+- **18 branches incorporadas** — o arquivo final já está na `main` com blob idêntico. Inclui as que
+  as PRs #4420/#4421/#4422 disseram ter consolidado.
+- **20 migrations de 17 branches estavam na `main` mas não aplicadas em produção.** Blob idêntico
+  ao da `main` (nenhum trabalho exclusivo de branch), mas o efeito nunca tinha chegado ao banco.
+  Aplicadas via Management API em 2026-12-04 e registradas em `supabase_migrations.schema_migrations`:
+  `20261202033000`, `20261202040000`, `20261202134500`, `20261202143000`, `20261202144500`,
+  `20261202154500`, `20261202160200`, `20261202160300`, `20261202160500`, `20261202160600`,
+  `20261202160700`, `20261202161500`, `20260916200000` (revoga `EXECUTE` de `PUBLIC` em
+  `fn_super_filtro`; a ACL estava `{=X/postgres,...}`), `20260916201000`, `20261013180500`,
+  `20261130013904` e a seed de `geo_blocking_settings`. O seed do geo-blocking era o que faltava
+  para a tela de bloqueio geográfico salvar — o hook e a UI já estavam na `main`.
+- **`20261130011644_fix_select_self_reference_catalog_policies` — NÃO aplicável.** A trava
+  `$trava_regressao_de_acesso$` aborta por desenho: 72 de 86 perfis não têm vínculo em
+  `user_organizations`, e o predicado novo (`user_belongs_to_org`) tiraria a leitura de catálogo
+  deles. Não é problema de SQL, é de dado. A branch `fix-rls-select-leak-261130-0130` tem a versão
+  *sem* a trava; a `main` já tem a versão com a trava — nada se perdeu.
+- **`fix-quote-client-placeholder-261202-1608` — já na `main`** (`useKitBuilderQuote.ts:221`,
+  `client_name: client.client_name?.trim() || ''`). O teste `useKitBuilderQuote.sem-cliente`
+  passa 5/5.
+- **`fix-rls-select-leak-261130-0130` — já na `main`**: o `aria-label` do campo de tiragem está
+  em `StockFilterToolbar.tsx:623` e o `.file-size-baseline.json` já reflete 813 linhas.
+- **Duas branches seguem em PR aberta por regra 8:** `feat-quote-status-transitions-guard`
+  (PR #4426, DDL) e `infra-p0-40-sem-fallback-prod` (PR #4437, CI/infra).
 | 59 | Trigger `trg_quotes_block_delete_protected` presente e ativo em `public.quotes` |
 | 60 | PR #4426 pronta e verde; falta apenas a aplicação da migration em produção |
 | 61 | `supabase/migrations/20261130013904_fn_quote_assert_server_price.sql` na `main` |
