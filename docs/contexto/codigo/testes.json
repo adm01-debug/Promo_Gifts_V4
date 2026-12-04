@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2781,
+ "total": 2782,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2003
+  "unit": 2004
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1111
+   "arquivos": 1112
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -16617,6 +16617,15 @@
    "casos": 21
   },
   {
+   "arquivo": "tests/db/quote-status-transitions-guard.test.ts",
+   "tipo": "unit",
+   "linhas": 79,
+   "testa": [
+    "src/lib/quote-status-config.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "tests/db/revoke-sessions-twins.test.ts",
    "tipo": "unit",
    "linhas": 129,
@@ -24664,7 +24673,7 @@
   "src/lib/products/stock-status.ts": 3,
   "src/lib/profile-preferences.ts": 1,
   "src/lib/query-config.ts": 2,
-  "src/lib/quote-status-config.ts": 4,
+  "src/lib/quote-status-config.ts": 5,
   "src/lib/quotes/applyRestoredDraft.ts": 1,
   "src/lib/quotes/applyTemplateToQuote.ts": 1,
   "src/lib/quotes/collapsedItemsStorage.ts": 3,

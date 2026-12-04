@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9d5ea957e93ee84046332c759dd6990c66bf0f7b",
+  "commit": "8d92c2b0a1e11f4070b41e4729a2318fd1292a04",
   "branch": "main",
-  "data_commit": "2026-12-04T15:43:00-03:00",
+  "data_commit": "2026-12-04T17:22:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8d92c2b",
+    "data": "2026-12-04",
+    "assunto": "docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)"
+   },
    {
     "sha": "9d5ea95",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "c47db88",
     "data": "2026-12-03",
     "assunto": "chore(ci)(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#4266)"
-   },
-   {
-    "sha": "4fb7ad8",
-    "data": "2026-12-03",
-    "assunto": "chore(deps)(deps): bump the production-minor-patch group across 1 directory with 11 updates (#4265)"
    }
   ],
-  "arquivos_mudados_7d": 502,
+  "arquivos_mudados_7d": 503,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -148,20 +148,20 @@
     "mudancas": 159
    },
    {
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 116
+   },
+   {
     "pasta": "tests/edge-functions/live",
     "mudancas": 116
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 115
-   },
-   {
     "pasta": "src/components/quotes",
-    "mudancas": 114
+    "mudancas": 112
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 112
+    "mudancas": 111
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
@@ -184,26 +184,26 @@
     "mudancas": 85
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 84
-   },
-   {
     "pasta": "src/components/mockup",
     "mudancas": 82
    },
    {
     "pasta": "src/components/ui",
     "mudancas": 80
+   },
+   {
+    "pasta": "src/pages/admin",
+    "mudancas": 80
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 115
+    "mudancas": 116
    },
    {
     "arquivo": "package.json",
-    "mudancas": 28
+    "mudancas": 27
    },
    {
     "arquivo": "package-lock.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -282,10 +282,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/components/ui/FocusTrap.tsx",
     "mudancas": 4
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "src/lib/fetch-print-areas.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/lib/kit-builder/price-calculator.ts",
     "mudancas": 4
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11598,
-  "arquivos_codigo": 5802,
-  "linhas_codigo": 1100822,
+  "arquivos_total": 11601,
+  "arquivos_codigo": 5803,
+  "linhas_codigo": 1100904,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 657,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3187,
+  "migrations": 3188,
   "cron_jobs": 122,
-  "testes": 2781,
+  "testes": 2782,
   "workflows": 91,
   "scripts": 292,
   "docs_md": 1580
@@ -1364,7 +1364,7 @@
   },
   "scripts/check-quote-rpc-canonical-readiness.mjs": {
    "arquivos": 1,
-   "linhas": 216
+   "linhas": 219
   },
   "scripts/check-removed-phrases.mjs": {
    "arquivos": 1,
@@ -2139,8 +2139,8 @@
    "linhas": 5465
   },
   "tests/db": {
-   "arquivos": 1,
-   "linhas": 129
+   "arquivos": 2,
+   "linhas": 208
   },
   "tests/e2e": {
    "arquivos": 38,

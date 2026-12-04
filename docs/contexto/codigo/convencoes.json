@@ -23,7 +23,7 @@
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1111)",
+   "tests/ (1112)",
    "co-localizado (__tests__) (824)",
    "e2e/ (638)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)",
    "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)",
    "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)",
    "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)",
-   "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)",
-   "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)"
+   "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

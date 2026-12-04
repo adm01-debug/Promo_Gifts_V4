@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9d5ea957e93ee84046332c759dd6990c66bf0f7b",
+  "sha": "8d92c2b0a1e11f4070b41e4729a2318fd1292a04",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 18:56 UTC",
-  "files_total": 11530,
-  "code_files": 9431,
-  "code_lines": 1341076
+  "generated_at": "2026-12-04 20:28 UTC",
+  "files_total": 11533,
+  "code_files": 9434,
+  "code_lines": 1341285
  },
  "version": "1.3.2",
- "facts_hash": "9bd5b85dbf4caa1e",
+ "facts_hash": "df41972d56793313",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1154,8 +1154,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3630,
-   ".ts": 3244,
+   ".sql": 3632,
+   ".ts": 3245,
    ".tsx": 2068,
    ".mjs": 469,
    ".py": 19,
@@ -93759,6 +93759,7 @@
    "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
    "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
    "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
+   "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93963,6 +93964,7 @@
    "supabase/rollbacks/20261202160600_rollback.sql",
    "supabase/rollbacks/20261202160700_rollback.sql",
    "supabase/rollbacks/20261202161500_rollback.sql",
+   "supabase/rollbacks/20261203190000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -143306,6 +143308,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quotes_assert_status_transition",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -147226,6 +147236,11 @@
     "function": "fn_revoke_sessions_on_deactivate",
     "msg": "target_still_active: esta função só revoga sessão de usuário já desativado",
     "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
+   },
+   {
+    "function": "fn_quotes_assert_status_transition",
+    "msg": "Transicao de status de orcamento nao permitida: % -> % (orcamento %)",
+    "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -161522,7 +161537,7 @@
   {
    "module": "scripts",
    "files": 308,
-   "lines": 68172,
+   "lines": 68175,
    "tables": [
     "a",
     "b",
@@ -163635,8 +163650,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3186,
-   "lines": 234650,
+   "files": 3187,
+   "lines": 234771,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163734,8 +163749,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 205,
-   "lines": 8493,
+   "files": 206,
+   "lines": 8499,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -163910,8 +163925,8 @@
   },
   {
    "module": "tests",
-   "files": 1129,
-   "lines": 181628,
+   "files": 1130,
+   "lines": 181707,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -298086,6 +298101,26 @@
     "name": "v2 não aceita payload extra fora do schema (strict)"
    },
    {
+    "file": "tests/db/quote-status-transitions-guard.test.ts",
+    "name": "matriz de transições de status de orçamento (P0 #60)"
+   },
+   {
+    "file": "tests/db/quote-status-transitions-guard.test.ts",
+    "name": "o banco conhece exatamente os mesmos status do TypeScript"
+   },
+   {
+    "file": "tests/db/quote-status-transitions-guard.test.ts",
+    "name": "status terminal não tem saída em nenhum dos lados"
+   },
+   {
+    "file": "tests/db/quote-status-transitions-guard.test.ts",
+    "name": "o trigger é BEFORE UPDATE OF status e cobre o total de pares proibidos"
+   },
+   {
+    "file": "tests/db/quote-status-transitions-guard.test.ts",
+    "name": "declara o cabeçalho -- Rollback: exigido pelo preflight de aplicação"
+   },
+   {
     "file": "tests/db/revoke-sessions-twins.test.ts",
     "name": "as duas funções de revogação de sessão não podem divergir"
    },
@@ -368267,6 +368302,11 @@
     "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
    },
    {
+    "function": "fn_quotes_assert_status_transition",
+    "msg": "Transicao de status de orcamento nao permitida: % -> % (orcamento %)",
+    "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -380323,6 +380363,7 @@
    "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
    "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
    "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
+   "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -429762,6 +429803,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_quotes_assert_status_transition",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -462325,7 +462374,7 @@
   },
   "scripts/check-quote-rpc-canonical-readiness.mjs": {
    "path": "scripts/check-quote-rpc-canonical-readiness.mjs",
-   "lines": 216,
+   "lines": 219,
    "env": [
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_PROJECT_REF",
@@ -564275,6 +564324,11 @@
    "path": "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
    "lines": 30
   },
+  "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql": {
+   "path": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
+   "lines": 121,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -565128,6 +565182,10 @@
   "supabase/rollbacks/20261202161500_rollback.sql": {
    "path": "supabase/rollbacks/20261202161500_rollback.sql",
    "lines": 11
+  },
+  "supabase/rollbacks/20261203190000_rollback.sql": {
+   "path": "supabase/rollbacks/20261203190000_rollback.sql",
+   "lines": 6
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -571929,6 +571987,18 @@
     "mode=",
     "mode inválido → 422",
     "v2 não aceita payload extra fora do schema (strict)"
+   ]
+  },
+  "tests/db/quote-status-transitions-guard.test.ts": {
+   "path": "tests/db/quote-status-transitions-guard.test.ts",
+   "lines": 79,
+   "is_test": true,
+   "tests": [
+    "matriz de transições de status de orçamento (P0 #60)",
+    "o banco conhece exatamente os mesmos status do TypeScript",
+    "status terminal não tem saída em nenhum dos lados",
+    "o trigger é BEFORE UPDATE OF status e cobre o total de pares proibidos",
+    "declara o cabeçalho -- Rollback: exigido pelo preflight de aplicação"
    ]
   },
   "tests/db/revoke-sessions-twins.test.ts": {
@@ -591316,10 +591386,23 @@
   }
  },
  "git": {
-  "sha": "9d5ea957e93ee84046332c759dd6990c66bf0f7b",
+  "sha": "8d92c2b0a1e11f4070b41e4729a2318fd1292a04",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8d92c2b",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)",
+    "files": [
+     "scripts/check-quote-rpc-canonical-readiness.mjs",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
+     "supabase/rollbacks/20261203190000_rollback.sql",
+     "tests/db/quote-status-transitions-guard.test.ts"
+    ]
+   },
    {
     "sha": "9d5ea95",
     "date": "2026-12-04",
@@ -591798,17 +591881,6 @@
     "author": "github-actions[bot]",
     "subject": "docs(migrations-log): recibo E15 — aplicação de 20261201105600 (#4380)",
     "files": []
-   },
-   {
-    "sha": "486fc85",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "docs(db): veredito medido das 3 migrations destrutivas da leva #2984 (#4400)",
-    "files": [
-     "docs/pendencias/_decisao-3-migrations-destrutivas-2026-12-02.md",
-     "docs/pendencias/_ordem.md",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
@@ -591831,6 +591903,10 @@
    [
     "docs/coordenacao/conflitos-semanticos.md",
     3
+   ],
+   [
+    "scripts/check-quote-rpc-canonical-readiness.mjs",
+    2
    ],
    [
     "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
@@ -591887,10 +591963,6 @@
    [
     ".github/workflows/codeql.yml",
     2
-   ],
-   [
-    ".security/policies-baseline.json",
-    1
    ]
   ]
  }

@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3187,
+ "migrations": 3188,
  "seeds": [],
  "avisos": [
   "328 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -817,6 +817,7 @@
   "fn_quote_assert_server_price",
   "fn_quote_children_enforce_parent_immutability",
   "fn_quote_items_calc_subtotal",
+  "fn_quotes_assert_status_transition",
   "fn_quotes_block_delete_protected",
   "fn_quotes_calc_real_values",
   "fn_quotes_enforce_immutability",
@@ -2952,6 +2953,13 @@
    "evento": "update",
    "tabela": "quotes",
    "funcao": "notify_quote_status_change"
+  },
+  {
+   "nome": "trg_quotes_assert_status_transition",
+   "quando": "before",
+   "evento": "update of status",
+   "tabela": "quotes",
+   "funcao": "fn_quotes_assert_status_transition"
   },
   {
    "nome": "trg_quotes_block_delete_protected",
@@ -40226,6 +40234,7 @@
     "set_quote_number",
     "trg_dispatch_webhook_quotes",
     "trg_notify_quote_status_change",
+    "trg_quotes_assert_status_transition",
     "trg_quotes_block_delete_protected",
     "trg_quotes_increment_version",
     "trg_quotes_notify_champions",
