@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1b32f4088e` · branch `main` · 2026-12-04 04:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f90629c47d` · branch `main` · 2026-12-04 05:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6922,7 +6922,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24500 testes em 2440 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24505 testes em 2441 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7226,7 +7226,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
-| … +2140 linhas — lista completa em `context.json` | | |
+| … +2141 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

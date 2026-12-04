@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1b32f4088e26e27471306b9fd2fc12c7abcfd04f",
+  "commit": "f90629c47df82dea5abc33c37ff301710764420d",
   "branch": "main",
-  "data_commit": "2026-12-04T00:57:37-03:00",
+  "data_commit": "2026-12-04T02:16:30-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f90629c",
+    "data": "2026-12-04",
+    "assunto": "fix(quotes): seletor de empresa não mente quando o CRM externo cai (P0 #63) (#4428)"
+   },
    {
     "sha": "1b32f40",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "8490f69",
     "data": "2026-12-02",
     "assunto": "fix(kit): unifica a condicao de \"personalizacao concluida\" na tela do kit (#4390)"
-   },
-   {
-    "sha": "da4ee95",
-    "data": "2026-12-02",
-    "assunto": "docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)"
    }
   ],
-  "arquivos_mudados_7d": 486,
+  "arquivos_mudados_7d": 490,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -156,12 +156,12 @@
     "mudancas": 113
    },
    {
-    "pasta": "src/hooks/products",
+    "pasta": "src/components/quotes",
     "mudancas": 112
    },
    {
-    "pasta": "src/components/quotes",
-    "mudancas": 110
+    "pasta": "src/hooks/products",
+    "mudancas": 112
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "package.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11592,
-  "arquivos_codigo": 5796,
-  "linhas_codigo": 1099770,
+  "arquivos_total": 11593,
+  "arquivos_codigo": 5797,
+  "linhas_codigo": 1100003,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 536,
   "migrations": 3187,
   "cron_jobs": 122,
-  "testes": 2776,
+  "testes": 2777,
   "workflows": 91,
   "scripts": 292,
   "docs_md": 1580
@@ -560,7 +560,7 @@
   },
   "e2e/flows": {
    "arquivos": 184,
-   "linhas": 25617
+   "linhas": 25658
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -1971,8 +1971,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1515,
-   "linhas": 296581
+   "arquivos": 1516,
+   "linhas": 296773
   },
   "src/config": {
    "arquivos": 1,
@@ -2458,7 +2458,7 @@
   }
  ],
  "qualidade": {
-  "any": 698,
+  "any": 704,
   "console_log": 1334,
   "ts_ignore": 0,
   "eslint_disable": 24,

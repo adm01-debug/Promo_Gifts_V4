@@ -14776,7 +14776,7 @@
     "CompanySearchDropdown"
    ],
    "export_default": null,
-   "linhas": 450,
+   "linhas": 492,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useSearchHistory"

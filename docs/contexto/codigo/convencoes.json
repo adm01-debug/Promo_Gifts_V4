@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1109)",
-   "co-localizado (__tests__) (821)",
+   "co-localizado (__tests__) (822)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(quotes): seletor de empresa não mente quando o CRM externo cai (P0 #63) (#4428)",
    "fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)",
    "fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)",
    "chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)",
-   "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)",
-   "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)"
+   "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

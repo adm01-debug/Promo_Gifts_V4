@@ -13972,8 +13972,8 @@
   {
    "modulo": "components/quotes",
    "arquivos": 64,
-   "testes": 40,
-   "linhas": 13595,
+   "testes": 41,
+   "linhas": 13637,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
