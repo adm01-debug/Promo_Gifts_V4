@@ -841,7 +841,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
-   "testes": 4
+   "testes": 5
   },
   {
    "nome": "connections-health-check",
@@ -1092,7 +1092,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 1
+   "testes": 2
   },
   {
    "nome": "dropbox-list",

@@ -5,22 +5,22 @@
   "vitest",
   "playwright"
  ],
- "total": 2777,
+ "total": 2780,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 1999
+  "unit": 2002
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1109
+   "arquivos": 1111
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 822
+   "arquivos": 823
   },
   {
    "padrao": "e2e/",
@@ -9890,6 +9890,15 @@
     "src/lib/mockup-storage.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/lib/__tests__/money.test.ts",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [
+    "src/lib/money.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/lib/__tests__/notifications-metrics.test.ts",
@@ -20908,16 +20917,39 @@
   {
    "arquivo": "tests/p0/auth-recovery.test.ts",
    "tipo": "unit",
-   "linhas": 27,
-   "testa": [],
-   "casos": 7
+   "linhas": 98,
+   "testa": [
+    "supabase/functions/_shared/token-revocation.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "tests/p0/connections-auto-test.test.ts",
+   "tipo": "unit",
+   "linhas": 132,
+   "testa": [
+    "supabase/functions/_shared/connection-test-runner.ts",
+    "supabase/functions/connections-auto-test/index.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "tests/p0/detect-new-device.test.ts",
+   "tipo": "unit",
+   "linhas": 175,
+   "testa": [
+    "supabase/functions/detect-new-device/index.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "tests/p0/edge-functions-failing.test.ts",
    "tipo": "unit",
-   "linhas": 104,
-   "testa": [],
-   "casos": 8
+   "linhas": 236,
+   "testa": [
+    "supabase/functions/full-op-diagnostics/index.ts"
+   ],
+   "casos": 12
   },
   {
    "arquivo": "tests/p0/external-integrations.test.ts",
@@ -24600,6 +24632,7 @@
   "src/lib/masked-suffix.ts": 3,
   "src/lib/mockup-geometry.ts": 1,
   "src/lib/mockup-storage.ts": 2,
+  "src/lib/money.ts": 1,
   "src/lib/navigation/active-match.ts": 8,
   "src/lib/navigation/filter-dev-only-items.ts": 1,
   "src/lib/navigation/filter-restricted-items.ts": 2,
@@ -24842,7 +24875,7 @@
   "src/utils/viacep.ts": 1,
   "supabase/functions/_shared/ai-usage.ts": 2,
   "supabase/functions/_shared/authorize.ts": 1,
-  "supabase/functions/_shared/connection-test-runner.ts": 1,
+  "supabase/functions/_shared/connection-test-runner.ts": 2,
   "supabase/functions/_shared/contracts/_zod.ts": 1,
   "supabase/functions/_shared/contracts/errors.ts": 2,
   "supabase/functions/_shared/contracts/parse.ts": 10,
@@ -24874,14 +24907,16 @@
   "supabase/functions/_shared/rate-limiter.ts": 3,
   "supabase/functions/_shared/retry-backoff.ts": 1,
   "supabase/functions/_shared/ssrf-guard.ts": 1,
-  "supabase/functions/_shared/token-revocation.ts": 1,
+  "supabase/functions/_shared/token-revocation.ts": 2,
   "supabase/functions/_shared/url-allowlist.ts": 1,
   "supabase/functions/asia-ingestion/index.ts": 1,
-  "supabase/functions/connections-auto-test/index.ts": 1,
+  "supabase/functions/connections-auto-test/index.ts": 2,
   "supabase/functions/crm-db-bridge/index.ts": 3,
   "supabase/functions/crm-db-bridge/query-policy.ts": 4,
+  "supabase/functions/detect-new-device/index.ts": 1,
   "supabase/functions/e2e-cleanup/index.ts": 1,
   "supabase/functions/ema-pipeline-health/handler.ts": 1,
+  "supabase/functions/full-op-diagnostics/index.ts": 1,
   "supabase/functions/generate-ad-image/index.ts": 1,
   "supabase/functions/generate-ad-image/sanitize.ts": 1,
   "supabase/functions/generate-ad-prompt/timeout.ts": 1,

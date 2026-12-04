@@ -9239,6 +9239,7 @@
    "src/components/ui/tooltip.tsx",
    "src/lib/customization/format-engraving-title.ts",
    "src/lib/format.ts",
+   "src/lib/money.ts",
    "src/lib/utils.ts"
   ],
   "src/components/quotes/QuoteKanbanBoard.tsx": [
@@ -9335,7 +9336,8 @@
   "src/components/quotes/QuoteTotalsSummary.tsx": [
    "src/components/quotes/QuoteItemsTable.tsx",
    "src/components/quotes/quote-view-typography.ts",
-   "src/lib/format.ts"
+   "src/lib/format.ts",
+   "src/lib/money.ts"
   ],
   "src/components/quotes/QuoteVersionCompare.tsx": [
    "src/components/ui/badge.tsx",
@@ -12881,6 +12883,9 @@
   ],
   "src/lib/kit-builder/item-sort.ts": [
    "src/lib/kit-builder/types.ts"
+  ],
+  "src/lib/kit-builder/money.ts": [
+   "src/lib/money.ts"
   ],
   "src/lib/kit-builder/persistence.ts": [
    "src/integrations/supabase/client.ts",

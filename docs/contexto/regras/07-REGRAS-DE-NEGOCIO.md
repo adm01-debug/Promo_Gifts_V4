@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1a3a5fb320` · branch `main` · 2026-12-04 07:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cb7a59f1ee` · branch `main` · 2026-12-04 10:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4081,10 +4081,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   textoDoTotal(template, formatCurrency);
   ```
-- **round2(n: number)** — `src/components/quotes/QuoteItemsTable.tsx`
-  ```
-  Math.round((n + Number.EPSILON) * 100) / 100;
-  ```
 - **formatCurrency(value: number)** — `src/components/quotes/QuoteListCellRenderer.tsx`
   ```
   
@@ -4437,6 +4433,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); // Use a reasonable max size to avoid memory issues const maxDim = 2048; let width = img.naturalWidth || img.width; let height = img.naturalHeight || img.height; // For SVGs with no intrinsic size, default to 512 if (width === 0 || height === 0) { width = 512; height = 512; } // Scale down if too large if …
   ```
+- **roundMoney(value: number)** — `src/lib/money.ts`
+  ```
+  return fromCents(toCents(value));
+  ```
+- **discountAmountFor(subtotal: number, percent: number)** — `src/lib/money.ts`
+  ```
+  return roundMoney((subtotal * percent) / 100);
+  ```
 - **countTotalAreas(groups: GroupedPrintArea[])** — `src/lib/print-area-grouping.ts`
   ```
   let count = 0; for (const g of groups) { for (const loc of g.locations) { count += loc.techniques.length; } } return count;
@@ -4716,10 +4720,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **rankBoxesForItems(boxes: KitBox[], items: KitItem[])** — `src/lib/kit-builder/box-recommendations.ts`
   ```
   return boxes .map((box) => evaluateBoxForItems(box, items)) .sort((left, right) => { const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status]; if (statusDifference !== 0) return statusDifference; const occupancyDifference = Math.abs(left.usagePercent - 70) - Math.abs(right.usagePercent - 70); if (occupancyDifference !== 0) return occupancyDifference; return ( left.box.price - right.box.price || left.box.name.localeCompare(right.box.name, 'pt-BR') ); });
-  ```
-- **roundMoney(value: number)** — `src/lib/kit-builder/money.ts`
-  ```
-  return fromCents(toCents(value));
   ```
 - **personalizationTotal(personalization: KitPersonalization['box'], quantity: number,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
@@ -6923,7 +6923,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24506 testes em 2441 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24532 testes em 2444 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7227,7 +7227,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
-| … +2141 linhas — lista completa em `context.json` | | |
+| … +2144 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7697,4 +7697,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
 | * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1537 linhas — lista completa em `context.json` | |
+| … +1538 linhas — lista completa em `context.json` | |

@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1a3a5fb3207e51b75bbbb66b1163f322d25b109b",
+  "commit": "cb7a59f1ee4a1a4a3c4fcb84593fc370a13bd23d",
   "branch": "main",
-  "data_commit": "2026-12-04T03:44:04-03:00",
+  "data_commit": "2026-12-04T07:12:48-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cb7a59f",
+    "data": "2026-12-04",
+    "assunto": "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)"
+   },
+   {
+    "sha": "2fecaeb",
+    "data": "2026-12-04",
+    "assunto": "docs(test): atualiza o estado real da suite P0 (#4433)"
+   },
+   {
+    "sha": "56b3344",
+    "data": "2026-12-04",
+    "assunto": "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)"
+   },
+   {
+    "sha": "86b1be2",
+    "data": "2026-12-04",
+    "assunto": "test(p0): exercita o handler real de full-op-diagnostics (#4431)"
+   },
    {
     "sha": "1a3a5fb",
     "data": "2026-12-04",
@@ -111,29 +131,9 @@
     "sha": "486fc85",
     "data": "2026-12-03",
     "assunto": "docs(db): veredito medido das 3 migrations destrutivas da leva #2984 (#4400)"
-   },
-   {
-    "sha": "1087b8c",
-    "data": "2026-12-03",
-    "assunto": "fix(docs): corrige a alçada de desconto e a contagem de specs vazias (#4396)"
-   },
-   {
-    "sha": "1641e5c",
-    "data": "2026-12-03",
-    "assunto": "fix(ui): resgata 4 correcoes de PRs fechadas sem merge (#4406)"
-   },
-   {
-    "sha": "ab98047",
-    "data": "2026-12-03",
-    "assunto": "docs(pendencias): registra a revalidacao dos 406 P1 contra a main e o banco (#4397)"
-   },
-   {
-    "sha": "2bebb8f",
-    "data": "2026-12-03",
-    "assunto": "fix(edge): resposta de erro nao vaza a URL do webhook e campo ausente vira 400 (#4389)"
    }
   ],
-  "arquivos_mudados_7d": 490,
+  "arquivos_mudados_7d": 499,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -152,12 +152,12 @@
     "mudancas": 116
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 113
+    "pasta": "src/components/quotes",
+    "mudancas": 114
    },
    {
-    "pasta": "src/components/quotes",
-    "mudancas": 112
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 113
    },
    {
     "pasta": "src/hooks/products",
@@ -202,12 +202,12 @@
     "mudancas": 113
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "package.json",
     "mudancas": 28
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 28
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 24
    },
    {
     "arquivo": "package-lock.json",
@@ -258,6 +258,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "docs/pendencias/_ordem.md",
     "mudancas": 5
    },
@@ -272,10 +276,6 @@
    {
     "arquivo": "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
     "mudancas": 5
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    "mudancas": 4
    },
    {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11593,
-  "arquivos_codigo": 5797,
-  "linhas_codigo": 1100091,
+  "arquivos_total": 11597,
+  "arquivos_codigo": 5801,
+  "linhas_codigo": 1100678,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 536,
   "migrations": 3187,
   "cron_jobs": 122,
-  "testes": 2777,
+  "testes": 2780,
   "workflows": 91,
   "scripts": 292,
   "docs_md": 1580
@@ -1972,7 +1972,7 @@
   },
   "src/components": {
    "arquivos": 1516,
-   "linhas": 296773
+   "linhas": 296772
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 66760
   },
   "src/lib": {
-   "arquivos": 451,
-   "linhas": 71317
+   "arquivos": 453,
+   "linhas": 71395
   },
   "src/logic": {
    "arquivos": 4,
@@ -2207,8 +2207,8 @@
    "linhas": 91
   },
   "tests/p0": {
-   "arquivos": 6,
-   "linhas": 1099
+   "arquivos": 8,
+   "linhas": 1609
   },
   "tests/pages": {
    "arquivos": 20,
@@ -2462,7 +2462,7 @@
   "console_log": 1334,
   "ts_ignore": 0,
   "eslint_disable": 24,
-  "todos": 112,
+  "todos": 111,
   "arquivos_acima_500_linhas": 188
  },
  "todos": [
@@ -2936,19 +2936,13 @@
   },
   {
    "arquivo": "tests/p0/edge-functions-failing.test.ts",
-   "linha": 34,
-   "tipo": "TODO",
-   "texto": "(P0): validar o shape após o fix de catch unknown."
-  },
-  {
-   "arquivo": "tests/p0/edge-functions-failing.test.ts",
-   "linha": 58,
+   "linha": 190,
    "tipo": "TODO",
    "texto": "(P0): garantir que a função não vaza stack trace e devolve JSON estável."
   },
   {
    "arquivo": "tests/p0/edge-functions-failing.test.ts",
-   "linha": 80,
+   "linha": 212,
    "tipo": "TODO",
    "texto": "(P0): após o fix de typing 19 erros, validar headers de retry."
   },

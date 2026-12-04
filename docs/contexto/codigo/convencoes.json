@@ -18,13 +18,13 @@
    "src/components (78)"
   ],
   "servicos_logica": [
-   "src/lib (283)",
+   "src/lib (284)",
    "src/utils (34)",
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1109)",
-   "co-localizado (__tests__) (822)",
+   "tests/ (1111)",
+   "co-localizado (__tests__) (823)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(edge-fn): retry com backoff + jitter em 5xx/timeout das chamadas externas (#4430)",
-   "docs(audit): corrige o status de 9 itens P0 conferidos no código e no banco (#4429)",
-   "fix(quotes): seletor de empresa não mente quando o CRM externo cai (P0 #63) (#4428)",
-   "fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)",
-   "fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)"
+   "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)",
+   "docs(test): atualiza o estado real da suite P0 (#4433)",
+   "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)",
+   "test(p0): exercita o handler real de full-op-diagnostics (#4431)",
+   "feat(edge-fn): retry com backoff + jitter em 5xx/timeout das chamadas externas (#4430)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1a3a5fb3207e51b75bbbb66b1163f322d25b109b",
+  "sha": "cb7a59f1ee4a1a4a3c4fcb84593fc370a13bd23d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 07:27 UTC",
-  "files_total": 11525,
-  "code_files": 9426,
-  "code_lines": 1340322
+  "generated_at": "2026-12-04 10:17 UTC",
+  "files_total": 11529,
+  "code_files": 9430,
+  "code_lines": 1340909
  },
  "version": "1.3.2",
- "facts_hash": "3ea89483c0ea5835",
+ "facts_hash": "44298b017d94834e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1155,7 +1155,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3630,
-   ".ts": 3240,
+   ".ts": 3244,
    ".tsx": 2067,
    ".mjs": 469,
    ".py": 19,
@@ -149708,7 +149708,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 250
+    "deps_count": 251
    },
    {
     "path": "",
@@ -150407,7 +150407,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 181
+    "deps_count": 182
    },
    {
     "path": "",
@@ -161762,7 +161762,7 @@
   {
    "module": "src/components",
    "files": 1516,
-   "lines": 296772,
+   "lines": 296771,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162423,8 +162423,8 @@
   },
   {
    "module": "src/lib",
-   "files": 452,
-   "lines": 71327,
+   "files": 454,
+   "lines": 71405,
    "tables": [
     "...",
     "categories",
@@ -162473,6 +162473,7 @@
     "masked-suffix.ts: normalizeMaskedSuffix, formatMaskedSuffix, MaskedSuffixStatus, MaskedSuffixDiagnosis, diagnoseMaskedSuffix, resolveDisplaySuffix",
     "mockup-geometry.ts: MIN_LOGO_PX, CmParaPxInput, CmParaPxResult, cmParaPx",
     "mockup-storage.ts: uploadLogoToStorage, downloadImageFromUrl, downloadImageAsPdfFromUrl",
+    "money.ts: toCents, fromCents, roundMoney, sumMoney, discountAmountFor",
     "notifications-metrics.ts: TriggerSource, FetchSource, BadgeRenderSource, BadgeRenderStat, TriggerToFetchTiming, BadgeRenderBudget",
     "novelty-dates.ts: formatDaysAgoFromTs, formatDaysAgoFromCount, getRecencyVariant",
     "password-reset-status-config.ts: PasswordResetStatus, PASSWORD_RESET_VALID_TRANSITIONS, isValidPasswordResetTransition, assertPasswordResetTransition",
@@ -162480,8 +162481,7 @@
     "print-area-grouping.ts: groupPrintAreasByComponent, getUniqueTechniques, filterGroupsByTechnique, filterGroupsByComponent, FlattenedTechnique, flattenTechniques",
     "product-bounds-detector.ts: ProductBounds, detectProductBounds",
     "profile-preferences.ts: isJsonValue, ProfilePreferences, mergeProfilePreferences",
-    "query-config.ts: CACHE_TIMES, GC_TIMES, QUERY_KEY_PREFIXES, getStaleTimeForKey, getGcTimeForKey, PRODUTOS_QUERY_OPTIONS",
-    "quote-status-config.ts: QuoteStatusConfig, QUOTE_STATUS_CONFIG, getQuoteStatusLabel, getQuoteStatusColor, QUOTE_VALID_TRANSITIONS, isValidQuoteTransition"
+    "query-config.ts: CACHE_TIMES, GC_TIMES, QUERY_KEY_PREFIXES, getStaleTimeForKey, getGcTimeForKey, PRODUTOS_QUERY_OPTIONS"
    ],
    "docs": [
     "comparison-utils.ts: Helpers compartilhados do Comparador de Produtos. Lead time é derivado do stockStatus (fonte única), usado pelo score, radar, tabela e modo duelo — assim todos concordam. Menor é melhor.",
@@ -162558,6 +162558,7 @@
     "src/lib/masked-suffix.ts",
     "src/lib/mockup-geometry.ts",
     "src/lib/mockup-storage.ts",
+    "src/lib/money.ts",
     "src/lib/notifications-metrics.ts",
     "src/lib/novelty-dates.ts",
     "src/lib/password-reset-status-config.ts",
@@ -162598,14 +162599,13 @@
     "src/lib/__tests__/magazine-status-config.transitions.test.ts",
     "src/lib/__tests__/mockup-geometry.test.ts",
     "src/lib/__tests__/mockup-storage.test.ts",
+    "src/lib/__tests__/money.test.ts",
     "src/lib/__tests__/notifications-metrics.test.ts",
     "src/lib/__tests__/password-reset-status-config.transitions.test.ts",
     "src/lib/__tests__/profile-preferences.test.ts",
     "src/lib/__tests__/quote-status-config.transitions.test.ts",
     "src/lib/__tests__/quote-status-transitions.matrix.test.ts",
-    "src/lib/__tests__/sentry.scrub.test.ts",
-    "src/lib/__tests__/sentry.tunnel.test.ts",
-    "src/lib/__tests__/sw-register.reload-cap.test.ts"
+    "src/lib/__tests__/sentry.scrub.test.ts"
    ]
   },
   {
@@ -163910,8 +163910,8 @@
   },
   {
    "module": "tests",
-   "files": 1127,
-   "lines": 181118,
+   "files": 1129,
+   "lines": 181628,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -181176,6 +181176,10 @@
     "msg": "Falha ao baixar imagem (${response.status})"
    },
    {
+    "file": "src/lib/money.ts",
+    "msg": "Valor monetário inválido: ${value}"
+   },
+   {
     "file": "src/lib/password-reset-status-config.ts",
     "msg": "Transição de status inválida: "
    },
@@ -181274,10 +181278,6 @@
    {
     "file": "src/lib/external-db/rpc-native.ts",
     "msg": "rpc-native: "
-   },
-   {
-    "file": "src/lib/kit-builder/money.ts",
-    "msg": "Valor monetário inválido: ${value}"
    },
    {
     "file": "src/lib/kit-builder/persistence.ts",
@@ -187188,6 +187188,14 @@
     "text": "* Lado mínimo (px) abaixo do qual a logo é ampliada para continuar visível. */"
    },
    {
+    "file": "src/lib/money.ts",
+    "text": "* Arredonda um valor em reais para o centavo, com a mesma regra de `toCents`. */"
+   },
+   {
+    "file": "src/lib/money.ts",
+    "text": "* Aplica um desconto percentual sobre um subtotal, arredondando ao centavo. */"
+   },
+   {
     "file": "src/lib/product-bounds-detector.ts",
     "text": "Implementação interna — chamada apenas pela função pública (jamais diretamente)."
    },
@@ -187794,10 +187802,6 @@
    {
     "file": "src/lib/inventory/supplier-reliability/types.ts",
     "text": "* Limite inferior da banda \"medium\". Default 60. */"
-   },
-   {
-    "file": "src/lib/kit-builder/money.ts",
-    "text": "* Arredonda um valor em reais para o centavo, com a mesma regra de `toCents`. */"
    },
    {
     "file": "src/lib/kit-builder/persistence.ts",
@@ -190725,7 +190729,7 @@
    },
    {
     "file": "tests/p0/_mocks.ts",
-    "text": "entre testes. Importe apenas o que precisar — os testes ainda estão `.skip`,"
+    "text": "entre testes. Importe apenas o que precisar — os mocks refletem o contrato"
    },
    {
     "file": "tests/sql/quote-discount-invariant/run-tests.py",
@@ -229906,12 +229910,6 @@
     "body": "textoDoTotal(template, formatCurrency);"
    },
    {
-    "file": "src/components/quotes/QuoteItemsTable.tsx",
-    "name": "round2",
-    "params": "n: number",
-    "body": "Math.round((n + Number.EPSILON) * 100) / 100;"
-   },
-   {
     "file": "src/components/quotes/QuoteListCellRenderer.tsx",
     "name": "formatCurrency",
     "params": "value: number",
@@ -230440,6 +230438,18 @@
     "body": "return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); // Use a reasonable max size to avoid memory issues const maxDim = 2048; let width = img.naturalWidth || img.width; let height = img.naturalHeight || img.height; // For SVGs with no intrinsic size, default to 512 if (width === 0 || height === 0) { width = 512; height = 512; } // Scale down if too large if …"
    },
    {
+    "file": "src/lib/money.ts",
+    "name": "roundMoney",
+    "params": "value: number",
+    "body": "return fromCents(toCents(value));"
+   },
+   {
+    "file": "src/lib/money.ts",
+    "name": "discountAmountFor",
+    "params": "subtotal: number, percent: number",
+    "body": "return roundMoney((subtotal * percent) / 100);"
+   },
+   {
     "file": "src/lib/print-area-grouping.ts",
     "name": "countTotalAreas",
     "params": "groups: GroupedPrintArea[]",
@@ -230858,12 +230868,6 @@
     "name": "rankBoxesForItems",
     "params": "boxes: KitBox[], items: KitItem[]",
     "body": "return boxes .map((box) => evaluateBoxForItems(box, items)) .sort((left, right) => { const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status]; if (statusDifference !== 0) return statusDifference; const occupancyDifference = Math.abs(left.usagePercent - 70) - Math.abs(right.usagePercent - 70); if (occupancyDifference !== 0) return occupancyDifference; return ( left.box.price - right.box.price || left.box.name.localeCompare(right.box.name, 'pt-BR') ); });"
-   },
-   {
-    "file": "src/lib/kit-builder/money.ts",
-    "name": "roundMoney",
-    "params": "value: number",
-    "body": "return fromCents(toCents(value));"
    },
    {
     "file": "src/lib/kit-builder/price-calculator.ts",
@@ -266736,6 +266740,50 @@
    {
     "file": "src/lib/__tests__/mockup-storage.test.ts",
     "name": "falls back to window.open when the fetch is not ok (BUG-07)"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "roundMoney — paridade com round(numeric, 2) do Postgres"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "meio centavo arredonda para longe do zero (0,335 -> 0,34)"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "nao herda o ruido binario do float (1,115 x 3 = 3,35)"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "rejeita NaN e infinito em vez de devolver 0 silencioso"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "toCents / fromCents"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "ida e volta preserva o valor"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "soma longa nao acumula erro"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "discountAmountFor"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "10% de 99,99 = 10,00 (e nao 9,999 -> 9,99 por float)"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "percentual zero ou subtotal zero resultam em zero"
+   },
+   {
+    "file": "src/lib/__tests__/money.test.ts",
+    "name": "desconto sobre subtotal ja arredondado bate com o banco"
    },
    {
     "file": "src/lib/__tests__/notifications-metrics.test.ts",
@@ -317391,35 +317439,79 @@
    },
    {
     "file": "tests/p0/auth-recovery.test.ts",
-    "name": "P0 — Auth recovery"
+    "name": "P0 - token revocation (sessao expulsa com JWT ainda valido)"
    },
    {
     "file": "tests/p0/auth-recovery.test.ts",
-    "name": "login: erro 503 do auth NÃO trava UI — botão volta ao estado idle"
+    "name": "JWT emitido ANTES da revogacao e reapresentado -> bloqueado"
    },
    {
     "file": "tests/p0/auth-recovery.test.ts",
-    "name": "session expired: redireciona para /login preservando returnTo"
+    "name": "JWT emitido DEPOIS da revogacao (login novo) -> liberado"
    },
    {
     "file": "tests/p0/auth-recovery.test.ts",
-    "name": "force-global-logout: invalida refresh token de TODAS as sessões do usuário"
+    "name": "usuario nunca revogado -> nao bloqueia"
    },
    {
     "file": "tests/p0/auth-recovery.test.ts",
-    "name": "password reset: fluxo de 3 fases (mem://security/password-recovery-flow) não pula etapas"
+    "name": "falha de leitura no banco e fail-open (nao derruba o app inteiro)"
    },
    {
     "file": "tests/p0/auth-recovery.test.ts",
-    "name": "MFA: totp inválido NÃO conta como tentativa de senha errada"
+    "name": "segunda chamada em menos de 30s usa o cache (1 unica ida ao banco)"
    },
    {
     "file": "tests/p0/auth-recovery.test.ts",
-    "name": "signup público: bloqueado (closed-platform-policy)"
+    "name": "JWT sem iat nao pode ser comparado -> fail-open"
    },
    {
-    "file": "tests/p0/auth-recovery.test.ts",
-    "name": "detect-new-device: dispara notificação no primeiro login de novo IP"
+    "file": "tests/p0/connections-auto-test.test.ts",
+    "name": "P0 - connections-auto-test (processBatch real)"
+   },
+   {
+    "file": "tests/p0/connections-auto-test.test.ts",
+    "name": "processa as 5 conexoes do lote em paralelo (sem fila serial)"
+   },
+   {
+    "file": "tests/p0/connections-auto-test.test.ts",
+    "name": "uma conexao lenta nao impede as demais de concluir"
+   },
+   {
+    "file": "tests/p0/connections-auto-test.test.ts",
+    "name": "erro transitorio (timeout) e reprovado, e o resultado final reflete a retentativa"
+   },
+   {
+    "file": "tests/p0/connections-auto-test.test.ts",
+    "name": "erro permanente (400) nao dispara retentativa"
+   },
+   {
+    "file": "tests/p0/connections-auto-test.test.ts",
+    "name": "excecao em uma conexao nao derruba o lote"
+   },
+   {
+    "file": "tests/p0/detect-new-device.test.ts",
+    "name": "P0 - detect-new-device (handler real)"
+   },
+   {
+    "file": "tests/p0/detect-new-device.test.ts",
+    "name": "primeiro login de dispositivo novo: registra o device e cria alerta de seguranca"
+   },
+   {
+    "file": "tests/p0/detect-new-device.test.ts",
+    "name": "dispositivo conhecido no mesmo IP: nao dispara alerta"
+   },
+   {
+    "file": "tests/p0/detect-new-device.test.ts",
+    "name": "dispositivo conhecido vindo de IP diferente: alerta de novo IP"
+   },
+   {
+    "file": "tests/p0/detect-new-device.test.ts",
+    "name": "userId do corpo diferente do JWT -> 403 sem tocar o banco"
+   },
+   {
+    "file": "tests/p0/detect-new-device.test.ts",
+    "name": "payload invalido -> 400 com os campos recusados"
    },
    {
     "file": "tests/p0/edge-functions-failing.test.ts",
@@ -317427,7 +317519,23 @@
    },
    {
     "file": "tests/p0/edge-functions-failing.test.ts",
-    "name": "full-op-diagnostics: retorna 4 checks server-side com sucesso"
+    "name": "full-op-diagnostics (handler real): devolve os 4 checks com o uid do JWT, nunca de um uid do body"
+   },
+   {
+    "file": "tests/p0/edge-functions-failing.test.ts",
+    "name": "full-op-diagnostics (handler real): sem JWT válido responde 401 e não executa nenhum check"
+   },
+   {
+    "file": "tests/p0/edge-functions-failing.test.ts",
+    "name": "full-op-diagnostics (handler real): corpo inválido responde 422 com os campos recusados"
+   },
+   {
+    "file": "tests/p0/edge-functions-failing.test.ts",
+    "name": "full-op-diagnostics (handler real): RPC que falha vira check "
+   },
+   {
+    "file": "tests/p0/edge-functions-failing.test.ts",
+    "name": "full-op-diagnostics (handler real): método diferente de POST responde 405"
    },
    {
     "file": "tests/p0/edge-functions-failing.test.ts",
@@ -380235,6 +380343,8 @@
    "tests/magazine/sql/magazine_rpc_expand_compatibility.sql",
    "tests/magazine/sql/magazine_rpc_schema.sql",
    "tests/magazine/sql/magazine_rpc_v2_scenarios.sql",
+   "tests/p0/detect-new-device.test.ts",
+   "tests/p0/edge-functions-failing.test.ts",
    "tests/p0/webhooks-resilience.test.ts",
    "tests/regression/freight-quest-regression-suite.test.ts",
    "tests/rls/critical-tables-rls.test.ts",
@@ -489926,7 +490036,7 @@
   },
   "src/components/quotes/QuoteItemsTable.tsx": {
    "path": "src/components/quotes/QuoteItemsTable.tsx",
-   "lines": 579,
+   "lines": 577,
    "exports": [
     "interface QuotePersonalization",
     "interface QuoteItem",
@@ -489939,14 +490049,7 @@
      "kind": "escreve"
     }
    ],
-   "doc": "QuoteItemsTable — Items table with kit grouping for QuoteViewPage FIX 2026-06-27: Graceful fallback para itens com product_id = NULL. A FK quote_items.product_id -> products.id usa ON DELETE SET NULL, portanto quando um produto é deletado os itens ficam com product_id=NULL mas mantêm product_name/qu …",
-   "calc_fns": [
-    {
-     "name": "round2",
-     "params": "n: number",
-     "body": "Math.round((n + Number.EPSILON) * 100) / 100;"
-    }
-   ]
+   "doc": "QuoteItemsTable — Items table with kit grouping for QuoteViewPage FIX 2026-06-27: Graceful fallback para itens com product_id = NULL. A FK quote_items.product_id -> products.id usa ON DELETE SET NULL, portanto quando um produto é deletado os itens ficam com product_id=NULL mas mantêm product_name/qu …"
   },
   "src/components/quotes/QuoteKanbanBoard.tsx": {
    "path": "src/components/quotes/QuoteKanbanBoard.tsx",
@@ -490147,7 +490250,7 @@
   },
   "src/components/quotes/QuoteTotalsSummary.tsx": {
    "path": "src/components/quotes/QuoteTotalsSummary.tsx",
-   "lines": 86,
+   "lines": 87,
    "exports": [
     "function QuoteTotalsSummary"
    ],
@@ -511396,6 +511499,37 @@
     "setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);"
    ]
   },
+  "src/lib/money.ts": {
+   "path": "src/lib/money.ts",
+   "lines": 47,
+   "exports": [
+    "function toCents",
+    "function fromCents",
+    "function roundMoney",
+    "function sumMoney",
+    "function discountAmountFor"
+   ],
+   "errors": [
+    "Valor monetário inválido: ${value}"
+   ],
+   "rule_comments": [
+    "* Arredonda um valor em reais para o centavo, com a mesma regra de `toCents`. */",
+    "* Aplica um desconto percentual sobre um subtotal, arredondando ao centavo. */"
+   ],
+   "doc": "Dinheiro — utilitário único de arredondamento monetário no cliente. O servidor (Postgres `round(numeric, 2)`) arredonda meio centavo para longe do zero e soma as linhas já arredondadas. Somar floats crus e arredondar só no fim diverge disso: duas personalizações de 0,335 viram 0,68 no banco e 0,67 n …",
+   "calc_fns": [
+    {
+     "name": "roundMoney",
+     "params": "value: number",
+     "body": "return fromCents(toCents(value));"
+    },
+    {
+     "name": "discountAmountFor",
+     "params": "subtotal: number, percent: number",
+     "body": "return roundMoney((subtotal * percent) / 100);"
+    }
+   ]
+  },
   "src/lib/notifications-metrics.ts": {
    "path": "src/lib/notifications-metrics.ts",
    "lines": 436,
@@ -512299,6 +512433,24 @@
     "returns null when the storage upload errors",
     "downloadImageFromUrl",
     "falls back to window.open when the fetch is not ok (BUG-07)"
+   ]
+  },
+  "src/lib/__tests__/money.test.ts": {
+   "path": "src/lib/__tests__/money.test.ts",
+   "lines": 57,
+   "is_test": true,
+   "tests": [
+    "roundMoney — paridade com round(numeric, 2) do Postgres",
+    "meio centavo arredonda para longe do zero (0,335 -> 0,34)",
+    "nao herda o ruido binario do float (1,115 x 3 = 3,35)",
+    "rejeita NaN e infinito em vez de devolver 0 silencioso",
+    "toCents / fromCents",
+    "ida e volta preserva o valor",
+    "soma longa nao acumula erro",
+    "discountAmountFor",
+    "10% de 99,99 = 10,00 (e nao 9,999 -> 9,99 por float)",
+    "percentual zero ou subtotal zero resultam em zero",
+    "desconto sobre subtotal ja arredondado bate com o banco"
    ]
   },
   "src/lib/__tests__/notifications-metrics.test.ts": {
@@ -518435,26 +518587,8 @@
   },
   "src/lib/kit-builder/money.ts": {
    "path": "src/lib/kit-builder/money.ts",
-   "lines": 34,
-   "exports": [
-    "function toCents",
-    "function fromCents",
-    "function roundMoney"
-   ],
-   "errors": [
-    "Valor monetário inválido: ${value}"
-   ],
-   "rule_comments": [
-    "* Arredonda um valor em reais para o centavo, com a mesma regra de `toCents`. */"
-   ],
-   "doc": "Kit Builder - Dinheiro em centavos O servidor (`fn_kit_quote_assert_server_price`) arredonda cada linha com `round(numeric, 2)` (meio centavo para longe do zero), soma as linhas já arredondadas e recusa o orçamento se o total do cliente divergir em 1 centavo. Somar floats crus e arredondar só no fim …",
-   "calc_fns": [
-    {
-     "name": "roundMoney",
-     "params": "value: number",
-     "body": "return fromCents(toCents(value));"
-    }
-   ]
+   "lines": 8,
+   "doc": "Kit Builder - Dinheiro em centavos O cálculo vive em `@/lib/money` (utilitário único, P0 #50). Este módulo é mantido como fachada para não quebrar os imports existentes do Kit Builder."
   },
   "src/lib/kit-builder/persistence.ts": {
    "path": "src/lib/kit-builder/persistence.ts",
@@ -582188,29 +582322,81 @@
     }
    ],
    "rule_comments": [
-    "entre testes. Importe apenas o que precisar — os testes ainda estão `.skip`,"
+    "entre testes. Importe apenas o que precisar — os mocks refletem o contrato"
    ],
-   "doc": "Mocks compartilhados para os skeletons de cenários P0. Cada factory devolve um objeto descartável e tipado, evitando vazar estado entre testes. Importe apenas o que precisar — os testes ainda estão `.skip`, mas os mocks já refletem o contrato esperado das integrações externas."
+   "doc": "Mocks compartilhados para os skeletons de cenários P0. Cada factory devolve um objeto descartável e tipado, evitando vazar estado entre testes. Importe apenas o que precisar — os mocks refletem o contrato das integrações externas usado pelos testes de webhook e resiliência."
   },
   "tests/p0/auth-recovery.test.ts": {
    "path": "tests/p0/auth-recovery.test.ts",
-   "lines": 27,
+   "lines": 98,
    "is_test": true,
-   "doc": "P0 — Auth: recovery de sessão, MFA, logout global, password reset.",
+   "params": [
+    {
+     "name": "NOW",
+     "value": "1"
+    }
+   ],
+   "rule_comments": [
+    "* Admin client minimo: devolve a linha de `user_token_revocations`. */"
+   ],
+   "doc": "P0 - Auth: revogacao de sessao e deteccao de dispositivo novo. Os cenarios originais referenciavam rotas e fluxos inexistentes (`returnTo`, `/login` como alias, `mem://security/password-recovery-flow`). Aqui so ficam os que correspondem a codigo real e verificavel: - `_shared/token-revocation.ts` (P …",
    "tests": [
-    "P0 — Auth recovery",
-    "login: erro 503 do auth NÃO trava UI — botão volta ao estado idle",
-    "session expired: redireciona para /login preservando returnTo",
-    "force-global-logout: invalida refresh token de TODAS as sessões do usuário",
-    "password reset: fluxo de 3 fases (mem://security/password-recovery-flow) não pula etapas",
-    "MFA: totp inválido NÃO conta como tentativa de senha errada",
-    "signup público: bloqueado (closed-platform-policy)",
-    "detect-new-device: dispara notificação no primeiro login de novo IP"
+    "P0 - token revocation (sessao expulsa com JWT ainda valido)",
+    "JWT emitido ANTES da revogacao e reapresentado -> bloqueado",
+    "JWT emitido DEPOIS da revogacao (login novo) -> liberado",
+    "usuario nunca revogado -> nao bloqueia",
+    "falha de leitura no banco e fail-open (nao derruba o app inteiro)",
+    "segunda chamada em menos de 30s usa o cache (1 unica ida ao banco)",
+    "JWT sem iat nao pode ser comparado -> fail-open"
    ]
+  },
+  "tests/p0/connections-auto-test.test.ts": {
+   "path": "tests/p0/connections-auto-test.test.ts",
+   "lines": 132,
+   "is_test": true,
+   "errors": [
+    "dns lookup failed"
+   ],
+   "rule_comments": [
+    "`runConnectionTest` mockado por conexao, verificando: retry apenas em erro"
+   ],
+   "doc": "P0 - connections-auto-test: retry e isolamento do lote. O cenario original (\"roda 5 conexoes em paralelo sem timeout global\") era `it.skip`. Aqui `processBatch` (exportado pela edge real) roda contra um `runConnectionTest` mockado por conexao, verificando: retry apenas em erro transitorio, preservac …",
+   "tests": [
+    "P0 - connections-auto-test (processBatch real)",
+    "processa as 5 conexoes do lote em paralelo (sem fila serial)",
+    "uma conexao lenta nao impede as demais de concluir",
+    "erro transitorio (timeout) e reprovado, e o resultado final reflete a retentativa",
+    "erro permanente (400) nao dispara retentativa",
+    "excecao em uma conexao nao derruba o lote"
+   ]
+  },
+  "tests/p0/detect-new-device.test.ts": {
+   "path": "tests/p0/detect-new-device.test.ts",
+   "lines": 175,
+   "is_test": true,
+   "params": [
+    {
+     "name": "FUNCTIONS_BASE",
+     "value": "\"https://doufsnock.invalid/functions/v1\""
+    }
+   ],
+   "rule_comments": [
+    "* Antes existia apenas um `it.todo` dizendo \"dispara notificacao no primeiro"
+   ],
+   "doc": "P0 - detect-new-device: handler real com Supabase em memoria. Antes existia apenas um `it.todo` dizendo \"dispara notificacao no primeiro login de novo IP\" - sem nenhum teste. Aqui a edge de producao e carregada e o banco e um query builder falso que responde por tabela.",
+   "tests": [
+    "P0 - detect-new-device (handler real)",
+    "primeiro login de dispositivo novo: registra o device e cria alerta de seguranca",
+    "dispositivo conhecido no mesmo IP: nao dispara alerta",
+    "dispositivo conhecido vindo de IP diferente: alerta de novo IP",
+    "userId do corpo diferente do JWT -> 403 sem tocar o banco",
+    "payload invalido -> 400 com os campos recusados"
+   ],
+   "uses_service_role": true
   },
   "tests/p0/edge-functions-failing.test.ts": {
    "path": "tests/p0/edge-functions-failing.test.ts",
-   "lines": 104,
+   "lines": 236,
    "is_test": true,
    "params": [
     {
@@ -582221,7 +582407,11 @@
    "doc": "P0 — Edge functions com falha de typecheck/runtime já mapeadas. Cobertura: contratos das edge functions que ainda apresentam erro (`deno check` ou runtime) após a onda P0.2. Cada `it.skip` representa uma função pendente; destrave conforme o fix correspondente é mergeado. Mocks: `_mocks.ts` (mockEdge …",
    "tests": [
     "P0 — Edge functions com falha",
-    "full-op-diagnostics: retorna 4 checks server-side com sucesso",
+    "full-op-diagnostics (handler real): devolve os 4 checks com o uid do JWT, nunca de um uid do body",
+    "full-op-diagnostics (handler real): sem JWT válido responde 401 e não executa nenhum check",
+    "full-op-diagnostics (handler real): corpo inválido responde 422 com os campos recusados",
+    "full-op-diagnostics (handler real): RPC que falha vira check ",
+    "full-op-diagnostics (handler real): método diferente de POST responde 405",
     "crm-db-bridge: retorna 503 quando DB externo offline (sem 500)",
     "crm-db-bridge: marca payload como ",
     "external-db-bridge: rate-limit 429 retornado com Retry-After",
@@ -582229,7 +582419,8 @@
     "e2e-cleanup: usa service role e remove apenas usuários de teste (@e2e.test)",
     "force-global-logout: invalida sessão de TODOS os usuários quando flag set",
     "nenhuma edge function vaza "
-   ]
+   ],
+   "uses_service_role": true
   },
   "tests/p0/external-integrations.test.ts": {
    "path": "tests/p0/external-integrations.test.ts",
@@ -591074,10 +591265,54 @@
   }
  },
  "git": {
-  "sha": "1a3a5fb3207e51b75bbbb66b1163f322d25b109b",
+  "sha": "cb7a59f1ee4a1a4a3c4fcb84593fc370a13bd23d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cb7a59f",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+     "src/components/quotes/QuoteItemsTable.tsx",
+     "src/components/quotes/QuoteTotalsSummary.tsx",
+     "src/lib/__tests__/money.test.ts",
+     "src/lib/kit-builder/money.ts",
+     "src/lib/money.ts"
+    ]
+   },
+   {
+    "sha": "2fecaeb",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(test): atualiza o estado real da suite P0 (#4433)",
+    "files": [
+     "tests/p0/README.md",
+     "tests/p0/_mocks.ts"
+    ]
+   },
+   {
+    "sha": "56b3344",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)",
+    "files": [
+     "tests/p0/connections-auto-test.test.ts"
+    ]
+   },
+   {
+    "sha": "86b1be2",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "test(p0): exercita o handler real de full-op-diagnostics (#4431)",
+    "files": [
+     "tests/p0/auth-recovery.test.ts",
+     "tests/p0/detect-new-device.test.ts",
+     "tests/p0/edge-functions-failing.test.ts"
+    ]
+   },
    {
     "sha": "1a3a5fb",
     "date": "2026-12-04",
@@ -591525,71 +591760,36 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "8490f69",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(kit): unifica a condicao de \"personalizacao concluida\" na tela do kit (#4390)",
-    "files": [
-     "src/components/kit-builder/PersonalizationConfig.tsx",
-     "src/lib/kit-builder/index.ts",
-     "src/lib/kit-builder/personalization-status.ts",
-     "tests/components/kit-builder/PersonalizationConfig.test.ts"
-    ]
-   },
-   {
-    "sha": "da4ee95",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)",
-    "files": [
-     "docs/pendencias/_achados-2026-12-02.md",
-     "docs/pendencias/_achados.md",
-     "docs/pendencias/_ordem-2026-11-20.md",
-     "docs/pendencias/_ordem.md"
-    ]
-   },
-   {
-    "sha": "82aaacf",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(deps): sobe o override de minimatch para ^11.0.8 e zera o npm audit (#4388)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "092af71",
-    "date": "2026-12-01",
-    "author": "github-actions[bot]",
-    "subject": "docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)",
-    "files": [
-     "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "package.json",
-    6
-   ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     5
    ],
    [
-    "package-lock.json",
+    "package.json",
     5
    ],
    [
-    "docs/pendencias/_ordem.md",
+    "package-lock.json",
     4
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
     3
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    3
+   ],
+   [
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteItemsTable.tsx",
+    2
    ],
    [
     "supabase/functions/_shared/external-fetch.ts",
@@ -591641,14 +591841,6 @@
    ],
    [
     ".github/workflows/codeql.yml",
-    2
-   ],
-   [
-    "docs/pendencias/_achados-2026-12-02.md",
-    2
-   ],
-   [
-    "src/lib/kit-builder/personalization-status.ts",
     2
    ]
   ]

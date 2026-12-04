@@ -2645,7 +2645,7 @@
     "region",
     "status"
    ],
-   "arquivos_puxados": 23
+   "arquivos_puxados": 24
   },
   {
    "protegida": false,
@@ -3686,7 +3686,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 604
+   "arquivos_puxados": 605
   },
   {
    "protegida": true,
@@ -4452,7 +4452,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 590
+   "arquivos_puxados": 591
   },
   {
    "protegida": true,
@@ -5328,7 +5328,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 570
+   "arquivos_puxados": 571
   },
   {
    "protegida": true,
@@ -7024,7 +7024,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 107
+   "arquivos_puxados": 108
   },
   {
    "protegida": false,
@@ -7062,7 +7062,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 32
+   "arquivos_puxados": 33
   },
   {
    "protegida": true,
@@ -7563,7 +7563,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 72
+   "arquivos_puxados": 73
   },
   {
    "protegida": false,
@@ -8214,7 +8214,7 @@
     "separator",
     "supervisor"
    ],
-   "arquivos_puxados": 127
+   "arquivos_puxados": 128
   },
   {
    "protegida": true,
@@ -8613,7 +8613,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 77
+   "arquivos_puxados": 78
   },
   {
    "protegida": true,
@@ -9744,7 +9744,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 549
+   "arquivos_puxados": 550
   },
   {
    "protegida": true,
@@ -17253,7 +17253,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 517
+   "arquivos_puxados": 518
   },
   {
    "protegida": false,
@@ -17987,7 +17987,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 446
+   "arquivos_puxados": 447
   },
   {
    "protegida": false,
@@ -25267,7 +25267,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 106
+   "arquivos_puxados": 107
   },
   {
    "protegida": false,
@@ -28252,7 +28252,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 637
+   "arquivos_puxados": 638
   },
   {
    "protegida": false,
@@ -28972,7 +28972,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 537
+   "arquivos_puxados": 538
   },
   {
    "protegida": false,
@@ -32006,7 +32006,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 637
+   "arquivos_puxados": 638
   },
   {
    "protegida": false,
@@ -37114,7 +37114,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 516
   },
   {
    "protegida": false,

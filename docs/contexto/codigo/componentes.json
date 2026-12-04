@@ -15273,7 +15273,7 @@
     "QuotePersonalization"
    ],
    "export_default": null,
-   "linhas": 579,
+   "linhas": 577,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -15507,7 +15507,7 @@
     "QuoteTotalsSummary"
    ],
    "export_default": null,
-   "linhas": 86,
+   "linhas": 87,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
