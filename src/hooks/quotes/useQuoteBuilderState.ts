@@ -18,6 +18,8 @@ import { supabase } from '@/integrations/supabase/client';
 import type { ConflictInfo } from '@/hooks/quotes/useQuoteConcurrencyGuard';
 import { format, addDays } from 'date-fns';
 import { toast } from 'sonner';
+import { blockIfDiscountBeyondApproval, exceedsThreshold } from './discount-approval-guard';
+import { blockIfStalePricesUnconfirmed } from './stale-price-guard';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { formatCurrency as fmtCurrency } from '@/lib/format';
 import { validateQuoteForm, QUOTE_FIELD_LABELS } from '@/lib/validations';
@@ -64,7 +66,8 @@ export function useQuoteBuilderState() {
   const { user } = useAuth();
   const { createQuote, updateQuote, fetchQuote, isLoading: quotesLoading } = useQuotes();
 
-  const { myLimit: maxDiscountPercent } = useSellerDiscountLimits();
+  const { myApprovalThreshold: maxDiscountPercent, myBlockingThreshold } =
+    useSellerDiscountLimits();
 
   // ── State ──
   const [clientId, setClientId] = useState('');
@@ -690,10 +693,10 @@ export function useQuoteBuilderState() {
   const isFormValid = validationErrors.length === 0;
   const isDraftValid = !!clientId;
 
-  const isDiscountExceeded = useMemo(() => {
-    if (maxDiscountPercent === null) return false;
-    return realDiscountPercent > maxDiscountPercent;
-  }, [maxDiscountPercent, realDiscountPercent]);
+  // P0 #56: duas alçadas — `maxDiscountPercent` exige aprovação do gestor,
+  // `myBlockingThreshold` bloqueia mesmo com aprovação.
+  const isDiscountExceeded = exceedsThreshold(realDiscountPercent, maxDiscountPercent);
+  const isDiscountBeyondApproval = exceedsThreshold(realDiscountPercent, myBlockingThreshold);
 
   // ── Save ──
   const handleSaveQuote = useCallback(
@@ -704,6 +707,17 @@ export function useQuoteBuilderState() {
       }
       isSavingRef.current = true;
       try {
+        if (
+          blockIfDiscountBeyondApproval({
+            status,
+            isDiscountBeyondApproval,
+            realDiscountPercent,
+            myBlockingThreshold,
+          })
+        ) {
+          return;
+        }
+
         if (status === 'draft') {
           if (!isDraftValid) {
             toast.error('Selecione uma empresa para salvar o rascunho.');
@@ -751,32 +765,8 @@ export function useQuoteBuilderState() {
         }
 
         // Bloqueio de fechamento: preços defasados precisam de confirmação
-        if (status !== 'draft') {
-          const staleUnconfirmed = items.filter((item) => {
-            // BUG-STALE-CONFIRM FIX: a confirmation is only valid when it postdates
-            // the last price update. If price_updated_at is newer, re-flag as unconfirmed.
-            if (
-              item.price_confirmed_at &&
-              (!item.price_updated_at || item.price_confirmed_at >= item.price_updated_at)
-            )
-              return false;
-            const f = getPriceFreshness(item.price_updated_at, item.price_freshness_threshold_days);
-            return f.isStale;
-          });
-          if (staleUnconfirmed.length > 0) {
-            const names = staleUnconfirmed
-              .slice(0, 3)
-              .map((i) => i.product_name)
-              .filter(Boolean)
-              .join(', ');
-            const extra =
-              staleUnconfirmed.length > 3 ? ` e mais ${staleUnconfirmed.length - 3}` : '';
-            toast.error('Confirme os preços defasados antes de fechar o orçamento', {
-              description: `${staleUnconfirmed.length} ${staleUnconfirmed.length === 1 ? 'item está' : 'itens estão'} com preço possivelmente defasado: ${names}${extra}. Use o botão "Confirmar com fornecedor" em cada item ou "Confirmar todos" no resumo.`,
-              duration: 8000,
-            });
-            return;
-          }
+        if (status !== 'draft' && blockIfStalePricesUnconfirmed(items)) {
+          return;
         }
 
         const effectiveStatus = status === 'pending_approval' ? 'pending_approval' : status;
@@ -902,6 +892,9 @@ export function useQuoteBuilderState() {
       quoteId,
       currentStatus,
       items,
+      isDiscountBeyondApproval,
+      myBlockingThreshold,
+      realDiscountPercent,
       navigate,
       updateQuote,
       createQuote,
@@ -1042,7 +1035,9 @@ export function useQuoteBuilderState() {
     isDraftValid,
     quotesLoading,
     maxDiscountPercent,
+    maxApprovalPercent: myBlockingThreshold,
     isDiscountExceeded,
+    isDiscountBeyondApproval,
     validateStep,
     nextStep,
     prevStep,

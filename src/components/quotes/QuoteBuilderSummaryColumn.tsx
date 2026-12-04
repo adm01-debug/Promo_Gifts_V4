@@ -5,7 +5,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -32,6 +31,8 @@ import { useQuoteSummaryState } from './useQuoteSummaryState';
 import { QuoteBuilderSummaryItems } from './QuoteBuilderSummaryItems';
 import { QuoteBuilderSummaryPricing } from './QuoteBuilderSummaryPricing';
 import { QuoteBuilderSummaryDialogs } from './QuoteBuilderSummaryDialogs';
+import { QuoteDiscountOverApprovalButton } from './QuoteDiscountOverApprovalButton';
+import { getMissingFieldLabels, QuoteMissingFieldsPopover } from './QuoteMissingFieldsPopover';
 
 interface Props {
   items: QuoteItem[];
@@ -55,6 +56,9 @@ interface Props {
   onSave: (status: 'draft' | 'pending_approval' | 'pending', sellerNotes?: string) => void;
   maxDiscountPercent?: number | null;
   isDiscountExceeded?: boolean;
+  /** P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */
+  maxApprovalPercent?: number | null;
+  isDiscountBeyondApproval?: boolean;
   negotiationMarkup?: number;
   setNegotiationMarkup?: (v: number) => void;
   realSubtotal?: number;
@@ -100,6 +104,8 @@ export function QuoteBuilderSummaryColumn({
   onSave,
   maxDiscountPercent,
   isDiscountExceeded,
+  maxApprovalPercent,
+  isDiscountBeyondApproval = false,
   negotiationMarkup = 0,
   setNegotiationMarkup,
   realSubtotal = 0,
@@ -382,6 +388,8 @@ export function QuoteBuilderSummaryColumn({
             presentedSubtotal={presentedSubtotal}
             handleDiscountTypeChange={handleDiscountTypeChange}
             isDiscountExceeded={isDiscountExceeded}
+            maxApprovalPercent={maxApprovalPercent}
+            isDiscountBeyondApproval={isDiscountBeyondApproval}
             maxDiscountPercent={maxDiscountPercent}
             negotiationMarkup={negotiationMarkup}
             setNegotiationMarkup={setNegotiationMarkup}
@@ -434,61 +442,17 @@ export function QuoteBuilderSummaryColumn({
             </div>
 
             {(() => {
-              const missingLabels = !isFormValid
-                ? (
-                    [
-                      ['empresa', 'Empresa'],
-                      ['contato', 'Contato'],
-                      ['forma_pagamento', 'Forma de Pagamento'],
-                      ['prazo_pagamento', 'Prazo de Pagamento'],
-                      ['prazo_entrega', 'Prazo de Entrega'],
-                      ['frete', 'Frete'],
-                      ['valor_frete', 'Valor do Frete'],
-                      ['itens', 'Itens do Orçamento'],
-                    ] as const
-                  )
-                    .filter(([key]) => validationErrors.includes(key))
-                    .map(([, label]) => label)
-                : [];
+              const missingLabels = getMissingFieldLabels(validationErrors, isFormValid);
 
               return (
                 <div className="flex w-full items-stretch gap-2">
-                  {missingLabels.length > 0 && (
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="lg"
-                          aria-label={`${missingLabels.length} campo(s) obrigatório(s) pendente(s)`}
-                          data-testid="quote-missing-fields-trigger"
-                          className="relative h-12 w-12 shrink-0 border-destructive/40 bg-destructive/5 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        >
-                          <AlertTriangle className="h-5 w-5" />
-                          <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground">
-                            {missingLabels.length}
-                          </span>
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent
-                        side="top"
-                        align="start"
-                        sideOffset={8}
-                        className="z-50 w-64 border-destructive/40 bg-popover p-3 text-popover-foreground shadow-xl backdrop-blur-none"
-                        data-testid="quote-missing-fields-popover"
-                      >
-                        <p className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-destructive">
-                          <AlertTriangle className="h-3.5 w-3.5" /> Campos obrigatórios pendentes
-                        </p>
-                        <ul className="list-inside list-disc space-y-0.5 text-xs text-foreground">
-                          {missingLabels.map((label) => (
-                            <li key={label}>{label}</li>
-                          ))}
-                        </ul>
-                      </PopoverContent>
-                    </Popover>
-                  )}
-                  {isDiscountExceeded ? (
+                  <QuoteMissingFieldsPopover missingLabels={missingLabels} />
+                  {isDiscountBeyondApproval ? (
+                    <QuoteDiscountOverApprovalButton
+                      maxApprovalPercent={maxApprovalPercent}
+                      disabled={quotesLoading}
+                    />
+                  ) : isDiscountExceeded ? (
                     <Button
                       size="lg"
                       data-testid="quote-request-approval-button"

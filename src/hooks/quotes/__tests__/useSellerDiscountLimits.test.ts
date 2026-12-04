@@ -34,7 +34,6 @@ function TestProviders({ children }: { children: ReactNode }) {
 const renderHookWithProviders = (hook: () => ReturnType<typeof useSellerDiscountLimits>) =>
   renderHook(hook, { wrapper: TestProviders });
 
-
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 const mockMaybeSingle = vi.fn();
 const mockUpsert = vi.fn();
@@ -103,12 +102,59 @@ describe('estado inicial', () => {
 describe('fetchMyLimit', () => {
   it('carrega myLimit do DB no mount', async () => {
     const eqFn = vi.fn().mockReturnValue({
-      maybeSingle: vi.fn().mockResolvedValue({ data: { max_discount_percent: 15 } }),
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValue({ data: { max_discount_percent: 15, approval_required_above: null } }),
     });
     mockSelect.mockReturnValue({ eq: eqFn });
 
     const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     await waitFor(() => expect(result.current.myLimit).toBe(15));
+  });
+
+  // P0 #56: a coluna `approval_required_above` existia no banco mas o hook só lia
+  // `max_discount_percent`, então a alçada de bloqueio nunca chegava ao builder.
+  it('P0 #56: expõe approval_required_above como myBlockingThreshold', async () => {
+    const eqFn = vi.fn().mockReturnValue({
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValue({ data: { max_discount_percent: 10, approval_required_above: 10 } }),
+    });
+    mockSelect.mockReturnValue({ eq: eqFn });
+
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
+    await waitFor(() => expect(result.current.myLimit).toBe(10));
+    expect(result.current.myBlockingThreshold).toBe(10);
+    expect(result.current.myApprovalThreshold).toBe(10);
+  });
+
+  it('P0 #56: myBlockingThreshold fica null quando a coluna não foi preenchida', async () => {
+    const eqFn = vi.fn().mockReturnValue({
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValue({ data: { max_discount_percent: 10, approval_required_above: null } }),
+    });
+    mockSelect.mockReturnValue({ eq: eqFn });
+
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
+    await waitFor(() => expect(result.current.myLimit).toBe(10));
+    expect(result.current.myBlockingThreshold).toBeNull();
+    // Sem alçada de bloqueio, quem manda é o limite de aprovação.
+    expect(result.current.myApprovalThreshold).toBe(10);
+  });
+
+  it('P0 #56: alçada de bloqueio menor que o limite vira myApprovalThreshold', async () => {
+    const eqFn = vi.fn().mockReturnValue({
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValue({ data: { max_discount_percent: 100, approval_required_above: 10 } }),
+    });
+    mockSelect.mockReturnValue({ eq: eqFn });
+
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
+    await waitFor(() => expect(result.current.myLimit).toBe(100));
+    expect(result.current.myBlockingThreshold).toBe(10);
+    expect(result.current.myApprovalThreshold).toBe(10);
   });
 
   it('myLimit = null quando user nao tem limite cadastrado', async () => {

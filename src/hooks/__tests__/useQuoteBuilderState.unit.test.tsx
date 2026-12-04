@@ -26,7 +26,11 @@ vi.mock('@/contexts/AuthContext', () => ({
 
 // Mock hooks de @/hooks/quotes (factory unico — multiplos vi.mock no mesmo path se sobrescrevem; so o ultimo vence)
 vi.mock('@/hooks/quotes', () => ({
-  useSellerDiscountLimits: vi.fn(() => ({ myLimit: 10 })),
+  useSellerDiscountLimits: vi.fn(() => ({
+    myLimit: 10,
+    myApprovalThreshold: 10,
+    myBlockingThreshold: null,
+  })),
   useDiscountApproval: vi.fn(() => ({ requestApproval: vi.fn() })),
   useQuotes: vi.fn(() => ({
     createQuote: vi.fn(),

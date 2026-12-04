@@ -39,7 +39,11 @@ vi.mock('@/hooks/quotes', async () => ({
     fetchQuote: vi.fn(),
     isLoading: false,
   }),
-  useSellerDiscountLimits: () => ({ myLimit: 10 }),
+  useSellerDiscountLimits: () => ({
+    myLimit: 10,
+    myApprovalThreshold: 10,
+    myBlockingThreshold: null,
+  }),
   useDiscountApproval: () => ({ requestApproval: vi.fn() }),
 }));
 
