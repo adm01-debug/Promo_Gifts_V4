@@ -13971,13 +13971,13 @@
   },
   {
    "modulo": "components/quotes",
-   "arquivos": 62,
+   "arquivos": 64,
    "testes": 40,
-   "linhas": 13517,
+   "linhas": 13595,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 58,
+   "componentes": 60,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -17572,7 +17572,7 @@
   {
    "modulo": "hooks/__tests__",
    "arquivos": 0,
-   "testes": 25,
+   "testes": 26,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -22048,9 +22048,9 @@
   },
   {
    "modulo": "hooks/quotes",
-   "arquivos": 28,
+   "arquivos": 30,
    "testes": 23,
-   "linhas": 5798,
+   "linhas": 5920,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -28703,9 +28703,9 @@
   },
   {
    "modulo": "pages/admin",
-   "arquivos": 63,
-   "testes": 5,
-   "linhas": 16731,
+   "arquivos": 64,
+   "testes": 6,
+   "linhas": 16798,
    "itens_menu": [
     "Acesso & Bots",
     "Auditoria RBAC",
@@ -28775,7 +28775,7 @@
     "/estoque"
    ],
    "rotas_http": [],
-   "componentes": 50,
+   "componentes": 51,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",

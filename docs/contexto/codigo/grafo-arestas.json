@@ -9109,11 +9109,12 @@
    "src/components/quotes/QuoteBuilderSummaryDialogs.tsx",
    "src/components/quotes/QuoteBuilderSummaryItems.tsx",
    "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+   "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
+   "src/components/quotes/QuoteMissingFieldsPopover.tsx",
    "src/components/quotes/useQuoteSummaryState.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dropdown-menu.tsx",
-   "src/components/ui/popover.tsx",
    "src/components/ui/tooltip.tsx",
    "src/hooks/quotes/index.ts",
    "src/lib/utils.ts"
@@ -9177,6 +9178,9 @@
    "src/components/ui/alert.tsx",
    "src/components/ui/button.tsx",
    "src/hooks/quotes/useQuoteConcurrencyGuard.ts"
+  ],
+  "src/components/quotes/QuoteDiscountOverApprovalButton.tsx": [
+   "src/components/ui/button.tsx"
   ],
   "src/components/quotes/QuoteDraftRecovery.tsx": [
    "src/components/ui/alert-dialog.tsx",
@@ -9257,6 +9261,10 @@
    "src/hooks/quotes/useQuoteClientLogos.ts",
    "src/lib/quotes/expiration.ts",
    "src/utils/masks.ts"
+  ],
+  "src/components/quotes/QuoteMissingFieldsPopover.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/popover.tsx"
   ],
   "src/components/quotes/QuoteMobileActionBar.tsx": [
    "src/components/ui/button.tsx"
@@ -11889,6 +11897,9 @@
   "src/hooks/quotes/restoredDraftBase.ts": [
    "src/hooks/quotes/quoteDraftApply.ts"
   ],
+  "src/hooks/quotes/stale-price-guard.ts": [
+   "src/utils/price-freshness.ts"
+  ],
   "src/hooks/quotes/useAutoSaveQuote.ts": [
    "src/lib/logger.ts"
   ],
@@ -11929,7 +11940,9 @@
    "src/contexts/AuthContext.tsx",
    "src/hooks/common/index.ts",
    "src/hooks/products/index.ts",
+   "src/hooks/quotes/discount-approval-guard.ts",
    "src/hooks/quotes/index.ts",
+   "src/hooks/quotes/stale-price-guard.ts",
    "src/hooks/quotes/useFreightPlanOptions.ts",
    "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
    "src/hooks/quotes/useQuoteConcurrencyGuard.ts",
@@ -13858,18 +13871,23 @@
    "src/integrations/supabase/client.ts",
    "src/lib/security/sanitize-error.ts"
   ],
+  "src/pages/admin/SellerDiscountLimitRow.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/textarea.tsx"
+  ],
   "src/pages/admin/SellerDiscountLimitsAdminPage.tsx": [
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/input.tsx",
    "src/components/ui/skeleton.tsx",
-   "src/components/ui/textarea.tsx",
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
-   "src/lib/security/sanitize-error.ts"
+   "src/lib/security/sanitize-error.ts",
+   "src/pages/admin/SellerDiscountLimitRow.tsx"
   ],
   "src/pages/admin/StockDashboardPage.tsx": [
    "src/components/a11y/index.ts",

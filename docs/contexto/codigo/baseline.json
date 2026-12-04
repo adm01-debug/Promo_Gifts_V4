@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6f2120416d0562adca47001b36ac827321cdbf28",
+  "commit": "1b32f4088e26e27471306b9fd2fc12c7abcfd04f",
   "branch": "main",
-  "data_commit": "2026-12-03T22:00:46-03:00",
+  "data_commit": "2026-12-04T00:57:37-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1b32f40",
+    "data": "2026-12-04",
+    "assunto": "fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)"
+   },
    {
     "sha": "6f21204",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "da4ee95",
     "data": "2026-12-02",
     "assunto": "docs(pendencias): revalida os 63 P0 contra a main e o banco vivo (#4393)"
-   },
-   {
-    "sha": "82aaacf",
-    "data": "2026-12-02",
-    "assunto": "fix(deps): sobe o override de minimatch para ^11.0.8 e zera o npm audit (#4388)"
    }
   ],
-  "arquivos_mudados_7d": 471,
+  "arquivos_mudados_7d": 486,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 106
+    "mudancas": 110
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
@@ -184,12 +184,12 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/components/mockup",
-    "mudancas": 82
+    "pasta": "src/pages/admin",
+    "mudancas": 84
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 81
+    "pasta": "src/components/mockup",
+    "mudancas": 82
    },
    {
     "pasta": "src/components/ui",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 236
+    "commits": 237
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 58
+    "commits": 57
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11585,
-  "arquivos_codigo": 5789,
-  "linhas_codigo": 1099108,
+  "arquivos_total": 11592,
+  "arquivos_codigo": 5796,
+  "linhas_codigo": 1099770,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 74,
   "modulos": 175,
-  "componentes": 1300,
+  "componentes": 1303,
   "hooks": 657,
   "edge_functions": 112,
   "tabelas": 536,
   "migrations": 3187,
   "cron_jobs": 122,
-  "testes": 2774,
+  "testes": 2776,
   "workflows": 91,
   "scripts": 292,
   "docs_md": 1580
@@ -1971,8 +1971,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1513,
-   "linhas": 296503
+   "arquivos": 1515,
+   "linhas": 296581
   },
   "src/config": {
    "arquivos": 1,
@@ -1995,8 +1995,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 529,
-   "linhas": 96176
+   "arquivos": 532,
+   "linhas": 96566
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2015,8 +2015,8 @@
    "linhas": 63
   },
   "src/pages": {
-   "arquivos": 383,
-   "linhas": 88296
+   "arquivos": 385,
+   "linhas": 88490
   },
   "src/routes": {
    "arquivos": 16,
@@ -2406,7 +2406,7 @@
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "linhas": 1102
+   "linhas": 1097
   },
   {
    "arquivo": "supabase/functions/crm-db-bridge/index.ts",
@@ -2463,7 +2463,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 112,
-  "arquivos_acima_500_linhas": 189
+  "arquivos_acima_500_linhas": 188
  },
  "todos": [
   {

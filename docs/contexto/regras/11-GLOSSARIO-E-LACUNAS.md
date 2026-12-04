@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6f2120416d` · branch `main` · 2026-12-04 01:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1b32f4088e` · branch `main` · 2026-12-04 04:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -499,6 +499,7 @@
 | coluna | coluna `created_at` usada no código não existe no schema de `quote_item_personalizations` |  |
 | coluna | coluna `updated_at` usada no código não existe no schema de `quote_item_personalizations` |  |
 | coluna | coluna `permission_id` usada no código não existe no schema de `role_permissions` |  |
+| coluna | coluna `approval_required_above` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `id` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `notes` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `user_id` usada no código não existe no schema de `generated_mockups` |  |
@@ -647,8 +648,7 @@
 | rls | `product_materials`: RLS ligado sem nenhuma política → só service_role acessa |  |
 | rls | `product_price_freshness_overrides`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useProductFreshnessOverride.ts`<br>`src/hooks/products/useProductFreshnessOverride.ts` |
 | rls | `product_target_audiences`: RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts` |
-| rls | `role_migration_batches`: RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useRoleMigration.ts` |
-| … +162 linhas — lista completa em `context.json` | | |
+| … +163 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

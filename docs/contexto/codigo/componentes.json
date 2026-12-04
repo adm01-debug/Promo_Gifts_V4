@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1300,
+ "total": 1303,
  "orfaos": 152,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -15052,7 +15052,7 @@
     "QuoteBuilderSummaryColumn"
    ],
    "export_default": null,
-   "linhas": 587,
+   "linhas": 551,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useQuoteSummaryState"
@@ -15096,7 +15096,7 @@
     "QuoteBuilderSummaryPricing"
    ],
    "export_default": null,
-   "linhas": 291,
+   "linhas": 297,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -15157,6 +15157,20 @@
    ],
    "export_default": null,
    "linhas": 71,
+   "dominio": "components/quotes",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
+   "exports": [
+    "QuoteDiscountOverApprovalButton"
+   ],
+   "export_default": null,
+   "linhas": 39,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -15281,6 +15295,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/QuoteMissingFieldsPopover.tsx",
+   "exports": [
+    "QuoteMissingFieldsPopover"
+   ],
+   "export_default": null,
+   "linhas": 69,
+   "dominio": "components/quotes",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -16840,7 +16868,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 499,
+   "usado_por": 500,
    "orfao": false
   },
   {
@@ -16875,7 +16903,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 669,
+   "usado_por": 672,
    "orfao": false
   },
   {
@@ -18933,12 +18961,30 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/admin/SellerDiscountLimitRow.tsx",
+   "exports": [
+    "ImpactPill",
+    "ImpactRow",
+    "SellerDiscountLimitRow",
+    "SellerEditDraft",
+    "SellerRow"
+   ],
+   "export_default": null,
+   "linhas": 168,
+   "dominio": "pages/admin",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
    "exports": [
     "SellerDiscountLimitsAdminPage"
    ],
    "export_default": "SellerDiscountLimitsAdminPage",
-   "linhas": 568,
+   "linhas": 467,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAuth"

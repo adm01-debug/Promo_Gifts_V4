@@ -8,8 +8,8 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (995)",
-   "src/pages (186)",
+   "src/components (997)",
+   "src/pages (187)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1109)",
-   "co-localizado (__tests__) (819)",
+   "co-localizado (__tests__) (821)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 52,
  "extensao_componentes": [
-  ".tsx (1300)"
+  ".tsx (1303)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)",
    "fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)",
    "chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)",
    "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)",
-   "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)",
-   "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)"
+   "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

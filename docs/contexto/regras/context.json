@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6f2120416d0562adca47001b36ac827321cdbf28",
+  "sha": "1b32f4088e26e27471306b9fd2fc12c7abcfd04f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 01:39 UTC",
-  "files_total": 11517,
-  "code_files": 9418,
-  "code_lines": 1339339
+  "generated_at": "2026-12-04 04:17 UTC",
+  "files_total": 11524,
+  "code_files": 9425,
+  "code_lines": 1340001
  },
  "version": "1.3.2",
- "facts_hash": "03436a56b9b68a4f",
+ "facts_hash": "75cb43199582d479",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1155,8 +1155,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3630,
-   ".ts": 3238,
-   ".tsx": 2061,
+   ".ts": 3240,
+   ".tsx": 2066,
    ".mjs": 469,
    ".py": 19,
    ".js": 7
@@ -149708,7 +149708,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 248
+    "deps_count": 250
    },
    {
     "path": "",
@@ -150456,7 +150456,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 245
+    "deps_count": 249
    },
    {
     "path": "*",
@@ -151081,7 +151081,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 259
+    "deps_count": 261
    },
    {
     "path": "/dropbox",
@@ -151721,7 +151721,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 216
+    "deps_count": 218
    },
    {
     "path": "/orcamentos/dashboard",
@@ -151811,7 +151811,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 163
+    "deps_count": 165
    },
    {
     "path": "/orcamentos/novo",
@@ -151871,7 +151871,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 301
+    "deps_count": 305
    },
    {
     "path": "/orcamentos/templates",
@@ -156964,7 +156964,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1792,
+  "components_count": 1794,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -161761,8 +161761,8 @@
   },
   {
    "module": "src/components",
-   "files": 1513,
-   "lines": 296502,
+   "files": 1515,
+   "lines": 296580,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162125,8 +162125,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 529,
-   "lines": 96176,
+   "files": 532,
+   "lines": 96566,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162318,6 +162318,7 @@
     "src/hooks/__tests__/useIPValidation.test.ts",
     "src/hooks/__tests__/useLoginAttempts.unit.test.tsx",
     "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx",
+    "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
     "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
     "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx",
     "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx",
@@ -162369,8 +162370,7 @@
     "src/hooks/auth/__tests__/usePasswordResetRequests.approve.test.ts",
     "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
     "src/hooks/bi/index.ts",
-    "src/hooks/bi/useBIDossierExport.ts",
-    "src/hooks/bi/useChurnRisk.ts"
+    "src/hooks/bi/useBIDossierExport.ts"
    ]
   },
   {
@@ -162633,8 +162633,8 @@
   },
   {
    "module": "src/pages",
-   "files": 383,
-   "lines": 88296,
+   "files": 385,
+   "lines": 88490,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -162816,6 +162816,7 @@
     "src/pages/admin/RlsDenialsAdminPage.tsx",
     "src/pages/admin/RolePermissionsPage.tsx",
     "src/pages/admin/RolesPage.tsx",
+    "src/pages/admin/SellerDiscountLimitRow.tsx",
     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
     "src/pages/admin/StockDashboardPage.tsx",
     "src/pages/admin/StorageTestPage.tsx",
@@ -162824,6 +162825,7 @@
     "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
     "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
     "src/pages/admin/__tests__/RolePermissionsPage.save.test.tsx",
+    "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
     "src/pages/admin/ai-usage/AiCharts.tsx",
     "src/pages/admin/ai-usage/AiQuotaManager.tsx",
     "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx",
@@ -162832,9 +162834,7 @@
     "src/pages/admin/ai-usage/MarketIntelInsightsUsagePanel.tsx",
     "src/pages/admin/ai-usage/__tests__/AiQuotaPerUserPanel.test.tsx",
     "src/pages/admin/telemetry/TelemetrySkeletons.tsx",
-    "src/pages/admin/telemetry/exportHelpers.ts",
-    "src/pages/admin/telemetry/useAppHealth.ts",
-    "src/pages/admin/telemetry/useErrorCounters.ts"
+    "src/pages/admin/telemetry/exportHelpers.ts"
    ]
   },
   {
@@ -167779,6 +167779,7 @@
     "seller_id"
    ],
    "seller_discount_limits": [
+    "approval_required_above",
     "id",
     "max_discount_percent",
     "notes",
@@ -171567,6 +171568,10 @@
    {
     "table": "role_permissions",
     "column": "permission_id"
+   },
+   {
+    "table": "seller_discount_limits",
+    "column": "approval_required_above"
    },
    {
     "table": "seller_discount_limits",
@@ -179807,6 +179812,10 @@
     "msg": ";\nimport { Button } from "
    },
    {
+    "file": "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
+    "msg": "Desconto acima da alçada máxima"
+   },
+   {
     "file": "src/components/quotes/QuoteKanbanBoard.tsx",
     "msg": "Erro ao atualizar status"
    },
@@ -180711,6 +180720,10 @@
     "msg": "Erro ao vincular vídeo"
    },
    {
+    "file": "src/hooks/quotes/discount-approval-guard.ts",
+    "msg": "Desconto acima da alçada máxima"
+   },
+   {
     "file": "src/hooks/quotes/quoteHelpers.ts",
     "msg": "Desconto em porcentagem deve estar entre 0% e 100%"
    },
@@ -180737,6 +180750,10 @@
    {
     "file": "src/hooks/quotes/quoteHelpers.ts",
     "msg": "Valor de desconto inválido: ${totals.discountAmount}. Recarregue a página e tente novamente."
+   },
+   {
+    "file": "src/hooks/quotes/stale-price-guard.ts",
+    "msg": "Confirme os preços defasados antes de fechar o orçamento"
    },
    {
     "file": "src/hooks/quotes/useAutoSaveQuote.ts",
@@ -180801,10 +180818,6 @@
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.ts",
     "msg": "A data de validade da proposta está no passado. Atualize a validade antes de enviar."
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteBuilderState.ts",
-    "msg": "Confirme os preços defasados antes de fechar o orçamento"
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.ts",
@@ -181444,7 +181457,7 @@
    },
    {
     "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-    "msg": ";\nimport {\n  Percent,\n  Save,\n  ShieldAlert,\n  Info,\n  ArrowLeft,\n  TrendingUp,\n  Clock,\n  CheckCircle2,\n  XCircle,\n} from "
+    "msg": ";\nimport {\n  Percent,\n  ShieldAlert,\n  Info,\n  ArrowLeft,\n  TrendingUp,\n  Clock,\n  CheckCircle2,\n  XCircle,\n} from "
    },
    {
     "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
@@ -185280,7 +185293,23 @@
    },
    {
     "file": "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
+    "text": "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */"
+   },
+   {
+    "file": "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
     "text": "diretamente no scroll container, dando ao browser um limite EXPLÍCITO"
+   },
+   {
+    "file": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+    "text": "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */"
+   },
+   {
+    "file": "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
+    "text": "* Botão exibido quando o desconto do orçamento passa da alçada máxima do vendedor"
+   },
+   {
+    "file": "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
+    "text": "o arquivo principal abaixo do limite de tamanho do repositório."
    },
    {
     "file": "src/components/quotes/QuoteDraftRecovery.tsx",
@@ -185293,6 +185322,10 @@
    {
     "file": "src/components/quotes/QuoteItemsList.tsx",
     "text": "Sincroniza quando o item muda externamente (apenas se o usuário não está editando algo diferente)."
+   },
+   {
+    "file": "src/components/quotes/QuoteMissingFieldsPopover.tsx",
+    "text": "Extraído de QuoteBuilderSummaryColumn para manter o arquivo abaixo do limite"
    },
    {
     "file": "src/components/quotes/QuoteRowApproveItem.tsx",
@@ -186567,6 +186600,26 @@
     "text": "* FIX BUG-A (2026-06-18): dbInvoke com limit:20000 usava PostgREST range()"
    },
    {
+    "file": "src/hooks/quotes/discount-approval-guard.ts",
+    "text": "* P0 #56 — guarda da alçada máxima de desconto."
+   },
+   {
+    "file": "src/hooks/quotes/discount-approval-guard.ts",
+    "text": "* `max_discount_percent` apenas exige aprovação do gestor. Acima de"
+   },
+   {
+    "file": "src/hooks/quotes/discount-approval-guard.ts",
+    "text": "`approval_required_above` (alçada máxima) o desconto não tem como ser"
+   },
+   {
+    "file": "src/hooks/quotes/discount-approval-guard.ts",
+    "text": "* Retorna `true` quando o salvamento deve ser abortado. */"
+   },
+   {
+    "file": "src/hooks/quotes/discount-approval-guard.ts",
+    "text": "* `true` quando o desconto real passa do teto informado (teto nulo = sem teto). */"
+   },
+   {
     "file": "src/hooks/quotes/discountApprovalResponder.ts",
     "text": "* discountApprovalResponder — decisão do admin sobre solicitação de desconto."
    },
@@ -186641,6 +186694,14 @@
    {
     "file": "src/hooks/quotes/quoteTypes.ts",
     "text": "* ISO timestamp da última resposta de aprovação de desconto (espelho do DAR). */"
+   },
+   {
+    "file": "src/hooks/quotes/stale-price-guard.ts",
+    "text": "para manter o hook abaixo do limite de tamanho do repositório."
+   },
+   {
+    "file": "src/hooks/quotes/stale-price-guard.ts",
+    "text": "válida e o fechamento deve ser abortado."
    },
    {
     "file": "src/hooks/quotes/useAutoSaveQuote.ts",
@@ -186732,7 +186793,31 @@
    },
    {
     "file": "src/hooks/quotes/useSellerDiscountLimits.ts",
+    "text": "* As duas alçadas de desconto do vendedor logado."
+   },
+   {
+    "file": "src/hooks/quotes/useSellerDiscountLimits.ts",
+    "text": "(\"Solicitar Aprovação\"); é o limite que a RPC"
+   },
+   {
+    "file": "src/hooks/quotes/useSellerDiscountLimits.ts",
+    "text": "- `approvalRequiredAbove` — acima disso o desconto está bloqueado **mesmo com"
+   },
+   {
+    "file": "src/hooks/quotes/useSellerDiscountLimits.ts",
+    "text": "abaixo do limite), ou seja, é ela que decide de verdade. Ler só"
+   },
+   {
+    "file": "src/hooks/quotes/useSellerDiscountLimits.ts",
+    "text": "`max_discount_percent` deixava o vendedor pedir aprovação para um desconto que"
+   },
+   {
+    "file": "src/hooks/quotes/useSellerDiscountLimits.ts",
     "text": "Limite do proprio vendedor (ativo no mount, como antes)."
+   },
+   {
+    "file": "src/hooks/quotes/useSellerDiscountLimits.ts",
+    "text": "`max_discount_percent` é onde o desconto passa a exigir aprovação do gestor;"
    },
    {
     "file": "src/hooks/quotes/useSellerDiscountLimits.ts",
@@ -188313,6 +188398,14 @@
    {
     "file": "src/pages/admin/RolePermissionsPage.tsx",
     "text": "(0 linhas seria lido como \"sem permissão\")."
+   },
+   {
+    "file": "src/pages/admin/SellerDiscountLimitRow.tsx",
+    "text": "* Linha de edição de alçada de desconto de um vendedor."
+   },
+   {
+    "file": "src/pages/admin/SellerDiscountLimitRow.tsx",
+    "text": "abaixo do limite de tamanho do repositório."
    },
    {
     "file": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
@@ -222034,6 +222127,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/quotes/discount-approval-guard.ts",
+    "field": "status",
+    "value": "draft",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/quotes/discount-approval-guard.ts",
+    "field": "status",
+    "value": "draft",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/quotes/discountApprovalResponder.ts",
     "field": "status",
     "value": "pending",
@@ -235081,7 +235186,7 @@
    },
    {
     "file": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-    "line": "— ex.: 5 = 5%."
+    "line": "5 = 5%."
    },
    {
     "file": "src/components/search/GlobalSearchIdleState.tsx",
@@ -260066,6 +260171,34 @@
     "name": "[REGRESSÃO BUG-01 estrito] payload usa discountAmount (clamped), não discountValue bruto"
    },
    {
+    "file": "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+    "name": "useQuoteBuilderState — alçada máxima (P0 #56)"
+   },
+   {
+    "file": "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+    "name": "desconto acima da alçada máxima marca isDiscountBeyondApproval"
+   },
+   {
+    "file": "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+    "name": "desconto entre a alçada de aprovação e a máxima NÃO fica bloqueado"
+   },
+   {
+    "file": "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+    "name": "desconto exatamente na alçada máxima não é bloqueado (boundary inclusiva)"
+   },
+   {
+    "file": "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+    "name": "sem alçada máxima cadastrada, nada é bloqueado"
+   },
+   {
+    "file": "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+    "name": "handleSaveQuote recusa fechar o orçamento acima da alçada máxima"
+   },
+   {
+    "file": "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+    "name": "handleSaveQuote não bloqueia por alçada quando o desconto está dentro dela"
+   },
+   {
     "file": "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
     "name": "useQuoteBuilderState — isDiscountExceeded (alçada real)"
    },
@@ -265600,6 +265733,18 @@
    {
     "file": "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts",
     "name": "carrega myLimit do DB no mount"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts",
+    "name": "P0 #56: expõe approval_required_above como myBlockingThreshold"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts",
+    "name": "P0 #56: myBlockingThreshold fica null quando a coluna não foi preenchida"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts",
+    "name": "P0 #56: alçada de bloqueio menor que o limite vira myApprovalThreshold"
    },
    {
     "file": "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts",
@@ -276300,6 +276445,22 @@
    {
     "file": "src/pages/admin/__tests__/RolePermissionsPage.save.test.tsx",
     "name": "RLS nega (0 linhas e a linha continua no banco): mostra o motivo real, não a mensagem genérica"
+   },
+   {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "SellerDiscountLimitsAdminPage — alçada máxima (P0 #56)"
+   },
+   {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "mostra o campo de alçada máxima com o valor gravado no banco"
+   },
+   {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "salva a alçada máxima junto com o limite"
+   },
+   {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "envia approval_required_above = null quando o campo é esvaziado"
    },
    {
     "file": "src/pages/admin/ai-usage/__tests__/AiQuotaPerUserPanel.test.tsx",
@@ -371790,6 +371951,7 @@
       "compara:src/components/kit-library/KitLibraryStats.tsx",
       "compara:src/components/quotes/QuotesStatusChips.tsx",
       "compara:src/components/workflows/WorkflowCanvas.tsx",
+      "compara:src/hooks/quotes/discount-approval-guard.ts",
       "compara:src/hooks/quotes/useQuoteBuilderState.ts",
       "compara:src/lib/kit-builder/persistence.ts",
       "compara:src/pages/kit-builder/KitLibraryPage.tsx",
@@ -371820,6 +371982,7 @@
       "escreve:src/hooks/intelligence/useMagicUpGeneration.ts",
       "escreve:src/hooks/intelligence/useMagicUpState.ts",
       "escreve:src/hooks/kit-builder/useKitTemplates.ts",
+      "escreve:src/hooks/quotes/discount-approval-guard.ts",
       "escreve:src/hooks/quotes/useQuoteBuilderState.ts",
       "escreve:src/hooks/quotes/useQuoteVersions.ts",
       "escreve:src/hooks/quotes/useQuotes.ts",
@@ -435191,6 +435354,11 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `approval_required_above` usada no código não existe no schema de `seller_discount_limits`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `id` usada no código não existe no schema de `seller_discount_limits`",
     "where": []
    },
@@ -489502,7 +489670,7 @@
   },
   "src/components/quotes/QuoteBuilderSummaryColumn.tsx": {
    "path": "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
-   "lines": 587,
+   "lines": 551,
    "exports": [
     "function QuoteBuilderSummaryColumn"
    ],
@@ -489515,6 +489683,7 @@
    ],
    "rule_comments": [
     "* QuoteBuilderSummaryColumn — Coluna 3: Resumo com cards de itens, desconto e CTAs",
+    "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */",
     "diretamente no scroll container, dando ao browser um limite EXPLÍCITO"
    ],
    "doc": "QuoteBuilderSummaryColumn — Coluna 3: Resumo com cards de itens, desconto e CTAs"
@@ -489542,12 +489711,15 @@
   },
   "src/components/quotes/QuoteBuilderSummaryPricing.tsx": {
    "path": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-   "lines": 291,
+   "lines": 297,
    "exports": [
     "function QuoteBuilderSummaryPricing"
    ],
+   "rule_comments": [
+    "* P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */"
+   ],
    "percents": [
-    "— ex.: 5 = 5%."
+    "5 = 5%."
    ]
   },
   "src/components/quotes/QuoteCard.tsx": {
@@ -489588,6 +489760,21 @@
     ";\nimport { Button } from "
    ],
    "doc": "QuoteConcurrencyAlert — alerta visual de edição simultânea. Renderiza um banner não-obstrutivo informando que outro usuário modificou o orçamento enquanto estava aberto. Oferece duas ações: - \"Recarregar\" → descarta alterações locais e puxa versão mais recente - \"Salvar mesmo assim\" → continua o flu …"
+  },
+  "src/components/quotes/QuoteDiscountOverApprovalButton.tsx": {
+   "path": "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
+   "lines": 39,
+   "exports": [
+    "function QuoteDiscountOverApprovalButton"
+   ],
+   "errors": [
+    "Desconto acima da alçada máxima"
+   ],
+   "rule_comments": [
+    "* Botão exibido quando o desconto do orçamento passa da alçada máxima do vendedor",
+    "o arquivo principal abaixo do limite de tamanho do repositório."
+   ],
+   "doc": "Botão exibido quando o desconto do orçamento passa da alçada máxima do vendedor (`seller_discount_limits.approval_required_above`), faixa em que nem a aprovação do gestor libera a proposta. Extraído de QuoteBuilderSummaryColumn para manter o arquivo principal abaixo do limite de tamanho do repositór …"
   },
   "src/components/quotes/QuoteDraftRecovery.tsx": {
    "path": "src/components/quotes/QuoteDraftRecovery.tsx",
@@ -489749,6 +489936,18 @@
      "body": ""
     }
    ]
+  },
+  "src/components/quotes/QuoteMissingFieldsPopover.tsx": {
+   "path": "src/components/quotes/QuoteMissingFieldsPopover.tsx",
+   "lines": 69,
+   "exports": [
+    "function getMissingFieldLabels",
+    "function QuoteMissingFieldsPopover"
+   ],
+   "rule_comments": [
+    "Extraído de QuoteBuilderSummaryColumn para manter o arquivo abaixo do limite"
+   ],
+   "doc": "Badge + popover com os campos obrigatórios que faltam para enviar o orçamento. Extraído de QuoteBuilderSummaryColumn para manter o arquivo abaixo do limite de tamanho do repositório."
   },
   "src/components/quotes/QuoteMobileActionBar.tsx": {
    "path": "src/components/quotes/QuoteMobileActionBar.tsx",
@@ -495573,7 +495772,7 @@
   },
   "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx": {
    "path": "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx",
-   "lines": 241,
+   "lines": 254,
    "is_test": true,
    "params": [
     {
@@ -495600,9 +495799,30 @@
     "[REGRESSÃO BUG-01 estrito] payload usa discountAmount (clamped), não discountValue bruto"
    ]
   },
+  "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx": {
+   "path": "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+   "lines": 185,
+   "is_test": true,
+   "rule_comments": [
+    "* P0 #56 — alçada máxima de desconto (isDiscountBeyondApproval)",
+    "(10 vendedores iguais, 76 com a alçada de bloqueio abaixo do limite).",
+    "conseguia enviar um orçamento com desconto acima da alçada máxima — pedido que",
+    "- desconto acima da alçada máxima → bloqueio + flag para a UI;",
+    "- desconto entre a alçada de aprovação e a máxima → apenas aprovação;"
+   ],
+   "tests": [
+    "useQuoteBuilderState — alçada máxima (P0 #56)",
+    "desconto acima da alçada máxima marca isDiscountBeyondApproval",
+    "desconto entre a alçada de aprovação e a máxima NÃO fica bloqueado",
+    "desconto exatamente na alçada máxima não é bloqueado (boundary inclusiva)",
+    "sem alçada máxima cadastrada, nada é bloqueado",
+    "handleSaveQuote recusa fechar o orçamento acima da alçada máxima",
+    "handleSaveQuote não bloqueia por alçada quando o desconto está dentro dela"
+   ]
+  },
   "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx": {
    "path": "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
-   "lines": 156,
+   "lines": 160,
    "is_test": true,
    "rule_comments": [
     "* useQuoteBuilderState — gate de alçada de desconto (isDiscountExceeded)",
@@ -495626,7 +495846,7 @@
   },
   "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx": {
    "path": "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx",
-   "lines": 200,
+   "lines": 204,
    "is_test": true,
    "rule_comments": [
     "(status 'pending'), o \"sobrescrever mesmo assim\" deve manter o status que o",
@@ -495641,7 +495861,7 @@
   },
   "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx": {
    "path": "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx",
-   "lines": 223,
+   "lines": 227,
    "is_test": true,
    "tests": [
     "useQuoteBuilderState - Shipping Logic",
@@ -495656,7 +495876,7 @@
   },
   "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx": {
    "path": "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
-   "lines": 158,
+   "lines": 162,
    "is_test": true,
    "tests": [
     "useQuoteBuilderState Navigation and Validation",
@@ -505948,6 +506168,37 @@
     "deve ignorar pares com quantidade zero mesmo se a data existir"
    ]
   },
+  "src/hooks/quotes/discount-approval-guard.ts": {
+   "path": "src/hooks/quotes/discount-approval-guard.ts",
+   "lines": 38,
+   "exports": [
+    "function blockIfDiscountBeyondApproval",
+    "function exceedsThreshold"
+   ],
+   "errors": [
+    "Desconto acima da alçada máxima"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "draft",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "draft",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* P0 #56 — guarda da alçada máxima de desconto.",
+    "* `max_discount_percent` apenas exige aprovação do gestor. Acima de",
+    "`approval_required_above` (alçada máxima) o desconto não tem como ser",
+    "* Retorna `true` quando o salvamento deve ser abortado. */",
+    "* `true` quando o desconto real passa do teto informado (teto nulo = sem teto). */"
+   ],
+   "doc": "P0 #56 — guarda da alçada máxima de desconto. `max_discount_percent` apenas exige aprovação do gestor. Acima de `approval_required_above` (alçada máxima) o desconto não tem como ser autorizado por ninguém: nem a RPC `request_discount_approval_transactional` nem a tela de admin aceitam. Por isso o or …"
+  },
   "src/hooks/quotes/discountApprovalResponder.ts": {
    "path": "src/hooks/quotes/discountApprovalResponder.ts",
    "lines": 184,
@@ -506258,6 +506509,21 @@
     "function esquecerBaseRestaurada",
     "function mesclarComBaseRestaurada"
    ]
+  },
+  "src/hooks/quotes/stale-price-guard.ts": {
+   "path": "src/hooks/quotes/stale-price-guard.ts",
+   "lines": 48,
+   "exports": [
+    "function blockIfStalePricesUnconfirmed"
+   ],
+   "errors": [
+    "Confirme os preços defasados antes de fechar o orçamento"
+   ],
+   "rule_comments": [
+    "para manter o hook abaixo do limite de tamanho do repositório.",
+    "válida e o fechamento deve ser abortado."
+   ],
+   "doc": "Bloqueio de fechamento por preço defasado — extraído de `useQuoteBuilderState` para manter o hook abaixo do limite de tamanho do repositório."
   },
   "src/hooks/quotes/useAutoSaveQuote.ts": {
    "path": "src/hooks/quotes/useAutoSaveQuote.ts",
@@ -506587,7 +506853,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.test.tsx": {
    "path": "src/hooks/quotes/useQuoteBuilderState.test.tsx",
-   "lines": 113,
+   "lines": 117,
    "is_test": true,
    "doc": "eslint-disable @typescript-eslint/require-await",
    "tests": [
@@ -506599,7 +506865,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "lines": 1102,
+   "lines": 1097,
    "exports": [
     "function useQuoteBuilderState"
    ],
@@ -506619,7 +506885,6 @@
    ],
    "errors": [
     "A data de validade da proposta está no passado. Atualize a validade antes de enviar.",
-    "Confirme os preços defasados antes de fechar o orçamento",
     "Desconto ajustado automaticamente",
     "Erro ao salvar orçamento. Tente novamente.",
     "Informe a data de validade da proposta antes de finalizar.",
@@ -507100,10 +507365,11 @@
   },
   "src/hooks/quotes/useSellerDiscountLimits.ts": {
    "path": "src/hooks/quotes/useSellerDiscountLimits.ts",
-   "lines": 154,
+   "lines": 195,
    "exports": [
     "interface SellerDiscountLimit",
     "const SELLER_DISCOUNT_LIMITS_KEY",
+    "interface MyDiscountLimit",
     "function useSellerDiscountLimits"
    ],
    "tables": [
@@ -507139,7 +507405,13 @@
     "* useSellerDiscountLimits — Gerencia limites de desconto por vendedor",
     "admin reduzir o limite — bug de dinheiro.",
     "* Agora o proprio limite e a lista vem de `useQuery`, sob a mesma chave-raiz que",
+    "* As duas alçadas de desconto do vendedor logado.",
+    "(\"Solicitar Aprovação\"); é o limite que a RPC",
+    "- `approvalRequiredAbove` — acima disso o desconto está bloqueado **mesmo com",
+    "abaixo do limite), ou seja, é ela que decide de verdade. Ler só",
+    "`max_discount_percent` deixava o vendedor pedir aprovação para um desconto que",
     "Limite do proprio vendedor (ativo no mount, como antes).",
+    "`max_discount_percent` é onde o desconto passa a exigir aprovação do gestor;",
     "BUG-LIMIT-SILENT-FAIL FIX: previously errors were silently swallowed.",
     "as \"no limit configured\" and allowing unlimited discounts.",
     "Lista completa (somente admin) — carregada sob demanda, como antes.",
@@ -507424,7 +507696,7 @@
   },
   "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx": {
    "path": "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
-   "lines": 299,
+   "lines": 303,
    "is_test": true,
    "rule_comments": [
     "Handoff \"vazio\"/inválido não pode suprimir o restore (senão a 1ª edição"
@@ -507665,12 +507937,14 @@
   },
   "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts": {
    "path": "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts",
-   "lines": 264,
+   "lines": 310,
    "is_test": true,
    "rule_comments": [
     "* Gerencia limites de desconto por vendedor.",
     "Conecta com useDiscountApproval: o limite define quando aprovação é necessária.",
     "Default: fetchMyLimit retorna null (sem limite cadastrado)",
+    "Sem alçada de bloqueio, quem manda é o limite de aprovação.",
+    "56: alçada de bloqueio menor que o limite vira myApprovalThreshold', async () => {",
     "BUG-LIMIT-SILENT-FAIL regression:",
     "myLimit=null which callers treated as \"no limit configured\" → unlimited discounts."
    ],
@@ -507680,6 +507954,9 @@
     "expõe as 5 funções esperadas",
     "fetchMyLimit",
     "carrega myLimit do DB no mount",
+    "P0 #56: expõe approval_required_above como myBlockingThreshold",
+    "P0 #56: myBlockingThreshold fica null quando a coluna não foi preenchida",
+    "P0 #56: alçada de bloqueio menor que o limite vira myApprovalThreshold",
     "myLimit = null quando user nao tem limite cadastrado",
     "nao chama DB quando user = null",
     "BUG-LIMIT-SILENT-FAIL: loga erro e mantém myLimit=null quando DB retorna error",
@@ -524267,9 +524544,25 @@
     ]
    }
   },
+  "src/pages/admin/SellerDiscountLimitRow.tsx": {
+   "path": "src/pages/admin/SellerDiscountLimitRow.tsx",
+   "lines": 168,
+   "exports": [
+    "interface SellerRow",
+    "interface ImpactRow",
+    "interface SellerEditDraft",
+    "function ImpactPill",
+    "function SellerDiscountLimitRow"
+   ],
+   "rule_comments": [
+    "* Linha de edição de alçada de desconto de um vendedor.",
+    "abaixo do limite de tamanho do repositório."
+   ],
+   "doc": "Linha de edição de alçada de desconto de um vendedor. Extraída de SellerDiscountLimitsAdminPage para manter o arquivo da página abaixo do limite de tamanho do repositório. `max_discount_percent` = a partir daqui o orçamento exige aprovação do gestor. `approval_required_above` = alçada máxima; acima …"
+  },
   "src/pages/admin/SellerDiscountLimitsAdminPage.tsx": {
    "path": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-   "lines": 568,
+   "lines": 467,
    "exports": [
     "function SellerDiscountLimitsAdminPage"
    ],
@@ -524312,6 +524605,7 @@
      "user_id"
     ],
     "seller_discount_limits": [
+     "approval_required_above",
      "max_discount_percent",
      "notes",
      "user_id"
@@ -524327,7 +524621,7 @@
     ]
    },
    "errors": [
-    ";\nimport {\n  Percent,\n  Save,\n  ShieldAlert,\n  Info,\n  ArrowLeft,\n  TrendingUp,\n  Clock,\n  CheckCircle2,\n  XCircle,\n} from ",
+    ";\nimport {\n  Percent,\n  ShieldAlert,\n  Info,\n  ArrowLeft,\n  TrendingUp,\n  Clock,\n  CheckCircle2,\n  XCircle,\n} from ",
     "Não autenticado"
    ],
    "params": [
@@ -524525,6 +524819,22 @@
     "linha já adicionada por outro admin (23505): estado desejado já no banco → salva sem erro e insere as demais",
     "erro de insert que não é 23505 (ex.: 42501 RLS) continua lançando e fica pendente",
     "RLS nega (0 linhas e a linha continua no banco): mostra o motivo real, não a mensagem genérica"
+   ]
+  },
+  "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx": {
+   "path": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+   "lines": 119,
+   "is_test": true,
+   "rule_comments": [
+    "Cobre: o campo aparece com o valor do banco, é salvo junto com o limite e é",
+    "O limite de aprovação continua sendo exibido separadamente."
+   ],
+   "doc": "P0 #56 — a tela de admin precisa governar as DUAS alçadas. `approval_required_above` existia na tabela e era lido por nenhum lugar do app, e esta tela também não o exibia: a alçada máxima ficava ingovernável pela UI. Cobre: o campo aparece com o valor do banco, é salvo junto com o limite e é enviado …",
+   "tests": [
+    "SellerDiscountLimitsAdminPage — alçada máxima (P0 #56)",
+    "mostra o campo de alçada máxima com o valor gravado no banco",
+    "salva a alçada máxima junto com o limite",
+    "envia approval_required_above = null quando o campo é esvaziado"
    ]
   },
   "src/pages/admin/ai-usage/AiCharts.tsx": {
@@ -529936,7 +530246,7 @@
   },
   "src/pages/quotes/QuoteBuilder.e2e.test.tsx": {
    "path": "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
-   "lines": 159,
+   "lines": 163,
    "is_test": true,
    "rule_comments": [
     "4. Step 2 (Condições) deve estar pendente",
@@ -530153,7 +530463,7 @@
   },
   "src/pages/quotes/__tests__/QuoteBuilder.freightPlan.test.tsx": {
    "path": "src/pages/quotes/__tests__/QuoteBuilder.freightPlan.test.tsx",
-   "lines": 179,
+   "lines": 183,
    "is_test": true,
    "params": [
     {
@@ -590681,10 +590991,41 @@
   }
  },
  "git": {
-  "sha": "6f2120416d0562adca47001b36ac827321cdbf28",
+  "sha": "1b32f4088e26e27471306b9fd2fc12c7abcfd04f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1b32f40",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)",
+    "files": [
+     "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
+     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+     "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
+     "src/components/quotes/QuoteMissingFieldsPopover.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx",
+     "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
+     "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
+     "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts",
+     "src/hooks/quotes/discount-approval-guard.ts",
+     "src/hooks/quotes/stale-price-guard.ts",
+     "src/hooks/quotes/useQuoteBuilderState.test.tsx",
+     "src/hooks/quotes/useQuoteBuilderState.ts",
+     "src/hooks/quotes/useSellerDiscountLimits.ts",
+     "src/pages/admin/SellerDiscountLimitRow.tsx",
+     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
+     "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+     "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
+     "src/pages/quotes/QuoteBuilderPage.tsx",
+     "src/pages/quotes/__tests__/QuoteBuilder.freightPlan.test.tsx"
+    ]
+   },
    {
     "sha": "6f21204",
     "date": "2026-12-03",
@@ -591142,15 +591483,6 @@
      "supabase/migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql",
      "supabase/rollbacks/20261201105600_rollback.sql"
     ]
-   },
-   {
-    "sha": "add4814",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): montagem completa do kit escolhe itens com medidas conhecidas (#4379)",
-    "files": [
-     "e2e/kit-builder.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -591175,6 +591507,38 @@
     3
    ],
    [
+    "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/quotes/useQuoteBuilderState.test.tsx",
+    2
+   ],
+   [
+    "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
+    2
+   ],
+   [
     "scripts/automation.config.json",
     2
    ],
@@ -591195,43 +591559,11 @@
     2
    ],
    [
-    "src/components/security/GeoBlockingManager.tsx",
+    "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
     1
    ],
    [
-    "src/hooks/admin/useGeoBlocking.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261111222500_fix_touch_seller_cart_secdef.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261202160200_rollback.sql",
+    "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
     1
    ]
   ]
