@@ -1813,7 +1813,7 @@
       "triggers": [
         "manual"
       ],
-      "reason": "Validador estatico de politica de Actions: confere permissoes, pinagem de actions e uso de secrets nos workflows. Roda como passo do job Static checks (.github/workflows/static-checks.yml) e nao como operacao do dispatcher."
+      "reason": "Guarda a politica de Actions do repositorio (Settings -> Actions -> General) contra o SSOT .github/actions-policy.json. Referencias literais: package.json:scripts (check:actions-policy), .github/workflows/static-checks.yml (modo --static-only, em toda PR), .github/workflows/required-checks-guard.yml (job actions-policy-guard, comparacao com a politica viva no cron diario). Existe porque em 2026-12-01 a politica foi para local_only e 100% dos runs passaram a terminar em startup_failure por ~7h sem nenhum check vermelho — ver docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md. O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-cron-failure-check",
