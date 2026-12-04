@@ -31,7 +31,7 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | geo_allowed_countries_country_code_key | UNIQUE | `UNIQUE (country_code)` |  |  | sim |
-| geo_allowed_countries_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| geo_allowed_countries_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | geo_allowed_countries_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
 

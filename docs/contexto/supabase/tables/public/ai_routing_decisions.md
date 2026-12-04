@@ -42,7 +42,7 @@
 | ai_routing_decisions_final_provider_id_fkey | FOREIGN KEY | `FOREIGN KEY (final_provider_id) REFERENCES ai_providers(id)` | NO ACTION | NO ACTION | sim |
 | ai_routing_decisions_outcome_check | CHECK | `CHECK (outcome = ANY (ARRAY['success'::text, 'all_failed'::text, 'fallback_used'::text, 'quota_blocked'::text, 'no_routing'::text]))` |  |  | sim |
 | ai_routing_decisions_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| ai_routing_decisions_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| ai_routing_decisions_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
 
 ## Índices

@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -85,16 +85,6 @@
 | roles | authenticated |
 | USING |  |
 | WITH CHECK | `(EXISTS ( SELECT 1    FROM mockup_generation_jobs j   WHERE ((j.id = mockup_approval_links.job_id) AND (j.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))` |
-
-### `mal_public_select_active`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | anon |
-| USING | `(is_active = true)` |
-| WITH CHECK |  |
 
 ### `mal_update_own_or_admin`
 

@@ -63,7 +63,7 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | chk_orders_total_nonneg | CHECK | `CHECK (total IS NULL OR total >= 0::numeric)` |  |  | sim |
-| orders_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| orders_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_order_number_key | UNIQUE | `UNIQUE (order_number)` |  |  | sim |
 | orders_organization_id_fkey | FOREIGN KEY | `FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | orders_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |

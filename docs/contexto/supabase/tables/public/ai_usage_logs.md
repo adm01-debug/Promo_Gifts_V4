@@ -44,7 +44,7 @@
 | ai_usage_logs_output_tokens_check | CHECK | `CHECK (output_tokens >= 0)` |  |  | sim |
 | ai_usage_logs_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | ai_usage_logs_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'success'::text, 'error'::text]))` |  |  | sim |
-| ai_usage_logs_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| ai_usage_logs_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
 
 ## Índices

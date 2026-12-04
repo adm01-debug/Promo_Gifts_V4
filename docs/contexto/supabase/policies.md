@@ -438,7 +438,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.mockup_approval_links | mal_authenticated_select | SELECT | PERMISSIVE | authenticated | `((is_active = true) OR is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (EXISTS ( SELECT 1    FROM mockup_generation_jobs j   WHERE ((j.id = mockup_approval_links.job_id) AND (j.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |  |
 | public.mockup_approval_links | mal_delete_admin | DELETE | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
 | public.mockup_approval_links | mal_insert_own_jobs | INSERT | PERMISSIVE | authenticated |  | `(EXISTS ( SELECT 1    FROM mockup_generation_jobs j   WHERE ((j.id = mockup_approval_links.job_id) AND (j.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))` |
-| public.mockup_approval_links | mal_public_select_active | SELECT | PERMISSIVE | anon | `(is_active = true)` |  |
 | public.mockup_approval_links | mal_update_own_or_admin | UPDATE | PERMISSIVE | authenticated | `(is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (EXISTS ( SELECT 1    FROM mockup_generation_jobs j   WHERE ((j.id = mockup_approval_links.job_id) AND (j.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |  |
 | public.mockup_credit_transactions | mct_select_own_or_coord | SELECT | PERMISSIVE | authenticated | `((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |  |
 | public.mockup_credits | mc_admin_delete | DELETE | PERMISSIVE | public | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
@@ -1065,8 +1064,9 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | storage.objects | quarantine_delete_admin | DELETE | PERMISSIVE | authenticated | `((bucket_id = 'quarantine'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
 | storage.objects | quarantine_insert_service | INSERT | PERMISSIVE | authenticated |  | `((bucket_id = 'quarantine'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |
 | storage.objects | quarantine_select_admin_or_service | SELECT | PERMISSIVE | authenticated | `((bucket_id = 'quarantine'::text) AND is_supervisor_or_above(( SELECT auth.uid() AS uid)))` |  |
-| storage.objects | recibos_authenticated_update | UPDATE | PERMISSIVE | authenticated, service_role | `(bucket_id = 'recibos-entrega'::text)` | `(bucket_id = 'recibos-entrega'::text)` |
-| storage.objects | recibos_authenticated_write | INSERT | PERMISSIVE | authenticated, service_role |  | `(bucket_id = 'recibos-entrega'::text)` |
+| storage.objects | recibos_authenticated_read | SELECT | PERMISSIVE | authenticated, service_role | `((bucket_id = 'recibos-entrega'::text) AND (((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR is_supervisor_or_above(auth.uid())))` |  |
+| storage.objects | recibos_authenticated_update | UPDATE | PERMISSIVE | authenticated, service_role | `((bucket_id = 'recibos-entrega'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) AND (owner = ( SELECT auth.uid() AS uid)))` | `((bucket_id = 'recibos-entrega'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
+| storage.objects | recibos_authenticated_write | INSERT | PERMISSIVE | authenticated, service_role |  | `((bucket_id = 'recibos-entrega'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
 | supplier_stricker.canceled_products | deny_all | ALL | RESTRICTIVE | public | `false` |  |
 | supplier_stricker.category_mappings | deny_all | ALL | RESTRICTIVE | public | `false` |  |
 | supplier_stricker.colors | deny_all | ALL | RESTRICTIVE | public | `false` |  |

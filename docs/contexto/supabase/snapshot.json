@@ -114726,9 +114726,9 @@
           "updated_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "ai_function_routing_updated_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -114901,9 +114901,9 @@
           "created_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "ai_providers_created_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -114988,9 +114988,9 @@
           "updated_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "ai_providers_updated_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -115079,9 +115079,9 @@
           "user_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "ai_routing_decisions_user_id_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -115217,9 +115217,9 @@
           "user_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "ai_usage_logs_user_id_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -115658,9 +115658,9 @@
           "verified_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (verified_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (verified_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "attribute_equivalences_verified_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -116241,9 +116241,9 @@
           "created_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "categories_created_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -116401,9 +116401,9 @@
           "updated_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "categories_updated_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -120452,9 +120452,9 @@
           "created_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "geo_allowed_countries_created_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -121434,9 +121434,9 @@
           "imported_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (imported_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (imported_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "kit_component_enrichment_raw_imported_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -122131,9 +122131,9 @@
           "reviewed_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "kit_component_padronizacao_reviewed_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -125765,9 +125765,9 @@
           "created_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "orders_created_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -126388,9 +126388,9 @@
           "reviewed_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "password_reset_requests_reviewed_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -126424,9 +126424,9 @@
           "user_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
         "name": "password_reset_requests_user_id_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "CASCADE",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -127637,9 +127637,9 @@
           "approved_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "product_deactivation_requests_approved_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -127709,9 +127709,9 @@
           "rejected_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (rejected_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (rejected_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "product_deactivation_requests_rejected_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -127728,9 +127728,9 @@
           "requested_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (requested_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "product_deactivation_requests_requested_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -138408,9 +138408,9 @@
           "created_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
         "name": "user_ip_allowlist_created_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -147811,7 +147811,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "93f2719c7f23a163",
+        "definition_sha": "dcc4483b57d0b2b2",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -151846,6 +151846,7 @@
             "public.discount_approval_requests.trg_audit_discount_approval_requests",
             "public.orders.trg_audit_orders",
             "public.profiles.trg_audit_profiles",
+            "public.quote_items.trg_audit_quote_items",
             "public.quotes.trg_audit_quotes",
             "public.seller_carts.trg_audit_seller_carts",
             "public.suppliers.trg_audit_suppliers"
@@ -153360,8 +153361,8 @@
         ],
         "definition": null,
         "definition_sha": "dabc321090548dfb",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -154136,7 +154137,7 @@
         ],
         "definition": null,
         "definition_sha": "025061ae73ac5e98",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -161910,7 +161911,7 @@
           "search_path=pg_catalog, public"
         ],
         "definition": null,
-        "definition_sha": "1c88ade2d384eb41",
+        "definition_sha": "c27c802c1658c5ab",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -166839,6 +166840,48 @@
         "volatility": "volatile"
       },
       {
+        "args": "_items jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "public.create_quote_transactional",
+            "public.update_quote_transactional"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Valida no servidor o unit_price de itens de orçamento normal contra products.sale_price (em centavos). Levanta 23514 nomeando o item em divergência. Chamada por create_quote_transactional antes de qualquer insert.",
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "9214d2afd1a3b834",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quote_assert_server_price",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [],
@@ -168412,6 +168455,45 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "fn_resync_product_physical_all",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "_user_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/manage-users/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Revoga todas as sess�es de um usu�rio J� DESATIVADO (profiles.is_active = false). Autoridade: is_supervisor_or_above - a mesma que desativa. Recusa auto-revoga��o e recusa alvo ainda ativo, o que a torna consequ�ncia da desativa��o e n�o um kick gen�rico. G�mea de admin_revoke_user_sessions (dev + aal2), que serve /admin/sessoes.",
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "e68fa16050159311",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_revoke_sessions_on_deactivate",
         "owner": "postgres",
         "returns": "jsonb",
         "schema": "public",
@@ -173167,7 +173249,7 @@
         "definition": null,
         "definition_sha": "cfe8dd8d338135c8",
         "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -186430,6 +186512,7 @@
             "public.fn_get_rupture_alerts",
             "public.fn_get_supplier_reliability",
             "public.fn_quotes_validate_discount",
+            "public.fn_revoke_sessions_on_deactivate",
             "public.fn_supplier_risk_breakdown",
             "public.force_user_logout",
             "public.get_step_up_audit",
@@ -192314,7 +192397,8 @@
           "code_total_files": 4,
           "cron": [],
           "db": [
-            "public.admin_revoke_user_sessions"
+            "public.admin_revoke_user_sessions",
+            "public.fn_revoke_sessions_on_deactivate"
           ],
           "triggers": [],
           "views": []
@@ -193937,7 +194021,7 @@
         ],
         "definition": null,
         "definition_sha": "97cdac7484a65bf2",
-        "execute_api_roles": "anon, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -194583,7 +194667,9 @@
           "code_total_files": 3,
           "cron": [],
           "db": [],
-          "triggers": [],
+          "triggers": [
+            "public.user_roles.trg_user_roles_auto_revoke_mcp"
+          ],
           "views": []
         },
         "comment": null,
@@ -195895,7 +195981,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "1a206059daadfb5f",
+        "definition_sha": "1d4812da6619a647",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": false,
@@ -226270,6 +226356,30 @@
         "severity": "BAIXA"
       },
       {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.custom_kits",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.product_views",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.search_analytics",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.user_notification_preferences",
+        "severity": "INFO"
+      },
+      {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.check_login_rate_limit(_email text, _ip text)",
@@ -226315,12 +226425,6 @@
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.request_password_reset(p_email text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.submit_quote_response(_token text, _response text, _response_notes text)",
         "severity": "INFO"
       }
     ],
@@ -242677,6 +242781,11 @@
         "version": "20260916193000"
       },
       {
+        "name": "e17_revoke_public_fn_super_filtro",
+        "statements": null,
+        "version": "20260916200000"
+      },
+      {
         "name": "e23_force_rls_secret_tables",
         "statements": 12,
         "statements_sha": "29c9ed66fe41ec10",
@@ -243775,6 +243884,12 @@
         "version": "20261129040000"
       },
       {
+        "name": "fn_quote_assert_server_price",
+        "statements": 6,
+        "statements_sha": "e91b854332604519",
+        "version": "20261130013904"
+      },
+      {
         "name": "fn_cron_safe_run_surface_failures",
         "statements": 1,
         "statements_sha": "10318f0d5292fa72",
@@ -243875,6 +243990,66 @@
         "statements": 2,
         "statements_sha": "6ab1d46c1be658b5",
         "version": "20261201105600"
+      },
+      {
+        "name": "fix_kit_quote_assert_server_price_discount_sign",
+        "statements": null,
+        "version": "20261202033000"
+      },
+      {
+        "name": "drop_mal_public_select_active",
+        "statements": null,
+        "version": "20261202040000"
+      },
+      {
+        "name": "fn_quote_assert_server_price_on_update",
+        "statements": null,
+        "version": "20261202134500"
+      },
+      {
+        "name": "fix_recibos_entrega_storage_policies",
+        "statements": null,
+        "version": "20261202143000"
+      },
+      {
+        "name": "fn_revoke_sessions_on_deactivate",
+        "statements": null,
+        "version": "20261202144500"
+      },
+      {
+        "name": "fk_auth_users_on_delete",
+        "statements": null,
+        "version": "20261202154500"
+      },
+      {
+        "name": "revoke_anon_execute_submit_quote_response",
+        "statements": null,
+        "version": "20261202160200"
+      },
+      {
+        "name": "revoke_anon_execute_kit_maker_fns",
+        "statements": null,
+        "version": "20261202160300"
+      },
+      {
+        "name": "mcp_key_auto_revoke_trigger_user_roles",
+        "statements": null,
+        "version": "20261202160500"
+      },
+      {
+        "name": "add_realtime_publication_kits_prefs_analytics",
+        "statements": null,
+        "version": "20261202160600"
+      },
+      {
+        "name": "audit_trigger_quote_items",
+        "statements": null,
+        "version": "20261202160700"
+      },
+      {
+        "name": "seed_security_settings_geo_blocking",
+        "statements": null,
+        "version": "20261202161500"
       }
     ],
     "policies": [
@@ -249089,18 +249264,6 @@
         "table": "mockup_approval_links",
         "using": null,
         "with_check": "(EXISTS ( SELECT 1\n   FROM mockup_generation_jobs j\n  WHERE ((j.id = mockup_approval_links.job_id) AND (j.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))"
-      },
-      {
-        "cmd": "SELECT",
-        "name": "mal_public_select_active",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "anon"
-        ],
-        "schema": "public",
-        "table": "mockup_approval_links",
-        "using": "(is_active = true)",
-        "with_check": null
       },
       {
         "cmd": "UPDATE",
@@ -256633,6 +256796,19 @@
         "with_check": null
       },
       {
+        "cmd": "SELECT",
+        "name": "recibos_authenticated_read",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated",
+          "service_role"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'recibos-entrega'::text) AND (((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR is_supervisor_or_above(auth.uid())))",
+        "with_check": null
+      },
+      {
         "cmd": "UPDATE",
         "name": "recibos_authenticated_update",
         "permissive": "PERMISSIVE",
@@ -256642,8 +256818,8 @@
         ],
         "schema": "storage",
         "table": "objects",
-        "using": "(bucket_id = 'recibos-entrega'::text)",
-        "with_check": "(bucket_id = 'recibos-entrega'::text)"
+        "using": "((bucket_id = 'recibos-entrega'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) AND (owner = ( SELECT auth.uid() AS uid)))",
+        "with_check": "((bucket_id = 'recibos-entrega'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
       },
       {
         "cmd": "INSERT",
@@ -256656,7 +256832,7 @@
         "schema": "storage",
         "table": "objects",
         "using": null,
-        "with_check": "(bucket_id = 'recibos-entrega'::text)"
+        "with_check": "((bucket_id = 'recibos-entrega'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
       },
       {
         "cmd": "ALL",
@@ -256890,6 +257066,11 @@
         {
           "publication": "supabase_realtime",
           "schema": "public",
+          "table": "custom_kits"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
           "table": "device_login_notifications"
         },
         {
@@ -256920,12 +257101,27 @@
         {
           "publication": "supabase_realtime",
           "schema": "public",
+          "table": "product_views"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
           "table": "quote_items"
         },
         {
           "publication": "supabase_realtime",
           "schema": "public",
           "table": "quotes"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "search_analytics"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "user_notification_preferences"
         },
         {
           "publication": "supabase_realtime",
@@ -268039,6 +268235,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_audit_quote_items AFTER INSERT OR DELETE OR UPDATE ON quote_items FOR EACH ROW EXECUTE FUNCTION fn_audit_row_change()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "public.fn_audit_row_change",
+        "level": "ROW",
+        "name": "trg_audit_quote_items",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quote_items",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER trg_prevent_non_admin_quote_item_price_change BEFORE UPDATE OF unit_price ON quote_items FOR EACH ROW EXECUTE FUNCTION prevent_non_admin_quote_item_price_change()",
         "events": "UPDATE",
         "function": "public.prevent_non_admin_quote_item_price_change",
@@ -268957,6 +269164,17 @@
         "function": "public.audit_user_role_changes",
         "level": "ROW",
         "name": "trg_user_roles_audit",
+        "schema": "public",
+        "status": "enabled",
+        "table": "user_roles",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_user_roles_auto_revoke_mcp AFTER DELETE OR UPDATE OF role ON user_roles FOR EACH ROW EXECUTE FUNCTION trg_auto_revoke_mcp_on_role_loss()",
+        "events": "DELETE OR UPDATE",
+        "function": "public.trg_auto_revoke_mcp_on_role_loss",
+        "level": "ROW",
+        "name": "trg_user_roles_auto_revoke_mcp",
         "schema": "public",
         "status": "enabled",
         "table": "user_roles",

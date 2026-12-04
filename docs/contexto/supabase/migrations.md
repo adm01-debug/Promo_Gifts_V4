@@ -2869,6 +2869,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20260915113458 | [](migrations/20260915113458.sql) | 0 |
 | 20260916155725 | [catalog_stats_price_range_top_colors_materials](migrations/20260916155725_catalog_stats_price_range_top_colors_materials.sql) | 1 |
 | 20260916193000 | [e25_supplier_history_partition_automation](migrations/20260916193000_e25_supplier_history_partition_automation.sql) | 14 |
+| 20260916200000 | [e17_revoke_public_fn_super_filtro](migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql) | 0 |
 | 20260916202000 | [e23_force_rls_secret_tables](migrations/20260916202000_e23_force_rls_secret_tables.sql) | 12 |
 | 20260916211500 | [e30_ops_table_size_history](migrations/20260916211500_e30_ops_table_size_history.sql) | 11 |
 | 20260917061500 | [e18_revoke_authenticated_authz_gaps](migrations/20260917061500_e18_revoke_authenticated_authz_gaps.sql) | 6 |
@@ -3054,6 +3055,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261129020000 | [saved_stock_views_role_authenticated](migrations/20261129020000_saved_stock_views_role_authenticated.sql) | 0 |
 | 20261129030000 | [remove_pg_temp_mcp_kv](migrations/20261129030000_remove_pg_temp_mcp_kv.sql) | 0 |
 | 20261129040000 | [guarda_admin_rpc_analytics](migrations/20261129040000_guarda_admin_rpc_analytics.sql) | 2 |
+| 20261130013904 | [fn_quote_assert_server_price](migrations/20261130013904_fn_quote_assert_server_price.sql) | 6 |
 | 20261130015015 | [fn_cron_safe_run_surface_failures](migrations/20261130015015_fn_cron_safe_run_surface_failures.sql) | 1 |
 | 20261130015420 | [fn_quotes_enforce_transition_matrix](migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql) | 1 |
 | 20261130020002 | [fix_order_items_subtotal_check](migrations/20261130020002_fix_order_items_subtotal_check.sql) | 2 |
@@ -3071,3 +3073,15 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261201060004 | [generated_mockups_approval_guard](migrations/20261201060004_generated_mockups_approval_guard.sql) | 6 |
 | 20261201090001 | [fix_spr_before_write_stock_site_changes](migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql) | 1 |
 | 20261201105600 | [revoke_authenticated_execute_fn_log_price_change](migrations/20261201105600_revoke_authenticated_execute_fn_log_price_change.sql) | 2 |
+| 20261202033000 | [fix_kit_quote_assert_server_price_discount_sign](migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql) | 0 |
+| 20261202040000 | [drop_mal_public_select_active](migrations/20261202040000_drop_mal_public_select_active.sql) | 0 |
+| 20261202134500 | [fn_quote_assert_server_price_on_update](migrations/20261202134500_fn_quote_assert_server_price_on_update.sql) | 0 |
+| 20261202143000 | [fix_recibos_entrega_storage_policies](migrations/20261202143000_fix_recibos_entrega_storage_policies.sql) | 0 |
+| 20261202144500 | [fn_revoke_sessions_on_deactivate](migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql) | 0 |
+| 20261202154500 | [fk_auth_users_on_delete](migrations/20261202154500_fk_auth_users_on_delete.sql) | 0 |
+| 20261202160200 | [revoke_anon_execute_submit_quote_response](migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql) | 0 |
+| 20261202160300 | [revoke_anon_execute_kit_maker_fns](migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql) | 0 |
+| 20261202160500 | [mcp_key_auto_revoke_trigger_user_roles](migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql) | 0 |
+| 20261202160600 | [add_realtime_publication_kits_prefs_analytics](migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql) | 0 |
+| 20261202160700 | [audit_trigger_quote_items](migrations/20261202160700_audit_trigger_quote_items.sql) | 0 |
+| 20261202161500 | [seed_security_settings_geo_blocking](migrations/20261202161500_seed_security_settings_geo_blocking.sql) | 0 |

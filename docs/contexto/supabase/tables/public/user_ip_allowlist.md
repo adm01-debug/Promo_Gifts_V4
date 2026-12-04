@@ -31,7 +31,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| user_ip_allowlist_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| user_ip_allowlist_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | user_ip_allowlist_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | user_ip_allowlist_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | user_ip_allowlist_user_id_ip_address_key | UNIQUE | `UNIQUE (user_id, ip_address)` |  |  | sim |

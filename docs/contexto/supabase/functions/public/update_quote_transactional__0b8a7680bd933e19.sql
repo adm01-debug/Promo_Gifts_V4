@@ -46,17 +46,21 @@ BEGIN
 
   SELECT version,status,total INTO _current_version,_prev_status,_prev_total
   FROM public.quotes WHERE id=_quote_id FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Orçamento não encontrado: %',_quote_id USING ERRCODE='P0002'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Or�amento n�o encontrado: %',_quote_id USING ERRCODE='P0002'; END IF;
   IF auth.uid() IS NOT NULL AND _expected_version IS NULL THEN
     RAISE EXCEPTION '_expected_version is required for authenticated updates' USING ERRCODE='22023';
   END IF;
   IF _expected_version IS NOT NULL AND _current_version <> _expected_version THEN
-    RAISE EXCEPTION 'Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.',_current_version,_expected_version USING ERRCODE='40001';
+    RAISE EXCEPTION 'Conflito de vers�o: or�amento foi modificado por outro usu�rio (vers�o atual: %, vers�o esperada: %). Recarregue e tente novamente.',_current_version,_expected_version USING ERRCODE='40001';
   END IF;
   IF EXISTS (
     SELECT 1 FROM unnest(_removed_ids) rid
     WHERE NOT EXISTS (SELECT 1 FROM public.quote_items qi WHERE qi.id=rid AND qi.quote_id=_quote_id)
   ) THEN RAISE EXCEPTION 'Removed item id does not belong to this quote' USING ERRCODE='22023'; END IF;
+
+  IF auth.uid() IS NOT NULL THEN
+    PERFORM public.fn_quote_assert_server_price(_items);
+  END IF;
 
   UPDATE public.quotes SET
     client_id=coalesce(nullif(_quote_patch->>'client_id',''),client_id::text)::uuid,
@@ -65,7 +69,9 @@ BEGIN
     client_email=coalesce(_quote_patch->>'client_email',client_email),
     client_phone=coalesce(_quote_patch->>'client_phone',client_phone),
     client_company=coalesce(_quote_patch->>'client_company',client_company),
-    client_cnpj=coalesce(_quote_patch->>'client_cnpj',client_cnpj),
+    client_cnpj=CASE WHEN _quote_patch ? 'client_cnpj'
+                     THEN nullif(_quote_patch->>'client_cnpj','')
+                     ELSE client_cnpj END,
     status=coalesce(_quote_patch->>'status',status),
     shipping_type=coalesce(_quote_patch->>'shipping_type',shipping_type),
     shipping_cost=coalesce((_quote_patch->>'shipping_cost')::numeric,shipping_cost),
@@ -257,7 +263,7 @@ BEGIN
   IF _updated_quote.version=_current_version THEN
     UPDATE public.quotes SET version=_current_version+1,updated_at=now()
     WHERE id=_quote_id AND version=_current_version RETURNING * INTO _updated_quote;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Conflito de versão durante atualização dos itens' USING ERRCODE='40001'; END IF;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Conflito de vers�o durante atualiza��o dos itens' USING ERRCODE='40001'; END IF;
   END IF;
   IF _updated_quote.version <> _current_version+1 THEN
     RAISE EXCEPTION 'Version must advance exactly once per transaction' USING ERRCODE='40001';
@@ -270,7 +276,7 @@ BEGIN
       _desc := format('Status alterado de "%s" para "%s" no %s',_prev_status,_updated_quote.status,_updated_quote.quote_number);
     ELSE
       _action := 'updated';
-      _desc := format('Orçamento %s editado (total: R$ %s)',_updated_quote.quote_number,_updated_quote.total);
+      _desc := format('Or�amento %s editado (total: R$ %s)',_updated_quote.quote_number,_updated_quote.total);
     END IF;
     INSERT INTO public.quote_history (quote_id,user_id,action,description,metadata)
     VALUES (_quote_id,_actor_id,_action,_desc,jsonb_build_object(

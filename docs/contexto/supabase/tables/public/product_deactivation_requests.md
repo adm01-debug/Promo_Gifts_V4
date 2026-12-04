@@ -46,12 +46,12 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| product_deactivation_requests_approved_by_fkey | FOREIGN KEY | `FOREIGN KEY (approved_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| product_deactivation_requests_approved_by_fkey | FOREIGN KEY | `FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | product_deactivation_requests_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | product_deactivation_requests_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | product_deactivation_requests_reason_code_check | CHECK | `CHECK (reason_code = ANY (ARRAY['manual'::text, 'duplicate'::text, 'discontinued'::text, 'quality'::text, 'legal'::text, 'catalog_cleanup'::text]))` |  |  | sim |
-| product_deactivation_requests_rejected_by_fkey | FOREIGN KEY | `FOREIGN KEY (rejected_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
-| product_deactivation_requests_requested_by_fkey | FOREIGN KEY | `FOREIGN KEY (requested_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| product_deactivation_requests_rejected_by_fkey | FOREIGN KEY | `FOREIGN KEY (rejected_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| product_deactivation_requests_requested_by_fkey | FOREIGN KEY | `FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | product_deactivation_requests_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'executed'::text, 'cancelled'::text]))` |  |  | sim |
 | product_deactivation_requests_supplier_id_fkey | FOREIGN KEY | `FOREIGN KEY (supplier_id) REFERENCES suppliers(id)` | NO ACTION | NO ACTION | sim |
 

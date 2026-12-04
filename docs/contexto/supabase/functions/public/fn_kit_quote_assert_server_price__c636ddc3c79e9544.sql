@@ -26,13 +26,13 @@ BEGIN
     _quantity := coalesce((_item->>'quantity')::integer, 0);
 
     IF _product_id IS NULL THEN
-      RAISE EXCEPTION 'Item "%" não informa produto do catálogo; o preço não pode ser validado.',
+      RAISE EXCEPTION 'Item "%" n�o informa produto do cat�logo; o pre�o n�o pode ser validado.',
         coalesce(_item->>'product_name', '(sem nome)')
         USING ERRCODE = '23514';
     END IF;
 
     IF _quantity <= 0 THEN
-      RAISE EXCEPTION 'Item "%" tem quantidade inválida (%); o preço não pode ser validado.',
+      RAISE EXCEPTION 'Item "%" tem quantidade inv�lida (%); o pre�o n�o pode ser validado.',
         coalesce(_item->>'product_name', _product_id::text), _quantity
         USING ERRCODE = '23514';
     END IF;
@@ -43,19 +43,19 @@ BEGIN
     WHERE p.id = _product_id;
 
     IF NOT FOUND THEN
-      RAISE EXCEPTION 'Produto % não existe mais no catálogo; revise o kit antes de salvar.',
+      RAISE EXCEPTION 'Produto % n�o existe mais no cat�logo; revise o kit antes de salvar.',
         coalesce(_item->>'product_name', _product_id::text)
         USING ERRCODE = '23514';
     END IF;
 
     IF _active IS NOT TRUE OR _deleted IS TRUE THEN
-      RAISE EXCEPTION 'Produto "%" não está mais ativo no catálogo; revise o kit antes de salvar.',
+      RAISE EXCEPTION 'Produto "%" n�o est� mais ativo no cat�logo; revise o kit antes de salvar.',
         coalesce(_item->>'product_name', _product_id::text)
         USING ERRCODE = '23514';
     END IF;
 
     IF _server_price IS NULL THEN
-      RAISE EXCEPTION 'Produto "%" está sem preço de venda no catálogo; revise o kit antes de salvar.',
+      RAISE EXCEPTION 'Produto "%" est� sem pre�o de venda no cat�logo; revise o kit antes de salvar.',
         coalesce(_item->>'product_name', _product_id::text)
         USING ERRCODE = '23514';
     END IF;
@@ -65,22 +65,17 @@ BEGIN
     _line_subtotal := round(_server_price * _quantity, 2);
 
     IF round(_payload_unit * 100) <> round(_server_price * 100) THEN
-      RAISE EXCEPTION 'O preço de "%" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+      RAISE EXCEPTION 'O pre�o de "%" mudou no cat�logo (enviado %, atual %). Atualize o cat�logo e confira o novo valor antes de criar o or�amento.',
         coalesce(_item->>'product_name', _product_id::text), _payload_unit, _server_price
         USING ERRCODE = '23514';
     END IF;
 
     IF round(_payload_subtotal * 100) <> round(_line_subtotal * 100) THEN
-      RAISE EXCEPTION 'O subtotal de "%" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+      RAISE EXCEPTION 'O subtotal de "%" n�o confere com o cat�logo (enviado %, esperado %). Atualize o cat�logo e confira o novo valor antes de criar o or�amento.',
         coalesce(_item->>'product_name', _product_id::text), _payload_subtotal, _line_subtotal
         USING ERRCODE = '23514';
     END IF;
 
-    -- personalization_cost já é o total da personalização da linha: o cliente
-    -- o calcula com itemPersonalizationCost (estimatedPrice x quantidade, ou
-    -- totalPrice quando a área já foi precificada). personalizations[] é o
-    -- detalhamento dessa mesma cobrança, então somar os dois dobraria o valor.
-    -- Não é validado contra catálogo: o preço vem de fornecedor.
     _lines_total := _lines_total
                   + _line_subtotal
                   + round(coalesce((_item->>'personalization_cost')::numeric, 0), 2);
@@ -89,13 +84,13 @@ BEGIN
   _client_total := coalesce((_quote->>'total')::numeric, 0);
   _server_total := round(
     _lines_total
-    + coalesce((_quote->>'discount_amount')::numeric, 0)
+    - coalesce((_quote->>'discount_amount')::numeric, 0)
     + coalesce((_quote->>'shipping_cost')::numeric, 0),
     2
   );
 
   IF round(_client_total * 100) <> round(_server_total * 100) THEN
-    RAISE EXCEPTION 'O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+    RAISE EXCEPTION 'O total do or�amento n�o confere com o cat�logo (enviado %, calculado %). Atualize o cat�logo e confira o novo valor antes de criar o or�amento.',
       _client_total, _server_total
       USING ERRCODE = '23514';
   END IF;

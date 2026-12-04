@@ -46,6 +46,15 @@ BEGIN
       USING ERRCODE = '23502';
   END IF;
 
+  -- P0: preço conferido contra o catálogo antes de qualquer escrita. Recusa
+  -- aqui aborta a transação, então nenhum orçamento parcial fica gravado.
+  -- Só para chamadas autenticadas via RPC (mesma guarda do bloco acima) --
+  -- chamadas internas sem auth.uid() continuam sujeitas ao contexto/RLS do
+  -- chamador, como já documentado.
+  IF _uid IS NOT NULL THEN
+    PERFORM public.fn_quote_assert_server_price(_items);
+  END IF;
+
   INSERT INTO public.quotes (
     quote_number, client_id, contact_id,
     client_name, client_email, client_phone, client_company, client_cnpj,

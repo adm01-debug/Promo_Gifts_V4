@@ -39,7 +39,7 @@
 | ai_function_routing_function_name_key | UNIQUE | `UNIQUE (function_name)` |  |  | sim |
 | ai_function_routing_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | ai_function_routing_primary_model_id_fkey | FOREIGN KEY | `FOREIGN KEY (primary_model_id) REFERENCES ai_models(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
-| ai_function_routing_updated_by_fkey | FOREIGN KEY | `FOREIGN KEY (updated_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| ai_function_routing_updated_by_fkey | FOREIGN KEY | `FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
 
 ## Índices

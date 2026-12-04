@@ -48,7 +48,7 @@
 | attribute_equivalences_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | attribute_equivalences_supplier_id_fkey | FOREIGN KEY | `FOREIGN KEY (supplier_id) REFERENCES suppliers(id)` | NO ACTION | NO ACTION | sim |
 | attribute_equivalences_supplier_id_supplier_attr_key_suppli_key | UNIQUE | `UNIQUE (supplier_id, supplier_attr_key, supplier_attr_value, promo_attr_key)` |  |  | sim |
-| attribute_equivalences_verified_by_fkey | FOREIGN KEY | `FOREIGN KEY (verified_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| attribute_equivalences_verified_by_fkey | FOREIGN KEY | `FOREIGN KEY (verified_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
 
 ## Índices

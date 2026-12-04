@@ -96,7 +96,7 @@
 | kit_component_padronizacao_pkg_type_code_fkey | FOREIGN KEY | `FOREIGN KEY (pkg_type_code) REFERENCES kit_component_types(code)` | NO ACTION | NO ACTION | sim |
 | kit_component_padronizacao_pkg_weight_g_check | CHECK | `CHECK (pkg_weight_g >= 0)` |  |  | sim |
 | kit_component_padronizacao_quantity_check | CHECK | `CHECK (quantity > 0)` |  |  | sim |
-| kit_component_padronizacao_reviewed_by_fkey | FOREIGN KEY | `FOREIGN KEY (reviewed_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| kit_component_padronizacao_reviewed_by_fkey | FOREIGN KEY | `FOREIGN KEY (reviewed_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | kit_component_padronizacao_secondary_material_type_id_fkey | FOREIGN KEY | `FOREIGN KEY (secondary_material_type_id) REFERENCES material_types(id)` | NO ACTION | NO ACTION | sim |
 | kit_component_padronizacao_shape_type_check | CHECK | `CHECK (shape_type::text = ANY (ARRAY['rectangular'::character varying, 'cylindrical'::character varying, 'flat'::character varying, 'irregular'::character varying, 'spherical'::character varying]::text[]))` |  |  | sim |
 | kit_component_padronizacao_weight_g_check | CHECK | `CHECK (weight_g >= 0)` |  |  | sim |

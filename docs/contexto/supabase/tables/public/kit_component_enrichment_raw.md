@@ -49,7 +49,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| kit_component_enrichment_raw_imported_by_fkey | FOREIGN KEY | `FOREIGN KEY (imported_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| kit_component_enrichment_raw_imported_by_fkey | FOREIGN KEY | `FOREIGN KEY (imported_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | kit_component_enrichment_raw_kit_component_id_fkey | FOREIGN KEY | `FOREIGN KEY (kit_component_id) REFERENCES product_kit_components(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | kit_component_enrichment_raw_kit_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (kit_product_id) REFERENCES products(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | kit_component_enrichment_raw_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |

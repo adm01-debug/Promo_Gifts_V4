@@ -47,12 +47,12 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | ai_providers_api_format_check | CHECK | `CHECK (api_format = ANY (ARRAY['openai_compatible'::text, 'anthropic_native'::text, 'google_native'::text, 'custom'::text]))` |  |  | sim |
-| ai_providers_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| ai_providers_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | ai_providers_max_retries_check | CHECK | `CHECK (max_retries >= 0 AND max_retries <= 5)` |  |  | sim |
 | ai_providers_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | ai_providers_slug_key | UNIQUE | `UNIQUE (slug)` |  |  | sim |
 | ai_providers_timeout_ms_check | CHECK | `CHECK (timeout_ms >= 1000 AND timeout_ms <= 120000)` |  |  | sim |
-| ai_providers_updated_by_fkey | FOREIGN KEY | `FOREIGN KEY (updated_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| ai_providers_updated_by_fkey | FOREIGN KEY | `FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)

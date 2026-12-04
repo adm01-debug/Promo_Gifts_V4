@@ -63,7 +63,7 @@
 | categories_bitrix_id_key | UNIQUE | `UNIQUE (bitrix_id)` |  |  | sim |
 | categories_children_count_check | CHECK | `CHECK (children_count >= 0)` |  |  | sim |
 | categories_color_hex_check | CHECK | `CHECK (color_hex ~* '^#[0-9A-F]{6}$'::text)` |  |  | sim |
-| categories_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| categories_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | categories_descendants_count_check | CHECK | `CHECK (descendants_count >= 0)` |  |  | sim |
 | categories_level_check | CHECK | `CHECK (level >= 1 AND level <= 10)` |  |  | sim |
 | categories_org_slug_unique | UNIQUE | `UNIQUE (organization_id, slug)` |  |  | sim |
@@ -72,7 +72,7 @@
 | categories_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | categories_products_count_check | CHECK | `CHECK (products_count >= 0)` |  |  | sim |
 | categories_sync_status_check | CHECK | `CHECK (sync_status = ANY (ARRAY['synced'::text, 'pending'::text, 'error'::text]))` |  |  | sim |
-| categories_updated_by_fkey | FOREIGN KEY | `FOREIGN KEY (updated_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
+| categories_updated_by_fkey | FOREIGN KEY | `FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | check_no_self_reference | CHECK | `CHECK (id <> parent_id)` |  |  | sim |
 | chk_categories_display_order_non_negative | CHECK | `CHECK (display_order >= 0)` |  |  | sim |
 | chk_categories_image_url_format | CHECK | `CHECK (image_url IS NULL OR image_url ~ '^https://imagedelivery\.net/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$'::text)` |  |  | sim |
