@@ -1505,7 +1505,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 
 | versão | sha256 arquivo | executor | método | data UTC | pós-check | status |
 | `20261126052000` | `0a282e1a463d1a5f085157b0d0b0bddf11106a9cd5f773b70457b4a5b4054e41` | Claude sessão feat-tela-infra-ops (PR #4160) | E15 (pendente) | pendente | — | pendente — PR aberta pela Regra 8 (DDL em produção). Após aplicar no canônico, mover esta linha para "Recibos — E15" com o id da run; a RPC `fn_dev_ops_infra_telemetry` serve a tela `/admin/infra-ops` a partir do schema `ops` (deny-all). |
-| `20261204150000` | `7f9c44ee429ac5e71d01c4f1aa39e9df088790b6902784921be0ccd0110b40d5` | Claude sessão feat-badge-frescor-estoque (P0 #44) | E15 (pendente) | pendente | — | pendente — PR aberta pela Regra 8 (DDL em produção). Cria o índice parcial `idx_spr_variant_stock_synced` e a RPC `fn_variant_stock_freshness(uuid[])`, que devolve `supplier_products_raw.stock_synced_at` por variante (idade real do estoque). Após aplicar no canônico, mover esta linha para "Recibos — E15" com o id da run. |
+| `20261204150000` | `a6a75ae8b475c2f3d3110dc10c51e999935932a6425a0f77dab6420ab0558eba` | Claude sessão feat-badge-frescor-estoque (P0 #44) | E15 (pendente) | pendente | — | pendente — PR aberta pela Regra 8 (DDL em produção). Cria o índice parcial `idx_spr_variant_stock_synced` e a RPC `fn_variant_stock_freshness(uuid[])`, que devolve `supplier_products_raw.stock_synced_at` por variante (idade real do estoque). Após aplicar no canônico, mover esta linha para "Recibos — E15" com o id da run. |
 
 ## Recibos — E15 (workflow de aplicação controlada)
 
