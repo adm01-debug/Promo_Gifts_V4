@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3188,
+ "migrations": 3189,
  "seeds": [],
  "avisos": [
   "328 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -1022,6 +1022,7 @@
   "fn_validate_selected_packaging",
   "fn_validate_video_on_change",
   "fn_variant_sparkline",
+  "fn_variant_stock_freshness",
   "fn_verify_anon_catalog_grants",
   "fn_video_link_to_products",
   "fn_video_queue_next",
@@ -46278,6 +46279,11 @@
     {
      "nome": "idx_spr_unprocessed",
      "colunas": "supplier_id, imported_at",
+     "unico": false
+    },
+    {
+     "nome": "idx_spr_variant_stock_synced",
+     "colunas": "variant_id, stock_synced_at DESC",
      "unico": false
     },
     {

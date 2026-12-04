@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 657,
+ "total": 659,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -11941,6 +11941,27 @@
    "coberto_por_testes": 5
   },
   {
+   "arquivo": "src/hooks/products/useProductStockSyncedAt.ts",
+   "hooks_exportados": [
+    "useProductStockSyncedAt"
+   ],
+   "linhas": 37,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMemo",
+    "useStockFreshness"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/products/product-detail/ProductDetailHero.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/products/useProductSupplierSources.ts",
    "hooks_exportados": [
     "useProductSupplierSources"
@@ -12180,6 +12201,27 @@
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useStockFreshness.ts",
+   "hooks_exportados": [
+    "useStockFreshness"
+   ],
+   "linhas": 97,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMemo",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/products/useProductStockSyncedAt.ts"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/products/useStockNotifications.ts",

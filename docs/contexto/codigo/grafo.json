@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3021,
- "arestas": 11929,
+ "nos": 3026,
+ "arestas": 11941,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 668
+   "importado_por": 670
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -30,7 +30,7 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 311
+   "importado_por": 312
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -82,7 +82,7 @@
   },
   {
    "arquivo": "src/types/product-catalog.ts",
-   "importado_por": 93
+   "importado_por": 94
   },
   {
    "arquivo": "src/hooks/intelligence/index.ts",
@@ -106,7 +106,7 @@
   },
   {
    "arquivo": "src/lib/supabase-untyped.ts",
-   "importado_por": 66
+   "importado_por": 67
   },
   {
    "arquivo": "src/types/stock.ts",

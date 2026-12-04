@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0fba7b125e` · branch `main` · 2026-12-04 21:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0883c6c128` · branch `main` · 2026-12-04 21:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1756,7 +1756,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `UNKNOWN` | compara | `src/hooks/stock/useEmaRiskSummary.ts` |
 | `status` | `WARN` | compara | `src/components/inventory/StockHeroRiskBanner.tsx` |
 | `status` | `active` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useNovelties.ts`<br>`src/components/admin/connections/Bitrix24Tab.tsx`<br>`src/components/admin/connections/ConnectionStatusBadge.tsx`<br>`src/components/admin/connections/DataSourceDebugTab.tsx`<br>`src/components/admin/connections/N8nTab.tsx`<br>… +9 |
-| `status` | `aging` | compara | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/price-freshness.ts` |
+| `status` | `aging` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/price-freshness.ts`<br>`src/utils/stock-freshness.ts` |
 | `status` | `aligned` | escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `all` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`recovery/src-legacy/src/hooks/useVariantStock.ts`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/connections/ConnectionsOverviewFilters.tsx`<br>`src/components/admin/security/keys/useMcpKeys.ts`<br>… +12 |
 | `status` | `already_applied` | escreve | `supabase/functions/crm-callback-reprocess/index.ts` |
@@ -1792,7 +1792,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `fail` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`src/components/admin/connections/ConnectionTestHistoryPanel.tsx`<br>`src/hooks/intelligence/useConnectionsOverviewFilters.ts`<br>`supabase/functions/full-op-diagnostics/index.ts` |
 | `status` | `failed` | compara, escreve | `recovery/src-legacy/src/components/admin/CatalogQualityDashboard.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/pages/admin/telemetry/useOptimizationQueue.ts`<br>`src/pages/auth/SSOCallbackPage.tsx`<br>`supabase/functions/crm-callback-reprocess/index.ts`<br>… +1 |
 | `status` | `forbidden` | escreve | `supabase/functions/e2e-cleanup/handler_characterization_test.ts`<br>`supabase/functions/e2e-cleanup/index.ts` |
-| `status` | `fresh` | compara | `src/components/products/PriceFreshnessBadge.tsx` |
+| `status` | `fresh` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/stock-freshness.ts` |
 | `status` | `fulfilled` | compara, escreve | `src/components/admin/connections/CredentialsChangedBanner.tsx`<br>`src/components/admin/connections/GlobalRefreshFromDbButton.tsx`<br>`src/hooks/mockup/mockupGenerationService.ts`<br>`src/hooks/mockup/mockupGeneratorModel.ts`<br>`src/hooks/quotes/useQuoteBuilderState.helpers.ts`<br>… +7 |
 | `status` | `gap` | compara, escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `healthy` | compara, escreve | `recovery/src-legacy/src/hooks/useCloudStatus.ts`<br>`src/components/system/CloudStatusBanner.tsx`<br>`src/components/system/CloudStatusDot.tsx`<br>`src/contexts/CloudStatusContext.tsx`<br>`src/hooks/ui/useCloudStatus.ts`<br>… +1 |
@@ -1849,7 +1849,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `skipped_duplicate` | escreve | `supabase/functions/webhook-dispatcher/index.ts` |
 | `status` | `slow` | compara | `src/pages/auth/SSOCallbackPage.tsx`<br>`supabase/functions/_shared/external-db-telemetry.ts` |
 | `status` | `soon` | compara | `src/lib/carts/shipping-deadline.ts`<br>`src/pages/products/CartsListPage.tsx` |
-| `status` | `stale` | compara | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/price-freshness.ts` |
+| `status` | `stale` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/price-freshness.ts`<br>`src/utils/stock-freshness.ts` |
 | `status` | `started` | escreve | `supabase/functions/e2e-cleanup/index.ts` |
 | `status` | `step_up_error` | compara, escreve | `src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`src/lib/auth/invoke-full-scope.ts`<br>`src/pages/admin/DevChallengeExamplesPage.tsx` |
 | `status` | `string` | compara | `src/lib/products/stock-status.ts` |
@@ -6007,7 +6007,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_DISPLAY_WINDOW_DAYS` | `30` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_FRESH_DAYS` | `5` | `src/hooks/products/novelty-core.ts` |
-| … +462 linhas — lista completa em `context.json` | | |
+| … +466 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6313,7 +6313,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/bi/useClientAffinity.ts` |
 | `const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;` | `src/hooks/bi/useClientCategoryAffinity.ts` |
-| … +415 linhas — lista completa em `context.json` | |
+| … +417 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -6923,7 +6923,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24544 testes em 2446 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24561 testes em 2448 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7227,7 +7227,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
 | `tests/hooks/useSearch.test.ts` | 20 | useSearch · Histórico · adiciona termo ao histórico · remove duplicatas do histórico (case-insensitive) … |
-| … +2146 linhas — lista completa em `context.json` | | |
+| … +2148 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7697,4 +7697,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
 | * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1538 linhas — lista completa em `context.json` | |
+| … +1542 linhas — lista completa em `context.json` | |

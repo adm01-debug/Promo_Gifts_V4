@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 368,
+ "total": 369,
  "por_camada": {
   "api": 4,
   "config": 1,
@@ -11,7 +11,7 @@
   "python": 9,
   "services": 16,
   "stores": 9,
-  "utils": 34
+  "utils": 35
  },
  "arquivos": [
   {
@@ -8478,7 +8478,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 64,
+   "usado_por": 65,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -9129,7 +9129,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 37,
+   "usado_por": 38,
    "usado_por_modulos": [
     "components/admin",
     "components/cart",
@@ -9346,7 +9346,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 662,
+   "usado_por": 664,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -11115,14 +11115,15 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_modulos": [
     "components/admin",
     "components/products",
     "components/quotes",
     "hooks/quotes",
     "pages/admin",
-    "pages/products"
+    "pages/products",
+    "utils"
    ],
    "coberto_por_testes": 7,
    "orfao": false
@@ -11343,6 +11344,33 @@
    "usado_por_modulos": [],
    "coberto_por_testes": 0,
    "orfao": true
+  },
+  {
+   "arquivo": "src/utils/stock-freshness.ts",
+   "camada": "utils",
+   "exports": [
+    "DEFAULT_PRICE_FRESHNESS_THRESHOLD_DAYS",
+    "DEFAULT_STOCK_FRESHNESS_THRESHOLD_DAYS",
+    "StockFreshness",
+    "StockFreshnessStatus",
+    "getStockFreshness"
+   ],
+   "export_default": null,
+   "linhas": 128,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/products"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/utils/templateExport.ts",

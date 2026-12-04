@@ -33217,6 +33217,7 @@
     "useProductPrintAreasV2",
     "useProductRecommendations",
     "useProductSeoAI",
+    "useProductStockSyncedAt",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -33291,6 +33292,7 @@
     "useStockAlerts",
     "useStockChartData",
     "useStockDailySummary",
+    "useStockFreshness",
     "useStockVelocity",
     "useStockVelocityPrefetch",
     "useSupplierComparison",
@@ -33531,6 +33533,7 @@
     "useProductPrintAreasV2",
     "useProductRecommendations",
     "useProductSeoAI",
+    "useProductStockSyncedAt",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -33598,6 +33601,7 @@
     "useStockAlerts",
     "useStockChartData",
     "useStockDailySummary",
+    "useStockFreshness",
     "useStockVelocity",
     "useStockVelocityPrefetch",
     "useSupplierComparison",
@@ -33736,6 +33740,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "list",
     "listbox",
     "listitem",
@@ -33751,7 +33756,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 531
+   "arquivos_puxados": 536
   },
   {
    "protegida": false,

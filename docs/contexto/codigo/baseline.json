@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0fba7b125e40758e62b410f683628ef6c37655e1",
+  "commit": "0883c6c128ca4997dce810883d62e7f00da5e983",
   "branch": "main",
-  "data_commit": "2026-12-04T18:04:19-03:00",
+  "data_commit": "2026-12-04T18:47:23-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0883c6c",
+    "data": "2026-12-04",
+    "assunto": "feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)"
+   },
    {
     "sha": "0fba7b1",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "bb56d6f",
     "data": "2026-12-03",
     "assunto": "chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)"
-   },
-   {
-    "sha": "63eacc5",
-    "data": "2026-12-03",
-    "assunto": "chore(ci)(deps): bump github/codeql-action/upload-sarif (#4267)"
    }
   ],
-  "arquivos_mudados_7d": 514,
+  "arquivos_mudados_7d": 524,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,23 +145,23 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 159
+    "mudancas": 161
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 116
+    "mudancas": 117
    },
    {
     "pasta": "tests/edge-functions/live",
     "mudancas": 116
    },
    {
-    "pasta": "src/components/quotes",
-    "mudancas": 112
+    "pasta": "src/hooks/products",
+    "mudancas": 113
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 111
+    "pasta": "src/components/quotes",
+    "mudancas": 112
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 116
+    "mudancas": 117
    },
    {
     "arquivo": "package.json",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
@@ -263,7 +263,7 @@
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11601,
-  "arquivos_codigo": 5803,
-  "linhas_codigo": 1100904,
+  "arquivos_total": 11610,
+  "arquivos_codigo": 5810,
+  "linhas_codigo": 1101447,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 74,
   "modulos": 175,
-  "componentes": 1303,
-  "hooks": 657,
+  "componentes": 1305,
+  "hooks": 659,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3188,
+  "migrations": 3189,
   "cron_jobs": 122,
-  "testes": 2782,
+  "testes": 2784,
   "workflows": 91,
   "scripts": 292,
   "docs_md": 1580
@@ -1971,8 +1971,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1517,
-   "linhas": 296912
+   "arquivos": 1519,
+   "linhas": 297065
   },
   "src/config": {
    "arquivos": 1,
@@ -1995,8 +1995,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 532,
-   "linhas": 96566
+   "arquivos": 534,
+   "linhas": 96700
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2015,8 +2015,8 @@
    "linhas": 63
   },
   "src/pages": {
-   "arquivos": 385,
-   "linhas": 88490
+   "arquivos": 386,
+   "linhas": 88544
   },
   "src/routes": {
    "arquivos": 16,
@@ -2043,8 +2043,8 @@
    "linhas": 4467
   },
   "src/utils": {
-   "arquivos": 62,
-   "linhas": 9290
+   "arquivos": 64,
+   "linhas": 9492
   },
   "supabase/functions": {
    "arquivos": 283,

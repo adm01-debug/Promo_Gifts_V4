@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0fba7b125e40758e62b410f683628ef6c37655e1",
+  "sha": "0883c6c128ca4997dce810883d62e7f00da5e983",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 21:16 UTC",
-  "files_total": 11533,
-  "code_files": 9434,
-  "code_lines": 1341285
+  "generated_at": "2026-12-04 21:56 UTC",
+  "files_total": 11542,
+  "code_files": 9443,
+  "code_lines": 1341898
  },
  "version": "1.3.2",
- "facts_hash": "df41972d56793313",
+ "facts_hash": "29ff0591a206a29e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1154,9 +1154,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3632,
-   ".ts": 3245,
-   ".tsx": 2068,
+   ".sql": 3634,
+   ".ts": 3249,
+   ".tsx": 2071,
    ".mjs": 469,
    ".py": 19,
    ".js": 7
@@ -88110,6 +88110,14 @@
     "src": "supabase/migrations/20261201060004_generated_mockups_approval_guard.sql"
    },
    {
+    "name": "idx_spr_variant_stock_synced",
+    "table": "supplier_products_raw",
+    "columns": "variant_id, stock_synced_at DESC",
+    "unique": false,
+    "where": "WHERE variant_id IS NOT NULL AND stock_synced_at IS NOT NULL",
+    "src": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql"
+   },
+   {
     "name": "idx_user_organizations_user",
     "table": "user_organizations",
     "columns": "user_id",
@@ -93760,6 +93768,7 @@
    "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
    "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
    "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
+   "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93965,6 +93974,7 @@
    "supabase/rollbacks/20261202160700_rollback.sql",
    "supabase/rollbacks/20261202161500_rollback.sql",
    "supabase/rollbacks/20261203190000_rollback.sql",
+   "supabase/rollbacks/20261204150000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -143316,6 +143326,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_variant_stock_freshness",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_variant_stock_freshness",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -150369,7 +150395,7 @@
      "get_promo_sales_ranking",
      "restore_seller_cart"
     ],
-    "deps_count": 193
+    "deps_count": 198
    },
    {
     "path": "",
@@ -156979,7 +157005,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1796,
+  "components_count": 1798,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -159814,6 +159840,10 @@
     "file": "src/hooks/products/useProductSeoAI.ts"
    },
    {
+    "name": "useProductStockSyncedAt",
+    "file": "src/hooks/products/useProductStockSyncedAt.ts"
+   },
+   {
     "name": "useProductSupplierSources",
     "file": "src/hooks/products/useProductSupplierSources.ts"
    },
@@ -159912,6 +159942,10 @@
    {
     "name": "useStockAlerts",
     "file": "src/hooks/products/useStockAlerts.ts"
+   },
+   {
+    "name": "useStockFreshness",
+    "file": "src/hooks/products/useStockFreshness.ts"
    },
    {
     "name": "useStockNotificationCounts",
@@ -161776,8 +161810,8 @@
   },
   {
    "module": "src/components",
-   "files": 1517,
-   "lines": 296911,
+   "files": 1519,
+   "lines": 297064,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162140,8 +162174,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 532,
-   "lines": 96566,
+   "files": 534,
+   "lines": 96700,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162648,8 +162682,8 @@
   },
   {
    "module": "src/pages",
-   "files": 385,
-   "lines": 88490,
+   "files": 386,
+   "lines": 88544,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163251,8 +163285,8 @@
   },
   {
    "module": "src/utils",
-   "files": 62,
-   "lines": 9290,
+   "files": 64,
+   "lines": 9492,
    "tables": [],
    "exports": [
     "br-schemas.ts: cpfOptionalSchema, cepOptionalSchema, phoneBrOptionalSchema, assertPersistableCpf, assertPersistableCep, assertPersistablePhoneBr",
@@ -163287,6 +163321,7 @@
     "proposalPdfReactGenerator.ts: generateProposalPDFv2, downloadPDF",
     "quote-number.ts: QUOTE_NUMBER_REGEX, formatQuoteNumberLabel, computeNextQuoteNumberPreview",
     "security-audit.ts: checkSecurityDefinerAccess",
+    "stock-freshness.ts: StockFreshnessStatus, StockFreshness, DEFAULT_STOCK_FRESHNESS_THRESHOLD_DAYS, getStockFreshness",
     "templateExport.ts: ExportedTemplateItem, ExportedTemplate, exportTemplatesToJson, exportSingleTemplate, validateImportedTemplates, readTemplateFile",
     "undoToast.tsx: UndoToastContent, showUndoToast, showSuccessToast, showErrorToast, showWarningToast, showInfoToast",
     "viacep.ts: ViaCepResult, fetchAddressByCep",
@@ -163360,6 +163395,8 @@
     "src/utils/proposalPdfReactGenerator.ts",
     "src/utils/quote-number.ts",
     "src/utils/security-audit.ts",
+    "src/utils/stock-freshness.test.ts",
+    "src/utils/stock-freshness.ts",
     "src/utils/templateExport.ts",
     "src/utils/undoToast.tsx",
     "src/utils/viacep.ts",
@@ -163650,8 +163687,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3187,
-   "lines": 234771,
+   "files": 3188,
+   "lines": 234837,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163749,8 +163786,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 206,
-   "lines": 8499,
+   "files": 207,
+   "lines": 8503,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -185175,6 +185212,10 @@
     "text": "- Limite configurável (`maxResults`)"
    },
    {
+    "file": "src/components/products/StockFreshnessBadge.tsx",
+    "text": "já sabe ler \"próximo do limite\" e \"pode estar defasado\"."
+   },
+   {
     "file": "src/components/products/VirtualizedProductGrid.tsx",
     "text": "* BUG-SCROLL-01 FIX: Chave que muda SOMENTE em filter/sort -- NUNCA em load-more."
    },
@@ -186593,6 +186634,10 @@
    {
     "file": "src/hooks/products/useSellerCarts.ts",
     "text": "Validação Zod (formato ISO, data válida, não no passado)."
+   },
+   {
+    "file": "src/hooks/products/useStockFreshness.ts",
+    "text": "Nunca propaga: o badge é informação acessória, não pode derrubar a"
    },
    {
     "file": "src/hooks/products/useStockNotifications.ts",
@@ -188879,6 +188924,10 @@
     "text": "Validação + feedback inline ao alterar qtd"
    },
    {
+    "file": "src/pages/products/product-detail/ProductStockByColor.tsx",
+    "text": "`ProductDetailHero` para manter o hero abaixo do limite de tamanho do repo e"
+   },
+   {
     "file": "src/pages/products/seller-carts/bulkRestoreSummary.ts",
     "text": "* Encapsula, como função pura, a regra de mensagem exibida ao usuário após um"
    },
@@ -189321,6 +189370,10 @@
    {
     "file": "src/utils/quote-number.ts",
     "text": "Aqui apenas validamos exibição na UI e calculamos prévia client-side."
+   },
+   {
+    "file": "src/utils/stock-freshness.ts",
+    "text": "conhece a semântica de \"fresco / próximo do limite / defasado\"."
    },
    {
     "file": "src/utils/undoToast.tsx",
@@ -213259,6 +213312,16 @@
     "value": "999999"
    },
    {
+    "file": "src/hooks/products/useStockFreshness.ts",
+    "name": "MAX_IDS_PER_CALL",
+    "value": "300"
+   },
+   {
+    "file": "src/hooks/products/useStockFreshness.ts",
+    "name": "STALE_MS",
+    "value": "10"
+   },
+   {
     "file": "src/hooks/products/useStockNotifications.ts",
     "name": "STALE",
     "value": "2"
@@ -214702,6 +214765,16 @@
     "file": "src/utils/product-mapper.ts",
     "name": "NOVELTY_WINDOW_DAYS",
     "value": "30"
+   },
+   {
+    "file": "src/utils/stock-freshness.ts",
+    "name": "DEFAULT_STOCK_FRESHNESS_THRESHOLD_DAYS",
+    "value": "15"
+   },
+   {
+    "file": "src/utils/stock-freshness.ts",
+    "name": "MS_PER_DAY",
+    "value": "1000"
    },
    {
     "file": "supabase/functions/_shared/ai-credentials.ts",
@@ -226071,6 +226144,36 @@
     "kind": "compara"
    },
    {
+    "file": "src/utils/stock-freshness.ts",
+    "field": "status",
+    "value": "unknown",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/utils/stock-freshness.ts",
+    "field": "status",
+    "value": "unknown",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/utils/stock-freshness.ts",
+    "field": "status",
+    "value": "stale",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/utils/stock-freshness.ts",
+    "field": "status",
+    "value": "aging",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/utils/stock-freshness.ts",
+    "field": "status",
+    "value": "fresh",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/_shared/ai-usage.ts",
     "field": "status",
     "value": "success",
@@ -233557,6 +233660,10 @@
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
+    "file": "src/hooks/products/useStockFreshness.ts",
+    "line": "const STALE_MS = 10 * 60 * 1000;"
+   },
+   {
     "file": "src/hooks/products/useStockNotifications.ts",
     "line": "const STALE = 2 * 60 * 1000;"
    },
@@ -233923,6 +234030,10 @@
    {
     "file": "src/utils/proposalPdfReactGenerator.ts",
     "line": "setTimeout(resolve, 5000);"
+   },
+   {
+    "file": "src/utils/stock-freshness.ts",
+    "line": "const MS_PER_DAY = 1000 * 60 * 60 * 24;"
    },
    {
     "file": "src/utils/viacep.ts",
@@ -254339,6 +254450,34 @@
    {
     "file": "src/components/products/ProductGrid.test.tsx",
     "name": "renders actual products when not loading"
+   },
+   {
+    "file": "src/components/products/StockFreshnessBadge.test.tsx",
+    "name": "StockFreshnessBadge"
+   },
+   {
+    "file": "src/components/products/StockFreshnessBadge.test.tsx",
+    "name": "mostra o rótulo quando o estoque está fresco (inline)"
+   },
+   {
+    "file": "src/components/products/StockFreshnessBadge.test.tsx",
+    "name": "alerta quando o estoque passou do limite (inline)"
+   },
+   {
+    "file": "src/components/products/StockFreshnessBadge.test.tsx",
+    "name": "não renderiza em compact quando o estoque está fresco"
+   },
+   {
+    "file": "src/components/products/StockFreshnessBadge.test.tsx",
+    "name": "renderiza em compact quando o estoque envelheceu"
+   },
+   {
+    "file": "src/components/products/StockFreshnessBadge.test.tsx",
+    "name": "renderiza fresco em compact quando alwaysShow"
+   },
+   {
+    "file": "src/components/products/StockFreshnessBadge.test.tsx",
+    "name": "some em icon-only sem data, a menos que alwaysShow"
    },
    {
     "file": "src/components/products/__tests__/BadgeVisualRegression.test.tsx",
@@ -283719,6 +283858,46 @@
    {
     "file": "src/utils/masks.test.ts",
     "name": "masks a raw 8-digit string to CEP format"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "getStockFreshness"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "usa 15 dias como limite padrão de estoque"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "marca como fresh abaixo da metade do limite"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "marca como aging entre a metade e o limite"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "marca como stale ao atingir o limite (>=)"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "trata estrada sem data como unknown sem alarmar"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "trata data inválida como unknown"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "cai no padrão quando o limite é inválido"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "nunca reporta dias negativos para data futura"
+   },
+   {
+    "file": "src/utils/stock-freshness.test.ts",
+    "name": "inclui a data absoluta no tooltip"
    },
    {
     "file": "src/utils/__tests__/br-schemas.test.ts",
@@ -372930,11 +373109,13 @@
      ],
      "aging": [
       "compara:src/components/products/PriceFreshnessBadge.tsx",
-      "compara:src/utils/price-freshness.ts"
+      "compara:src/utils/price-freshness.ts",
+      "escreve:src/utils/stock-freshness.ts"
      ],
      "stale": [
       "compara:src/components/products/PriceFreshnessBadge.tsx",
-      "compara:src/utils/price-freshness.ts"
+      "compara:src/utils/price-freshness.ts",
+      "escreve:src/utils/stock-freshness.ts"
      ],
      "unknown": [
       "compara:src/components/products/PriceFreshnessBadge.tsx",
@@ -372942,10 +373123,12 @@
       "compara:src/components/system/CloudStatusDot.tsx",
       "compara:src/pages/kit-builder/useKitBuilderQuote.ts",
       "escreve:src/components/simulator/StockAlert.tsx",
-      "escreve:src/utils/price-freshness.ts"
+      "escreve:src/utils/price-freshness.ts",
+      "escreve:src/utils/stock-freshness.ts"
      ],
      "fresh": [
-      "compara:src/components/products/PriceFreshnessBadge.tsx"
+      "compara:src/components/products/PriceFreshnessBadge.tsx",
+      "escreve:src/utils/stock-freshness.ts"
      ],
      "offline": [
       "compara:src/components/quotes/QuoteAutoSave.tsx"
@@ -380364,6 +380547,7 @@
    "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
    "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
    "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
+   "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -429807,6 +429991,22 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_variant_stock_freshness",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_variant_stock_freshness",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql"
    },
    {
     "kind": "revoke",
@@ -488048,6 +488248,35 @@
     "function StatsPopover"
    ]
   },
+  "src/components/products/StockFreshnessBadge.test.tsx": {
+   "path": "src/components/products/StockFreshnessBadge.test.tsx",
+   "lines": 56,
+   "is_test": true,
+   "temporal": [
+    "new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();"
+   ],
+   "tests": [
+    "StockFreshnessBadge",
+    "mostra o rótulo quando o estoque está fresco (inline)",
+    "alerta quando o estoque passou do limite (inline)",
+    "não renderiza em compact quando o estoque está fresco",
+    "renderiza em compact quando o estoque envelheceu",
+    "renderiza fresco em compact quando alwaysShow",
+    "some em icon-only sem data, a menos que alwaysShow"
+   ]
+  },
+  "src/components/products/StockFreshnessBadge.tsx": {
+   "path": "src/components/products/StockFreshnessBadge.tsx",
+   "lines": 97,
+   "exports": [
+    "interface StockFreshnessBadgeProps",
+    "const StockFreshnessBadge"
+   ],
+   "rule_comments": [
+    "já sabe ler \"próximo do limite\" e \"pode estar defasado\"."
+   ],
+   "doc": "StockFreshnessBadge (P0 #44) Mostra há quanto tempo o estoque deste item foi sincronizado com o fornecedor. A data vem de `supplier_products_raw.stock_synced_at` (via `useStockFreshness`), não de `last_sync_at`/`last_stock_update_at` — esses são carimbados com `now()` pelo enriquecimento e mentem so …"
+  },
   "src/components/products/StockHistoryChart.tsx": {
    "path": "src/components/products/StockHistoryChart.tsx",
    "lines": 503,
@@ -504589,6 +504818,17 @@
     "useProductSeoAI"
    ]
   },
+  "src/hooks/products/useProductStockSyncedAt.ts": {
+   "path": "src/hooks/products/useProductStockSyncedAt.ts",
+   "lines": 37,
+   "exports": [
+    "function useProductStockSyncedAt"
+   ],
+   "doc": "useProductStockSyncedAt (P0 #44) Resolve a data de sincronização de estoque exibida na página do produto: a da variação selecionada; se ela não tiver âncora no bronze, a mais recente disponível entre as variações (para não esconder o badge por causa de uma cor sem mapeamento); `null` quando nenhuma …",
+   "hooks": [
+    "useProductStockSyncedAt"
+   ]
+  },
   "src/hooks/products/useProductSupplierSources.ts": {
    "path": "src/hooks/products/useProductSupplierSources.ts",
    "lines": 198,
@@ -505316,6 +505556,34 @@
    ],
    "temporal": [
     "staleTime: 5 * 60 * 1000,"
+   ]
+  },
+  "src/hooks/products/useStockFreshness.ts": {
+   "path": "src/hooks/products/useStockFreshness.ts",
+   "lines": 97,
+   "exports": [
+    "type StockFreshnessByVariant",
+    "function fetchStockFreshness",
+    "function useStockFreshness"
+   ],
+   "params": [
+    {
+     "name": "MAX_IDS_PER_CALL",
+     "value": "300"
+    },
+    {
+     "name": "STALE_MS",
+     "value": "10"
+    }
+   ],
+   "rule_comments": [
+    "Nunca propaga: o badge é informação acessória, não pode derrubar a"
+   ],
+   "hooks": [
+    "useStockFreshness"
+   ],
+   "temporal": [
+    "const STALE_MS = 10 * 60 * 1000;"
    ]
   },
   "src/hooks/products/useStockNotifications.ts": {
@@ -529701,7 +529969,7 @@
   },
   "src/pages/products/product-detail/ProductDetailHero.tsx": {
    "path": "src/pages/products/product-detail/ProductDetailHero.tsx",
-   "lines": 694,
+   "lines": 621,
    "exports": [
     "function ProductDetailHero"
    ],
@@ -529743,6 +530011,18 @@
    "exports": [
     "function ProductPriceHistorySection"
    ]
+  },
+  "src/pages/products/product-detail/ProductStockByColor.tsx": {
+   "path": "src/pages/products/product-detail/ProductStockByColor.tsx",
+   "lines": 127,
+   "exports": [
+    "interface ProductStockByColorProps",
+    "function ProductStockByColor"
+   ],
+   "rule_comments": [
+    "`ProductDetailHero` para manter o hero abaixo do limite de tamanho do repo e"
+   ],
+   "doc": "ProductStockByColor (P0 #44) Badge de frescor do estoque + seletor de estoque por cor. Extraído do `ProductDetailHero` para manter o hero abaixo do limite de tamanho do repo e concentrar a lógica de estoque num único componente."
   },
   "src/pages/products/product-match/MatchCards.tsx": {
    "path": "src/pages/products/product-match/MatchCards.tsx",
@@ -537143,6 +537423,79 @@
     "repair_ownership_orphans"
    ],
    "uses_service_role": true
+  },
+  "src/utils/stock-freshness.test.ts": {
+   "path": "src/utils/stock-freshness.test.ts",
+   "lines": 74,
+   "is_test": true,
+   "temporal": [
+    "new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();"
+   ],
+   "tests": [
+    "getStockFreshness",
+    "usa 15 dias como limite padrão de estoque",
+    "marca como fresh abaixo da metade do limite",
+    "marca como aging entre a metade e o limite",
+    "marca como stale ao atingir o limite (>=)",
+    "trata estrada sem data como unknown sem alarmar",
+    "trata data inválida como unknown",
+    "cai no padrão quando o limite é inválido",
+    "nunca reporta dias negativos para data futura",
+    "inclui a data absoluta no tooltip"
+   ]
+  },
+  "src/utils/stock-freshness.ts": {
+   "path": "src/utils/stock-freshness.ts",
+   "lines": 128,
+   "exports": [
+    "type StockFreshnessStatus",
+    "interface StockFreshness",
+    "const DEFAULT_STOCK_FRESHNESS_THRESHOLD_DAYS",
+    "function getStockFreshness"
+   ],
+   "params": [
+    {
+     "name": "DEFAULT_STOCK_FRESHNESS_THRESHOLD_DAYS",
+     "value": "15"
+    },
+    {
+     "name": "MS_PER_DAY",
+     "value": "1000"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "unknown",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "unknown",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "stale",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "aging",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "fresh",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "conhece a semântica de \"fresco / próximo do limite / defasado\"."
+   ],
+   "temporal": [
+    "const MS_PER_DAY = 1000 * 60 * 60 * 24;"
+   ]
   },
   "src/utils/templateExport.ts": {
    "path": "src/utils/templateExport.ts",
@@ -564329,6 +564682,11 @@
    "lines": 121,
    "uses_service_role": true
   },
+  "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql": {
+   "path": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
+   "lines": 66,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -565186,6 +565544,10 @@
   "supabase/rollbacks/20261203190000_rollback.sql": {
    "path": "supabase/rollbacks/20261203190000_rollback.sql",
    "lines": 6
+  },
+  "supabase/rollbacks/20261204150000_rollback.sql": {
+   "path": "supabase/rollbacks/20261204150000_rollback.sql",
+   "lines": 4
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -591386,10 +591748,31 @@
   }
  },
  "git": {
-  "sha": "0fba7b125e40758e62b410f683628ef6c37655e1",
+  "sha": "0883c6c128ca4997dce810883d62e7f00da5e983",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0883c6c",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/pendencias/_ordem.md",
+     "src/components/products/StockFreshnessBadge.test.tsx",
+     "src/components/products/StockFreshnessBadge.tsx",
+     "src/hooks/products/useProductStockSyncedAt.ts",
+     "src/hooks/products/useStockFreshness.ts",
+     "src/pages/products/product-detail/ProductDetailHero.tsx",
+     "src/pages/products/product-detail/ProductStockByColor.tsx",
+     "src/utils/stock-freshness.test.ts",
+     "src/utils/stock-freshness.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
+     "supabase/rollbacks/20261204150000_rollback.sql"
+    ]
+   },
    {
     "sha": "0fba7b1",
     "date": "2026-12-04",
@@ -591892,24 +592275,12 @@
     "files": [
      "docs/ci/METRICAS_SEMANAIS.md"
     ]
-   },
-   {
-    "sha": "e01d363",
-    "date": "2026-12-03",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.26.0 (#4241)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
+    7
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -591917,15 +592288,19 @@
    ],
    [
     "package.json",
-    5
-   ],
-   [
-    "package-lock.json",
     4
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
     3
+   ],
+   [
+    "package-lock.json",
+    3
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    2
    ],
    [
     ".github/workflows/deploy-gates.yml",
@@ -591981,10 +592356,6 @@
    ],
    [
     "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
-    2
-   ],
-   [
-    "scripts/automation.config.json",
     2
    ]
   ]

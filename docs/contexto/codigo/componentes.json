@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1303,
+ "total": 1305,
  "orfaos": 152,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -14466,6 +14466,21 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/products/StockFreshnessBadge.tsx",
+   "exports": [
+    "StockFreshnessBadge",
+    "StockFreshnessBadgeProps"
+   ],
+   "export_default": null,
+   "linhas": 97,
+   "dominio": "components/products",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/products/StockHistoryChart.tsx",
    "exports": [
     "StockHistoryChart"
@@ -17786,7 +17801,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 179,
+   "usado_por": 180,
    "orfao": false
   },
   {
@@ -20441,12 +20456,13 @@
     "ProductDetailHero"
    ],
    "export_default": null,
-   "linhas": 694,
+   "linhas": 621,
    "dominio": "pages/products",
    "hooks_locais": [
     "useProductFreshnessOverride",
     "useProductIntelligenceBadges",
     "useProductLeafCategories",
+    "useProductStockSyncedAt",
     "useWordMagic"
    ],
    "tabelas": [],
@@ -20465,6 +20481,21 @@
    "hooks_locais": [
     "usePriceHistory"
    ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/products/product-detail/ProductStockByColor.tsx",
+   "exports": [
+    "ProductStockByColor",
+    "ProductStockByColorProps"
+   ],
+   "export_default": null,
+   "linhas": 127,
+   "dominio": "pages/products",
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

@@ -8648,6 +8648,11 @@
    "src/components/ui/tooltip.tsx",
    "src/lib/utils.ts"
   ],
+  "src/components/products/StockFreshnessBadge.tsx": [
+   "src/components/ui/tooltip.tsx",
+   "src/lib/utils.ts",
+   "src/utils/stock-freshness.ts"
+  ],
   "src/components/products/StockHistoryChart.tsx": [
    "src/components/products/SupplierChartFilter.tsx",
    "src/components/products/SupplierComparisonCards.tsx",
@@ -11705,6 +11710,9 @@
    "src/lib/logger.ts",
    "src/lib/security/sanitize-error.ts"
   ],
+  "src/hooks/products/useProductStockSyncedAt.ts": [
+   "src/hooks/products/useStockFreshness.ts"
+  ],
   "src/hooks/products/useProductSupplierSources.ts": [
    "src/lib/db/postgrest.ts",
    "src/lib/logger.ts"
@@ -11802,6 +11810,10 @@
   "src/hooks/products/useStockAlerts.ts": [
    "src/lib/db/postgrest.ts",
    "src/lib/external-db/product-types.ts"
+  ],
+  "src/hooks/products/useStockFreshness.ts": [
+   "src/lib/supabase-untyped.ts",
+   "src/lib/telemetry/structuredLogger.ts"
   ],
   "src/hooks/products/useStockNotifications.ts": [
    "src/lib/db/postgrest.ts",
@@ -15144,14 +15156,14 @@
    "src/components/products/QuickAddToQuote.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
-   "src/components/ui/tooltip.tsx",
    "src/hooks/products/index.ts",
    "src/hooks/products/useProductLeafCategories.tsx",
+   "src/hooks/products/useProductStockSyncedAt.ts",
    "src/hooks/word-magic/useWordMagic.ts",
    "src/lib/format.ts",
    "src/lib/utils.ts",
+   "src/pages/products/product-detail/ProductStockByColor.tsx",
    "src/types/product-catalog.ts",
-   "src/utils/colorSorting.ts",
    "src/utils/price-freshness.ts"
   ],
   "src/pages/products/product-detail/ProductPriceHistorySection.tsx": [
@@ -15159,6 +15171,13 @@
    "src/components/ui/skeleton.tsx",
    "src/hooks/products/usePriceHistory.ts",
    "src/lib/lazyWithRetry.ts"
+  ],
+  "src/pages/products/product-detail/ProductStockByColor.tsx": [
+   "src/components/products/StockFreshnessBadge.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/lib/utils.ts",
+   "src/types/product-catalog.ts",
+   "src/utils/colorSorting.ts"
   ],
   "src/pages/products/product-match/MatchCards.tsx": [
    "src/components/ui/badge.tsx",
@@ -15918,6 +15937,9 @@
   "src/utils/security-audit.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
+  ],
+  "src/utils/stock-freshness.ts": [
+   "src/utils/price-freshness.ts"
   ],
   "src/utils/templateExport.ts": [
    "src/hooks/quotes/useQuoteTemplates.ts"

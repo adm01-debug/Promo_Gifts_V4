@@ -8,18 +8,18 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (997)",
-   "src/pages (187)",
+   "src/components (998)",
+   "src/pages (188)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (326)",
+   "src/hooks (328)",
    "recovery/src-legacy (196)",
    "src/components (78)"
   ],
   "servicos_logica": [
    "src/lib (284)",
-   "src/utils (34)",
+   "src/utils (35)",
    "src/services (16)"
   ],
   "testes": [
@@ -49,7 +49,7 @@
  },
  "barrels_index": 52,
  "extensao_componentes": [
-  ".tsx (1303)"
+  ".tsx (1305)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)",
    "infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)",
    "docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)",
    "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)",
-   "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)",
-   "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)"
+   "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
