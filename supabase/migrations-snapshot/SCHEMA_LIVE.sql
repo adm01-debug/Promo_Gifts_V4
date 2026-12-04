@@ -1,7 +1,7 @@
 -- ==============================================================
 -- SCHEMA_LIVE.sql — dump do schema do projeto canônico
 -- Projeto: doufsxqlfjyuvxuezpln
--- Gerado em: 2026-11-30T09:50:45.465Z
+-- Gerado em: 2026-12-04T13:17:10.159Z
 -- Fonte: supabase db dump --linked
 -- ==============================================================
 
@@ -1785,7 +1785,7 @@ COMMENT ON FUNCTION "public"."audit_security_definer_acl"() IS 'Retorna funçõe
 
 CREATE OR REPLACE FUNCTION "public"."audit_user_role_changes"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE _actor uuid := auth.uid(); _action text; _target uuid; _old_role text; _new_role text; _details jsonb;
 BEGIN
@@ -9096,6 +9096,22 @@ DECLARE
   _artwork_urls jsonb;
   _updated_count integer;
   _server_total numeric(14,2);
+  -- Revalidação física (KM2-099) e pedido mínimo
+  _box_id uuid;
+  _box_max_weight_kg numeric;
+  _kit_count integer;
+  _items_weight_g bigint := 0;
+  _item_weight_g integer;
+  _used_liters numeric := 0;
+  _fit record;
+  _line_volume numeric;
+  _line_product_id uuid;
+  _line_name text;
+  _line_qty integer;
+  _per_kit_qty integer;
+  _min_qty integer;
+  _violations text[] := '{}';
+  _min_violations text[] := '{}';
 BEGIN
   IF _actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote'
@@ -9151,7 +9167,102 @@ BEGIN
 
   -- P0: preço conferido contra o catálogo antes de qualquer escrita. Recusa
   -- aqui aborta a transação, então nenhum orçamento parcial fica gravado.
+  -- Também garante que todo produto existe e está ativo antes das checagens
+  -- abaixo.
   _server_total := public.fn_kit_quote_assert_server_price(_quote, _items);
+
+  -- ------------------------------------------------------------------
+  -- KM2-099: revalidação física do kit montado + pedido mínimo por item.
+  -- A caixa entra como linha com product_type='packaging' (sort_order=0 no
+  -- front) e quantidade = número de kits; os itens vêm em seguida com
+  -- quantidade = item.quantity x número de kits. Encaixe e peso valem para
+  -- UM kit (mesma regra de validateKitFitsForQuote e summarizeKitWeight);
+  -- o pedido mínimo vale para a quantidade total da linha (mesma regra de
+  -- validateKitMinQuantityForQuote, caixa fora).
+  -- ------------------------------------------------------------------
+
+  -- 1) Caixa (primeira linha packaging), carga útil e número de kits.
+  SELECT p.id, p.box_weight_kg,
+         greatest(1, coalesce(nullif(j.item->>'quantity','')::integer, 1))
+    INTO _box_id, _box_max_weight_kg, _kit_count
+    FROM jsonb_array_elements(_items) AS j(item)
+    JOIN public.products p ON p.id = nullif(j.item->>'product_id','')::uuid
+   WHERE p.product_type = 'packaging'
+   ORDER BY coalesce(nullif(j.item->>'sort_order','')::integer, 0)
+   LIMIT 1;
+
+  _kit_count := coalesce(_kit_count, 1);
+
+  -- 2) Linha a linha, na ordem do payload.
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(_items)
+  LOOP
+    _line_product_id := nullif(_item->>'product_id','')::uuid;
+    _line_name := coalesce(_item->>'product_name','Item');
+    _line_qty := greatest(1, coalesce(nullif(_item->>'quantity','')::integer, 1));
+    IF _line_product_id IS NULL OR _line_product_id IS NOT DISTINCT FROM _box_id THEN
+      CONTINUE;
+    END IF;
+    _per_kit_qty := greatest(1, ceil(_line_qty::numeric / _kit_count)::integer);
+
+    -- Pedido mínimo: mesma fonte que o cliente (vw_products_min_quantity).
+    SELECT coalesce(v.effective_min_quantity, 1)
+      INTO _min_qty
+      FROM public.vw_products_min_quantity v
+     WHERE v.id = _line_product_id;
+    IF coalesce(_min_qty, 1) > 1 AND _line_qty < _min_qty THEN
+      _min_violations := array_append(_min_violations,
+        format('%s (mín. %s, pedido %s)', _line_name, _min_qty, _line_qty));
+    END IF;
+
+    -- Peso: a caixa é o limite, não soma. Só soma peso conhecido (>0).
+    SELECT max(p.weight_g)
+      INTO _item_weight_g
+      FROM public.products p
+     WHERE p.id = _line_product_id;
+    IF _item_weight_g IS NOT NULL AND _item_weight_g > 0 THEN
+      _items_weight_g := _items_weight_g + (_item_weight_g::bigint * _per_kit_qty::bigint);
+    END IF;
+
+    -- Encaixe: mesmo loop sequencial do cliente; falha comprovada bloqueia.
+    IF _box_id IS NOT NULL THEN
+      SELECT * INTO _fit
+        FROM public.fn_check_item_fits(_box_id, _line_product_id, _used_liters);
+      _line_volume := coalesce(_fit.product_volume, 0) * _per_kit_qty;
+      IF _fit.fits = FALSE
+         OR (_per_kit_qty > 1 AND _fit.fits IS NOT NULL
+             AND (_used_liters + _line_volume) > coalesce(_fit.packaging_volume, 0)) THEN
+        _violations := array_append(_violations,
+          format('%s (cabe: %s, volume: %sL)',
+                 _line_name,
+                 coalesce(_fit.fits::text, 'sem dados'),
+                 round(coalesce(_line_volume,0), 2)));
+      END IF;
+      _used_liters := _used_liters + _line_volume;
+    END IF;
+  END LOOP;
+
+  IF cardinality(_min_violations) > 0 THEN
+    RAISE EXCEPTION 'Quantidade abaixo do mínimo em % item(ns): %. Ajuste as quantidades antes de criar o orçamento.',
+      cardinality(_min_violations), array_to_string(_min_violations, '; ')
+      USING ERRCODE = '23514';
+  END IF;
+
+  -- Violação comprovada de encaixe: rejeita (fail-closed p/ violação
+  -- determinística; dados ausentes seguem fail-open como no front).
+  IF _box_id IS NOT NULL AND cardinality(_violations) > 0 THEN
+    RAISE EXCEPTION 'Kit nao cabe fisicamente na embalagem selecionada (KM2-099): %',
+      array_to_string(_violations, '; ')
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  -- Sobrepeso comprovado (maxWeight = box_weight_kg*1000, mesma regra do front).
+  IF _box_max_weight_kg IS NOT NULL AND _box_max_weight_kg > 0
+     AND _items_weight_g > round(_box_max_weight_kg * 1000)::bigint THEN
+    RAISE EXCEPTION 'Peso dos itens (% kg) excede a carga util da caixa (% kg) (KM2-099)',
+      round(_items_weight_g / 1000.0, 1), round(_box_max_weight_kg, 1)
+      USING ERRCODE = 'P0001';
+  END IF;
 
   SELECT * INTO _quote_result
   FROM public.create_quote_transactional(_quote, _items);
@@ -9225,7 +9336,7 @@ $$;
 ALTER FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") IS 'Idempotent Kit Maker quote writer; persists Kit context, artwork URLs and the selected catalog variant, and refuses payloads whose prices disagree with the product catalog.';
+COMMENT ON FUNCTION "public"."create_kit_quote_transactional"("_request_id" "uuid", "_quote" "jsonb", "_items" "jsonb") IS 'Idempotent Kit Maker quote writer; persists Kit context, artwork URLs and the selected catalog variant, refuses payloads whose prices disagree with the product catalog, revalidates per-kit fit/weight in the box (KM2-099) and the minimum order quantity per item.';
 
 
 
@@ -21863,7 +21974,7 @@ ALTER FUNCTION "public"."fn_cron_guard"("p_key" bigint, "p_sql" "text") OWNER TO
 
 CREATE OR REPLACE FUNCTION "public"."fn_cron_safe_run"("p_key" bigint, "p_sql" "text", "p_timeout_ms" integer DEFAULT 45000, "p_job_label" "text" DEFAULT 'cron'::"text") RETURNS "text"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public'
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
 DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int;
 BEGIN
@@ -21878,11 +21989,11 @@ EXCEPTION
   WHEN query_canceled THEN
     RAISE WARNING 'fn_cron_safe_run [%] TIMEOUT após %ms (limite=%ms)', p_job_label,
       EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms;
-    RETURN format('[%s] TIMEOUT após %sms (limite=%sms)', p_job_label,
-      EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms);
+    RAISE EXCEPTION '[%] TIMEOUT após %ms (limite=%ms)', p_job_label,
+      EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms;
   WHEN OTHERS THEN
     RAISE WARNING 'fn_cron_safe_run [%] ERRO: %', p_job_label, SQLERRM;
-    RETURN format('[%s] ERRO: %s', p_job_label, SQLERRM);
+    RAISE EXCEPTION '[%] ERRO: %', p_job_label, SQLERRM;
 END; $$;
 
 
@@ -26576,6 +26687,48 @@ COMMENT ON FUNCTION "public"."fn_generate_trends_insights"("p_user_id" "uuid", "
    Substitui os dados fictícios do MODO DEMO. Cache de 23h por usuário/período.
    Criado em 2026-06-12 como parte do FIX 9 do módulo Análise de Tendências.';
 
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_generated_mockups_guard_approval"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_grants_approval boolean;
+BEGIN
+  -- service_role / postgres (sem usuário logado) não passam pela regra.
+  IF v_uid IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    v_grants_approval :=
+         NEW.approval_status IN ('approved_internal', 'approved_client')
+      OR NEW.approved_by_user_id IS NOT NULL
+      OR NEW.approved_at IS NOT NULL;
+  ELSE
+    v_grants_approval :=
+         (NEW.approval_status IS DISTINCT FROM OLD.approval_status
+          AND NEW.approval_status IN ('approved_internal', 'approved_client'))
+      OR (NEW.approved_by_user_id IS DISTINCT FROM OLD.approved_by_user_id
+          AND NEW.approved_by_user_id IS NOT NULL)
+      OR (NEW.approved_at IS DISTINCT FROM OLD.approved_at
+          AND NEW.approved_at IS NOT NULL);
+  END IF;
+
+  IF v_grants_approval AND NOT public.is_supervisor_or_above(v_uid) THEN
+    RAISE EXCEPTION 'Só supervisor ou acima pode aprovar o mockup %.', NEW.id
+      USING ERRCODE = '42501',
+            HINT = 'Peça a aprovação a um supervisor.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_generated_mockups_guard_approval"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_get_all_leaf_categories"() RETURNS TABLE("product_id" "uuid", "leaf_category_id" "uuid", "leaf_category_name" "text", "leaf_category_level" integer, "leaf_category_parent_id" "uuid", "leaf_category_slug" "text")
@@ -32333,13 +32486,13 @@ BEGIN
     _quantity := coalesce((_item->>'quantity')::integer, 0);
 
     IF _product_id IS NULL THEN
-      RAISE EXCEPTION 'Item "%" não informa produto do catálogo; o preço não pode ser validado.',
+      RAISE EXCEPTION 'Item "%" n�o informa produto do cat�logo; o pre�o n�o pode ser validado.',
         coalesce(_item->>'product_name', '(sem nome)')
         USING ERRCODE = '23514';
     END IF;
 
     IF _quantity <= 0 THEN
-      RAISE EXCEPTION 'Item "%" tem quantidade inválida (%); o preço não pode ser validado.',
+      RAISE EXCEPTION 'Item "%" tem quantidade inv�lida (%); o pre�o n�o pode ser validado.',
         coalesce(_item->>'product_name', _product_id::text), _quantity
         USING ERRCODE = '23514';
     END IF;
@@ -32350,19 +32503,19 @@ BEGIN
     WHERE p.id = _product_id;
 
     IF NOT FOUND THEN
-      RAISE EXCEPTION 'Produto % não existe mais no catálogo; revise o kit antes de salvar.',
+      RAISE EXCEPTION 'Produto % n�o existe mais no cat�logo; revise o kit antes de salvar.',
         coalesce(_item->>'product_name', _product_id::text)
         USING ERRCODE = '23514';
     END IF;
 
     IF _active IS NOT TRUE OR _deleted IS TRUE THEN
-      RAISE EXCEPTION 'Produto "%" não está mais ativo no catálogo; revise o kit antes de salvar.',
+      RAISE EXCEPTION 'Produto "%" n�o est� mais ativo no cat�logo; revise o kit antes de salvar.',
         coalesce(_item->>'product_name', _product_id::text)
         USING ERRCODE = '23514';
     END IF;
 
     IF _server_price IS NULL THEN
-      RAISE EXCEPTION 'Produto "%" está sem preço de venda no catálogo; revise o kit antes de salvar.',
+      RAISE EXCEPTION 'Produto "%" est� sem pre�o de venda no cat�logo; revise o kit antes de salvar.',
         coalesce(_item->>'product_name', _product_id::text)
         USING ERRCODE = '23514';
     END IF;
@@ -32372,22 +32525,17 @@ BEGIN
     _line_subtotal := round(_server_price * _quantity, 2);
 
     IF round(_payload_unit * 100) <> round(_server_price * 100) THEN
-      RAISE EXCEPTION 'O preço de "%" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+      RAISE EXCEPTION 'O pre�o de "%" mudou no cat�logo (enviado %, atual %). Atualize o cat�logo e confira o novo valor antes de criar o or�amento.',
         coalesce(_item->>'product_name', _product_id::text), _payload_unit, _server_price
         USING ERRCODE = '23514';
     END IF;
 
     IF round(_payload_subtotal * 100) <> round(_line_subtotal * 100) THEN
-      RAISE EXCEPTION 'O subtotal de "%" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+      RAISE EXCEPTION 'O subtotal de "%" n�o confere com o cat�logo (enviado %, esperado %). Atualize o cat�logo e confira o novo valor antes de criar o or�amento.',
         coalesce(_item->>'product_name', _product_id::text), _payload_subtotal, _line_subtotal
         USING ERRCODE = '23514';
     END IF;
 
-    -- personalization_cost já é o total da personalização da linha: o cliente
-    -- o calcula com itemPersonalizationCost (estimatedPrice x quantidade, ou
-    -- totalPrice quando a área já foi precificada). personalizations[] é o
-    -- detalhamento dessa mesma cobrança, então somar os dois dobraria o valor.
-    -- Não é validado contra catálogo: o preço vem de fornecedor.
     _lines_total := _lines_total
                   + _line_subtotal
                   + round(coalesce((_item->>'personalization_cost')::numeric, 0), 2);
@@ -32396,13 +32544,13 @@ BEGIN
   _client_total := coalesce((_quote->>'total')::numeric, 0);
   _server_total := round(
     _lines_total
-    + coalesce((_quote->>'discount_amount')::numeric, 0)
+    - coalesce((_quote->>'discount_amount')::numeric, 0)
     + coalesce((_quote->>'shipping_cost')::numeric, 0),
     2
   );
 
   IF round(_client_total * 100) <> round(_server_total * 100) THEN
-    RAISE EXCEPTION 'O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+    RAISE EXCEPTION 'O total do or�amento n�o confere com o cat�logo (enviado %, calculado %). Atualize o cat�logo e confira o novo valor antes de criar o or�amento.',
       _client_total, _server_total
       USING ERRCODE = '23514';
   END IF;
@@ -32890,10 +33038,52 @@ ALTER FUNCTION "public"."fn_log_login_attempt"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_log_price_change"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'public'
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
 BEGIN
+  IF TG_TABLE_NAME = 'products' THEN
+    -- Preço de venda: linha pública (catálogo). NUNCA leva custo no JSON.
+    IF NEW.sale_price IS DISTINCT FROM OLD.sale_price THEN
+      INSERT INTO public.price_history (
+        variant_id, change_type, old_values, new_values, change_reason, changed_by, source
+      )
+      SELECT
+        pv.id,
+        'manual_adjustment',
+        jsonb_build_object('price', OLD.sale_price, 'sale_price', OLD.sale_price),
+        jsonb_build_object('price', NEW.sale_price, 'sale_price', NEW.sale_price),
+        'Alteração em products.sale_price',
+        auth.uid(),
+        'trigger'
+      FROM public.product_variants pv
+      WHERE pv.product_id = NEW.id;
+    END IF;
+
+    -- Custo: linha separada, legível só por admin (policy do catálogo filtra
+    -- change_type = 'manual_adjustment').
+    IF NEW.cost_price IS DISTINCT FROM OLD.cost_price THEN
+      INSERT INTO public.price_history (
+        variant_id, change_type, old_values, new_values, change_reason, changed_by, source
+      )
+      SELECT
+        pv.id,
+        'cost_update',
+        jsonb_build_object('cost', OLD.cost_price),
+        jsonb_build_object('cost', NEW.cost_price),
+        'Alteração em products.cost_price',
+        auth.uid(),
+        'trigger'
+      FROM public.product_variants pv
+      WHERE pv.product_id = NEW.id;
+    END IF;
+
+  ELSE
+    -- Alteração direta na variante (ex.: stock/campos). Sem coluna de preço
+    -- na própria linha, nada de preço muda aqui; mantém o retorno.
+    RETURN NEW;
+  END IF;
+
   RETURN NEW;
 END;
 $$;
@@ -32902,7 +33092,7 @@ $$;
 ALTER FUNCTION "public"."fn_log_price_change"() OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."fn_log_price_change"() IS 'Registra automaticamente alterações de preço no histórico';
+COMMENT ON FUNCTION "public"."fn_log_price_change"() IS 'Registra alterações de preço/custo em price_history. Válido como trigger em products (grava por variante) e em product_variants (no-op, pois a variante não tem coluna de preço).';
 
 
 
@@ -39850,6 +40040,31 @@ COMMENT ON FUNCTION "public"."fn_quote_items_calc_subtotal"() IS 'Calcula subtot
 
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_quotes_block_delete_protected"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  -- Limpeza de dados de teste/E2E e rls-audit rodam como service_role.
+  IF auth.role() = 'service_role' THEN
+    RETURN OLD;
+  END IF;
+
+  IF OLD.status IN ('approved', 'converted') THEN
+    RAISE EXCEPTION 'Orçamento % está com status % e não pode ser excluído.',
+      COALESCE(OLD.quote_number, OLD.id::text), OLD.status
+      USING ERRCODE = '23514',
+            HINT = 'Orçamentos aprovados ou convertidos são histórico. Use outro status ou crie um novo orçamento.';
+  END IF;
+
+  RETURN OLD;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_quotes_block_delete_protected"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_quotes_calc_real_values"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'public'
@@ -39902,10 +40117,11 @@ COMMENT ON FUNCTION "public"."fn_quotes_calc_real_values"() IS 'Onda 19 follow-u
 
 CREATE OR REPLACE FUNCTION "public"."fn_quotes_enforce_immutability"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   _msg text;
+  _valid_transitions text[];
 BEGIN
   -- fix_version=2026-07-09-immutability-service-role-bypass ANTI-REGRESSÃO
   -- Bypass para service_role via JWT claim (PostgREST com JWT token)
@@ -39921,48 +40137,70 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  IF OLD.status NOT IN ('approved', 'converted') THEN
-    RETURN NEW;
-  END IF;
-
   IF OLD.* IS NOT DISTINCT FROM NEW.* THEN
     RETURN NEW;
   END IF;
 
-  IF OLD.status <> NEW.status THEN
-    IF (OLD.status = 'approved' AND NEW.status IN ('converted', 'expired'))
-       OR (OLD.status = 'converted' AND NEW.status = 'expired') THEN
-      IF (
-        OLD.client_id IS DISTINCT FROM NEW.client_id OR
-        OLD.client_name IS DISTINCT FROM NEW.client_name OR
-        OLD.subtotal IS DISTINCT FROM NEW.subtotal OR
-        OLD.discount_percent IS DISTINCT FROM NEW.discount_percent OR
-        OLD.discount_amount IS DISTINCT FROM NEW.discount_amount OR
-        OLD.total IS DISTINCT FROM NEW.total OR
-        OLD.negotiation_markup_percent IS DISTINCT FROM NEW.negotiation_markup_percent OR
-        OLD.real_subtotal IS DISTINCT FROM NEW.real_subtotal OR
-        OLD.real_discount_percent IS DISTINCT FROM NEW.real_discount_percent OR
-        OLD.shipping_cost IS DISTINCT FROM NEW.shipping_cost OR
-        OLD.tax_amount IS DISTINCT FROM NEW.tax_amount OR
-        OLD.seller_id IS DISTINCT FROM NEW.seller_id OR
-        OLD.created_by IS DISTINCT FROM NEW.created_by OR
-        OLD.assigned_to IS DISTINCT FROM NEW.assigned_to
-      ) THEN
-        _msg := 'Orcamento em status ' || OLD.status ||
-                ' e imutavel. So a transicao de status e permitida; valores e atribuicoes nao podem mudar. Crie um novo orcamento.';
+  IF OLD.status IN ('approved', 'converted') THEN
+    IF OLD.status <> NEW.status THEN
+      IF (OLD.status = 'approved' AND NEW.status IN ('converted', 'expired'))
+         OR (OLD.status = 'converted' AND NEW.status = 'expired') THEN
+        IF (
+          OLD.client_id IS DISTINCT FROM NEW.client_id OR
+          OLD.client_name IS DISTINCT FROM NEW.client_name OR
+          OLD.subtotal IS DISTINCT FROM NEW.subtotal OR
+          OLD.discount_percent IS DISTINCT FROM NEW.discount_percent OR
+          OLD.discount_amount IS DISTINCT FROM NEW.discount_amount OR
+          OLD.total IS DISTINCT FROM NEW.total OR
+          OLD.negotiation_markup_percent IS DISTINCT FROM NEW.negotiation_markup_percent OR
+          OLD.real_subtotal IS DISTINCT FROM NEW.real_subtotal OR
+          OLD.real_discount_percent IS DISTINCT FROM NEW.real_discount_percent OR
+          OLD.shipping_cost IS DISTINCT FROM NEW.shipping_cost OR
+          OLD.tax_amount IS DISTINCT FROM NEW.tax_amount OR
+          OLD.seller_id IS DISTINCT FROM NEW.seller_id OR
+          OLD.created_by IS DISTINCT FROM NEW.created_by OR
+          OLD.assigned_to IS DISTINCT FROM NEW.assigned_to
+        ) THEN
+          _msg := 'Orcamento em status ' || OLD.status ||
+                  ' e imutavel. So a transicao de status e permitida; valores e atribuicoes nao podem mudar. Crie um novo orcamento.';
+          RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
+        END IF;
+        RETURN NEW;
+      ELSE
+        _msg := 'Transicao de status nao permitida: ' || OLD.status || ' para ' || NEW.status ||
+                '. Orcamento em status ' || OLD.status || ' so pode ir para converted ou expired.';
         RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
       END IF;
-      RETURN NEW;
-    ELSE
-      _msg := 'Transicao de status nao permitida: ' || OLD.status || ' para ' || NEW.status ||
-              '. Orcamento em status ' || OLD.status || ' so pode ir para converted ou expired.';
+    END IF;
+
+    _msg := 'Orcamento em status ' || OLD.status ||
+            ' e imutavel. Crie um novo orcamento para alterar valores.';
+    RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
+  END IF;
+
+  -- P0 #60: matriz de transicao para os demais 8 status de origem, que
+  -- antes desta migration nao tinham nenhuma restricao no banco. Espelha
+  -- QUOTE_VALID_TRANSITIONS de src/lib/quote-status-config.ts.
+  IF OLD.status <> NEW.status THEN
+    _valid_transitions := CASE OLD.status
+      WHEN 'draft' THEN ARRAY['pending', 'pending_approval', 'sent', 'cancelled']
+      WHEN 'pending_approval' THEN ARRAY['draft', 'pending', 'cancelled']
+      WHEN 'pending' THEN ARRAY['draft', 'pending_approval', 'sent', 'expired', 'cancelled']
+      WHEN 'sent' THEN ARRAY['approved', 'rejected', 'viewed', 'pending', 'expired', 'cancelled']
+      WHEN 'viewed' THEN ARRAY['approved', 'rejected', 'pending', 'expired', 'cancelled']
+      WHEN 'rejected' THEN ARRAY['draft', 'sent', 'cancelled']
+      WHEN 'expired' THEN ARRAY['draft', 'pending', 'sent', 'cancelled']
+      WHEN 'cancelled' THEN ARRAY[]::text[]
+      ELSE NULL
+    END;
+
+    IF _valid_transitions IS NULL OR NOT (NEW.status = ANY (_valid_transitions)) THEN
+      _msg := 'Transicao de status nao permitida: ' || OLD.status || ' para ' || NEW.status || '.';
       RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
     END IF;
   END IF;
 
-  _msg := 'Orcamento em status ' || OLD.status ||
-          ' e imutavel. Crie um novo orcamento para alterar valores.';
-  RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
+  RETURN NEW;
 END;
 $$;
 
@@ -42035,6 +42273,86 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_resync_product_physical_all"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_revoke_sessions_on_deactivate"("_user_id" "uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+DECLARE
+  _caller uuid := auth.uid();
+  _target_active boolean;
+  _sessions integer;
+BEGIN
+  IF _caller IS NULL THEN
+    RAISE EXCEPTION 'insufficient_privilege: chamada sem usu�rio autenticado'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT public.is_supervisor_or_above(_caller) THEN
+    RAISE EXCEPTION 'insufficient_privilege: requer supervisor ou acima'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF _user_id = _caller THEN
+    RAISE EXCEPTION 'self_revocation_denied: use o logout em outros dispositivos'
+      USING ERRCODE = '42501';
+  END IF;
+
+  SELECT is_active INTO _target_active
+    FROM public.profiles WHERE user_id = _user_id;
+
+  IF _target_active IS NULL THEN
+    RAISE EXCEPTION 'user_not_found' USING ERRCODE = 'P0002';
+  END IF;
+
+  IF _target_active IS TRUE THEN
+    RAISE EXCEPTION 'target_still_active: esta fun��o s� revoga sess�o de usu�rio j� desativado'
+      USING ERRCODE = '42501';
+  END IF;
+
+  SELECT count(*) INTO _sessions FROM auth.sessions WHERE user_id = _user_id;
+
+  UPDATE auth.refresh_tokens rt
+     SET revoked = true
+    FROM auth.sessions s
+   WHERE rt.session_id = s.id
+     AND s.user_id = _user_id;
+
+  UPDATE auth.sessions
+     SET refresh_token_hmac_key = NULL
+   WHERE user_id = _user_id;
+
+  PERFORM public.revoke_all_user_tokens(_user_id);
+
+  BEGIN
+    INSERT INTO public.admin_audit_log
+      (user_id, action, resource_type, resource_id, status, details)
+    VALUES (
+      _caller,
+      'session.revoke_on_deactivate',
+      'user',
+      _user_id::text,
+      'success',
+      jsonb_build_object(
+        'source', 'fn_revoke_sessions_on_deactivate',
+        'sessions_found', _sessions
+      )
+    );
+  EXCEPTION WHEN others THEN
+    NULL;
+  END;
+
+  RETURN jsonb_build_object('revoked', true, 'sessions_found', _sessions);
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_revoke_sessions_on_deactivate"("_user_id" "uuid") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_revoke_sessions_on_deactivate"("_user_id" "uuid") IS 'Revoga todas as sess�es de um usu�rio J� DESATIVADO (profiles.is_active = false). Autoridade: is_supervisor_or_above - a mesma que desativa. Recusa auto-revoga��o e recusa alvo ainda ativo, o que a torna consequ�ncia da desativa��o e n�o um kick gen�rico. G�mea de admin_revoke_user_sessions (dev + aal2), que serve /admin/sessoes.';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_revoke_truncate_public"() RETURNS integer
@@ -47782,16 +48100,36 @@ ALTER FUNCTION "public"."fn_spot_split_list"("p" "text") OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."fn_spot_stock_fast_sync"() RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+    SET "search_path" TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_sid      CONSTANT uuid := 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0';
   v_vss      int := 0;
   v_variants int := 0;
   v_fixed    int := 0;
+  v_bronze_at timestamptz;
 BEGIN
   IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_fast_sync')::bigint) THEN
     RETURN jsonb_build_object('skipped','lock_ocupado','synced_at',now());
+  END IF;
+
+  -- GUARD bronze velho: sem escrita de estoque SPOT no bronze nas últimas 6h,
+  -- não regrava VSS/Gold com now() nem marca sucesso: a exceção faz
+  -- fn_cron_safe_run/pg_cron registrarem a falha do job.
+  -- Carimbos de escrita: stock_synced_at (upsert_supplier_stock_raw,
+  -- fn_import_stock_from_spot) e stock_data->>'_updated_at'
+  -- (fn_upsert_stocks_bulk_spot, usado pelo n8n "SPOT - ATUALIZAÇÃO ESTOQUE").
+  SELECT GREATEST(
+           max(stock_synced_at),
+           max(CASE WHEN stock_data->>'_updated_at' ~ '^\d{4}-\d{2}-\d{2}'
+                    THEN (stock_data->>'_updated_at')::timestamptz END))
+    INTO v_bronze_at
+    FROM supplier_products_raw
+   WHERE supplier_id=v_sid AND stock_data IS NOT NULL AND stock_data?'Quantity';
+  IF v_bronze_at IS NULL OR v_bronze_at < now() - interval '6 hours' THEN
+    RAISE EXCEPTION 'fn_spot_stock_fast_sync: estoque SPOT no bronze desatualizado (ultima escrita: %, limite 6h) — feed SPOT (n8n) parado; nada foi regravado', COALESCE(v_bronze_at::text,'nunca')
+      USING ERRCODE = 'P0001',
+            HINT = 'Reativar o feed de estoque SPOT no n8n (workflow xOzV2EOv3uJUgKyJ) e conferir que ele grava no bronze.';
   END IF;
 
   -- PASSO 1: Bronze → VSS (6 janelas brutas, sem filtro — auditoria)
@@ -48050,6 +48388,24 @@ BEGIN
      AND NEW.status               IS NOT DISTINCT FROM OLD.status
      AND NEW.product_id           IS NOT DISTINCT FROM OLD.product_id
      AND NEW.supplier_id          IS NOT DISTINCT FROM OLD.supplier_id
+     -- GUARD (fix_version=2026-12-01_spr_stock_site_changes): UPDATE só de estoque/site
+     -- (fora do content_hash) NÃO pode ser descartado. ANTI-REGRESSÃO: NÃO REMOVER.
+     AND NEW.stock_data           IS NOT DISTINCT FROM OLD.stock_data
+     AND NEW.stock_hash           IS NOT DISTINCT FROM OLD.stock_hash
+     AND NEW.stock_status         IS NOT DISTINCT FROM OLD.stock_status
+     AND NEW.stock_synced_at      IS NOT DISTINCT FROM OLD.stock_synced_at
+     AND NEW.stock_processed_at   IS NOT DISTINCT FROM OLD.stock_processed_at
+     AND NEW.site_data            IS NOT DISTINCT FROM OLD.site_data
+     AND NEW.site_hash            IS NOT DISTINCT FROM OLD.site_hash
+     AND NEW.site_status          IS NOT DISTINCT FROM OLD.site_status
+     AND NEW.site_source_url      IS NOT DISTINCT FROM OLD.site_source_url
+     AND NEW.site_scraped_at      IS NOT DISTINCT FROM OLD.site_scraped_at
+     AND NEW.site_processed_at    IS NOT DISTINCT FROM OLD.site_processed_at
+     AND NEW.site_fetch_req_id    IS NOT DISTINCT FROM OLD.site_fetch_req_id
+     AND NEW.site_attempts        IS NOT DISTINCT FROM OLD.site_attempts
+     AND NEW.site_last_error      IS NOT DISTINCT FROM OLD.site_last_error
+     AND NEW.site_enqueued_at     IS NOT DISTINCT FROM OLD.site_enqueued_at
+     AND NEW.site_promoted_at     IS NOT DISTINCT FROM OLD.site_promoted_at
      AND NOT (NEW.product_id IS NOT NULL AND NEW.status = 'pending'::supplier_raw_status)
   THEN
     RETURN NULL;
@@ -68501,22 +68857,22 @@ CREATE OR REPLACE FUNCTION "public"."recalc_order_total"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
     AS $$
-DECLARE v_order_id uuid;
+DECLARE
+  v_order_id uuid;
+  v_items_subtotal numeric;
 BEGIN
   v_order_id := COALESCE(NEW.order_id, OLD.order_id);
 
+  -- order_items.subtotal já é o valor da linha (fn_order_items_calc_subtotal + CHECK).
+  SELECT COALESCE(SUM(oi.subtotal), 0)
+    INTO v_items_subtotal
+    FROM public.order_items oi
+   WHERE oi.order_id = v_order_id;
+
   UPDATE public.orders o
-  SET subtotal = COALESCE((
-        SELECT SUM(ROUND(oi.quantity * (oi.unit_price - COALESCE(oi.discount_amount,0) + COALESCE(oi.personalization_cost,0)),2))
-        FROM public.order_items oi
-        WHERE oi.order_id = v_order_id
-      ),0),
+  SET subtotal = v_items_subtotal,
       total = ROUND(
-        COALESCE((
-          SELECT SUM(ROUND(oi.quantity * (oi.unit_price - COALESCE(oi.discount_amount,0) + COALESCE(oi.personalization_cost,0)),2))
-          FROM public.order_items oi
-          WHERE oi.order_id = v_order_id
-        ),0)
+        v_items_subtotal
         - COALESCE(o.discount_amount,0)
         + COALESCE(o.shipping_cost,0)
         + COALESCE(o.tax_amount,0)
@@ -73655,17 +74011,21 @@ BEGIN
 
   SELECT version,status,total INTO _current_version,_prev_status,_prev_total
   FROM public.quotes WHERE id=_quote_id FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Orçamento não encontrado: %',_quote_id USING ERRCODE='P0002'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Or�amento n�o encontrado: %',_quote_id USING ERRCODE='P0002'; END IF;
   IF auth.uid() IS NOT NULL AND _expected_version IS NULL THEN
     RAISE EXCEPTION '_expected_version is required for authenticated updates' USING ERRCODE='22023';
   END IF;
   IF _expected_version IS NOT NULL AND _current_version <> _expected_version THEN
-    RAISE EXCEPTION 'Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.',_current_version,_expected_version USING ERRCODE='40001';
+    RAISE EXCEPTION 'Conflito de vers�o: or�amento foi modificado por outro usu�rio (vers�o atual: %, vers�o esperada: %). Recarregue e tente novamente.',_current_version,_expected_version USING ERRCODE='40001';
   END IF;
   IF EXISTS (
     SELECT 1 FROM unnest(_removed_ids) rid
     WHERE NOT EXISTS (SELECT 1 FROM public.quote_items qi WHERE qi.id=rid AND qi.quote_id=_quote_id)
   ) THEN RAISE EXCEPTION 'Removed item id does not belong to this quote' USING ERRCODE='22023'; END IF;
+
+  IF auth.uid() IS NOT NULL THEN
+    PERFORM public.fn_quote_assert_server_price(_items);
+  END IF;
 
   UPDATE public.quotes SET
     client_id=coalesce(nullif(_quote_patch->>'client_id',''),client_id::text)::uuid,
@@ -73674,7 +74034,9 @@ BEGIN
     client_email=coalesce(_quote_patch->>'client_email',client_email),
     client_phone=coalesce(_quote_patch->>'client_phone',client_phone),
     client_company=coalesce(_quote_patch->>'client_company',client_company),
-    client_cnpj=coalesce(_quote_patch->>'client_cnpj',client_cnpj),
+    client_cnpj=CASE WHEN _quote_patch ? 'client_cnpj'
+                     THEN nullif(_quote_patch->>'client_cnpj','')
+                     ELSE client_cnpj END,
     status=coalesce(_quote_patch->>'status',status),
     shipping_type=coalesce(_quote_patch->>'shipping_type',shipping_type),
     shipping_cost=coalesce((_quote_patch->>'shipping_cost')::numeric,shipping_cost),
@@ -73866,7 +74228,7 @@ BEGIN
   IF _updated_quote.version=_current_version THEN
     UPDATE public.quotes SET version=_current_version+1,updated_at=now()
     WHERE id=_quote_id AND version=_current_version RETURNING * INTO _updated_quote;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Conflito de versão durante atualização dos itens' USING ERRCODE='40001'; END IF;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Conflito de vers�o durante atualiza��o dos itens' USING ERRCODE='40001'; END IF;
   END IF;
   IF _updated_quote.version <> _current_version+1 THEN
     RAISE EXCEPTION 'Version must advance exactly once per transaction' USING ERRCODE='40001';
@@ -73879,7 +74241,7 @@ BEGIN
       _desc := format('Status alterado de "%s" para "%s" no %s',_prev_status,_updated_quote.status,_updated_quote.quote_number);
     ELSE
       _action := 'updated';
-      _desc := format('Orçamento %s editado (total: R$ %s)',_updated_quote.quote_number,_updated_quote.total);
+      _desc := format('Or�amento %s editado (total: R$ %s)',_updated_quote.quote_number,_updated_quote.total);
     END IF;
     INSERT INTO public.quote_history (quote_id,user_id,action,description,metadata)
     VALUES (_quote_id,_actor_id,_action,_desc,jsonb_build_object(
@@ -80822,6 +81184,7 @@ CREATE TABLE IF NOT EXISTS "public"."generated_mockups" (
     "client_name" "text",
     "logo_rotation" numeric DEFAULT 0,
     "logo_scale" numeric DEFAULT 100,
+    "deleted_at" timestamp with time zone,
     CONSTRAINT "valid_approval_status" CHECK (("approval_status" = ANY (ARRAY['pending'::"text", 'approved_internal'::"text", 'approved_client'::"text", 'rejected'::"text"])))
 );
 
@@ -82258,6 +82621,22 @@ COMMENT ON TABLE "public"."magazine_public_view_events_2027_02" IS 'Partição m
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_2027_03" (
+    "id" bigint DEFAULT "nextval"('"public"."magazine_public_view_events_id_seq"'::"regclass") NOT NULL,
+    "magazine_id" "uuid" NOT NULL,
+    "token_hash" "text" NOT NULL,
+    "ip_hash" "text" NOT NULL,
+    "user_agent_hash" "text",
+    "referer_host" "text",
+    "page_index" integer,
+    "session_id" "text",
+    "viewed_at" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."magazine_public_view_events_2027_03" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."magazine_public_view_events_default" (
     "id" bigint DEFAULT "nextval"('"public"."magazine_public_view_events_id_seq"'::"regclass") NOT NULL,
     "magazine_id" "uuid" NOT NULL,
@@ -83576,7 +83955,7 @@ CREATE TABLE IF NOT EXISTS "public"."order_items" (
     "production_notes" "text",
     "updated_at" timestamp with time zone DEFAULT "now"(),
     CONSTRAINT "order_items_qty_pos" CHECK (("quantity" > 0)),
-    CONSTRAINT "order_items_subtotal_match" CHECK (("subtotal" = "round"((("quantity")::numeric * (("unit_price" - COALESCE("discount_amount", (0)::numeric)) + COALESCE("personalization_cost", (0)::numeric))), 2))),
+    CONSTRAINT "order_items_subtotal_match" CHECK (("subtotal" = "round"((((("quantity")::numeric * "unit_price") + COALESCE("personalization_cost", (0)::numeric)) - COALESCE("discount_amount", (0)::numeric)), 2))),
     CONSTRAINT "order_items_unit_price_nonneg" CHECK (("unit_price" >= (0)::numeric)),
     CONSTRAINT "order_items_valid_production_status" CHECK (("production_status" = ANY (ARRAY['pending'::"text", 'in_production'::"text", 'completed'::"text", 'quality_check'::"text", 'approved'::"text"])))
 );
@@ -98438,6 +98817,10 @@ ALTER TABLE ONLY "public"."magazine_public_view_events" ATTACH PARTITION "public
 
 
 
+ALTER TABLE ONLY "public"."magazine_public_view_events" ATTACH PARTITION "public"."magazine_public_view_events_2027_03" FOR VALUES FROM ('2027-03-01 00:00:00+00') TO ('2027-04-01 00:00:00+00');
+
+
+
 ALTER TABLE ONLY "public"."magazine_public_view_events" ATTACH PARTITION "public"."magazine_public_view_events_default" DEFAULT;
 
 
@@ -99766,6 +100149,11 @@ ALTER TABLE ONLY "public"."magazine_public_view_events_2027_01"
 
 ALTER TABLE ONLY "public"."magazine_public_view_events_2027_02"
     ADD CONSTRAINT "magazine_public_view_events_2027_02_pkey" PRIMARY KEY ("id", "viewed_at");
+
+
+
+ALTER TABLE ONLY "public"."magazine_public_view_events_2027_03"
+    ADD CONSTRAINT "magazine_public_view_events_2027_03_pkey" PRIMARY KEY ("id", "viewed_at");
 
 
 
@@ -102769,6 +103157,10 @@ CREATE INDEX "idx_generated_mockups_approved_by_user_id" ON "public"."generated_
 
 
 
+CREATE INDEX "idx_generated_mockups_client_created" ON "public"."generated_mockups" USING "btree" ("client_id", "created_at" DESC);
+
+
+
 CREATE INDEX "idx_generated_mockups_job_id" ON "public"."generated_mockups" USING "btree" ("job_id");
 
 
@@ -104511,6 +104903,14 @@ CREATE INDEX "magazine_public_view_events_2027_02_token_hash_viewed_at_idx" ON "
 
 
 
+CREATE INDEX "magazine_public_view_events_2027_03_magazine_id_idx" ON "public"."magazine_public_view_events_2027_03" USING "btree" ("magazine_id");
+
+
+
+CREATE INDEX "magazine_public_view_events_2027_03_token_hash_viewed_at_idx" ON "public"."magazine_public_view_events_2027_03" USING "btree" ("token_hash", "viewed_at" DESC);
+
+
+
 CREATE INDEX "magazine_public_view_events_default_magazine_id_idx" ON "public"."magazine_public_view_events_default" USING "btree" ("magazine_id");
 
 
@@ -104948,6 +105348,18 @@ ALTER INDEX "public"."magazine_public_view_events_pkey" ATTACH PARTITION "public
 
 
 ALTER INDEX "public"."idx_mag_view_events_token_hash" ATTACH PARTITION "public"."magazine_public_view_events_2027_02_token_hash_viewed_at_idx";
+
+
+
+ALTER INDEX "public"."idx_magazine_pub_view_events_magazine_id" ATTACH PARTITION "public"."magazine_public_view_events_2027_03_magazine_id_idx";
+
+
+
+ALTER INDEX "public"."magazine_public_view_events_pkey" ATTACH PARTITION "public"."magazine_public_view_events_2027_03_pkey";
+
+
+
+ALTER INDEX "public"."idx_mag_view_events_token_hash" ATTACH PARTITION "public"."magazine_public_view_events_2027_03_token_hash_viewed_at_idx";
 
 
 
@@ -105553,6 +105965,10 @@ CREATE OR REPLACE TRIGGER "trg_audit_profiles" AFTER INSERT OR DELETE OR UPDATE 
 
 
 
+CREATE OR REPLACE TRIGGER "trg_audit_quote_items" AFTER INSERT OR DELETE OR UPDATE ON "public"."quote_items" FOR EACH ROW EXECUTE FUNCTION "public"."fn_audit_row_change"();
+
+
+
 CREATE OR REPLACE TRIGGER "trg_audit_quotes" AFTER INSERT OR DELETE OR UPDATE ON "public"."quotes" FOR EACH ROW EXECUTE FUNCTION "public"."fn_audit_row_change"();
 
 
@@ -105864,6 +106280,10 @@ CREATE OR REPLACE TRIGGER "trg_gerar_nome_variante" BEFORE INSERT ON "public"."p
 
 
 
+CREATE OR REPLACE TRIGGER "trg_gm_guard_approval" BEFORE INSERT OR UPDATE ON "public"."generated_mockups" FOR EACH ROW EXECUTE FUNCTION "public"."fn_generated_mockups_guard_approval"();
+
+
+
 CREATE OR REPLACE TRIGGER "trg_gm_update_job_progress" AFTER INSERT ON "public"."generated_mockups" FOR EACH ROW EXECUTE FUNCTION "public"."update_mockup_job_progress"();
 
 
@@ -105952,7 +106372,11 @@ CREATE OR REPLACE TRIGGER "trg_log_mockup_prompt_change" BEFORE UPDATE ON "publi
 
 
 
-CREATE OR REPLACE TRIGGER "trg_log_price_change" AFTER UPDATE ON "public"."product_variants" FOR EACH ROW EXECUTE FUNCTION "public"."fn_log_price_change"();
+CREATE OR REPLACE TRIGGER "trg_log_price_change" AFTER UPDATE ON "public"."product_variants" FOR EACH ROW WHEN (("old"."updated_at" IS DISTINCT FROM "new"."updated_at")) EXECUTE FUNCTION "public"."fn_log_price_change"();
+
+
+
+CREATE OR REPLACE TRIGGER "trg_log_price_change_products" AFTER UPDATE OF "sale_price", "cost_price" ON "public"."products" FOR EACH ROW EXECUTE FUNCTION "public"."fn_log_price_change"();
 
 
 
@@ -106326,6 +106750,10 @@ CREATE OR REPLACE TRIGGER "trg_quote_items_parent_immutable" BEFORE INSERT OR DE
 
 
 CREATE CONSTRAINT TRIGGER "trg_quote_personalizations_discount_integrity_deferred" AFTER INSERT OR DELETE OR UPDATE ON "public"."quote_item_personalizations" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."fn_deferred_quote_discount_integrity"();
+
+
+
+CREATE OR REPLACE TRIGGER "trg_quotes_block_delete_protected" BEFORE DELETE ON "public"."quotes" FOR EACH ROW EXECUTE FUNCTION "public"."fn_quotes_block_delete_protected"();
 
 
 
@@ -106757,6 +107185,14 @@ CREATE OR REPLACE TRIGGER "trg_user_orgs_updated_at" BEFORE UPDATE ON "public"."
 
 
 
+CREATE OR REPLACE TRIGGER "trg_user_roles_audit" AFTER INSERT OR DELETE OR UPDATE ON "public"."user_roles" FOR EACH ROW EXECUTE FUNCTION "public"."audit_user_role_changes"();
+
+
+
+CREATE OR REPLACE TRIGGER "trg_user_roles_auto_revoke_mcp" AFTER DELETE OR UPDATE OF "role" ON "public"."user_roles" FOR EACH ROW EXECUTE FUNCTION "public"."trg_auto_revoke_mcp_on_role_loss"();
+
+
+
 CREATE OR REPLACE TRIGGER "trg_validate_approval_token_status" BEFORE INSERT OR UPDATE ON "public"."quote_approval_tokens" FOR EACH ROW EXECUTE FUNCTION "public"."validate_status_fields"();
 
 
@@ -106973,7 +107409,7 @@ ALTER TABLE ONLY "public"."ai_function_routing"
 
 
 ALTER TABLE ONLY "public"."ai_function_routing"
-    ADD CONSTRAINT "ai_function_routing_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "ai_function_routing_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -106983,12 +107419,12 @@ ALTER TABLE ONLY "public"."ai_models"
 
 
 ALTER TABLE ONLY "public"."ai_providers"
-    ADD CONSTRAINT "ai_providers_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "ai_providers_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
 ALTER TABLE ONLY "public"."ai_providers"
-    ADD CONSTRAINT "ai_providers_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "ai_providers_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107003,12 +107439,12 @@ ALTER TABLE ONLY "public"."ai_routing_decisions"
 
 
 ALTER TABLE ONLY "public"."ai_routing_decisions"
-    ADD CONSTRAINT "ai_routing_decisions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "ai_routing_decisions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
 ALTER TABLE ONLY "public"."ai_usage_logs"
-    ADD CONSTRAINT "ai_usage_logs_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "ai_usage_logs_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107038,7 +107474,7 @@ ALTER TABLE ONLY "public"."attribute_equivalences"
 
 
 ALTER TABLE ONLY "public"."attribute_equivalences"
-    ADD CONSTRAINT "attribute_equivalences_verified_by_fkey" FOREIGN KEY ("verified_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "attribute_equivalences_verified_by_fkey" FOREIGN KEY ("verified_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107073,7 +107509,7 @@ ALTER TABLE ONLY "public"."catalog_analytics"
 
 
 ALTER TABLE ONLY "public"."categories"
-    ADD CONSTRAINT "categories_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "categories_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107088,7 +107524,7 @@ ALTER TABLE ONLY "public"."categories"
 
 
 ALTER TABLE ONLY "public"."categories"
-    ADD CONSTRAINT "categories_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "categories_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107463,7 +107899,7 @@ ALTER TABLE ONLY "public"."generated_mockups"
 
 
 ALTER TABLE ONLY "public"."geo_allowed_countries"
-    ADD CONSTRAINT "geo_allowed_countries_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "geo_allowed_countries_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107528,7 +107964,7 @@ ALTER TABLE ONLY "public"."kit_comments"
 
 
 ALTER TABLE ONLY "public"."kit_component_enrichment_raw"
-    ADD CONSTRAINT "kit_component_enrichment_raw_imported_by_fkey" FOREIGN KEY ("imported_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "kit_component_enrichment_raw_imported_by_fkey" FOREIGN KEY ("imported_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107583,7 +108019,7 @@ ALTER TABLE ONLY "public"."kit_component_padronizacao"
 
 
 ALTER TABLE ONLY "public"."kit_component_padronizacao"
-    ADD CONSTRAINT "kit_component_padronizacao_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "kit_component_padronizacao_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107903,7 +108339,7 @@ ALTER TABLE ONLY "public"."order_items"
 
 
 ALTER TABLE ONLY "public"."orders"
-    ADD CONSTRAINT "orders_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "orders_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -107928,12 +108364,12 @@ ALTER TABLE ONLY "public"."packagings"
 
 
 ALTER TABLE ONLY "public"."password_reset_requests"
-    ADD CONSTRAINT "password_reset_requests_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "password_reset_requests_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
 ALTER TABLE ONLY "public"."password_reset_requests"
-    ADD CONSTRAINT "password_reset_requests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "password_reset_requests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
 
 
@@ -108038,7 +108474,7 @@ ALTER TABLE ONLY "public"."product_customization_prices"
 
 
 ALTER TABLE ONLY "public"."product_deactivation_requests"
-    ADD CONSTRAINT "product_deactivation_requests_approved_by_fkey" FOREIGN KEY ("approved_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "product_deactivation_requests_approved_by_fkey" FOREIGN KEY ("approved_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -108048,12 +108484,12 @@ ALTER TABLE ONLY "public"."product_deactivation_requests"
 
 
 ALTER TABLE ONLY "public"."product_deactivation_requests"
-    ADD CONSTRAINT "product_deactivation_requests_rejected_by_fkey" FOREIGN KEY ("rejected_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "product_deactivation_requests_rejected_by_fkey" FOREIGN KEY ("rejected_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
 ALTER TABLE ONLY "public"."product_deactivation_requests"
-    ADD CONSTRAINT "product_deactivation_requests_requested_by_fkey" FOREIGN KEY ("requested_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "product_deactivation_requests_requested_by_fkey" FOREIGN KEY ("requested_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -108908,7 +109344,7 @@ ALTER TABLE ONLY "public"."user_favorites"
 
 
 ALTER TABLE ONLY "public"."user_ip_allowlist"
-    ADD CONSTRAINT "user_ip_allowlist_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id");
+    ADD CONSTRAINT "user_ip_allowlist_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -110144,7 +110580,7 @@ CREATE POLICY "admin_only" ON "public"."webhook_delivery_locks" TO "authenticate
 
 
 
-CREATE POLICY "admin_read_price_history" ON "public"."price_history" FOR SELECT USING (("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'dev'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'supervisor'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'manager'::"public"."app_role")));
+CREATE POLICY "admin_read_price_history" ON "public"."price_history" FOR SELECT TO "authenticated" USING (("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'dev'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'supervisor'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'manager'::"public"."app_role")));
 
 
 
@@ -110741,6 +111177,14 @@ ALTER TABLE "public"."catalog_analytics" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "catalog_analytics_read" ON "public"."catalog_analytics" FOR SELECT TO "authenticated" USING (("public"."is_manager_or_admin"() OR (( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")));
+
+
+
+CREATE POLICY "catalog_read_price_history" ON "public"."price_history" FOR SELECT TO "authenticated", "anon" USING ((("change_type")::"text" = 'manual_adjustment'::"text"));
+
+
+
+COMMENT ON POLICY "catalog_read_price_history" ON "public"."price_history" IS 'Catálogo vê só linhas de preço de venda (manual_adjustment), cujo JSON não contém custo. Linhas de custo (cost_update) ficam restritas a admin via admin_read_price_history.';
 
 
 
@@ -111892,13 +112336,11 @@ CREATE POLICY "magazine_duplicate_requests_service_all" ON "public"."magazine_du
 ALTER TABLE "public"."magazine_items" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "magazine_items_via_owner_or_org" ON "public"."magazine_items" TO "authenticated" USING ((EXISTS ( SELECT 1
+CREATE POLICY "magazine_items_select_owner_or_org" ON "public"."magazine_items" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM "public"."magazines" "m"
-  WHERE (("m"."id" = "magazine_items"."magazine_id") AND (("m"."owner_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) OR (("m"."organization_id" IS NOT NULL) AND (EXISTS ( SELECT 1
+  WHERE (("m"."id" = "magazine_items"."magazine_id") AND (("m"."owner_id" = ( SELECT "auth"."uid"() AS "uid")) OR "public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role") OR (("m"."organization_id" IS NOT NULL) AND (EXISTS ( SELECT 1
            FROM "public"."organization_members" "om"
-          WHERE (("om"."organization_id" = "m"."organization_id") AND ("om"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))))))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM "public"."magazines" "m"
-  WHERE (("m"."id" = "magazine_items"."magazine_id") AND ("m"."owner_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))));
+          WHERE (("om"."organization_id" = "m"."organization_id") AND ("om"."user_id" = ( SELECT "auth"."uid"() AS "uid")))))))))));
 
 
 
@@ -111930,6 +112372,9 @@ ALTER TABLE "public"."magazine_public_view_events_2027_01" ENABLE ROW LEVEL SECU
 
 
 ALTER TABLE "public"."magazine_public_view_events_2027_02" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."magazine_public_view_events_2027_03" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."magazine_public_view_events_default" ENABLE ROW LEVEL SECURITY;
@@ -111968,21 +112413,9 @@ ALTER TABLE "public"."magazine_view_rollup_watermark" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."magazines" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "magazines_delete" ON "public"."magazines" FOR DELETE TO "authenticated" USING (("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR ("owner_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))));
-
-
-
-CREATE POLICY "magazines_insert" ON "public"."magazines" FOR INSERT TO "authenticated" WITH CHECK (("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR ("owner_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))));
-
-
-
 CREATE POLICY "magazines_select" ON "public"."magazines" FOR SELECT TO "authenticated" USING (("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR (("owner_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) AND ("deleted_at" IS NULL)) OR (("organization_id" IS NOT NULL) AND ("deleted_at" IS NULL) AND (EXISTS ( SELECT 1
    FROM "public"."organization_members" "om"
   WHERE (("om"."organization_id" = "magazines"."organization_id") AND ("om"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))))));
-
-
-
-CREATE POLICY "magazines_update" ON "public"."magazines" FOR UPDATE TO "authenticated" USING (("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR (("owner_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) AND ("deleted_at" IS NULL)))) WITH CHECK (("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR ("owner_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))));
 
 
 
@@ -112017,10 +112450,6 @@ CREATE POLICY "mal_delete_admin" ON "public"."mockup_approval_links" FOR DELETE 
 CREATE POLICY "mal_insert_own_jobs" ON "public"."mockup_approval_links" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
    FROM "public"."mockup_generation_jobs" "j"
   WHERE (("j"."id" = "mockup_approval_links"."job_id") AND ("j"."user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))));
-
-
-
-CREATE POLICY "mal_public_select_active" ON "public"."mockup_approval_links" FOR SELECT TO "anon" USING (("is_active" = true));
 
 
 
@@ -114797,6 +115226,12 @@ CREATE POLICY "view_events_read" ON "public"."magazine_public_view_events_2027_0
 
 
 
+CREATE POLICY "view_events_read" ON "public"."magazine_public_view_events_2027_03" FOR SELECT TO "authenticated" USING (("public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role") OR (EXISTS ( SELECT 1
+   FROM "public"."magazines" "m"
+  WHERE (("m"."id" = "magazine_public_view_events_2027_03"."magazine_id") AND ("m"."owner_id" = ( SELECT "auth"."uid"() AS "uid")))))));
+
+
+
 CREATE POLICY "view_events_read" ON "public"."magazine_public_view_events_default" FOR SELECT TO "authenticated" USING (("public"."has_role"(( SELECT "auth"."uid"() AS "uid"), 'admin'::"public"."app_role") OR (EXISTS ( SELECT 1
    FROM "public"."magazines" "m"
   WHERE (("m"."id" = "magazine_public_view_events_default"."magazine_id") AND ("m"."owner_id" = ( SELECT "auth"."uid"() AS "uid")))))));
@@ -114836,6 +115271,10 @@ CREATE POLICY "view_events_service_all" ON "public"."magazine_public_view_events
 
 
 CREATE POLICY "view_events_service_all" ON "public"."magazine_public_view_events_2027_02" TO "service_role" USING (true) WITH CHECK (true);
+
+
+
+CREATE POLICY "view_events_service_all" ON "public"."magazine_public_view_events_2027_03" TO "service_role" USING (true) WITH CHECK (true);
 
 
 
@@ -115044,6 +115483,10 @@ ALTER PUBLICATION "supabase_realtime" OWNER TO "postgres";
 
 
 
+ALTER PUBLICATION "supabase_realtime" ADD TABLE ONLY "public"."custom_kits";
+
+
+
 ALTER PUBLICATION "supabase_realtime" ADD TABLE ONLY "public"."device_login_notifications";
 
 
@@ -115068,11 +115511,23 @@ ALTER PUBLICATION "supabase_realtime" ADD TABLE ONLY "public"."orders";
 
 
 
+ALTER PUBLICATION "supabase_realtime" ADD TABLE ONLY "public"."product_views";
+
+
+
 ALTER PUBLICATION "supabase_realtime" ADD TABLE ONLY "public"."quote_items";
 
 
 
 ALTER PUBLICATION "supabase_realtime" ADD TABLE ONLY "public"."quotes";
+
+
+
+ALTER PUBLICATION "supabase_realtime" ADD TABLE ONLY "public"."search_analytics";
+
+
+
+ALTER PUBLICATION "supabase_realtime" ADD TABLE ONLY "public"."user_notification_preferences";
 
 
 
@@ -117307,7 +117762,7 @@ GRANT ALL ON FUNCTION "public"."fn_calculate_health_score"() TO "anon";
 
 
 
-GRANT ALL ON FUNCTION "public"."fn_calculate_kit_dimensions"("p_kit_id" "uuid") TO "anon";
+REVOKE ALL ON FUNCTION "public"."fn_calculate_kit_dimensions"("p_kit_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_calculate_kit_dimensions"("p_kit_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_calculate_kit_dimensions"("p_kit_id" "uuid") TO "service_role";
 
@@ -117422,7 +117877,6 @@ GRANT ALL ON FUNCTION "public"."fn_check_geo_access"("p_country_code" "text") TO
 REVOKE ALL ON FUNCTION "public"."fn_check_item_fits"("p_packaging_id" "uuid", "p_product_id" "uuid", "p_current_used_liters" numeric) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_check_item_fits"("p_packaging_id" "uuid", "p_product_id" "uuid", "p_current_used_liters" numeric) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_check_item_fits"("p_packaging_id" "uuid", "p_product_id" "uuid", "p_current_used_liters" numeric) TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_check_item_fits"("p_packaging_id" "uuid", "p_product_id" "uuid", "p_current_used_liters" numeric) TO "anon";
 
 
 
@@ -118037,6 +118491,11 @@ GRANT ALL ON FUNCTION "public"."fn_generate_market_insights_cache"("p_user_id" "
 
 REVOKE ALL ON FUNCTION "public"."fn_generate_trends_insights"("p_user_id" "uuid", "p_days" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_generate_trends_insights"("p_user_id" "uuid", "p_days" integer) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_generated_mockups_guard_approval"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_generated_mockups_guard_approval"() TO "service_role";
 
 
 
@@ -118796,7 +119255,6 @@ GRANT ALL ON FUNCTION "public"."fn_log_login_attempt"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."fn_log_price_change"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_log_price_change"() TO "service_role";
-GRANT ALL ON FUNCTION "public"."fn_log_price_change"() TO "authenticated";
 
 
 
@@ -119416,6 +119874,11 @@ GRANT ALL ON FUNCTION "public"."fn_quote_items_calc_subtotal"() TO "authenticate
 
 
 
+GRANT ALL ON FUNCTION "public"."fn_quotes_block_delete_protected"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_quotes_block_delete_protected"() TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_quotes_calc_real_values"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_quotes_calc_real_values"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_quotes_calc_real_values"() TO "authenticated";
@@ -119638,6 +120101,12 @@ GRANT ALL ON FUNCTION "public"."fn_resync_product_media"("p_product_ids" "uuid"[
 
 REVOKE ALL ON FUNCTION "public"."fn_resync_product_physical_all"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_resync_product_physical_all"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_revoke_sessions_on_deactivate"("_user_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_revoke_sessions_on_deactivate"("_user_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_revoke_sessions_on_deactivate"("_user_id" "uuid") TO "service_role";
 
 
 
@@ -120248,6 +120717,7 @@ GRANT ALL ON FUNCTION "public"."fn_standardize_variant"("p_raw_id" "uuid") TO "a
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_super_filtro"("p_search_term" "text", "p_category_slug" "text", "p_category_id" "uuid", "p_brands" "text"[], "p_only_in_stock" boolean, "p_min_price" numeric, "p_max_price" numeric, "p_target_audiences" "text"[], "p_is_kit" boolean, "p_is_textil" boolean, "p_is_thermal" boolean, "p_has_gift_box" boolean, "p_material_groups" "text"[], "p_technique_groups" "text"[], "p_color_groups" "text"[], "p_date_slugs" "text"[], "p_endomarketing" boolean, "p_limit" integer, "p_offset" integer, "p_sort" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_super_filtro"("p_search_term" "text", "p_category_slug" "text", "p_category_id" "uuid", "p_brands" "text"[], "p_only_in_stock" boolean, "p_min_price" numeric, "p_max_price" numeric, "p_target_audiences" "text"[], "p_is_kit" boolean, "p_is_textil" boolean, "p_is_thermal" boolean, "p_has_gift_box" boolean, "p_material_groups" "text"[], "p_technique_groups" "text"[], "p_color_groups" "text"[], "p_date_slugs" "text"[], "p_endomarketing" boolean, "p_limit" integer, "p_offset" integer, "p_sort" "text") TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_super_filtro"("p_search_term" "text", "p_category_slug" "text", "p_category_id" "uuid", "p_brands" "text"[], "p_only_in_stock" boolean, "p_min_price" numeric, "p_max_price" numeric, "p_target_audiences" "text"[], "p_is_kit" boolean, "p_is_textil" boolean, "p_is_thermal" boolean, "p_has_gift_box" boolean, "p_material_groups" "text"[], "p_technique_groups" "text"[], "p_color_groups" "text"[], "p_date_slugs" "text"[], "p_endomarketing" boolean, "p_limit" integer, "p_offset" integer, "p_sort" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_super_filtro"("p_search_term" "text", "p_category_slug" "text", "p_category_id" "uuid", "p_brands" "text"[], "p_only_in_stock" boolean, "p_min_price" numeric, "p_max_price" numeric, "p_target_audiences" "text"[], "p_is_kit" boolean, "p_is_textil" boolean, "p_is_thermal" boolean, "p_has_gift_box" boolean, "p_material_groups" "text"[], "p_technique_groups" "text"[], "p_color_groups" "text"[], "p_date_slugs" "text"[], "p_endomarketing" boolean, "p_limit" integer, "p_offset" integer, "p_sort" "text") TO "service_role";
@@ -122271,8 +122741,6 @@ GRANT ALL ON FUNCTION "public"."m_to_cm"("p_m" numeric) TO "service_role";
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_add_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_items" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_add_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_items" "jsonb") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."magazine_add_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_items" "jsonb") TO "service_role";
 
 
 
@@ -122315,8 +122783,6 @@ GRANT ALL ON FUNCTION "public"."magazine_create_v2"("p_organization_id" "uuid", 
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_duplicate_atomic"("p_source_magazine_id" "uuid", "p_title" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_duplicate_atomic"("p_source_magazine_id" "uuid", "p_title" "text") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."magazine_duplicate_atomic"("p_source_magazine_id" "uuid", "p_title" "text") TO "service_role";
 
 
 
@@ -122345,8 +122811,8 @@ REVOKE ALL ON FUNCTION "public"."magazine_items_guard_v2"() FROM PUBLIC;
 
 
 
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magazines" TO "authenticated";
-GRANT ALL ON TABLE "public"."magazines" TO "service_role";
+GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."magazines" TO "authenticated";
+GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."magazines" TO "service_role";
 
 
 
@@ -122359,8 +122825,6 @@ REVOKE ALL ON FUNCTION "public"."magazine_page_order_remove_items_v2"("p_page_or
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_publish_atomic"("p_magazine_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_publish_atomic"("p_magazine_id" "uuid") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."magazine_publish_atomic"("p_magazine_id" "uuid") TO "service_role";
 
 
 
@@ -122377,8 +122841,6 @@ GRANT ALL ON FUNCTION "public"."magazine_reactivate_v2"("p_magazine_id" "uuid", 
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_remove_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_item_ids" "uuid"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_remove_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_item_ids" "uuid"[]) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."magazine_remove_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_item_ids" "uuid"[]) TO "service_role";
 
 
 
@@ -122389,8 +122851,6 @@ GRANT ALL ON FUNCTION "public"."magazine_remove_items_v2"("p_magazine_id" "uuid"
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_reorder_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_ordered_item_ids" "uuid"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_reorder_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_ordered_item_ids" "uuid"[]) TO "authenticated";
-GRANT ALL ON FUNCTION "public"."magazine_reorder_items_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_ordered_item_ids" "uuid"[]) TO "service_role";
 
 
 
@@ -122430,8 +122890,6 @@ GRANT ALL ON FUNCTION "public"."magazine_update_item_v2"("p_magazine_id" "uuid",
 
 
 REVOKE ALL ON FUNCTION "public"."magazine_update_metadata_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_patch" "jsonb") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."magazine_update_metadata_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_patch" "jsonb") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."magazine_update_metadata_atomic"("p_magazine_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_patch" "jsonb") TO "service_role";
 
 
 
@@ -123246,7 +123704,6 @@ GRANT ALL ON FUNCTION "public"."strip_html"("input_text" "text") TO "service_rol
 
 
 REVOKE ALL ON FUNCTION "public"."submit_quote_response"("_token" "text", "_response" "text", "_response_notes" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."submit_quote_response"("_token" "text", "_response" "text", "_response_notes" "text") TO "anon";
 GRANT ALL ON FUNCTION "public"."submit_quote_response"("_token" "text", "_response" "text", "_response_notes" "text") TO "service_role";
 
 
@@ -123690,7 +124147,6 @@ GRANT ALL ON FUNCTION "public"."voice_command_audit"() TO "service_role";
 
 
 REVOKE ALL ON FUNCTION "public"."zapp_catalog_stats"() FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."zapp_catalog_stats"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."zapp_catalog_stats"() TO "service_role";
 
 
@@ -124581,8 +125037,68 @@ GRANT ALL ON SEQUENCE "public"."ingestion_run_log_id_seq" TO "service_role";
 
 
 
-GRANT SELECT,INSERT,DELETE,MAINTAIN,UPDATE ON TABLE "public"."integration_credentials" TO "authenticated";
+GRANT INSERT,DELETE,MAINTAIN,UPDATE ON TABLE "public"."integration_credentials" TO "authenticated";
 GRANT ALL ON TABLE "public"."integration_credentials" TO "service_role";
+
+
+
+GRANT SELECT("id") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("provider") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("secret_name") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("description") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("credential_type") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("metadata") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("is_active") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("expires_at") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("created_by") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("created_at") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("updated_at") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("notes") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("updated_by") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("masked_suffix") ON TABLE "public"."integration_credentials" TO "authenticated";
+
+
+
+GRANT SELECT("length") ON TABLE "public"."integration_credentials" TO "authenticated";
 
 
 
@@ -124752,8 +125268,8 @@ GRANT ALL ON TABLE "public"."magazine_duplicate_requests" TO "service_role";
 
 
 
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."magazine_items" TO "authenticated";
-GRANT ALL ON TABLE "public"."magazine_items" TO "service_role";
+GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."magazine_items" TO "authenticated";
+GRANT SELECT,REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."magazine_items" TO "service_role";
 
 
 
@@ -124802,6 +125318,10 @@ GRANT ALL ON TABLE "public"."magazine_public_view_events_2027_01" TO "service_ro
 
 
 GRANT ALL ON TABLE "public"."magazine_public_view_events_2027_02" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."magazine_public_view_events_2027_03" TO "service_role";
 
 
 
@@ -125231,6 +125751,22 @@ GRANT ALL ON SEQUENCE "public"."pipeline_run_log_id_seq" TO "service_role";
 GRANT MAINTAIN ON TABLE "public"."price_history" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."price_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."price_history" TO "service_role";
+
+
+
+GRANT SELECT("variant_id") ON TABLE "public"."price_history" TO "anon";
+
+
+
+GRANT SELECT("change_type") ON TABLE "public"."price_history" TO "anon";
+
+
+
+GRANT SELECT("new_values") ON TABLE "public"."price_history" TO "anon";
+
+
+
+GRANT SELECT("changed_at") ON TABLE "public"."price_history" TO "anon";
 
 
 

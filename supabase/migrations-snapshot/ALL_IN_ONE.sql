@@ -1,7 +1,7 @@
 -- ==============================================================
 -- ALL_IN_ONE.sql — snapshot concatenado de supabase/migrations/
--- Gerado em: 2026-11-30T09:45:33.816Z
--- Total de arquivos: 3156
+-- Gerado em: 2026-12-04T13:10:16.453Z
+-- Total de arquivos: 3187
 -- Ordem: alfabética (mesmo critério do Supabase CLI)
 -- Uso: APENAS auditoria/leitura. NÃO aplicar direto no banco.
 -- SSOT continua sendo os arquivos individuais em supabase/migrations/.
@@ -248896,6 +248896,7 @@ $postcondition$;
 -- depois desta migration NÃO herda mais EXECUTE automático nesta função.
 --
 -- Ver docs/E17_SECDEF_ANON_2026-09-16.md para as 11 decisões completas.
+-- Rollback: supabase/rollbacks/20260916200000_rollback.sql
 
 DO $precondition$
 BEGIN
@@ -248982,6 +248983,7 @@ $postcondition$;
 -- levantamento completo e a nota sobre a migration 20260716000055 (sweep
 -- dinâmico, nunca aplicada, que resolveria o lint rls_enabled_no_policy da
 -- Supabase de forma complementar — decisão separada, fora desta migration).
+-- Rollback: supabase/rollbacks/20260916201000_rollback.sql
 
 DO $precondition$
 BEGIN
@@ -253184,6 +253186,7 @@ DROP FUNCTION IF EXISTS public.fn_sync_primary_image_url();
 
 -- >>> BEGIN 20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql >>>
 -- Agente 3 (Integridade de Dados/Storage) — incidente 2026-10-13
+-- Rollback: supabase/rollbacks/20261013180500_rollback.sql
 --
 -- *** PENDENTE DE APLICAÇÃO ***
 -- Escrita, evidenciada (contagens + DDL em
@@ -258241,12 +258244,13 @@ GRANT EXECUTE ON FUNCTION public.get_sitemap_public(integer, integer) TO anon;
 -- Correção: mesma lógica, executada como dono (SECURITY DEFINER) com
 -- search_path fixo. Função de trigger não é invocável via RPC; REVOKE por
 -- hardening.
+-- Rollback: supabase/rollbacks/20261111222500_rollback.sql
 
 CREATE OR REPLACE FUNCTION public.touch_seller_cart_on_item_change()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO pg_catalog, public
+SET search_path TO pg_catalog, public, pg_temp
 AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
@@ -267881,143 +267885,6 @@ CREATE POLICY "Users can upload their own mockup assets" ON storage.objects
   );
 -- <<< END 20261128130000_rls_initplan_policies_restantes.sql <<<
 
--- >>> BEGIN 20261128140000_price_history_trigger_and_read_access.sql >>>
--- Migration: 20261128140000_price_history_trigger_and_read_access
--- Histórico de preços: religa o trigger e libera leitura para o catálogo.
---
--- DIAGNÓSTICO (medido em produção, projeto doufsxqlfjyuvxuezpln):
---   1. O trigger `trg_log_price_change` em `product_variants` chama
---      `fn_log_price_change()`, que é um STUB: o corpo é apenas `RETURN NEW;`.
---      Nada é gravado em `price_history`.
---   2. `product_price_history` foi dropada em 20260326160831 ("migrated to
---      price_history"), mas nenhum consumidor foi migrado — `price_history`
---      ficou órfã.
---   3. A única policy de SELECT em `price_history` é `admin_read_price_history`
---      (admin/dev/supervisor/manager). Consultas com a chave anon retornam:
---        {"code":"42501","message":"permission denied for table price_history"}
---      ou seja, nem GRANT de tabela existe para anon/authenticated.
---
--- O QUE ESTA MIGRATION FAZ:
---   A. Reescreve `fn_log_price_change()` para registrar de fato cada alteração
---      de preço/custo, respeitando o CHECK `chk_change_type` da tabela.
---   B. Cria a policy de leitura do catálogo (anon + authenticated), expondo
---      SOMENTE as colunas que o front usa via `v_price_history_safe`
---      (price_history continua com RLS habilitada).
---   C. Garante os GRANTs de SELECT para anon/authenticated na tabela e na view.
---
--- Não altera nenhuma coluna, nenhum dado existente e é idempotente.
-
-BEGIN;
-
--- ---------------------------------------------------------------------------
--- A. Trigger real de histórico de preço
--- ---------------------------------------------------------------------------
--- `product_variants` NÃO tem colunas de preço próprias (só `product_id`, `sku`,
--- `name`, `stock_quantity`, ...). O preço de venda mora em `products.sale_price`
--- e o custo em `products.cost_price`. O writer canônico de preço de venda é
--- `recalculate_sale_prices` / `fn_calculate_sale_price`. Por isso o trigger é
--- recriado em `products`, onde a alteração realmente acontece.
---
--- Mantemos `fn_log_price_change()` como TRIGGER em `product_variants` (para não
--- quebrar o trigger existente) mas implementando o registro com o preço herdado
--- do produto-pai, de forma que uma troca de custo/reajuste gere a linha.
-
-CREATE OR REPLACE FUNCTION public.fn_log_price_change()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path TO 'public'
-AS $fn$
-DECLARE
-  v_change_type text;
-  v_old_price   numeric;
-  v_new_price   numeric;
-BEGIN
-  IF TG_TABLE_NAME = 'products' THEN
-    -- Alteração de preço de venda ou de custo no produto-pai.
-    IF NEW.sale_price IS NOT DISTINCT FROM OLD.sale_price
-       AND NEW.cost_price IS NOT DISTINCT FROM OLD.cost_price THEN
-      RETURN NEW;
-    END IF;
-
-    v_change_type := CASE
-      WHEN NEW.sale_price IS DISTINCT FROM OLD.sale_price THEN 'manual_adjustment'
-      ELSE 'cost_update'
-    END;
-    v_old_price := COALESCE(OLD.sale_price, OLD.cost_price);
-    v_new_price := COALESCE(NEW.sale_price, NEW.cost_price);
-
-    INSERT INTO public.price_history (
-      variant_id, change_type, old_values, new_values, change_reason, changed_by, source
-    )
-    SELECT
-      pv.id,
-      v_change_type,
-      jsonb_build_object('price', v_old_price, 'cost', OLD.cost_price,
-                         'sale_price', OLD.sale_price),
-      jsonb_build_object('price', v_new_price, 'cost', NEW.cost_price,
-                         'sale_price', NEW.sale_price),
-      'Alteração em products.' || CASE WHEN v_change_type = 'cost_update'
-                                       THEN 'cost_price' ELSE 'sale_price' END,
-      auth.uid(),
-      'trigger'
-    FROM public.product_variants pv
-    WHERE pv.product_id = NEW.id;
-
-  ELSE
-    -- Alteração direta na variante (ex.: stock/campos). Sem coluna de preço
-    -- na própria linha, nada de preço muda aqui; mantém o retorno.
-    RETURN NEW;
-  END IF;
-
-  RETURN NEW;
-END;
-$fn$;
-
-COMMENT ON FUNCTION public.fn_log_price_change() IS
-  'Registra alterações de preço/custo em price_history. Válido como trigger em products (grava por variante) e em product_variants (no-op, pois a variante não tem coluna de preço).';
-
--- Trigger no produto-pai, onde o preço de fato muda.
-DROP TRIGGER IF EXISTS trg_log_price_change_products ON public.products;
-CREATE TRIGGER trg_log_price_change_products
-  AFTER UPDATE OF sale_price, cost_price ON public.products
-  FOR EACH ROW
-  EXECUTE FUNCTION public.fn_log_price_change();
-
--- O trigger antigo em product_variants chamava a função com corpo de trigger
--- em outra tabela; recriado apontando para a mesma função (branch ELSE).
-DROP TRIGGER IF EXISTS trg_log_price_change ON public.product_variants;
-CREATE TRIGGER trg_log_price_change
-  AFTER UPDATE ON public.product_variants
-  FOR EACH ROW
-  WHEN (OLD.updated_at IS DISTINCT FROM NEW.updated_at)
-  EXECUTE FUNCTION public.fn_log_price_change();
-
--- ---------------------------------------------------------------------------
--- B. Leitura do catálogo
--- ---------------------------------------------------------------------------
-DROP POLICY IF EXISTS "catalog_read_price_history" ON public.price_history;
-CREATE POLICY "catalog_read_price_history"
-  ON public.price_history
-  FOR SELECT
-  TO anon, authenticated
-  USING (true);
-
-COMMENT ON POLICY "catalog_read_price_history" ON public.price_history IS
-  'Catálogo precisa mostrar a evolução do preço no PDP. O JSONB cru fica restrito a admin via admin_read_price_history; o front consome v_price_history_safe.';
-
--- ---------------------------------------------------------------------------
--- C. GRANTs (a causa do 42501 em produção)
--- ---------------------------------------------------------------------------
-GRANT SELECT ON TABLE public.price_history TO anon, authenticated;
-GRANT SELECT ON TABLE public.v_price_history_safe TO anon, authenticated;
-
-REVOKE ALL ON FUNCTION public.fn_log_price_change() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.fn_log_price_change() TO authenticated, service_role;
-
-COMMIT;
--- <<< END 20261128140000_price_history_trigger_and_read_access.sql <<<
-
 -- >>> BEGIN 20261128211500_mirror_mcp_kv_vault_search_path.sql >>>
 ﻿-- Migration: 20261128211500_mirror_mcp_kv_vault_search_path
 -- P-11 / E12 - espelha no repo o estado REAL das funcoes mcp_kv_* em producao.
@@ -268895,3 +268762,4053 @@ BEGIN
 END
 $postcondition$;
 -- <<< END 20261129030000_remove_pg_temp_mcp_kv.sql <<<
+
+-- >>> BEGIN 20261129040000_guarda_admin_rpc_analytics.sql >>>
+-- ============================================================================
+-- fix_version: 20261129040000_guarda_admin_rpc_analytics
+-- Rollback: supabase/rollbacks/20261129040000_rollback.sql
+-- approved-by: adm01-debug
+--
+-- RECONCILIACAO (2026-12-01): o DDL desta migration ja esta em producao —
+-- as 6 funcoes tem a guarda `is_admin()` (conferido em pg_proc), aplicada
+-- fora do ledger. Este arquivo e idempotente ("ja protegida" -> CONTINUE) e o
+-- apply via db-apply-migration.yml so registra a versao em schema_migrations.
+-- Trabalho original: PR #4250 (outra sessao), recriado em branch propria.
+--
+-- SINTOMA MEDIDO: o job live do `supabase-linter-gate` voltou a rodar em
+-- 2026-11-29 (estava disabled_manually desde 14/11) e reprovou
+-- `check-lint-0029-drift.mjs` com 16 funcoes SECURITY DEFINER fora da
+-- allowlist. 8 sao `fn_admin_*` (ja chamam is_admin + RAISE) e 1 e
+-- `fn_dev_ops_infra_telemetry` (ja exige is_dev). As 6 abaixo nao tinham
+-- NENHUMA checagem de papel.
+--
+-- ESTADO CONFERIDO EM PRODUCAO (pg_proc / aclexplode / sonda REST):
+--   - todas tem search_path fixo (sem risco P03 de pg_temp);
+--   - nenhuma concede EXECUTE a PUBLIC nem a anon (401 medido);
+--   - mas qualquer usuario `authenticated` - inclusive conta de cliente final
+--     criada no site - executava telemetria de custo, KPI de margem por
+--     fornecedor, previsao de ruptura e cenarios what-if, sem filtro de
+--     organizacao.
+--
+-- ESCOPO: as 6 funcoes viram LANGUAGE sql com a mesma assinatura e o mesmo
+-- corpo, agora protegidas por `is_admin()`. Nenhum grant, search_path ou
+-- assinatura alterado; chamada de admin continua identica.
+-- ============================================================================
+
+DO $guard$
+DECLARE
+  v_sigs text[] := ARRAY[
+    'public.fn_ema_coverage_stats()',
+    'public.fn_ema_kpi_by_level(boolean)',
+    'public.fn_ruptura_forecast_7_15_30()',
+    'public.fn_supplier_risk_breakdown(boolean)',
+    'public.fn_variant_sparkline(uuid, integer)',
+    'public.fn_whatif_scenario(numeric, text, uuid)'
+  ];
+  v_sig    text;
+  v_oid    oid;
+  v_src    text;
+  v_header text;
+  v_newdef text;
+BEGIN
+  FOREACH v_sig IN ARRAY v_sigs LOOP
+    v_oid := to_regprocedure(v_sig);
+
+    IF v_oid IS NULL THEN
+      RAISE NOTICE 'ignorada (nao existe): %', v_sig;
+      CONTINUE;
+    END IF;
+
+    v_src := (SELECT prosrc FROM pg_proc WHERE oid = v_oid);
+
+    IF position('is_admin' in v_src) > 0 THEN
+      RAISE NOTICE 'ja protegida: %', v_sig;
+      CONTINUE;
+    END IF;
+
+    IF position('RETURN QUERY' in v_src) > 0 THEN
+      RAISE NOTICE 'ja convertida para wrapper: %', v_sig;
+      CONTINUE;
+    END IF;
+
+    v_header := replace(pg_get_functiondef(v_oid), 'LANGUAGE sql', 'LANGUAGE plpgsql');
+
+    -- Troca apenas a linha "AS $tag$" ate o "$tag$" final pelo wrapper plpgsql.
+    v_newdef := regexp_replace(
+      v_header,
+      'AS\s+\$([a-zA-Z_]*)\$.*\$[a-zA-Z_]*\$\s*$',
+      E'AS $wrap$\nBEGIN\n  IF NOT public.is_admin() THEN\n    RAISE EXCEPTION \'acesso negado: funcao analitica requer papel admin\'\n      USING ERRCODE = \'42501\';\n  END IF;\n  RETURN QUERY\n' || regexp_replace(v_src, ';\s*$', '') || E';\nEND;\n$wrap$',
+      's'
+    );
+
+    IF v_newdef = v_header THEN
+      RAISE EXCEPTION 'nao foi possivel reescrever o corpo de %', v_sig;
+    END IF;
+
+
+    EXECUTE v_newdef;
+    RAISE NOTICE 'guarda aplicada: %', v_sig;
+  END LOOP;
+END
+$guard$;
+
+-- ---------------------------------------------------------------------------
+-- Post-check: guarda presente e superficie inalterada.
+-- ---------------------------------------------------------------------------
+DO $verify$
+DECLARE
+  v_sig text;
+  v_n   int := 0;
+  v_oid oid;
+BEGIN
+  FOREACH v_sig IN ARRAY ARRAY[
+      'public.fn_ema_coverage_stats()',
+      'public.fn_ema_kpi_by_level(boolean)',
+      'public.fn_ruptura_forecast_7_15_30()',
+      'public.fn_supplier_risk_breakdown(boolean)',
+      'public.fn_variant_sparkline(uuid, integer)',
+      'public.fn_whatif_scenario(numeric, text, uuid)']
+  LOOP
+    v_oid := to_regprocedure(v_sig);
+    IF v_oid IS NULL THEN CONTINUE; END IF;
+
+    IF position('is_admin' in pg_get_functiondef(v_oid)) = 0 THEN
+      RAISE EXCEPTION 'guarda ausente em %', v_sig;
+    END IF;
+    IF has_function_privilege('anon', v_oid, 'EXECUTE') THEN
+      RAISE EXCEPTION 'anon passou a ter EXECUTE em % (superficie ampliada)', v_sig;
+    END IF;
+    IF (SELECT proconfig FROM pg_proc WHERE oid = v_oid) IS NULL THEN
+      RAISE EXCEPTION 'search_path foi perdido em %', v_sig;
+    END IF;
+    v_n := v_n + 1;
+  END LOOP;
+
+  RAISE NOTICE 'OK: % funcoes analiticas com guarda admin, search_path intacto e anon bloqueado', v_n;
+END
+$verify$;
+
+-- <<< END 20261129040000_guarda_admin_rpc_analytics.sql <<<
+
+-- >>> BEGIN 20261130011644_fix_select_self_reference_catalog_policies.sql >>>
+-- Migration: 20261130011644_fix_select_self_reference_catalog_policies
+-- Corrige predicado tautologico nas policies de SELECT de 3 tabelas de catalogo.
+--
+-- Causa: qual era
+--   organization_id IN (SELECT <tabela>.organization_id FROM profiles WHERE profiles.id = auth.uid())
+-- O SELECT interno projeta a coluna da PROPRIA linha da tabela externa (no
+-- "<tabela>.organization_id"), nao a organizacao do profile. Resultado: para
+-- qualquer usuario autenticado com profile, o subselect sempre devolve o
+-- organization_id da linha que esta sendo avaliada, tornando "IN (...)"
+-- sempre verdadeiro. Qualquer authenticated le o catalogo de QUALQUER
+-- organizacao (vazamento cross-tenant de leitura). Achado na auditoria
+-- tecnica de 2026-11-28 (docs/AUDITORIA-TECNICA-2026-11-28.md:105).
+--
+-- As policies de INSERT/UPDATE/DELETE destas mesmas tabelas ja usam
+-- is_org_owner_or_admin(organization_id) (correto, confirmado em produção em
+-- 2026-11-30) -- so o SELECT ficou com o predicado antigo.
+--
+-- Fix: troca pelo helper ja usado para leitura por membro da org no mesmo
+-- padrao de category_relationships/color_equivalences/color_nuances/
+-- material_groups/tags/variation_types/variation_values:
+--   user_belongs_to_org(organization_id)
+--
+-- material_types NAO entra aqui: sua policy de SELECT (material_types_public_read)
+-- e "true" para {anon,authenticated} de proposito (catalogo publico), não usa
+-- o predicado tautologico.
+--
+-- Rollback: supabase/rollbacks/20261130011644_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificacao pos-apply (deve retornar 3 linhas, todas com qual = 'user_belongs_to_org(organization_id)'):
+--   SELECT tablename, policyname, qual FROM pg_policies
+--   WHERE policyname IN ('attribute_definitions_select_policy','attribute_groups_select_policy','mv_select');
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- TRAVA DE SEGURANÇA ACRESCENTADA EM 2026-12-02 — LEIA ANTES DE APLICAR
+--
+-- Esta migration, aplicada com o estado de dados de hoje, TIRA a leitura de
+-- catálogo de 72 dos 86 usuários. Eu (sessão de 2026-12-02) a tinha resgatado
+-- da PR #4252 olhando só o SQL, sem olhar o dado — erro meu. O dono havia
+-- fechado a #4252 em 2026-12-01 exatamente por isso.
+--
+-- Medido em produção (doufsxqlfjyuvxuezpln) em 2026-12-02:
+--   profiles ....................................... 86
+--   com vínculo em user_organizations ............... 18  (72 fora)
+--   com profiles.organization_id preenchido ......... 14  (72 nulos)
+--   organizações ..................................... 1
+--
+-- Ou seja: OS DOIS predicados candidatos quebram os mesmos 72 usuários. A
+-- policy tautológica é o único motivo pelo qual eles leem o catálogo hoje —
+-- justamente porque é tautológica, todos veem tudo. Isto não é problema de
+-- SQL: é problema de dado. Há uma organização e 72 de 86 usuários sem vínculo
+-- nenhum com ela.
+--
+-- E o backfill NÃO é decisão de quem escreve a migration: 37 policies em 13
+-- tabelas leem user_organizations (medido), então inserir 72 filiações
+-- alargaria acesso muito além destas 3 tabelas de catálogo.
+--
+-- Por isso o bloco abaixo ABORTA a aplicação enquanto o dado não for
+-- resolvido. Não é comentário: é precondição executável. No dia em que o
+-- vínculo existir, ela deixa passar sozinha, sem precisar editar nada.
+-- ─────────────────────────────────────────────────────────────────────────────
+
+DO $trava_regressao_de_acesso$
+DECLARE
+  v_profiles integer;
+  v_com_vinculo integer;
+  v_sem_vinculo integer;
+BEGIN
+  SELECT count(*) INTO v_profiles FROM public.profiles;
+  SELECT count(*) INTO v_com_vinculo
+    FROM public.profiles p
+   WHERE EXISTS (SELECT 1 FROM public.user_organizations uo WHERE uo.user_id = p.user_id);
+  v_sem_vinculo := v_profiles - v_com_vinculo;
+
+  IF v_sem_vinculo > 0 THEN
+    RAISE EXCEPTION
+      E'Aplicação abortada para não causar regressão de acesso.\n'
+      '% de % perfis NÃO têm vínculo em user_organizations, e o predicado novo '
+      '(user_belongs_to_org) depende dele: eles perderiam a leitura de '
+      'attribute_definitions, attribute_groups e material_variations.\n'
+      'Resolva o vínculo primeiro (decisão do dono: 37 policies em 13 tabelas leem '
+      'user_organizations, então filiar usuário alarga acesso além destas 3 tabelas) '
+      'e só depois aplique esta migration. Nada foi alterado.',
+      v_sem_vinculo, v_profiles
+      USING ERRCODE = 'raise_exception';
+  END IF;
+END;
+$trava_regressao_de_acesso$;
+
+DROP POLICY IF EXISTS "attribute_definitions_select_policy" ON public.attribute_definitions;
+CREATE POLICY "attribute_definitions_select_policy" ON public.attribute_definitions
+  FOR SELECT
+  TO public
+  USING (user_belongs_to_org(organization_id));
+
+DROP POLICY IF EXISTS "attribute_groups_select_policy" ON public.attribute_groups;
+CREATE POLICY "attribute_groups_select_policy" ON public.attribute_groups
+  FOR SELECT
+  TO public
+  USING (user_belongs_to_org(organization_id));
+
+DROP POLICY IF EXISTS "mv_select" ON public.material_variations;
+CREATE POLICY "mv_select" ON public.material_variations
+  FOR SELECT
+  TO public
+  USING (user_belongs_to_org(organization_id));
+
+-- <<< END 20261130011644_fix_select_self_reference_catalog_policies.sql <<<
+
+-- >>> BEGIN 20261130013904_fn_quote_assert_server_price.sql >>>
+-- Migration: 20261130013904_fn_quote_assert_server_price
+-- Valida no servidor o unit_price de itens de orçamento normal (não-kit)
+-- contra o catálogo, mesmo padrão já aceito para orçamentos de kit.
+--
+-- Causa: create_quote_transactional grava unit_price/subtotal de
+-- quote_items direto do JSON enviado pelo navegador
+-- (coalesce((_item->>'unit_price')::numeric, 0)), sem conferir contra
+-- products.sale_price. Um payload adulterado ou um carrinho com preço
+-- desatualizado grava orçamento com preço abaixo do catálogo. O trigger
+-- trg_quotes_recalc_from_items (fn_quotes_recalc_subtotal_from_items) já
+-- recalcula subtotal/total de quotes a partir dos quote_items após o
+-- insert -- então total e subtotal ficam consistentes ENTRE SI -- mas
+-- nenhum dos dois é conferido contra o preço real do catálogo. Mesma
+-- classe de problema que a PR #4215 corrigiu para create_kit_quote_transactional
+-- (fn_kit_quote_assert_server_price), que nunca foi estendida ao fluxo
+-- normal de orçamento (o que esta migration faz).
+--
+-- fn_quote_assert_server_price(_items) valida item a item: produto
+-- existente, ativo, não deletado, com preço, e unit_price enviado igual
+-- ao catálogo em centavos. Divergência levanta 23514 nomeando o item.
+-- Desconto por linha continua suportado via discount_percentage/
+-- discount_amount (colunas próprias de quote_items), não por alterar
+-- unit_price -- mesma convenção que o kit já usa.
+--
+-- create_quote_with_discount_approval_transactional chama
+-- create_quote_transactional internamente, então também passa a validar.
+--
+-- A chamada só roda quando _uid IS NOT NULL (usuário autenticado via
+-- PostgREST/RPC) -- preserva o comentário já existente na função sobre
+-- "chamadas internas sem auth.uid() preservam os IDs explícitos e
+-- continuam sujeitas ao contexto/RLS do chamador".
+--
+-- Itens sem product_id (linha manual/texto livre) não são validados: não
+-- há preço de catálogo contra o que conferir.
+--
+-- Rollback: supabase/rollbacks/20261130013904_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pos-apply:
+--   SELECT proname FROM pg_proc WHERE proname = 'fn_quote_assert_server_price';
+--   -- deve existir; INSERT de orçamento com unit_price divergente do
+--   -- catálogo deve falhar com SQLSTATE 23514.
+
+CREATE OR REPLACE FUNCTION public.fn_quote_assert_server_price(_items jsonb)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+AS $function$
+DECLARE
+  _item jsonb;
+  _product_id uuid;
+  _server_price numeric;
+  _active boolean;
+  _deleted boolean;
+  _payload_unit numeric;
+BEGIN
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb))
+  LOOP
+    _product_id := nullif(_item->>'product_id', '')::uuid;
+
+    -- Linha manual/texto livre (sem produto do catálogo): nada a conferir.
+    IF _product_id IS NULL THEN
+      CONTINUE;
+    END IF;
+
+    SELECT p.sale_price, p.is_active, p.is_deleted
+    INTO _server_price, _active, _deleted
+    FROM public.products p
+    WHERE p.id = _product_id;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Produto "%" não existe mais no catálogo; revise o orçamento antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _active IS NOT TRUE OR _deleted IS TRUE THEN
+      RAISE EXCEPTION 'Produto "%" não está mais ativo no catálogo; revise o orçamento antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _server_price IS NULL THEN
+      RAISE EXCEPTION 'Produto "%" está sem preço de venda no catálogo; revise o orçamento antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    _payload_unit := coalesce((_item->>'unit_price')::numeric, 0);
+
+    IF round(_payload_unit * 100) <> round(_server_price * 100) THEN
+      RAISE EXCEPTION 'O preço de "%" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+        coalesce(_item->>'product_name', _product_id::text), _payload_unit, _server_price
+        USING ERRCODE = '23514';
+    END IF;
+  END LOOP;
+END;
+$function$;
+
+-- Grants: mesmo padrão de fn_kit_quote_assert_server_price (20261128220000).
+-- SECURITY DEFINER sem REVOKE deixaria EXECUTE para PUBLIC por padrão.
+REVOKE ALL ON FUNCTION public.fn_quote_assert_server_price(jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.fn_quote_assert_server_price(jsonb) FROM anon;
+GRANT EXECUTE ON FUNCTION public.fn_quote_assert_server_price(jsonb) TO authenticated, service_role;
+
+COMMENT ON FUNCTION public.fn_quote_assert_server_price(jsonb) IS
+  'Valida no servidor o unit_price de itens de orçamento normal contra products.sale_price (em centavos). Levanta 23514 nomeando o item em divergência. Chamada por create_quote_transactional antes de qualquer insert.';
+
+
+CREATE OR REPLACE FUNCTION public.create_quote_transactional(_quote jsonb, _items jsonb)
+ RETURNS quotes
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  _new_quote    public.quotes;
+  _new_quote_id uuid;
+  _item         jsonb;
+  _pers         jsonb;
+  _new_item_id  uuid;
+  _actor_id     uuid;
+  _variant_id   uuid;
+  _product_id   uuid;
+  _selection_valid boolean;
+  _uid          uuid := auth.uid();
+  _org_id       uuid := nullif(_quote->>'organization_id', '')::uuid;
+  _seller_id    uuid := nullif(_quote->>'seller_id', '')::uuid;
+BEGIN
+  IF jsonb_typeof(coalesce(_quote, '{}'::jsonb)) <> 'object' THEN
+    RAISE EXCEPTION '_quote must be a JSON object' USING ERRCODE = '22023';
+  END IF;
+  IF jsonb_typeof(coalesce(_items, '[]'::jsonb)) <> 'array' THEN
+    RAISE EXCEPTION '_items must be a JSON array' USING ERRCODE = '22023';
+  END IF;
+  -- Usuários autenticados só podem usar uma organização à qual pertencem.
+  -- Chamadas internas sem auth.uid() preservam os IDs explícitos e continuam
+  -- sujeitas ao contexto/RLS do chamador porque a função é SECURITY INVOKER.
+  IF _uid IS NOT NULL THEN
+    IF _org_id IS NULL OR NOT public.user_is_org_member(_org_id) THEN
+      SELECT uo.organization_id
+      INTO _org_id
+      FROM public.user_organizations uo
+      WHERE uo.user_id = _uid
+      ORDER BY uo.created_at ASC, uo.organization_id ASC
+      LIMIT 1;
+    END IF;
+
+    IF _seller_id IS NULL THEN
+      _seller_id := _uid;
+    END IF;
+  END IF;
+
+  IF _org_id IS NULL THEN
+    RAISE EXCEPTION 'Não foi possível determinar a organização do orçamento: usuário sem organização vinculada.'
+      USING ERRCODE = '23502';
+  END IF;
+
+  -- P0: preço conferido contra o catálogo antes de qualquer escrita. Recusa
+  -- aqui aborta a transação, então nenhum orçamento parcial fica gravado.
+  -- Só para chamadas autenticadas via RPC (mesma guarda do bloco acima) --
+  -- chamadas internas sem auth.uid() continuam sujeitas ao contexto/RLS do
+  -- chamador, como já documentado.
+  IF _uid IS NOT NULL THEN
+    PERFORM public.fn_quote_assert_server_price(_items);
+  END IF;
+
+  INSERT INTO public.quotes (
+    quote_number, client_id, contact_id,
+    client_name, client_email, client_phone, client_company, client_cnpj,
+    seller_id, created_by, organization_id, status,
+    subtotal, discount_percent, discount_amount, total, negotiation_markup_percent,
+    payment_method, payment_terms, delivery_time, shipping_type, shipping_cost,
+    freight_plan, freight_mix_mode, show_freight_plan_to_client,
+    notes, internal_notes, valid_until
+  )
+  VALUES (
+    coalesce(_quote->>'quote_number', ''),
+    nullif(_quote->>'client_id', '')::uuid,
+    nullif(_quote->>'contact_id', '')::uuid,
+    coalesce(_quote->>'client_name', ''),
+    _quote->>'client_email',
+    _quote->>'client_phone',
+    _quote->>'client_company',
+    nullif(_quote->>'client_cnpj', ''),
+    _seller_id,
+    coalesce(_uid, _seller_id),
+    _org_id,
+    coalesce(_quote->>'status', 'draft'),
+    coalesce((_quote->>'subtotal')::numeric, 0),
+    coalesce((_quote->>'discount_percent')::numeric, 0),
+    coalesce((_quote->>'discount_amount')::numeric, 0),
+    coalesce((_quote->>'total')::numeric, 0),
+    coalesce((_quote->>'negotiation_markup_percent')::numeric, 0),
+    _quote->>'payment_method',
+    _quote->>'payment_terms',
+    _quote->>'delivery_time',
+    _quote->>'shipping_type',
+    coalesce((_quote->>'shipping_cost')::numeric, 0),
+    CASE WHEN _quote ? 'freight_plan' THEN nullif(_quote->>'freight_plan', '')::jsonb END,
+    nullif(_quote->>'freight_mix_mode', ''),
+    coalesce((_quote->>'show_freight_plan_to_client')::boolean, false),
+    _quote->>'notes',
+    _quote->>'internal_notes',
+    nullif(_quote->>'valid_until', '')::date
+  )
+  RETURNING * INTO _new_quote;
+
+  _new_quote_id := _new_quote.id;
+
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb))
+  LOOP
+    IF jsonb_typeof(_item) <> 'object' THEN
+      RAISE EXCEPTION 'Each quote item must be a JSON object' USING ERRCODE = '22023';
+    END IF;
+
+    _product_id := nullif(_item->>'product_id', '')::uuid;
+    _selection_valid := false;
+    -- GUARD: identidade explícita; nunca inferir variante por SKU/cor. Linhas
+    -- novas só aceitam produto/variante ativos. A FK mantém a identidade;
+    -- endurecimento contra reassociação de product_id requer FK composta separada.
+    _variant_id := nullif(_item->>'product_variant_id', '')::uuid;
+    IF _variant_id IS NOT NULL THEN
+      SELECT true INTO _selection_valid FROM public.product_variants v
+      JOIN public.products p ON p.id=v.product_id
+      WHERE v.id=_variant_id AND v.product_id=_product_id AND v.is_active
+        AND p.is_active AND NOT coalesce(p.is_deleted,false) AND p.deleted_at IS NULL
+      ;
+      IF NOT coalesce(_selection_valid,false) THEN
+        RAISE EXCEPTION 'Selected variant is inactive or does not belong to an active quoted product'
+          USING ERRCODE = '23503';
+      END IF;
+    ELSIF _product_id IS NOT NULL THEN
+      SELECT true INTO _selection_valid FROM public.products p
+      WHERE p.id=_product_id AND p.is_active
+        AND NOT coalesce(p.is_deleted,false) AND p.deleted_at IS NULL
+      ;
+      IF NOT coalesce(_selection_valid,false) THEN
+        RAISE EXCEPTION 'Selected product is inactive or deleted' USING ERRCODE='23503';
+      END IF;
+    END IF;
+    IF _item ? 'artwork_urls' THEN
+      IF jsonb_typeof(_item->'artwork_urls') <> 'array' OR jsonb_array_length(_item->'artwork_urls') > 20
+         OR EXISTS (SELECT 1 FROM jsonb_array_elements(_item->'artwork_urls') e
+           WHERE jsonb_typeof(e)<>'string' OR length(trim(both '"' from e::text))>2048 OR trim(both '"' from e::text) ~ '[[:space:]]') THEN
+        RAISE EXCEPTION 'artwork_urls must contain at most 20 safe strings' USING ERRCODE='22023';
+      END IF;
+    END IF;
+    IF _item ? 'mockup_urls' THEN
+      IF jsonb_typeof(_item->'mockup_urls') <> 'array' OR jsonb_array_length(_item->'mockup_urls') > 20
+         OR EXISTS (SELECT 1 FROM jsonb_array_elements(_item->'mockup_urls') e
+           WHERE jsonb_typeof(e)<>'string' OR length(trim(both '"' from e::text))>2048 OR trim(both '"' from e::text) ~ '[[:space:]]') THEN
+        RAISE EXCEPTION 'mockup_urls must contain at most 20 safe strings' USING ERRCODE='22023';
+      END IF;
+    END IF;
+    IF _item ? 'personalizations' THEN
+      IF jsonb_typeof(_item->'personalizations') <> 'array' THEN
+        RAISE EXCEPTION 'personalizations must be a JSON array' USING ERRCODE='22023';
+      END IF;
+      IF EXISTS (SELECT 1 FROM jsonb_array_elements(_item->'personalizations') p WHERE jsonb_typeof(p)<>'object') THEN
+        RAISE EXCEPTION 'Each personalization must be a JSON object' USING ERRCODE='22023';
+      END IF;
+    END IF;
+
+    INSERT INTO public.quote_items (
+      quote_id, product_id, product_name, product_description, product_sku, product_image_url,
+      has_personalization, personalization_config, personalization_cost,
+      mockup_urls, artwork_urls, quantity, unit_price, subtotal,
+      discount_percentage, discount_amount,
+      color_name, color_hex, size_code, gender,
+      sort_order, notes, kit_group_id, kit_name,
+      price_confirmed_at, price_updated_at, price_freshness_threshold_days,
+      bitrix_product_id, selected_packaging_id, selected_packaging_name,
+      selected_packaging_unit_cost, product_variant_id
+    )
+    VALUES (
+      _new_quote_id,
+      _product_id,
+      _item->>'product_name',
+      _item->>'product_description',
+      _item->>'product_sku',
+      _item->>'product_image_url',
+      coalesce((_item->>'has_personalization')::boolean,false),
+      _item->'personalization_config',
+      coalesce((_item->>'personalization_cost')::numeric,0),
+      coalesce(_item->'mockup_urls','[]'::jsonb),
+      coalesce(_item->'artwork_urls','[]'::jsonb),
+      coalesce((_item->>'quantity')::integer, 0),
+      coalesce((_item->>'unit_price')::numeric, 0),
+      coalesce((_item->>'subtotal')::numeric, 0),
+      coalesce((_item->>'discount_percentage')::numeric, 0),
+      coalesce((_item->>'discount_amount')::numeric, 0),
+      _item->>'color_name',
+      _item->>'color_hex',
+      nullif(_item->>'size_code', ''),
+      nullif(_item->>'gender', ''),
+      coalesce((_item->>'sort_order')::integer, 0),
+      _item->>'notes',
+      nullif(_item->>'kit_group_id', '')::uuid,
+      nullif(_item->>'kit_name', ''),
+      nullif(_item->>'price_confirmed_at', '')::timestamptz,
+      nullif(_item->>'price_updated_at', '')::timestamptz,
+      coalesce(nullif(_item->>'price_freshness_threshold_days', '')::integer, 60),
+      nullif(_item->>'bitrix_product_id', ''),
+      nullif(_item->>'selected_packaging_id','')::uuid,
+      _item->>'selected_packaging_name',
+      nullif(_item->>'selected_packaging_unit_cost','')::numeric,
+      _variant_id
+    )
+    RETURNING id INTO _new_item_id;
+
+    FOR _pers IN
+      SELECT value
+      FROM jsonb_array_elements(coalesce(_item->'personalizations', '[]'::jsonb))
+    LOOP
+      INSERT INTO public.quote_item_personalizations (
+        quote_item_id, technique_id, technique_name,
+        location_code, location_name,
+        personalized_quantity, colors_count, positions_count,
+        area_cm2, width_cm, height_cm,
+        setup_cost, unit_cost, total_cost, notes
+      )
+      VALUES (
+        _new_item_id,
+        nullif(_pers->>'technique_id', '')::uuid,
+        _pers->>'technique_name',
+        _pers->>'location_code',
+        _pers->>'location_name',
+        nullif(_pers->>'personalized_quantity', '')::integer,
+        coalesce((_pers->>'colors_count')::integer, 1),
+        coalesce((_pers->>'positions_count')::integer, 1),
+        nullif(_pers->>'area_cm2', '')::numeric,
+        nullif(_pers->>'width_cm', '')::numeric,
+        nullif(_pers->>'height_cm', '')::numeric,
+        coalesce((_pers->>'setup_cost')::numeric, 0),
+        coalesce((_pers->>'unit_cost')::numeric, 0),
+        coalesce((_pers->>'total_cost')::numeric, 0),
+        _pers->>'notes'
+      );
+    END LOOP;
+  END LOOP;
+
+  SELECT * INTO _new_quote FROM public.quotes WHERE id = _new_quote_id;
+
+  _actor_id := coalesce(_uid, _seller_id);
+  IF _actor_id IS NOT NULL THEN
+    INSERT INTO public.quote_history (quote_id, user_id, action, description, metadata)
+    VALUES (
+      _new_quote_id,
+      _actor_id,
+      'created',
+      format(
+        'Orçamento %s criado com %s item(s) via RPC',
+        _new_quote.quote_number,
+        (SELECT count(*) FROM public.quote_items WHERE quote_id = _new_quote_id)
+      ),
+      jsonb_build_object(
+        'status', _new_quote.status,
+        'subtotal', _new_quote.subtotal,
+        'total', _new_quote.total,
+        'markup', _new_quote.negotiation_markup_percent,
+        'n_items', (SELECT count(*) FROM public.quote_items WHERE quote_id = _new_quote_id)
+      )
+    );
+  END IF;
+
+  RETURN _new_quote;
+END;
+$function$;
+
+-- <<< END 20261130013904_fn_quote_assert_server_price.sql <<<
+
+-- >>> BEGIN 20261130015015_fn_cron_safe_run_surface_failures.sql >>>
+-- Migration: 20261130015015_fn_cron_safe_run_surface_failures
+-- fn_cron_safe_run passa a propagar falha real para cron.job_run_details em
+-- vez de sempre devolver RETURN (sucesso), mesmo quando a query falhou.
+--
+-- Causa: nos blocos WHEN query_canceled e WHEN OTHERS, a funcao faz
+-- RAISE WARNING (so log) e depois RETURN format(...) com o texto do erro.
+-- RETURN sempre marca a chamada como bem-sucedida para quem a invoca --
+-- cron.job_run_details.status fica 'succeeded' mesmo numa falha real, e o
+-- texto do erro so aparece em return_message, que ninguem monitora
+-- ativamente. 62 jobs em cron.job usam esta funcao (achado P0 #31 da
+-- auditoria de 2026-11-28: "60 tarefas agendadas reportam 'ok' mesmo
+-- quando falham").
+--
+-- Fix: troca o RETURN dos dois blocos de erro por RAISE EXCEPTION,
+-- preservando a mesma mensagem ja formatada. cron.job_run_details passa a
+-- registrar 'failed' com essa mensagem. O caso SKIP (lock já em uso por
+-- execução concorrente) NAO muda -- continua RETURN, porque não é falha.
+--
+-- Nao muda o SQL que cada job executa, nem a frequencia de agendamento --
+-- so torna uma falha real visivel em cron.job_run_details em vez de
+-- aparecer como sucesso. pg_cron nao reexecuta automaticamente num job que
+-- falhou (sem retry-on-fail); a proxima execucao segue o cron normal.
+--
+-- Rollback: supabase/rollbacks/20261130015015_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificacao pos-apply:
+--   SELECT fn_cron_safe_run(999999, 'SELECT 1/0', 1000, 'teste');
+--   -- deve levantar excecao (nao retornar string "ERRO: ...").
+--   SELECT status, return_message FROM cron.job_run_details
+--   WHERE command ILIKE '%fn_cron_safe_run%' ORDER BY start_time DESC LIMIT 5;
+--   -- proxima falha real deve aparecer como status='failed'.
+
+CREATE OR REPLACE FUNCTION public.fn_cron_safe_run(p_key bigint, p_sql text, p_timeout_ms integer DEFAULT 45000, p_job_label text DEFAULT 'cron'::text)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+AS $function$
+DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int;
+BEGIN
+  IF NOT pg_try_advisory_xact_lock(p_key) THEN
+    RETURN format('[%s] SKIP: job ainda em execução (lock=%s)', p_job_label, p_key);
+  END IF;
+  EXECUTE format('SET LOCAL statement_timeout = %L', p_timeout_ms || 'ms');
+  EXECUTE p_sql;
+  v_duration_ms := EXTRACT(EPOCH FROM (clock_timestamp() - v_start)) * 1000;
+  RETURN format('[%s] OK: %sms', p_job_label, v_duration_ms);
+EXCEPTION
+  WHEN query_canceled THEN
+    RAISE WARNING 'fn_cron_safe_run [%] TIMEOUT após %ms (limite=%ms)', p_job_label,
+      EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms;
+    RAISE EXCEPTION '[%] TIMEOUT após %ms (limite=%ms)', p_job_label,
+      EXTRACT(EPOCH FROM (clock_timestamp() - v_start))::int * 1000, p_timeout_ms;
+  WHEN OTHERS THEN
+    RAISE WARNING 'fn_cron_safe_run [%] ERRO: %', p_job_label, SQLERRM;
+    RAISE EXCEPTION '[%] ERRO: %', p_job_label, SQLERRM;
+END; $function$;
+
+-- <<< END 20261130015015_fn_cron_safe_run_surface_failures.sql <<<
+
+-- >>> BEGIN 20261130015420_fn_quotes_enforce_transition_matrix.sql >>>
+-- Migration: 20261130015420_fn_quotes_enforce_transition_matrix
+-- Estende fn_quotes_enforce_immutability para validar a matriz completa de
+-- transição de status de orçamento (hoje só approved/converted são
+-- protegidos no banco).
+--
+-- Causa: a função só restringe transição quando OLD.status IN ('approved',
+-- 'converted') -- "IF OLD.status NOT IN ('approved', 'converted') THEN
+-- RETURN NEW; END IF;". Para qualquer outro status de origem (draft,
+-- pending, pending_approval, sent, viewed, rejected, expired, cancelled) a
+-- transição de status nunca é checada no banco -- um UPDATE direto (RPC,
+-- script, SQL manual) pode mover, por exemplo, cancelled -> approved, que
+-- a matriz do front (QUOTE_VALID_TRANSITIONS em
+-- src/lib/quote-status-config.ts) proíbe explicitamente (cancelled: []).
+-- Achado P0 #60 da auditoria de 2026-11-28 ("o banco aceita 54 transições
+-- proibidas"). O próprio front já espera essa guarda no banco: o
+-- comentário de src/lib/quotes/status-transition.ts diz "traduz o erro de
+-- transição do banco (SQLSTATE 23514)".
+--
+-- Fix: replica QUOTE_VALID_TRANSITIONS em SQL e valida qualquer mudança de
+-- status contra ela, para QUALQUER status de origem. A lógica já existente
+-- para approved/converted (bloqueio de mudança de valores durante a
+-- transição, e a lista de transições permitidas a partir desses dois
+-- status) fica EXATAMENTE como estava -- só adiciona a checagem para os
+-- demais 8 status de origem, que hoje não têm nenhuma.
+--
+-- Os bypasses de service_role/auth.uid() IS NULL (migrations, crons, edge
+-- functions com service role) continuam intactos e são checados primeiro.
+--
+-- Rollback: supabase/rollbacks/20261130015420_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pos-apply (como authenticated, sem bypass):
+--   UPDATE quotes SET status = 'approved' WHERE status = 'cancelled' AND id = <algum id>;
+--   -- deve falhar com SQLSTATE 23514 ("Transição de status não permitida: cancelled para approved").
+
+CREATE OR REPLACE FUNCTION public.fn_quotes_enforce_immutability()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  _msg text;
+  _valid_transitions text[];
+BEGIN
+  -- fix_version=2026-07-09-immutability-service-role-bypass ANTI-REGRESSÃO
+  -- Bypass para service_role via JWT claim (PostgREST com JWT token)
+  IF current_setting('request.jwt.claim.role', true) = 'service_role' THEN
+    RETURN NEW;
+  END IF;
+
+  -- NOVO: Bypass para contexto sem usuário autenticado (service_role sem JWT,
+  -- edge functions com service_role_key, execute_sql, migrations, crons).
+  -- auth.uid() IS NULL = indicador robusto de service_role sem JWT.
+  -- O bypass request.jwt.claim.role acima falha quando NULL (NULL='service_role'→FALSE).
+  IF auth.uid() IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF OLD.* IS NOT DISTINCT FROM NEW.* THEN
+    RETURN NEW;
+  END IF;
+
+  IF OLD.status IN ('approved', 'converted') THEN
+    IF OLD.status <> NEW.status THEN
+      IF (OLD.status = 'approved' AND NEW.status IN ('converted', 'expired'))
+         OR (OLD.status = 'converted' AND NEW.status = 'expired') THEN
+        IF (
+          OLD.client_id IS DISTINCT FROM NEW.client_id OR
+          OLD.client_name IS DISTINCT FROM NEW.client_name OR
+          OLD.subtotal IS DISTINCT FROM NEW.subtotal OR
+          OLD.discount_percent IS DISTINCT FROM NEW.discount_percent OR
+          OLD.discount_amount IS DISTINCT FROM NEW.discount_amount OR
+          OLD.total IS DISTINCT FROM NEW.total OR
+          OLD.negotiation_markup_percent IS DISTINCT FROM NEW.negotiation_markup_percent OR
+          OLD.real_subtotal IS DISTINCT FROM NEW.real_subtotal OR
+          OLD.real_discount_percent IS DISTINCT FROM NEW.real_discount_percent OR
+          OLD.shipping_cost IS DISTINCT FROM NEW.shipping_cost OR
+          OLD.tax_amount IS DISTINCT FROM NEW.tax_amount OR
+          OLD.seller_id IS DISTINCT FROM NEW.seller_id OR
+          OLD.created_by IS DISTINCT FROM NEW.created_by OR
+          OLD.assigned_to IS DISTINCT FROM NEW.assigned_to
+        ) THEN
+          _msg := 'Orcamento em status ' || OLD.status ||
+                  ' e imutavel. So a transicao de status e permitida; valores e atribuicoes nao podem mudar. Crie um novo orcamento.';
+          RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
+        END IF;
+        RETURN NEW;
+      ELSE
+        _msg := 'Transicao de status nao permitida: ' || OLD.status || ' para ' || NEW.status ||
+                '. Orcamento em status ' || OLD.status || ' so pode ir para converted ou expired.';
+        RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
+      END IF;
+    END IF;
+
+    _msg := 'Orcamento em status ' || OLD.status ||
+            ' e imutavel. Crie um novo orcamento para alterar valores.';
+    RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
+  END IF;
+
+  -- P0 #60: matriz de transicao para os demais 8 status de origem, que
+  -- antes desta migration nao tinham nenhuma restricao no banco. Espelha
+  -- QUOTE_VALID_TRANSITIONS de src/lib/quote-status-config.ts.
+  IF OLD.status <> NEW.status THEN
+    _valid_transitions := CASE OLD.status
+      WHEN 'draft' THEN ARRAY['pending', 'pending_approval', 'sent', 'cancelled']
+      WHEN 'pending_approval' THEN ARRAY['draft', 'pending', 'cancelled']
+      WHEN 'pending' THEN ARRAY['draft', 'pending_approval', 'sent', 'expired', 'cancelled']
+      WHEN 'sent' THEN ARRAY['approved', 'rejected', 'viewed', 'pending', 'expired', 'cancelled']
+      WHEN 'viewed' THEN ARRAY['approved', 'rejected', 'pending', 'expired', 'cancelled']
+      WHEN 'rejected' THEN ARRAY['draft', 'sent', 'cancelled']
+      WHEN 'expired' THEN ARRAY['draft', 'pending', 'sent', 'cancelled']
+      WHEN 'cancelled' THEN ARRAY[]::text[]
+      ELSE NULL
+    END;
+
+    IF _valid_transitions IS NULL OR NOT (NEW.status = ANY (_valid_transitions)) THEN
+      _msg := 'Transicao de status nao permitida: ' || OLD.status || ' para ' || NEW.status || '.';
+      RAISE EXCEPTION '%', _msg USING ERRCODE = '23514';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+-- <<< END 20261130015420_fn_quotes_enforce_transition_matrix.sql <<<
+
+-- >>> BEGIN 20261130020002_fix_order_items_subtotal_check.sql >>>
+-- Migration: 20261130020002_fix_order_items_subtotal_check
+-- Corrige o CHECK de order_items.subtotal para bater com a fórmula do
+-- trigger que de fato calcula o valor, fechando um 23514 real na
+-- conversão de orçamento em pedido.
+--
+-- Causa: o trigger BEFORE INSERT/UPDATE fn_order_items_calc_subtotal
+-- calcula
+--   subtotal = quantity * unit_price + personalization_cost - discount_amount
+-- (personalization_cost e discount_amount são valores FLAT da linha, não
+-- multiplicados por quantity -- mesma convenção de fn_quotes_recalc_subtotal_from_items
+-- e do comentário em create_quote_transactional: "personalization_cost já
+-- é o total da personalização da linha").
+--
+-- O CHECK order_items_subtotal_match, porém, exige
+--   subtotal = round(quantity * (unit_price - discount_amount + personalization_cost), 2)
+-- que multiplica personalization_cost e discount_amount por quantity.
+--
+-- Para quantity=1 as duas fórmulas coincidem (multiplicar por 1 é
+-- identidade) -- por isso o defeito não aparece em pedidos de 1 unidade.
+-- Para quantity>1 com personalização ou desconto, o valor que o próprio
+-- trigger grava em NEW.subtotal viola o CHECK, e o INSERT feito por
+-- convert_quote_to_order (que copia quote_items.subtotal, recalculado
+-- pelo trigger na mesma fórmula flat) falha com SQLSTATE 23514. Achado P0
+-- #57 da auditoria de 2026-11-28.
+--
+-- Verificado ao vivo nesta sessão: 9 linhas em order_items hoje, 0
+-- violariam o CHECK corrigido (SELECT count(*) FILTER (WHERE subtotal <>
+-- round(quantity*unit_price + personalization_cost - discount_amount, 2))
+-- FROM order_items) -- tabela pequena, sem risco de validação.
+--
+-- Fix: corrige o CHECK para a mesma fórmula do trigger (que é a
+-- convenção usada em todo o domínio de quotes/order_items). Não altera o
+-- trigger, nem convert_quote_to_order, nem nenhum dado existente.
+--
+-- Rollback: supabase/rollbacks/20261130020002_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pos-apply:
+--   INSERT INTO order_items (order_id, product_name, quantity, unit_price, personalization_cost, discount_amount)
+--   VALUES (<order existente>, 'teste', 2, 10, 5, 1);
+--   -- antes: falhava com 23514. depois: subtotal = 2*10 + 5 - 1 = 24, passa.
+
+ALTER TABLE public.order_items
+  DROP CONSTRAINT order_items_subtotal_match;
+
+ALTER TABLE public.order_items
+  ADD CONSTRAINT order_items_subtotal_match
+  CHECK (subtotal = round((quantity::numeric * unit_price) + COALESCE(personalization_cost, 0) - COALESCE(discount_amount, 0), 2));
+
+-- <<< END 20261130020002_fix_order_items_subtotal_check.sql <<<
+
+-- >>> BEGIN 20261201000849_price_history_trigger_and_read_access.sql >>>
+-- Migration: 20261201000849_price_history_trigger_and_read_access
+-- (substitui 20261128140000, nunca aplicada)
+-- Histórico de preços: religa o trigger e libera leitura para o catálogo.
+--
+-- SEGURANÇA (correção sobre 20261128140000): a versão anterior gravava o custo
+-- (`cost`/`cost_price`) no `new_values`/`old_values` de TODA linha e liberava a
+-- tabela inteira para `anon` com `USING (true)` — o front lê `new_values` direto
+-- da tabela (usePriceHistory, PriceSparkline, HistoricalPriceOverlay), então o
+-- custo ficaria público. Agora: linha de preço de venda (`manual_adjustment`)
+-- leva só o preço de venda e é a única visível ao catálogo; linha de custo
+-- (`cost_update`) é gravada à parte e só admin lê (admin_read_price_history).
+-- As 212 linhas históricas (`cost_update`, 2026-02-09) continuam só para admin.
+--
+-- DIAGNÓSTICO (medido em produção, projeto doufsxqlfjyuvxuezpln):
+--   1. O trigger `trg_log_price_change` em `product_variants` chama
+--      `fn_log_price_change()`, que é um STUB: o corpo é apenas `RETURN NEW;`.
+--      Nada é gravado em `price_history`.
+--   2. `product_price_history` foi dropada em 20260326160831 ("migrated to
+--      price_history"), mas nenhum consumidor foi migrado — `price_history`
+--      ficou órfã.
+--   3. A única policy de SELECT em `price_history` é `admin_read_price_history`
+--      (admin/dev/supervisor/manager). Consultas com a chave anon retornam:
+--        {"code":"42501","message":"permission denied for table price_history"}
+--      ou seja, nem GRANT de tabela existe para anon/authenticated.
+--
+-- O QUE ESTA MIGRATION FAZ:
+--   A. Reescreve `fn_log_price_change()` para registrar de fato cada alteração
+--      de preço/custo, respeitando o CHECK `chk_change_type` da tabela.
+--   B. Cria a policy de leitura do catálogo (anon + authenticated), expondo
+--      SOMENTE as colunas que o front usa via `v_price_history_safe`
+--      (price_history continua com RLS habilitada).
+--   C. Garante os GRANTs de SELECT para anon/authenticated na tabela e na view.
+--
+-- Não altera nenhuma coluna, nenhum dado existente e é idempotente.
+--
+-- Rollback: supabase/rollbacks/20261201000849_rollback.sql
+-- approved-by: adm01-debug
+
+-- ---------------------------------------------------------------------------
+-- A. Trigger real de histórico de preço
+-- ---------------------------------------------------------------------------
+-- `product_variants` NÃO tem colunas de preço próprias (só `product_id`, `sku`,
+-- `name`, `stock_quantity`, ...). O preço de venda mora em `products.sale_price`
+-- e o custo em `products.cost_price`. O writer canônico de preço de venda é
+-- `recalculate_sale_prices` / `fn_calculate_sale_price`. Por isso o trigger é
+-- recriado em `products`, onde a alteração realmente acontece.
+--
+-- Mantemos `fn_log_price_change()` como TRIGGER em `product_variants` (para não
+-- quebrar o trigger existente) mas implementando o registro com o preço herdado
+-- do produto-pai, de forma que uma troca de custo/reajuste gere a linha.
+
+CREATE OR REPLACE FUNCTION public.fn_log_price_change()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+AS $fn$
+BEGIN
+  IF TG_TABLE_NAME = 'products' THEN
+    -- Preço de venda: linha pública (catálogo). NUNCA leva custo no JSON.
+    IF NEW.sale_price IS DISTINCT FROM OLD.sale_price THEN
+      INSERT INTO public.price_history (
+        variant_id, change_type, old_values, new_values, change_reason, changed_by, source
+      )
+      SELECT
+        pv.id,
+        'manual_adjustment',
+        jsonb_build_object('price', OLD.sale_price, 'sale_price', OLD.sale_price),
+        jsonb_build_object('price', NEW.sale_price, 'sale_price', NEW.sale_price),
+        'Alteração em products.sale_price',
+        auth.uid(),
+        'trigger'
+      FROM public.product_variants pv
+      WHERE pv.product_id = NEW.id;
+    END IF;
+
+    -- Custo: linha separada, legível só por admin (policy do catálogo filtra
+    -- change_type = 'manual_adjustment').
+    IF NEW.cost_price IS DISTINCT FROM OLD.cost_price THEN
+      INSERT INTO public.price_history (
+        variant_id, change_type, old_values, new_values, change_reason, changed_by, source
+      )
+      SELECT
+        pv.id,
+        'cost_update',
+        jsonb_build_object('cost', OLD.cost_price),
+        jsonb_build_object('cost', NEW.cost_price),
+        'Alteração em products.cost_price',
+        auth.uid(),
+        'trigger'
+      FROM public.product_variants pv
+      WHERE pv.product_id = NEW.id;
+    END IF;
+
+  ELSE
+    -- Alteração direta na variante (ex.: stock/campos). Sem coluna de preço
+    -- na própria linha, nada de preço muda aqui; mantém o retorno.
+    RETURN NEW;
+  END IF;
+
+  RETURN NEW;
+END;
+$fn$;
+
+COMMENT ON FUNCTION public.fn_log_price_change() IS
+  'Registra alterações de preço/custo em price_history. Válido como trigger em products (grava por variante) e em product_variants (no-op, pois a variante não tem coluna de preço).';
+
+-- Trigger no produto-pai, onde o preço de fato muda.
+DROP TRIGGER IF EXISTS trg_log_price_change_products ON public.products;
+CREATE TRIGGER trg_log_price_change_products
+  AFTER UPDATE OF sale_price, cost_price ON public.products
+  FOR EACH ROW
+  EXECUTE FUNCTION public.fn_log_price_change();
+
+-- O trigger antigo em product_variants chamava a função com corpo de trigger
+-- em outra tabela; recriado apontando para a mesma função (branch ELSE).
+DROP TRIGGER IF EXISTS trg_log_price_change ON public.product_variants;
+CREATE TRIGGER trg_log_price_change
+  AFTER UPDATE ON public.product_variants
+  FOR EACH ROW
+  WHEN (OLD.updated_at IS DISTINCT FROM NEW.updated_at)
+  EXECUTE FUNCTION public.fn_log_price_change();
+
+-- ---------------------------------------------------------------------------
+-- B. Leitura do catálogo
+-- ---------------------------------------------------------------------------
+DROP POLICY IF EXISTS "catalog_read_price_history" ON public.price_history;
+CREATE POLICY "catalog_read_price_history"
+  ON public.price_history
+  FOR SELECT
+  TO anon, authenticated
+  USING (change_type = 'manual_adjustment');
+
+COMMENT ON POLICY "catalog_read_price_history" ON public.price_history IS
+  'Catálogo vê só linhas de preço de venda (manual_adjustment), cujo JSON não contém custo. Linhas de custo (cost_update) ficam restritas a admin via admin_read_price_history.';
+
+-- ---------------------------------------------------------------------------
+-- C. GRANTs (a causa do 42501 em produção)
+-- ---------------------------------------------------------------------------
+GRANT SELECT ON TABLE public.price_history TO anon, authenticated;
+GRANT SELECT ON TABLE public.v_price_history_safe TO anon, authenticated;
+
+REVOKE ALL ON FUNCTION public.fn_log_price_change() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.fn_log_price_change() TO authenticated, service_role;
+-- <<< END 20261201000849_price_history_trigger_and_read_access.sql <<<
+
+-- >>> BEGIN 20261201010041_price_history_anon_column_grant.sql >>>
+-- Migration: 20261201010041_price_history_anon_column_grant
+-- Histórico de preços no catálogo público: faz a leitura anônima funcionar e
+-- reduz o que o anon enxerga.
+--
+-- DIAGNÓSTICO (produção doufsxqlfjyuvxuezpln, 2026-12-01, após 20261201000849):
+--   1. anon recebe 42501 "permission denied for table user_roles" ao ler
+--      price_history: a policy admin_read_price_history é TO public, então é
+--      avaliada também para anon e chama has_role() (SECURITY INVOKER), que lê
+--      user_roles — tabela sem GRANT para anon. O gráfico do PDP não carrega
+--      para visitante sem login.
+--   2. anon tem SELECT de tabela inteira (9 colunas, inclusive old_values,
+--      change_reason e changed_by), mais do que o front usa.
+--
+-- FIX:
+--   A. admin_read_price_history passa a valer só para authenticated (anon nunca
+--      é admin); a regra de quem lê o quê não muda para usuário logado.
+--   B. anon troca o SELECT de tabela por SELECT só nas colunas que o front lê
+--      (usePriceHistory, PriceSparkline, HistoricalPriceOverlay): variant_id,
+--      change_type, new_values, changed_at.
+--   C. anon perde o SELECT em v_price_history_safe (security_invoker; o front
+--      não usa a view e ela exigiria colunas que anon não tem mais).
+--   A RLS catalog_read_price_history (só change_type = 'manual_adjustment',
+--   JSON sem custo) continua valendo.
+--
+-- Rollback: supabase/rollbacks/20261201010041_rollback.sql
+-- approved-by: adm01-debug
+
+ALTER POLICY "admin_read_price_history" ON public.price_history TO authenticated;
+
+REVOKE SELECT ON TABLE public.price_history FROM anon;
+GRANT SELECT (variant_id, change_type, new_values, changed_at) ON TABLE public.price_history TO anon;
+
+REVOKE SELECT ON TABLE public.v_price_history_safe FROM anon;
+
+-- <<< END 20261201010041_price_history_anon_column_grant.sql <<<
+
+-- >>> BEGIN 20261201043221_fix_recalc_order_total_line_subtotal.sql >>>
+-- Migration: 20261201043221_fix_recalc_order_total_line_subtotal
+-- O total do pedido (orders.subtotal / orders.total) passa a somar o
+-- subtotal de cada linha (order_items.subtotal), em vez de recalcular com
+-- outra fórmula.
+--
+-- Causa: o trigger AFTER order_items_recalc_total -> recalc_order_total()
+-- (migration 20260522143654) soma
+--   ROUND(quantity * (unit_price - discount_amount + personalization_cost), 2)
+-- ou seja, trata personalization_cost e discount_amount como valor POR
+-- UNIDADE. No resto do domínio esses dois campos são valor da LINHA:
+--   - fn_order_items_calc_subtotal (BEFORE): quantity*unit_price + personalization_cost - discount_amount
+--   - CHECK order_items_subtotal_match (20261130020002): mesma fórmula
+--   - quote_items / fn_quotes_recalc_subtotal_from_items: mesma fórmula
+--   - front src/services/orderService.ts:83: soma item.subtotal
+-- Para quantity=1 as duas fórmulas coincidem; para quantity>1 com
+-- personalização o pedido sai INFLADO (e com desconto, reduzido demais).
+-- convert_quote_to_order copia personalization_cost/discount_amount dos
+-- quote_items sem converter: em 2026-12-01, 3 itens de orçamento reais com
+-- quantity>1 e personalização/desconto dariam pedidos com diferença somada
+-- de R$ 908.243,52 entre as duas fórmulas. Achado da revalidação do P0 #57
+-- da auditoria de 2026-11-28.
+--
+-- Verificado ao vivo: os 5 pedidos existentes têm orders.subtotal igual à
+-- soma de order_items.subtotal (nenhum tem o caso acima) -- nenhum dado
+-- precisa de recálculo.
+--
+-- Fix: mesma função, mesmo trigger, mesmos efeitos em orders (subtotal,
+-- total = subtotal - desconto do pedido + frete + impostos, updated_at);
+-- só troca a soma por SUM(oi.subtotal).
+--
+-- Rollback: supabase/rollbacks/20261201043221_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT prosrc LIKE '%SUM(oi.subtotal)%' FROM pg_proc WHERE proname = 'recalc_order_total';  -- true
+--   SELECT count(*) FROM orders o WHERE o.subtotal <> COALESCE((SELECT SUM(subtotal) FROM order_items WHERE order_id = o.id), 0);  -- 0
+
+CREATE OR REPLACE FUNCTION public.recalc_order_total()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_order_id uuid;
+  v_items_subtotal numeric;
+BEGIN
+  v_order_id := COALESCE(NEW.order_id, OLD.order_id);
+
+  -- order_items.subtotal já é o valor da linha (fn_order_items_calc_subtotal + CHECK).
+  SELECT COALESCE(SUM(oi.subtotal), 0)
+    INTO v_items_subtotal
+    FROM public.order_items oi
+   WHERE oi.order_id = v_order_id;
+
+  UPDATE public.orders o
+  SET subtotal = v_items_subtotal,
+      total = ROUND(
+        v_items_subtotal
+        - COALESCE(o.discount_amount,0)
+        + COALESCE(o.shipping_cost,0)
+        + COALESCE(o.tax_amount,0)
+      ,2),
+      updated_at = now()
+  WHERE o.id = v_order_id;
+
+  RETURN COALESCE(NEW, OLD);
+END$function$;
+
+-- <<< END 20261201043221_fix_recalc_order_total_line_subtotal.sql <<<
+
+-- >>> BEGIN 20261201050001_integration_credentials_hide_secret_value.sql >>>
+-- Migration: 20261201050001_integration_credentials_hide_secret_value
+-- authenticated deixa de ler integration_credentials.secret_value (valor em
+-- claro das chaves de API); continua lendo as outras 15 colunas.
+--
+-- Causa: authenticated tem SELECT de tabela inteira em
+-- public.integration_credentials (relacl authenticated=arwdm, nenhum GRANT
+-- por coluna). A RLS "Admins can view integration credentials" filtra só por
+-- is_admin_or_above(auth.uid()), então qualquer admin lê pelo PostgREST o
+-- valor de todas as credenciais (ROBOFLOW_API_KEY, CLOUDFLARE_API_TOKEN etc.).
+-- Revogar só a coluna não basta enquanto existir o GRANT de tabela.
+--
+-- Verificado ao vivo (produção doufsxqlfjyuvxuezpln, 2026-12-01):
+--   - has_column_privilege('authenticated', ..., 'secret_value', 'SELECT') = true;
+--     anon sem nenhum privilégio; 21 linhas na tabela.
+--   - Único leitor no front: src/pages/admin/AdminConexoesStatusPage.tsx:76-77
+--     (select 'secret_name, length, updated_at'); o front não grava na tabela.
+--   - Quem lê secret_value são edges com service_role (não afetadas):
+--     _shared/credentials.ts:443/599, webhook-inbound/index.ts:239,
+--     secrets-manager/index.ts (client service, linha 92).
+--   - Triggers tg_integration_credentials_derive (BEFORE, lê NEW) e
+--     trg_integration_credentials_updated_at não consultam a tabela; as
+--     funções sync_external_connections_from_credentials são SECURITY DEFINER;
+--     nenhuma view depende da tabela.
+--   - A tabela não está em nenhuma publicação (pg_publication_tables vazio):
+--     o Realtime de CredentialsChangedBanner.tsx não muda com esta migration.
+--
+-- Fix: troca o SELECT de tabela de authenticated por SELECT nas 15 colunas
+-- sem segredo. INSERT/UPDATE/DELETE e as policies (admin) ficam iguais.
+-- Mover os valores para o Vault é outra etapa (P1 nº 30 da auditoria).
+--
+-- Rollback: supabase/rollbacks/20261201050001_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT has_column_privilege('authenticated','public.integration_credentials','secret_value','SELECT');  -- false
+--   SELECT has_column_privilege('authenticated','public.integration_credentials','secret_name','SELECT');   -- true
+--   SELECT has_table_privilege('authenticated','public.integration_credentials','SELECT');                 -- false
+--   SELECT has_column_privilege('service_role','public.integration_credentials','secret_value','SELECT');  -- true
+
+REVOKE SELECT ON TABLE public.integration_credentials FROM authenticated;
+
+GRANT SELECT (
+  id, provider, secret_name, description, credential_type, metadata,
+  is_active, expires_at, created_by, created_at, updated_at, notes,
+  updated_by, masked_suffix, length
+) ON TABLE public.integration_credentials TO authenticated;
+
+-- <<< END 20261201050001_integration_credentials_hide_secret_value.sql <<<
+
+-- >>> BEGIN 20261201050002_drop_art_files_quotes_public_read.sql >>>
+-- Migration: 20261201050002_drop_art_files_quotes_public_read
+-- Remove a leitura pública/anônima dos PDFs de proposta no bucket art-files.
+--
+-- Causa: a policy art_files_quotes_public_read (criada por 20261108235500)
+-- é FOR SELECT TO public com bucket_id = 'art-files' AND name LIKE 'quotes/%'.
+-- Com a anon key (pública, embarcada no front) qualquer pessoa lista e baixa
+-- as propostas comerciais de clientes em quotes/<id>/proposta-*.pdf pela API
+-- de Storage. O motivo original (Bitrix24 abrir o PDF sem JWT via
+-- getPublicUrl) não se sustenta: o bucket é privado (public = false), então a
+-- URL /object/public/... já não abre. O front passa a mandar ao
+-- sync-quote-bitrix um link assinado (createSignedUrl, 7 dias) na mesma PR
+-- (QuoteActionHandlers.ts e QuoteBitrixSync.ts), que não depende de policy
+-- para anon. P0 #4 da auditoria 2026-11-28.
+--
+-- Verificado ao vivo (produção doufsxqlfjyuvxuezpln, 2026-12-01):
+--   storage.buckets 'art-files': public = false, limite 20 MB, mimes pdf/imagens.
+--   policies SELECT em art-files: art_files_quotes_public_read ({public},
+--   bucket_id = 'art-files' AND name ~~ 'quotes/%') e art_files_auth_read
+--   ({authenticated}, bucket_id = 'art-files'). INSERT/UPDATE/DELETE só
+--   authenticated com owner = auth.uid().
+--   storage.objects em art-files: 3 objetos, todos em quotes/.
+--   Único código que lê o bucket: upload + link do PDF em QuoteActionHandlers.ts
+--   e QuoteBitrixSync.ts (usuário autenticado; coberto por art_files_auth_read,
+--   que não muda). Nenhuma edge function lê art-files.
+--
+-- Rollback: supabase/rollbacks/20261201050002_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT count(*) FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects'
+--     AND policyname = 'art_files_quotes_public_read';  -- 0
+--   SELECT policyname, roles FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects'
+--     AND cmd = 'SELECT' AND qual LIKE '%art-files%';  -- só art_files_auth_read {authenticated}
+--   curl com a anon key em /storage/v1/object/list/art-files (prefix quotes/) -> lista vazia
+
+DROP POLICY IF EXISTS "art_files_quotes_public_read" ON storage.objects;
+
+-- <<< END 20261201050002_drop_art_files_quotes_public_read.sql <<<
+
+-- >>> BEGIN 20261201050003_restore_user_roles_audit_trigger.sql >>>
+-- Migration: 20261201050003_restore_user_roles_audit_trigger
+-- Toda mudança de papel (INSERT/UPDATE/DELETE em public.user_roles) volta a
+-- gravar em public.admin_audit_log, qualquer que seja o caminho (front,
+-- edge manage-users, RPC, signup, service_role).
+--
+-- Causa: a função public.audit_user_role_changes() (migration 20260426101707,
+-- T28) existe em produção, mas os triggers que a chamavam
+-- (trg_user_roles_audit_ins/_upd/_del) sumiram -- já não constam no baseline
+-- 20261129030000 e nenhuma migration versionada os dropa. Hoje user_roles
+-- só tem trg_ensure_seller_discount_limit e user_roles_sync_profile_role,
+-- nenhum audita. O admin troca papel por UPDATE direto
+-- (src/components/admin/users/useUserManagement.ts:83-86, liberado pela
+-- policy user_roles_update_guarded) sem nenhum registro, e o painel
+-- RoleAuditLogPanel (src/components/admin/users/RoleAuditLogPanel.tsx:9-11,
+-- lê role.granted/role.changed/role.revoked) fica vazio. Achado do P0 #12
+-- da auditoria de 2026-11-28.
+--
+-- Verificado ao vivo em 2026-12-01 (somente leitura):
+--   - pg_trigger em user_roles: só os 2 triggers acima;
+--   - audit_user_role_changes: SECURITY DEFINER, owner postgres,
+--     proconfig {search_path=public}, EXECUTE só postgres/service_role;
+--     grava user_id = COALESCE(auth.uid(), alvo), action
+--     role.granted/role.changed/role.revoked, resource_type 'user_role',
+--     details {target_user_id, old_role, new_role, op, source}; UPDATE sem
+--     troca de role não grava; EXCEPTION WHEN OTHERS -> WARNING e devolve a
+--     row (nunca aborta signup nem o fluxo service_role);
+--   - admin_audit_log: sem FK nem CHECK (só PK), user_id NOT NULL, RLS não
+--     forçada (owner postgres grava sem policy), nenhum trigger;
+--   - 0 linhas de role em admin_audit_log.
+--
+-- Fix: recria um único trigger AFTER INSERT OR UPDATE OR DELETE chamando a
+-- função existente (corpo inalterado) e fixa search_path = public, pg_temp.
+--
+-- Rollback: supabase/rollbacks/20261201050003_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT tgname FROM pg_trigger WHERE tgrelid = 'public.user_roles'::regclass AND NOT tgisinternal ORDER BY 1;
+--     -- trg_ensure_seller_discount_limit, trg_user_roles_audit, user_roles_sync_profile_role
+--   SELECT proconfig FROM pg_proc WHERE oid = 'public.audit_user_role_changes()'::regprocedure;
+--     -- {"search_path=public, pg_temp"}
+--   Após a próxima troca de papel:
+--   SELECT action, source FROM admin_audit_log WHERE resource_type = 'user_role' ORDER BY created_at DESC LIMIT 5;
+
+ALTER FUNCTION public.audit_user_role_changes() SET search_path = public, pg_temp;
+
+DROP TRIGGER IF EXISTS trg_user_roles_audit_ins ON public.user_roles;
+DROP TRIGGER IF EXISTS trg_user_roles_audit_upd ON public.user_roles;
+DROP TRIGGER IF EXISTS trg_user_roles_audit_del ON public.user_roles;
+DROP TRIGGER IF EXISTS trg_user_roles_audit ON public.user_roles;
+
+CREATE TRIGGER trg_user_roles_audit
+AFTER INSERT OR UPDATE OR DELETE ON public.user_roles
+FOR EACH ROW EXECUTE FUNCTION public.audit_user_role_changes();
+
+-- <<< END 20261201050003_restore_user_roles_audit_trigger.sql <<<
+
+-- >>> BEGIN 20261201050004_revoke_zapp_catalog_stats_authenticated.sql >>>
+-- Migration: 20261201050004_revoke_zapp_catalog_stats_authenticated
+-- Qualquer usuário logado deixa de conseguir executar
+-- public.zapp_catalog_stats() (SECURITY DEFINER, KPIs agregados do catálogo
+-- para o painel ZAPP). Só service_role (e o dono postgres) seguem com EXECUTE.
+--
+-- Causa: 20260912205759 fez REVOKE de PUBLIC/anon e GRANT a service_role, mas
+-- o ALTER DEFAULT PRIVILEGES de postgres em public já tinha dado EXECUTE a
+-- authenticated. A correção 20260915113458 consta no ledger
+-- (schema_migrations: version presente, name NULL) mas nunca fez efeito:
+-- proacl continua com authenticated=X e o COMMENT que ela define é NULL.
+-- Como a versão já está no ledger, o workflow não a reaplica; por isso esta
+-- migration nova, forward-only (a 20260915113458 não é reeditada).
+-- P0 #27 da auditoria de 2026-11-28 (Pacotes de Aprovação #1/#2).
+--
+-- Verificado ao vivo em 2026-12-01 (doufsxqlfjyuvxuezpln, PG 17.6):
+--   proacl = {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+--   prosecdef = true, proconfig = {search_path=public}, owner = postgres
+--   has_function_privilege authenticated = true, anon = false, service_role = true
+--   pg_depend: 0 dependentes; nenhuma função (prosrc), view ou cron.job a cita
+--   logs do projeto nas últimas 24h: 0 ocorrências de zapp_catalog_stats
+--   repo: nenhum call site em src/ nem supabase/functions/ (só types.ts)
+--   O consumidor pretendido (painel ZAPP) usa service key -> service_role,
+--   preservado e checado abaixo.
+--
+-- Rollback: supabase/rollbacks/20261201050004_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT has_function_privilege('authenticated','public.zapp_catalog_stats()','EXECUTE');  -- false
+--   SELECT has_function_privilege('service_role','public.zapp_catalog_stats()','EXECUTE');   -- true
+--   SELECT proacl FROM pg_proc WHERE oid = 'public.zapp_catalog_stats()'::regprocedure;
+--     -- {postgres=X/postgres,service_role=X/postgres}
+
+DO $precondition$
+BEGIN
+  IF to_regprocedure('public.zapp_catalog_stats()') IS NULL THEN
+    RAISE EXCEPTION 'Precondition failed: public.zapp_catalog_stats() nao existe';
+  END IF;
+END
+$precondition$;
+
+REVOKE EXECUTE ON FUNCTION public.zapp_catalog_stats() FROM authenticated, PUBLIC;
+
+DO $postcondition$
+BEGIN
+  IF has_function_privilege('authenticated', 'public.zapp_catalog_stats()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Postcondition failed: authenticated ainda executa public.zapp_catalog_stats()';
+  END IF;
+  IF has_function_privilege('anon', 'public.zapp_catalog_stats()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Postcondition failed: anon executa public.zapp_catalog_stats()';
+  END IF;
+  IF NOT has_function_privilege('service_role', 'public.zapp_catalog_stats()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Postcondition failed: service_role perdeu EXECUTE em public.zapp_catalog_stats()';
+  END IF;
+END
+$postcondition$;
+
+-- <<< END 20261201050004_revoke_zapp_catalog_stats_authenticated.sql <<<
+
+-- >>> BEGIN 20261201050005_quotes_block_delete_approved_converted.sql >>>
+-- Migration: 20261201050005_quotes_block_delete_approved_converted
+-- Orçamento aprovado ou convertido não pode mais ser apagado por usuário do
+-- app: trigger BEFORE DELETE em public.quotes levanta 23514.
+--
+-- Causa: P0 #59 da auditoria de 2026-11-28 (ACH-098, Etapa 038 de
+-- docs/qa/04-PLANO.md). public.quotes só tem triggers de INSERT/UPDATE
+-- (fn_quotes_enforce_immutability é BEFORE UPDATE) e o AFTER de auditoria;
+-- nenhum BEFORE DELETE. A policy org_admins_delete_quotes
+-- (is_org_owner_or_admin) deixa o admin apagar QUALQUER orçamento, e o
+-- CASCADE leva junto quote_items, quote_versions, quote_history,
+-- discount_approval_requests e quote_comments. A proteção hoje é só
+-- indireta (o cascade em quote_items esbarra em
+-- fn_quote_children_enforce_parent_immutability) e falha quando o orçamento
+-- não tem itens. O front já supõe o trigger:
+-- src/pages/quotes/components/QuotesBulkDeleteDialog.tsx:23 e
+-- src/pages/quotes/useQuotesListPage.ts:229-236 pulam approved/converted;
+-- a exclusão individual (src/pages/quotes/QuoteViewPage.tsx:568-578) não.
+--
+-- Verificado ao vivo em 2026-12-01 (doufsxqlfjyuvxuezpln, PG 17.6):
+--   - pg_trigger em public.quotes: 12 triggers, nenhum BEFORE DELETE;
+--     função fn_quotes_block_delete_protected não existe.
+--   - quotes por status: draft 2, expired 5, pending 1 (nenhum
+--     approved/converted hoje -- nada muda para os dados atuais).
+--   - Quem apaga quotes: front (quoteService.ts:511, usuário autenticado);
+--     edges e2e-cleanup e rls-audit (service_role); RPC
+--     cleanup_discount_test_data (SECURITY DEFINER, EXECUTE só
+--     service_role/postgres); scripts/stress-quote-number-concurrent.mjs
+--     (só draft). Nenhum cron.job apaga quotes.
+--   - auth.role() lê request.jwt.claim.role OU request.jwt.claims->>'role'
+--     e tem EXECUTE para anon/authenticated.
+--
+-- Decisão de bypass: só service_role (edges de limpeza de teste/E2E e
+-- rls-audit, que cria orçamento approved e apaga depois). Sem bypass para
+-- auth.uid() IS NULL: DELETE direto por postgres também é barrado.
+-- Efeito colateral aceito: apagar uma organização (FK ON DELETE CASCADE)
+-- com orçamento approved/converted falha para usuário autenticado.
+--
+-- Rollback: supabase/rollbacks/20261201050005_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT tgname FROM pg_trigger WHERE tgrelid = 'public.quotes'::regclass
+--     AND tgname = 'trg_quotes_block_delete_protected';  -- 1 linha
+--   SELECT prosecdef, proconfig FROM pg_proc
+--     WHERE proname = 'fn_quotes_block_delete_protected';  -- false, {search_path=public, pg_temp}
+--   Em transação revertida, como authenticated: DELETE de quote approved -> 23514;
+--   DELETE de quote draft -> ok.
+
+CREATE OR REPLACE FUNCTION public.fn_quotes_block_delete_protected()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY INVOKER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  -- Limpeza de dados de teste/E2E e rls-audit rodam como service_role.
+  IF auth.role() = 'service_role' THEN
+    RETURN OLD;
+  END IF;
+
+  IF OLD.status IN ('approved', 'converted') THEN
+    RAISE EXCEPTION 'Orçamento % está com status % e não pode ser excluído.',
+      COALESCE(OLD.quote_number, OLD.id::text), OLD.status
+      USING ERRCODE = '23514',
+            HINT = 'Orçamentos aprovados ou convertidos são histórico. Use outro status ou crie um novo orçamento.';
+  END IF;
+
+  RETURN OLD;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_quotes_block_delete_protected ON public.quotes;
+CREATE TRIGGER trg_quotes_block_delete_protected
+  BEFORE DELETE ON public.quotes
+  FOR EACH ROW EXECUTE FUNCTION public.fn_quotes_block_delete_protected();
+
+-- <<< END 20261201050005_quotes_block_delete_approved_converted.sql <<<
+
+-- >>> BEGIN 20261201060001_fix_spot_stock_fast_sync_stale_guard.sql >>>
+-- Migration: 20261201060001_fix_spot_stock_fast_sync_stale_guard
+-- O sync horário de estoque SPOT (cron 265 spot-stock-fast-sync ->
+-- fn_spot_stock_fast_sync) para de "parecer fresco" quando o feed SPOT
+-- está parado: se o bronze não recebe escrita real de estoque há mais de
+-- 6h, a função levanta exceção, não regrava last_synced_at/last_sync_at e
+-- o job aparece como falha em cron.job_run_details.
+--
+-- Causa: fn_spot_stock_fast_sync só copia supplier_products_raw.stock_data
+-- (bronze) para variant_supplier_sources (VSS) e product_variants (Gold) e
+-- carimba last_synced_at=now() a cada hora, sem olhar a idade do bronze.
+-- O feed real (n8n "SPOT - ATUALIZAÇÃO ESTOQUE" xOzV2EOv3uJUgKyJ e
+-- "SPOT - GESTÃO DE PRODUTOS" AF0p45RVqCQZvGTC) está inativo desde junho:
+-- o vendedor vê estoque de ~5 meses atrás marcado como sincronizado agora. P0 #44 da auditoria
+-- docs/auditoria-planejado-nao-implementado-2026-11-28.
+--
+-- Verificado ao vivo (2026-12-01 05:52 UTC, doufsxqlfjyuvxuezpln):
+--   max(stock_synced_at) do bronze SPOT = 2026-06-23 07:01 UTC
+--   (3665 linhas com stock_data?'Quantity', nenhuma com stock_synced_at NULL);
+--   max(stock_data->>'_updated_at') (carimbo de fn_upsert_stocks_bulk_spot,
+--   chamado pelo n8n xOzV2EOv3uJUgKyJ, inativo) = 2026-06-08 16:42 UTC;
+--   max(variant_supplier_sources.last_synced_at) SPOT = 2026-12-01 05:40 UTC;
+--   cron 265 '40 * * * *' via fn_cron_safe_run(109, ...) = succeeded a cada hora.
+--   Única chamada da função: o cron 265 (nenhuma outra função, edge ou front).
+--   Grants atuais (postgres, service_role) e owner postgres são preservados
+--   pelo CREATE OR REPLACE.
+--
+-- Fix: mesma função e mesmos 3 passos; só acrescenta o guard logo após o
+-- advisory lock e inclui pg_temp no search_path (SECURITY DEFINER).
+-- Limite de 6h (feed original: a cada 15-30 min). Quando o feed voltar a
+-- gravar no bronze, o carimbo da escrita libera o guard sozinho.
+--
+-- Rollback: supabase/rollbacks/20261201060001_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT prosrc LIKE '%GUARD bronze velho%' FROM pg_proc WHERE proname = 'fn_spot_stock_fast_sync';  -- true
+--   SELECT proconfig FROM pg_proc WHERE proname = 'fn_spot_stock_fast_sync';  -- {"search_path=public, pg_temp"}
+--   -- enquanto o feed SPOT estiver parado, a próxima execução do cron 265 (minuto 40) fica:
+--   SELECT status, return_message FROM cron.job_run_details WHERE jobid = 265 ORDER BY start_time DESC LIMIT 1;  -- failed, "... bronze desatualizado ..."
+
+CREATE OR REPLACE FUNCTION public.fn_spot_stock_fast_sync()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_sid      CONSTANT uuid := 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0';
+  v_vss      int := 0;
+  v_variants int := 0;
+  v_fixed    int := 0;
+  v_bronze_at timestamptz;
+BEGIN
+  IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_fast_sync')::bigint) THEN
+    RETURN jsonb_build_object('skipped','lock_ocupado','synced_at',now());
+  END IF;
+
+  -- GUARD bronze velho: sem escrita de estoque SPOT no bronze nas últimas 6h,
+  -- não regrava VSS/Gold com now() nem marca sucesso: a exceção faz
+  -- fn_cron_safe_run/pg_cron registrarem a falha do job.
+  -- Carimbos de escrita: stock_synced_at (upsert_supplier_stock_raw,
+  -- fn_import_stock_from_spot) e stock_data->>'_updated_at'
+  -- (fn_upsert_stocks_bulk_spot, usado pelo n8n "SPOT - ATUALIZAÇÃO ESTOQUE").
+  SELECT GREATEST(
+           max(stock_synced_at),
+           max(CASE WHEN stock_data->>'_updated_at' ~ '^\d{4}-\d{2}-\d{2}'
+                    THEN (stock_data->>'_updated_at')::timestamptz END))
+    INTO v_bronze_at
+    FROM supplier_products_raw
+   WHERE supplier_id=v_sid AND stock_data IS NOT NULL AND stock_data?'Quantity';
+  IF v_bronze_at IS NULL OR v_bronze_at < now() - interval '6 hours' THEN
+    RAISE EXCEPTION 'fn_spot_stock_fast_sync: estoque SPOT no bronze desatualizado (ultima escrita: %, limite 6h) — feed SPOT (n8n) parado; nada foi regravado', COALESCE(v_bronze_at::text,'nunca')
+      USING ERRCODE = 'P0001',
+            HINT = 'Reativar o feed de estoque SPOT no n8n (workflow xOzV2EOv3uJUgKyJ) e conferir que ele grava no bronze.';
+  END IF;
+
+  -- PASSO 1: Bronze → VSS (6 janelas brutas, sem filtro — auditoria)
+  WITH bronze AS (
+    SELECT spr.supplier_sku AS sku,
+      COALESCE((spr.stock_data->>'Quantity')::int,0) AS qty,
+      NULLIF(spr.stock_data->>'NextQuantity1','')::int AS nq1, NULLIF(spr.stock_data->>'NextDate1','')::date AS nd1,
+      NULLIF(spr.stock_data->>'NextQuantity2','')::int AS nq2, NULLIF(spr.stock_data->>'NextDate2','')::date AS nd2,
+      NULLIF(spr.stock_data->>'NextQuantity3','')::int AS nq3, NULLIF(spr.stock_data->>'NextDate3','')::date AS nd3,
+      NULLIF(spr.stock_data->>'NextQuantity4','')::int AS nq4, NULLIF(spr.stock_data->>'NextDate4','')::date AS nd4,
+      NULLIF(spr.stock_data->>'NextQuantity5','')::int AS nq5, NULLIF(spr.stock_data->>'NextDate5','')::date AS nd5,
+      NULLIF(spr.stock_data->>'NextQuantity6','')::int AS nq6, NULLIF(spr.stock_data->>'NextDate6','')::date AS nd6
+    FROM supplier_products_raw spr
+    WHERE spr.supplier_id=v_sid AND spr.stock_data IS NOT NULL AND spr.stock_data?'Quantity'
+  )
+  UPDATE variant_supplier_sources vss
+  SET quantity=b.qty, stock_main_warehouse=b.qty,
+      next_quantity_1=b.nq1, next_date_1=b.nd1, next_quantity_2=b.nq2, next_date_2=b.nd2,
+      next_quantity_3=b.nq3, next_date_3=b.nd3, next_quantity_4=b.nq4, next_date_4=b.nd4,
+      next_quantity_5=b.nq5, next_date_5=b.nd5, next_quantity_6=b.nq6, next_date_6=b.nd6,
+      source='bronze_spot', last_synced_at=now(), updated_at=now()
+  FROM bronze b WHERE vss.supplier_sku=b.sku AND vss.supplier_id=v_sid;
+  GET DIAGNOSTICS v_vss = ROW_COUNT;
+
+  -- PASSO 2: Bronze → PV (GOLD) com GUARD: só datas > CURRENT_DATE chegam ao Gold
+  PERFORM set_config('app.bulk_import_mode','true',true);
+  WITH bronze AS (
+    SELECT supplier_sku AS sku,
+           COALESCE((stock_data->>'Quantity')::int,0) AS qty,
+           -- Guard anti-stale: datas passadas → NULL no PV (VSS mantém o bruto)
+           CASE WHEN NULLIF(stock_data->>'NextDate1','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextQuantity1','')::int ELSE NULL END AS nq1,
+           CASE WHEN NULLIF(stock_data->>'NextDate1','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextDate1','')::date    ELSE NULL END AS nd1,
+           CASE WHEN NULLIF(stock_data->>'NextDate2','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextQuantity2','')::int ELSE NULL END AS nq2,
+           CASE WHEN NULLIF(stock_data->>'NextDate2','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextDate2','')::date    ELSE NULL END AS nd2,
+           CASE WHEN NULLIF(stock_data->>'NextDate3','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextQuantity3','')::int ELSE NULL END AS nq3,
+           CASE WHEN NULLIF(stock_data->>'NextDate3','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextDate3','')::date    ELSE NULL END AS nd3,
+           CASE WHEN NULLIF(stock_data->>'NextDate4','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextQuantity4','')::int ELSE NULL END AS nq4,
+           CASE WHEN NULLIF(stock_data->>'NextDate4','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextDate4','')::date    ELSE NULL END AS nd4,
+           CASE WHEN NULLIF(stock_data->>'NextDate5','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextQuantity5','')::int ELSE NULL END AS nq5,
+           CASE WHEN NULLIF(stock_data->>'NextDate5','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextDate5','')::date    ELSE NULL END AS nd5,
+           CASE WHEN NULLIF(stock_data->>'NextDate6','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextQuantity6','')::int ELSE NULL END AS nq6,
+           CASE WHEN NULLIF(stock_data->>'NextDate6','')::date > CURRENT_DATE
+                THEN NULLIF(stock_data->>'NextDate6','')::date    ELSE NULL END AS nd6
+    FROM supplier_products_raw
+    WHERE supplier_id=v_sid AND stock_data IS NOT NULL AND stock_data?'Quantity'
+  )
+  UPDATE product_variants pv
+  SET stock_quantity  = b.qty,
+      next_quantity_1 = b.nq1, next_date_1 = b.nd1,
+      next_quantity_2 = b.nq2, next_date_2 = b.nd2,
+      next_quantity_3 = b.nq3, next_date_3 = b.nd3,
+      next_quantity_4 = b.nq4, next_date_4 = b.nd4,
+      next_quantity_5 = b.nq5, next_date_5 = b.nd5,
+      next_quantity_6 = b.nq6, next_date_6 = b.nd6,
+      last_sync_at    = now()
+  FROM bronze b
+  WHERE pv.supplier_sku=b.sku AND pv.is_active=true
+    AND (pv.stock_quantity  IS DISTINCT FROM b.qty
+      OR pv.next_quantity_1 IS DISTINCT FROM b.nq1 OR pv.next_date_1 IS DISTINCT FROM b.nd1
+      OR pv.next_quantity_2 IS DISTINCT FROM b.nq2 OR pv.next_date_2 IS DISTINCT FROM b.nd2
+      OR pv.next_quantity_3 IS DISTINCT FROM b.nq3 OR pv.next_date_3 IS DISTINCT FROM b.nd3
+      OR pv.next_quantity_4 IS DISTINCT FROM b.nq4 OR pv.next_date_4 IS DISTINCT FROM b.nd4
+      OR pv.next_quantity_5 IS DISTINCT FROM b.nq5 OR pv.next_date_5 IS DISTINCT FROM b.nd5
+      OR pv.next_quantity_6 IS DISTINCT FROM b.nq6 OR pv.next_date_6 IS DISTINCT FROM b.nd6);
+  GET DIAGNOSTICS v_variants = ROW_COUNT;
+
+  -- PASSO 3: is_stockout
+  UPDATE products p SET is_stockout=(p.stock_quantity<=0),updated_at=now()
+  WHERE p.supplier_id=v_sid AND p.is_active=true
+    AND p.is_stockout IS DISTINCT FROM (p.stock_quantity<=0);
+  GET DIAGNOSTICS v_fixed = ROW_COUNT;
+
+  RETURN jsonb_build_object(
+    'vss_updated',v_vss,'variants_updated',v_variants,'stockout_corrected',v_fixed,
+    'source','bronze_spot',
+    'guard_pv','datas_passadas_NAO_propagadas_ao_gold',
+    'fixes',jsonb_build_array('B03','B05','FINAL-01-GUARD'), 'janelas_pv',6, 'synced_at',now()
+  );
+END;
+$function$;
+
+-- <<< END 20261201060001_fix_spot_stock_fast_sync_stale_guard.sql <<<
+
+-- >>> BEGIN 20261201060002_kit_quote_server_fit_weight_min_qty.sql >>>
+-- Migration: 20261201060002_kit_quote_server_fit_weight_min_qty
+-- O servidor volta a conferir encaixe e peso do kit na caixa e passa a
+-- conferir o pedido mínimo de cada item ao criar orçamento do Kit Maker.
+--
+-- Causa: a 20261128220000 (preço autoritativo) recriou
+-- create_kit_quote_transactional a partir de um corpo anterior à 20261121203000
+-- (KM2-099, encaixe/peso no servidor). As duas estão em schema_migrations, mas
+-- a definição viva não contém mais fn_check_item_fits nem box_weight_kg: a
+-- revalidação física sumiu sem ninguém pedir. O pedido mínimo
+-- (vw_products_min_quantity.effective_min_quantity) nunca foi validado no
+-- servidor: só o cliente confere (src/hooks/kit-builder/useKitMinQuantityValidation.ts,
+-- chamado em src/pages/kit-builder/useKitBuilderQuote.ts:382). Itens 54, 52 e
+-- 62 da auditoria de 2026-11-28.
+--
+-- Correção do bloco KM2-099: a versão de 2026-11-21 multiplicava volume e peso
+-- pela quantidade da LINHA (item.quantity x kitQuantity), mas o cliente
+-- (useKitFitsValidation.ts:49, weight.ts:27) usa a quantidade POR KIT. Com
+-- 100 kits, qualquer kit era recusado. Aqui a quantidade por kit é a da linha
+-- dividida pelo número de kits (quantidade da linha da caixa, que o cliente
+-- grava como kitQuantity em useKitBuilderQuote.ts:241-247).
+--
+-- Verificado ao vivo (doufsxqlfjyuvxuezpln, 2026-12-01):
+--   md5(replace(pg_get_functiondef(create_kit_quote_transactional), CR, '')) =
+--   6fe71a2fb635feae0bdfff242946c295; SECURITY INVOKER; ACL postgres,
+--   authenticated, service_role; kit_quote_requests = 0 linhas (fluxo sem uso
+--   real ainda); 2.736 produtos ativos com effective_min_quantity > 1;
+--   vw_products_min_quantity é security_invoker com SELECT para authenticated
+--   (o servidor lê o mesmo mínimo que o cliente lê, com a mesma RLS).
+--
+-- Rollback: supabase/rollbacks/20261201060002_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT strpos(d,'fn_check_item_fits')>0, strpos(d,'box_weight_kg')>0,
+--          strpos(d,'effective_min_quantity')>0, strpos(d,'fn_kit_quote_assert_server_price')>0
+--   FROM pg_get_functiondef('public.create_kit_quote_transactional(uuid,jsonb,jsonb)'::regprocedure) d;  -- 4x true
+--   SELECT has_function_privilege('authenticated','public.create_kit_quote_transactional(uuid,jsonb,jsonb)','EXECUTE');  -- true
+
+DO $precondition$
+DECLARE
+  _definition text;
+BEGIN
+  IF to_regprocedure('public.create_kit_quote_transactional(uuid,jsonb,jsonb)') IS NULL
+     OR to_regprocedure('public.fn_kit_quote_assert_server_price(jsonb,jsonb)') IS NULL
+     OR to_regprocedure('public.fn_check_item_fits(uuid,uuid,numeric)') IS NULL
+     OR to_regprocedure('public.create_quote_transactional(jsonb,jsonb)') IS NULL THEN
+    RAISE EXCEPTION 'Precondition failed: Kit Maker quote functions are missing';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'vw_products_min_quantity'
+      AND column_name = 'effective_min_quantity'
+  ) THEN
+    RAISE EXCEPTION 'Precondition failed: vw_products_min_quantity.effective_min_quantity is required';
+  END IF;
+
+  SELECT pg_get_functiondef('public.create_kit_quote_transactional(uuid,jsonb,jsonb)'::regprocedure)
+  INTO _definition;
+
+  -- Drift guard: o corpo vivo tem de ser exatamente o da 20261128220000.
+  IF md5(replace(_definition, E'\r', '')) <> '6fe71a2fb635feae0bdfff242946c295' THEN
+    RAISE EXCEPTION 'Precondition failed: create_kit_quote_transactional drifted from 20261128220000; re-audit before replacing it';
+  END IF;
+END
+$precondition$;
+
+CREATE OR REPLACE FUNCTION public.create_kit_quote_transactional(
+  _request_id uuid,
+  _quote jsonb,
+  _items jsonb
+)
+RETURNS public.quotes
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+  _actor_id uuid := auth.uid();
+  _payload_hash text;
+  _existing public.kit_quote_requests%ROWTYPE;
+  _quote_result public.quotes;
+  _item jsonb;
+  _ordinality bigint;
+  _variant_id uuid;
+  _product_id uuid;
+  _artwork_urls jsonb;
+  _updated_count integer;
+  _server_total numeric(14,2);
+  -- Revalidação física (KM2-099) e pedido mínimo
+  _box_id uuid;
+  _box_max_weight_kg numeric;
+  _kit_count integer;
+  _items_weight_g bigint := 0;
+  _item_weight_g integer;
+  _used_liters numeric := 0;
+  _fit record;
+  _line_volume numeric;
+  _line_product_id uuid;
+  _line_name text;
+  _line_qty integer;
+  _per_kit_qty integer;
+  _min_qty integer;
+  _violations text[] := '{}';
+  _min_violations text[] := '{}';
+BEGIN
+  IF _actor_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication is required to create a Kit Maker quote'
+      USING ERRCODE = '28000';
+  END IF;
+
+  IF _request_id IS NULL THEN
+    RAISE EXCEPTION 'A request id is required for idempotent quote creation'
+      USING ERRCODE = '22023';
+  END IF;
+
+  IF jsonb_typeof(_quote) IS DISTINCT FROM 'object'
+     OR jsonb_typeof(_items) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'Invalid quote payload'
+      USING ERRCODE = '22023';
+  END IF;
+
+  IF _quote ? 'tags' AND jsonb_typeof(_quote->'tags') <> 'object' THEN
+    RAISE EXCEPTION 'Kit Maker quote tags must be a JSON object'
+      USING ERRCODE = '22023';
+  END IF;
+
+  _payload_hash := md5(_quote::text || E'\n' || _items::text);
+
+  -- Serializes equal request ids before the underlying writer is invoked.
+  PERFORM pg_advisory_xact_lock(
+    hashtextextended(_actor_id::text || ':' || _request_id::text, 0)
+  );
+
+  SELECT *
+  INTO _existing
+  FROM public.kit_quote_requests
+  WHERE request_id = _request_id
+    AND user_id = _actor_id;
+
+  IF FOUND THEN
+    IF _existing.payload_hash <> _payload_hash THEN
+      RAISE EXCEPTION 'The request id was already used with a different payload'
+        USING ERRCODE = '22023';
+    END IF;
+
+    SELECT * INTO _quote_result
+    FROM public.quotes
+    WHERE id = _existing.quote_id;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Idempotency ledger references a missing quote'
+        USING ERRCODE = '23503';
+    END IF;
+
+    RETURN _quote_result;
+  END IF;
+
+  -- P0: preço conferido contra o catálogo antes de qualquer escrita. Recusa
+  -- aqui aborta a transação, então nenhum orçamento parcial fica gravado.
+  -- Também garante que todo produto existe e está ativo antes das checagens
+  -- abaixo.
+  _server_total := public.fn_kit_quote_assert_server_price(_quote, _items);
+
+  -- ------------------------------------------------------------------
+  -- KM2-099: revalidação física do kit montado + pedido mínimo por item.
+  -- A caixa entra como linha com product_type='packaging' (sort_order=0 no
+  -- front) e quantidade = número de kits; os itens vêm em seguida com
+  -- quantidade = item.quantity x número de kits. Encaixe e peso valem para
+  -- UM kit (mesma regra de validateKitFitsForQuote e summarizeKitWeight);
+  -- o pedido mínimo vale para a quantidade total da linha (mesma regra de
+  -- validateKitMinQuantityForQuote, caixa fora).
+  -- ------------------------------------------------------------------
+
+  -- 1) Caixa (primeira linha packaging), carga útil e número de kits.
+  SELECT p.id, p.box_weight_kg,
+         greatest(1, coalesce(nullif(j.item->>'quantity','')::integer, 1))
+    INTO _box_id, _box_max_weight_kg, _kit_count
+    FROM jsonb_array_elements(_items) AS j(item)
+    JOIN public.products p ON p.id = nullif(j.item->>'product_id','')::uuid
+   WHERE p.product_type = 'packaging'
+   ORDER BY coalesce(nullif(j.item->>'sort_order','')::integer, 0)
+   LIMIT 1;
+
+  _kit_count := coalesce(_kit_count, 1);
+
+  -- 2) Linha a linha, na ordem do payload.
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(_items)
+  LOOP
+    _line_product_id := nullif(_item->>'product_id','')::uuid;
+    _line_name := coalesce(_item->>'product_name','Item');
+    _line_qty := greatest(1, coalesce(nullif(_item->>'quantity','')::integer, 1));
+    IF _line_product_id IS NULL OR _line_product_id IS NOT DISTINCT FROM _box_id THEN
+      CONTINUE;
+    END IF;
+    _per_kit_qty := greatest(1, ceil(_line_qty::numeric / _kit_count)::integer);
+
+    -- Pedido mínimo: mesma fonte que o cliente (vw_products_min_quantity).
+    SELECT coalesce(v.effective_min_quantity, 1)
+      INTO _min_qty
+      FROM public.vw_products_min_quantity v
+     WHERE v.id = _line_product_id;
+    IF coalesce(_min_qty, 1) > 1 AND _line_qty < _min_qty THEN
+      _min_violations := array_append(_min_violations,
+        format('%s (mín. %s, pedido %s)', _line_name, _min_qty, _line_qty));
+    END IF;
+
+    -- Peso: a caixa é o limite, não soma. Só soma peso conhecido (>0).
+    SELECT max(p.weight_g)
+      INTO _item_weight_g
+      FROM public.products p
+     WHERE p.id = _line_product_id;
+    IF _item_weight_g IS NOT NULL AND _item_weight_g > 0 THEN
+      _items_weight_g := _items_weight_g + (_item_weight_g::bigint * _per_kit_qty::bigint);
+    END IF;
+
+    -- Encaixe: mesmo loop sequencial do cliente; falha comprovada bloqueia.
+    IF _box_id IS NOT NULL THEN
+      SELECT * INTO _fit
+        FROM public.fn_check_item_fits(_box_id, _line_product_id, _used_liters);
+      _line_volume := coalesce(_fit.product_volume, 0) * _per_kit_qty;
+      IF _fit.fits = FALSE
+         OR (_per_kit_qty > 1 AND _fit.fits IS NOT NULL
+             AND (_used_liters + _line_volume) > coalesce(_fit.packaging_volume, 0)) THEN
+        _violations := array_append(_violations,
+          format('%s (cabe: %s, volume: %sL)',
+                 _line_name,
+                 coalesce(_fit.fits::text, 'sem dados'),
+                 round(coalesce(_line_volume,0), 2)));
+      END IF;
+      _used_liters := _used_liters + _line_volume;
+    END IF;
+  END LOOP;
+
+  IF cardinality(_min_violations) > 0 THEN
+    RAISE EXCEPTION 'Quantidade abaixo do mínimo em % item(ns): %. Ajuste as quantidades antes de criar o orçamento.',
+      cardinality(_min_violations), array_to_string(_min_violations, '; ')
+      USING ERRCODE = '23514';
+  END IF;
+
+  -- Violação comprovada de encaixe: rejeita (fail-closed p/ violação
+  -- determinística; dados ausentes seguem fail-open como no front).
+  IF _box_id IS NOT NULL AND cardinality(_violations) > 0 THEN
+    RAISE EXCEPTION 'Kit nao cabe fisicamente na embalagem selecionada (KM2-099): %',
+      array_to_string(_violations, '; ')
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  -- Sobrepeso comprovado (maxWeight = box_weight_kg*1000, mesma regra do front).
+  IF _box_max_weight_kg IS NOT NULL AND _box_max_weight_kg > 0
+     AND _items_weight_g > round(_box_max_weight_kg * 1000)::bigint THEN
+    RAISE EXCEPTION 'Peso dos itens (% kg) excede a carga util da caixa (% kg) (KM2-099)',
+      round(_items_weight_g / 1000.0, 1), round(_box_max_weight_kg, 1)
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  SELECT * INTO _quote_result
+  FROM public.create_quote_transactional(_quote, _items);
+
+  -- O writer genérico copia o total do navegador; aqui ele é substituído pelo
+  -- total apurado no servidor (e só aqui, sem mexer no contrato dos outros
+  -- pontos de entrada de orçamento).
+  IF round(coalesce(_quote_result.total, 0) * 100) <> round(_server_total * 100) THEN
+    UPDATE public.quotes
+    SET total = _server_total
+    WHERE id = _quote_result.id
+    RETURNING * INTO _quote_result;
+  END IF;
+
+  IF _quote ? 'tags' THEN
+    UPDATE public.quotes
+    SET tags = _quote->'tags'
+    WHERE id = _quote_result.id;
+  END IF;
+
+  FOR _item, _ordinality IN
+    SELECT value, ordinality
+    FROM jsonb_array_elements(_items) WITH ORDINALITY
+  LOOP
+    IF _item ? 'artwork_urls' AND jsonb_typeof(_item->'artwork_urls') <> 'array' THEN
+      RAISE EXCEPTION 'artwork_urls must be a JSON array'
+        USING ERRCODE = '22023';
+    END IF;
+
+    _product_id := nullif(_item->>'product_id', '')::uuid;
+    _variant_id := nullif(_item->>'product_variant_id', '')::uuid;
+    _artwork_urls := CASE
+      WHEN _item ? 'artwork_urls' THEN _item->'artwork_urls'
+      ELSE '[]'::jsonb
+    END;
+
+    IF _variant_id IS NOT NULL AND NOT EXISTS (
+      SELECT 1
+      FROM public.product_variants variant
+      WHERE variant.id = _variant_id
+        AND variant.product_id = _product_id
+    ) THEN
+      RAISE EXCEPTION 'Selected variant does not belong to the quoted product'
+        USING ERRCODE = '23503';
+    END IF;
+
+    UPDATE public.quote_items
+    SET artwork_urls = _artwork_urls,
+        product_variant_id = _variant_id
+    WHERE quote_id = _quote_result.id
+      AND sort_order = coalesce(nullif(_item->>'sort_order', '')::integer, _ordinality::integer - 1)
+      AND product_id IS NOT DISTINCT FROM _product_id;
+
+    GET DIAGNOSTICS _updated_count = ROW_COUNT;
+    IF _updated_count <> 1 THEN
+      RAISE EXCEPTION 'Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)',
+        coalesce(nullif(_item->>'sort_order', '')::integer, _ordinality::integer - 1),
+        _product_id
+        USING ERRCODE = '23505';
+    END IF;
+  END LOOP;
+
+  INSERT INTO public.kit_quote_requests (request_id, user_id, quote_id, payload_hash)
+  VALUES (_request_id, _actor_id, _quote_result.id, _payload_hash);
+
+  RETURN _quote_result;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.create_kit_quote_transactional(uuid, jsonb, jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.create_kit_quote_transactional(uuid, jsonb, jsonb)
+  TO authenticated;
+
+COMMENT ON FUNCTION public.create_kit_quote_transactional(uuid, jsonb, jsonb) IS
+  'Idempotent Kit Maker quote writer; persists Kit context, artwork URLs and the selected catalog variant, refuses payloads whose prices disagree with the product catalog, revalidates per-kit fit/weight in the box (KM2-099) and the minimum order quantity per item.';
+
+DO $postcondition$
+DECLARE
+  _definition text;
+BEGIN
+  SELECT pg_get_functiondef('public.create_kit_quote_transactional(uuid,jsonb,jsonb)'::regprocedure)
+  INTO _definition;
+  IF strpos(_definition, 'fn_kit_quote_assert_server_price') = 0
+     OR strpos(_definition, 'fn_check_item_fits') = 0
+     OR strpos(_definition, 'box_weight_kg') = 0
+     OR strpos(_definition, 'effective_min_quantity') = 0
+     OR strpos(_definition, 'artwork_urls') = 0
+     OR strpos(_definition, 'product_variant_id') = 0
+     OR strpos(_definition, 'SET tags = _quote') = 0
+     OR NOT has_function_privilege(
+       'authenticated',
+       'public.create_kit_quote_transactional(uuid,jsonb,jsonb)',
+       'EXECUTE'
+     ) THEN
+    RAISE EXCEPTION 'Postcondition failed: Kit Maker server revalidation contract is incomplete';
+  END IF;
+END
+$postcondition$;
+
+-- <<< END 20261201060002_kit_quote_server_fit_weight_min_qty.sql <<<
+
+-- >>> BEGIN 20261201060003_magazine_rpc_only_contract.sql >>>
+-- Migration: 20261201060003_magazine_rpc_only_contract
+-- Revista (Magazine): toda escrita em magazines/magazine_items passa a ser
+-- só pelas RPCs v2 (SECURITY DEFINER, com controle de versão edit_version).
+-- Promove sem mudar o SQL o rascunho
+-- qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql.
+--
+-- Causa: o rollout v2 (20260909200000_magazine_hardening_v2) criou as RPCs
+-- *_v2 com CAS, mas a fase "contract" nunca foi aplicada. Em produção
+-- (2026-12-01): authenticated tem INSERT/UPDATE/DELETE em magazines e
+-- magazine_items; a policy magazine_items_via_owner_or_org é FOR ALL e seu
+-- USING aceita membro da organização -- como DELETE usa só o USING, membro
+-- da org apaga itens de rascunho alheio sem passar pelo CAS (o trigger
+-- magazine_items_guard_v2 só exige status='draft'). As 6 RPCs legadas
+-- *_atomic (timestamp, sem edit_version) ainda têm EXECUTE para
+-- authenticated e service_role.
+--
+-- Verificado ao vivo (2026-12-01, somente leitura):
+--   - as 14 RPCs *_v2 existem, são SECURITY DEFINER e owner postgres;
+--   - todas as funções que fazem INSERT/UPDATE/DELETE nessas tabelas são
+--     SECURITY DEFINER owner postgres (inclusive cleanup/auto-archive/rollup
+--     dos 4 cron.job de magazine) -- não dependem de grant de service_role;
+--   - front (src/services/magazineService.ts) só faz SELECT direto e grava
+--     só por rpc('magazine_*_v2'); a edge magazine-public-view só faz SELECT;
+--     nenhum código chama *_atomic (fora de types.ts).
+--
+-- Efeito: revoga EXECUTE das 6 *_atomic; revoga INSERT/UPDATE/DELETE/
+-- TRUNCATE das duas tabelas de anon/authenticated/service_role (SELECT
+-- fica); troca as policies de escrita por uma de SELECT em magazine_items
+-- (dono, membro da org ou admin). magazines_select não muda. O bloco DO
+-- final aborta a migration se o contrato não ficar como esperado.
+--
+-- Rollback: supabase/rollbacks/20261201060003_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT has_table_privilege('authenticated','public.magazine_items','DELETE');  -- false
+--   SELECT has_function_privilege('authenticated','public.magazine_publish_atomic(uuid)','EXECUTE');  -- false
+--   SELECT policyname, cmd FROM pg_policies WHERE tablename='magazine_items';  -- só magazine_items_select_owner_or_org | SELECT
+
+REVOKE ALL ON FUNCTION public.magazine_add_items_atomic(UUID,TIMESTAMPTZ,JSONB)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.magazine_remove_items_atomic(UUID,TIMESTAMPTZ,UUID[])
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.magazine_reorder_items_atomic(UUID,TIMESTAMPTZ,UUID[])
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.magazine_duplicate_atomic(UUID,TEXT)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.magazine_update_metadata_atomic(UUID,TIMESTAMPTZ,JSONB)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.magazine_publish_atomic(UUID)
+  FROM PUBLIC, anon, authenticated, service_role;
+
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE
+  ON TABLE public.magazines, public.magazine_items
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON TABLE public.magazines, public.magazine_items
+  TO authenticated, service_role;
+
+-- RPC-only means RLS must not retain a latent direct-write path. SECURITY
+-- DEFINER RPCs enforce owner/admin + CAS themselves and do not need mutable
+-- table policies. Keep collaborative reads only.
+DROP POLICY IF EXISTS magazines_owner_all ON public.magazines;
+DROP POLICY IF EXISTS magazines_all ON public.magazines;
+DROP POLICY IF EXISTS magazines_admin_all ON public.magazines;
+DROP POLICY IF EXISTS magazines_insert ON public.magazines;
+DROP POLICY IF EXISTS magazines_update ON public.magazines;
+DROP POLICY IF EXISTS magazines_delete ON public.magazines;
+DROP POLICY IF EXISTS magazine_items_via_owner_or_org ON public.magazine_items;
+DROP POLICY IF EXISTS magazine_items_select_owner_or_org ON public.magazine_items;
+DROP POLICY IF EXISTS magazine_items_insert_owner_or_admin ON public.magazine_items;
+DROP POLICY IF EXISTS magazine_items_update_owner_or_admin ON public.magazine_items;
+DROP POLICY IF EXISTS magazine_items_delete_owner_or_admin ON public.magazine_items;
+
+CREATE POLICY magazine_items_select_owner_or_org
+ON public.magazine_items
+FOR SELECT TO authenticated
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.magazines m
+    WHERE m.id = magazine_items.magazine_id
+      AND (
+        m.owner_id = (SELECT auth.uid())
+        OR public.has_role((SELECT auth.uid()), 'admin'::public.app_role)
+        OR (
+          m.organization_id IS NOT NULL
+          AND EXISTS (
+            SELECT 1
+            FROM public.organization_members om
+            WHERE om.organization_id = m.organization_id
+              AND om.user_id = (SELECT auth.uid())
+          )
+        )
+      )
+  )
+);
+
+DO $contract$
+DECLARE
+  signature TEXT;
+  role_name TEXT;
+BEGIN
+  FOREACH signature IN ARRAY ARRAY[
+    'public.magazine_create_v2(uuid,text,text)',
+    'public.magazine_update_metadata_v2(uuid,bigint,jsonb)',
+    'public.magazine_add_items_v2(uuid,bigint,jsonb)',
+    'public.magazine_remove_items_v2(uuid,bigint,uuid[])',
+    'public.magazine_reorder_items_v2(uuid,bigint,uuid[])',
+    'public.magazine_update_item_v2(uuid,bigint,uuid,jsonb)',
+    'public.magazine_publish_v2(uuid,bigint)',
+    'public.magazine_unpublish_v2(uuid,bigint)',
+    'public.magazine_archive_v2(uuid,bigint)',
+    'public.magazine_reactivate_v2(uuid,bigint)',
+    'public.magazine_soft_delete_v2(uuid,bigint)',
+    'public.magazine_restore_v2(uuid,bigint)',
+    'public.magazine_duplicate_v2(uuid,bigint,text,text)',
+    'public.magazine_import_local_v2(text,jsonb)'
+  ] LOOP
+    IF to_regprocedure(signature) IS NULL
+       OR NOT has_function_privilege('authenticated', signature, 'EXECUTE') THEN
+      RAISE EXCEPTION 'Magazine RPC-only precondition failed: %', signature;
+    END IF;
+  END LOOP;
+
+  FOREACH signature IN ARRAY ARRAY[
+    'public.magazine_add_items_atomic(uuid,timestamp with time zone,jsonb)',
+    'public.magazine_remove_items_atomic(uuid,timestamp with time zone,uuid[])',
+    'public.magazine_reorder_items_atomic(uuid,timestamp with time zone,uuid[])',
+    'public.magazine_duplicate_atomic(uuid,text)',
+    'public.magazine_update_metadata_atomic(uuid,timestamp with time zone,jsonb)',
+    'public.magazine_publish_atomic(uuid)'
+  ] LOOP
+    FOREACH role_name IN ARRAY ARRAY['anon', 'authenticated', 'service_role'] LOOP
+      IF has_function_privilege(role_name, signature, 'EXECUTE') THEN
+        RAISE EXCEPTION 'Magazine legacy RPC still executable by %: %', role_name, signature;
+      END IF;
+    END LOOP;
+  END LOOP;
+
+  FOREACH signature IN ARRAY ARRAY[
+    'public.magazine_create_v2(uuid,text,text)',
+    'public.magazine_update_metadata_v2(uuid,bigint,jsonb)',
+    'public.magazine_add_items_v2(uuid,bigint,jsonb)',
+    'public.magazine_remove_items_v2(uuid,bigint,uuid[])',
+    'public.magazine_reorder_items_v2(uuid,bigint,uuid[])',
+    'public.magazine_update_item_v2(uuid,bigint,uuid,jsonb)',
+    'public.magazine_publish_v2(uuid,bigint)',
+    'public.magazine_unpublish_v2(uuid,bigint)',
+    'public.magazine_archive_v2(uuid,bigint)',
+    'public.magazine_reactivate_v2(uuid,bigint)',
+    'public.magazine_soft_delete_v2(uuid,bigint)',
+    'public.magazine_restore_v2(uuid,bigint)',
+    'public.magazine_duplicate_v2(uuid,bigint,text,text)',
+    'public.magazine_import_local_v2(text,jsonb)'
+  ] LOOP
+    IF has_function_privilege('anon', signature, 'EXECUTE') THEN
+      RAISE EXCEPTION 'Magazine v2 RPC unexpectedly executable by anon: %', signature;
+    END IF;
+  END LOOP;
+
+  FOREACH role_name IN ARRAY ARRAY['anon', 'authenticated', 'service_role'] LOOP
+    IF has_table_privilege(role_name, 'public.magazines', 'INSERT,UPDATE,DELETE,TRUNCATE')
+       OR has_table_privilege(role_name, 'public.magazine_items', 'INSERT,UPDATE,DELETE,TRUNCATE') THEN
+      RAISE EXCEPTION 'Magazine RPC-only contract still exposes DML to %', role_name;
+    END IF;
+  END LOOP;
+
+  IF NOT has_table_privilege('authenticated', 'public.magazines', 'SELECT')
+     OR NOT has_table_privilege('authenticated', 'public.magazine_items', 'SELECT')
+     OR NOT has_table_privilege('service_role', 'public.magazines', 'SELECT')
+     OR NOT has_table_privilege('service_role', 'public.magazine_items', 'SELECT') THEN
+    RAISE EXCEPTION 'Magazine RPC-only contract removed required SELECT privileges';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_policy p
+    JOIN pg_class c ON c.oid = p.polrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relname IN ('magazines', 'magazine_items')
+      AND p.polcmd IN ('*', 'a', 'w', 'd')
+      AND (
+        p.polroles = ARRAY[0::oid]
+        OR (SELECT oid FROM pg_roles WHERE rolname = 'authenticated') = ANY(p.polroles)
+      )
+  ) THEN
+    RAISE EXCEPTION 'Magazine RPC-only contract retains mutable authenticated policy';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relname IN ('magazines', 'magazine_items')
+      AND NOT c.relrowsecurity
+  ) THEN
+    RAISE EXCEPTION 'Magazine RPC-only contract requires RLS on both tables';
+  END IF;
+END
+$contract$;
+
+-- <<< END 20261201060003_magazine_rpc_only_contract.sql <<<
+
+-- >>> BEGIN 20261201060004_generated_mockups_approval_guard.sql >>>
+-- Migration: 20261201060004_generated_mockups_approval_guard
+-- Quem gerou o mockup não consegue mais aprová-lo sozinho: trigger BEFORE
+-- INSERT/UPDATE em public.generated_mockups levanta 42501 quando um usuário
+-- sem papel de supervisor (ou acima) grava aprovação. Também cria a coluna
+-- deleted_at e o índice (client_id, created_at DESC).
+--
+-- Rollback: supabase/rollbacks/20261201060004_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Causa: P0 #3 da auditoria de 2026-11-28 (propostas 6 e 7 de
+-- docs/PLANO_MOCKUP_50_ETAPAS_2026-10-08.md). A policy
+-- gm_update_own_or_admin (UPDATE, auth.uid() = user_id OR
+-- is_admin_or_above) e gm_insert_self (INSERT, auth.uid() = user_id) deixam
+-- o dono gravar approval_status = 'approved_internal'/'approved_client',
+-- approved_by_user_id e approved_at no próprio mockup; nenhum trigger
+-- confere quem aprova. A lista do cliente (src/hooks/mockup/useClientMockups.ts:115-119:
+-- .eq('client_id').order('created_at', desc)) não tem índice que a sirva.
+--
+-- Verificado ao vivo em 2026-12-01 (doufsxqlfjyuvxuezpln, PG 17.6):
+--   - triggers em generated_mockups: só trg_gm_update_job_progress (AFTER
+--     INSERT) e trg_gm_updated_at (BEFORE UPDATE); nenhum guarda de aprovação;
+--     função fn_generated_mockups_guard_approval não existe.
+--   - sem coluna deleted_at; índices: pkey, user_created (user_id,
+--     created_at DESC), approved_by_user_id, job_id, technique_id,
+--     product_id -- nenhum em client_id.
+--   - CHECK valid_approval_status: pending, approved_internal,
+--     approved_client, rejected.
+--   - 1 linha, approval_status = 'pending', approved_by_user_id nulo (nada
+--     muda para os dados atuais).
+--   - Quem grava: front insere sem campos de aprovação
+--     (src/hooks/mockup/mockupGenerationService.ts:225-266) e só atualiza
+--     layout_url (src/components/mockup/approval/OffscreenLayoutCapture.tsx:138);
+--     nenhuma função do banco nem edge grava aprovação; e2e-cleanup só apaga.
+--   - is_supervisor_or_above(uuid): SECURITY INVOKER, lê user_roles
+--     (dev, supervisor, admin, manager).
+--
+-- Regra: bloqueia (42501) quando o usuário logado não é supervisor ou acima
+-- e, no INSERT, traz status aprovado, approved_by_user_id ou approved_at; no
+-- UPDATE, MUDA o status para aprovado ou muda approved_by_user_id/approved_at
+-- para valor não nulo. Editar outras colunas de um mockup já aprovado
+-- (ex.: layout_url) continua livre. Sem usuário logado (service_role,
+-- postgres) passa: anon não tem grant de INSERT/UPDATE na tabela.
+-- deleted_at fica só como coluna (nullable, sem default): o front ainda não
+-- grava nem filtra por ela.
+--
+-- Verificação pós-apply:
+--   SELECT tgname FROM pg_trigger WHERE tgrelid = 'public.generated_mockups'::regclass
+--     AND tgname = 'trg_gm_guard_approval';  -- 1 linha
+--   SELECT prosecdef, proconfig FROM pg_proc
+--     WHERE proname = 'fn_generated_mockups_guard_approval';  -- true, {search_path=public, pg_temp}
+--   SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+--     AND table_name = 'generated_mockups' AND column_name = 'deleted_at';  -- 1 linha
+--   SELECT indexdef FROM pg_indexes WHERE indexname = 'idx_generated_mockups_client_created';
+--     -- (client_id, created_at DESC)
+--   Em transação revertida, como authenticated dono sem papel: UPDATE
+--   approval_status = 'approved_internal' -> 42501; UPDATE layout_url -> ok.
+
+ALTER TABLE public.generated_mockups
+  ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+
+CREATE INDEX IF NOT EXISTS idx_generated_mockups_client_created
+  ON public.generated_mockups (client_id, created_at DESC);
+
+CREATE OR REPLACE FUNCTION public.fn_generated_mockups_guard_approval()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_grants_approval boolean;
+BEGIN
+  -- service_role / postgres (sem usuário logado) não passam pela regra.
+  IF v_uid IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    v_grants_approval :=
+         NEW.approval_status IN ('approved_internal', 'approved_client')
+      OR NEW.approved_by_user_id IS NOT NULL
+      OR NEW.approved_at IS NOT NULL;
+  ELSE
+    v_grants_approval :=
+         (NEW.approval_status IS DISTINCT FROM OLD.approval_status
+          AND NEW.approval_status IN ('approved_internal', 'approved_client'))
+      OR (NEW.approved_by_user_id IS DISTINCT FROM OLD.approved_by_user_id
+          AND NEW.approved_by_user_id IS NOT NULL)
+      OR (NEW.approved_at IS DISTINCT FROM OLD.approved_at
+          AND NEW.approved_at IS NOT NULL);
+  END IF;
+
+  IF v_grants_approval AND NOT public.is_supervisor_or_above(v_uid) THEN
+    RAISE EXCEPTION 'Só supervisor ou acima pode aprovar o mockup %.', NEW.id
+      USING ERRCODE = '42501',
+            HINT = 'Peça a aprovação a um supervisor.';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fn_generated_mockups_guard_approval() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_gm_guard_approval ON public.generated_mockups;
+CREATE TRIGGER trg_gm_guard_approval
+  BEFORE INSERT OR UPDATE ON public.generated_mockups
+  FOR EACH ROW EXECUTE FUNCTION public.fn_generated_mockups_guard_approval();
+
+-- <<< END 20261201060004_generated_mockups_approval_guard.sql <<<
+
+-- >>> BEGIN 20261201090001_fix_spr_before_write_stock_site_changes.sql >>>
+-- Migration: 20261201090001_fix_spr_before_write_stock_site_changes
+-- O trigger BEFORE de supplier_products_raw (trg_spr_before_write ->
+-- fn_spr_before_write) para de descartar UPDATE que muda só colunas de
+-- estoque (stock_*) ou de scraping do site (site_*).
+--
+-- Causa: o bloco "Short-circuit UPDATE sem mudança real" faz RETURN NULL
+-- quando content_hash (hash só de raw_data), source_channel, process_errors,
+-- status, product_id e supplier_id não mudam. As 16 colunas stock_* e site_*
+-- não entram na comparação, então todo UPDATE que grava só elas é
+-- descartado em silêncio (0 linhas, sem erro):
+--   - upsert_supplier_stock_raw (ON CONFLICT DO UPDATE de stock_data,
+--     stock_hash, stock_synced_at, stock_status) e fn_import_stock_xbz
+--     (passo 3: stock_status/stock_synced_at);
+--   - fn_xbz_site_collect / fn_sm_site_collect (site_data, site_hash,
+--     site_status, site_scraped_at...), fn_xbz_site_enqueue /
+--     fn_sm_site_enqueue (watchdog e enfileiramento; só passam quando
+--     source_channel ainda não é 'site_scraping') e fn_sm_site_promote
+--     (site_promoted_at).
+-- Evidência (produção, 2026-12-01): XBZ (14163 linhas) com updated_at de hoje,
+-- mas max(stock_synced_at) = 2026-06-10 e max(site_scraped_at) = 2026-07-30,
+-- 1236 linhas presas em site_status='processing'; Só Marcas com
+-- max(stock_synced_at) = 2026-06-06 e max(site_scraped_at) = 2026-07-30;
+-- crons xbz-site-scrape (269) e sm-site-scrape (276) 'succeeded' 32 vezes
+-- nas últimas 48h sem mover nada.
+--
+-- Fix: mesma função, mesmo trigger, mesmo SET search_path (SECURITY INVOKER);
+-- o short-circuit só descarta se, além das 6 colunas atuais, as 16 colunas
+-- stock_*/site_* também forem iguais. Re-upsert idêntico de raw_data
+-- (insert_supplier_product_raw, fn_ingest_supplier_raw) continua descartado:
+-- eles não gravam stock_*/site_*. import_batch_id, imported_at e
+-- supplier_sku ficam FORA de propósito (o re-upsert grava lote/hora novos a
+-- cada import; incluí-los acabaria com a otimização). Resto da função
+-- idêntico byte a byte (blocos ANTI-REGRESSÃO inclusos).
+--
+-- Rollback: supabase/rollbacks/20261201090001_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificação pós-apply:
+--   SELECT prosrc LIKE '%2026-12-01_spr_stock_site_changes%' FROM pg_proc WHERE oid = 'public.fn_spr_before_write'::regproc;  -- true
+--   -- depois do próximo xbz-site-scrape / sm-site-scrape (01h-08h):
+--   SELECT s.code, max(spr.site_scraped_at) FROM supplier_products_raw spr JOIN suppliers s ON s.id = spr.supplier_id
+--    WHERE s.code IN ('XBZ','SOMARCAS') GROUP BY 1;  -- data de hoje
+
+CREATE OR REPLACE FUNCTION public.fn_spr_before_write()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_clean    jsonb;
+  v_hashbase jsonb;
+  v_excl     text[];
+  v_k        text;
+  v_cached   text;
+  v_cfg_key  text;
+BEGIN
+  -- ── Normalizar source_channel e imported_at ────────────────────────────
+  IF NEW.raw_data ? '_source' AND COALESCE(NEW.source_channel,'') IN ('','n8n','legacy') THEN
+    NEW.source_channel := NEW.raw_data->>'_source';
+  END IF;
+  IF NEW.raw_data ? '_imported_at' AND NEW.imported_at IS NULL THEN
+    BEGIN NEW.imported_at := (NEW.raw_data->>'_imported_at')::timestamptz;
+    EXCEPTION WHEN others THEN NULL; END;
+  END IF;
+
+  -- ── Limpar chaves internas (_*) do raw_data ───────────────────────────
+  v_clean := NEW.raw_data;
+  FOR v_k IN SELECT k FROM jsonb_object_keys(NEW.raw_data) k WHERE left(k,1) = '_' LOOP
+    v_clean := v_clean - v_k;
+  END LOOP;
+  NEW.raw_data := v_clean;
+
+  -- ── Session-level cache para supplier_settings ────────────────────────
+  IF NEW.supplier_id IS NOT NULL THEN
+    v_cfg_key := 'app.spr_excl_' || replace(NEW.supplier_id::text, '-', '_');
+    BEGIN
+      v_cached := current_setting(v_cfg_key);
+    EXCEPTION WHEN undefined_object THEN
+      v_cached := NULL;
+    END;
+
+    IF v_cached IS NULL THEN
+      SELECT COALESCE(array_to_string(ss.hash_excluded_fields, ','), '')
+      INTO v_cached
+      FROM public.supplier_settings ss
+      WHERE ss.supplier_id = NEW.supplier_id;
+      PERFORM set_config(v_cfg_key, COALESCE(v_cached, ''), false);
+    END IF;
+
+    IF v_cached IS NOT NULL AND v_cached <> '' THEN
+      v_excl := string_to_array(v_cached, ',');
+    ELSE
+      v_excl := NULL;
+    END IF;
+  END IF;
+
+  -- ── Calcular content_hash ─────────────────────────────────────────────
+  v_hashbase := CASE WHEN v_excl IS NOT NULL AND array_length(v_excl,1) > 0
+                     THEN v_clean - v_excl ELSE v_clean END;
+  NEW.content_hash := encode(extensions.digest(v_hashbase::text, 'sha256'), 'hex');
+
+  -- ── Short-circuit UPDATE sem mudança real ─────────────────────────────
+  IF TG_OP = 'UPDATE'
+     AND NEW.content_hash         IS NOT DISTINCT FROM OLD.content_hash
+     AND NEW.source_channel       IS NOT DISTINCT FROM OLD.source_channel
+     AND NEW.process_errors       IS NOT DISTINCT FROM OLD.process_errors
+     AND NEW.status               IS NOT DISTINCT FROM OLD.status
+     AND NEW.product_id           IS NOT DISTINCT FROM OLD.product_id
+     AND NEW.supplier_id          IS NOT DISTINCT FROM OLD.supplier_id
+     -- GUARD (fix_version=2026-12-01_spr_stock_site_changes): UPDATE só de estoque/site
+     -- (fora do content_hash) NÃO pode ser descartado. ANTI-REGRESSÃO: NÃO REMOVER.
+     AND NEW.stock_data           IS NOT DISTINCT FROM OLD.stock_data
+     AND NEW.stock_hash           IS NOT DISTINCT FROM OLD.stock_hash
+     AND NEW.stock_status         IS NOT DISTINCT FROM OLD.stock_status
+     AND NEW.stock_synced_at      IS NOT DISTINCT FROM OLD.stock_synced_at
+     AND NEW.stock_processed_at   IS NOT DISTINCT FROM OLD.stock_processed_at
+     AND NEW.site_data            IS NOT DISTINCT FROM OLD.site_data
+     AND NEW.site_hash            IS NOT DISTINCT FROM OLD.site_hash
+     AND NEW.site_status          IS NOT DISTINCT FROM OLD.site_status
+     AND NEW.site_source_url      IS NOT DISTINCT FROM OLD.site_source_url
+     AND NEW.site_scraped_at      IS NOT DISTINCT FROM OLD.site_scraped_at
+     AND NEW.site_processed_at    IS NOT DISTINCT FROM OLD.site_processed_at
+     AND NEW.site_fetch_req_id    IS NOT DISTINCT FROM OLD.site_fetch_req_id
+     AND NEW.site_attempts        IS NOT DISTINCT FROM OLD.site_attempts
+     AND NEW.site_last_error      IS NOT DISTINCT FROM OLD.site_last_error
+     AND NEW.site_enqueued_at     IS NOT DISTINCT FROM OLD.site_enqueued_at
+     AND NEW.site_promoted_at     IS NOT DISTINCT FROM OLD.site_promoted_at
+     AND NOT (NEW.product_id IS NOT NULL AND NEW.status = 'pending'::supplier_raw_status)
+  THEN
+    RETURN NULL;
+  END IF;
+
+  -- ── Lógica de INSERT ──────────────────────────────────────────────────
+  IF TG_OP = 'INSERT' THEN
+    NEW.imported_at := COALESCE(NEW.imported_at, now());
+    IF NEW.process_errors IS NOT NULL AND NEW.last_error IS NULL THEN
+      NEW.last_error := NEW.process_errors;
+    END IF;
+  ELSE
+    -- ── Lógica de UPDATE ──────────────────────────────────────────────
+    NEW.updated_at := now();
+
+    IF NEW.process_errors IS DISTINCT FROM OLD.process_errors
+       AND NEW.process_errors IS NOT NULL THEN
+      NEW.last_error := NEW.process_errors;
+      NEW.attempts   := COALESCE(OLD.attempts, 0) + 1;
+      IF NEW.status <> 'processed'::supplier_raw_status THEN
+        NEW.status := CASE WHEN NEW.attempts >= 5
+                           THEN 'quarantined'::supplier_raw_status
+                           ELSE 'failed'::supplier_raw_status END;
+      END IF;
+    END IF;
+
+    -- INVARIANTE 1ª VINCULAÇÃO (fix_version=2026-06-26_status_on_link) — ANTI-REGRESSÃO: NÃO REMOVER.
+    IF NEW.product_id IS NOT NULL AND OLD.product_id IS NULL
+       AND NEW.status IN ('pending'::supplier_raw_status,'processing'::supplier_raw_status)
+       AND NEW.process_errors IS NULL THEN
+      NEW.status := 'processed'::supplier_raw_status;
+    END IF;
+
+    -- RE-LAND GUARD (fix_version=2026-06-26_status_reland_guard) — ANTI-REGRESSÃO: NÃO REMOVER.
+    IF NEW.product_id IS NOT NULL
+       AND NEW.status = 'pending'::supplier_raw_status
+       AND NEW.content_hash IS NOT DISTINCT FROM OLD.content_hash
+       AND NEW.process_errors IS NULL THEN
+      NEW.status := 'processed'::supplier_raw_status;
+    END IF;
+
+    IF NEW.status = 'processed'::supplier_raw_status
+       AND NEW.status IS DISTINCT FROM OLD.status THEN
+      NEW.processed_at := COALESCE(NEW.processed_at, now());
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+-- <<< END 20261201090001_fix_spr_before_write_stock_site_changes.sql <<<
+
+-- >>> BEGIN 20261201105600_revoke_authenticated_execute_fn_log_price_change.sql >>>
+-- Migration: 20261201105600_revoke_authenticated_execute_fn_log_price_change
+-- Tira o EXECUTE de `authenticated` (e de PUBLIC/anon) da função de trigger
+-- `public.fn_log_price_change()`.
+--
+-- Causa: 20261201000849_price_history_trigger_and_read_access tornou a função
+-- SECURITY DEFINER e terminou com
+--   GRANT EXECUTE ON FUNCTION public.fn_log_price_change() TO authenticated, service_role;
+-- Uma função SECURITY DEFINER executável por `authenticated` é o lint 0029 do
+-- Security Advisor; o "Supabase Linter Gate" (scripts/check-lint-0029-drift.mjs)
+-- falha em main desde então:
+--   ❌ 1 finding(s) 0029 NÃO documentados na allowlist: public.fn_log_price_change()
+--
+-- Por que é seguro: a função só é usada pelos triggers trg_log_price_change
+-- (product_variants) e trg_log_price_change_products (products). O PostgreSQL
+-- só confere EXECUTE na criação do trigger, não quando ele dispara — mesmo
+-- critério de 20261115130200_sec001_revoke_anon_execute_trigger_functions.
+-- Nenhum código chama a função direto (zero refs em src/ e supabase/functions/).
+-- service_role mantém o EXECUTE.
+--
+-- Rollback: supabase/rollbacks/20261201105600_rollback.sql
+
+REVOKE EXECUTE ON FUNCTION public.fn_log_price_change() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_log_price_change() TO service_role;
+
+-- <<< END 20261201105600_revoke_authenticated_execute_fn_log_price_change.sql <<<
+
+-- >>> BEGIN 20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql >>>
+-- Migration: 20261202033000_fix_kit_quote_assert_server_price_discount_sign
+-- Corrige o sinal do desconto no total apurado por fn_kit_quote_assert_server_price.
+--
+-- Causa: a funcao calculava
+--   _server_total := round(_lines_total + discount_amount + shipping_cost, 2)
+-- somando o desconto ao total. A convencao do resto do sistema e subtrair:
+-- fn_quotes_recalc_subtotal_from_items (trigger trg_quotes_recalc_from_items,
+-- definicao viva conferida em 2026-12-02) faz
+--   _new_total := _new_subtotal - _disc_value + _ship_value;
+-- e o front usa a mesma formula em calculateQuoteTotals.
+--
+-- Efeito: create_kit_quote_transactional chama esta funcao antes de qualquer
+-- escrita e DEPOIS sobrescreve quotes.total com o valor devolvido
+-- (pg_get_functiondef ao vivo, linhas 91 e 192-194). Com desconto diferente de
+-- zero, o orcamento de kit ou (a) e recusado com 23514 porque o total do cliente
+-- nao bate com o do servidor, ou (b) grava quotes.total INFLADO pelo valor do
+-- desconto. Falha aberta, a favor da casa e contra o cliente.
+--
+-- Hoje o bug e latente, nao ativo: o Kit Maker manda discount_percent: 0 e
+-- discount_amount: 0 fixos (src/pages/kit-builder/useKitBuilderQuote.ts:227-228),
+-- e 0 orcamentos de kit existem em producao (kit_quote_requests = 0 linhas,
+-- conferido em 2026-12-02). O conserto entra antes de o kit ganhar desconto,
+-- nao depois.
+--
+-- Diff: UMA linha, o operador do termo do desconto. O resto do corpo e
+-- byte-a-byte o de producao: md5(prosrc normalizado para LF) ao vivo =
+-- 163d44b372cabc4772b254c1b3ff72eb, identico ao corpo em
+-- supabase/migrations/20261128220000_kit_quote_server_authoritative_price.sql,
+-- de onde esta migration parte.
+--
+-- NAO entra neste conserto (divergencia que falha FECHADA, registrada de
+-- proposito): esta funcao soma shipping_cost sempre, enquanto
+-- fn_quotes_recalc_subtotal_from_items so soma frete quando
+-- shipping_type = 'fob_pre'. O Kit Maker nao envia shipping_cost (coalesce da 0),
+-- e se um dia enviar com outro shipping_type o resultado e recusa com 23514,
+-- nao total errado gravado. Alinhar as duas formulas de frete e trabalho
+-- separado, com decisao de negocio sobre o frete do kit.
+--
+-- Grants: preservados por CREATE OR REPLACE (proacl ao vivo:
+-- postgres=X, authenticated=X, service_role=X; sem anon, sem PUBLIC).
+--
+-- Rollback: supabase/rollbacks/20261202033000_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificacao pos-apply:
+--   SELECT position('- coalesce((_quote->>''discount_amount'')' in prosrc) > 0
+--   FROM pg_proc WHERE oid = 'public.fn_kit_quote_assert_server_price(jsonb,jsonb)'::regprocedure;
+--   -- deve devolver true
+
+CREATE OR REPLACE FUNCTION public.fn_kit_quote_assert_server_price(
+  _quote jsonb,
+  _items jsonb
+)
+RETURNS numeric
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+DECLARE
+  _item jsonb;
+  _product_id uuid;
+  _quantity integer;
+  _line_subtotal numeric(14,2);
+  _lines_total numeric(14,2) := 0;
+  _server_price numeric;
+  _active boolean;
+  _deleted boolean;
+  _payload_unit numeric;
+  _payload_subtotal numeric;
+  _client_total numeric;
+  _server_total numeric;
+  _personalization numeric(14,2);
+BEGIN
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb))
+  LOOP
+    _product_id := nullif(_item->>'product_id', '')::uuid;
+    _quantity := coalesce((_item->>'quantity')::integer, 0);
+
+    IF _product_id IS NULL THEN
+      RAISE EXCEPTION 'Item "%" não informa produto do catálogo; o preço não pode ser validado.',
+        coalesce(_item->>'product_name', '(sem nome)')
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _quantity <= 0 THEN
+      RAISE EXCEPTION 'Item "%" tem quantidade inválida (%); o preço não pode ser validado.',
+        coalesce(_item->>'product_name', _product_id::text), _quantity
+        USING ERRCODE = '23514';
+    END IF;
+
+    SELECT p.sale_price, p.is_active, p.is_deleted
+    INTO _server_price, _active, _deleted
+    FROM public.products p
+    WHERE p.id = _product_id;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Produto % não existe mais no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _active IS NOT TRUE OR _deleted IS TRUE THEN
+      RAISE EXCEPTION 'Produto "%" não está mais ativo no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _server_price IS NULL THEN
+      RAISE EXCEPTION 'Produto "%" está sem preço de venda no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    _payload_unit := coalesce((_item->>'unit_price')::numeric, 0);
+    _payload_subtotal := coalesce((_item->>'subtotal')::numeric, 0);
+    _line_subtotal := round(_server_price * _quantity, 2);
+
+    IF round(_payload_unit * 100) <> round(_server_price * 100) THEN
+      RAISE EXCEPTION 'O preço de "%" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+        coalesce(_item->>'product_name', _product_id::text), _payload_unit, _server_price
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF round(_payload_subtotal * 100) <> round(_line_subtotal * 100) THEN
+      RAISE EXCEPTION 'O subtotal de "%" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+        coalesce(_item->>'product_name', _product_id::text), _payload_subtotal, _line_subtotal
+        USING ERRCODE = '23514';
+    END IF;
+
+    -- personalization_cost já é o total da personalização da linha: o cliente
+    -- o calcula com itemPersonalizationCost (estimatedPrice x quantidade, ou
+    -- totalPrice quando a área já foi precificada). personalizations[] é o
+    -- detalhamento dessa mesma cobrança, então somar os dois dobraria o valor.
+    -- Não é validado contra catálogo: o preço vem de fornecedor.
+    _lines_total := _lines_total
+                  + _line_subtotal
+                  + round(coalesce((_item->>'personalization_cost')::numeric, 0), 2);
+  END LOOP;
+
+  _client_total := coalesce((_quote->>'total')::numeric, 0);
+  _server_total := round(
+    _lines_total
+    - coalesce((_quote->>'discount_amount')::numeric, 0)
+    + coalesce((_quote->>'shipping_cost')::numeric, 0),
+    2
+  );
+
+  IF round(_client_total * 100) <> round(_server_total * 100) THEN
+    RAISE EXCEPTION 'O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+      _client_total, _server_total
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN _server_total;
+END;
+$function$;
+
+-- <<< END 20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql <<<
+
+-- >>> BEGIN 20261202040000_drop_mal_public_select_active.sql >>>
+-- Migration: 20261202040000_drop_mal_public_select_active
+-- Remove a policy inerte `mal_public_select_active` de mockup_approval_links.
+--
+-- Contexto: e o item (1) da migration 20261008230000
+-- (`restringir_anon_mockup_approval_links`), que nunca foi aplicada e NAO deve
+-- ser aplicada como esta -- os itens (2) e (3) dela causariam regressao hoje
+-- (ver o recibo de "superada" em supabase/MIGRATIONS_SYNC_LOG.md). Este arquivo
+-- resgata so a parte que ainda faz sentido.
+--
+-- Estado vivo conferido em 2026-12-02:
+--   * `anon` NAO tem nenhum grant de tabela em public.mockup_approval_links
+--     (information_schema.role_table_grants devolve so `authenticated`:
+--     SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER). O REVOKE do item (1)
+--     da 20261008230000 ja aconteceu por outro caminho.
+--   * A policy `mal_public_select_active` (`TO anon`, `USING (is_active = true)`)
+--     continua existindo. Sem GRANT para anon ela e INERTE: anon nao chega a
+--     avaliar policy porque o privilegio de tabela falta antes.
+--   * A tabela tem 0 linhas.
+--   * O tripwire `fn_verify_anon_catalog_grants` (v5, 2026-11-25) ja trata
+--     mockup_approval_links como objeto sensivel, e hoje devolve 0 linhas.
+--
+-- Por que remover algo inerte: defesa em profundidade. A policy e o unico
+-- vestigio que, no dia em que alguem reconceder SELECT a anon por engano (ou
+-- por uma migration de catalogo que mexa em grants em lote), volta a liberar
+-- leitura anonima de `public_token` e `client_notes` sem mais nenhuma barreira.
+-- Dropar a policy torna esse reconceder inofensivo por si so.
+--
+-- Nao toca grants, nao toca as outras 4 policies (mal_authenticated_select,
+-- mal_insert_own_jobs, mal_update_own_or_admin, mal_delete_admin), nao toca o
+-- tripwire. Idempotente.
+--
+-- Rollback: supabase/rollbacks/20261202040000_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificacao pos-apply (deve devolver 0 linhas):
+--   SELECT policyname FROM pg_policies
+--   WHERE schemaname='public' AND tablename='mockup_approval_links'
+--     AND policyname='mal_public_select_active';
+
+DROP POLICY IF EXISTS "mal_public_select_active" ON public.mockup_approval_links;
+
+-- <<< END 20261202040000_drop_mal_public_select_active.sql <<<
+
+-- >>> BEGIN 20261202134500_fn_quote_assert_server_price_on_update.sql >>>
+-- Migration: 20261202134500_fn_quote_assert_server_price_on_update
+-- Rollback: supabase/rollbacks/20261202134500_rollback.sql
+--
+-- Fecha o lado que faltava do P0 #61 da auditoria de 2026-11-28.
+--
+-- A 20261130013904 passou a conferir `quote_items.unit_price` contra
+-- `products.sale_price` em `create_quote_transactional`. Mas
+-- `update_quote_transactional` nao chamava o validador e faz
+-- `INSERT INTO public.quote_items (... unit_price ...)` com
+-- `_item->>'unit_price'` vindo do payload: bastava criar um orcamento valido e
+-- DEPOIS atualiza-lo acrescentando item com preco arbitrario. Conferido ao vivo
+-- em 2026-12-02 (doufsxqlfjyuvxuezpln): `pg_get_functiondef` da funcao nao
+-- contem `fn_quote_assert_server_price`.
+--
+-- SEGUNDA CORRECAO NA MESMA FUNCAO (acrescentada em 2026-12-02, resgatada da
+-- PR #1079 fechada sem merge): `client_cnpj` volta a usar
+-- `CASE WHEN _quote_patch ? 'client_cnpj'` em vez de `coalesce`. Com
+-- coalesce, trocar o orcamento para um cliente SEM CNPJ mantem o CNPJ do
+-- cliente anterior para sempre, e esse CNPJ vai para o PDF da proposta
+-- enviada ao cliente. O repo ja tinha o CASE WHEN em 20260620160003 e
+-- 20260620170002; as migrations de frete de 2026-11-21 recriaram a funcao
+-- com coalesce e a correcao regrediu. Conferido na definicao viva:
+-- `prosrc` contem `client_cnpj=coalesce(_quote_patch->>'client_cnpj',client_cnpj)`
+-- e NAO contem `CASE WHEN _quote_patch ? 'client_cnpj'`.
+--
+-- As duas correcoes vao na MESMA migration de proposito: `CREATE OR REPLACE`
+-- reescreve o corpo inteiro, entao duas migrations separadas partindo da
+-- mesma base se apagariam — a segunda a ser aplicada venceria.
+--
+-- Diff: acrescenta 9 linhas (o `IF auth.uid() IS NOT NULL THEN PERFORM ... END IF;`
+-- e seu comentario) logo depois da checagem de `_removed_ids` e antes do
+-- primeiro `UPDATE public.quotes SET`, mais a troca de UMA linha em
+-- client_cnpj. O
+-- resto do corpo e byte a byte o de producao: `md5(prosrc)` da definicao viva e
+-- `cc7dea4fe8ccbfea5030e12345325851` (19.351 bytes), identico ao corpo entre
+-- `$_$` em `20261121120000_fix_quote_rpcs_contract_freight.sql`, de onde esta
+-- migration parte. Nada mais muda: mesma assinatura, mesmo
+-- `SET search_path TO 'public'`, SECURITY INVOKER (prosecdef=false), e
+-- `CREATE OR REPLACE` preserva owner e grants.
+--
+-- Guarda `auth.uid() IS NOT NULL`: identica a do caminho de criacao. Chamada
+-- interna sem usuario (service_role, cron, edge function) nao e afetada.
+
+CREATE OR REPLACE FUNCTION "public"."update_quote_transactional"("_quote_id" "uuid", "_quote_patch" "jsonb", "_items" "jsonb", "_expected_version" integer DEFAULT NULL::integer) RETURNS "public"."quotes"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public'
+    AS $_$
+DECLARE
+  _updated_quote public.quotes;
+  _current_version integer;
+  _prev_status text;
+  _prev_total numeric;
+  _item jsonb;
+  _pers jsonb;
+  _item_id uuid;
+  _actor_id uuid;
+  _action text;
+  _desc text;
+  _variant_id uuid;
+  _effective_product_id uuid;
+  _existing public.quote_items%ROWTYPE;
+  _seen_ids uuid[] := '{}'::uuid[];
+  _removed_ids uuid[] := '{}'::uuid[];
+  _matches integer;
+  _selection_valid boolean;
+BEGIN
+  IF jsonb_typeof(coalesce(_quote_patch,'{}'::jsonb)) <> 'object' THEN
+    RAISE EXCEPTION '_quote_patch must be a JSON object' USING ERRCODE='22023';
+  END IF;
+  IF jsonb_typeof(coalesce(_items,'[]'::jsonb)) <> 'array' THEN
+    RAISE EXCEPTION '_items must be a JSON array' USING ERRCODE='22023';
+  END IF;
+  IF _quote_patch ? '_removed_item_ids' THEN
+    IF jsonb_typeof(_quote_patch->'_removed_item_ids') <> 'array' THEN
+      RAISE EXCEPTION '_removed_item_ids must be a JSON array' USING ERRCODE='22023';
+    END IF;
+    BEGIN
+      SELECT coalesce(array_agg(value::text::uuid),'{}'::uuid[])
+      INTO _removed_ids
+      FROM jsonb_array_elements_text(_quote_patch->'_removed_item_ids');
+    EXCEPTION WHEN invalid_text_representation THEN
+      RAISE EXCEPTION '_removed_item_ids contains an invalid UUID' USING ERRCODE='22023';
+    END;
+    IF cardinality(_removed_ids) <> cardinality(ARRAY(SELECT DISTINCT unnest(_removed_ids))) THEN
+      RAISE EXCEPTION '_removed_item_ids contains duplicates' USING ERRCODE='22023';
+    END IF;
+  END IF;
+
+  SELECT version,status,total INTO _current_version,_prev_status,_prev_total
+  FROM public.quotes WHERE id=_quote_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Orçamento não encontrado: %',_quote_id USING ERRCODE='P0002'; END IF;
+  IF auth.uid() IS NOT NULL AND _expected_version IS NULL THEN
+    RAISE EXCEPTION '_expected_version is required for authenticated updates' USING ERRCODE='22023';
+  END IF;
+  IF _expected_version IS NOT NULL AND _current_version <> _expected_version THEN
+    RAISE EXCEPTION 'Conflito de versão: orçamento foi modificado por outro usuário (versão atual: %, versão esperada: %). Recarregue e tente novamente.',_current_version,_expected_version USING ERRCODE='40001';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM unnest(_removed_ids) rid
+    WHERE NOT EXISTS (SELECT 1 FROM public.quote_items qi WHERE qi.id=rid AND qi.quote_id=_quote_id)
+  ) THEN RAISE EXCEPTION 'Removed item id does not belong to this quote' USING ERRCODE='22023'; END IF;
+
+  -- P0 #61 (caminho de UPDATE): preco conferido contra o catalogo antes de
+  -- qualquer escrita. Mesma guarda do caminho de criacao em
+  -- create_quote_transactional (20261130013904): so para chamada autenticada
+  -- via RPC. Chamada interna sem auth.uid() (service_role, cron, edge) segue
+  -- sujeita ao contexto/RLS do chamador, como ja documentado la.
+  IF auth.uid() IS NOT NULL THEN
+    PERFORM public.fn_quote_assert_server_price(_items);
+  END IF;
+
+  UPDATE public.quotes SET
+    client_id=coalesce(nullif(_quote_patch->>'client_id',''),client_id::text)::uuid,
+    contact_id=CASE WHEN _quote_patch ? 'contact_id' THEN nullif(_quote_patch->>'contact_id','')::uuid ELSE contact_id END,
+    client_name=coalesce(nullif(_quote_patch->>'client_name',''),client_name),
+    client_email=coalesce(_quote_patch->>'client_email',client_email),
+    client_phone=coalesce(_quote_patch->>'client_phone',client_phone),
+    client_company=coalesce(_quote_patch->>'client_company',client_company),
+    -- client_cnpj: CASE WHEN em vez de coalesce. Com coalesce, mandar
+    -- client_cnpj = null (cliente sem CNPJ) cai no ELSE e MANTÉM o CNPJ do
+    -- cliente anterior para sempre — e esse CNPJ vai para o PDF da proposta
+    -- enviada. O repo já tinha o CASE WHEN (20260620160003 e
+    -- 20260620170002:76-78); as migrations de frete de 2026-11-21
+    -- (20261121000000:225 e 20261121120000:345) recriaram a função com
+    -- coalesce e a correção REGREDIU. contact_id, notes e delivery_time
+    -- seguiram com CASE WHEN; só o CNPJ voltou. Resgatado da PR #1079,
+    -- fechada sem merge, sobreviveu 0/2 na refutação adversarial.
+    client_cnpj=CASE WHEN _quote_patch ? 'client_cnpj'
+                     THEN nullif(_quote_patch->>'client_cnpj','')
+                     ELSE client_cnpj END,
+    status=coalesce(_quote_patch->>'status',status),
+    shipping_type=coalesce(_quote_patch->>'shipping_type',shipping_type),
+    shipping_cost=coalesce((_quote_patch->>'shipping_cost')::numeric,shipping_cost),
+    payment_method=coalesce(_quote_patch->>'payment_method',payment_method),
+    payment_terms=coalesce(_quote_patch->>'payment_terms',payment_terms),
+    delivery_time=CASE WHEN _quote_patch ? 'delivery_time' THEN nullif(_quote_patch->>'delivery_time','') ELSE delivery_time END,
+    freight_plan=CASE WHEN _quote_patch ? 'freight_plan' THEN nullif(_quote_patch->>'freight_plan','')::jsonb ELSE freight_plan END,
+    freight_mix_mode=CASE WHEN _quote_patch ? 'freight_mix_mode' THEN nullif(_quote_patch->>'freight_mix_mode','') ELSE freight_mix_mode END,
+    show_freight_plan_to_client=CASE WHEN _quote_patch ? 'show_freight_plan_to_client' THEN coalesce((_quote_patch->>'show_freight_plan_to_client')::boolean,false) ELSE show_freight_plan_to_client END,
+    notes=CASE WHEN _quote_patch ? 'notes' THEN _quote_patch->>'notes' ELSE notes END,
+    internal_notes=CASE WHEN _quote_patch ? 'internal_notes' THEN _quote_patch->>'internal_notes' ELSE internal_notes END,
+    discount_percent=coalesce((_quote_patch->>'discount_percent')::numeric,discount_percent),
+    discount_amount=coalesce((_quote_patch->>'discount_amount')::numeric,discount_amount),
+    subtotal=coalesce((_quote_patch->>'subtotal')::numeric,subtotal),
+    total=coalesce((_quote_patch->>'total')::numeric,total),
+    negotiation_markup_percent=coalesce((_quote_patch->>'negotiation_markup_percent')::numeric,negotiation_markup_percent),
+    valid_until=CASE WHEN _quote_patch ? 'valid_until' THEN nullif(_quote_patch->>'valid_until','')::date ELSE valid_until END,
+    updated_at=now()
+  WHERE id=_quote_id RETURNING * INTO _updated_quote;
+
+  FOR _item IN SELECT value FROM jsonb_array_elements(coalesce(_items,'[]'::jsonb)) LOOP
+    IF jsonb_typeof(_item) <> 'object' THEN
+      RAISE EXCEPTION 'Each quote item must be a JSON object' USING ERRCODE='22023';
+    END IF;
+    _existing := NULL;
+    BEGIN _item_id := nullif(_item->>'id','')::uuid;
+    EXCEPTION WHEN invalid_text_representation THEN
+      RAISE EXCEPTION 'quote item id is invalid' USING ERRCODE='22023';
+    END;
+    IF _item_id IS NOT NULL THEN
+      SELECT * INTO _existing FROM public.quote_items
+      WHERE id=_item_id AND quote_id=_quote_id FOR UPDATE;
+      IF NOT FOUND THEN RAISE EXCEPTION 'Item id does not belong to this quote' USING ERRCODE='22023'; END IF;
+    ELSE
+      SELECT count(*) INTO _matches FROM public.quote_items qi
+      WHERE qi.quote_id=_quote_id
+        AND qi.product_id::text IS NOT DISTINCT FROM nullif(_item->>'product_id','')
+        AND qi.product_sku IS NOT DISTINCT FROM _item->>'product_sku'
+        AND qi.color_name IS NOT DISTINCT FROM _item->>'color_name'
+        AND qi.size_code IS NOT DISTINCT FROM nullif(_item->>'size_code','')
+        AND qi.kit_group_id::text IS NOT DISTINCT FROM nullif(_item->>'kit_group_id','');
+      IF _matches > 1 THEN
+        RAISE EXCEPTION 'Ambiguous legacy item: send quote item id' USING ERRCODE='22023';
+      ELSIF _matches=1 THEN
+        SELECT * INTO _existing FROM public.quote_items qi
+        WHERE qi.quote_id=_quote_id
+          AND qi.product_id::text IS NOT DISTINCT FROM nullif(_item->>'product_id','')
+          AND qi.product_sku IS NOT DISTINCT FROM _item->>'product_sku'
+          AND qi.color_name IS NOT DISTINCT FROM _item->>'color_name'
+          AND qi.size_code IS NOT DISTINCT FROM nullif(_item->>'size_code','')
+          AND qi.kit_group_id::text IS NOT DISTINCT FROM nullif(_item->>'kit_group_id','') FOR UPDATE;
+        _item_id := _existing.id;
+      END IF;
+    END IF;
+    IF _item_id IS NOT NULL THEN
+      IF _item_id=ANY(_seen_ids) THEN RAISE EXCEPTION 'Duplicate quote item identity' USING ERRCODE='22023'; END IF;
+      IF _item_id=ANY(_removed_ids) THEN RAISE EXCEPTION 'Item cannot be retained and removed in the same request' USING ERRCODE='22023'; END IF;
+      _seen_ids := array_append(_seen_ids,_item_id);
+    END IF;
+
+    _effective_product_id := CASE WHEN _item ? 'product_id' THEN nullif(_item->>'product_id','')::uuid ELSE _existing.product_id END;
+    IF _existing.id IS NOT NULL AND _effective_product_id IS DISTINCT FROM _existing.product_id
+       AND (NOT (_item ? 'product_variant_id') OR NOT (_item ? 'artwork_urls')) THEN
+      RAISE EXCEPTION 'Changing product requires explicit variant and artwork payload' USING ERRCODE='22023';
+    END IF;
+    IF _item ? 'artwork_urls' THEN
+      IF jsonb_typeof(_item->'artwork_urls') <> 'array' OR jsonb_array_length(_item->'artwork_urls') > 20
+         OR EXISTS (SELECT 1 FROM jsonb_array_elements(_item->'artwork_urls') e
+           WHERE jsonb_typeof(e)<>'string' OR length(trim(both '"' from e::text))>2048 OR trim(both '"' from e::text) ~ '[[:space:]]') THEN
+        RAISE EXCEPTION 'artwork_urls must contain at most 20 safe strings' USING ERRCODE='22023';
+      END IF;
+    END IF;
+    IF _item ? 'mockup_urls' THEN
+      IF jsonb_typeof(_item->'mockup_urls') <> 'array' OR jsonb_array_length(_item->'mockup_urls') > 20
+         OR EXISTS (SELECT 1 FROM jsonb_array_elements(_item->'mockup_urls') e
+           WHERE jsonb_typeof(e)<>'string' OR length(trim(both '"' from e::text))>2048 OR trim(both '"' from e::text) ~ '[[:space:]]') THEN
+        RAISE EXCEPTION 'mockup_urls must contain at most 20 safe strings' USING ERRCODE='22023';
+      END IF;
+    END IF;
+    IF _item ? 'personalizations' THEN
+      IF jsonb_typeof(_item->'personalizations') <> 'array' THEN RAISE EXCEPTION 'personalizations must be a JSON array' USING ERRCODE='22023'; END IF;
+      IF EXISTS (SELECT 1 FROM jsonb_array_elements(_item->'personalizations') p WHERE jsonb_typeof(p)<>'object') THEN
+        RAISE EXCEPTION 'Each personalization must be a JSON object' USING ERRCODE='22023';
+      END IF;
+    END IF;
+
+    _variant_id := CASE WHEN _item ? 'product_variant_id' THEN nullif(_item->>'product_variant_id','')::uuid ELSE _existing.product_variant_id END;
+    _selection_valid := false;
+    IF _variant_id IS NOT NULL THEN
+      IF _existing.id IS NULL OR _variant_id IS DISTINCT FROM _existing.product_variant_id OR _effective_product_id IS DISTINCT FROM _existing.product_id THEN
+        SELECT true INTO _selection_valid FROM public.product_variants v JOIN public.products p ON p.id=v.product_id
+        WHERE v.id=_variant_id AND v.product_id=_effective_product_id AND v.is_active
+          AND p.is_active AND NOT coalesce(p.is_deleted,false) AND p.deleted_at IS NULL;
+      ELSE
+        SELECT true INTO _selection_valid FROM public.product_variants v WHERE v.id=_variant_id AND v.product_id=_effective_product_id;
+      END IF;
+      IF NOT coalesce(_selection_valid,false) THEN RAISE EXCEPTION 'Selected variant is inactive or does not belong to an active quoted product' USING ERRCODE='23503'; END IF;
+    ELSIF _effective_product_id IS NOT NULL AND (_existing.id IS NULL OR _effective_product_id IS DISTINCT FROM _existing.product_id) THEN
+      SELECT true INTO _selection_valid FROM public.products p WHERE p.id=_effective_product_id
+        AND p.is_active AND NOT coalesce(p.is_deleted,false) AND p.deleted_at IS NULL;
+      IF NOT coalesce(_selection_valid,false) THEN RAISE EXCEPTION 'Selected product is inactive or deleted' USING ERRCODE='23503'; END IF;
+    END IF;
+
+    IF _existing.id IS NULL THEN
+      INSERT INTO public.quote_items (
+        quote_id,product_id,product_name,product_description,product_sku,product_image_url,
+        has_personalization,personalization_config,personalization_cost,mockup_urls,artwork_urls,
+        quantity,unit_price,discount_percentage,discount_amount,subtotal,color_name,color_hex,
+        size_code,gender,sort_order,notes,kit_group_id,kit_name,price_confirmed_at,price_updated_at,
+        price_freshness_threshold_days,bitrix_product_id,selected_packaging_id,
+        selected_packaging_name,selected_packaging_unit_cost,product_variant_id
+      ) VALUES (
+        _quote_id,_effective_product_id,_item->>'product_name',_item->>'product_description',
+        _item->>'product_sku',_item->>'product_image_url',coalesce((_item->>'has_personalization')::boolean,false),
+        _item->'personalization_config',coalesce((_item->>'personalization_cost')::numeric,0),
+        coalesce(_item->'mockup_urls','[]'::jsonb),coalesce(_item->'artwork_urls','[]'::jsonb),
+        coalesce((_item->>'quantity')::integer,0),coalesce((_item->>'unit_price')::numeric,0),
+        coalesce((_item->>'discount_percentage')::numeric,0),coalesce((_item->>'discount_amount')::numeric,0),
+        coalesce((_item->>'subtotal')::numeric,0),_item->>'color_name',_item->>'color_hex',
+        nullif(_item->>'size_code',''),nullif(_item->>'gender',''),coalesce((_item->>'sort_order')::integer,0),
+        _item->>'notes',nullif(_item->>'kit_group_id','')::uuid,nullif(_item->>'kit_name',''),
+        nullif(_item->>'price_confirmed_at','')::timestamptz,nullif(_item->>'price_updated_at','')::timestamptz,
+        coalesce(nullif(_item->>'price_freshness_threshold_days','')::integer,60),nullif(_item->>'bitrix_product_id',''),
+        nullif(_item->>'selected_packaging_id','')::uuid,_item->>'selected_packaging_name',
+        nullif(_item->>'selected_packaging_unit_cost','')::numeric,_variant_id
+      ) RETURNING id INTO _item_id;
+      _seen_ids := array_append(_seen_ids,_item_id);
+    ELSE
+      UPDATE public.quote_items SET
+        product_id=_effective_product_id,
+        product_name=CASE WHEN _item ? 'product_name' THEN _item->>'product_name' ELSE product_name END,
+        product_description=CASE WHEN _item ? 'product_description' THEN _item->>'product_description' ELSE product_description END,
+        product_sku=CASE WHEN _item ? 'product_sku' THEN _item->>'product_sku' ELSE product_sku END,
+        product_image_url=CASE WHEN _item ? 'product_image_url' THEN _item->>'product_image_url' ELSE product_image_url END,
+        has_personalization=CASE WHEN _item ? 'has_personalization' THEN (_item->>'has_personalization')::boolean ELSE has_personalization END,
+        personalization_config=CASE WHEN _item ? 'personalization_config' THEN _item->'personalization_config' ELSE personalization_config END,
+        personalization_cost=CASE WHEN _item ? 'personalization_cost' THEN (_item->>'personalization_cost')::numeric ELSE personalization_cost END,
+        mockup_urls=CASE WHEN _item ? 'mockup_urls' THEN _item->'mockup_urls' ELSE mockup_urls END,
+        artwork_urls=CASE WHEN _item ? 'artwork_urls' THEN _item->'artwork_urls' ELSE artwork_urls END,
+        quantity=CASE WHEN _item ? 'quantity' THEN (_item->>'quantity')::integer ELSE quantity END,
+        unit_price=CASE WHEN _item ? 'unit_price' THEN (_item->>'unit_price')::numeric ELSE unit_price END,
+        discount_percentage=CASE WHEN _item ? 'discount_percentage' THEN (_item->>'discount_percentage')::numeric ELSE discount_percentage END,
+        discount_amount=CASE WHEN _item ? 'discount_amount' THEN (_item->>'discount_amount')::numeric ELSE discount_amount END,
+        color_name=CASE WHEN _item ? 'color_name' THEN _item->>'color_name' ELSE color_name END,
+        color_hex=CASE WHEN _item ? 'color_hex' THEN _item->>'color_hex' ELSE color_hex END,
+        size_code=CASE WHEN _item ? 'size_code' THEN nullif(_item->>'size_code','') ELSE size_code END,
+        gender=CASE WHEN _item ? 'gender' THEN nullif(_item->>'gender','') ELSE gender END,
+        sort_order=CASE WHEN _item ? 'sort_order' THEN (_item->>'sort_order')::integer ELSE sort_order END,
+        notes=CASE WHEN _item ? 'notes' THEN _item->>'notes' ELSE notes END,
+        kit_group_id=CASE WHEN _item ? 'kit_group_id' THEN nullif(_item->>'kit_group_id','')::uuid ELSE kit_group_id END,
+        kit_name=CASE WHEN _item ? 'kit_name' THEN nullif(_item->>'kit_name','') ELSE kit_name END,
+        price_confirmed_at=CASE WHEN _item ? 'price_confirmed_at' THEN nullif(_item->>'price_confirmed_at','')::timestamptz ELSE price_confirmed_at END,
+        price_updated_at=CASE WHEN _item ? 'price_updated_at' THEN nullif(_item->>'price_updated_at','')::timestamptz ELSE price_updated_at END,
+        price_freshness_threshold_days=CASE WHEN _item ? 'price_freshness_threshold_days' THEN nullif(_item->>'price_freshness_threshold_days','')::integer ELSE price_freshness_threshold_days END,
+        bitrix_product_id=CASE WHEN _item ? 'bitrix_product_id' THEN nullif(_item->>'bitrix_product_id','') ELSE bitrix_product_id END,
+        selected_packaging_id=CASE WHEN _item ? 'selected_packaging_id' THEN nullif(_item->>'selected_packaging_id','')::uuid ELSE selected_packaging_id END,
+        selected_packaging_name=CASE WHEN _item ? 'selected_packaging_name' THEN _item->>'selected_packaging_name' ELSE selected_packaging_name END,
+        selected_packaging_unit_cost=CASE WHEN _item ? 'selected_packaging_unit_cost' THEN nullif(_item->>'selected_packaging_unit_cost','')::numeric ELSE selected_packaging_unit_cost END,
+        product_variant_id=_variant_id,updated_at=now()
+      WHERE id=_item_id AND quote_id=_quote_id;
+    END IF;
+
+    IF _item ? 'personalizations' THEN
+      DELETE FROM public.quote_item_personalizations WHERE quote_item_id=_item_id;
+      FOR _pers IN SELECT value FROM jsonb_array_elements(_item->'personalizations') LOOP
+        INSERT INTO public.quote_item_personalizations (
+          quote_item_id,technique_id,technique_name,location_code,location_name,
+          personalized_quantity,colors_count,positions_count,area_cm2,width_cm,height_cm,
+          setup_cost,unit_cost,total_cost,notes
+        ) VALUES (
+          _item_id,nullif(_pers->>'technique_id','')::uuid,_pers->>'technique_name',
+          _pers->>'location_code',_pers->>'location_name',nullif(_pers->>'personalized_quantity','')::integer,
+          coalesce((_pers->>'colors_count')::integer,1),coalesce((_pers->>'positions_count')::integer,1),
+          nullif(_pers->>'area_cm2','')::numeric,nullif(_pers->>'width_cm','')::numeric,
+          nullif(_pers->>'height_cm','')::numeric,coalesce((_pers->>'setup_cost')::numeric,0),
+          coalesce((_pers->>'unit_cost')::numeric,0),coalesce((_pers->>'total_cost')::numeric,0),_pers->>'notes'
+        );
+      END LOOP;
+    END IF;
+  END LOOP;
+
+  IF EXISTS (
+    SELECT 1 FROM public.quote_items qi WHERE qi.quote_id=_quote_id
+      AND NOT (qi.id=ANY(_seen_ids)) AND NOT (qi.id=ANY(_removed_ids))
+  ) THEN RAISE EXCEPTION 'Every omitted persisted item must be listed in _removed_item_ids' USING ERRCODE='22023'; END IF;
+  DELETE FROM public.quote_items qi WHERE qi.quote_id=_quote_id AND qi.id=ANY(_removed_ids);
+
+  SELECT * INTO _updated_quote FROM public.quotes WHERE id=_quote_id;
+  IF _updated_quote.version=_current_version THEN
+    UPDATE public.quotes SET version=_current_version+1,updated_at=now()
+    WHERE id=_quote_id AND version=_current_version RETURNING * INTO _updated_quote;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Conflito de versão durante atualização dos itens' USING ERRCODE='40001'; END IF;
+  END IF;
+  IF _updated_quote.version <> _current_version+1 THEN
+    RAISE EXCEPTION 'Version must advance exactly once per transaction' USING ERRCODE='40001';
+  END IF;
+
+  _actor_id := coalesce(auth.uid(),_updated_quote.seller_id);
+  IF _actor_id IS NOT NULL THEN
+    IF _prev_status IS DISTINCT FROM _updated_quote.status THEN
+      _action := 'status_changed';
+      _desc := format('Status alterado de "%s" para "%s" no %s',_prev_status,_updated_quote.status,_updated_quote.quote_number);
+    ELSE
+      _action := 'updated';
+      _desc := format('Orçamento %s editado (total: R$ %s)',_updated_quote.quote_number,_updated_quote.total);
+    END IF;
+    INSERT INTO public.quote_history (quote_id,user_id,action,description,metadata)
+    VALUES (_quote_id,_actor_id,_action,_desc,jsonb_build_object(
+      'prev_status',_prev_status,'new_status',_updated_quote.status,'prev_total',_prev_total,
+      'new_total',_updated_quote.total,'markup',_updated_quote.negotiation_markup_percent,
+      'n_items',(SELECT count(*) FROM public.quote_items WHERE quote_id=_quote_id),
+      'removed_item_ids',to_jsonb(_removed_ids),'optimistic_lock_used',(_expected_version IS NOT NULL)
+    ));
+  END IF;
+  RETURN _updated_quote;
+END;
+$_$;
+
+-- <<< END 20261202134500_fn_quote_assert_server_price_on_update.sql <<<
+
+-- >>> BEGIN 20261202143000_fix_recibos_entrega_storage_policies.sql >>>
+-- Migration: 20261202143000_fix_recibos_entrega_storage_policies
+-- Rollback: supabase/rollbacks/20261202143000_rollback.sql
+--
+-- Fecha uma superfície de escrita aberta no bucket privado `recibos-entrega`.
+--
+-- ESTADO MEDIDO em produção (doufsxqlfjyuvxuezpln) em 2026-12-02, somente
+-- leitura:
+--
+--   storage.buckets: recibos-entrega, public = false
+--   storage.objects onde bucket_id='recibos-entrega': 0 objetos
+--   pg_policies (schema storage, table objects) que citam o bucket:
+--     recibos_authenticated_write  INSERT  {authenticated,service_role}
+--       with_check = (bucket_id = 'recibos-entrega'::text)
+--     recibos_authenticated_update UPDATE  {authenticated,service_role}
+--       qual = with_check = (bucket_id = 'recibos-entrega'::text)
+--   Nenhuma policy de SELECT cita o bucket.
+--
+-- CORREÇÃO DE DOIS ACHADOS ANTERIORES, os dois conferidos em réplica
+-- PostgreSQL 16.15 antes de escrever esta migration:
+--
+-- 1. A revalidação dos P1 descreveu isto como "o comprovante sobe mas não
+--    aparece em tela, e qualquer um pode sobrescrever o recibo de outro
+--    cliente". NÃO é isso. `grep -rn recibos-entrega src/ supabase/functions/`
+--    não devolve NADA e o bucket tem 0 objetos: a feature não foi construída,
+--    não existe recibo para adulterar nem tela para consertar.
+--
+-- 2. A sobrescrita do arquivo de outro TAMBÉM não é alcançável hoje, e por um
+--    motivo que não é mérito de ninguém: sem policy de SELECT, o Postgres não
+--    consegue localizar a linha para o `WHERE` do UPDATE. Reproduzido:
+--    com as duas policies de escrita como estão hoje, o UPDATE de um usuário
+--    sobre o arquivo de outro devolve `UPDATE 0`. Acrescentando SÓ uma policy
+--    de SELECT — a correção óbvia para "ninguém consegue ler" — o mesmo UPDATE
+--    passa a devolver `UPDATE 1` e o nome do arquivo do outro é trocado.
+--
+-- Daí a conclusão que importa: o risco presente é o INSERT, que hoje aceita
+-- qualquer caminho de qualquer usuário logado (escrita arbitrária num bucket do
+-- projeto). E a armadilha é que destravar a leitura sem apertar o UPDATE ABRE a
+-- adulteração. As três policies têm de entrar juntas, nesta ordem de raciocínio
+-- — é o que esta migration faz.
+--
+-- O QUE ESTA MIGRATION FAZ: alinha as três policies à convenção que o próprio
+-- projeto já usa em `mockup-assets` e `mockup-art-files` (pasta por
+-- `auth.uid()`, leitura também para supervisor). Nada é inventado aqui.
+--
+--   INSERT/UPDATE: só dentro da própria pasta ((storage.foldername(name))[1]
+--                  igual ao auth.uid() do chamador);
+--   UPDATE:        além da pasta, exige `owner = auth.uid()`, que o Storage
+--                  grava no upload — defesa em profundidade, para um caminho
+--                  montado à mão não valer;
+--   SELECT:        própria pasta OU is_supervisor_or_above, senão o
+--                  comprovante não serve de prova para quem precisa conferir.
+--
+-- SEM RISCO DE REGRESSÃO: com 0 objetos e 0 consumidores, não há upload nem
+-- leitura para quebrar. `service_role` segue na lista de roles das policies
+-- (como estava) e de todo jeito ignora RLS.
+--
+-- A partir daqui a convenção de caminho é contrato: `<auth.uid()>/<arquivo>`.
+-- Quem construir a tela de recibo precisa gravar nesse formato.
+
+DO $precondition$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'recibos-entrega') THEN
+    RAISE EXCEPTION 'Precondição falhou: bucket recibos-entrega não existe';
+  END IF;
+
+  IF (SELECT public FROM storage.buckets WHERE id = 'recibos-entrega') IS NOT FALSE THEN
+    RAISE EXCEPTION 'Precondição falhou: bucket recibos-entrega não está privado — reavaliar antes de mexer nas policies';
+  END IF;
+
+  -- Se alguém subiu arquivo entre a medição e o apply, o filtro de pasta pode
+  -- tornar objeto existente inacessível ao dono. Melhor abortar e reavaliar que
+  -- esconder dado de alguém.
+  IF EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id = 'recibos-entrega') THEN
+    RAISE EXCEPTION
+      'Precondição falhou: o bucket recibos-entrega tem % objeto(s), e em 2026-12-02 tinha 0. Reavaliar a convenção de caminho antes de aplicar.',
+      (SELECT count(*) FROM storage.objects WHERE bucket_id = 'recibos-entrega');
+  END IF;
+END;
+$precondition$;
+
+DROP POLICY IF EXISTS "recibos_authenticated_write" ON storage.objects;
+CREATE POLICY "recibos_authenticated_write" ON storage.objects
+  FOR INSERT
+  TO authenticated, service_role
+  WITH CHECK (
+    bucket_id = 'recibos-entrega'::text
+    AND (storage.foldername(name))[1] = ((SELECT auth.uid()))::text
+  );
+
+DROP POLICY IF EXISTS "recibos_authenticated_update" ON storage.objects;
+CREATE POLICY "recibos_authenticated_update" ON storage.objects
+  FOR UPDATE
+  TO authenticated, service_role
+  USING (
+    bucket_id = 'recibos-entrega'::text
+    AND (storage.foldername(name))[1] = ((SELECT auth.uid()))::text
+    AND owner = (SELECT auth.uid())
+  )
+  WITH CHECK (
+    bucket_id = 'recibos-entrega'::text
+    AND (storage.foldername(name))[1] = ((SELECT auth.uid()))::text
+  );
+
+DROP POLICY IF EXISTS "recibos_authenticated_read" ON storage.objects;
+CREATE POLICY "recibos_authenticated_read" ON storage.objects
+  FOR SELECT
+  TO authenticated, service_role
+  USING (
+    bucket_id = 'recibos-entrega'::text
+    AND (
+      (storage.foldername(name))[1] = ((SELECT auth.uid()))::text
+      OR is_supervisor_or_above(auth.uid())
+    )
+  );
+
+DO $postcondition$
+DECLARE
+  v_write text;
+  v_update_qual text;
+  v_read text;
+BEGIN
+  SELECT with_check INTO v_write FROM pg_policies
+   WHERE schemaname='storage' AND tablename='objects' AND policyname='recibos_authenticated_write';
+  SELECT qual INTO v_update_qual FROM pg_policies
+   WHERE schemaname='storage' AND tablename='objects' AND policyname='recibos_authenticated_update';
+  SELECT qual INTO v_read FROM pg_policies
+   WHERE schemaname='storage' AND tablename='objects' AND policyname='recibos_authenticated_read';
+
+  IF v_write IS NULL OR v_write NOT LIKE '%foldername%' THEN
+    RAISE EXCEPTION 'Pós-condição falhou: INSERT de recibos-entrega continua sem filtro de pasta';
+  END IF;
+  IF v_update_qual IS NULL OR v_update_qual NOT LIKE '%foldername%' OR v_update_qual NOT LIKE '%owner%' THEN
+    RAISE EXCEPTION 'Pós-condição falhou: UPDATE de recibos-entrega continua sem filtro de pasta/owner';
+  END IF;
+  IF v_read IS NULL THEN
+    RAISE EXCEPTION 'Pós-condição falhou: policy de SELECT de recibos-entrega não foi criada — o bucket segue ilegível';
+  END IF;
+END;
+$postcondition$;
+
+-- <<< END 20261202143000_fix_recibos_entrega_storage_policies.sql <<<
+
+-- >>> BEGIN 20261202144500_fn_revoke_sessions_on_deactivate.sql >>>
+-- Migration: 20261202144500_fn_revoke_sessions_on_deactivate
+-- Rollback: supabase/rollbacks/20261202144500_rollback.sql
+--
+-- P1 da revalidação: desativar um usuário NÃO encerrava as sessões dele.
+--
+-- Medido no repo em 2026-12-02:
+--   src/components/admin/users/useUserManagement.ts handleSaveEdit chama só
+--   a action `update_profile` de manage-users com {full_name, email,
+--   is_active} — nada de revogação.
+--   supabase/functions/manage-users/index.ts:220 `update_profile` faz
+--   `profiles.update({is_active})` e pronto.
+-- Efeito: funcionário desligado segue logado e operando (preços, orçamentos,
+-- clientes) até o refresh token expirar sozinho.
+--
+-- POR QUE NÃO DÁ PARA REUSAR O QUE JÁ EXISTE: a RPC
+-- `public.admin_revoke_user_sessions` (migration 20261015150000) faz a
+-- revogação certa, mas a guarda dela exige papel `dev` E claim `aal=aal2`,
+-- porque ela nasceu para a tela devOnly `/admin/sessoes`. Quem desativa
+-- usuário é supervisor+ (guarda global de manage-users,
+-- `is_supervisor_or_above`, index.ts:123), normalmente sem aal2. Chamar aquela
+-- RPC no fluxo de desativação daria 42501.
+--
+-- POR QUE NÃO `ban_duration`: `auth.admin.updateUserById(..., {ban_duration})`
+-- bane a conta, que é outra coisa — muda o estado de auth do usuário e não é
+-- revertido por reativar o perfil. A revogação de sessão é o que o fluxo pede.
+--
+-- O QUE ESTA FUNÇÃO FAZ DE DIFERENTE: autoridade de quem desativa, e poder
+-- limitado a ser CONSEQUÊNCIA da desativação. A guarda tem três partes:
+--   1. `is_supervisor_or_above(auth.uid())` — mesma autoridade que já pode
+--      desativar; não cria privilégio novo;
+--   2. `_user_id <> auth.uid()` — ninguém derruba as próprias sessões por aqui
+--      (paridade com a RPC dev-only e com o 400 da edge);
+--   3. **o alvo precisa estar com `profiles.is_active = false`**. Isto é o que
+--      impede a função de ser arma solta: ela não derruba sessão de usuário
+--      ativo, só fecha a porta de quem já foi desativado. Sem este item, eu
+--      estaria dando a supervisor+ um "kick" genérico que hoje é dev+aal2.
+--
+-- Os três passos de revogação são os mesmos de `admin_revoke_user_sessions`
+-- (refresh_tokens.revoked, sessions.refresh_token_hmac_key = NULL,
+-- revoke_all_user_tokens). Estão duplicados de propósito: não toquei na função
+-- dev-only, que é crítica e está em produção. `tests/db/revoke-sessions-twins.test.ts`
+-- compara as duas e falha se uma ganhar passo que a outra não tem.
+
+CREATE OR REPLACE FUNCTION public.fn_revoke_sessions_on_deactivate(_user_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+AS $function$
+DECLARE
+  _caller uuid := auth.uid();
+  _target_active boolean;
+  _sessions integer;
+BEGIN
+  IF _caller IS NULL THEN
+    RAISE EXCEPTION 'insufficient_privilege: chamada sem usuário autenticado'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT public.is_supervisor_or_above(_caller) THEN
+    RAISE EXCEPTION 'insufficient_privilege: requer supervisor ou acima'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF _user_id = _caller THEN
+    RAISE EXCEPTION 'self_revocation_denied: use o logout em outros dispositivos'
+      USING ERRCODE = '42501';
+  END IF;
+
+  SELECT is_active INTO _target_active
+    FROM public.profiles WHERE user_id = _user_id;
+
+  IF _target_active IS NULL THEN
+    RAISE EXCEPTION 'user_not_found' USING ERRCODE = 'P0002';
+  END IF;
+
+  -- A trava que limita o poder desta função: só depois da desativação.
+  IF _target_active IS TRUE THEN
+    RAISE EXCEPTION 'target_still_active: esta função só revoga sessão de usuário já desativado'
+      USING ERRCODE = '42501';
+  END IF;
+
+  SELECT count(*) INTO _sessions FROM auth.sessions WHERE user_id = _user_id;
+
+  UPDATE auth.refresh_tokens rt
+     SET revoked = true
+    FROM auth.sessions s
+   WHERE rt.session_id = s.id
+     AND s.user_id = _user_id;
+
+  UPDATE auth.sessions
+     SET refresh_token_hmac_key = NULL
+   WHERE user_id = _user_id;
+
+  PERFORM public.revoke_all_user_tokens(_user_id);
+
+  -- Trilha no banco. `source` distinto do da RPC dev-only para dar para
+  -- separar "desligamento de funcionário" de "revogação administrativa".
+  BEGIN
+    INSERT INTO public.admin_audit_log
+      (user_id, action, resource_type, resource_id, status, details)
+    VALUES (
+      _caller,
+      'session.revoke_on_deactivate',
+      'user',
+      _user_id::text,
+      'success',
+      jsonb_build_object(
+        'source', 'fn_revoke_sessions_on_deactivate',
+        'sessions_found', _sessions
+      )
+    );
+  EXCEPTION WHEN others THEN
+    -- Falha de auditoria não aborta a revogação: deixar a sessão viva é pior.
+    NULL;
+  END;
+
+  RETURN jsonb_build_object('revoked', true, 'sessions_found', _sessions);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.fn_revoke_sessions_on_deactivate(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.fn_revoke_sessions_on_deactivate(uuid) FROM anon;
+GRANT EXECUTE ON FUNCTION public.fn_revoke_sessions_on_deactivate(uuid) TO authenticated, service_role;
+
+COMMENT ON FUNCTION public.fn_revoke_sessions_on_deactivate(uuid) IS
+  'Revoga todas as sessões de um usuário JÁ DESATIVADO (profiles.is_active = false). '
+  'Autoridade: is_supervisor_or_above — a mesma que desativa. Recusa auto-revogação e '
+  'recusa alvo ainda ativo, o que a torna consequência da desativação e não um kick '
+  'genérico. Gêmea de admin_revoke_user_sessions (dev + aal2), que serve /admin/sessoes.';
+
+DO $postcondition$
+BEGIN
+  IF to_regprocedure('public.fn_revoke_sessions_on_deactivate(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Pós-condição falhou: função não foi criada';
+  END IF;
+  IF has_function_privilege('anon', 'public.fn_revoke_sessions_on_deactivate(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Pós-condição falhou: anon tem EXECUTE na função';
+  END IF;
+  IF has_function_privilege('public', 'public.fn_revoke_sessions_on_deactivate(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Pós-condição falhou: PUBLIC tem EXECUTE na função';
+  END IF;
+  IF NOT has_function_privilege('authenticated', 'public.fn_revoke_sessions_on_deactivate(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Pós-condição falhou: authenticated não tem EXECUTE — a edge chama com o JWT do caller';
+  END IF;
+END;
+$postcondition$;
+
+-- <<< END 20261202144500_fn_revoke_sessions_on_deactivate.sql <<<
+
+-- >>> BEGIN 20261202154500_fk_auth_users_on_delete.sql >>>
+-- Migration: 20261202154500_fk_auth_users_on_delete
+-- Rollback: supabase/rollbacks/20261202154500_rollback.sql
+--
+-- P1 da revalidacao: excluir um usuario falha por violacao de chave
+-- estrangeira, porque 19 FKs para auth.users estao em ON DELETE NO ACTION.
+-- Direito de exclusao (LGPD) depende de a exclusao funcionar.
+--
+-- MEDIDO em producao (doufsxqlfjyuvxuezpln) em 2026-12-02: das FKs que apontam
+-- para auth.users, 41 usam CASCADE, 27 SET NULL, 1 RESTRICT e 19 NO ACTION.
+-- Ou seja: o projeto JA tem convencao, e estas 19 sao as excecoes.
+--
+-- COMO ESCOLHI A ACAO DE CADA UMA, e por que CASCADE seria perigoso:
+--
+-- 17 das 19 sao colunas de AUTORIA (`created_by`, `updated_by`, `reviewed_by`,
+-- `approved_by`, `rejected_by`, `verified_by`, `imported_by`, `requested_by`)
+-- ou de uso (`ai_usage_logs.user_id`, `ai_routing_decisions.user_id`). Para
+-- essas, a acao certa e SET NULL: o registro de negocio FICA e so a autoria se
+-- perde. CASCADE ali seria destrutivo — em `orders.created_by`, apagaria
+-- PEDIDOS ao excluir o vendedor que os criou.
+--
+-- 1 e CASCADE de verdade: `password_reset_requests.user_id`. O pedido de reset
+-- nao tem sentido sem o usuario, e e dado pessoal que deve sair junto.
+--
+-- 18 destas 19 colunas sao anulaveis (conferido em `pg_attribute.attnotnull`),
+-- entao SET NULL e possivel. A excecao e `quote_history.user_id`, que e
+-- NOT NULL: fica de fora desta migration, ver abaixo.
+--
+-- O QUE ESTA MIGRATION *NAO* RESOLVE, dito claramente: `quote_history.user_id`
+-- segue em NO ACTION. Excluir usuario que tenha historico de orcamento vai
+-- continuar falhando. Para resolver seria preciso tornar a coluna anulavel, e
+-- isso sai do escopo de uma troca de FK: `src/hooks/quotes/useQuoteHistory.ts:9`
+-- e `src/integrations/supabase/types.ts` declaram `user_id: string`
+-- (nao-nulo), entao exige mudanca de front e regeneracao de tipos — que tem
+-- gate proprio (check-types-inventory-drift). Medido: a tabela tem 14 linhas e
+-- 2 usuarios distintos. Fica como proximo passo, nao como promessa cumprida.
+--
+-- Sem risco de lock relevante: a maior tabela afetada tem 6.819 linhas
+-- estimadas (kit_component_padronizacao); as outras vao de 0 a 1.439.
+--
+-- Idempotente: cada bloco so recria a constraint se a acao atual nao for a
+-- desejada, e usa os nomes de constraint que ja existem.
+
+DO $precondition$
+BEGIN
+  IF to_regclass('auth.users') IS NULL THEN
+    RAISE EXCEPTION 'Precondicao falhou: auth.users nao existe';
+  END IF;
+END;
+$precondition$;
+
+-- ai_function_routing.updated_by: ON DELETE SET NULL
+DO $fk_ai_function_routing_updated_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'ai_function_routing_updated_by_fkey'
+      AND conrelid = 'public.ai_function_routing'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint ai_function_routing_updated_by_fkey nao existe em public.ai_function_routing — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'ai_function_routing_updated_by_fkey'
+        AND conrelid = 'public.ai_function_routing'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.ai_function_routing DROP CONSTRAINT ai_function_routing_updated_by_fkey;
+  ALTER TABLE public.ai_function_routing
+    ADD CONSTRAINT ai_function_routing_updated_by_fkey FOREIGN KEY (updated_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_ai_function_routing_updated_by$;
+
+-- ai_providers.created_by: ON DELETE SET NULL
+DO $fk_ai_providers_created_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'ai_providers_created_by_fkey'
+      AND conrelid = 'public.ai_providers'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint ai_providers_created_by_fkey nao existe em public.ai_providers — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'ai_providers_created_by_fkey'
+        AND conrelid = 'public.ai_providers'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.ai_providers DROP CONSTRAINT ai_providers_created_by_fkey;
+  ALTER TABLE public.ai_providers
+    ADD CONSTRAINT ai_providers_created_by_fkey FOREIGN KEY (created_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_ai_providers_created_by$;
+
+-- ai_providers.updated_by: ON DELETE SET NULL
+DO $fk_ai_providers_updated_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'ai_providers_updated_by_fkey'
+      AND conrelid = 'public.ai_providers'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint ai_providers_updated_by_fkey nao existe em public.ai_providers — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'ai_providers_updated_by_fkey'
+        AND conrelid = 'public.ai_providers'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.ai_providers DROP CONSTRAINT ai_providers_updated_by_fkey;
+  ALTER TABLE public.ai_providers
+    ADD CONSTRAINT ai_providers_updated_by_fkey FOREIGN KEY (updated_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_ai_providers_updated_by$;
+
+-- ai_routing_decisions.user_id: ON DELETE SET NULL
+DO $fk_ai_routing_decisions_user_id$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'ai_routing_decisions_user_id_fkey'
+      AND conrelid = 'public.ai_routing_decisions'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint ai_routing_decisions_user_id_fkey nao existe em public.ai_routing_decisions — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'ai_routing_decisions_user_id_fkey'
+        AND conrelid = 'public.ai_routing_decisions'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.ai_routing_decisions DROP CONSTRAINT ai_routing_decisions_user_id_fkey;
+  ALTER TABLE public.ai_routing_decisions
+    ADD CONSTRAINT ai_routing_decisions_user_id_fkey FOREIGN KEY (user_id)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_ai_routing_decisions_user_id$;
+
+-- ai_usage_logs.user_id: ON DELETE SET NULL
+DO $fk_ai_usage_logs_user_id$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'ai_usage_logs_user_id_fkey'
+      AND conrelid = 'public.ai_usage_logs'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint ai_usage_logs_user_id_fkey nao existe em public.ai_usage_logs — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'ai_usage_logs_user_id_fkey'
+        AND conrelid = 'public.ai_usage_logs'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.ai_usage_logs DROP CONSTRAINT ai_usage_logs_user_id_fkey;
+  ALTER TABLE public.ai_usage_logs
+    ADD CONSTRAINT ai_usage_logs_user_id_fkey FOREIGN KEY (user_id)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_ai_usage_logs_user_id$;
+
+-- attribute_equivalences.verified_by: ON DELETE SET NULL
+DO $fk_attribute_equivalences_verified_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'attribute_equivalences_verified_by_fkey'
+      AND conrelid = 'public.attribute_equivalences'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint attribute_equivalences_verified_by_fkey nao existe em public.attribute_equivalences — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'attribute_equivalences_verified_by_fkey'
+        AND conrelid = 'public.attribute_equivalences'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.attribute_equivalences DROP CONSTRAINT attribute_equivalences_verified_by_fkey;
+  ALTER TABLE public.attribute_equivalences
+    ADD CONSTRAINT attribute_equivalences_verified_by_fkey FOREIGN KEY (verified_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_attribute_equivalences_verified_by$;
+
+-- categories.created_by: ON DELETE SET NULL
+DO $fk_categories_created_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'categories_created_by_fkey'
+      AND conrelid = 'public.categories'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint categories_created_by_fkey nao existe em public.categories — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'categories_created_by_fkey'
+        AND conrelid = 'public.categories'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.categories DROP CONSTRAINT categories_created_by_fkey;
+  ALTER TABLE public.categories
+    ADD CONSTRAINT categories_created_by_fkey FOREIGN KEY (created_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_categories_created_by$;
+
+-- categories.updated_by: ON DELETE SET NULL
+DO $fk_categories_updated_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'categories_updated_by_fkey'
+      AND conrelid = 'public.categories'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint categories_updated_by_fkey nao existe em public.categories — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'categories_updated_by_fkey'
+        AND conrelid = 'public.categories'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.categories DROP CONSTRAINT categories_updated_by_fkey;
+  ALTER TABLE public.categories
+    ADD CONSTRAINT categories_updated_by_fkey FOREIGN KEY (updated_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_categories_updated_by$;
+
+-- geo_allowed_countries.created_by: ON DELETE SET NULL
+DO $fk_geo_allowed_countries_created_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'geo_allowed_countries_created_by_fkey'
+      AND conrelid = 'public.geo_allowed_countries'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint geo_allowed_countries_created_by_fkey nao existe em public.geo_allowed_countries — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'geo_allowed_countries_created_by_fkey'
+        AND conrelid = 'public.geo_allowed_countries'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.geo_allowed_countries DROP CONSTRAINT geo_allowed_countries_created_by_fkey;
+  ALTER TABLE public.geo_allowed_countries
+    ADD CONSTRAINT geo_allowed_countries_created_by_fkey FOREIGN KEY (created_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_geo_allowed_countries_created_by$;
+
+-- kit_component_enrichment_raw.imported_by: ON DELETE SET NULL
+DO $fk_kit_component_enrichment_raw_imported_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'kit_component_enrichment_raw_imported_by_fkey'
+      AND conrelid = 'public.kit_component_enrichment_raw'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint kit_component_enrichment_raw_imported_by_fkey nao existe em public.kit_component_enrichment_raw — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'kit_component_enrichment_raw_imported_by_fkey'
+        AND conrelid = 'public.kit_component_enrichment_raw'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.kit_component_enrichment_raw DROP CONSTRAINT kit_component_enrichment_raw_imported_by_fkey;
+  ALTER TABLE public.kit_component_enrichment_raw
+    ADD CONSTRAINT kit_component_enrichment_raw_imported_by_fkey FOREIGN KEY (imported_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_kit_component_enrichment_raw_imported_by$;
+
+-- kit_component_padronizacao.reviewed_by: ON DELETE SET NULL
+DO $fk_kit_component_padronizacao_reviewed_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'kit_component_padronizacao_reviewed_by_fkey'
+      AND conrelid = 'public.kit_component_padronizacao'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint kit_component_padronizacao_reviewed_by_fkey nao existe em public.kit_component_padronizacao — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'kit_component_padronizacao_reviewed_by_fkey'
+        AND conrelid = 'public.kit_component_padronizacao'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.kit_component_padronizacao DROP CONSTRAINT kit_component_padronizacao_reviewed_by_fkey;
+  ALTER TABLE public.kit_component_padronizacao
+    ADD CONSTRAINT kit_component_padronizacao_reviewed_by_fkey FOREIGN KEY (reviewed_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_kit_component_padronizacao_reviewed_by$;
+
+-- orders.created_by: ON DELETE SET NULL
+DO $fk_orders_created_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'orders_created_by_fkey'
+      AND conrelid = 'public.orders'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint orders_created_by_fkey nao existe em public.orders — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'orders_created_by_fkey'
+        AND conrelid = 'public.orders'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.orders DROP CONSTRAINT orders_created_by_fkey;
+  ALTER TABLE public.orders
+    ADD CONSTRAINT orders_created_by_fkey FOREIGN KEY (created_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_orders_created_by$;
+
+-- password_reset_requests.reviewed_by: ON DELETE SET NULL
+DO $fk_password_reset_requests_reviewed_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'password_reset_requests_reviewed_by_fkey'
+      AND conrelid = 'public.password_reset_requests'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint password_reset_requests_reviewed_by_fkey nao existe em public.password_reset_requests — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'password_reset_requests_reviewed_by_fkey'
+        AND conrelid = 'public.password_reset_requests'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.password_reset_requests DROP CONSTRAINT password_reset_requests_reviewed_by_fkey;
+  ALTER TABLE public.password_reset_requests
+    ADD CONSTRAINT password_reset_requests_reviewed_by_fkey FOREIGN KEY (reviewed_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_password_reset_requests_reviewed_by$;
+
+-- product_deactivation_requests.approved_by: ON DELETE SET NULL
+DO $fk_product_deactivation_requests_approved_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'product_deactivation_requests_approved_by_fkey'
+      AND conrelid = 'public.product_deactivation_requests'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint product_deactivation_requests_approved_by_fkey nao existe em public.product_deactivation_requests — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'product_deactivation_requests_approved_by_fkey'
+        AND conrelid = 'public.product_deactivation_requests'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.product_deactivation_requests DROP CONSTRAINT product_deactivation_requests_approved_by_fkey;
+  ALTER TABLE public.product_deactivation_requests
+    ADD CONSTRAINT product_deactivation_requests_approved_by_fkey FOREIGN KEY (approved_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_product_deactivation_requests_approved_by$;
+
+-- product_deactivation_requests.rejected_by: ON DELETE SET NULL
+DO $fk_product_deactivation_requests_rejected_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'product_deactivation_requests_rejected_by_fkey'
+      AND conrelid = 'public.product_deactivation_requests'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint product_deactivation_requests_rejected_by_fkey nao existe em public.product_deactivation_requests — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'product_deactivation_requests_rejected_by_fkey'
+        AND conrelid = 'public.product_deactivation_requests'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.product_deactivation_requests DROP CONSTRAINT product_deactivation_requests_rejected_by_fkey;
+  ALTER TABLE public.product_deactivation_requests
+    ADD CONSTRAINT product_deactivation_requests_rejected_by_fkey FOREIGN KEY (rejected_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_product_deactivation_requests_rejected_by$;
+
+-- product_deactivation_requests.requested_by: ON DELETE SET NULL
+DO $fk_product_deactivation_requests_requested_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'product_deactivation_requests_requested_by_fkey'
+      AND conrelid = 'public.product_deactivation_requests'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint product_deactivation_requests_requested_by_fkey nao existe em public.product_deactivation_requests — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'product_deactivation_requests_requested_by_fkey'
+        AND conrelid = 'public.product_deactivation_requests'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.product_deactivation_requests DROP CONSTRAINT product_deactivation_requests_requested_by_fkey;
+  ALTER TABLE public.product_deactivation_requests
+    ADD CONSTRAINT product_deactivation_requests_requested_by_fkey FOREIGN KEY (requested_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_product_deactivation_requests_requested_by$;
+
+-- user_ip_allowlist.created_by: ON DELETE SET NULL
+DO $fk_user_ip_allowlist_created_by$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'user_ip_allowlist_created_by_fkey'
+      AND conrelid = 'public.user_ip_allowlist'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint user_ip_allowlist_created_by_fkey nao existe em public.user_ip_allowlist — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'user_ip_allowlist_created_by_fkey'
+        AND conrelid = 'public.user_ip_allowlist'::regclass) = 'n' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.user_ip_allowlist DROP CONSTRAINT user_ip_allowlist_created_by_fkey;
+  ALTER TABLE public.user_ip_allowlist
+    ADD CONSTRAINT user_ip_allowlist_created_by_fkey FOREIGN KEY (created_by)
+    REFERENCES auth.users(id) ON DELETE SET NULL;
+END;
+$fk_user_ip_allowlist_created_by$;
+
+-- password_reset_requests.user_id: ON DELETE CASCADE
+DO $fk_password_reset_requests_user_id$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'password_reset_requests_user_id_fkey'
+      AND conrelid = 'public.password_reset_requests'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Constraint password_reset_requests_user_id_fkey nao existe em public.password_reset_requests — estado mudou desde a medicao de 2026-12-02';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint WHERE conname = 'password_reset_requests_user_id_fkey'
+        AND conrelid = 'public.password_reset_requests'::regclass) = 'c' THEN
+    RETURN; -- ja esta na acao desejada
+  END IF;
+
+  ALTER TABLE public.password_reset_requests DROP CONSTRAINT password_reset_requests_user_id_fkey;
+  ALTER TABLE public.password_reset_requests
+    ADD CONSTRAINT password_reset_requests_user_id_fkey FOREIGN KEY (user_id)
+    REFERENCES auth.users(id) ON DELETE CASCADE;
+END;
+$fk_password_reset_requests_user_id$;
+
+DO $postcondition$
+DECLARE
+  v_no_action integer;
+BEGIN
+  SELECT count(*) INTO v_no_action
+    FROM pg_constraint c
+    JOIN pg_class tl ON tl.oid = c.conrelid
+    JOIN pg_namespace nl ON nl.oid = tl.relnamespace
+    JOIN pg_class tr ON tr.oid = c.confrelid
+    JOIN pg_namespace nr ON nr.oid = tr.relnamespace
+   WHERE c.contype = 'f' AND nr.nspname = 'auth' AND tr.relname = 'users'
+     AND nl.nspname = 'public' AND c.confdeltype = 'a';
+
+  -- Esperado: 1, a de quote_history.user_id, que fica de fora de proposito.
+  IF v_no_action <> 1 THEN
+    RAISE EXCEPTION
+      'Pos-condicao falhou: esperava 1 FK em NO ACTION (quote_history.user_id) e encontrei %', v_no_action;
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint
+       WHERE conname = 'orders_created_by_fkey'
+         AND conrelid = 'public.orders'::regclass) <> 'n' THEN
+    RAISE EXCEPTION 'Pos-condicao falhou: orders_created_by_fkey nao ficou em SET NULL — CASCADE ali apagaria pedidos';
+  END IF;
+
+  IF (SELECT confdeltype FROM pg_constraint
+       WHERE conname = 'password_reset_requests_user_id_fkey'
+         AND conrelid = 'public.password_reset_requests'::regclass) <> 'c' THEN
+    RAISE EXCEPTION 'Pos-condicao falhou: password_reset_requests_user_id_fkey nao ficou em CASCADE';
+  END IF;
+END;
+$postcondition$;
+
+-- <<< END 20261202154500_fk_auth_users_on_delete.sql <<<
+
+-- >>> BEGIN 20261202160200_revoke_anon_execute_submit_quote_response.sql >>>
+-- Migration: 20261202160200_revoke_anon_execute_submit_quote_response.sql
+-- Rollback: supabase/rollbacks/20261202160200_rollback.sql
+--
+-- Fecha a gravacao de resposta de orcamento por qualquer portador da chave anon.
+--
+-- `public.submit_quote_response(_token text, _response text, _response_notes text)` e SECURITY
+-- DEFINER, `SET search_path TO ''`, e grava direto em `public.quote_approval_tokens`
+-- (`response`, `response_notes`, `responded_at`, `status = 'responded'`). O corpo medido em
+-- producao (projeto doufsxqlfjyuvxuezpln, `pg_get_functiondef`, 2026-12-02) valida apenas
+-- `_response IN ('approved','rejected')` e o estado do token — nao ha `auth.uid()`, `has_role()`
+-- nem qualquer checagem de identidade.
+--
+-- ACL medido em producao em 2026-12-02 (`pg_proc.proacl`):
+--   submit_quote_response(text,text,text) => {postgres=X/postgres,anon=X/postgres,service_role=X/postgres}
+--   get_quote_token_by_value(text)        => {postgres=X/postgres,service_role=X/postgres}
+--   get_quote_token_public(text)          => {postgres=X/postgres,service_role=X/postgres}
+--
+-- As duas funcoes de LEITURA do token do fluxo publico ja perderam `anon` (a
+-- `get_quote_token_by_value` pela 20260904111000, aplicada). Ou seja: a rota publica de
+-- aprovacao nao le mais token com a chave anon, mas a RPC de ESCRITA continuava aberta — a
+-- revogacao foi feita pela metade. Com o grant atual, um visitante nao autenticado que obtenha
+-- um token (link reenviado, historico de navegador, log) grava `approved`/`rejected` no
+-- orcamento de um cliente sem nenhuma autenticacao.
+--
+-- Nenhum consumidor depende do grant anon: grep 2026-12-02 por `submit_quote_response` em
+-- `src/`, `e2e/`, `tests/`, `scripts/`, `.github/` e `supabase/functions/` retorna apenas
+-- `src/integrations/supabase/types.ts:64739` (tipo gerado). Nao ha pagina publica de resposta de
+-- orcamento registrada em `src/routes/public-routes.tsx`.
+--
+-- O que esta migration faz:
+--   * REVOKE EXECUTE de anon (unico grant indevido no ACL medido; nao havia entrada de PUBLIC);
+--   * GRANT EXECUTE explicito para service_role, preservando chamadas server-side;
+--   * post-check que aborta a transacao se anon ainda puder executar ou se service_role perder
+--     o privilegio.
+--
+-- O que NAO faz, de proposito:
+--   * nao altera o corpo da funcao nem a derruba (service_role segue com o fluxo);
+--   * nao mexe no whitelist de `fn_auto_revoke_secdef_public_execute` — o event trigger apenas
+--     REVOGA, nunca concede, entao o estado pos-migration nao se desfaz sozinho;
+--   * nao toca `check_login_rate_limit` nem os `fn_super_filtro*`.
+
+REVOKE EXECUTE ON FUNCTION public.submit_quote_response(text, text, text) FROM anon;
+GRANT EXECUTE ON FUNCTION public.submit_quote_response(text, text, text) TO service_role;
+
+DO $$
+BEGIN
+  IF has_function_privilege('anon', 'public.submit_quote_response(text,text,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'pos-check falhou: anon ainda executa submit_quote_response';
+  END IF;
+  IF NOT has_function_privilege('service_role', 'public.submit_quote_response(text,text,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'pos-check falhou: service_role perdeu o privilegio em submit_quote_response';
+  END IF;
+END $$;
+
+-- <<< END 20261202160200_revoke_anon_execute_submit_quote_response.sql <<<
+
+-- >>> BEGIN 20261202160300_revoke_anon_execute_kit_maker_fns.sql >>>
+-- Migration: 20261202160300_revoke_anon_execute_kit_maker_fns
+-- Tira o EXECUTE de `anon` (e de PUBLIC) das funções de cálculo do Kit Maker
+-- `public.fn_calculate_kit_dimensions(uuid)` e
+-- `public.fn_check_item_fits(uuid,uuid,numeric)`.
+--
+-- Causa: as duas nasceram com o GRANT padrão do template Supabase
+-- (`GRANT ALL ON FUNCTION ... TO anon, authenticated, service_role`, ver
+-- supabase/baseline/20261129030000_baseline_schema.sql). Medido em produção
+-- (doufsxqlfjyuvxuezpln) em 2026-12-02 via pg_proc.proacl:
+--   fn_calculate_kit_dimensions(uuid) -> {=X/postgres,postgres,anon,authenticated,service_role}
+--   fn_check_item_fits(uuid,uuid,numeric) -> {postgres,authenticated,service_role,anon}
+-- Ou seja, visitante não logado pode chamar o cálculo de dimensões/encaixe do
+-- kit direto na API REST (`/rest/v1/rpc/...`).
+--
+-- Por que é seguro: nenhuma rota pública usa as duas funções. O único chamador
+-- no front é src/hooks/kit-builder/useKitFitsValidation.ts:42
+-- (`supabase.rpc('fn_check_item_fits')`), consumido por
+-- src/pages/kit-builder/useKitBuilderQuote.ts:25, sob `/montar-kit` — rota
+-- montada dentro de `<ProtectedRoute />` (src/routes/AppRoutes.tsx:175-180,
+-- src/routes/tools-routes.tsx:79). `fn_calculate_kit_dimensions` não tem
+-- chamador em src/ nem em supabase/functions/ (só o tipo gerado em
+-- src/integrations/supabase/types.ts:59931). `authenticated` e `service_role`
+-- mantêm o EXECUTE.
+--
+-- Rollback: supabase/rollbacks/20261202160300_rollback.sql
+
+REVOKE EXECUTE ON FUNCTION public.fn_calculate_kit_dimensions(uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.fn_check_item_fits(uuid, uuid, numeric) FROM PUBLIC, anon;
+
+GRANT EXECUTE ON FUNCTION public.fn_calculate_kit_dimensions(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.fn_check_item_fits(uuid, uuid, numeric) TO authenticated, service_role;
+
+-- <<< END 20261202160300_revoke_anon_execute_kit_maker_fns.sql <<<
+
+-- >>> BEGIN 20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql >>>
+-- Migration: 20261202160500_mcp_key_auto_revoke_trigger_user_roles
+-- Religa a revogação automática de chave MCP FULL quando o criador perde o
+-- papel `dev`: a função existe em produção, o gatilho não.
+--
+-- Causa: 20260426122751 criou `public.trg_auto_revoke_mcp_on_role_loss()` e o
+-- gatilho `trg_user_roles_auto_revoke_mcp` em `public.user_roles`. A versão
+-- consta aplicada (`supabase_migrations.schema_migrations` => 20260426122751),
+-- a função existe (`pg_proc` => trg_auto_revoke_mcp_on_role_loss,
+-- auto_revoke_orphan_full_keys), mas o gatilho não: `pg_trigger` não-interno
+-- em `public.user_roles` traz só trg_ensure_seller_discount_limit,
+-- trg_user_roles_audit e user_roles_sync_profile_role. Nada no repositório
+-- derruba o gatilho — é drift do banco contra a migration registrada.
+--
+-- Efeito hoje: perder o papel `dev` não revoga chave MCP com escopo '*'.
+-- `select count(*) from public.mcp_api_keys` => 0, então não há chave órfã
+-- agora; o furo abre na primeira chave FULL emitida.
+--
+-- Cobertura: DELETE da linha de papel (como em 20260426122751) e UPDATE da
+-- coluna `role`. O UPDATE é necessário porque trocar `dev` -> outro papel na
+-- mesma linha perde o papel sem DELETE. A função já trata os dois casos: sai
+-- cedo quando `OLD.role` não era `dev` e confere em `public.user_roles` se o
+-- usuário ainda tem `dev` por outra linha antes de revogar.
+--
+-- Rollback: supabase/rollbacks/20261202160500_rollback.sql
+
+DROP TRIGGER IF EXISTS trg_user_roles_auto_revoke_mcp ON public.user_roles;
+
+CREATE TRIGGER trg_user_roles_auto_revoke_mcp
+  AFTER DELETE OR UPDATE OF role ON public.user_roles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.trg_auto_revoke_mcp_on_role_loss();
+
+-- <<< END 20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql <<<
+
+-- >>> BEGIN 20261202160600_add_realtime_publication_kits_prefs_analytics.sql >>>
+-- Migration: 20261202160600_add_realtime_publication_kits_prefs_analytics
+-- Coloca em `supabase_realtime` as 4 tabelas que o front já assina por
+-- postgres_changes e que não estão na publicação: o canal conecta
+-- (SUBSCRIBED) e nunca entrega evento, então a tela nunca atualiza sozinha
+-- (ver o comentário "etapa 088 / ACH-035" em
+-- src/hooks/kit-builder/useKitCollaboration.ts:139-142).
+--
+-- Medido em produção (doufsxqlfjyuvxuezpln) em 2026-12-02: pg_publication_tables
+-- de supabase_realtime = 9 tabelas (device_login_notifications,
+-- discount_approval_requests, login_attempts, notifications, order_items,
+-- orders, quote_items, quotes, workspace_notifications). Nenhuma destas:
+--   custom_kits                   → src/hooks/kit-builder/useCustomKitsRealtime.ts:30
+--   user_notification_preferences → src/services/notificationPreferenceService.ts:72
+--   product_views                 → src/components/intelligence/RealtimeBadge.tsx:21
+--   search_analytics              → src/components/intelligence/RealtimeBadge.tsx:22-26
+--
+-- Por que é seguro: as 4 têm RLS habilitado (relrowsecurity=true) com policy
+-- de SELECT restritiva (own/coord, own/admin, admin-ou-seller,
+-- is_manager_or_admin) e o Realtime aplica essas policies por assinante em
+-- INSERT/UPDATE; nenhuma tem coluna de segredo. Todas têm PRIMARY KEY, então a
+-- replica identity default (relreplident='d') basta — não altero replica
+-- identity, FULL só colocaria a linha antiga inteira no payload.
+--
+-- FORA desta migration de propósito (decisão do dono, não do agente):
+--   kit_comments — public.check_hardening_status(),
+--   public.notify_hardening_regression() e public.snapshot_hardening_status()
+--   contam kit_comments (com discount_approval_requests e kit_variants) como
+--   "tabela sensível em realtime"; adicioná-la zera o item "Realtime isolado"
+--   do card de hardening e notifica todo admin de "regressão".
+--   integration_credentials — tem `secret_value` em texto puro (17 de 21
+--   linhas preenchidas) e postgres_changes não filtra coluna: todo
+--   INSERT/UPDATE mandaria o segredo no payload.
+--
+-- Idempotente: o replay do shadow (scripts/drift-baseline.mjs) refaz
+-- 20260621220000, que também adiciona tabela à publicação, e ALTER PUBLICATION
+-- ADD falha se a tabela já for membro.
+--
+-- Rollback: supabase/rollbacks/20261202160600_rollback.sql
+
+DO $$
+DECLARE
+  _tbl text;
+BEGIN
+  FOREACH _tbl IN ARRAY ARRAY[
+    'custom_kits',
+    'user_notification_preferences',
+    'product_views',
+    'search_analytics'
+  ]
+  LOOP
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_publication_tables
+      WHERE pubname = 'supabase_realtime'
+        AND schemaname = 'public'
+        AND tablename = _tbl
+    ) THEN
+      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', _tbl);
+    END IF;
+  END LOOP;
+END $$;
+
+-- <<< END 20261202160600_add_realtime_publication_kits_prefs_analytics.sql <<<
+
+-- >>> BEGIN 20261202160700_audit_trigger_quote_items.sql >>>
+-- Migration: 20261202160700_audit_trigger_quote_items
+-- Acrescenta a trilha de auditoria DB-level que falta em public.quote_items.
+--
+-- Causa: 20261005124501_audit_triggers_critical_tables criou trg_audit_<tabela>
+-- com public.fn_audit_row_change() em profiles, suppliers, seller_carts,
+-- discount_approval_requests, orders e quotes — mas não em quote_items. Hoje a
+-- tabela tem 7 triggers (set_updated_at_trigger,
+-- trg_prevent_non_admin_quote_item_price_change,
+-- trg_quote_items_calc_subtotal, trg_quote_items_discount_integrity_deferred,
+-- trg_quote_items_parent_immutable, trg_quotes_recalc_from_items,
+-- trg_validate_selected_packaging) e nenhum de auditoria: mudança de
+-- unit_price, discount_amount ou subtotal de item de orçamento não deixa
+-- registro de autor nem de horário.
+--
+-- Por que é seguro: reaproveita a função já em produção, sem alterá-la. Ela é
+-- SECURITY DEFINER, deriva tabela/ação de TG_TABLE_NAME/TG_OP, ignora UPDATE
+-- que só mexe em updated_at/version e tem EXCEPTION WHEN OTHERS que devolve a
+-- row — auditoria não derruba a escrita do orçamento. Destino é o mesmo
+-- admin_audit_log de trg_audit_quotes, cuja leitura já é restrita por
+-- can_view_audit_logs(); nenhum acesso novo é concedido.
+--
+-- Rollback: supabase/rollbacks/20261202160700_rollback.sql
+
+DROP TRIGGER IF EXISTS trg_audit_quote_items ON public.quote_items;
+
+CREATE TRIGGER trg_audit_quote_items
+  AFTER INSERT OR UPDATE OR DELETE ON public.quote_items
+  FOR EACH ROW EXECUTE FUNCTION public.fn_audit_row_change();
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname = 'trg_audit_quote_items'
+      AND tgrelid = 'public.quote_items'::regclass
+      AND NOT tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'trg_audit_quote_items nao criado';
+  END IF;
+END $$;
+
+-- <<< END 20261202160700_audit_trigger_quote_items.sql <<<
+
+-- >>> BEGIN 20261202161500_seed_security_settings_geo_blocking.sql >>>
+-- Migration: 20261202161500_seed_security_settings_geo_blocking
+-- Cria a linha `geo_blocking` em public.security_settings.
+--
+-- Causa: src/hooks/admin/useGeoBlocking.ts le
+--   security_settings where setting_key = 'geo_blocking'
+-- e grava com UPDATE ... eq('setting_key','geo_blocking'). A tabela esta
+-- vazia em producao (select setting_key from public.security_settings => 0
+-- linhas, medido em 2026-12-02), entao a leitura devolve nada e o UPDATE do
+-- toggle casa 0 linhas sem erro: o admin ve os campos no padrao, salva e
+-- acredita que configurou. A PK e (setting_key) -- nao existe coluna `id`.
+--
+-- Valor semeado: {"enabled": false, "mode": "whitelist"}, exatamente o
+-- default que o hook ja usa em memoria (useGeoBlocking.ts:22-25). Semear com
+-- enabled=false nao bloqueia ninguem: isCountryAllowed() devolve true quando
+-- enabled e false, e geo_allowed_countries tem 0 linhas. A migration nao
+-- altera politica de acesso de usuario nenhum -- so da ao toggle uma linha
+-- para escrever.
+--
+-- Idempotente (ON CONFLICT DO NOTHING): se a linha ja existir, nada muda.
+--
+-- Rollback: supabase/rollbacks/20261202161500_rollback.sql
+
+INSERT INTO public.security_settings (setting_key, setting_value, description)
+VALUES (
+  'geo_blocking',
+  jsonb_build_object('enabled', false, 'mode', 'whitelist'),
+  'Bloqueio geografico por pais (whitelist). Lido/escrito por src/hooks/admin/useGeoBlocking.ts.'
+)
+ON CONFLICT (setting_key) DO NOTHING;
+
+-- <<< END 20261202161500_seed_security_settings_geo_blocking.sql <<<
