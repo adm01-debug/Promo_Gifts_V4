@@ -410,8 +410,7 @@ export function CompanySearchDropdown({
                         Busca de empresas indisponível
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        O CRM não respondeu. Continuam disponíveis as empresas recentes no
-                        histórico.
+                        O CRM não respondeu. O histórico de empresas recentes continua disponível.
                       </p>
                     </div>
                     <button
