@@ -69,7 +69,11 @@ const CONTRACTS = {
     // 2026-11-21: corpo passou a incluir as 3 colunas de frete
     // (freight_plan, freight_mix_mode, show_freight_plan_to_client)
     // mantendo todo o contrato transacional (baseline 20261015140000).
-    bodyMd5: 'cc7dea4fe8ccbfea5030e12345325851',
+    // 2026-12-04: a migration 20261202134500 passou a chamar
+    // fn_quote_assert_server_price (fecha o P0 #61) e trocou o coalesce de
+    // client_cnpj por CASE WHEN _quote_patch ? 'client_cnpj'. Aplicada em
+    // producao em 2026-12-04; este hash vinha do corpo anterior.
+    bodyMd5: 'a42d55f9f16f61dc2fd7e18a4479806b',
     proconfig: 'search_path=public',
     markers: [
       'has_product_variant_id',

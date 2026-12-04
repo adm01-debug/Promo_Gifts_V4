@@ -38,7 +38,7 @@
     },
     {
       "signature": "update_quote_transactional(uuid,jsonb,jsonb,integer)",
-      "body_md5": "cc7dea4fe8ccbfea5030e12345325851",
+      "body_md5": "a42d55f9f16f61dc2fd7e18a4479806b",
       "security_invoker": true,
       "owner": "postgres",
       "proconfig": "search_path=public",
