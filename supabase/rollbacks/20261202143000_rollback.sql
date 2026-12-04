@@ -17,6 +17,10 @@
 --   Nenhuma policy de SELECT para este bucket.
 --
 -- Idempotente: pode rodar duas vezes.
+--
+-- O bucket em si NÃO é removido: a migration só o cria quando ele já não
+-- existe (replay do Gate E40 sem o dado de storage.buckets), e em produção ele
+-- é pré-existente. Apagar o rollback apagaria objetos de clientes.
 
 DROP POLICY IF EXISTS "recibos_authenticated_read" ON storage.objects;
 
