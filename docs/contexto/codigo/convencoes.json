@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)",
    "chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)",
    "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)",
    "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)",
-   "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)",
-   "chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)"
+   "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

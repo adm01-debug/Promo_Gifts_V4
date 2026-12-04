@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `da274d94bb77157a5e6748c4ae292d4419d5b941` (2026-12-03T21:15:28-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6f2120416d0562adca47001b36ac827321cdbf28` (2026-12-03T22:00:46-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -601,7 +601,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52383 nós · 88734 arestas · 2973 comunidades · grafo do commit `da274d94`
+- 52383 nós · 88734 arestas · 2973 comunidades · grafo do commit `6f212041`
 - comunidades maiores: vitest (1044), ref_components (818), ref_integrations (664), ref_node_child_process (464), @tanstack/react-query (434), react-router-dom (418), ref_hooks (418), ref_types (394), ref_utils (363), sonner (362), gotoAndSettle (360), react (331)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -620,7 +620,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/migrations-snapshot/SNAPSHOT_META.json (10)
 - tests/scripts/drift-baseline.test.mjs (10)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
-- scripts/automation.config.json (7)
+- scripts/automation.config.json (8)
 - .github/workflows/deploy-gates.yml (5)
 
 ## Workflows
@@ -1210,6 +1210,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-03 `6f21204` fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)
 - 2026-12-03 `da274d9` chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)
 - 2026-12-03 `3d44b91` chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)
 - 2026-12-03 `8c560e3` chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)
@@ -1224,7 +1225,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `42bf05b` chore: ratchet semanal — baselines melhoraram (#4264)
 - 2026-12-03 `b6f2723` chore(ci): métricas semanais 2026-W49 (#4262)
 - 2026-12-03 `e01d363` chore(main): release gifts-store 1.26.0 (#4241)
-- 2026-12-03 `cadd1e4` docs(migrations-log): recibo E15 — aplicação de 20261201105600 (#4380)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

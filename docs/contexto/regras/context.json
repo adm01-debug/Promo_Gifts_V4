@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "da274d94bb77157a5e6748c4ae292d4419d5b941",
+  "sha": "6f2120416d0562adca47001b36ac827321cdbf28",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 00:17 UTC",
+  "generated_at": "2026-12-04 01:39 UTC",
   "files_total": 11517,
   "code_files": 9418,
   "code_lines": 1339339
@@ -590681,10 +590681,20 @@
   }
  },
  "git": {
-  "sha": "da274d94bb77157a5e6748c4ae292d4419d5b941",
+  "sha": "6f2120416d0562adca47001b36ac827321cdbf28",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6f21204",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)",
+    "files": [
+     "scripts/automation.config.json",
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "da274d9",
     "date": "2026-12-03",
@@ -591141,26 +591151,16 @@
     "files": [
      "e2e/kit-builder.spec.ts"
     ]
-   },
-   {
-    "sha": "ec294f7",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(kit): itens do Kit Builder carregam as páginas do catálogo em paralelo (#4378)",
-    "files": [
-     "src/hooks/kit-builder/useKitBuilderQueries.ts",
-     "tests/hooks/useKitBuilderQueries.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "package.json",
+    "supabase/MIGRATIONS_SYNC_LOG.md",
     6
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
+    "package.json",
+    6
    ],
    [
     "package-lock.json",
@@ -591173,6 +591173,10 @@
    [
     "docs/coordenacao/conflitos-semanticos.md",
     3
+   ],
+   [
+    "scripts/automation.config.json",
+    2
    ],
    [
     "src/components/cart/CartCompanyPickerDialog.tsx",
@@ -591228,10 +591232,6 @@
    ],
    [
     "supabase/rollbacks/20261202160200_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261202160300_rollback.sql",
     1
    ]
   ]

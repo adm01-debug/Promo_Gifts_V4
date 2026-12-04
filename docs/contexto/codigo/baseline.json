@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "da274d94bb77157a5e6748c4ae292d4419d5b941",
+  "commit": "6f2120416d0562adca47001b36ac827321cdbf28",
   "branch": "main",
-  "data_commit": "2026-12-03T21:15:28-03:00",
+  "data_commit": "2026-12-03T22:00:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6f21204",
+    "data": "2026-12-03",
+    "assunto": "fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)"
+   },
    {
     "sha": "da274d9",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "82aaacf",
     "data": "2026-12-02",
     "assunto": "fix(deps): sobe o override de minimatch para ^11.0.8 e zera o npm audit (#4388)"
-   },
-   {
-    "sha": "092af71",
-    "data": "2026-12-01",
-    "assunto": "docs(edge-deploy-log): recibo do deploy — run 46644261269 (#4381)"
    }
   ],
-  "arquivos_mudados_7d": 472,
+  "arquivos_mudados_7d": 471,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -251,7 +251,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/deploy-gates.yml",
