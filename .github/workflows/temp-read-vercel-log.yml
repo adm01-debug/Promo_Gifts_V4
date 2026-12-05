@@ -1,6 +1,8 @@
 name: temp-read-vercel-log
 on:
-  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/temp-read-vercel-log.yml'
 permissions:
   contents: read
 jobs:
