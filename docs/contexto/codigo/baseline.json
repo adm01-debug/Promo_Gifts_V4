@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ee3180d1fe91c0f79068b415a19a3683dd33178e",
+  "commit": "483fb79fd601ecc4f2c95f5c7ca8be814a3361fc",
   "branch": "main",
-  "data_commit": "2026-12-05T16:09:27-03:00",
+  "data_commit": "2026-12-05T17:27:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "483fb79",
+    "data": "2026-12-05",
+    "assunto": "Peças de kit pegam o material pelo dicionário do fornecedor (#4460)"
+   },
    {
     "sha": "ee3180d",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "1209ca4",
     "data": "2026-12-04",
     "assunto": "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)"
-   },
-   {
-    "sha": "cb7a59f",
-    "data": "2026-12-04",
-    "assunto": "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)"
    }
   ],
-  "arquivos_mudados_7d": 546,
+  "arquivos_mudados_7d": 545,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 235
+    "commits": 236
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 59
+    "commits": 58
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11631,
+  "arquivos_total": 11635,
   "arquivos_codigo": 5813,
   "linhas_codigo": 1101978,
   "rotas": 143,
@@ -325,8 +325,8 @@
   "componentes": 1305,
   "hooks": 659,
   "edge_functions": 112,
-  "tabelas": 537,
-  "migrations": 3194,
+  "tabelas": 538,
+  "migrations": 3196,
   "cron_jobs": 124,
   "testes": 2786,
   "workflows": 91,

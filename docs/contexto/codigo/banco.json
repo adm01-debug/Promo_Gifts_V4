@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3194,
+ "migrations": 3196,
  "seeds": [],
  "avisos": [
   "328 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -713,6 +713,8 @@
   "fn_kcvs_guard_not_sellable",
   "fn_kit_component_inherit_personalization",
   "fn_kit_from_ficha",
+  "fn_kit_material_reconcile",
+  "fn_kit_material_resolve",
   "fn_kit_print_area_normalizar_eixos",
   "fn_kit_quote_assert_server_price",
   "fn_link_images_to_variants_by_synonym",
@@ -775,6 +777,7 @@
   "fn_pipeline_status",
   "fn_pipeline_steps_updated_at",
   "fn_pkc_auto_enrich_status",
+  "fn_pkc_auto_inherit_material",
   "fn_pkc_freeze_slot",
   "fn_pkc_guard_not_sellable",
   "fn_pn_set_updated_at",
@@ -4175,6 +4178,19 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_kit_material_20261205": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261205103100_kit_material_reconcile_aplicar.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
