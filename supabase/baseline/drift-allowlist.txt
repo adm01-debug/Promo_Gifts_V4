@@ -76,3 +76,400 @@
 ^alter table "supplier_stricker"\."stg_product_types" add constraint "stg_product_types_mapped_to_category_id_fkey"
 ^alter table "supplier_stricker"\."stg_product_types" drop constraint "stg_product_types_mapped_to_category_id_fkey"\;
 ^alter table "supplier_stricker"\."stg_product_types" validate constraint "stg_product_types_mapped_to_category_id_fkey"\;
+# ---------------------------------------------------------------- 2026-12-05
+# As 14 tabelas de backup vencidas apagadas pela 20261013180500 em 05/12 nao
+# existem mais em producao, mas o baseline 20261202161500 e o dump de 02/12 e
+# ainda as recria no shadow. Todo o residuo abaixo e o diff residual do
+# replay para essas 14 tabelas: drop table/policy/index/sequence, alter table
+# drop constraint e os revoke de anon/authenticated/service_role. Nada mais no
+# arquivo de drift toca outro objeto.
+# Evidencia: run 47533982222 do db-schema-drift-check na PR #4468 --
+# schema_drift.clean com 188 linhas, 100% delas casando uma entrada abaixo.
+# Some sozinho na proxima rotacao do baseline (schema-snapshot-export.yml),
+# quando o dump passar a refletir o estado sem as tabelas. Se uma dessas
+# tabelas voltar a existir em producao, estas entradas escondem a recriacao:
+# confira antes de confiar no gate.
+^drop table "public"\."_archive_product_ai_20260626";$
+^drop policy "admin_only" on "public"\."_archive_product_ai_20260626$
+^alter table "public"\."_archive_product_ai_20260626" drop constraint "archive_product_ai_pkey";$
+^drop index if exists "public"\."archive_product_ai_pkey";$
+^drop sequence if exists "public"\."_archive_product_ai_20260626_id_seq";$
+^revoke delete on table "public"\."_archive_product_ai_20260626" from "anon";$
+^revoke insert on table "public"\."_archive_product_ai_20260626" from "anon";$
+^revoke references on table "public"\."_archive_product_ai_20260626" from "anon";$
+^revoke select on table "public"\."_archive_product_ai_20260626" from "anon";$
+^revoke trigger on table "public"\."_archive_product_ai_20260626" from "anon";$
+^revoke truncate on table "public"\."_archive_product_ai_20260626" from "anon";$
+^revoke update on table "public"\."_archive_product_ai_20260626" from "anon";$
+^revoke delete on table "public"\."_archive_product_ai_20260626" from "authenticated";$
+^revoke insert on table "public"\."_archive_product_ai_20260626" from "authenticated";$
+^revoke references on table "public"\."_archive_product_ai_20260626" from "authenticated";$
+^revoke select on table "public"\."_archive_product_ai_20260626" from "authenticated";$
+^revoke trigger on table "public"\."_archive_product_ai_20260626" from "authenticated";$
+^revoke truncate on table "public"\."_archive_product_ai_20260626" from "authenticated";$
+^revoke update on table "public"\."_archive_product_ai_20260626" from "authenticated";$
+^revoke delete on table "public"\."_archive_product_ai_20260626" from "service_role";$
+^revoke insert on table "public"\."_archive_product_ai_20260626" from "service_role";$
+^revoke references on table "public"\."_archive_product_ai_20260626" from "service_role";$
+^revoke select on table "public"\."_archive_product_ai_20260626" from "service_role";$
+^revoke trigger on table "public"\."_archive_product_ai_20260626" from "service_role";$
+^revoke truncate on table "public"\."_archive_product_ai_20260626" from "service_role";$
+^revoke update on table "public"\."_archive_product_ai_20260626" from "service_role";$
+^drop table "public"\."_archive_product_seo_20260626";$
+^drop policy "admin_only" on "public"\."_archive_product_seo_20260626$
+^alter table "public"\."_archive_product_seo_20260626" drop constraint "archive_product_seo_pkey";$
+^drop index if exists "public"\."archive_product_seo_pkey";$
+^drop sequence if exists "public"\."_archive_product_seo_20260626_id_seq";$
+^revoke delete on table "public"\."_archive_product_seo_20260626" from "anon";$
+^revoke insert on table "public"\."_archive_product_seo_20260626" from "anon";$
+^revoke references on table "public"\."_archive_product_seo_20260626" from "anon";$
+^revoke select on table "public"\."_archive_product_seo_20260626" from "anon";$
+^revoke trigger on table "public"\."_archive_product_seo_20260626" from "anon";$
+^revoke truncate on table "public"\."_archive_product_seo_20260626" from "anon";$
+^revoke update on table "public"\."_archive_product_seo_20260626" from "anon";$
+^revoke delete on table "public"\."_archive_product_seo_20260626" from "authenticated";$
+^revoke insert on table "public"\."_archive_product_seo_20260626" from "authenticated";$
+^revoke references on table "public"\."_archive_product_seo_20260626" from "authenticated";$
+^revoke select on table "public"\."_archive_product_seo_20260626" from "authenticated";$
+^revoke trigger on table "public"\."_archive_product_seo_20260626" from "authenticated";$
+^revoke truncate on table "public"\."_archive_product_seo_20260626" from "authenticated";$
+^revoke update on table "public"\."_archive_product_seo_20260626" from "authenticated";$
+^revoke delete on table "public"\."_archive_product_seo_20260626" from "service_role";$
+^revoke insert on table "public"\."_archive_product_seo_20260626" from "service_role";$
+^revoke references on table "public"\."_archive_product_seo_20260626" from "service_role";$
+^revoke select on table "public"\."_archive_product_seo_20260626" from "service_role";$
+^revoke trigger on table "public"\."_archive_product_seo_20260626" from "service_role";$
+^revoke truncate on table "public"\."_archive_product_seo_20260626" from "service_role";$
+^revoke update on table "public"\."_archive_product_seo_20260626" from "service_role";$
+^drop table "public"\."_archive_supplier_price_tiers_20260626";$
+^drop policy "admin_only" on "public"\."_archive_supplier_price_tiers_20260626$
+^alter table "public"\."_archive_supplier_price_tiers_20260626" drop constraint "archive_supplier_price_tiers_pkey";$
+^drop index if exists "public"\."archive_supplier_price_tiers_pkey";$
+^drop sequence if exists "public"\."_archive_supplier_price_tiers_20260626_id_seq";$
+^revoke delete on table "public"\."_archive_supplier_price_tiers_20260626" from "anon";$
+^revoke insert on table "public"\."_archive_supplier_price_tiers_20260626" from "anon";$
+^revoke references on table "public"\."_archive_supplier_price_tiers_20260626" from "anon";$
+^revoke select on table "public"\."_archive_supplier_price_tiers_20260626" from "anon";$
+^revoke trigger on table "public"\."_archive_supplier_price_tiers_20260626" from "anon";$
+^revoke truncate on table "public"\."_archive_supplier_price_tiers_20260626" from "anon";$
+^revoke update on table "public"\."_archive_supplier_price_tiers_20260626" from "anon";$
+^revoke delete on table "public"\."_archive_supplier_price_tiers_20260626" from "authenticated";$
+^revoke insert on table "public"\."_archive_supplier_price_tiers_20260626" from "authenticated";$
+^revoke references on table "public"\."_archive_supplier_price_tiers_20260626" from "authenticated";$
+^revoke select on table "public"\."_archive_supplier_price_tiers_20260626" from "authenticated";$
+^revoke trigger on table "public"\."_archive_supplier_price_tiers_20260626" from "authenticated";$
+^revoke truncate on table "public"\."_archive_supplier_price_tiers_20260626" from "authenticated";$
+^revoke update on table "public"\."_archive_supplier_price_tiers_20260626" from "authenticated";$
+^revoke delete on table "public"\."_archive_supplier_price_tiers_20260626" from "service_role";$
+^revoke insert on table "public"\."_archive_supplier_price_tiers_20260626" from "service_role";$
+^revoke references on table "public"\."_archive_supplier_price_tiers_20260626" from "service_role";$
+^revoke select on table "public"\."_archive_supplier_price_tiers_20260626" from "service_role";$
+^revoke trigger on table "public"\."_archive_supplier_price_tiers_20260626" from "service_role";$
+^revoke truncate on table "public"\."_archive_supplier_price_tiers_20260626" from "service_role";$
+^revoke update on table "public"\."_archive_supplier_price_tiers_20260626" from "service_role";$
+^drop table "public"\."_bkp_kcvs_pre_normalize_20260624";$
+^drop policy "admin_only" on "public"\."_bkp_kcvs_pre_normalize_20260624$
+^alter table "public"\."_bkp_kcvs_pre_normalize_20260624" drop constraint "bkp_kcvs_pre_normalize_pkey";$
+^drop index if exists "public"\."bkp_kcvs_pre_normalize_pkey";$
+^drop sequence if exists "public"\."_bkp_kcvs_pre_normalize_20260624_id_seq";$
+^revoke delete on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "anon";$
+^revoke insert on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "anon";$
+^revoke references on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "anon";$
+^revoke select on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "anon";$
+^revoke trigger on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "anon";$
+^revoke truncate on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "anon";$
+^revoke update on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "anon";$
+^revoke delete on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "authenticated";$
+^revoke insert on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "authenticated";$
+^revoke references on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "authenticated";$
+^revoke select on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "authenticated";$
+^revoke trigger on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "authenticated";$
+^revoke truncate on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "authenticated";$
+^revoke update on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "authenticated";$
+^revoke delete on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "service_role";$
+^revoke insert on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "service_role";$
+^revoke references on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "service_role";$
+^revoke select on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "service_role";$
+^revoke trigger on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "service_role";$
+^revoke truncate on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "service_role";$
+^revoke update on table "public"\."_bkp_kcvs_pre_normalize_20260624" from "service_role";$
+^drop table "public"\."_bkp_kit_color_from_name_20260624";$
+^drop policy "admin_only" on "public"\."_bkp_kit_color_from_name_20260624$
+^alter table "public"\."_bkp_kit_color_from_name_20260624" drop constraint "bkp_kit_color_from_name_pkey";$
+^drop index if exists "public"\."bkp_kit_color_from_name_pkey";$
+^drop sequence if exists "public"\."_bkp_kit_color_from_name_20260624_id_seq";$
+^revoke delete on table "public"\."_bkp_kit_color_from_name_20260624" from "anon";$
+^revoke insert on table "public"\."_bkp_kit_color_from_name_20260624" from "anon";$
+^revoke references on table "public"\."_bkp_kit_color_from_name_20260624" from "anon";$
+^revoke select on table "public"\."_bkp_kit_color_from_name_20260624" from "anon";$
+^revoke trigger on table "public"\."_bkp_kit_color_from_name_20260624" from "anon";$
+^revoke truncate on table "public"\."_bkp_kit_color_from_name_20260624" from "anon";$
+^revoke update on table "public"\."_bkp_kit_color_from_name_20260624" from "anon";$
+^revoke delete on table "public"\."_bkp_kit_color_from_name_20260624" from "authenticated";$
+^revoke insert on table "public"\."_bkp_kit_color_from_name_20260624" from "authenticated";$
+^revoke references on table "public"\."_bkp_kit_color_from_name_20260624" from "authenticated";$
+^revoke select on table "public"\."_bkp_kit_color_from_name_20260624" from "authenticated";$
+^revoke trigger on table "public"\."_bkp_kit_color_from_name_20260624" from "authenticated";$
+^revoke truncate on table "public"\."_bkp_kit_color_from_name_20260624" from "authenticated";$
+^revoke update on table "public"\."_bkp_kit_color_from_name_20260624" from "authenticated";$
+^revoke delete on table "public"\."_bkp_kit_color_from_name_20260624" from "service_role";$
+^revoke insert on table "public"\."_bkp_kit_color_from_name_20260624" from "service_role";$
+^revoke references on table "public"\."_bkp_kit_color_from_name_20260624" from "service_role";$
+^revoke select on table "public"\."_bkp_kit_color_from_name_20260624" from "service_role";$
+^revoke trigger on table "public"\."_bkp_kit_color_from_name_20260624" from "service_role";$
+^revoke truncate on table "public"\."_bkp_kit_color_from_name_20260624" from "service_role";$
+^revoke update on table "public"\."_bkp_kit_color_from_name_20260624" from "service_role";$
+^drop table "public"\."_bkp_kit_dims_20260619";$
+^drop policy "bkp_kit_dims_service_only" on "public"\."_bkp_kit_dims_20260619$
+^alter table "public"\."_bkp_kit_dims_20260619" drop constraint "bkp_kit_dims_pkey";$
+^drop index if exists "public"\."bkp_kit_dims_pkey";$
+^drop sequence if exists "public"\."_bkp_kit_dims_20260619_id_seq";$
+^revoke delete on table "public"\."_bkp_kit_dims_20260619" from "anon";$
+^revoke insert on table "public"\."_bkp_kit_dims_20260619" from "anon";$
+^revoke references on table "public"\."_bkp_kit_dims_20260619" from "anon";$
+^revoke select on table "public"\."_bkp_kit_dims_20260619" from "anon";$
+^revoke trigger on table "public"\."_bkp_kit_dims_20260619" from "anon";$
+^revoke truncate on table "public"\."_bkp_kit_dims_20260619" from "anon";$
+^revoke update on table "public"\."_bkp_kit_dims_20260619" from "anon";$
+^revoke delete on table "public"\."_bkp_kit_dims_20260619" from "authenticated";$
+^revoke insert on table "public"\."_bkp_kit_dims_20260619" from "authenticated";$
+^revoke references on table "public"\."_bkp_kit_dims_20260619" from "authenticated";$
+^revoke select on table "public"\."_bkp_kit_dims_20260619" from "authenticated";$
+^revoke trigger on table "public"\."_bkp_kit_dims_20260619" from "authenticated";$
+^revoke truncate on table "public"\."_bkp_kit_dims_20260619" from "authenticated";$
+^revoke update on table "public"\."_bkp_kit_dims_20260619" from "authenticated";$
+^revoke delete on table "public"\."_bkp_kit_dims_20260619" from "service_role";$
+^revoke insert on table "public"\."_bkp_kit_dims_20260619" from "service_role";$
+^revoke references on table "public"\."_bkp_kit_dims_20260619" from "service_role";$
+^revoke select on table "public"\."_bkp_kit_dims_20260619" from "service_role";$
+^revoke trigger on table "public"\."_bkp_kit_dims_20260619" from "service_role";$
+^revoke truncate on table "public"\."_bkp_kit_dims_20260619" from "service_role";$
+^revoke update on table "public"\."_bkp_kit_dims_20260619" from "service_role";$
+^drop table "public"\."_bkp_kit_packing_type_20260624";$
+^drop policy "admin_only" on "public"\."_bkp_kit_packing_type_20260624$
+^alter table "public"\."_bkp_kit_packing_type_20260624" drop constraint "bkp_kit_packing_type_pkey";$
+^drop index if exists "public"\."bkp_kit_packing_type_pkey";$
+^drop sequence if exists "public"\."_bkp_kit_packing_type_20260624_id_seq";$
+^revoke delete on table "public"\."_bkp_kit_packing_type_20260624" from "anon";$
+^revoke insert on table "public"\."_bkp_kit_packing_type_20260624" from "anon";$
+^revoke references on table "public"\."_bkp_kit_packing_type_20260624" from "anon";$
+^revoke select on table "public"\."_bkp_kit_packing_type_20260624" from "anon";$
+^revoke trigger on table "public"\."_bkp_kit_packing_type_20260624" from "anon";$
+^revoke truncate on table "public"\."_bkp_kit_packing_type_20260624" from "anon";$
+^revoke update on table "public"\."_bkp_kit_packing_type_20260624" from "anon";$
+^revoke delete on table "public"\."_bkp_kit_packing_type_20260624" from "authenticated";$
+^revoke insert on table "public"\."_bkp_kit_packing_type_20260624" from "authenticated";$
+^revoke references on table "public"\."_bkp_kit_packing_type_20260624" from "authenticated";$
+^revoke select on table "public"\."_bkp_kit_packing_type_20260624" from "authenticated";$
+^revoke trigger on table "public"\."_bkp_kit_packing_type_20260624" from "authenticated";$
+^revoke truncate on table "public"\."_bkp_kit_packing_type_20260624" from "authenticated";$
+^revoke update on table "public"\."_bkp_kit_packing_type_20260624" from "authenticated";$
+^revoke delete on table "public"\."_bkp_kit_packing_type_20260624" from "service_role";$
+^revoke insert on table "public"\."_bkp_kit_packing_type_20260624" from "service_role";$
+^revoke references on table "public"\."_bkp_kit_packing_type_20260624" from "service_role";$
+^revoke select on table "public"\."_bkp_kit_packing_type_20260624" from "service_role";$
+^revoke trigger on table "public"\."_bkp_kit_packing_type_20260624" from "service_role";$
+^revoke truncate on table "public"\."_bkp_kit_packing_type_20260624" from "service_role";$
+^revoke update on table "public"\."_bkp_kit_packing_type_20260624" from "service_role";$
+^drop table "public"\."_bkp_kit_pkg_material_20260624";$
+^drop policy "admin_only" on "public"\."_bkp_kit_pkg_material_20260624$
+^alter table "public"\."_bkp_kit_pkg_material_20260624" drop constraint "bkp_kit_pkg_material_pkey";$
+^drop index if exists "public"\."bkp_kit_pkg_material_pkey";$
+^drop sequence if exists "public"\."_bkp_kit_pkg_material_20260624_id_seq";$
+^revoke delete on table "public"\."_bkp_kit_pkg_material_20260624" from "anon";$
+^revoke insert on table "public"\."_bkp_kit_pkg_material_20260624" from "anon";$
+^revoke references on table "public"\."_bkp_kit_pkg_material_20260624" from "anon";$
+^revoke select on table "public"\."_bkp_kit_pkg_material_20260624" from "anon";$
+^revoke trigger on table "public"\."_bkp_kit_pkg_material_20260624" from "anon";$
+^revoke truncate on table "public"\."_bkp_kit_pkg_material_20260624" from "anon";$
+^revoke update on table "public"\."_bkp_kit_pkg_material_20260624" from "anon";$
+^revoke delete on table "public"\."_bkp_kit_pkg_material_20260624" from "authenticated";$
+^revoke insert on table "public"\."_bkp_kit_pkg_material_20260624" from "authenticated";$
+^revoke references on table "public"\."_bkp_kit_pkg_material_20260624" from "authenticated";$
+^revoke select on table "public"\."_bkp_kit_pkg_material_20260624" from "authenticated";$
+^revoke trigger on table "public"\."_bkp_kit_pkg_material_20260624" from "authenticated";$
+^revoke truncate on table "public"\."_bkp_kit_pkg_material_20260624" from "authenticated";$
+^revoke update on table "public"\."_bkp_kit_pkg_material_20260624" from "authenticated";$
+^revoke delete on table "public"\."_bkp_kit_pkg_material_20260624" from "service_role";$
+^revoke insert on table "public"\."_bkp_kit_pkg_material_20260624" from "service_role";$
+^revoke references on table "public"\."_bkp_kit_pkg_material_20260624" from "service_role";$
+^revoke select on table "public"\."_bkp_kit_pkg_material_20260624" from "service_role";$
+^revoke trigger on table "public"\."_bkp_kit_pkg_material_20260624" from "service_role";$
+^revoke truncate on table "public"\."_bkp_kit_pkg_material_20260624" from "service_role";$
+^revoke update on table "public"\."_bkp_kit_pkg_material_20260624" from "service_role";$
+^drop table "public"\."_bkp_orphan_active_variants_20260619";$
+^drop policy "bkp_orphan_variants_service_only" on "public"\."_bkp_orphan_active_variants_20260619$
+^alter table "public"\."_bkp_orphan_active_variants_20260619" drop constraint "bkp_orphan_active_variants_pkey";$
+^drop index if exists "public"\."bkp_orphan_active_variants_pkey";$
+^drop sequence if exists "public"\."_bkp_orphan_active_variants_20260619_id_seq";$
+^revoke delete on table "public"\."_bkp_orphan_active_variants_20260619" from "anon";$
+^revoke insert on table "public"\."_bkp_orphan_active_variants_20260619" from "anon";$
+^revoke references on table "public"\."_bkp_orphan_active_variants_20260619" from "anon";$
+^revoke select on table "public"\."_bkp_orphan_active_variants_20260619" from "anon";$
+^revoke trigger on table "public"\."_bkp_orphan_active_variants_20260619" from "anon";$
+^revoke truncate on table "public"\."_bkp_orphan_active_variants_20260619" from "anon";$
+^revoke update on table "public"\."_bkp_orphan_active_variants_20260619" from "anon";$
+^revoke delete on table "public"\."_bkp_orphan_active_variants_20260619" from "authenticated";$
+^revoke insert on table "public"\."_bkp_orphan_active_variants_20260619" from "authenticated";$
+^revoke references on table "public"\."_bkp_orphan_active_variants_20260619" from "authenticated";$
+^revoke select on table "public"\."_bkp_orphan_active_variants_20260619" from "authenticated";$
+^revoke trigger on table "public"\."_bkp_orphan_active_variants_20260619" from "authenticated";$
+^revoke truncate on table "public"\."_bkp_orphan_active_variants_20260619" from "authenticated";$
+^revoke update on table "public"\."_bkp_orphan_active_variants_20260619" from "authenticated";$
+^revoke delete on table "public"\."_bkp_orphan_active_variants_20260619" from "service_role";$
+^revoke insert on table "public"\."_bkp_orphan_active_variants_20260619" from "service_role";$
+^revoke references on table "public"\."_bkp_orphan_active_variants_20260619" from "service_role";$
+^revoke select on table "public"\."_bkp_orphan_active_variants_20260619" from "service_role";$
+^revoke trigger on table "public"\."_bkp_orphan_active_variants_20260619" from "service_role";$
+^revoke truncate on table "public"\."_bkp_orphan_active_variants_20260619" from "service_role";$
+^revoke update on table "public"\."_bkp_orphan_active_variants_20260619" from "service_role";$
+^drop table "public"\."backup_produto_ramo_atividade_20260625";$
+^drop policy "admin_only" on "public"\."backup_produto_ramo_atividade_20260625$
+^alter table "public"\."backup_produto_ramo_atividade_20260625" drop constraint "backup_produto_ramo_atividade_pkey";$
+^drop index if exists "public"\."backup_produto_ramo_atividade_pkey";$
+^drop sequence if exists "public"\."backup_produto_ramo_atividade_20260625_id_seq";$
+^revoke delete on table "public"\."backup_produto_ramo_atividade_20260625" from "anon";$
+^revoke insert on table "public"\."backup_produto_ramo_atividade_20260625" from "anon";$
+^revoke references on table "public"\."backup_produto_ramo_atividade_20260625" from "anon";$
+^revoke select on table "public"\."backup_produto_ramo_atividade_20260625" from "anon";$
+^revoke trigger on table "public"\."backup_produto_ramo_atividade_20260625" from "anon";$
+^revoke truncate on table "public"\."backup_produto_ramo_atividade_20260625" from "anon";$
+^revoke update on table "public"\."backup_produto_ramo_atividade_20260625" from "anon";$
+^revoke delete on table "public"\."backup_produto_ramo_atividade_20260625" from "authenticated";$
+^revoke insert on table "public"\."backup_produto_ramo_atividade_20260625" from "authenticated";$
+^revoke references on table "public"\."backup_produto_ramo_atividade_20260625" from "authenticated";$
+^revoke select on table "public"\."backup_produto_ramo_atividade_20260625" from "authenticated";$
+^revoke trigger on table "public"\."backup_produto_ramo_atividade_20260625" from "authenticated";$
+^revoke truncate on table "public"\."backup_produto_ramo_atividade_20260625" from "authenticated";$
+^revoke update on table "public"\."backup_produto_ramo_atividade_20260625" from "authenticated";$
+^revoke delete on table "public"\."backup_produto_ramo_atividade_20260625" from "service_role";$
+^revoke insert on table "public"\."backup_produto_ramo_atividade_20260625" from "service_role";$
+^revoke references on table "public"\."backup_produto_ramo_atividade_20260625" from "service_role";$
+^revoke select on table "public"\."backup_produto_ramo_atividade_20260625" from "service_role";$
+^revoke trigger on table "public"\."backup_produto_ramo_atividade_20260625" from "service_role";$
+^revoke truncate on table "public"\."backup_produto_ramo_atividade_20260625" from "service_role";$
+^revoke update on table "public"\."backup_produto_ramo_atividade_20260625" from "service_role";$
+^drop table "public"\."cnpj_backfill_audit";$
+^drop policy "audit_internal_only" on "public"\."cnpj_backfill_audit$
+^alter table "public"\."cnpj_backfill_audit" drop constraint "cnpj_backfill_audit_pkey";$
+^drop index if exists "public"\."cnpj_backfill_audit_pkey";$
+^drop sequence if exists "public"\."cnpj_backfill_audit_id_seq";$
+^revoke delete on table "public"\."cnpj_backfill_audit" from "anon";$
+^revoke insert on table "public"\."cnpj_backfill_audit" from "anon";$
+^revoke references on table "public"\."cnpj_backfill_audit" from "anon";$
+^revoke select on table "public"\."cnpj_backfill_audit" from "anon";$
+^revoke trigger on table "public"\."cnpj_backfill_audit" from "anon";$
+^revoke truncate on table "public"\."cnpj_backfill_audit" from "anon";$
+^revoke update on table "public"\."cnpj_backfill_audit" from "anon";$
+^revoke delete on table "public"\."cnpj_backfill_audit" from "authenticated";$
+^revoke insert on table "public"\."cnpj_backfill_audit" from "authenticated";$
+^revoke references on table "public"\."cnpj_backfill_audit" from "authenticated";$
+^revoke select on table "public"\."cnpj_backfill_audit" from "authenticated";$
+^revoke trigger on table "public"\."cnpj_backfill_audit" from "authenticated";$
+^revoke truncate on table "public"\."cnpj_backfill_audit" from "authenticated";$
+^revoke update on table "public"\."cnpj_backfill_audit" from "authenticated";$
+^revoke delete on table "public"\."cnpj_backfill_audit" from "service_role";$
+^revoke insert on table "public"\."cnpj_backfill_audit" from "service_role";$
+^revoke references on table "public"\."cnpj_backfill_audit" from "service_role";$
+^revoke select on table "public"\."cnpj_backfill_audit" from "service_role";$
+^revoke trigger on table "public"\."cnpj_backfill_audit" from "service_role";$
+^revoke truncate on table "public"\."cnpj_backfill_audit" from "service_role";$
+^revoke update on table "public"\."cnpj_backfill_audit" from "service_role";$
+^drop table "public"\."eco_backfill_log_20260625";$
+^drop policy "admin_only" on "public"\."eco_backfill_log_20260625$
+^alter table "public"\."eco_backfill_log_20260625" drop constraint "eco_backfill_log_pkey";$
+^drop index if exists "public"\."eco_backfill_log_pkey";$
+^drop sequence if exists "public"\."eco_backfill_log_20260625_id_seq";$
+^revoke delete on table "public"\."eco_backfill_log_20260625" from "anon";$
+^revoke insert on table "public"\."eco_backfill_log_20260625" from "anon";$
+^revoke references on table "public"\."eco_backfill_log_20260625" from "anon";$
+^revoke select on table "public"\."eco_backfill_log_20260625" from "anon";$
+^revoke trigger on table "public"\."eco_backfill_log_20260625" from "anon";$
+^revoke truncate on table "public"\."eco_backfill_log_20260625" from "anon";$
+^revoke update on table "public"\."eco_backfill_log_20260625" from "anon";$
+^revoke delete on table "public"\."eco_backfill_log_20260625" from "authenticated";$
+^revoke insert on table "public"\."eco_backfill_log_20260625" from "authenticated";$
+^revoke references on table "public"\."eco_backfill_log_20260625" from "authenticated";$
+^revoke select on table "public"\."eco_backfill_log_20260625" from "authenticated";$
+^revoke trigger on table "public"\."eco_backfill_log_20260625" from "authenticated";$
+^revoke truncate on table "public"\."eco_backfill_log_20260625" from "authenticated";$
+^revoke update on table "public"\."eco_backfill_log_20260625" from "authenticated";$
+^revoke delete on table "public"\."eco_backfill_log_20260625" from "service_role";$
+^revoke insert on table "public"\."eco_backfill_log_20260625" from "service_role";$
+^revoke references on table "public"\."eco_backfill_log_20260625" from "service_role";$
+^revoke select on table "public"\."eco_backfill_log_20260625" from "service_role";$
+^revoke trigger on table "public"\."eco_backfill_log_20260625" from "service_role";$
+^revoke truncate on table "public"\."eco_backfill_log_20260625" from "service_role";$
+^revoke update on table "public"\."eco_backfill_log_20260625" from "service_role";$
+^drop table "public"\."eco_date_reconcile_log_20260626";$
+^drop policy "admin_only" on "public"\."eco_date_reconcile_log_20260626$
+^alter table "public"\."eco_date_reconcile_log_20260626" drop constraint "eco_date_reconcile_log_pkey";$
+^drop index if exists "public"\."eco_date_reconcile_log_pkey";$
+^drop sequence if exists "public"\."eco_date_reconcile_log_20260626_id_seq";$
+^revoke delete on table "public"\."eco_date_reconcile_log_20260626" from "anon";$
+^revoke insert on table "public"\."eco_date_reconcile_log_20260626" from "anon";$
+^revoke references on table "public"\."eco_date_reconcile_log_20260626" from "anon";$
+^revoke select on table "public"\."eco_date_reconcile_log_20260626" from "anon";$
+^revoke trigger on table "public"\."eco_date_reconcile_log_20260626" from "anon";$
+^revoke truncate on table "public"\."eco_date_reconcile_log_20260626" from "anon";$
+^revoke update on table "public"\."eco_date_reconcile_log_20260626" from "anon";$
+^revoke delete on table "public"\."eco_date_reconcile_log_20260626" from "authenticated";$
+^revoke insert on table "public"\."eco_date_reconcile_log_20260626" from "authenticated";$
+^revoke references on table "public"\."eco_date_reconcile_log_20260626" from "authenticated";$
+^revoke select on table "public"\."eco_date_reconcile_log_20260626" from "authenticated";$
+^revoke trigger on table "public"\."eco_date_reconcile_log_20260626" from "authenticated";$
+^revoke truncate on table "public"\."eco_date_reconcile_log_20260626" from "authenticated";$
+^revoke update on table "public"\."eco_date_reconcile_log_20260626" from "authenticated";$
+^revoke delete on table "public"\."eco_date_reconcile_log_20260626" from "service_role";$
+^revoke insert on table "public"\."eco_date_reconcile_log_20260626" from "service_role";$
+^revoke references on table "public"\."eco_date_reconcile_log_20260626" from "service_role";$
+^revoke select on table "public"\."eco_date_reconcile_log_20260626" from "service_role";$
+^revoke trigger on table "public"\."eco_date_reconcile_log_20260626" from "service_role";$
+^revoke truncate on table "public"\."eco_date_reconcile_log_20260626" from "service_role";$
+^revoke update on table "public"\."eco_date_reconcile_log_20260626" from "service_role";$
+^drop table "public"\."material_reconcile_log_20260626";$
+^drop policy "admin_only" on "public"\."material_reconcile_log_20260626$
+^alter table "public"\."material_reconcile_log_20260626" drop constraint "material_reconcile_log_pkey";$
+^drop index if exists "public"\."material_reconcile_log_pkey";$
+^drop sequence if exists "public"\."material_reconcile_log_20260626_id_seq";$
+^revoke delete on table "public"\."material_reconcile_log_20260626" from "anon";$
+^revoke insert on table "public"\."material_reconcile_log_20260626" from "anon";$
+^revoke references on table "public"\."material_reconcile_log_20260626" from "anon";$
+^revoke select on table "public"\."material_reconcile_log_20260626" from "anon";$
+^revoke trigger on table "public"\."material_reconcile_log_20260626" from "anon";$
+^revoke truncate on table "public"\."material_reconcile_log_20260626" from "anon";$
+^revoke update on table "public"\."material_reconcile_log_20260626" from "anon";$
+^revoke delete on table "public"\."material_reconcile_log_20260626" from "authenticated";$
+^revoke insert on table "public"\."material_reconcile_log_20260626" from "authenticated";$
+^revoke references on table "public"\."material_reconcile_log_20260626" from "authenticated";$
+^revoke select on table "public"\."material_reconcile_log_20260626" from "authenticated";$
+^revoke trigger on table "public"\."material_reconcile_log_20260626" from "authenticated";$
+^revoke truncate on table "public"\."material_reconcile_log_20260626" from "authenticated";$
+^revoke update on table "public"\."material_reconcile_log_20260626" from "authenticated";$
+^revoke delete on table "public"\."material_reconcile_log_20260626" from "service_role";$
+^revoke insert on table "public"\."material_reconcile_log_20260626" from "service_role";$
+^revoke references on table "public"\."material_reconcile_log_20260626" from "service_role";$
+^revoke select on table "public"\."material_reconcile_log_20260626" from "service_role";$
+^revoke trigger on table "public"\."material_reconcile_log_20260626" from "service_role";$
+^revoke truncate on table "public"\."material_reconcile_log_20260626" from "service_role";$
+^revoke update on table "public"\."material_reconcile_log_20260626" from "service_role";$
+^drop\ policy\ "admin_only"\ on\ "public"\."_archive_product_ai_20260626";
+^drop\ policy\ "admin_only"\ on\ "public"\."_archive_product_seo_20260626";
+^drop\ policy\ "admin_only"\ on\ "public"\."_archive_supplier_price_tiers_20260626";
+^drop\ policy\ "admin_only"\ on\ "public"\."_bkp_kcvs_pre_normalize_20260624";
+^drop\ policy\ "admin_only"\ on\ "public"\."_bkp_kit_color_from_name_20260624";
+^drop\ policy\ "bkp_kit_dims_service_only"\ on\ "public"\."_bkp_kit_dims_20260619";
+^drop\ policy\ "admin_only"\ on\ "public"\."_bkp_kit_packing_type_20260624";
+^drop\ policy\ "admin_only"\ on\ "public"\."_bkp_kit_pkg_material_20260624";
+^drop\ policy\ "bkp_orphan_variants_service_only"\ on\ "public"\."_bkp_orphan_active_variants_20260619";
+^drop\ policy\ "admin_only"\ on\ "public"\."backup_produto_ramo_atividade_20260625";
+^drop\ policy\ "audit_internal_only"\ on\ "public"\."cnpj_backfill_audit";
+^drop\ policy\ "admin_only"\ on\ "public"\."eco_backfill_log_20260625";
+^drop\ policy\ "admin_only"\ on\ "public"\."eco_date_reconcile_log_20260626";
+^drop\ policy\ "admin_only"\ on\ "public"\."material_reconcile_log_20260626";
+^alter\ table\ "public"\."eco_backfill_log_20260625"\ drop\ constraint\ "eco_backfill_log_20260625_pkey";
+^alter\ table\ "public"\."eco_date_reconcile_log_20260626"\ drop\ constraint\ "eco_date_reconcile_log_20260626_pkey";
+^alter\ table\ "public"\."material_reconcile_log_20260626"\ drop\ constraint\ "material_reconcile_log_20260626_pkey";
+^drop\ index\ if\ exists\ "public"\."eco_backfill_log_20260625_pkey";
+^drop\ index\ if\ exists\ "public"\."eco_date_reconcile_log_20260626_pkey";
+^drop\ index\ if\ exists\ "public"\."material_reconcile_log_20260626_pkey";
