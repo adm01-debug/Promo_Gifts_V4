@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "83a853aaadb4f82b0b59d851380a00276e2590bd",
+  "commit": "77e87a5874a1f357408797e31aeddfbdbfbee715",
   "branch": "main",
-  "data_commit": "2026-12-05T18:27:40-03:00",
+  "data_commit": "2026-12-05T20:14:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "77e87a5",
+    "data": "2026-12-05",
+    "assunto": "fix(spot): inclui pg_temp no search_path das funcoes de coleta (#4475)"
+   },
    {
     "sha": "83a853a",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "3145d3c",
     "data": "2026-12-04",
     "assunto": "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)"
-   },
-   {
-    "sha": "920ade3",
-    "data": "2026-12-04",
-    "assunto": "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)"
    }
   ],
-  "arquivos_mudados_7d": 545,
+  "arquivos_mudados_7d": 540,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 123
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 123
    },
    {
     "arquivo": "package.json",
@@ -214,11 +214,11 @@
     "mudancas": 13
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 12
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 13
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 12
    },
    {
@@ -234,7 +234,11 @@
     "mudancas": 11
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "scripts/drift-baseline.mjs",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 10
    },
    {
@@ -242,15 +246,11 @@
     "mudancas": 9
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 9
+   },
+   {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "scripts/drift-baseline.mjs",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 9
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11637,
   "arquivos_codigo": 5813,
-  "linhas_codigo": 1101978,
+  "linhas_codigo": 1102027,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1568,7 +1568,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 1879
+   "linhas": 1911
   },
   "scripts/dry-run-migration-draft.mjs": {
    "arquivos": 1,
@@ -2244,7 +2244,7 @@
   },
   "tests/scripts": {
    "arquivos": 188,
-   "linhas": 31166
+   "linhas": 31183
   },
   "tests/search": {
    "arquivos": 1,
@@ -2374,7 +2374,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linhas": 1879
+   "linhas": 1911
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -2758,7 +2758,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linha": 852,
+   "linha": 884,
    "tipo": "TODO",
    "texto": "objeto (ex.: `.*`, `^create table`, `public`)."
   },
