@@ -11,6 +11,7 @@ import { useProductsByMaterial } from '@/hooks/products/useProductsByMaterial';
 import { useProductsByColor } from '@/hooks/products/useProductsByColor';
 import { useProductsByMetadata } from '@/hooks/products/useProductsByMetadata';
 import { useProductsBySize } from '@/hooks/products/useProductsBySize';
+import { useProductsByTechnique } from '@/hooks/products/useProductsByTechnique';
 import { useProductsCatalog } from '@/hooks/products/useProductsLightweight';
 import { useSupplierSalesRanking } from '@/hooks/products/useSupplierSalesRanking';
 import type { Product } from '@/types/product-catalog';
@@ -388,6 +389,15 @@ export function useCatalogState() {
     error: sizeFilterError,
   } = useProductsBySize(filters.sizes || []);
 
+  // Técnicas server-side (fn_products_by_technique): o catálogo leve não traz
+  // técnicas no produto. Mesmo padrão de material/tamanho (Set de IDs).
+  const {
+    productIds: techniqueFilteredProductIds,
+    hasFilter: hasTechniqueFilter,
+    isLoading: isLoadingTechniqueFilter,
+    error: techniqueFilterError,
+  } = useProductsByTechnique(filters.techniques || []);
+
   useExternalCategoriesQuery();
   const { data: realStats } = useCatalogRealStats();
 
@@ -397,7 +407,8 @@ export function useCatalogState() {
     isLoadingCategoryFilter ||
     isLoadingColorFilter ||
     isLoadingMetadataFilter ||
-    isLoadingSizeFilter;
+    isLoadingSizeFilter ||
+    isLoadingTechniqueFilter;
   const isInitialCatalogLoad =
     (isLoadingProducts || isFetchingProducts) && realProducts.length === 0;
 
@@ -497,6 +508,10 @@ export function useCatalogState() {
     sizeFilteredProductIds,
     isLoadingSizeFilter,
     sizeFilterError,
+    hasTechniqueFilter,
+    techniqueFilteredProductIds,
+    isLoadingTechniqueFilter,
+    techniqueFilterError,
     promoSalesMap,
     promoSales90dMap,
     supplierSalesMap,

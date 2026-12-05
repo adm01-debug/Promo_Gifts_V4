@@ -40,6 +40,12 @@ interface CatalogFilteringOptions {
   sizeFilteredProductIds?: Set<string>;
   isLoadingSizeFilter?: boolean;
   sizeFilterError?: unknown;
+  // Filtro de técnica server-side (useProductsByTechnique → fn_products_by_technique).
+  // Opcional p/ retrocompat com call sites/tests legados.
+  hasTechniqueFilter?: boolean;
+  techniqueFilteredProductIds?: Set<string>;
+  isLoadingTechniqueFilter?: boolean;
+  techniqueFilterError?: unknown;
   promoSalesMap?: Map<string, number>;
   promoSales90dMap?: Map<string, number>;
   supplierSalesMap?: Map<string, SupplierSalesEntry>;
@@ -73,6 +79,10 @@ export function useCatalogFiltering({
   sizeFilteredProductIds = EMPTY_ID_SET as Set<string>,
   isLoadingSizeFilter = false,
   sizeFilterError,
+  hasTechniqueFilter = false,
+  techniqueFilteredProductIds = EMPTY_ID_SET as Set<string>,
+  isLoadingTechniqueFilter = false,
+  techniqueFilterError,
   promoSalesMap,
   promoSales90dMap,
   supplierSalesMap,
@@ -236,10 +246,21 @@ export function useCatalogFiltering({
       });
     }
 
-    // BUG-TECHNIQUES-FILTER FIX: técnicas eram filtráveis no painel mas ignoradas no
-    // catálogo. Graceful degradation: se nenhum produto tem metadata.techniques preenchido
-    // (catálogo leve não hidrata esse campo), o filtro é pulado para não zerar a grade.
-    if (filters.techniques?.length) {
+    // Técnicas server-side: o Set vem de useProductsByTechnique (RPC
+    // fn_products_by_technique). Erro da RPC preserva a grade (padrão FIX-21/22).
+    if (hasTechniqueFilter) {
+      if (!isLoadingTechniqueFilter) {
+        if (techniqueFilteredProductIds.size > 0) {
+          result = result.filter((p) => techniqueFilteredProductIds.has(p.id));
+        } else if (!techniqueFilterError) {
+          return [];
+        }
+      }
+    } else if (filters.techniques?.length) {
+      // BUG-TECHNIQUES-FILTER FIX (legado, sem o Set server-side): técnicas eram filtráveis
+      // no painel mas ignoradas no catálogo. Graceful degradation: se nenhum produto tem
+      // metadata.techniques preenchido (catálogo leve não hidrata esse campo), o filtro é
+      // pulado para não zerar a grade.
       const techSet = new Set(filters.techniques.map((t: string) => t.toLowerCase()));
       const toStringArray = (v: unknown): string[] =>
         Array.isArray(v) ? v.filter((t): t is string => typeof t === 'string') : [];
@@ -337,6 +358,10 @@ export function useCatalogFiltering({
     sizeFilteredProductIds,
     isLoadingSizeFilter,
     sizeFilterError,
+    hasTechniqueFilter,
+    techniqueFilteredProductIds,
+    isLoadingTechniqueFilter,
+    techniqueFilterError,
     promoSalesMap,
     promoSales90dMap,
     supplierSalesMap,
