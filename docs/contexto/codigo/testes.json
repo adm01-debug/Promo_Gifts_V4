@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2785,
+ "total": 2786,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2007
+  "unit": 2008
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1112
+   "arquivos": 1113
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -16658,6 +16658,13 @@
    "linhas": 129,
    "testa": [],
    "casos": 15
+  },
+  {
+   "arquivo": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+   "tipo": "unit",
+   "linhas": 85,
+   "testa": [],
+   "casos": 9
   },
   {
    "arquivo": "tests/e2e-customization/mask-config.test.ts",

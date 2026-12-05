@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bc06f7a4ef700da683fee90eef9af13644161d06",
+  "sha": "f2fe5cf05a4b5356388d2495a2d2800e44a53a5a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 16:28 UTC",
-  "files_total": 11556,
-  "code_files": 9451,
-  "code_lines": 1342686
+  "generated_at": "2026-12-05 17:14 UTC",
+  "files_total": 11559,
+  "code_files": 9454,
+  "code_lines": 1342961
  },
  "version": "1.3.2",
- "facts_hash": "745db32cc6ce7eaa",
+ "facts_hash": "2a48cde76adb399c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,8 +1156,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3640,
-   ".ts": 3249,
+   ".sql": 3642,
+   ".ts": 3250,
    ".tsx": 2071,
    ".mjs": 471,
    ".py": 19,
@@ -73938,6 +73938,24 @@
      "variant_supplier_sources"
     ]
    },
+   "fn_xbz_stock_fast_sync_v3": {
+    "args": "p_supplier_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261205150000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_vss_updated int := 0; v_variants_updated int := 0; v_t0 timestamptz := clock_timestamp(); BEGIN WITH raw_vals AS ( SELECT supplier_sku, GREATEST(0, (raw_data->>'QuantidadeDisponivel')::numeric) AS qty, NULLIF((raw_data->>'PrecoVenda')::numeric, 0) AS preco FROM supplier_products_raw WHERE supplier_id = p_supplier_id AND (raw_data->>'QuantidadeDisponivel') IS NOT NULL ) UPDATE variant_supplier_sources vss SET quantity = rv.qty, stock_main_warehouse = rv.qty, cost_price = COALESCE(rv.preco, vss.cost_price), last_synced_at = now() FROM raw_vals rv WHERE vss.supplier_sku = rv.supplier_sku AND vss.supplier_id = p_supplier_id AND ( vss.quantity IS DISTINCT FROM rv.qty OR (rv.preco IS NOT …",
+    "raises": [],
+    "tables": [
+     "clock_timestamp",
+     "product_variants",
+     "raw_vals",
+     "rv",
+     "supplier_products_raw",
+     "variant_supplier_sources"
+    ]
+   },
    "admin_revoke_user_sessions": {
     "args": "_user_id uuid",
     "returns": "void",
@@ -93837,6 +93855,7 @@
    "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
    "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
    "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql",
+   "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -94046,6 +94065,7 @@
    "supabase/rollbacks/20261204233000_rollback.sql",
    "supabase/rollbacks/20261205013000_rollback.sql",
    "supabase/rollbacks/20261205023000_rollback.sql",
+   "supabase/rollbacks/20261205150000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -163871,8 +163891,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3191,
-   "lines": 235081,
+   "files": 3192,
+   "lines": 235200,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163970,8 +163990,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 210,
-   "lines": 8570,
+   "files": 211,
+   "lines": 8641,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -164146,8 +164166,8 @@
   },
   {
    "module": "tests",
-   "files": 1130,
-   "lines": 181827,
+   "files": 1131,
+   "lines": 181912,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -298595,6 +298615,50 @@
     "name": "a falha de revogação NÃO derruba a desativação, mas é logada"
    },
    {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "fn_xbz_stock_fast_sync_v3 le a fonte correta de estoque"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "nao le mais o residuo raw_data.QuantidadeDisponivel"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "le stock_data.Quantity nas duas CTEs"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "ignora Quantity nulo em vez de zerar o estoque"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "nao usa QuantityMainWarehouse como estoque (e um unico armazem)"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "mantem stock_main_warehouse alinhado com quantity"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "preserva a fonte de preco existente"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "mantem a assinatura e o hardening da funcao"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "declara o caminho de rollback no cabecalho"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "rollback de 20261205150000"
+   },
+   {
+    "file": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    "name": "restaura a versao anterior, documentando o risco"
+   },
+   {
     "file": "tests/e2e/admin-module.test.ts",
     "name": "E2E Admin — User Management"
    },
@@ -366443,6 +366507,24 @@
      "variant_supplier_sources"
     ]
    },
+   "fn_xbz_stock_fast_sync_v3": {
+    "args": "p_supplier_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261205150000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_vss_updated int := 0; v_variants_updated int := 0; v_t0 timestamptz := clock_timestamp(); BEGIN WITH raw_vals AS ( SELECT supplier_sku, GREATEST(0, (raw_data->>'QuantidadeDisponivel')::numeric) AS qty, NULLIF((raw_data->>'PrecoVenda')::numeric, 0) AS preco FROM supplier_products_raw WHERE supplier_id = p_supplier_id AND (raw_data->>'QuantidadeDisponivel') IS NOT NULL ) UPDATE variant_supplier_sources vss SET quantity = rv.qty, stock_main_warehouse = rv.qty, cost_price = COALESCE(rv.preco, vss.cost_price), last_synced_at = now() FROM raw_vals rv WHERE vss.supplier_sku = rv.supplier_sku AND vss.supplier_id = p_supplier_id AND ( vss.quantity IS DISTINCT FROM rv.qty OR (rv.preco IS NOT …",
+    "raises": [],
+    "tables": [
+     "clock_timestamp",
+     "product_variants",
+     "raw_vals",
+     "rv",
+     "supplier_products_raw",
+     "variant_supplier_sources"
+    ]
+   },
    "admin_revoke_user_sessions": {
     "args": "_user_id uuid",
     "returns": "void",
@@ -381288,6 +381370,7 @@
    "fn_xbz_recover_stale",
    "fn_xbz_resolver_cor_secundaria",
    "fn_xbz_run_image_cycle",
+   "fn_xbz_stock_fast_sync_v3",
    "force_logout_all_users",
    "generate_order_number",
    "generate_quote_number",
@@ -565141,6 +565224,10 @@
    "path": "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql",
    "lines": 88
   },
+  "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql": {
+   "path": "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
+   "lines": 119
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -566015,6 +566102,10 @@
   "supabase/rollbacks/20261205023000_rollback.sql": {
    "path": "supabase/rollbacks/20261205023000_rollback.sql",
    "lines": 22
+  },
+  "supabase/rollbacks/20261205150000_rollback.sql": {
+   "path": "supabase/rollbacks/20261205150000_rollback.sql",
+   "lines": 71
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -572852,6 +572943,24 @@
     "a falha de revogação NÃO derruba a desativação, mas é logada"
    ],
    "uses_service_role": true
+  },
+  "tests/db/xbz-stock-fast-sync-quantity.test.ts": {
+   "path": "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+   "lines": 85,
+   "is_test": true,
+   "tests": [
+    "fn_xbz_stock_fast_sync_v3 le a fonte correta de estoque",
+    "nao le mais o residuo raw_data.QuantidadeDisponivel",
+    "le stock_data.Quantity nas duas CTEs",
+    "ignora Quantity nulo em vez de zerar o estoque",
+    "nao usa QuantityMainWarehouse como estoque (e um unico armazem)",
+    "mantem stock_main_warehouse alinhado com quantity",
+    "preserva a fonte de preco existente",
+    "mantem a assinatura e o hardening da funcao",
+    "declara o caminho de rollback no cabecalho",
+    "rollback de 20261205150000",
+    "restaura a versao anterior, documentando o risco"
+   ]
   },
   "tests/e2e/admin-module.test.ts": {
    "path": "tests/e2e/admin-module.test.ts",
@@ -592222,10 +592331,22 @@
   }
  },
  "git": {
-  "sha": "bc06f7a4ef700da683fee90eef9af13644161d06",
+  "sha": "f2fe5cf05a4b5356388d2495a2d2800e44a53a5a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f2fe5cf",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(estoque): catalogo XBZ passa a propagar o estoque real do fornecedor (#4466)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
+     "supabase/rollbacks/20261205150000_rollback.sql",
+     "tests/db/xbz-stock-fast-sync-quantity.test.ts"
+    ]
+   },
    {
     "sha": "bc06f7a",
     "date": "2026-12-05",
@@ -592597,16 +592718,6 @@
      "src/pages/quotes/QuoteBuilderPage.tsx",
      "src/pages/quotes/__tests__/QuoteBuilder.freightPlan.test.tsx"
     ]
-   },
-   {
-    "sha": "6f21204",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)",
-    "files": [
-     "scripts/automation.config.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
@@ -592631,12 +592742,20 @@
     2
    ],
    [
-    "scripts/automation.config.json",
+    "scripts/check-quote-rpc-canonical-readiness.mjs",
     2
    ],
    [
-    "scripts/check-quote-rpc-canonical-readiness.mjs",
-    2
+    "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261205150000_rollback.sql",
+    1
+   ],
+   [
+    "tests/db/xbz-stock-fast-sync-quantity.test.ts",
+    1
    ],
    [
     "scripts/drift-baseline.mjs",
@@ -592680,14 +592799,6 @@
    ],
    [
     "docs/db/LEDGER_DATA_2026-12-04.sql",
-    1
-   ],
-   [
-    "supabase/baseline/20261202161500_baseline_schema.sql",
-    1
-   ],
-   [
-    "supabase/baseline/20261202161500_cron_jobs.json",
     1
    ]
   ]

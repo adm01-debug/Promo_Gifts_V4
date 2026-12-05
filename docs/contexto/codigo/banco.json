@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3192,
+ "migrations": 3193,
  "seeds": [],
  "avisos": [
   "328 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -1045,6 +1045,7 @@
   "fn_xbz_resolver_cor_secundaria",
   "fn_xbz_run_image_cycle",
   "fn_xbz_site_collect",
+  "fn_xbz_stock_fast_sync_v3",
   "force_logout_all_users",
   "force_user_logout",
   "g_to_kg",

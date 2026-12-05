@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bc06f7a4ef` · branch `main` · 2026-12-05 16:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f2fe5cf05a` · branch `main` · 2026-12-05 17:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -865,6 +865,7 @@
 - `fn_xbz_recover_stale`
 - `fn_xbz_resolver_cor_secundaria`
 - `fn_xbz_run_image_cycle`
+- `fn_xbz_stock_fast_sync_v3`
 - `force_logout_all_users`
 - `generate_order_number`
 - `generate_quote_number`

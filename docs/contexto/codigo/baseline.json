@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bc06f7a4ef700da683fee90eef9af13644161d06",
+  "commit": "f2fe5cf05a4b5356388d2495a2d2800e44a53a5a",
   "branch": "main",
-  "data_commit": "2026-12-05T13:19:13-03:00",
+  "data_commit": "2026-12-05T13:52:54-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f2fe5cf",
+    "data": "2026-12-05",
+    "assunto": "fix(estoque): catalogo XBZ passa a propagar o estoque real do fornecedor (#4466)"
+   },
    {
     "sha": "bc06f7a",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "56b3344",
     "data": "2026-12-04",
     "assunto": "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)"
-   },
-   {
-    "sha": "86b1be2",
-    "data": "2026-12-04",
-    "assunto": "test(p0): exercita o handler real de full-op-diagnostics (#4431)"
    }
   ],
-  "arquivos_mudados_7d": 550,
+  "arquivos_mudados_7d": 547,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11624,
-  "arquivos_codigo": 5812,
-  "linhas_codigo": 1101893,
+  "arquivos_total": 11627,
+  "arquivos_codigo": 5813,
+  "linhas_codigo": 1101978,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 659,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3192,
+  "migrations": 3193,
   "cron_jobs": 122,
-  "testes": 2785,
+  "testes": 2786,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1584
@@ -2147,8 +2147,8 @@
    "linhas": 5465
   },
   "tests/db": {
-   "arquivos": 2,
-   "linhas": 208
+   "arquivos": 3,
+   "linhas": 293
   },
   "tests/e2e": {
    "arquivos": 38,

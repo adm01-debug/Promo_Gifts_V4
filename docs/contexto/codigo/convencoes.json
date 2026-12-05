@@ -23,7 +23,7 @@
    "src/services (16)"
   ],
   "testes": [
-   "tests/ (1112)",
+   "tests/ (1113)",
    "co-localizado (__tests__) (824)",
    "e2e/ (638)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(estoque): catalogo XBZ passa a propagar o estoque real do fornecedor (#4466)",
    "fix(db): replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 (#4468)",
    "fix(security): baseline de policies sem as 14 tabelas apagadas pela 20261013180500 (#4463)",
    "docs(auditoria): revalidação 2026-12-05 do catálogo de pendências (#4459)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261013180500 (#4458)",
-   "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47339027041) (#4440)"
+   "docs(migrations-log): recibo E15 — aplicação de 20261013180500 (#4458)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
