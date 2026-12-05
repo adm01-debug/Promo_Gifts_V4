@@ -8,7 +8,6 @@
 
 import { useState, useMemo, useRef, useEffect, useId, useCallback, type ReactNode } from 'react';
 import {
-  Loader2,
   Palette,
   Ruler,
   AlertCircle,
@@ -17,7 +16,6 @@ import {
   Trash2,
   ChevronDown,
   ChevronUp,
-  Info,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,11 +23,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useCustomizationPriceReactive } from '@/hooks/simulation';
-import {
-  MENSAGEM_A_CONFIRMAR,
-  type TechniqueOption,
-  type CustomizationPriceResponseV6,
-} from '@/types/customization';
+import type { TechniqueOption, CustomizationPriceResponseV6 } from '@/types/customization';
+import { PriceStatusNotices, mensagemSemPreco } from './PriceStatusNotices';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCustomizationCollapsePrefs } from '@/hooks/customization/useCustomizationCollapsePrefs';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
@@ -400,33 +395,13 @@ export function ConfigurationPanelV6({
                 </div>
               )}
 
-              {/* Loading */}
-              {loading && (
-                <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-[12px] text-muted-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Calculando preço...
-                </div>
-              )}
-
-              {/* Tabela de preço desligada — aviso neutro, sem preço */}
-              {aConfirmar && !loading && (
-                <div
-                  className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-[12px] text-foreground"
-                  data-testid="customization-a-confirmar"
-                  aria-live="polite"
-                >
-                  <Info className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden />
-                  {MENSAGEM_A_CONFIRMAR}
-                </div>
-              )}
-
-              {/* Error */}
-              {error && !loading && !aConfirmar && (
-                <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
-                  <AlertCircle className="h-3.5 w-3.5" />
-                  {error}
-                </div>
-              )}
+              <PriceStatusNotices
+                loading={loading}
+                error={error}
+                aConfirmar={aConfirmar}
+                hasPrice={!!price}
+                faltaDimensao={technique.usa_dimensao && (larguraNum <= 0 || alturaNum <= 0)}
+              />
 
               {/* Price result — "fichinha": label à esquerda, valores tabulares à direita */}
               {price && !loading && (
@@ -481,28 +456,12 @@ export function ConfigurationPanelV6({
                 </div>
               )}
 
-              {/* Waiting for inputs */}
-              {!price && !loading && !error && !aConfirmar && (
-                <div className="rounded-lg bg-muted/30 p-3 text-center text-xs text-muted-foreground">
-                  {technique.usa_dimensao && (larguraNum <= 0 || alturaNum <= 0)
-                    ? 'Preencha largura e altura para calcular o preço'
-                    : 'Aguardando cálculo...'}
-                </div>
-              )}
-
               {/* AÇÕES — Confirmar / Editar / Remover */}
               <div className="flex flex-col gap-2 pt-1">
                 {showConfirmError && (
                   <div className="flex items-center gap-1.5 rounded border border-destructive/20 bg-destructive/10 p-2 text-[11px] text-destructive animate-in fade-in slide-in-from-top-1">
                     <AlertCircle className="h-3.5 w-3.5" />
-                    <span>
-                      {dimensionError ||
-                        (aConfirmar
-                          ? MENSAGEM_A_CONFIRMAR
-                          : error
-                            ? 'Erro ao calcular preço'
-                            : 'Aguarde o cálculo do preço')}
-                    </span>
+                    <span>{mensagemSemPreco(dimensionError, aConfirmar, error)}</span>
                   </div>
                 )}
 
