@@ -7,7 +7,7 @@
 
 import { Check, Maximize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { TechniqueOption } from '@/types/customization';
+import { MENSAGEM_A_CONFIRMAR, type TechniqueOption } from '@/types/customization';
 
 interface TechniqueCardProps {
   technique: TechniqueOption;
@@ -45,7 +45,7 @@ export function TechniqueCard({ technique, isSelected, onSelect }: TechniqueCard
       type="button"
       role="radio"
       aria-checked={isSelected}
-      aria-label={`${technique.tecnica_nome} — ${technique.grupo_tecnica}, ${colorLabel}, até ${technique.efetiva_largura_max} por ${technique.efetiva_altura_max} centímetros${isSelected ? ' (selecionada)' : ''}`}
+      aria-label={`${technique.tecnica_nome} — ${technique.grupo_tecnica}, ${colorLabel}, até ${technique.efetiva_largura_max} por ${technique.efetiva_altura_max} centímetros${technique.a_confirmar ? ` — ${MENSAGEM_A_CONFIRMAR}` : ''}${isSelected ? ' (selecionada)' : ''}`}
       className={cn(
         'relative flex w-full items-center gap-3 overflow-hidden rounded-lg border px-3 py-2 text-left transition-all duration-150',
         'before:absolute before:inset-y-0 before:left-0 before:w-[3px]',
@@ -92,6 +92,14 @@ export function TechniqueCard({ technique, isSelected, onSelect }: TechniqueCard
             </>
           )}
         </div>
+        {technique.a_confirmar && (
+          <span
+            className="mt-1 inline-flex rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-foreground"
+            data-testid={`customization-technique-a-confirmar-${technique.technique_id}`}
+          >
+            {MENSAGEM_A_CONFIRMAR}
+          </span>
+        )}
       </div>
     </button>
   );
