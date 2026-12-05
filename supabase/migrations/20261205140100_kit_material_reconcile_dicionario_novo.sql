@@ -9,6 +9,7 @@
 -- fibra de carbono, tecido sem tipo): a busca por nome daria material errado.
 -- Depende de 20261205103000 (fn_kit_material_reconcile).
 
+-- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
 CREATE TABLE public._bkp_kit_material_20261205b AS
 WITH alvo AS (SELECT r.kit_component_id FROM public.fn_kit_material_reconcile(false, ARRAY['Natural', 'Cera', 'Variado', 'Madeira/Fibra de Carbono', 'Tecido/Metal/Madeira']::text[]) r)
 SELECT 'ouro'::text AS camada, c.id AS row_id, c.id AS kit_component_id,
