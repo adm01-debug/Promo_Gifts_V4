@@ -101,4 +101,30 @@ describe('adaptCustomizationOptions', () => {
     expect(out).not.toBeNull();
     expect(out!.locations).toEqual([]);
   });
+
+  it('propaga a_confirmar da opção (tabela de preço desligada)', () => {
+    const base = PT_PAYLOAD.locations[0].options[0];
+    const out = adaptCustomizationOptions({
+      product_id: 'prod-3',
+      locations: [
+        {
+          location_code: 'LADO-A',
+          location_name: 'Lado A',
+          location_order: 1,
+          options: [
+            { ...base, technique_id: 'tec-off', a_confirmar: true },
+            { ...base, technique_id: 'tec-on', a_confirmar: false },
+          ],
+        },
+      ],
+    });
+    const [off, on] = out!.locations[0].options;
+    expect(off.a_confirmar).toBe(true);
+    expect(on.a_confirmar).toBe(false);
+  });
+
+  it('a_confirmar ausente no payload vira false', () => {
+    const opt = adaptCustomizationOptions(PT_PAYLOAD)!.locations[0].options[0];
+    expect(opt.a_confirmar).toBe(false);
+  });
 });

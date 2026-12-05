@@ -108,6 +108,8 @@ export interface CustomizationPriceFlat {
   tier_max_qty: number;
   redirected_from?: string;
   redirected_to?: string;
+  /** Tabela de preço desligada: sem preço, "Gravação a confirmar com a produção". */
+  a_confirmar?: boolean;
 }
 
 /** @deprecated Use `adaptPriceResponse` de `@/lib/personalization/adapters`. */
