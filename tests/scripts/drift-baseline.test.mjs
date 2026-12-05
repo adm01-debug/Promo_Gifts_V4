@@ -134,6 +134,23 @@ describe('sanitizeReplayMigration', () => {
     expect(out).toMatch(/^CREATE INDEX IF NOT EXISTS idx_products_active_created_at_desc$/m);
   });
 
+  // A 20261205151500 confere 306 produtos; o shadow do replay não tem dados.
+  it('neutraliza no replay a conferência de dados da 20261205151500 e preserva o resto', () => {
+    const fileName = '20261205151500_categoria_squeeze_canetas_metal.sql';
+    const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
+    const out = sanitizeReplayMigration(fileName, sql);
+    expect(out).not.toContain('IF v <> 306 THEN');
+    expect(out).toContain('IF false THEN -- replay: shadow sem dados');
+    expect(out.replace('IF false THEN -- replay: shadow sem dados, conferência só vale em produção', 'IF v <> 306 THEN')).toBe(sql);
+  });
+
+  it('falha fechado se a conferência da 20261205151500 mudar', () => {
+    const fileName = '20261205151500_categoria_squeeze_canetas_metal.sql';
+    for (const sql of ['SELECT 1;', 'IF v <> 306 THEN x; IF v <> 306 THEN y;']) {
+      expect(() => sanitizeReplayMigration(fileName, sql)).toThrow(/conferência de dados/);
+    }
+  });
+
   it('não reescreve migrations fora do allowlist de compatibilidade do pipeline', () => {
     const sql = 'CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_a ON public.a(id);';
     expect(sanitizeReplayMigration('20261109999999_future.sql', sql)).toBe(sql);
