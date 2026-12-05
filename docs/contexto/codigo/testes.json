@@ -21543,11 +21543,11 @@
   {
    "arquivo": "tests/scripts/check-dependency-audit.test.mjs",
    "tipo": "unit",
-   "linhas": 423,
+   "linhas": 492,
    "testa": [
     "scripts/check-dependency-audit.mjs"
    ],
-   "casos": 20
+   "casos": 24
   },
   {
    "arquivo": "tests/scripts/check-doc-refs.test.mjs",

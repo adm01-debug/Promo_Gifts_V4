@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `015423421e` · branch `main` · 2026-12-05 00:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1664dbeec1` · branch `main` · 2026-12-05 01:59 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6923,7 +6923,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24561 testes em 2448 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24566 testes em 2448 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7101,6 +7101,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useReplenishments.test.ts` | 26 | Replenishment utility functions · isReplenishment · returns true when updated_at is 1+ day after created_at · returns false when updated_at equals created_at (new product) … |
 | `tests/lib/external-db-invoke.test.ts` | 26 | extractFunctionErrorMessage · returns message from Error instance · returns generic message for non-Error · aceita envelope compatível de invokeEdge sem exigir instanceof Error … |
 | `tests/p0/webhooks-resilience.test.ts` | 26 | P0 — bitrix-sync (handler real) · create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200) · payload sem campo obrigatório (action) → 400  · Bitrix 502 → tentativas com backoff + jitter e erro JSON controlado (500) sem vazar o token … |
+| `tests/scripts/check-dependency-audit.test.mjs` | 26 | dependency audit policy · accepts only the reviewed image-size propagation before its deadline · fails closed for any new vulnerable package or advisory · requires the complete reviewed advisory set … |
 | `tests/scripts/check-public-views-drift.test.mjs` | 26 | contrato real (.security/public-views-columns.json) · cobre exatamente as 10 views do contrato público · passa a validação estrutural hoje (0 erros) — nenhuma coluna sensível sem allowlist · v_products_public documenta ncm_code/ncm_id/bitrix_product_id como REQUER-PO … |
 | `tests/unit/connection-error-copy.test.ts` | 26 | getErrorCopy · returns timeout copy for kind= · includes timeoutMs in hint when provided · returns network copy for kind= … |
 | `src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx` | 25 | ShippingBoxesManager — tabela e estados · pede a lista com as inativas e mostra externa, interna, peso em kg, fator e ordem · carregando: mostra o aviso e nenhuma tabela · erro: mostra a falha e  … |
@@ -7192,7 +7193,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useTechniquePricing.test.ts` | 21 | filterMatchingTables · filters by table_code match · filters by fullcode match · filters case-insensitively … |
 | `tests/hooks/freight/useShippingBoxes.test.ts` | 21 | useShippingBoxes · por padrão lê só as ativas e devolve linhas e caixas do motor · includeInactive traz as inativas nas linhas, mas o motor só recebe ativa e mapeável · caixa excluída que chegue na lista não vai para o motor … |
 | `tests/pages/quote-view/root-quote-helpers.test.ts` | 21 | %s root quote synchronization · accepts the actual Edge success envelope using ok · retains both explicit success envelopes: %j · never treats failure/nonboolean envelopes as success: %j … |
-| `tests/scripts/check-dependency-audit.test.mjs` | 21 | dependency audit policy · accepts only the reviewed image-size propagation before its deadline · fails closed for any new vulnerable package or advisory · requires the complete reviewed advisory set … |
 | `tests/scripts/gates-hardening-regressions.test.mjs` | 21 | check-generated-files-protected · redução real ≥20% num arquivo gerado reprova (100 → 50 linhas) · redução pequena (<20%) passa · GITHUB_BASE_SHA com opção do git ( … |
 | `tests/unit/format.test.ts` | 21 | formatCurrency · formats zero with two decimal places · formats a positive integer · formats decimal values with exactly 2 fractional digits … |
 | `tests/unit/quote-calculations.test.ts` | 21 | Quote Calculations — Edge Cases · Desconto · desconto 0% não altera o preço · desconto 100% resulta em total zero … |

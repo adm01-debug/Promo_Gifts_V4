@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "015423421e7ab844e699343bb57389a1c433f94f",
+  "sha": "1664dbeec154625d8f727953a886d4eca0116017",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 00:03 UTC",
-  "files_total": 11546,
-  "code_files": 9447,
-  "code_lines": 1342266
+  "generated_at": "2026-12-05 01:59 UTC",
+  "files_total": 11548,
+  "code_files": 9449,
+  "code_lines": 1342465
  },
  "version": "1.3.2",
- "facts_hash": "0a443e3e646cbc4e",
+ "facts_hash": "50e548f33d1e9c19",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3636,
+   ".sql": 3638,
    ".ts": 3249,
    ".tsx": 2071,
    ".mjs": 471,
@@ -93772,6 +93772,7 @@
    "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
    "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
    "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
+   "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93979,6 +93980,7 @@
    "supabase/rollbacks/20261203190000_rollback.sql",
    "supabase/rollbacks/20261204150000_rollback.sql",
    "supabase/rollbacks/20261204233000_rollback.sql",
+   "supabase/rollbacks/20261205013000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -143346,6 +143348,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_variant_stock_freshness",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -144950,6 +144960,14 @@
     "objkind": "function",
     "roles": "PUBLIC, anon",
     "src": "supabase/rollbacks/20261202160300_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_variant_stock_freshness",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261205013000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -161575,7 +161593,7 @@
   {
    "module": "scripts",
    "files": 310,
-   "lines": 68400,
+   "lines": 68472,
    "tables": [
     "a",
     "b",
@@ -161610,7 +161628,7 @@
     "check-anon-write-grants.mjs: ANON_WRITE_GRANTS_SQL, loadAllowlist, computeViolations",
     "check-chunk-cycles.mjs: auditChunkCycles",
     "check-critical-coverage.mjs: SUMMARY_PATH, TOLERANCE_PP, CRITICAL_MODULES, TRACKED_FILES, findCoverageEntry, getMetricSnapshot",
-    "check-dependency-audit.mjs: RISK_REVIEW_DEADLINE, REVIEWED_MINIMATCH_VIA, REVIEWED_MINIMATCH_EFFECTS, REVIEWED_MINIMATCH_RANGES, REVIEWED_PICOMATCH_VIA, evaluateAuditReport",
+    "check-dependency-audit.mjs: RISK_REVIEW_DEADLINE, REVIEWED_MINIMATCH_VIA, REVIEWED_MINIMATCH_EFFECTS, REVIEWED_MINIMATCH_RANGES, REVIEWED_GLOB_BRACES_VIA, REVIEWED_GLOB_BRACES_EFFECTS",
     "check-edge-verify-jwt-allowlist.mjs: normalizeFunctions, loadAllowlist, diff",
     "check-ledger-manifest-drift.mjs: declaredVersionOf, localVersions, parseBaseline, loadBaseline, computeDriftCandidates",
     "check-ledger-statements-gate.mjs: isCanonicalVersion, asStatementsArray, hasStatements, loadAllowlist, isHistoricallyExempt, findMissingStatements",
@@ -163691,8 +163709,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3189,
-   "lines": 234953,
+   "files": 3190,
+   "lines": 234993,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163790,8 +163808,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 208,
-   "lines": 8530,
+   "files": 209,
+   "lines": 8548,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -163967,7 +163985,7 @@
   {
    "module": "tests",
    "files": 1130,
-   "lines": 181707,
+   "lines": 181776,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -320872,6 +320890,26 @@
     "name": "fails closed (not a crash) when a vulnerability entry is null or non-object"
    },
    {
+    "file": "tests/scripts/check-dependency-audit.test.mjs",
+    "name": "glob/rimraf braces advisory (E208)"
+   },
+   {
+    "file": "tests/scripts/check-dependency-audit.test.mjs",
+    "name": "accepts the reviewed dev-only glob/rimraf chain"
+   },
+   {
+    "file": "tests/scripts/check-dependency-audit.test.mjs",
+    "name": "fails closed for changed topology: %s"
+   },
+   {
+    "file": "tests/scripts/check-dependency-audit.test.mjs",
+    "name": "fails closed when the advisory is not the reviewed one"
+   },
+   {
+    "file": "tests/scripts/check-dependency-audit.test.mjs",
+    "name": "fails closed when the severity escalates"
+   },
+   {
     "file": "tests/scripts/check-doc-refs.test.mjs",
     "name": "muitas referências de linha distintas para o mesmo arquivo grande resolvem rápido (regressão de performance)"
    },
@@ -380572,6 +380610,7 @@
    "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
    "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
    "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
+   "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -380594,6 +380633,7 @@
    "supabase/rollbacks/20261201050004_rollback.sql",
    "supabase/rollbacks/20261201060003_rollback.sql",
    "supabase/rollbacks/20261202143000_rollback.sql",
+   "supabase/rollbacks/20261205013000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -430035,6 +430075,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_variant_stock_freshness",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -431639,6 +431687,14 @@
     "objkind": "function",
     "roles": "PUBLIC, anon",
     "src": "supabase/rollbacks/20261202160300_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_variant_stock_freshness",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/rollbacks/20261205013000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -461651,12 +461707,15 @@
   },
   "scripts/check-dependency-audit.mjs": {
    "path": "scripts/check-dependency-audit.mjs",
-   "lines": 712,
+   "lines": 784,
    "exports": [
     "const RISK_REVIEW_DEADLINE",
     "const REVIEWED_MINIMATCH_VIA",
     "const REVIEWED_MINIMATCH_EFFECTS",
     "const REVIEWED_MINIMATCH_RANGES",
+    "const REVIEWED_GLOB_BRACES_VIA",
+    "const REVIEWED_GLOB_BRACES_EFFECTS",
+    "const REVIEWED_GLOB_BRACES_RANGES",
     "const REVIEWED_PICOMATCH_VIA",
     "function evaluateAuditReport"
    ],
@@ -461672,6 +461731,10 @@
     {
      "name": "ALLOWED_ZOD_FIX_VERSION",
      "value": "'4.6.7'"
+    },
+    {
+     "name": "GLOB_BRACES_ADVISORY_SOURCE",
+     "value": "1251594"
     }
    ],
    "rule_comments": [
@@ -564762,6 +564825,11 @@
    "path": "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
    "lines": 112
   },
+  "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql": {
+   "path": "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
+   "lines": 40,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -565627,6 +565695,11 @@
   "supabase/rollbacks/20261204233000_rollback.sql": {
    "path": "supabase/rollbacks/20261204233000_rollback.sql",
    "lines": 27
+  },
+  "supabase/rollbacks/20261205013000_rollback.sql": {
+   "path": "supabase/rollbacks/20261205013000_rollback.sql",
+   "lines": 18,
+   "uses_service_role": true
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -584678,7 +584751,7 @@
   },
   "tests/scripts/check-dependency-audit.test.mjs": {
    "path": "tests/scripts/check-dependency-audit.test.mjs",
-   "lines": 423,
+   "lines": 492,
    "is_test": true,
    "rule_comments": [
     "@lhci/utils must be transitive; if somehow isDirect flips, we reject.",
@@ -584705,7 +584778,12 @@
     "rejects @typescript-eslint/utils entry whose effects field is missing (null-coercion regression)",
     "passes without an exception when the audit is clean",
     "fails closed when npm audit omits the vulnerabilities map",
-    "fails closed (not a crash) when a vulnerability entry is null or non-object"
+    "fails closed (not a crash) when a vulnerability entry is null or non-object",
+    "glob/rimraf braces advisory (E208)",
+    "accepts the reviewed dev-only glob/rimraf chain",
+    "fails closed for changed topology: %s",
+    "fails closed when the advisory is not the reviewed one",
+    "fails closed when the severity escalates"
    ]
   },
   "tests/scripts/check-doc-refs.test.mjs": {
@@ -591827,10 +591905,32 @@
   }
  },
  "git": {
-  "sha": "015423421e7ab844e699343bb57389a1c433f94f",
+  "sha": "1664dbeec154625d8f727953a886d4eca0116017",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1664dbe",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
+     "supabase/rollbacks/20261205013000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "3d7b826",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(security,ci): allowlist lint-0029 e excecao ao advisory de glob/rimraf (E208) (#4451)",
+    "files": [
+     ".security/lint-0029-allowlist.json",
+     "scripts/check-dependency-audit.mjs",
+     "tests/scripts/check-dependency-audit.test.mjs"
+    ]
+   },
    {
     "sha": "0154234",
     "date": "2026-12-04",
@@ -592343,30 +592443,12 @@
     "files": [
      ".github/workflows/deploy-gates.yml"
     ]
-   },
-   {
-    "sha": "63eacc5",
-    "date": "2026-12-03",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump github/codeql-action/upload-sarif (#4267)",
-    "files": [
-     ".github/workflows/gitleaks-history-audit.yml"
-    ]
-   },
-   {
-    "sha": "c47db88",
-    "date": "2026-12-03",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump github/codeql-action/init from 4.39.3 to 4.39.5 (#4266)",
-    "files": [
-     ".github/workflows/codeql.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    10
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -592383,6 +592465,10 @@
    [
     "docs/coordenacao/conflitos-semanticos.md",
     3
+   ],
+   [
+    ".security/lint-0029-allowlist.json",
+    2
    ],
    [
     "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
@@ -592438,10 +592524,6 @@
    ],
    [
     "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
-    2
-   ],
-   [
-    "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
     2
    ]
   ]

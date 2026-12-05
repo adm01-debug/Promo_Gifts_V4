@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)",
+   "fix(security,ci): allowlist lint-0029 e excecao ao advisory de glob/rimraf (E208) (#4451)",
    "fix(db): preflight da 20261204150000 — cabeçalho de rollback e pg_temp no search_path (#4447)",
    "﻿fix(db): revoga escrita de anon nas 56 tabelas de public (P1 do E22) (#4448)",
-   "infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)",
-   "feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)",
-   "infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)"
+   "infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

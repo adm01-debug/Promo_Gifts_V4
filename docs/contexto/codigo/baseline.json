@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "015423421e7ab844e699343bb57389a1c433f94f",
+  "commit": "1664dbeec154625d8f727953a886d4eca0116017",
   "branch": "main",
-  "data_commit": "2026-12-04T20:56:32-03:00",
+  "data_commit": "2026-12-04T22:54:37-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1664dbe",
+    "data": "2026-12-04",
+    "assunto": "fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)"
+   },
+   {
+    "sha": "3d7b826",
+    "data": "2026-12-04",
+    "assunto": "fix(security,ci): allowlist lint-0029 e excecao ao advisory de glob/rimraf (E208) (#4451)"
+   },
    {
     "sha": "0154234",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "8c560e3",
     "data": "2026-12-03",
     "assunto": "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)"
-   },
-   {
-    "sha": "dae53c8",
-    "data": "2026-12-03",
-    "assunto": "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)"
-   },
-   {
-    "sha": "54ac38c",
-    "data": "2026-12-03",
-    "assunto": "chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)"
    }
   ],
-  "arquivos_mudados_7d": 529,
+  "arquivos_mudados_7d": 533,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,22 +145,22 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 161
+    "mudancas": 160
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 120
    },
    {
     "pasta": "tests/edge-functions/live",
     "mudancas": 116
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 113
+    "pasta": "src/components/quotes",
+    "mudancas": 112
    },
    {
-    "pasta": "src/components/quotes",
+    "pasta": "src/hooks/products",
     "mudancas": 112
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 120
    },
    {
     "arquivo": "package.json",
@@ -210,15 +210,15 @@
     "mudancas": 21
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 15
-   },
-   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 13
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 13
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11614,
+  "arquivos_total": 11616,
   "arquivos_codigo": 5812,
-  "linhas_codigo": 1101672,
+  "linhas_codigo": 1101813,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 659,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3190,
+  "migrations": 3191,
   "cron_jobs": 122,
   "testes": 2785,
   "workflows": 91,
@@ -1136,7 +1136,7 @@
   },
   "scripts/check-dependency-audit.mjs": {
    "arquivos": 1,
-   "linhas": 712
+   "linhas": 784
   },
   "scripts/check-doc-refs.mjs": {
    "arquivos": 1,
@@ -2244,7 +2244,7 @@
   },
   "tests/scripts": {
    "arquivos": 188,
-   "linhas": 31046
+   "linhas": 31115
   },
   "tests/search": {
    "arquivos": 1,
@@ -2614,7 +2614,7 @@
   },
   {
    "arquivo": "scripts/check-dependency-audit.mjs",
-   "linha": 557,
+   "linha": 625,
    "tipo": "TODO",
    "texto": "vizinho dele (via e effects) também estiver na"
   },
