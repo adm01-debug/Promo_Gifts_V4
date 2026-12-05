@@ -1,7 +1,7 @@
 -- ==============================================================
 -- SCHEMA_LIVE.sql — dump do schema do projeto canônico
 -- Projeto: doufsxqlfjyuvxuezpln
--- Gerado em: 2026-12-04T13:17:10.159Z
+-- Gerado em: 2026-12-05T17:37:51.313Z
 -- Fonte: supabase db dump --linked
 -- ==============================================================
 
@@ -9657,6 +9657,15 @@ BEGIN
   IF _org_id IS NULL THEN
     RAISE EXCEPTION 'Não foi possível determinar a organização do orçamento: usuário sem organização vinculada.'
       USING ERRCODE = '23502';
+  END IF;
+
+  -- P0: preço conferido contra o catálogo antes de qualquer escrita. Recusa
+  -- aqui aborta a transação, então nenhum orçamento parcial fica gravado.
+  -- Só para chamadas autenticadas via RPC (mesma guarda do bloco acima) --
+  -- chamadas internas sem auth.uid() continuam sujeitas ao contexto/RLS do
+  -- chamador, como já documentado.
+  IF _uid IS NOT NULL THEN
+    PERFORM public.fn_quote_assert_server_price(_items);
   END IF;
 
   INSERT INTO public.quotes (
@@ -39967,6 +39976,70 @@ COMMENT ON FUNCTION "public"."fn_qip_propagate_to_quote_items"() IS 'A1-6: Propa
 
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_quote_assert_server_price"("_items" "jsonb") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+DECLARE
+  _item jsonb;
+  _product_id uuid;
+  _server_price numeric;
+  _active boolean;
+  _deleted boolean;
+  _payload_unit numeric;
+BEGIN
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb))
+  LOOP
+    _product_id := nullif(_item->>'product_id', '')::uuid;
+
+    -- Linha manual/texto livre (sem produto do catálogo): nada a conferir.
+    IF _product_id IS NULL THEN
+      CONTINUE;
+    END IF;
+
+    SELECT p.sale_price, p.is_active, p.is_deleted
+    INTO _server_price, _active, _deleted
+    FROM public.products p
+    WHERE p.id = _product_id;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Produto "%" não existe mais no catálogo; revise o orçamento antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _active IS NOT TRUE OR _deleted IS TRUE THEN
+      RAISE EXCEPTION 'Produto "%" não está mais ativo no catálogo; revise o orçamento antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _server_price IS NULL THEN
+      RAISE EXCEPTION 'Produto "%" está sem preço de venda no catálogo; revise o orçamento antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    _payload_unit := coalesce((_item->>'unit_price')::numeric, 0);
+
+    IF round(_payload_unit * 100) <> round(_server_price * 100) THEN
+      RAISE EXCEPTION 'O preço de "%" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+        coalesce(_item->>'product_name', _product_id::text), _payload_unit, _server_price
+        USING ERRCODE = '23514';
+    END IF;
+  END LOOP;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_quote_assert_server_price"("_items" "jsonb") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_quote_assert_server_price"("_items" "jsonb") IS 'Valida no servidor o unit_price de itens de orçamento normal contra products.sale_price (em centavos). Levanta 23514 nomeando o item em divergência. Chamada por create_quote_transactional antes de qualquer insert.';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_quote_children_enforce_parent_immutability"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -54791,6 +54864,27 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_variant_stock_freshness"("p_variant_ids" "uuid"[]) RETURNS TABLE("variant_id" "uuid", "stock_synced_at" timestamp with time zone)
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+  -- Lê só do bronze. `stock_synced_at` nulo nunca foi sincronizado: a variante
+  -- simplesmente não aparece no resultado e o front cai em "sem informação".
+  SELECT s.variant_id, max(s.stock_synced_at) AS stock_synced_at
+    FROM public.supplier_products_raw s
+   WHERE s.variant_id = ANY (p_variant_ids)
+     AND s.stock_synced_at IS NOT NULL
+   GROUP BY s.variant_id;
+$$;
+
+
+ALTER FUNCTION "public"."fn_variant_stock_freshness"("p_variant_ids" "uuid"[]) OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_variant_stock_freshness"("p_variant_ids" "uuid"[]) IS 'Frescor de estoque por variante (P0 #44). SECURITY DEFINER; EXECUTE restrito a authenticated e service_role (anon revogado em 20261205013000).';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_verify_anon_catalog_grants"() RETURNS TABLE("object_name" "text", "object_kind" "text", "issue" "text")
@@ -76948,214 +77042,6 @@ CREATE OR REPLACE VIEW "prod_audit"."v_category_suggestions_review" WITH ("secur
 ALTER VIEW "prod_audit"."v_category_suggestions_review" OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "public"."_archive_product_ai_20260626" (
-    "product_id" "uuid" NOT NULL,
-    "ai_summary" "text",
-    "key_benefits" "text"[],
-    "use_cases" "text"[],
-    "target_audience" "text"[],
-    "ai_title" "text",
-    "ai_description" "text",
-    "ai_version" integer,
-    "ai_generated_at" timestamp with time zone,
-    "ai_model" character varying(50)
-);
-
-
-ALTER TABLE "public"."_archive_product_ai_20260626" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_archive_product_ai_20260626" IS 'Backup de product_ai (casca morta removida em 2026-06-26, MELHORIA 1+2 medallion). Retencao ate ~2026-09-26.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."_archive_product_seo_20260626" (
-    "product_id" "uuid" NOT NULL,
-    "meta_title" "text",
-    "meta_description" "text",
-    "meta_keywords" "text"[],
-    "schema_json" "jsonb",
-    "canonical_url" "text",
-    "robots_meta" "text",
-    "seo_score" integer,
-    "seo_last_audit_at" timestamp with time zone,
-    "seo_issues" "jsonb",
-    "og_title" "text",
-    "og_description" "text",
-    "og_image_url" "text"
-);
-
-
-ALTER TABLE "public"."_archive_product_seo_20260626" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_archive_product_seo_20260626" IS 'Backup de product_seo (casca morta removida em 2026-06-26, MELHORIA 1+2 medallion). Retencao ate ~2026-09-26.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."_archive_supplier_price_tiers_20260626" (
-    "id" "uuid" NOT NULL,
-    "variant_supplier_id" "uuid",
-    "tier_order" smallint,
-    "min_qty" integer,
-    "cost_price" numeric(12,4),
-    "valid_from" timestamp with time zone,
-    "valid_to" timestamp with time zone,
-    "created_at" timestamp with time zone,
-    "updated_at" timestamp with time zone
-);
-
-
-ALTER TABLE "public"."_archive_supplier_price_tiers_20260626" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_archive_supplier_price_tiers_20260626" IS 'Archive de supplier_price_tiers (aposentada 2026-06-26). Snapshot stale de 13/06; substituída pela fonte viva VSS via get_variant_price. Reversível se necessário.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."_bkp_kcvs_pre_normalize_20260624" (
-    "id" "uuid" NOT NULL,
-    "component_id" "uuid",
-    "variant_id" "uuid",
-    "kit_product_id" "uuid",
-    "component_sku" character varying(40),
-    "slot_code" character varying(6),
-    "is_packaging" boolean,
-    "variant_color_code" character varying(50),
-    "variant_color_name" character varying(100),
-    "component_name" character varying(255),
-    "item_color_id" "uuid",
-    "primary_image_url" "text",
-    "image_source" character varying(30),
-    "is_standalone_sellable" boolean,
-    "created_at" timestamp with time zone,
-    "updated_at" timestamp with time zone
-);
-
-
-ALTER TABLE "public"."_bkp_kcvs_pre_normalize_20260624" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_bkp_kcvs_pre_normalize_20260624" IS 'Backup de kit_component_variant_skus anterior à normalização executada em 2026-06-24. Preserva os valores pré-alteração para comparação e recuperação revisada.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."_bkp_kit_color_from_name_20260624" (
-    "id" "uuid" NOT NULL,
-    "old_color" character varying(50),
-    "component_name" character varying(200),
-    "matched_word" "text",
-    "captured_at" timestamp with time zone
-);
-
-
-ALTER TABLE "public"."_bkp_kit_color_from_name_20260624" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_bkp_kit_color_from_name_20260624" IS 'Backup/audit MELHORIA 5 (2026-06-24): cor de item derivada do nome do componente. Reversão: UPDATE product_kit_components p SET color=b.old_color FROM _bkp_kit_color_from_name_20260624 b WHERE p.id=b.id.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."_bkp_kit_dims_20260619" (
-    "id" "uuid" NOT NULL,
-    "name" "text",
-    "sku" "text",
-    "length_cm" numeric(8,2),
-    "width_cm" numeric(8,2),
-    "height_cm" numeric(8,2),
-    "weight_g" integer,
-    "is_kit" boolean,
-    "is_active" boolean,
-    "updated_at" timestamp with time zone
-);
-
-
-ALTER TABLE "public"."_bkp_kit_dims_20260619" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_bkp_kit_dims_20260619" IS 'Backup dos campos dimensionais de kits em products capturado em 2026-06-19 antes da alteração de dimensões. Usar apenas para auditoria ou restauração revisada.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."_bkp_kit_packing_type_20260624" (
-    "id" "uuid" NOT NULL,
-    "old_packing_type" character varying(100),
-    "new_packing_type" "text",
-    "captured_at" timestamp with time zone
-);
-
-
-ALTER TABLE "public"."_bkp_kit_packing_type_20260624" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_bkp_kit_packing_type_20260624" IS 'Backup MELHORIA 8 (2026-06-24): packing_type antes/depois (derivado do componente-embalagem). Reversão: UPDATE products p SET packing_type=b.old_packing_type FROM _bkp_kit_packing_type_20260624 b WHERE p.id=b.id.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."_bkp_kit_pkg_material_20260624" (
-    "id" "uuid" NOT NULL,
-    "old_pkg_material" character varying(100),
-    "source_material" character varying(100),
-    "captured_at" timestamp with time zone
-);
-
-
-ALTER TABLE "public"."_bkp_kit_pkg_material_20260624" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_bkp_kit_pkg_material_20260624" IS 'Backup MELHORIA 2 (2026-06-24): estado anterior de pkg_material antes do backfill a partir de material de item em linhas is_packaging. Reversão: UPDATE product_kit_components p SET pkg_material=b.old_pkg_material FROM _bkp_kit_pkg_material_20260624 b WHERE p.id=b.id.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."_bkp_orphan_active_variants_20260619" (
-    "id" "uuid" NOT NULL,
-    "product_id" "uuid",
-    "sku" "text",
-    "name" "text",
-    "attributes" "jsonb",
-    "stock_quantity" integer,
-    "images" "jsonb",
-    "is_active" boolean,
-    "created_at" timestamp with time zone,
-    "updated_at" timestamp with time zone,
-    "sku_promo" character varying(50),
-    "color_id" "uuid",
-    "size_id" "uuid",
-    "supplier_sku" character varying(100),
-    "color_code" character varying(20),
-    "color_name" character varying(100),
-    "color_hex" character varying(10),
-    "size_code" character varying(10),
-    "capacity_ml" integer,
-    "last_sync_at" timestamp with time zone,
-    "last_sync_supplier_id" "uuid",
-    "selected_thumbnail" character varying(500),
-    "bitrix_product_id" integer,
-    "CodigoXbz" "text",
-    "size_length_cm" numeric(6,2),
-    "size_width_cm" numeric(6,2),
-    "next_quantity_1" integer,
-    "next_date_1" "date",
-    "next_quantity_2" integer,
-    "next_date_2" "date",
-    "next_quantity_3" integer,
-    "next_date_3" "date",
-    "next_quantity_4" integer,
-    "next_date_4" "date",
-    "next_quantity_5" integer,
-    "next_date_5" "date",
-    "next_quantity_6" integer,
-    "next_date_6" "date"
-);
-
-
-ALTER TABLE "public"."_bkp_orphan_active_variants_20260619" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."_bkp_orphan_active_variants_20260619" IS 'Backup de segurança de variantes ativas órfãs capturado em 2026-06-19 antes de uma limpeza/reconciliação. Preserva os valores originais para auditoria e eventual recuperação controlada.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."_qa_pct_results" (
     "id" integer NOT NULL,
     "family" "text",
@@ -78844,21 +78730,6 @@ COMMENT ON COLUMN "public"."b2b_collections"."organization_id" IS 'Organização
 
 
 
-CREATE TABLE IF NOT EXISTS "public"."backup_produto_ramo_atividade_20260625" (
-    "id" "uuid" NOT NULL,
-    "produto_id" "uuid",
-    "ramo_atividade_filho_id" "uuid",
-    "created_at" timestamp with time zone
-);
-
-
-ALTER TABLE "public"."backup_produto_ramo_atividade_20260625" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."backup_produto_ramo_atividade_20260625" IS 'Snapshot de segurança dos vínculos produto–ramo de atividade capturado em 2026-06-25 para auditoria ou restauração controlada.';
-
-
-
 CREATE TABLE IF NOT EXISTS "public"."profiles" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "email" "text",
@@ -79591,35 +79462,6 @@ ALTER SEQUENCE "public"."classify_functions_registry_id_seq" OWNER TO "postgres"
 
 
 ALTER SEQUENCE "public"."classify_functions_registry_id_seq" OWNED BY "public"."classify_functions_registry"."id";
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."cnpj_backfill_audit" (
-    "id" bigint NOT NULL,
-    "executed_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "table_name" "text" NOT NULL,
-    "row_id" "uuid" NOT NULL,
-    "cnpj_before" "text",
-    "cnpj_after" "text",
-    "action" "text" NOT NULL
-);
-
-
-ALTER TABLE "public"."cnpj_backfill_audit" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."cnpj_backfill_audit" IS 'Trilha de rollback do backfill CNPJ (migração cnpj_normalize_backfill_and_check_constraints, 2026-07-02). Retenção: seguro dropar após 2026-08-01 se nenhum rollback for necessário. Owner: Pink (PO). 8 normalizações registradas, 0 NULL-outs.';
-
-
-
-ALTER TABLE "public"."cnpj_backfill_audit" ALTER COLUMN "id" ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME "public"."cnpj_backfill_audit_id_seq"
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1
-);
 
 
 
@@ -80619,54 +80461,6 @@ ALTER TABLE "public"."e2e_cleanup_rate_limit" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."e2e_cleanup_rate_limit" IS 'Controle transitório de rate limit para operações de limpeza E2E, indexado por chave e janela de execução.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."eco_backfill_log_20260625" (
-    "id" bigint NOT NULL,
-    "material_type_name" "text" NOT NULL,
-    "product_id" "uuid" NOT NULL,
-    "cat_link_was_new" boolean NOT NULL,
-    "date_link_was_new" boolean NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"()
-);
-
-
-ALTER TABLE "public"."eco_backfill_log_20260625" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."eco_backfill_log_20260625" IS 'Trilha do backfill ecológico executado em 2026-06-25, registrando produto/material e se os vínculos de categoria/data foram criados pela operação.';
-
-
-
-CREATE SEQUENCE IF NOT EXISTS "public"."eco_backfill_log_20260625_id_seq"
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE "public"."eco_backfill_log_20260625_id_seq" OWNER TO "postgres";
-
-
-ALTER SEQUENCE "public"."eco_backfill_log_20260625_id_seq" OWNED BY "public"."eco_backfill_log_20260625"."id";
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."eco_date_reconcile_log_20260626" (
-    "product_id" "uuid" NOT NULL,
-    "sku" "text",
-    "name" "text",
-    "commemorative_date_id" "uuid",
-    "reconciled_at" timestamp with time zone DEFAULT "now"()
-);
-
-
-ALTER TABLE "public"."eco_date_reconcile_log_20260626" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."eco_date_reconcile_log_20260626" IS 'Trilha de reconciliação de associações ecológicas/data comemorativa por produto, com SKU/nome quando disponível e timestamp da revisão.';
 
 
 
@@ -82956,37 +82750,6 @@ ALTER TABLE "public"."material_equivalences" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."material_equivalences" IS 'De-para entre um material recebido de fornecedor e o catálogo Promo de grupos, tipos ou variações. match_level indica o nível do mapeamento e match_quality/confidence_score registram sua qualidade.';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."material_reconcile_log_20260626" (
-    "id" bigint NOT NULL,
-    "product_id" "uuid" NOT NULL,
-    "material_id" "uuid" NOT NULL,
-    "motivo" "text",
-    "created_at" timestamp with time zone DEFAULT "now"()
-);
-
-
-ALTER TABLE "public"."material_reconcile_log_20260626" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."material_reconcile_log_20260626" IS 'Trilha de reconciliação produto–material de 2026-06-26, com motivo e timestamp por vínculo revisado.';
-
-
-
-CREATE SEQUENCE IF NOT EXISTS "public"."material_reconcile_log_20260626_id_seq"
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE "public"."material_reconcile_log_20260626_id_seq" OWNER TO "postgres";
-
-
-ALTER SEQUENCE "public"."material_reconcile_log_20260626_id_seq" OWNED BY "public"."material_reconcile_log_20260626"."id";
 
 
 
@@ -98945,10 +98708,6 @@ ALTER TABLE ONLY "public"."db_connection_snapshots" ALTER COLUMN "id" SET DEFAUL
 
 
 
-ALTER TABLE ONLY "public"."eco_backfill_log_20260625" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."eco_backfill_log_20260625_id_seq"'::"regclass");
-
-
-
 ALTER TABLE ONLY "public"."import_pipeline_steps" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."import_pipeline_steps_id_seq"'::"regclass");
 
 
@@ -98958,10 +98717,6 @@ ALTER TABLE ONLY "public"."kill_switch_hits" ALTER COLUMN "id" SET DEFAULT "next
 
 
 ALTER TABLE ONLY "public"."magazine_public_view_events" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."magazine_public_view_events_id_seq"'::"regclass");
-
-
-
-ALTER TABLE ONLY "public"."material_reconcile_log_20260626" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."material_reconcile_log_20260626_id_seq"'::"regclass");
 
 
 
@@ -99202,21 +98957,6 @@ ALTER TABLE ONLY "public"."anon_insert_rate"
 
 
 
-ALTER TABLE ONLY "public"."_archive_product_ai_20260626"
-    ADD CONSTRAINT "archive_product_ai_pkey" PRIMARY KEY ("product_id");
-
-
-
-ALTER TABLE ONLY "public"."_archive_product_seo_20260626"
-    ADD CONSTRAINT "archive_product_seo_pkey" PRIMARY KEY ("product_id");
-
-
-
-ALTER TABLE ONLY "public"."_archive_supplier_price_tiers_20260626"
-    ADD CONSTRAINT "archive_supplier_price_tiers_pkey" PRIMARY KEY ("id");
-
-
-
 ALTER TABLE ONLY "public"."art_file_attachments"
     ADD CONSTRAINT "art_file_attachments_pkey" PRIMARY KEY ("id");
 
@@ -99292,11 +99032,6 @@ ALTER TABLE ONLY "public"."b2b_collections"
 
 
 
-ALTER TABLE ONLY "public"."backup_produto_ramo_atividade_20260625"
-    ADD CONSTRAINT "backup_produto_ramo_atividade_pkey" PRIMARY KEY ("id");
-
-
-
 ALTER TABLE ONLY "public"."binding_colors"
     ADD CONSTRAINT "binding_colors_code_key" UNIQUE ("code");
 
@@ -99314,36 +99049,6 @@ ALTER TABLE ONLY "public"."binding_types"
 
 ALTER TABLE ONLY "public"."binding_types"
     ADD CONSTRAINT "binding_types_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."_bkp_kcvs_pre_normalize_20260624"
-    ADD CONSTRAINT "bkp_kcvs_pre_normalize_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."_bkp_kit_color_from_name_20260624"
-    ADD CONSTRAINT "bkp_kit_color_from_name_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."_bkp_kit_dims_20260619"
-    ADD CONSTRAINT "bkp_kit_dims_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."_bkp_kit_packing_type_20260624"
-    ADD CONSTRAINT "bkp_kit_packing_type_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."_bkp_kit_pkg_material_20260624"
-    ADD CONSTRAINT "bkp_kit_pkg_material_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."_bkp_orphan_active_variants_20260619"
-    ADD CONSTRAINT "bkp_orphan_active_variants_pkey" PRIMARY KEY ("id");
 
 
 
@@ -99464,11 +99169,6 @@ ALTER TABLE ONLY "public"."classify_functions_registry"
 
 ALTER TABLE ONLY "public"."classify_functions_registry"
     ADD CONSTRAINT "classify_functions_registry_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."cnpj_backfill_audit"
-    ADD CONSTRAINT "cnpj_backfill_audit_pkey" PRIMARY KEY ("id");
 
 
 
@@ -99744,16 +99444,6 @@ ALTER TABLE ONLY "public"."e2e_cleanup_audit"
 
 ALTER TABLE ONLY "public"."e2e_cleanup_rate_limit"
     ADD CONSTRAINT "e2e_cleanup_rate_limit_pkey" PRIMARY KEY ("key");
-
-
-
-ALTER TABLE ONLY "public"."eco_backfill_log_20260625"
-    ADD CONSTRAINT "eco_backfill_log_20260625_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."eco_date_reconcile_log_20260626"
-    ADD CONSTRAINT "eco_date_reconcile_log_20260626_pkey" PRIMARY KEY ("product_id");
 
 
 
@@ -100254,11 +99944,6 @@ ALTER TABLE ONLY "public"."material_groups"
 
 ALTER TABLE ONLY "public"."material_groups"
     ADD CONSTRAINT "material_groups_pkey" PRIMARY KEY ("id");
-
-
-
-ALTER TABLE ONLY "public"."material_reconcile_log_20260626"
-    ADD CONSTRAINT "material_reconcile_log_20260626_pkey" PRIMARY KEY ("id");
 
 
 
@@ -104471,6 +104156,10 @@ COMMENT ON INDEX "public"."idx_spr_supplier_source_channel" IS 'Cobertura: queri
 
 
 CREATE INDEX "idx_spr_unprocessed" ON "public"."supplier_products_raw" USING "btree" ("supplier_id", "imported_at") WHERE ("status" <> ALL (ARRAY['processed'::"public"."supplier_raw_status", 'quarantined'::"public"."supplier_raw_status"]));
+
+
+
+CREATE INDEX "idx_spr_variant_stock_synced" ON "public"."supplier_products_raw" USING "btree" ("variant_id", "stock_synced_at" DESC) WHERE (("variant_id" IS NOT NULL) AND ("stock_synced_at" IS NOT NULL));
 
 
 
@@ -110425,33 +110114,6 @@ CREATE POLICY "View comments if owner/collab/admin" ON "public"."kit_comments" F
 
 
 
-ALTER TABLE "public"."_archive_product_ai_20260626" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."_archive_product_seo_20260626" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."_archive_supplier_price_tiers_20260626" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."_bkp_kcvs_pre_normalize_20260624" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."_bkp_kit_color_from_name_20260624" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."_bkp_kit_dims_20260619" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."_bkp_kit_packing_type_20260624" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."_bkp_kit_pkg_material_20260624" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."_bkp_orphan_active_variants_20260619" ENABLE ROW LEVEL SECURITY;
-
-
 CREATE POLICY "_deactivation_auth_service_all" ON "public"."product_deactivation_tokens" TO "service_role" USING (true) WITH CHECK (true);
 
 
@@ -110476,39 +110138,7 @@ ALTER TABLE "public"."access_security_settings" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."admin_audit_log" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "admin_only" ON "public"."_archive_product_ai_20260626" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."_archive_product_seo_20260626" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."_archive_supplier_price_tiers_20260626" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."_bkp_kcvs_pre_normalize_20260624" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."_bkp_kit_color_from_name_20260624" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."_bkp_kit_packing_type_20260624" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."_bkp_kit_pkg_material_20260624" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
 CREATE POLICY "admin_only" ON "public"."_qa_pct_results" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."backup_produto_ramo_atividade_20260625" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
@@ -110521,14 +110151,6 @@ CREATE POLICY "admin_only" ON "public"."cron_job_timeout_map" TO "authenticated"
 
 
 CREATE POLICY "admin_only" ON "public"."cron_watchdog_log" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."eco_backfill_log_20260625" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."eco_date_reconcile_log_20260626" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
@@ -110545,10 +110167,6 @@ CREATE POLICY "admin_only" ON "public"."kit_ficha_session_log" TO "authenticated
 
 
 CREATE POLICY "admin_only" ON "public"."magazine_view_rollup_watermark" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
-
-
-
-CREATE POLICY "admin_only" ON "public"."material_reconcile_log_20260626" TO "authenticated" USING ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))) WITH CHECK ("public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")));
 
 
 
@@ -110797,10 +110415,6 @@ CREATE POLICY "attribute_groups_select_policy" ON "public"."attribute_groups" FO
 
 
 CREATE POLICY "attribute_groups_update_policy" ON "public"."attribute_groups" FOR UPDATE TO "authenticated" USING ("public"."is_org_owner_or_admin"("organization_id")) WITH CHECK ("public"."is_org_owner_or_admin"("organization_id"));
-
-
-
-CREATE POLICY "audit_internal_only" ON "public"."cnpj_backfill_audit" AS RESTRICTIVE USING (false);
 
 
 
@@ -111059,21 +110673,10 @@ CREATE POLICY "backfill_queue_admin_all" ON "public"."image_backfill_queue" TO "
 
 
 
-ALTER TABLE "public"."backup_produto_ramo_atividade_20260625" ENABLE ROW LEVEL SECURITY;
-
-
 ALTER TABLE "public"."binding_colors" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."binding_types" ENABLE ROW LEVEL SECURITY;
-
-
-CREATE POLICY "bkp_kit_dims_service_only" ON "public"."_bkp_kit_dims_20260619" TO "service_role" USING (true) WITH CHECK (true);
-
-
-
-CREATE POLICY "bkp_orphan_variants_service_only" ON "public"."_bkp_orphan_active_variants_20260619" TO "service_role" USING (true) WITH CHECK (true);
-
 
 
 ALTER TABLE "public"."bot_detection_log" ENABLE ROW LEVEL SECURITY;
@@ -111357,9 +110960,6 @@ CREATE POLICY "ck_update_own_or_coord" ON "public"."custom_kits" FOR UPDATE TO "
 
 
 ALTER TABLE "public"."classify_functions_registry" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."cnpj_backfill_audit" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."collection_item_reactions" ENABLE ROW LEVEL SECURITY;
@@ -111745,12 +111345,6 @@ ALTER TABLE "public"."e2e_cleanup_audit" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."e2e_cleanup_rate_limit" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."eco_backfill_log_20260625" ENABLE ROW LEVEL SECURITY;
-
-
-ALTER TABLE "public"."eco_date_reconcile_log_20260626" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."eco_material_config" ENABLE ROW LEVEL SECURITY;
@@ -112494,9 +112088,6 @@ CREATE POLICY "material_groups_oa_upd" ON "public"."material_groups" FOR UPDATE 
 
 CREATE POLICY "material_groups_select_own_org" ON "public"."material_groups" FOR SELECT USING ("public"."user_belongs_to_org"("organization_id"));
 
-
-
-ALTER TABLE "public"."material_reconcile_log_20260626" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."material_types" ENABLE ROW LEVEL SECURITY;
@@ -119863,6 +119454,12 @@ GRANT ALL ON FUNCTION "public"."fn_qip_propagate_to_quote_items"() TO "service_r
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_quote_assert_server_price"("_items" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_quote_assert_server_price"("_items" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_quote_assert_server_price"("_items" "jsonb") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_quote_children_enforce_parent_immutability"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_quote_children_enforce_parent_immutability"() TO "service_role";
 
@@ -121354,6 +120951,12 @@ GRANT ALL ON FUNCTION "public"."fn_validate_video_on_change"() TO "authenticated
 REVOKE ALL ON FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_variant_sparkline"("p_variant_id" "uuid", "p_days" integer) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_variant_stock_freshness"("p_variant_ids" "uuid"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_variant_stock_freshness"("p_variant_ids" "uuid"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_variant_stock_freshness"("p_variant_ids" "uuid"[]) TO "service_role";
 
 
 
@@ -124259,46 +123862,6 @@ GRANT ALL ON TABLE "cf_recon"."remediation" TO "service_role";
 
 
 
-GRANT ALL ON TABLE "public"."_archive_product_ai_20260626" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."_archive_product_seo_20260626" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."_archive_supplier_price_tiers_20260626" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."_bkp_kcvs_pre_normalize_20260624" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."_bkp_kit_color_from_name_20260624" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."_bkp_kit_dims_20260619" TO "anon";
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."_bkp_kit_dims_20260619" TO "authenticated";
-GRANT ALL ON TABLE "public"."_bkp_kit_dims_20260619" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."_bkp_kit_packing_type_20260624" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."_bkp_kit_pkg_material_20260624" TO "service_role";
-
-
-
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."_bkp_orphan_active_variants_20260619" TO "anon";
-GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."_bkp_orphan_active_variants_20260619" TO "authenticated";
-GRANT ALL ON TABLE "public"."_bkp_orphan_active_variants_20260619" TO "service_role";
-
-
-
 GRANT ALL ON TABLE "public"."_qa_pct_results" TO "service_role";
 
 
@@ -124333,7 +123896,7 @@ GRANT ALL ON TABLE "public"."ai_enrichment_queue" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_function_routing" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."ai_function_routing" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_function_routing" TO "authenticated";
 GRANT ALL ON TABLE "public"."ai_function_routing" TO "service_role";
 
@@ -124351,13 +123914,13 @@ GRANT ALL ON TABLE "public"."ai_insights_cache" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_models" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."ai_models" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_models" TO "authenticated";
 GRANT ALL ON TABLE "public"."ai_models" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_providers" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."ai_providers" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ai_providers" TO "authenticated";
 GRANT ALL ON TABLE "public"."ai_providers" TO "service_role";
 
@@ -124386,7 +123949,7 @@ GRANT ALL ON TABLE "public"."ai_usage_quotas" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."analytics_events" TO "anon";
+GRANT INSERT,MAINTAIN ON TABLE "public"."analytics_events" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."analytics_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."analytics_events" TO "service_role";
 
@@ -124414,13 +123977,13 @@ GRANT ALL ON TABLE "public"."art_file_attachments" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."asia_image_import_queue" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."asia_image_import_queue" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."asia_image_import_queue" TO "authenticated";
 GRANT ALL ON TABLE "public"."asia_image_import_queue" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."asia_upload_mapping" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."asia_upload_mapping" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."asia_upload_mapping" TO "authenticated";
 GRANT ALL ON TABLE "public"."asia_upload_mapping" TO "service_role";
 
@@ -124432,7 +123995,7 @@ GRANT ALL ON SEQUENCE "public"."asia_upload_mapping_id_seq" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."attribute_definitions" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."attribute_definitions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."attribute_definitions" TO "authenticated";
 GRANT ALL ON TABLE "public"."attribute_definitions" TO "service_role";
 
@@ -124444,7 +124007,7 @@ GRANT ALL ON TABLE "public"."attribute_equivalences" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."attribute_groups" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."attribute_groups" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."attribute_groups" TO "authenticated";
 GRANT ALL ON TABLE "public"."attribute_groups" TO "service_role";
 
@@ -124482,10 +124045,6 @@ GRANT ALL ON TABLE "public"."b2b_collection_products" TO "service_role";
 GRANT MAINTAIN ON TABLE "public"."b2b_collections" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."b2b_collections" TO "authenticated";
 GRANT ALL ON TABLE "public"."b2b_collections" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."backup_produto_ramo_atividade_20260625" TO "service_role";
 
 
 
@@ -124528,7 +124087,7 @@ GRANT ALL ON TABLE "public"."cart_templates" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."catalog_analytics" TO "anon";
+GRANT INSERT,MAINTAIN ON TABLE "public"."catalog_analytics" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."catalog_analytics" TO "authenticated";
 GRANT ALL ON TABLE "public"."catalog_analytics" TO "service_role";
 
@@ -124614,19 +124173,7 @@ GRANT ALL ON SEQUENCE "public"."classify_functions_registry_id_seq" TO "service_
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."cnpj_backfill_audit" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."cnpj_backfill_audit" TO "authenticated";
-GRANT ALL ON TABLE "public"."cnpj_backfill_audit" TO "service_role";
-
-
-
-GRANT ALL ON SEQUENCE "public"."cnpj_backfill_audit_id_seq" TO "anon";
-GRANT ALL ON SEQUENCE "public"."cnpj_backfill_audit_id_seq" TO "authenticated";
-GRANT ALL ON SEQUENCE "public"."cnpj_backfill_audit_id_seq" TO "service_role";
-
-
-
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."collection_item_reactions" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."collection_item_reactions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."collection_item_reactions" TO "authenticated";
 GRANT ALL ON TABLE "public"."collection_item_reactions" TO "service_role";
 
@@ -124638,7 +124185,7 @@ GRANT ALL ON TABLE "public"."collection_items" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."collection_items_trash" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."collection_items_trash" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."collection_items_trash" TO "authenticated";
 GRANT ALL ON TABLE "public"."collection_items_trash" TO "service_role";
 
@@ -124685,19 +124232,19 @@ GRANT ALL ON TABLE "public"."color_variations" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."commemorative_date_colors" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."commemorative_date_colors" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."commemorative_date_colors" TO "authenticated";
 GRANT ALL ON TABLE "public"."commemorative_date_colors" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."commemorative_date_exclusions" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."commemorative_date_exclusions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."commemorative_date_exclusions" TO "authenticated";
 GRANT ALL ON TABLE "public"."commemorative_date_exclusions" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."commemorative_dates" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."commemorative_dates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."commemorative_dates" TO "authenticated";
 GRANT ALL ON TABLE "public"."commemorative_dates" TO "service_role";
 
@@ -124708,13 +124255,13 @@ GRANT ALL ON TABLE "public"."companies" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."company_email_patterns" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."company_email_patterns" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."company_email_patterns" TO "authenticated";
 GRANT ALL ON TABLE "public"."company_email_patterns" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."comparison_reactions" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."comparison_reactions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."comparison_reactions" TO "authenticated";
 GRANT ALL ON TABLE "public"."comparison_reactions" TO "service_role";
 
@@ -124832,24 +124379,6 @@ GRANT ALL ON TABLE "public"."e2e_cleanup_rate_limit" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."eco_backfill_log_20260625" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_backfill_log_20260625" TO "authenticated";
-GRANT ALL ON TABLE "public"."eco_backfill_log_20260625" TO "service_role";
-
-
-
-GRANT ALL ON SEQUENCE "public"."eco_backfill_log_20260625_id_seq" TO "anon";
-GRANT ALL ON SEQUENCE "public"."eco_backfill_log_20260625_id_seq" TO "authenticated";
-GRANT ALL ON SEQUENCE "public"."eco_backfill_log_20260625_id_seq" TO "service_role";
-
-
-
-GRANT MAINTAIN ON TABLE "public"."eco_date_reconcile_log_20260626" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_date_reconcile_log_20260626" TO "authenticated";
-GRANT ALL ON TABLE "public"."eco_date_reconcile_log_20260626" TO "service_role";
-
-
-
 GRANT MAINTAIN ON TABLE "public"."eco_material_config" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."eco_material_config" TO "authenticated";
 GRANT ALL ON TABLE "public"."eco_material_config" TO "service_role";
@@ -124862,7 +124391,7 @@ GRANT ALL ON TABLE "public"."edge_function_invocations" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."edge_rate_limits" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."edge_rate_limits" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."edge_rate_limits" TO "authenticated";
 GRANT ALL ON TABLE "public"."edge_rate_limits" TO "service_role";
 
@@ -124873,13 +124402,13 @@ GRANT SELECT ON TABLE "public"."endomarketing_themes" TO "authenticated";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."enriched_contacts" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."enriched_contacts" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."enriched_contacts" TO "authenticated";
 GRANT ALL ON TABLE "public"."enriched_contacts" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."enrichment_log" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."enrichment_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."enrichment_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."enrichment_log" TO "service_role";
 
@@ -124908,7 +124437,7 @@ GRANT ALL ON TABLE "public"."external_connections_sync_log" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_item_reactions" TO "anon";
+GRANT INSERT,MAINTAIN ON TABLE "public"."favorite_item_reactions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."favorite_item_reactions" TO "authenticated";
 GRANT ALL ON TABLE "public"."favorite_item_reactions" TO "service_role";
 
@@ -125025,7 +124554,7 @@ GRANT ALL ON TABLE "public"."included_packaging_techniques" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ingestion_run_log" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."ingestion_run_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ingestion_run_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."ingestion_run_log" TO "service_role";
 
@@ -125112,7 +124641,7 @@ GRANT ALL ON TABLE "public"."ip_whitelist" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kill_switch_hits" TO "anon";
+GRANT INSERT,MAINTAIN ON TABLE "public"."kill_switch_hits" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."kill_switch_hits" TO "authenticated";
 GRANT ALL ON TABLE "public"."kill_switch_hits" TO "service_role";
 
@@ -125398,18 +124927,6 @@ GRANT ALL ON TABLE "public"."material_equivalences" TO "service_role";
 
 
 
-GRANT MAINTAIN ON TABLE "public"."material_reconcile_log_20260626" TO "anon";
-GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."material_reconcile_log_20260626" TO "authenticated";
-GRANT ALL ON TABLE "public"."material_reconcile_log_20260626" TO "service_role";
-
-
-
-GRANT ALL ON SEQUENCE "public"."material_reconcile_log_20260626_id_seq" TO "anon";
-GRANT ALL ON SEQUENCE "public"."material_reconcile_log_20260626_id_seq" TO "authenticated";
-GRANT ALL ON SEQUENCE "public"."material_reconcile_log_20260626_id_seq" TO "service_role";
-
-
-
 GRANT MAINTAIN ON TABLE "public"."material_variations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."material_variations" TO "authenticated";
 GRANT ALL ON TABLE "public"."material_variations" TO "service_role";
@@ -125473,7 +124990,7 @@ GRANT ALL ON TABLE "public"."mockup_credit_transactions" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_credits" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."mockup_credits" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_credits" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_credits" TO "service_role";
 
@@ -125491,19 +125008,19 @@ GRANT ALL ON TABLE "public"."mockup_generation_jobs" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_prompt_configs" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."mockup_prompt_configs" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_prompt_configs" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_prompt_configs" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_prompt_history" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."mockup_prompt_history" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_prompt_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_prompt_history" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_templates" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."mockup_templates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."mockup_templates" TO "authenticated";
 GRANT ALL ON TABLE "public"."mockup_templates" TO "service_role";
 
@@ -125570,19 +125087,19 @@ GRANT ALL ON TABLE "public"."notification_preferences" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."notification_templates" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."notification_templates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."notification_templates" TO "authenticated";
 GRANT ALL ON TABLE "public"."notification_templates" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."notifications" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."notifications" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."notifications" TO "authenticated";
 GRANT ALL ON TABLE "public"."notifications" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ops_grant_audit" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."ops_grant_audit" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ops_grant_audit" TO "authenticated";
 GRANT ALL ON TABLE "public"."ops_grant_audit" TO "service_role";
 
@@ -125606,19 +125123,19 @@ GRANT ALL ON TABLE "public"."order_item_personalizations" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."order_items" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."order_items" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."order_items" TO "authenticated";
 GRANT ALL ON TABLE "public"."order_items" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."orders" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."orders" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."orders" TO "authenticated";
 GRANT ALL ON TABLE "public"."orders" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."organization_members" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."organization_members" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."organization_members" TO "authenticated";
 GRANT ALL ON TABLE "public"."organization_members" TO "service_role";
 
@@ -125635,7 +125152,7 @@ GRANT ALL ON TABLE "public"."outbound_webhooks" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ownership_audit_reports" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."ownership_audit_reports" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."ownership_audit_reports" TO "authenticated";
 GRANT ALL ON TABLE "public"."ownership_audit_reports" TO "service_role";
 
@@ -125695,7 +125212,7 @@ GRANT ALL ON TABLE "public"."password_reset_requests" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."permissions" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."permissions" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."permissions" TO "authenticated";
 GRANT ALL ON TABLE "public"."permissions" TO "service_role";
 
@@ -125718,25 +125235,25 @@ GRANT ALL ON TABLE "public"."personalization_techniques" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."pipeline_control" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."pipeline_control" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."pipeline_control" TO "authenticated";
 GRANT ALL ON TABLE "public"."pipeline_control" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."pipeline_health_log" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."pipeline_health_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."pipeline_health_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."pipeline_health_log" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."pipeline_known_issues" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."pipeline_known_issues" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."pipeline_known_issues" TO "authenticated";
 GRANT ALL ON TABLE "public"."pipeline_known_issues" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."pipeline_run_log" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."pipeline_run_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."pipeline_run_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."pipeline_run_log" TO "service_role";
 
@@ -126092,7 +125609,7 @@ GRANT ALL ON TABLE "public"."product_videos" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_views" TO "anon";
+GRANT INSERT,MAINTAIN ON TABLE "public"."product_views" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."product_views" TO "authenticated";
 GRANT ALL ON TABLE "public"."product_views" TO "service_role";
 
@@ -126256,7 +125773,7 @@ GRANT ALL ON TABLE "public"."sales_goals" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."saved_filters" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."saved_filters" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."saved_filters" TO "authenticated";
 GRANT ALL ON TABLE "public"."saved_filters" TO "service_role";
 
@@ -126315,7 +125832,7 @@ GRANT ALL ON TABLE "public"."schema_signature_drift_log" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."search_analytics" TO "anon";
+GRANT INSERT,MAINTAIN ON TABLE "public"."search_analytics" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."search_analytics" TO "authenticated";
 GRANT ALL ON TABLE "public"."search_analytics" TO "service_role";
 
@@ -126496,7 +126013,7 @@ GRANT ALL ON TABLE "public"."supplier_colors" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_customization_options_raw" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."supplier_customization_options_raw" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."supplier_customization_options_raw" TO "authenticated";
 GRANT ALL ON TABLE "public"."supplier_customization_options_raw" TO "service_role";
 
@@ -126749,19 +126266,19 @@ GRANT ALL ON TABLE "public"."user_allowed_ips" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_comparisons" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_comparisons" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_comparisons" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_comparisons" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_favorites" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_favorites" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_favorites" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_favorites" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_filter_presets" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_filter_presets" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_filter_presets" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_filter_presets" TO "service_role";
 
@@ -126773,31 +126290,31 @@ GRANT ALL ON TABLE "public"."user_ip_allowlist" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_known_devices" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_known_devices" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_known_devices" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_known_devices" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_notification_preferences" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_notification_preferences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_notification_preferences" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_notification_preferences" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_onboarding" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_onboarding" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_onboarding" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_onboarding" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_organizations" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_organizations" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_organizations" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_organizations" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_preferences" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_preferences" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_preferences" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_preferences" TO "service_role";
 
@@ -126808,7 +126325,7 @@ GRANT ALL ON TABLE "public"."user_roles" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_search_history" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."user_search_history" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."user_search_history" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_search_history" TO "service_role";
 
@@ -126883,7 +126400,7 @@ GRANT ALL ON TABLE "public"."v_color_nuances_public" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."variant_commemorative_dates" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."variant_commemorative_dates" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."variant_commemorative_dates" TO "authenticated";
 GRANT ALL ON TABLE "public"."variant_commemorative_dates" TO "service_role";
 
@@ -127412,7 +126929,7 @@ GRANT ALL ON TABLE "public"."video_types" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_variant_links" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."video_variant_links" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."video_variant_links" TO "authenticated";
 GRANT ALL ON TABLE "public"."video_variant_links" TO "service_role";
 
@@ -127956,7 +127473,7 @@ GRANT ALL ON TABLE "public"."vw_xbz_scraping_status" TO "service_role";
 
 
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."webhook_deliveries" TO "anon";
+GRANT MAINTAIN ON TABLE "public"."webhook_deliveries" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."webhook_deliveries" TO "authenticated";
 GRANT ALL ON TABLE "public"."webhook_deliveries" TO "service_role";
 
