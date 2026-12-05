@@ -38,6 +38,12 @@
 -- `SET search_path TO 'public'`, SECURITY INVOKER (prosecdef=false), e
 -- `CREATE OR REPLACE` preserva owner e grants.
 --
+-- ATENCAO: o `md5(prosrc)` de producao DEPOIS desta migration passa a ser
+-- `a42d55f9f16f61dc2fd7e18a4479806b` (19.548 bytes). O
+-- `scripts/check-quote-rpc-canonical-readiness.mjs` (Gate 2.5 "canonical quote
+-- RPC contract is live") foi atualizado no mesmo PR; sem isso a `main` fica
+-- vermelha no Gate 2.5 assim que esta migration for aplicada.
+--
 -- Guarda `auth.uid() IS NOT NULL`: identica a do caminho de criacao. Chamada
 -- interna sem usuario (service_role, cron, edge function) nao e afetada.
 

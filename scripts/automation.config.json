@@ -58,7 +58,8 @@
         "scripts/automation.unit.mjs",
         "scripts/maintenance/maintenance.unit.mjs",
         "scripts/graphify-local.unit.mjs",
-        "scripts/autoheal-eslint/run.test.mjs"
+        "scripts/autoheal-eslint/run.test.mjs",
+        "scripts/check-vercel-promotion-gate.unit.mjs"
       ],
       "manual": [
         "node",
@@ -1799,6 +1800,21 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-vercel-promotion-gate",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-vercel-promotion-gate.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-vercel-promotion-gate.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Porteiro de promocao da Vercel (P0 #38). Referencias literais: vercel.json (ignoreCommand), package.json:scripts (check:vercel-promotion-gate). Roda no build da Vercel, nao no CI do GitHub: exit 1 promove, exit 0 pula o build, exit 75 nao publica (sem GITHUB_TOKEN ou sem SHA). Existe porque a integracao nativa promovia qualquer commit da main mesmo com o deploy-gates.yml vermelho. O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-actions-policy-guard",

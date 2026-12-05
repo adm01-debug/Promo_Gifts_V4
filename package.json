@@ -51,6 +51,8 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "check:no-prod-leak": "node scripts/check-no-prod-leak.mjs",
+    "check:vercel-promotion-gate": "node scripts/check-vercel-promotion-gate.mjs",
+    "test:vercel-promotion-gate": "node --test scripts/check-vercel-promotion-gate.unit.mjs",
     "check:select-columns": "node scripts/check-select-columns.mjs",
     "check:bundle-size": "node scripts/check-bundle-size.mjs",
     "check:chunk-cycles": "node scripts/check-chunk-cycles.mjs",

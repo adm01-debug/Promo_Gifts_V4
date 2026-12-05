@@ -59,8 +59,21 @@
 
 DO $precondition$
 BEGIN
+  -- O bucket é criado por 20260512163629 (public = true) e virou privado em
+  -- produção fora de migration. O dump do schema vivo NÃO carrega dados de
+  -- storage.buckets, então no replay do Gate E40 (baseline + migrations
+  -- aplicadas depois do dump) ele não existe e a versão anterior desta
+  -- migration abortava sempre. Criar com public = false quando ausente
+  -- reproduz o estado real de produção sem depender de dado fora do schema.
   IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'recibos-entrega') THEN
-    RAISE EXCEPTION 'Precondição falhou: bucket recibos-entrega não existe';
+    INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    VALUES (
+      'recibos-entrega',
+      'recibos-entrega',
+      false,
+      10 * 1024 * 1024,
+      ARRAY['image/jpeg','image/png','image/webp','application/pdf']
+    );
   END IF;
 
   IF (SELECT public FROM storage.buckets WHERE id = 'recibos-entrega') IS NOT FALSE THEN

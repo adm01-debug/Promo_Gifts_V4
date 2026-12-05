@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-11-30T09:50:00.000Z",
+  "generated_at": "2026-12-04T12:53:00.256Z",
   "project_ref": "doufsxqlfjyuvxuezpln",
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "6a8c86458eeec69cef2898ec9847ae57275b9b6d9cbc4906fad11e681e7b7ac1",
+  "sha256": "6c0a80367b2aeae3a493b52e35398d1666e2870b67efdf62a97ef7e508b8dd6a",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -3658,6 +3658,26 @@
     },
     {
       "schemaname": "public",
+      "tablename": "magazine_public_view_events_2027_03",
+      "policyname": "view_events_read",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1\n   FROM magazines m\n  WHERE ((m.id = magazine_public_view_events_2027_03.magazine_id) AND (m.owner_id = ( SELECT auth.uid() AS uid))))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "magazine_public_view_events_2027_03",
+      "policyname": "view_events_service_all",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
       "tablename": "magazine_public_view_events_default",
       "policyname": "view_events_read",
       "permissive": "PERMISSIVE",
@@ -4325,16 +4345,6 @@
       "cmd": "INSERT",
       "qual": "",
       "with_check": "(EXISTS ( SELECT 1\n   FROM mockup_generation_jobs j\n  WHERE ((j.id = mockup_approval_links.job_id) AND (j.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "mockup_approval_links",
-      "policyname": "mal_public_select_active",
-      "permissive": "PERMISSIVE",
-      "roles": "{anon}",
-      "cmd": "SELECT",
-      "qual": "(is_active = true)",
-      "with_check": ""
     },
     {
       "schemaname": "public",

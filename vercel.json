@@ -19,6 +19,7 @@
       "e66-edge-deploy-receipt-*": false
     }
   },
+  "ignoreCommand": "node scripts/check-vercel-promotion-gate.mjs",
   "rewrites": [
     {
       "source": "/sitemap.xml",
