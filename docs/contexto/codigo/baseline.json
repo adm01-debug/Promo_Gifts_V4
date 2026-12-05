@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b589911a251e57a3a01e8b4a435f20ec875b1c1b",
+  "commit": "015423421e7ab844e699343bb57389a1c433f94f",
   "branch": "main",
-  "data_commit": "2026-12-04T20:55:52-03:00",
+  "data_commit": "2026-12-04T20:56:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0154234",
+    "data": "2026-12-04",
+    "assunto": "fix(db): preflight da 20261204150000 — cabeçalho de rollback e pg_temp no search_path (#4447)"
+   },
    {
     "sha": "b589911",
     "data": "2026-12-04",
@@ -126,11 +131,6 @@
     "sha": "54ac38c",
     "data": "2026-12-03",
     "assunto": "chore(deps)(deps-dev): bump the development-all group across 1 directory with 16 updates (#4394)"
-   },
-   {
-    "sha": "46a7311",
-    "data": "2026-12-03",
-    "assunto": "chore: inventário do estado real 2026-W49 (#4275)"
    }
   ],
   "arquivos_mudados_7d": 529,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 119
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 118
+    "mudancas": 119
    },
    {
     "arquivo": "package.json",
-    "mudancas": 28
+    "mudancas": 27
    },
    {
     "arquivo": "package-lock.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -294,7 +294,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/lib/kit-builder/price-calculator.ts",
+    "arquivo": "supabase/functions/_shared/external-fetch.ts",
     "mudancas": 4
    }
   ],
