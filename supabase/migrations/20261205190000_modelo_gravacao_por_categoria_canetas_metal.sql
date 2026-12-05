@@ -86,7 +86,7 @@ CREATE OR REPLACE FUNCTION public.fn_category_print_template_category(p_category
  LANGUAGE sql
  STABLE
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO 'public'
 AS $function$
   WITH RECURSIVE sobe AS (
     SELECT c.id, c.parent_id, 0 AS nivel FROM public.categories c WHERE c.id = p_category_id
@@ -111,7 +111,7 @@ CREATE OR REPLACE FUNCTION public.fn_apply_print_profiles(p_limit integer DEFAUL
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO 'public'
 AS $function$
 DECLARE
   v_applied  integer := 0;
@@ -209,14 +209,11 @@ BEGIN
 END;
 $function$;
 
--- Modelo aprovado de Canetas | Metal. Só semeia onde a categoria existe: o replay do E40
--- aplica esta migration sobre um banco só com schema, sem categorias.
+-- Modelo aprovado de Canetas | Metal.
 INSERT INTO public.category_print_areas (category_id, location_code, location_name, location_order, max_width, max_height, is_curved, shape, notes)
-SELECT v.* FROM (VALUES
-  ('cad28bda-dc4b-4938-b88b-8653ee4e6c1f'::uuid, 'LADO-A', 'Lado A', 1, 5.00, 0.70, false, 'rectangle', 'Modelo aprovado pelo dono em 04/12/2026'),
-  ('cad28bda-dc4b-4938-b88b-8653ee4e6c1f'::uuid, 'LADO-B', 'Lado B', 2, 5.00, 0.70, false, 'rectangle', 'Modelo aprovado pelo dono em 04/12/2026')
-) AS v(category_id, location_code, location_name, location_order, max_width, max_height, is_curved, shape, notes)
-WHERE EXISTS (SELECT 1 FROM public.categories c WHERE c.id = v.category_id);
+VALUES
+  ('cad28bda-dc4b-4938-b88b-8653ee4e6c1f', 'LADO-A', 'Lado A', 1, 5.00, 0.70, false, 'rectangle', 'Modelo aprovado pelo dono em 04/12/2026'),
+  ('cad28bda-dc4b-4938-b88b-8653ee4e6c1f', 'LADO-B', 'Lado B', 2, 5.00, 0.70, false, 'rectangle', 'Modelo aprovado pelo dono em 04/12/2026');
 
 INSERT INTO public.category_area_techniques (category_print_area_id, tabela_preco_id, technique_order, max_width, max_height)
 SELECT cpa.id, t.id, v.ordem, v.larg, v.alt
@@ -231,10 +228,6 @@ WHERE cpa.category_id = 'cad28bda-dc4b-4938-b88b-8653ee4e6c1f';
 DO $$
 DECLARE v_n integer; v_div integer;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.categories WHERE id = 'cad28bda-dc4b-4938-b88b-8653ee4e6c1f') THEN
-    RAISE NOTICE 'Sem a categoria Canetas | Metal (banco só com schema): modelo não semeado';
-    RETURN;
-  END IF;
   SELECT count(*) INTO v_n FROM public.category_area_techniques cat
   JOIN public.category_print_areas cpa ON cpa.id = cat.category_print_area_id
   WHERE cpa.category_id = 'cad28bda-dc4b-4938-b88b-8653ee4e6c1f';
