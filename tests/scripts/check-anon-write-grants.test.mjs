@@ -60,8 +60,33 @@ describe('loadAllowlist', () => {
     expect(loadAllowlist(p)).toEqual({ grants: [] });
   });
 
-  it('a allowlist real do repo está vazia (P1 continua fechado)', () => {
-    expect(loadAllowlist(REAL_ALLOWLIST)).toEqual({ grants: [] });
+  // A allowlist NAO pode voltar a aceitar grant amplo. Desde a
+  // 20261205023000 ela documenta exatamente 7 INSERT nominais de telemetria
+  // publica; qualquer nome a mais, ou qualquer UPDATE/DELETE, reabre o P1.
+  const TELEMETRIA_INSERT_ANON = [
+    'analytics_events',
+    'catalog_analytics',
+    'favorite_item_reactions',
+    'frontend_telemetry',
+    'kill_switch_hits',
+    'product_views',
+    'search_analytics',
+  ];
+
+  it('a allowlist real do repo cobre só INSERT anon em telemetria', () => {
+    const { grants } = loadAllowlist(REAL_ALLOWLIST);
+    expect(grants.map((g) => `${g.table_name}::${g.privilege_type}`).sort()).toEqual(
+      TELEMETRIA_INSERT_ANON.map((t) => `${t}::INSERT`),
+    );
+  });
+
+  it('toda exceção da allowlist real tem justificativa auditável', () => {
+    const { grants } = loadAllowlist(REAL_ALLOWLIST);
+    for (const g of grants) {
+      const reason = typeof g.reason === 'string' ? g.reason.trim() : '';
+      expect(reason.length, `${g.table_name}.${g.privilege_type} sem reason`).toBeGreaterThanOrEqual(40);
+      expect(g.policy, `${g.table_name} sem policy citada`).toMatch(/^[a-zA-Z].*$/);
+    }
   });
 });
 

@@ -424,6 +424,25 @@ ORDER BY table_name, privilege_type;
 
 `has_table_privilege()` lê `pg_class.relacl` direto (inclui grant a `PUBLIC`) e é imune
 ao filtro. Gate permanente: `node scripts/check-anon-write-grants.mjs --require-live`.
+**Estado de 05/12/2026 — 0 grants amplos, 7 `INSERT` nominais.** A
+`20261204233000` derrubou as 56 tabelas com `anon=awdxtm`; a `20261205023000`
+documentou na `.security/anon-write-grants-allowlist.json` as 7 em que o
+`INSERT` é legítimo porque **o fluxo de captura é público** (visitante sem
+sessão) e a policy correspondente tem `WITH CHECK` restritivo:
+
+| tabela | policy de INSERT anon | `WITH CHECK` | por quê |
+|---|---|---|---|
+| `frontend_telemetry` | `frontend_telemetry_insert_anon` | `user_id IS NULL` + limites de tamanho | erros/telemetria de visitante — 125.644 das 135.236 linhas sem `user_id` |
+| `catalog_analytics` | `anon_insert_catalog_analytics` | `user_id IS NULL` | visitante navegando o catálogo |
+| `product_views` | `anon_can_insert_product_views` | `seller_id IS NULL` | visitante vendo produto |
+| `search_analytics` | `anon_can_insert_search_analytics` | `user_id IS NULL` | busca de visitante |
+| `analytics_events` | `ae_insert_anon` | `user_id IS NULL` | eventos do site público |
+| `kill_switch_hits` | `kill_switch_hits_insert_validated` | `switch_name`/`source` NOT NULL, janela de 1h | report de falha antes do login |
+| `favorite_item_reactions` | `Public can insert reactions on shared lists` | lista com `shared_token` válido | reação em lista compartilhada (link público) |
+
+Nenhuma delas tem `SELECT`, `UPDATE` ou `DELETE` para `anon`. A allowlist
+**recusa grant amplo**: se o número de tabelas subir, o gate acusa e a
+correção é revogar por migration — nunca acrescentar entrada.
 
 <details><summary>Query antiga (cega — arquivada para histórico)</summary>
 
