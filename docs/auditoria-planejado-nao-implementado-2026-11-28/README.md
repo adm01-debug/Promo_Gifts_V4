@@ -9,6 +9,7 @@
 - **Este arquivo:** método, placar, pendências P0, resumo por domínio, limites da auditoria e cobertura por fonte.
 - **[`dominios/`](dominios/):** a listagem completa por domínio, uma linha por entregável pendente.
 - **[`anexo-bruto/`](anexo-bruto/):** cada pendência como veio de cada fonte, linha a linha, com o que foi planejado, a evidência e o que falta.
+- **[`revalidacao-2026-12-05/`](revalidacao-2026-12-05/README.md):** revalidação de 2026-12-05 contra `main` e produção — quanto falta (3.782 de 4.312), o que está implementado errado e o que mudou de status.
 
 ## Como foi feito
 
