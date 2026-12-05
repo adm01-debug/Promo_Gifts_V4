@@ -15,22 +15,9 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          set -u
-          BASE="https://api.vercel.com"
-          echo "== project =="
-          curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" "$BASE/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID" -o /tmp/proj.json
-          node -e "const p=require('/tmp/proj.json');console.log('name',p.name);console.log('framework',p.framework);console.log('buildCommand',p.buildCommand);console.log('installCommand',p.installCommand);console.log('outputDirectory',p.outputDirectory);console.log('rootDirectory',p.rootDirectory);console.log('nodeVersion',p.nodeVersion)" || cat /tmp/proj.json | head -c 800
-          echo "== deployments =="
-          curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" "$BASE/v6/deployments?projectId=$VERCEL_PROJECT_ID&teamId=$VERCEL_ORG_ID&limit=6&target=production" -o /tmp/deps.json
-          node -e "const d=require('/tmp/deps.json');for(const x of (d.deployments||[])){console.log(x.uid, x.state, x.target, x.created, (x.meta&&x.meta.githubCommitSha||'').slice(0,9), x.url)}" || cat /tmp/deps.json | head -c 800
-          echo "== error of first =="
-          ID=$(node -e "const d=require('/tmp/deps.json');console.log((d.deployments||[{}])[0].uid||'')")
-          echo "uid=$ID"
-          curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" "$BASE/v3/deployments/$ID/events?teamId=$VERCEL_ORG_ID&builds=1&limit=400" -o /tmp/ev.json
-          node -e "
-          const raw=require('/tmp/ev.json');
-          const arr=Array.isArray(raw)?raw:(raw.events||[]);
-          const lines=[];
-          for(const e of arr){ const p=e.payload||e; const t=p.text||p.message||''; if(t) lines.push(String(t)); }
-          console.log(lines.join('\n').slice(-9000));
-          " || cat /tmp/ev.json | head -c 1200
+          echo "token_len=${#VERCEL_TOKEN} org_len=${#VERCEL_ORG_ID} proj_len=${#VERCEL_PROJECT_ID}"
+          echo "== whoami =="
+          curl -sS -w '\nHTTP:%{http_code}\n' -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v2/user" | head -c 600
+          echo
+          echo "== projects =="
+          curl -sS -w '\nHTTP:%{http_code}\n' -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects?limit=20&teamId=$VERCEL_ORG_ID" | head -c 600
