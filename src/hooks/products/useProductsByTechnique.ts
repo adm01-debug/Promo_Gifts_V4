@@ -53,7 +53,7 @@ export function useProductsByTechnique(techniqueIds: string[] = []): UseProducts
   return {
     productIds,
     isLoading: hasFilter ? isLoading : false,
-    error: hasFilter ? (error as Error | null) : null,
+    error: hasFilter ? error : null,
     hasFilter,
   };
 }
