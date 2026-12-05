@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `483fb79fd6` · branch `main` · 2026-12-05 20:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `83a853aaad` · branch `main` · 2026-12-05 21:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -12,6 +12,7 @@
 | `_deprecated_silver_print_areas_20260606` | Camada Silver — área de gravação normalizada.  | 26 colunas | migration |
 | `_deprecated_silver_products_20260606` | Camada Silver — produto normalizado por fornecedor.  | 54 colunas | migration |
 | `_deprecated_silver_variants_20260606` | Camada Silver — variante normalizada por fornecedor.  | 42 colunas | migration |
+| `_mudanca` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `_p06_before` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `_qa_pct_results` | Resultados detalhados de testes de regressão de percentuais/limiares, incluindo valores de entrada, bloco esperado/observado e aprovação do caso. | 10 colunas | migration |
 | `access_blocked_log` | Log de acessos bloqueados pelo sistema de segurança (geo/IP blocking).  STATUS: Tabela pronta e estruturada — aguarda implementação do escritor (edge function). ⚠️ NENHUMA função ou trigger escreve aqui ainda. 0 registros em jun/2026.  PROPÓSITO:   Registrar toda tentativa de acesso bloqueada pelas regras de segurança:   bloqueio por IP, geolocalização, país não permitido, cidade bloqueada, etc.   Serve como auditoria forense e base para alertas de segurança.  ESCRITOR PENDENTE (a implementar):   Edge function 'geo-access-control' deve inserir aqui ao bloquear um acesso.    🔑 OBRIGATÓRIO: a edge function DEVE usar a chave service_role (não anon).      A policy de INSERT exige authenticated + is_admin_or_above().      Requisições bloqueadas são anônimas — só service_role bypassa a RLS.      Se usar anon key, o INSERT falha silenciosamente e o log fica vazio.    Exemplo de chamada via supabaseAdmin (service_role):     const supabaseAdmin = createClient(url, SERVICE_ROLE_KEY);     await supabaseAdmin.from('access_blocked_log').insert({       ip_address: req.ip,       block_reason: 'country_not_allowed',       email: user?.email ?? null,       city, state, country,       user_agent: req.headers['user-agent']     });    Razões válidas para block_reason:     - 'ip_blocked'          → IP na lista negra (ip_access_control)     - 'country_not_allowed'  → país fora de geo_allowed_countries     - 'city_blocked'         → cidade na blacklist (city_whitelist)     - 'rate_limit'           → muitas tentativas em curto período     - 'suspicious_pattern'   → comportamento anômalo detectado  RLS POLICIES (2 ativas):   - INSERT: authenticated + is_admin_or_above() → inserção manual por admin   - SELECT: authenticated + is_admin_or_above() → leitura de auditoria por admin   - UPDATE: sem policy → log imutável (append-only por design)   - DELETE: sem policy → auditoria preservada permanentemente   ⚠️ Edge function não usa estas policies — usa service_role que bypassa RLS.  ÍNDICES (criados em 2026-06-15):   - idx_access_blocked_log_created_at (created_at DESC) → queries de auditoria por período   - idx_access_blocked_log_ip (ip_address) → busca de IP específico bloqueado  TABELAS DO MESMO ECOSSISTEMA DE SEGURANÇA:   - ip_access_control      → define IPs bloqueados/permitidos (1 regra ativa)   - login_attempts         → log de tentativas de login (1.240 registros ativos)   - ip_whitelist           → IPs sempre permitidos (vazia — a preencher)   - city_whitelist         → cidades permitidas/bloqueadas (vazia — a preencher)   - geo_allowed_countries  → países permitidos (vazia — a preencher)   - user_allowed_ips       → IPs liberados por usuário (vazia — a preencher)  CAMPOS:   - id           → uuid gerado automaticamente   - email        → conta que tentou acessar (nullable — pode ser anônimo)   - ip_address   → IP de origem (obrigatório, NOT NULL)   - city/state/country → geolocalização do IP (via serviço externo)   - block_reason → motivo do bloqueio (obrigatório, NOT NULL)   - user_agent   → browser/dispositivo de origem   - created_at   → timestamp automático (now()) | 9 colunas | migration |
@@ -306,8 +307,7 @@
 | `product_physical` | [ARQ 2026-06-26] Satélite physical (buffer WRITE-ONLY; não lido por view/função/FK).  | 21 colunas | migration |
 | `product_price_freshness_overrides` | Override local da janela de validade de preço por produto (30/60/90 dias). Sobrescreve o valor padrão de 60 dias e tem precedência sobre qualquer valor que venha a ser exposto pelo BD externo no futuro. | 6 colunas | migration |
 | `product_print_positions` | Configuração de posições de impressão por produto, ordenada por position_index, com códigos/nomes de local, técnicas e referências visuais em JSON/texto. | 18 colunas | migration |
-| `product_properties` | Relacionamento entre produtos e suas propriedades | 9 colunas | migration |
-| … +524 linhas — lista completa em `context.json` | | | |
+| … +525 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -716,7 +716,7 @@
 - `quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 67/496 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …
+- 68/497 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

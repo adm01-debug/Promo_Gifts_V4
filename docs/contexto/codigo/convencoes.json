@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(db): muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal (#4464)",
    "Peças de kit pegam o material pelo dicionário do fornecedor (#4460)",
    "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47547800661) (#4471)",
    "feat(estoque): coleta horária do estoque SPOT direto no banco via pg_net (#4461)",
-   "fix(estoque): catalogo XBZ passa a propagar o estoque real do fornecedor (#4466)",
-   "fix(db): replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 (#4468)"
+   "fix(estoque): catalogo XBZ passa a propagar o estoque real do fornecedor (#4466)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

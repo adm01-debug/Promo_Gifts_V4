@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "483fb79fd601ecc4f2c95f5c7ca8be814a3361fc",
+  "commit": "83a853aaadb4f82b0b59d851380a00276e2590bd",
   "branch": "main",
-  "data_commit": "2026-12-05T17:27:20-03:00",
+  "data_commit": "2026-12-05T18:27:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "83a853a",
+    "data": "2026-12-05",
+    "assunto": "feat(db): muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal (#4464)"
+   },
    {
     "sha": "483fb79",
     "data": "2026-12-05",
@@ -126,11 +131,6 @@
     "sha": "920ade3",
     "data": "2026-12-04",
     "assunto": "test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)"
-   },
-   {
-    "sha": "1209ca4",
-    "data": "2026-12-04",
-    "assunto": "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)"
    }
   ],
   "arquivos_mudados_7d": 545,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "arquivo": "package.json",
@@ -222,10 +222,6 @@
     "mudancas": 12
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 11
-   },
-   {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
     "mudancas": 11
    },
@@ -236,6 +232,10 @@
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
     "mudancas": 11
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 10
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11635,
+  "arquivos_total": 11637,
   "arquivos_codigo": 5813,
   "linhas_codigo": 1101978,
   "rotas": 143,
@@ -325,8 +325,8 @@
   "componentes": 1305,
   "hooks": 659,
   "edge_functions": 112,
-  "tabelas": 538,
-  "migrations": 3196,
+  "tabelas": 539,
+  "migrations": 3197,
   "cron_jobs": 124,
   "testes": 2786,
   "workflows": 91,
