@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b1917a124193b7ed5a9edc252d6a5d34396ded7d",
+  "sha": "dd507b1b931ab6ba080726325e81a93177a0af12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 04:39 UTC",
+  "generated_at": "2026-12-05 11:41 UTC",
   "files_total": 11552,
   "code_files": 9451,
   "code_lines": 1342631
@@ -592222,10 +592222,19 @@
   }
  },
  "git": {
-  "sha": "b1917a124193b7ed5a9edc252d6a5d34396ded7d",
+  "sha": "dd507b1b931ab6ba080726325e81a93177a0af12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "dd507b1",
+    "date": "2026-12-05",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261013180500 (#4458)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "b1917a1",
     "date": "2026-12-05",
@@ -592667,125 +592676,16 @@
      "tests/db/revoke-sessions-twins.test.ts",
      "tests/scripts/check-migrations-sync-log-gate.test.mjs"
     ]
-   },
-   {
-    "sha": "dae53c8",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(lint): zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs (#4423)",
-    "files": [
-     "package-lock.json",
-     "package.json",
-     "src/components/a11y/AccessibilityProvider.tsx",
-     "src/components/a11y/VisuallyHidden.tsx",
-     "src/components/admin/ImageUploadButton.tsx",
-     "src/components/admin/InlineEditField.tsx",
-     "src/components/admin/SortableItem.tsx",
-     "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
-     "src/components/admin/connections/CredentialCacheMetricsPanel.tsx",
-     "src/components/admin/connections/ErrorDetailsDialog.tsx",
-     "src/components/admin/connections/ExplainModeContext.tsx",
-     "src/components/admin/connections/SmokeTestChecklist.tsx",
-     "src/components/admin/connections/WebhookPlaygroundPanel.tsx",
-     "src/components/admin/products/ProductFormFullscreen.tsx",
-     "src/components/admin/products/ProductFormStepContent.tsx",
-     "src/components/admin/products/image-gallery/useProductImageGallery.ts",
-     "src/components/admin/products/video-gallery/useProductVideoGallery.ts",
-     "src/components/admin/security/SecureUploadManager.tsx",
-     "src/components/admin/suppliers-manager/SupplierAddressTab.tsx",
-     "src/components/admin/suppliers-manager/SupplierBasicTab.tsx",
-     "src/components/admin/suppliers-manager/SupplierFormDialog.tsx",
-     "src/components/auth/PasswordStrengthIndicator.tsx",
-     "src/components/auth/StepUpAuthDialog.tsx",
-     "src/components/cart/CartCompanyPickerDialog.tsx",
-     "src/components/catalog/CatalogToolbar.tsx",
-     "src/components/common/EntityBadge/EntityBadge.tsx",
-     "src/components/expert/ProductLinkRenderer.tsx",
-     "src/components/filters/ExternalCategoryFilter.tsx",
-     "src/components/filters/FilterPanel.tsx",
-     "src/components/filters/FilterSection.tsx",
-     "src/components/filters/filter-panel/FilterSection.tsx",
-     "src/components/filters/filter-panel/sections/SimpleFilters.tsx",
-     "src/components/inventory/StockStatCard.tsx",
-     "src/components/inventory/supplier-reliability/SupplierReliabilityTable.tsx",
-     "src/components/layout/LayoutComponents.tsx",
-     "src/components/layout/PanelComponents.tsx",
-     "src/components/layout/sidebar/SidebarNavGroup.tsx",
-     "src/components/mockup/MockupBeforeAfter.tsx",
-     "src/components/pdf/ProposalSections.tsx",
-     "src/components/pdf/proposal/LogoWithTransparentBg.tsx",
-     "src/components/products/PriceFreshnessBadge.snapshots.test.tsx",
-     "src/components/products/ProductStatusBadge.tsx",
-     "src/components/products/ProductTableView.tsx",
-     "src/components/products/inline-price/QuantityCalculator.tsx",
-     "src/components/products/kit-composition/KitComponentCard.tsx",
-     "src/components/quotes/QuoteItemsTable.tsx",
-     "src/components/replenishments/ReplenishmentCards.tsx",
-     "src/components/search/GlobalSearchHelpers.tsx",
-     "src/components/search/GlobalSearchIdleState.tsx",
-     "src/components/search/__tests__/AdvancedSearch.test.tsx",
-     "src/components/search/__tests__/GlobalSearchIdleStateCrashes.test.tsx",
-     "src/components/search/__tests__/GlobalSearchIdleStateInteractions.test.tsx",
-     "src/components/search/__tests__/VoiceOverlaySections.test.tsx",
-     "src/components/ui/FocusTrap.tsx",
-     "src/components/ui/OptimizedImage.tsx",
-     "src/components/ui/ShortcutsHelpDialog.tsx",
-     "src/components/ui/calendar.tsx",
-     "src/components/ui/timeline.tsx",
-     "src/contexts/OnboardingContext.tsx",
-     "src/contexts/OrganizationContext.test.tsx",
-     "src/contexts/TooltipStyle.test.tsx",
-     "src/hooks/__tests__/replenishment-test-utils.tsx",
-     "src/hooks/__tests__/useCatalogState.unit.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
-     "src/hooks/__tests__/useSellerDiscountLimits.propagation.test.tsx",
-     "src/hooks/bi/useIndustryCategoryTrends.ts",
-     "src/hooks/bi/useIndustryTrends.ts",
-     "src/hooks/customization/useCustomizationCollapsePrefs.ts",
-     "src/hooks/kit-builder/useKitStockValidation.ts",
-     "src/hooks/products/__tests__/useProductsColorsBatch.aggregation.test.tsx",
-     "src/hooks/products/useSellerCarts.helpers.ts",
-     "src/hooks/products/useSimilarProducts.test.tsx",
-     "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
-     "src/hooks/quotes/quoteDraftApply.ts",
-     "src/hooks/quotes/useQuoteBuilderState.test.tsx",
-     "src/hooks/voice/processTranscript.ts",
-     "src/lib/auth/invoke-full-scope.ts",
-     "src/lib/external-db/bridge.ts",
-     "src/lib/external-db/products.ts",
-     "src/lib/intelligence/degradationRegistry.ts",
-     "src/pages/admin/AdminSegurancaAcessoPage.tsx",
-     "src/pages/filters/__tests__/FiltersPage.logic.test.tsx",
-     "src/pages/filters/__tests__/FiltersPage.minStock.test.tsx",
-     "src/pages/filters/__tests__/FiltersPage.sorting.test.tsx",
-     "src/pages/magazine/editorPersistence.ts",
-     "src/pages/products/__tests__/CartNotesInternalOnly.test.ts",
-     "src/pages/products/__tests__/CartNotesLeakGuards.test.tsx",
-     "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
-     "src/tests/AdminStandardRules.test.tsx",
-     "src/tests/AdminStructuralComparison.test.tsx",
-     "src/tests/CatalogSortingIntegration.test.tsx",
-     "src/tests/NavigationStructure.test.tsx",
-     "src/utils/color-image-resolver.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
+    14
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     5
-   ],
-   [
-    "package.json",
-    3
    ],
    [
     "scripts/automation.config.json",
@@ -592805,6 +592705,10 @@
    ],
    [
     "docs/pendencias/_ordem.md",
+    2
+   ],
+   [
+    "package.json",
     2
    ],
    [
@@ -592828,32 +592732,32 @@
     2
    ],
    [
-    "src/components/quotes/QuoteItemsTable.tsx",
-    2
+    "docs/db/BACKUP_CHECKSUMS_2026-11-30.txt",
+    1
    ],
    [
-    "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx",
-    2
+    "docs/db/BACKUP_CHECKSUMS_2026-12-04.txt",
+    1
    ],
    [
-    "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
-    2
+    "docs/db/BACKUP_SCHEMA_ONLY_2026-12-04.sql",
+    1
    ],
    [
-    "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx",
-    2
+    "docs/db/LEDGER_DATA_2026-12-04.sql",
+    1
    ],
    [
-    "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx",
-    2
+    "supabase/baseline/20261202161500_baseline_schema.sql",
+    1
    ],
    [
-    "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
-    2
+    "supabase/baseline/20261202161500_cron_jobs.json",
+    1
    ],
    [
-    "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
-    2
+    "supabase/baseline/20261202161500_event_triggers.json",
+    1
    ]
   ]
  }

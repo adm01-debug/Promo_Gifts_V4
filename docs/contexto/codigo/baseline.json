@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b1917a124193b7ed5a9edc252d6a5d34396ded7d",
+  "commit": "dd507b1b931ab6ba080726325e81a93177a0af12",
   "branch": "main",
-  "data_commit": "2026-12-05T01:37:40-03:00",
+  "data_commit": "2026-12-05T08:33:45-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "dd507b1",
+    "data": "2026-12-05",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261013180500 (#4458)"
+   },
    {
     "sha": "b1917a1",
     "data": "2026-12-05",
@@ -126,11 +131,6 @@
     "sha": "f90629c",
     "data": "2026-12-04",
     "assunto": "fix(quotes): seletor de empresa não mente quando o CRM externo cai (P0 #63) (#4428)"
-   },
-   {
-    "sha": "1b32f40",
-    "data": "2026-12-04",
-    "assunto": "fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)"
    }
   ],
   "arquivos_mudados_7d": 545,
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 237
+    "commits": 236
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 57
+    "commits": 58
    },
    {
     "autor": "dependabot[bot]",
