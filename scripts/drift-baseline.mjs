@@ -493,6 +493,14 @@ export const REPLAY_PIPELINE_REWRITES = new Map([
   // sem CONCURRENTLY o replay reproduz o mesmo schema, sem tocar no arquivo
   // histórico nem esconder outros erros SQL.
   ['20261126030000_perf005_drop_unused_indexes_concurrently.sql', { concurrentlyDrops: 48 }],
+  // A 20261013180500 apagou em produção 14 tabelas que o dump de 2026-12-02
+  // (baseline atual) ainda traz. Sem esta reescrita o replay do baseline as
+  // recria e o REVOKE da 20261204233000, que as lista, falha com
+  // `relation "public.cnpj_backfill_audit" does not exist` — o E40 fica
+  // vermelho em toda PR desde a aplicação da 20261013180500 (05/12).
+  // O dump representa o estado ANTES dessas versões; removê-las da cópia do
+  // replay reproduz o schema vivo. O arquivo histórico e a produção não mudam.
+  ['20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql', { tableDrops: 14 }],
 ]);
 
   // O shadow do CLI nasce com privilégio que a produção não tem e que o role do
@@ -556,6 +564,27 @@ export function sanitizeReplayMigration(fileName, sql) {
       `${fileName}: esperado(s) ${rules.concurrentlyDrops} DROP INDEX CONCURRENTLY no replay`,
     );
   }
+  if (rules.tableDrops !== undefined) {
+    output = removerTableDrops(output, rules.tableDrops, `${fileName}: esperado(s) ${rules.tableDrops} DROP TABLE no replay`);
+  }
+  return output;
+}
+
+// O baseline atual pode ser ANTERIOR à aplicação de uma migration que ele
+// mesmo nunca continha (versão menor que B aplicada depois do dump). O replay
+// então recria o que a produção já apagou, e qualquer migration posterior que
+// cite o objeto — um REVOKE em lote, por exemplo — quebra no shadow com
+// `relation ... does not exist`, derrubando o E40 em toda PR até a próxima
+// rotação. O dump representa o estado anterior a essas versões, então a remoção
+// é só na cópia do replay. Fail-closed: o número de DROP TABLE é conferido para
+// que uma edição futura da migration falhe em vez de divergir em silêncio.
+function removerTableDrops(sql, expected, contexto) {
+  let rewritten = 0;
+  const output = sql.replace(/^[ \t]*DROP\s+TABLE\s+IF\s+EXISTS\s+[^;\n]+;[ \t]*\n?/gim, () => {
+    rewritten += 1;
+    return '';
+  });
+  if (rewritten !== expected) throw new Error(`${contexto}; encontrado(s) ${rewritten}`);
   return output;
 }
 
