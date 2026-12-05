@@ -88,7 +88,7 @@ CREATE OR REPLACE FUNCTION public.fn_spot_stock_collect_dispatch()
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, net, vault
+SET search_path = public, net, vault, pg_temp
 AS $fn$
 DECLARE
   v_key        text;
@@ -164,7 +164,7 @@ CREATE OR REPLACE FUNCTION public.fn_spot_stock_collect_harvest()
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, net, vault
+SET search_path = public, net, vault, pg_temp
 AS $fn$
 DECLARE
   rec            record;
