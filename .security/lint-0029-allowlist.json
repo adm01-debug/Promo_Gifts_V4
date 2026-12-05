@@ -498,6 +498,10 @@
     {
       "fn": "public.zapp_catalog_stats()",
       "reason": "Achado E07 (já rastreado): EXECUTE concedido a authenticated sem necessidade (migration de correção nunca chegou a rodar — divergência ledger/schema documentada em E12/POLITICA_DDL). REVOKE preparado no Pacote de Aprovação #1, aguardando aprovação do PO."
+    },
+    {
+      "fn": "public.fn_variant_stock_freshness(p_variant_ids uuid[])",
+      "reason": "2026-12-05: SECURITY DEFINER necessaria para o badge de frescor de estoque (P0 #44) ler o bronze de fornecedor (supplier_products_raw) e o catalogo de variantes numa unica ida ao banco, sem expor linhas brutas ao cliente. Filtra por p_variant_ids recebidos e devolve apenas agregado (ultima sincronizacao / idade do dado); owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261204150000."
     }
   ]
 }
