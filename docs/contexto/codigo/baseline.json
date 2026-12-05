@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fcda0b4d9564e4ca2caedc8e7ebc65897352605c",
+  "commit": "b9c53635fee21c2d2c52bdada6494d88ef68a518",
   "branch": "main",
-  "data_commit": "2026-12-05T01:04:13-03:00",
+  "data_commit": "2026-12-05T01:22:10-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b9c5363",
+    "data": "2026-12-05",
+    "assunto": "docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)"
+   },
    {
     "sha": "fcda0b4",
     "data": "2026-12-05",
@@ -126,11 +131,6 @@
     "sha": "6f21204",
     "data": "2026-12-03",
     "assunto": "fix(db): restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md (#4425)"
-   },
-   {
-    "sha": "da274d9",
-    "data": "2026-12-03",
-    "assunto": "chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)"
    }
   ],
   "arquivos_mudados_7d": 538,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 123
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 123
    },
    {
     "arquivo": "package.json",
@@ -230,23 +230,23 @@
     "mudancas": 10
    },
    {
-    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 10
-   },
-   {
     "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 10
    },
    {
     "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
     "mudancas": 9
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 236
+    "commits": 237
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 58
+    "commits": 57
    },
    {
     "autor": "dependabot[bot]",

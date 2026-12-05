@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "fcda0b4d9564e4ca2caedc8e7ebc65897352605c",
+  "sha": "b9c53635fee21c2d2c52bdada6494d88ef68a518",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 04:05 UTC",
+  "generated_at": "2026-12-05 04:23 UTC",
   "files_total": 11550,
   "code_files": 9451,
   "code_lines": 1342600
@@ -591921,10 +591921,19 @@
   }
  },
  "git": {
-  "sha": "fcda0b4d9564e4ca2caedc8e7ebc65897352605c",
+  "sha": "b9c53635fee21c2d2c52bdada6494d88ef68a518",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b9c5363",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "fcda0b4",
     "date": "2026-12-05",
@@ -592453,23 +592462,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "46a7311",
-    "date": "2026-12-03",
-    "author": "github-actions[bot]",
-    "subject": "chore: inventário do estado real 2026-W49 (#4275)",
-    "files": [
-     "inventario/estado/banco.json",
-     "inventario/estado/edges.json",
-     "inventario/estado/rotas.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    13
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
