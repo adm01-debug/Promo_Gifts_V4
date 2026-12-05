@@ -43,7 +43,7 @@ interface CatalogFilteringOptions {
   // Filtro de técnica server-side (useProductsByTechnique → fn_products_by_technique).
   // Opcional p/ retrocompat com call sites/tests legados.
   hasTechniqueFilter?: boolean;
-  techniqueFilteredProductIds?: Set<string>;
+  techniqueFilteredProductIds?: ReadonlySet<string>;
   isLoadingTechniqueFilter?: boolean;
   techniqueFilterError?: unknown;
   promoSalesMap?: Map<string, number>;
@@ -80,7 +80,7 @@ export function useCatalogFiltering({
   isLoadingSizeFilter = false,
   sizeFilterError,
   hasTechniqueFilter = false,
-  techniqueFilteredProductIds = EMPTY_ID_SET as Set<string>,
+  techniqueFilteredProductIds = EMPTY_ID_SET,
   isLoadingTechniqueFilter = false,
   techniqueFilterError,
   promoSalesMap,
