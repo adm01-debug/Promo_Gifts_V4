@@ -153502,7 +153502,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 32,
+          "code_total_files": 33,
           "cron": [
             "204:sync-is-stockout-universal",
             "205:auto-block-offenders",
@@ -158116,9 +158116,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -158761,9 +158765,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -170365,9 +170373,13 @@
             {
               "file": "supabase/migrations/20260623172515_fix15_eliminar_colisoes_07_37.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "265:spot-stock-fast-sync"
           ],
@@ -192586,12 +192598,12 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "a864904152656def",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "34f75bbb4c2e6ec7",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -192600,7 +192612,7 @@
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -240746,6 +240758,12 @@
         "statements": 2,
         "statements_sha": "4bec1c238482ac76",
         "version": "20261111191000"
+      },
+      {
+        "name": "fix_touch_seller_cart_secdef",
+        "statements": 2,
+        "statements_sha": "abc7d53630feb582",
+        "version": "20261111222500"
       },
       {
         "name": "fix_sb0003_fn_get_rupture_alerts",

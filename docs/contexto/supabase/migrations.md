@@ -2969,6 +2969,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261108230000 | [remove_broken_cron_image_dimensions_backfill](migrations/20261108230000_remove_broken_cron_image_dimensions_backfill.sql) | 1 |
 | 20261108235500 | [restrict_art_files_public_read_to_quotes](migrations/20261108235500_restrict_art_files_public_read_to_quotes.sql) | 5 |
 | 20261111191000 | [restore_get_sitemap_public_anon_execute](migrations/20261111191000_restore_get_sitemap_public_anon_execute.sql) | 2 |
+| 20261111222500 | [fix_touch_seller_cart_secdef](migrations/20261111222500_fix_touch_seller_cart_secdef.sql) | 2 |
 | 20261112011000 | [fix_sb0003_fn_get_rupture_alerts](migrations/20261112011000_fix_sb0003_fn_get_rupture_alerts.sql) | 3 |
 | 20261112120000 | [fix_fn_get_supplier_reliability](migrations/20261112120000_fix_fn_get_supplier_reliability.sql) | 6 |
 | 20261112120100 | [fix_smoke_tests_dashboard_admin_rpc](migrations/20261112120100_fix_smoke_tests_dashboard_admin_rpc.sql) | 9 |
