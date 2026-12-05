@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1e05da7ba9eb4213b6b07a8fed09efff70ad4223",
+  "sha": "fcda0b4d9564e4ca2caedc8e7ebc65897352605c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 03:05 UTC",
+  "generated_at": "2026-12-05 04:05 UTC",
   "files_total": 11550,
   "code_files": 9451,
   "code_lines": 1342600
@@ -591921,10 +591921,19 @@
   }
  },
  "git": {
-  "sha": "1e05da7ba9eb4213b6b07a8fed09efff70ad4223",
+  "sha": "fcda0b4d9564e4ca2caedc8e7ebc65897352605c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "fcda0b4",
+    "date": "2026-12-05",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "1e05da7",
     "date": "2026-12-05",
@@ -592455,21 +592464,12 @@
      "inventario/estado/edges.json",
      "inventario/estado/rotas.json"
     ]
-   },
-   {
-    "sha": "9bffa3f",
-    "date": "2026-12-03",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)",
-    "files": [
-     ".github/workflows/codeql.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    11
+    12
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",

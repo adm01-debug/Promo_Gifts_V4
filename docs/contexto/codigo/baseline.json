@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1e05da7ba9eb4213b6b07a8fed09efff70ad4223",
+  "commit": "fcda0b4d9564e4ca2caedc8e7ebc65897352605c",
   "branch": "main",
-  "data_commit": "2026-12-05T00:04:11-03:00",
+  "data_commit": "2026-12-05T01:04:13-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "fcda0b4",
+    "data": "2026-12-05",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)"
+   },
    {
     "sha": "1e05da7",
     "data": "2026-12-05",
@@ -126,11 +131,6 @@
     "sha": "da274d9",
     "data": "2026-12-03",
     "assunto": "chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)"
-   },
-   {
-    "sha": "3d44b91",
-    "data": "2026-12-03",
-    "assunto": "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)"
    }
   ],
   "arquivos_mudados_7d": 538,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 122
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 237
+    "commits": 236
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 57
+    "commits": 58
    },
    {
     "autor": "dependabot[bot]",
