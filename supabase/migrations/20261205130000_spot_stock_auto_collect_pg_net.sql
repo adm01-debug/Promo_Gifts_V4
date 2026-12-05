@@ -88,7 +88,7 @@ CREATE OR REPLACE FUNCTION public.fn_spot_stock_collect_dispatch()
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, net, vault
+SET search_path = pg_catalog, public, net, vault, pg_temp
 AS $fn$
 DECLARE
   v_key        text;
@@ -164,7 +164,7 @@ CREATE OR REPLACE FUNCTION public.fn_spot_stock_collect_harvest()
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, net, vault
+SET search_path = pg_catalog, public, net, vault, pg_temp
 AS $fn$
 DECLARE
   rec            record;
@@ -361,11 +361,3 @@ BEGIN
     $cmd$SELECT public.fn_cron_safe_run(113::bigint, 'SELECT public.fn_spot_stock_collect_harvest();', 120000, 'spot-collect-harvest');$cmd$
   );
 END $sched$;
-
--- ─────────────────────────────────────────────────────────────────────────────
--- 5. Search_path das funcoes no formato aceito pelo projeto
---    pg_catalog primeiro (nunca resolve por objeto de usuario), public e
---    net/vault para as dependencias reais, e pg_temp por ultimo (E066).
--- ─────────────────────────────────────────────────────────────────────────────
-ALTER FUNCTION public.fn_spot_stock_collect_dispatch() SET search_path = pg_catalog, public, net, vault, pg_temp;
-ALTER FUNCTION public.fn_spot_stock_collect_harvest()  SET search_path = pg_catalog, public, net, vault, pg_temp;
