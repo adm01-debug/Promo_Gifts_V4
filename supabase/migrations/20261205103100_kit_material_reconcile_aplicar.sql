@@ -13,6 +13,7 @@
 -- Antes de aplicar, guarda o material de cada peca alterada em
 -- public._bkp_kit_material_20261205 (usada pelo rollback).
 
+-- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
 CREATE TABLE public._bkp_kit_material_20261205 AS
 WITH alvo AS (SELECT r.kit_component_id FROM public.fn_kit_material_reconcile(false, ARRAY[
     'ABS reciclável',
