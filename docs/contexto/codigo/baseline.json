@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "254b09f53b01628bcb2f69798823b17f03825932",
+  "commit": "ee3180d1fe91c0f79068b415a19a3683dd33178e",
   "branch": "main",
-  "data_commit": "2026-12-05T14:30:40-03:00",
+  "data_commit": "2026-12-05T16:09:27-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ee3180d",
+    "data": "2026-12-05",
+    "assunto": "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47547800661) (#4471)"
+   },
    {
     "sha": "254b09f",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "cb7a59f",
     "data": "2026-12-04",
     "assunto": "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)"
-   },
-   {
-    "sha": "2fecaeb",
-    "data": "2026-12-04",
-    "assunto": "docs(test): atualiza o estado real da suite P0 (#4433)"
    }
   ],
-  "arquivos_mudados_7d": 544,
+  "arquivos_mudados_7d": 546,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "arquivo": "package.json",
@@ -227,15 +227,15 @@
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 236
+    "commits": 235
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 58
+    "commits": 59
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11629,
+  "arquivos_total": 11631,
   "arquivos_codigo": 5813,
   "linhas_codigo": 1101978,
   "rotas": 143,
