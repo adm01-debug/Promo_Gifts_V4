@@ -168,6 +168,32 @@ describe('sanitizeReplayMigration', () => {
     }
   });
 
+  // A 20261013180500 é anterior ao baseline mas foi aplicada depois dele, então
+  // é replayada sobre um dump que ainda traz as 14 tabelas apagadas. Mantê-las
+  // no shadow quebra o REVOKE em lote da 20261204233000 (E40 vermelho em toda PR).
+  it('remove do replay os DROP TABLE das tabelas que o baseline ainda recria', () => {
+    const fileName = '20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql';
+    const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
+    const out = sanitizeReplayMigration(fileName, sql);
+
+    expect(out).not.toMatch(/^\s*DROP\s+TABLE\b/im);
+    expect(out).toContain('cnpj_backfill_audit'); // o cabeçalho documental continua
+    expect(out.split('\n').length).toBe(sql.split('\n').length - 14);
+  });
+
+  it('falha fechado se a migration do incidente mudar e não tiver exatamente 14 DROP TABLE', () => {
+    const fileName = '20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql';
+    for (const count of [0, 13, 15]) {
+      const sql = Array.from(
+        { length: count },
+        (_, index) => `DROP TABLE IF EXISTS public.bkp_${index};`,
+      ).join('\n');
+      expect(() => sanitizeReplayMigration(fileName, sql)).toThrow(
+        new RegExp(`esperado\\(s\\) 14 .* encontrado\\(s\\) ${count}`),
+      );
+    }
+  });
+
   it('neutraliza só a checagem de ACL da extensão gerida pela plataforma no replay', () => {
     const fileName = '20261125131000_tripwire_anon_v5_reconcilia.sql';
     const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
