@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f2fe5cf05a` · branch `main` · 2026-12-05 17:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `254b09f53b` · branch `main` · 2026-12-05 17:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -503,7 +503,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_filter_presets` | user_filter_presets_select | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
 | `user_filter_presets` | user_filter_presets_update | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
 | `user_favorites` | users_delete_own_favorites | DELETE | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
-| … +541 linhas — lista completa em `context.json` | | | | | | |
+| … +542 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_item_limit_exceeded | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +172 linhas — lista completa em `context.json` | | |
+| … +173 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -6313,7 +6313,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/bi/useClientAffinity.ts` |
 | `const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;` | `src/hooks/bi/useClientCategoryAffinity.ts` |
-| … +417 linhas — lista completa em `context.json` | |
+| … +420 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

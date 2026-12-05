@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f2fe5cf05a4b5356388d2495a2d2800e44a53a5a",
+  "commit": "254b09f53b01628bcb2f69798823b17f03825932",
   "branch": "main",
-  "data_commit": "2026-12-05T13:52:54-03:00",
+  "data_commit": "2026-12-05T14:30:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "254b09f",
+    "data": "2026-12-05",
+    "assunto": "feat(estoque): coleta horária do estoque SPOT direto no banco via pg_net (#4461)"
+   },
    {
     "sha": "f2fe5cf",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "2fecaeb",
     "data": "2026-12-04",
     "assunto": "docs(test): atualiza o estado real da suite P0 (#4433)"
-   },
-   {
-    "sha": "56b3344",
-    "data": "2026-12-04",
-    "assunto": "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)"
    }
   ],
-  "arquivos_mudados_7d": 547,
+  "arquivos_mudados_7d": 544,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -214,11 +214,11 @@
     "mudancas": 13
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 13
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 12
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 12
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11627,
+  "arquivos_total": 11629,
   "arquivos_codigo": 5813,
   "linhas_codigo": 1101978,
   "rotas": 143,
@@ -325,9 +325,9 @@
   "componentes": 1305,
   "hooks": 659,
   "edge_functions": 112,
-  "tabelas": 536,
-  "migrations": 3193,
-  "cron_jobs": 122,
+  "tabelas": 537,
+  "migrations": 3194,
+  "cron_jobs": 124,
   "testes": 2786,
   "workflows": 91,
   "scripts": 293,

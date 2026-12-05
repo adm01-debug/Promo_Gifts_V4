@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3193,
+ "migrations": 3194,
  "seeds": [],
  "avisos": [
   "328 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -916,6 +916,8 @@
   "fn_spot_reconcile_variant_to_legacy",
   "fn_spot_silver_enrich",
   "fn_spot_split_list",
+  "fn_spot_stock_collect_dispatch",
+  "fn_spot_stock_collect_harvest",
   "fn_spot_stock_fast_sync",
   "fn_spot_to_silver",
   "fn_spot_variant_repl_enrich",
@@ -3868,6 +3870,16 @@
    "nome": "spot-relink-family-images",
    "agenda": "22,52 * * * *",
    "migration": "20260623171843_fix05_redistribuir_cron_30min_20min_jobs.sql"
+  },
+  {
+   "nome": "spot-stock-collect-dispatch",
+   "agenda": "5 * * * *",
+   "migration": "20261205130000_spot_stock_auto_collect_pg_net.sql"
+  },
+  {
+   "nome": "spot-stock-collect-harvest",
+   "agenda": "25 * * * *",
+   "migration": "20261205130000_spot_stock_auto_collect_pg_net.sql"
   },
   {
    "nome": "spot-stock-fast-sync",
@@ -44330,6 +44342,110 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "spot_stock_collect_log": {
+   "colunas": {
+    "bytes_received": {
+     "tipo": "int",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "error_message": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "finished_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "http_status": {
+     "tipo": "int",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigserial",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "import_result": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "items_count": {
+     "tipo": "int",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "net_request_id": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "phase": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "started_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "spot_stock_collect_log_auth_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_spot_stock_collect_log_started",
+     "colunas": "started_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261205130000_spot_stock_auto_collect_pg_net.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],

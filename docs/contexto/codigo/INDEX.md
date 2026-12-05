@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f2fe5cf05a4b5356388d2495a2d2800e44a53a5a` (2026-12-05T13:52:54-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `254b09f53b01628bcb2f69798823b17f03825932` (2026-12-05T14:30:40-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5321), SQL (3642), Markdown (1584), JavaScript (478), JSON (148), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5321), SQL (3644), Markdown (1584), JavaScript (478), JSON (148), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11627 |
+| arquivos_total | 11629 |
 | arquivos_codigo | 5813 |
 | linhas_codigo | 1101978 |
 | rotas | 143 |
@@ -45,9 +45,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | componentes | 1305 |
 | hooks | 659 |
 | edge_functions | 112 |
-| tabelas | 536 |
-| migrations | 3193 |
-| cron_jobs | 122 |
+| tabelas | 537 |
+| migrations | 3194 |
+| cron_jobs | 124 |
 | testes | 2786 |
 | workflows | 91 |
 | scripts | 293 |
@@ -546,6 +546,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `snapshot-hardening-daily` 5 4 * * * (20260419125044_030d3b11-a20a-4092-8fd3-f30da17ff7e8.sql)
 - `spot-health-check-daily` 11 9 * * * → edge quote-followup-reminders (20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql)
 - `spot-relink-family-images` 22,52 * * * * (20260623171843_fix05_redistribuir_cron_30min_20min_jobs.sql)
+- `spot-stock-collect-dispatch` 5 * * * * (20261205130000_spot_stock_auto_collect_pg_net.sql)
+- `spot-stock-collect-harvest` 25 * * * * (20261205130000_spot_stock_auto_collect_pg_net.sql)
 - `spot-stock-fast-sync` 10,40 * * * * (20260623172515_fix15_eliminar_colisoes_07_37.sql)
 - `spr-requeue-failed-hourly` 25 * * * * (20260610121713_p0_quarentena_01_promote_failures_marcam_bronze.sql)
 - `stock_snapshots_weekly_purge` 11 3 * * 0 (20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql)
@@ -601,7 +603,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52695 nós · 89204 arestas · 2949 comunidades · grafo do commit `f2fe5cf0`
+- 52695 nós · 89204 arestas · 2949 comunidades · grafo do commit `254b09f5`
 - comunidades maiores: vitest (1054), ref_components (832), ref_integrations (658), ref_node_child_process (483), ref_hooks (464), @tanstack/react-query (415), ref_types (403), react-router-dom (359), gotoAndSettle (355), ref_node_fs (355), react (338), sonner (336)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -611,8 +613,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (27)
 - package-lock.json (21)
 - CHANGELOG.md (13)
-- docs/coordenacao/conflitos-semanticos.md (13)
 - audit/supabase-reference-catalog.temporary.json (12)
+- docs/coordenacao/conflitos-semanticos.md (12)
 - docs/qa/05-PROGRESSO.md (11)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (10)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (10)
@@ -1212,6 +1214,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-05 `254b09f` feat(estoque): coleta horária do estoque SPOT direto no banco via pg_net (#4461)
 - 2026-12-05 `f2fe5cf` fix(estoque): catalogo XBZ passa a propagar o estoque real do fornecedor (#4466)
 - 2026-12-05 `bc06f7a` fix(db): replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 (#4468)
 - 2026-12-05 `bd76b02` fix(security): baseline de policies sem as 14 tabelas apagadas pela 20261013180500 (#4463)
@@ -1226,7 +1229,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `0154234` fix(db): preflight da 20261204150000 — cabeçalho de rollback e pg_temp no search_path (#4447)
 - 2026-12-04 `b589911` ﻿fix(db): revoga escrita de anon nas 56 tabelas de public (P1 do E22) (#4448)
 - 2026-12-04 `5cb72cf` infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)
-- 2026-12-04 `0883c6c` feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

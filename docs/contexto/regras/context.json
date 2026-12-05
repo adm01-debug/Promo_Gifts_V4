@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f2fe5cf05a4b5356388d2495a2d2800e44a53a5a",
+  "sha": "254b09f53b01628bcb2f69798823b17f03825932",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 17:14 UTC",
-  "files_total": 11559,
-  "code_files": 9454,
-  "code_lines": 1342961
+  "generated_at": "2026-12-05 17:33 UTC",
+  "files_total": 11561,
+  "code_files": 9456,
+  "code_lines": 1343338
  },
  "version": "1.3.2",
- "facts_hash": "2a48cde76adb399c",
+ "facts_hash": "19c5a3d958251e26",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3642,
+   ".sql": 3644,
    ".ts": 3250,
    ".tsx": 2071,
    ".mjs": 471,
@@ -49818,6 +49818,16 @@
     "src": "supabase/migrations/20261120180000_restore_quote_comments_scoped_threads.sql"
    },
    {
+    "name": "spot_stock_collect_log_auth_read",
+    "table": "spot_stock_collect_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
     "name": "product_ai_anon_select",
     "table": "product_ai_content",
     "cmd": "SELECT",
@@ -88201,6 +88211,14 @@
     "src": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql"
    },
    {
+    "name": "idx_spot_stock_collect_log_started",
+    "table": "spot_stock_collect_log",
+    "columns": "started_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
     "name": "idx_user_organizations_user",
     "table": "user_organizations",
     "columns": "user_id",
@@ -93855,6 +93873,7 @@
    "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
    "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
    "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql",
+   "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
    "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
@@ -94065,6 +94084,7 @@
    "supabase/rollbacks/20261204233000_rollback.sql",
    "supabase/rollbacks/20261205013000_rollback.sql",
    "supabase/rollbacks/20261205023000_rollback.sql",
+   "supabase/rollbacks/20261205130000_rollback.sql",
    "supabase/rollbacks/20261205150000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
@@ -94668,7 +94688,8 @@
    "stock_movements": "enabled",
    "spot_cf_upload_queue": "enabled",
    "spot_eu_image_diff_queue": "enabled",
-   "_backup_stock_daily_summary_20260618": "enabled"
+   "_backup_stock_daily_summary_20260618": "enabled",
+   "spot_stock_collect_log": "enabled"
   },
   "grants": [
    {
@@ -143538,6 +143559,30 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "spot_stock_collect_log",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_spot_stock_collect_dispatch",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_spot_stock_collect_harvest",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -147473,6 +147518,11 @@
     "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
    },
    {
+    "function": "fn_spot_stock_collect_dispatch",
+    "msg": "fn_spot_stock_collect_dispatch: SPOT_ACCESS_KEY ausente no Vault",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -149706,7 +149756,8 @@
    "function:fn_pipeline_health_monitor": "Monitor de saúde do pipeline de imagens CF. Detecta orphans, inconsistências,\n imagens stuck, swatches duplicados e tokens expirados. Criado em 2026-07-10.",
    "function:fn_super_filtro": "Catálogo principal do storefront (SECURITY DEFINER). fix_version 20260717: ",
    "function:fn_global_search": "Busca global. anon EXECUTE OK (quotes gated por auth.uid() IS NOT NULL). fix_version 20260717_grant_anon_catalog_rpcs_v1. ANTI-REGRESSAO: nao revogar anon.",
-   "function:fn_backfill_queue_reap_stuck": "Rede de segurança de idempotência: reclama linhas de image_backfill_queue travadas em processing, incrementa attempts e desiste (failed) após N tentativas em vez de tentar para sempre. Agendada via pg_cron (incidente 2026-10-13)."
+   "function:fn_backfill_queue_reap_stuck": "Rede de segurança de idempotência: reclama linhas de image_backfill_queue travadas em processing, incrementa attempts e desiste (failed) após N tentativas em vez de tentar para sempre. Agendada via pg_cron (incidente 2026-10-13).",
+   "table:spot_stock_collect_log": "Trilha de auditoria da coleta horaria de estoque SPOT via pg_net. Uma linha por fase (auth, stocks, harvest)."
   },
   "types_file": ""
  },
@@ -163891,8 +163942,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3192,
-   "lines": 235200,
+   "files": 3193,
+   "lines": 235564,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163990,8 +164041,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 211,
-   "lines": 8641,
+   "files": 212,
+   "lines": 8654,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -235125,6 +235176,18 @@
    {
     "file": "supabase/migrations/20261201060001_fix_spot_stock_fast_sync_stale_guard.sql",
     "line": "IF v_bronze_at IS NULL OR v_bronze_at < now() - interval '6 hours' THEN"
+   },
+   {
+    "file": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+    "line": "AND l.started_at > now() - interval '60 minutes'"
+   },
+   {
+    "file": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+    "line": "AND started_at < now() - interval '60 minutes';"
+   },
+   {
+    "file": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+    "line": "AND started_at > now() - interval '30 minutes'"
    },
    {
     "file": "supabase/rollbacks/20260917100000_rollback.sql",
@@ -342387,6 +342450,16 @@
     "src": "supabase/migrations/20261120180000_restore_quote_comments_scoped_threads.sql"
    },
    {
+    "name": "spot_stock_collect_log_auth_read",
+    "table": "spot_stock_collect_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
     "name": "product_ai_anon_select",
     "table": "product_ai_content",
     "cmd": "SELECT",
@@ -368817,6 +368890,11 @@
     "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
    },
    {
+    "function": "fn_spot_stock_collect_dispatch",
+    "msg": "fn_spot_stock_collect_dispatch: SPOT_ACCESS_KEY ausente no Vault",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -380894,6 +380972,7 @@
    "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
    "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
    "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
+   "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -430459,6 +430538,30 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "spot_stock_collect_log",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_spot_stock_collect_dispatch",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_spot_stock_collect_harvest",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
    },
    {
     "kind": "revoke",
@@ -565224,6 +565327,16 @@
    "path": "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql",
    "lines": 88
   },
+  "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql": {
+   "path": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+   "lines": 364,
+   "temporal": [
+    "AND l.started_at > now() - interval '60 minutes'",
+    "AND started_at < now() - interval '60 minutes';",
+    "AND started_at > now() - interval '30 minutes'"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql": {
    "path": "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
    "lines": 119
@@ -566102,6 +566215,10 @@
   "supabase/rollbacks/20261205023000_rollback.sql": {
    "path": "supabase/rollbacks/20261205023000_rollback.sql",
    "lines": 22
+  },
+  "supabase/rollbacks/20261205130000_rollback.sql": {
+   "path": "supabase/rollbacks/20261205130000_rollback.sql",
+   "lines": 13
   },
   "supabase/rollbacks/20261205150000_rollback.sql": {
    "path": "supabase/rollbacks/20261205150000_rollback.sql",
@@ -592331,10 +592448,21 @@
   }
  },
  "git": {
-  "sha": "f2fe5cf05a4b5356388d2495a2d2800e44a53a5a",
+  "sha": "254b09f53b01628bcb2f69798823b17f03825932",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "254b09f",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "feat(estoque): coleta horária do estoque SPOT direto no banco via pg_net (#4461)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+     "supabase/rollbacks/20261205130000_rollback.sql"
+    ]
+   },
    {
     "sha": "f2fe5cf",
     "date": "2026-12-05",
@@ -592687,43 +592815,12 @@
      "src/components/quotes/company-contact/CompanySearchDropdown.tsx",
      "src/components/quotes/company-contact/__tests__/CompanySearchDropdown.degraded.test.tsx"
     ]
-   },
-   {
-    "sha": "1b32f40",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(quotes): alçada máxima de desconto passa a chegar ao app e ao admin (P0 #56) (#4427)",
-    "files": [
-     "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
-     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-     "src/components/quotes/QuoteDiscountOverApprovalButton.tsx",
-     "src/components/quotes/QuoteMissingFieldsPopover.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.amountClamp.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.discountBlocking.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.discountLimit.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.overwrite.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.shipping.test.tsx",
-     "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
-     "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
-     "src/hooks/quotes/__tests__/useSellerDiscountLimits.test.ts",
-     "src/hooks/quotes/discount-approval-guard.ts",
-     "src/hooks/quotes/stale-price-guard.ts",
-     "src/hooks/quotes/useQuoteBuilderState.test.tsx",
-     "src/hooks/quotes/useQuoteBuilderState.ts",
-     "src/hooks/quotes/useSellerDiscountLimits.ts",
-     "src/pages/admin/SellerDiscountLimitRow.tsx",
-     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-     "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
-     "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
-     "src/pages/quotes/QuoteBuilderPage.tsx",
-     "src/pages/quotes/__tests__/QuoteBuilder.freightPlan.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    13
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -592744,6 +592841,14 @@
    [
     "scripts/check-quote-rpc-canonical-readiness.mjs",
     2
+   ],
+   [
+    "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261205130000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
@@ -592791,14 +592896,6 @@
    ],
    [
     "docs/db/BACKUP_CHECKSUMS_2026-12-04.txt",
-    1
-   ],
-   [
-    "docs/db/BACKUP_SCHEMA_ONLY_2026-12-04.sql",
-    1
-   ],
-   [
-    "docs/db/LEDGER_DATA_2026-12-04.sql",
     1
    ]
   ]
