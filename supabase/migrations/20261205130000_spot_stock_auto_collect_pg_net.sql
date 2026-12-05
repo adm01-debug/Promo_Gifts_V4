@@ -35,6 +35,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 1. Trilha de auditoria da coleta
 -- ─────────────────────────────────────────────────────────────────────────────
+-- soft-delete-exempt: trilha de auditoria append-only da coleta SPOT, uma linha por fase de cada ciclo horario. Registro nao e editado nem apagado e a retencao e feita pelo job de limpeza, mesma natureza de spot_health_log.
 CREATE TABLE IF NOT EXISTS public.spot_stock_collect_log (
   id            bigserial PRIMARY KEY,
   started_at    timestamptz NOT NULL DEFAULT now(),
