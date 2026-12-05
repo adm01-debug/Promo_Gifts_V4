@@ -52,5 +52,5 @@ $function$
 CREATE TRIGGER trg_pkc_auto_inherit_material
   BEFORE INSERT OR UPDATE OF component_type_code ON public.product_kit_components
   FOR EACH ROW EXECUTE FUNCTION public.fn_pkc_auto_inherit_material();
-DROP FUNCTION IF EXISTS public.fn_kit_material_reconcile(boolean);
+DROP FUNCTION IF EXISTS public.fn_kit_material_reconcile(boolean, text[]);
 DROP FUNCTION IF EXISTS public.fn_kit_material_resolve(text, uuid);

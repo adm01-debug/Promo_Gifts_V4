@@ -17,7 +17,7 @@
 --      e, se nao achar, a fn_find_material_type_id. Devolve principal + secundario.
 --   2. fn_pkc_auto_inherit_material passa a usar o dicionario ANTES do padrao do
 --      tipo; o gatilho tambem dispara quando o texto `material` muda.
---   3. fn_kit_material_reconcile(p_apply): lista (p_apply=false) ou aplica
+--   3. fn_kit_material_reconcile(p_apply, p_excluir_textos): lista (p_apply=false) ou aplica
 --      (p_apply=true) a correcao nas pecas cujo material ainda e o padrao do tipo
 --      (nao mexe em material escolhido a mao). Aplica no ouro e na prata.
 --      Peca de dois materiais: se o material atual e uma das partes, ele continua
@@ -126,7 +126,8 @@ CREATE TRIGGER trg_pkc_auto_inherit_material
   BEFORE INSERT OR UPDATE OF component_type_code, material ON public.product_kit_components
   FOR EACH ROW EXECUTE FUNCTION public.fn_pkc_auto_inherit_material();
 
-CREATE OR REPLACE FUNCTION public.fn_kit_material_reconcile(p_apply boolean DEFAULT false)
+CREATE OR REPLACE FUNCTION public.fn_kit_material_reconcile(p_apply boolean DEFAULT false,
+                                                            p_excluir_textos text[] DEFAULT NULL)
 RETURNS TABLE(kit_component_id uuid, tipo text, texto text,
               antes text, depois text, antes_secundario text, depois_secundario text)
 LANGUAGE plpgsql
@@ -147,6 +148,8 @@ BEGIN
     CROSS JOIN LATERAL fn_kit_material_resolve(c.material, p.supplier_id) r
    WHERE NOT c.is_packaging
      AND COALESCE(trim(c.material), '') <> ''
+     -- textos cuja traducao ainda depende de entrada nova no dicionario
+     AND NOT (lower(trim(c.material)) = ANY (SELECT lower(trim(t)) FROM unnest(COALESCE(p_excluir_textos, '{}'::text[])) t))
      AND r.material_type_id IS NOT NULL
      -- so pecas que ainda estao com o padrao do tipo (ou sem material)
      AND (c.material_type_id IS NULL OR c.material_type_id = k.default_material_type_id)
@@ -185,19 +188,19 @@ $function$;
 
 -- Funcoes internas: nao expor para o frontend.
 REVOKE ALL ON FUNCTION public.fn_kit_material_resolve(text, uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean, text[]) FROM PUBLIC;
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
     REVOKE ALL ON FUNCTION public.fn_kit_material_resolve(text, uuid) FROM anon;
-    REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean) FROM anon;
+    REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean, text[]) FROM anon;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
     REVOKE ALL ON FUNCTION public.fn_kit_material_resolve(text, uuid) FROM authenticated;
-    REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean) FROM authenticated;
+    REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean, text[]) FROM authenticated;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
     GRANT EXECUTE ON FUNCTION public.fn_kit_material_resolve(text, uuid) TO service_role;
-    GRANT EXECUTE ON FUNCTION public.fn_kit_material_reconcile(boolean) TO service_role;
+    GRANT EXECUTE ON FUNCTION public.fn_kit_material_reconcile(boolean, text[]) TO service_role;
   END IF;
 END $$;
