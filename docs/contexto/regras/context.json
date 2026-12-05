@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "dd507b1b931ab6ba080726325e81a93177a0af12",
+  "sha": "720e242e7a3ac6cfe07773f427b602c19a5bd33d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 11:41 UTC",
-  "files_total": 11552,
+  "generated_at": "2026-12-05 11:55 UTC",
+  "files_total": 11556,
   "code_files": 9451,
   "code_lines": 1342631
  },
@@ -592222,10 +592222,23 @@
   }
  },
  "git": {
-  "sha": "dd507b1b931ab6ba080726325e81a93177a0af12",
+  "sha": "720e242e7a3ac6cfe07773f427b602c19a5bd33d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "720e242",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): revalidação 2026-12-05 do catálogo de pendências (#4459)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/README.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md"
+    ]
+   },
    {
     "sha": "dd507b1",
     "date": "2026-12-05",
@@ -592636,68 +592649,20 @@
      "tests/scripts/cron-failure-check.test.mjs",
      "tests/security/secdef-search-path-safety.test.ts"
     ]
-   },
-   {
-    "sha": "8c560e3",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)",
-    "files": [
-     ".security/lint-0029-allowlist.json",
-     "audit/supabase-reference-catalog.temporary.json",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "scripts/check-migrations-sync-log-gate.mjs",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/functions/manage-users/index.ts",
-     "supabase/migrations/20260916200000_e17_revoke_public_fn_super_filtro.sql",
-     "supabase/migrations/20260916201000_e19_comment_rls_deny_intentional.sql",
-     "supabase/migrations/20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql",
-     "supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql",
-     "supabase/migrations/20261130013904_fn_quote_assert_server_price.sql",
-     "supabase/migrations/20261202033000_fix_kit_quote_assert_server_price_discount_sign.sql",
-     "supabase/migrations/20261202040000_drop_mal_public_select_active.sql",
-     "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
-     "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
-     "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql",
-     "supabase/migrations/20261202154500_fk_auth_users_on_delete.sql",
-     "supabase/rollbacks/20260916200000_rollback.sql",
-     "supabase/rollbacks/20260916201000_rollback.sql",
-     "supabase/rollbacks/20260928212000_rollback.sql",
-     "supabase/rollbacks/20260928213000_rollback.sql",
-     "supabase/rollbacks/20261013180500_rollback.sql",
-     "supabase/rollbacks/20261130011644_rollback.sql",
-     "supabase/rollbacks/20261130013904_rollback.sql",
-     "supabase/rollbacks/20261202033000_rollback.sql",
-     "supabase/rollbacks/20261202040000_rollback.sql",
-     "supabase/rollbacks/20261202134500_rollback.sql",
-     "supabase/rollbacks/20261202143000_rollback.sql",
-     "supabase/rollbacks/20261202144500_rollback.sql",
-     "supabase/rollbacks/20261202154500_rollback.sql",
-     "tests/db/revoke-sessions-twins.test.ts",
-     "tests/scripts/check-migrations-sync-log-gate.test.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    14
+    13
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    5
+    6
    ],
    [
     "scripts/automation.config.json",
     3
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    3
-   ],
-   [
-    ".security/lint-0029-allowlist.json",
-    2
    ],
    [
     "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
@@ -592712,24 +592677,28 @@
     2
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
     "scripts/check-quote-rpc-canonical-readiness.mjs",
     2
    ],
    [
-    "supabase/migrations/20261202134500_fn_quote_assert_server_price_on_update.sql",
+    "docs/coordenacao/conflitos-semanticos.md",
     2
    ],
    [
-    "supabase/migrations/20261202143000_fix_recibos_entrega_storage_policies.sql",
-    2
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/README.md",
+    1
    ],
    [
-    "supabase/rollbacks/20261202143000_rollback.sql",
-    2
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    1
+   ],
+   [
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+    1
+   ],
+   [
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
+    1
    ],
    [
     "docs/db/BACKUP_CHECKSUMS_2026-11-30.txt",
@@ -592757,6 +592726,10 @@
    ],
    [
     "supabase/baseline/20261202161500_event_triggers.json",
+    1
+   ],
+   [
+    "supabase/baseline/20261202161500_ledger_versions.json",
     1
    ]
   ]

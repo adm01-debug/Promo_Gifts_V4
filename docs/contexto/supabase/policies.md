@@ -11,15 +11,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | cf_recon.crawl_run | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT auth.uid() AS uid))` | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 | cf_recon.metric_snapshot | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT auth.uid() AS uid))` | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 | cf_recon.remediation | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT auth.uid() AS uid))` | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
-| public._archive_product_ai_20260626 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| public._archive_product_seo_20260626 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| public._archive_supplier_price_tiers_20260626 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| public._bkp_kcvs_pre_normalize_20260624 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| public._bkp_kit_color_from_name_20260624 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| public._bkp_kit_dims_20260619 | bkp_kit_dims_service_only | ALL | PERMISSIVE | service_role | `true` | `true` |
-| public._bkp_kit_packing_type_20260624 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| public._bkp_kit_pkg_material_20260624 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| public._bkp_orphan_active_variants_20260619 | bkp_orphan_variants_service_only | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public._qa_pct_results | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.access_blocked_log | access_blocked_log_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.access_blocked_log | access_blocked_log_admin_read | SELECT | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
@@ -81,7 +72,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.b2b_collections | b2b_collections_insert | INSERT | PERMISSIVE | authenticated |  | `is_org_owner_or_admin(organization_id)` |
 | public.b2b_collections | b2b_collections_select | SELECT | PERMISSIVE | authenticated | `user_is_org_member(organization_id)` |  |
 | public.b2b_collections | b2b_collections_update | UPDATE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` | `is_org_owner_or_admin(organization_id)` |
-| public.backup_produto_ramo_atividade_20260625 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.binding_colors | ref_select_public | SELECT | PERMISSIVE | public | `true` |  |
 | public.binding_types | ref_select_public | SELECT | PERMISSIVE | public | `true` |  |
 | public.bot_detection_log | Admins can read bot log | SELECT | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
@@ -131,7 +121,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.cf_recon_inflight | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.city_whitelist | city_whitelist_admin_all | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.classify_functions_registry | auth_read_classify_functions_registry | SELECT | PERMISSIVE | authenticated | `true` |  |
-| public.cnpj_backfill_audit | audit_internal_only | ALL | RESTRICTIVE | public | `false` |  |
 | public.collection_item_reactions | Public can view reactions for public collections | SELECT | PERMISSIVE | public | `((EXISTS ( SELECT 1    FROM collections c   WHERE ((c.id = collection_item_reactions.collection_id) AND (c.is_public = true) AND (c.share_token IS NOT NULL) AND ((c.share_expires_at IS NULL) OR (c.share_expires_at > now()))))) OR (EXISTS ( SELECT 1    FROM collections c   WHERE ((c.id = collection_item_reactions.collection_id) AND (c.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |  |
 | public.collection_item_reactions | Service role inserts reactions | INSERT | PERMISSIVE | public |  | `false` |
 | public.collection_items | collection_items_own_delete | DELETE | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM collections   WHERE ((collections.id = collection_items.collection_id) AND (collections.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))` |  |
@@ -237,8 +226,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.discount_approval_requests | dar_update_scope | UPDATE | PERMISSIVE | authenticated | `is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.e2e_cleanup_audit | admins_select_e2e_cleanup_audit | SELECT | PERMISSIVE | authenticated | `has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |  |
 | public.e2e_cleanup_rate_limit | Service role only | ALL | PERMISSIVE | authenticated | `false` | `false` |
-| public.eco_backfill_log_20260625 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| public.eco_date_reconcile_log_20260626 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.eco_material_config | auth_read_eco_material_config | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.eco_material_config | emc_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.eco_material_config | emc_admin_update | UPDATE | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
@@ -413,7 +400,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.material_groups | material_groups_oa_ins | INSERT | PERMISSIVE | authenticated |  | `is_org_owner_or_admin(organization_id)` |
 | public.material_groups | material_groups_oa_upd | UPDATE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` | `is_org_owner_or_admin(organization_id)` |
 | public.material_groups | material_groups_select_own_org | SELECT | PERMISSIVE | public | `user_belongs_to_org(organization_id)` |  |
-| public.material_reconcile_log_20260626 | admin_only | ALL | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.material_types | material_types_public_read | SELECT | PERMISSIVE | anon, authenticated | `true` |  |
 | public.material_types | mt_delete | DELETE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` |  |
 | public.material_types | mt_insert | INSERT | PERMISSIVE | authenticated |  | `is_org_owner_or_admin(organization_id)` |

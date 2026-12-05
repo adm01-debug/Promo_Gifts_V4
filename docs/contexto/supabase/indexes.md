@@ -60,15 +60,6 @@ Uso e tamanho em `stats.md`.
 | prod_audit.test_results | idx_test_results_batch_result | btree | batch, result | não | sim |  |
 | prod_audit.test_results | idx_test_results_severity_fail | btree | severity | não | sim | `(result = 'fail'::text)` |
 | prod_audit.test_results | test_results_pkey | btree | id | sim | sim |  |
-| public._archive_product_ai_20260626 | archive_product_ai_pkey | btree | product_id | sim | sim |  |
-| public._archive_product_seo_20260626 | archive_product_seo_pkey | btree | product_id | sim | sim |  |
-| public._archive_supplier_price_tiers_20260626 | archive_supplier_price_tiers_pkey | btree | id | sim | sim |  |
-| public._bkp_kcvs_pre_normalize_20260624 | bkp_kcvs_pre_normalize_pkey | btree | id | sim | sim |  |
-| public._bkp_kit_color_from_name_20260624 | bkp_kit_color_from_name_pkey | btree | id | sim | sim |  |
-| public._bkp_kit_dims_20260619 | bkp_kit_dims_pkey | btree | id | sim | sim |  |
-| public._bkp_kit_packing_type_20260624 | bkp_kit_packing_type_pkey | btree | id | sim | sim |  |
-| public._bkp_kit_pkg_material_20260624 | bkp_kit_pkg_material_pkey | btree | id | sim | sim |  |
-| public._bkp_orphan_active_variants_20260619 | bkp_orphan_active_variants_pkey | btree | id | sim | sim |  |
 | public._qa_pct_results | _qa_pct_results_pkey | btree | id | sim | sim |  |
 | public.access_blocked_log | access_blocked_log_pkey | btree | id | sim | sim |  |
 | public.access_security_settings | access_security_settings_pkey | btree | id | sim | sim |  |
@@ -138,7 +129,6 @@ Uso e tamanho em `stats.md`.
 | public.b2b_collections | collections_slug_key | btree | slug | sim | sim |  |
 | public.b2b_collections | idx_b2b_collections_created_by | btree | created_by | não | sim |  |
 | public.b2b_collections | idx_b2b_collections_organization_id | btree | organization_id | não | sim |  |
-| public.backup_produto_ramo_atividade_20260625 | backup_produto_ramo_atividade_pkey | btree | id | sim | sim |  |
 | public.binding_colors | binding_colors_code_key | btree | code | sim | sim |  |
 | public.binding_colors | binding_colors_pkey | btree | id | sim | sim |  |
 | public.binding_types | binding_types_code_key | btree | code | sim | sim |  |
@@ -195,7 +185,6 @@ Uso e tamanho em `stats.md`.
 | public.city_whitelist | city_whitelist_unique | btree | city_name, state, country_code | sim | sim |  |
 | public.classify_functions_registry | classify_functions_registry_function_name_key | btree | function_name | sim | sim |  |
 | public.classify_functions_registry | classify_functions_registry_pkey | btree | id | sim | sim |  |
-| public.cnpj_backfill_audit | cnpj_backfill_audit_pkey | btree | id | sim | sim |  |
 | public.collection_item_reactions | collection_item_reactions_pkey | btree | id | sim | sim |  |
 | public.collection_item_reactions | uq_collection_reactions_anon | btree | item_id, anon_id, emoji | sim | sim |  |
 | public.collection_items | collection_items_collection_id_product_id_color_name_key | btree | collection_id, product_id, color_name | sim | sim |  |
@@ -301,8 +290,6 @@ Uso e tamanho em `stats.md`.
 | public.e2e_cleanup_audit | idx_e2e_cleanup_audit_status | btree | status, created_at | não | sim |  |
 | public.e2e_cleanup_audit | idx_e2e_cleanup_audit_user_id | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.e2e_cleanup_rate_limit | e2e_cleanup_rate_limit_pkey | btree | key | sim | sim |  |
-| public.eco_backfill_log_20260625 | eco_backfill_log_20260625_pkey | btree | id | sim | sim |  |
-| public.eco_date_reconcile_log_20260626 | eco_date_reconcile_log_20260626_pkey | btree | product_id | sim | sim |  |
 | public.eco_material_config | eco_material_config_pkey | btree | material_id | sim | sim |  |
 | public.edge_function_invocations | edge_function_invocations_pkey | btree | id | sim | sim |  |
 | public.edge_function_invocations | idx_edge_function_invocations_invoked_by | btree | invoked_by | não | sim |  |
@@ -544,7 +531,6 @@ Uso e tamanho em `stats.md`.
 | public.material_groups | material_groups_organization_id_name_key | btree | organization_id, name | sim | sim |  |
 | public.material_groups | material_groups_organization_id_slug_key | btree | organization_id, slug | sim | sim |  |
 | public.material_groups | material_groups_pkey | btree | id | sim | sim |  |
-| public.material_reconcile_log_20260626 | material_reconcile_log_20260626_pkey | btree | id | sim | sim |  |
 | public.material_types | idx_material_types_group | btree | group_id | não | sim |  |
 | public.material_types | material_types_organization_id_slug_key | btree | organization_id, slug | sim | sim |  |
 | public.material_types | material_types_pkey | btree | id | sim | sim |  |

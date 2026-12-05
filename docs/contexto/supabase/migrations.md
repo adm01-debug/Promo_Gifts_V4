@@ -2893,6 +2893,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261013171953 | [agente2_fase3_rls_alter_policies](migrations/20261013171953_agente2_fase3_rls_alter_policies.sql) | 1 |
 | 20261013172634 | [agente2_fase6_workmem_and_index](migrations/20261013172634_agente2_fase6_workmem_and_index.sql) | 1 |
 | 20261013180000 | [incidente_2026_10_13_drop_trigger_redundante_sync_primary_image_url](migrations/20261013180000_incidente_2026_10_13_drop_trigger_redundante_sync_primary_image_url.sql) | 4 |
+| 20261013180500 | [incidente_2026_10_13_drop_tabelas_backup_vencidas](migrations/20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql) | 14 |
 | 20261015120000 | [reconcilia_oob_incidente_2026_10_13](migrations/20261015120000_reconcilia_oob_incidente_2026_10_13.sql) | 8 |
 | 20261015120500 | [fase3_system_settings_policies](migrations/20261015120500_fase3_system_settings_policies.sql) | 13 |
 | 20261015130000 | [remove_test_agente2_probe](migrations/20261015130000_remove_test_agente2_probe.sql) | 2 |
@@ -3088,3 +3089,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261204150000 | [fn_variant_stock_freshness](migrations/20261204150000_fn_variant_stock_freshness.sql) | 5 |
 | 20261204233000 | [revoke_anon_write_grants_public](migrations/20261204233000_revoke_anon_write_grants_public.sql) | 2 |
 | 20261205013000 | [revoke_anon_exec_fn_variant_stock_freshness](migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql) | 3 |
+| 20261205023000 | [anon_write_grants_telemetria_allowlist](migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql) | 3 |

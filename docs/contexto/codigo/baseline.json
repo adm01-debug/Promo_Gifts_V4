@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dd507b1b931ab6ba080726325e81a93177a0af12",
+  "commit": "720e242e7a3ac6cfe07773f427b602c19a5bd33d",
   "branch": "main",
-  "data_commit": "2026-12-05T08:33:45-03:00",
+  "data_commit": "2026-12-05T11:34:17Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "720e242",
+    "data": "2026-12-05",
+    "assunto": "docs(auditoria): revalidação 2026-12-05 do catálogo de pendências (#4459)"
+   },
    {
     "sha": "dd507b1",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "97671f2",
     "data": "2026-12-04",
     "assunto": "docs(audit): corrige o status de 9 itens P0 conferidos no código e no banco (#4429)"
-   },
-   {
-    "sha": "f90629c",
-    "data": "2026-12-04",
-    "assunto": "fix(quotes): seletor de empresa não mente quando o CRM externo cai (P0 #63) (#4428)"
    }
   ],
-  "arquivos_mudados_7d": 545,
+  "arquivos_mudados_7d": 549,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
@@ -246,12 +246,12 @@
     "mudancas": 10
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     "mudancas": 9
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    "mudancas": 8
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
    },
    {
     "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11620,
+  "arquivos_total": 11624,
   "arquivos_codigo": 5812,
   "linhas_codigo": 1101838,
   "rotas": 143,
@@ -331,7 +331,7 @@
   "testes": 2785,
   "workflows": 91,
   "scripts": 293,
-  "docs_md": 1580
+  "docs_md": 1584
  },
  "por_pasta": {
   ".github/scripts": {

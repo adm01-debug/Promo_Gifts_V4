@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(auditoria): revalidação 2026-12-05 do catálogo de pendências (#4459)",
    "docs(migrations-log): recibo E15 — aplicação de 20261013180500 (#4458)",
    "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47339027041) (#4440)",
    "docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)",
-   "fix(db): documenta INSERT anon de telemetria publica e fecha o gate E22 (#4454)"
+   "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

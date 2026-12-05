@@ -15,15 +15,12 @@
 | public.asia_upload_mapping_id_seq | bigint | 1 | 1 | não | public.asia_upload_mapping.id |
 | public.audit_log_gravacao_id_seq | bigint | 1 | 1 | não | public.audit_log_gravacao.id |
 | public.classify_functions_registry_id_seq | integer | 1 | 1 | não | public.classify_functions_registry.id |
-| public.cnpj_backfill_audit_id_seq | bigint | 1 | 1 | não | public.cnpj_backfill_audit.id |
 | public.cron_watchdog_log_id_seq | bigint | 1 | 1 | não | public.cron_watchdog_log.id |
 | public.db_connection_snapshots_id_seq | bigint | 1 | 1 | não | public.db_connection_snapshots.id |
-| public.eco_backfill_log_20260625_id_seq | bigint | 1 | 1 | não | public.eco_backfill_log_20260625.id |
 | public.import_pipeline_steps_id_seq | integer | 1 | 1 | não | public.import_pipeline_steps.id |
 | public.ingestion_run_log_id_seq | bigint | 1 | 1 | não | public.ingestion_run_log.id |
 | public.kill_switch_hits_id_seq | bigint | 1 | 1 | não | public.kill_switch_hits.id |
 | public.magazine_public_view_events_id_seq | bigint | 1 | 1 | não | public.magazine_public_view_events.id |
-| public.material_reconcile_log_20260626_id_seq | bigint | 1 | 1 | não | public.material_reconcile_log_20260626.id |
 | public.medallion_coverage_snapshots_id_seq | bigint | 1 | 1 | não | public.medallion_coverage_snapshots.id |
 | public.ops_grant_audit_id_seq | bigint | 1 | 1 | não | public.ops_grant_audit.id |
 | public.pipeline_run_log_id_seq | bigint | 1 | 1 | não | public.pipeline_run_log.id |

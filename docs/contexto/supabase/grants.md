@@ -13,19 +13,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | cf_recon.crawl_run | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.metric_snapshot | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.remediation | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._archive_product_ai_20260626 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._archive_product_seo_20260626 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._archive_supplier_price_tiers_20260626 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._bkp_kcvs_pre_normalize_20260624 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._bkp_kit_color_from_name_20260624 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._bkp_kit_dims_20260619 | anon | REFERENCES, TRIGGER |
-| public._bkp_kit_dims_20260619 | authenticated | REFERENCES, TRIGGER |
-| public._bkp_kit_dims_20260619 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._bkp_kit_packing_type_20260624 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._bkp_kit_pkg_material_20260624 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public._bkp_orphan_active_variants_20260619 | anon | REFERENCES, TRIGGER |
-| public._bkp_orphan_active_variants_20260619 | authenticated | REFERENCES, TRIGGER |
-| public._bkp_orphan_active_variants_20260619 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public._qa_pct_results | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.access_blocked_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.access_blocked_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -79,7 +66,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.b2b_collection_products | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.b2b_collections | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.b2b_collections | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.backup_produto_ramo_atividade_20260625 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.bi_quotes_summary | authenticated | SELECT |
 | public.bi_quotes_summary | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.binding_colors | anon | REFERENCES, TRIGGER |
@@ -127,8 +113,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.city_whitelist | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.classify_functions_registry | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.classify_functions_registry | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.cnpj_backfill_audit | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.cnpj_backfill_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.collection_item_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.collection_item_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.collection_items | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -211,10 +195,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.e2e_cleanup_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.e2e_cleanup_rate_limit | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.e2e_cleanup_rate_limit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.eco_backfill_log_20260625 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.eco_backfill_log_20260625 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.eco_date_reconcile_log_20260626 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.eco_date_reconcile_log_20260626 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.eco_material_config | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.eco_material_config | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.edge_function_invocations | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -366,8 +346,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.material_equivalences | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.material_groups | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.material_groups | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.material_reconcile_log_20260626 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.material_reconcile_log_20260626 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.material_types | anon | SELECT |
 | public.material_types | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.material_types | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1347,18 +1325,12 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.classify_functions_registry_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.classify_functions_registry_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.classify_functions_registry_id_seq | service_role | USAGE, SELECT, UPDATE |
-| public.cnpj_backfill_audit_id_seq | anon | USAGE, SELECT, UPDATE |
-| public.cnpj_backfill_audit_id_seq | authenticated | USAGE, SELECT, UPDATE |
-| public.cnpj_backfill_audit_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.cron_watchdog_log_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.cron_watchdog_log_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.cron_watchdog_log_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.db_connection_snapshots_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.db_connection_snapshots_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.db_connection_snapshots_id_seq | service_role | USAGE, SELECT, UPDATE |
-| public.eco_backfill_log_20260625_id_seq | anon | USAGE, SELECT, UPDATE |
-| public.eco_backfill_log_20260625_id_seq | authenticated | USAGE, SELECT, UPDATE |
-| public.eco_backfill_log_20260625_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.import_pipeline_steps_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.import_pipeline_steps_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.import_pipeline_steps_id_seq | service_role | USAGE, SELECT, UPDATE |
@@ -1371,9 +1343,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.magazine_public_view_events_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.magazine_public_view_events_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.magazine_public_view_events_id_seq | service_role | USAGE, SELECT, UPDATE |
-| public.material_reconcile_log_20260626_id_seq | anon | USAGE, SELECT, UPDATE |
-| public.material_reconcile_log_20260626_id_seq | authenticated | USAGE, SELECT, UPDATE |
-| public.material_reconcile_log_20260626_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.medallion_coverage_snapshots_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.medallion_coverage_snapshots_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.medallion_coverage_snapshots_id_seq | service_role | USAGE, SELECT, UPDATE |

@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (5320)",
    "SQL (3640)",
-   "Markdown (1580)",
+   "Markdown (1584)",
    "JavaScript (478)",
    "JSON (148)",
    "YAML (119)",
@@ -4354,7 +4354,7 @@
   },
   {
    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28",
-   "arquivos_md": 60
+   "arquivos_md": 64
   },
   {
    "pasta": "docs/agentes",
