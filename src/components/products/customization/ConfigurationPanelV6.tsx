@@ -17,6 +17,7 @@ import {
   Trash2,
   ChevronDown,
   ChevronUp,
+  Info,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,7 +25,11 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useCustomizationPriceReactive } from '@/hooks/simulation';
-import type { TechniqueOption, CustomizationPriceResponseV6 } from '@/types/customization';
+import {
+  MENSAGEM_A_CONFIRMAR,
+  type TechniqueOption,
+  type CustomizationPriceResponseV6,
+} from '@/types/customization';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCustomizationCollapsePrefs } from '@/hooks/customization/useCustomizationCollapsePrefs';
 import { formatEngravingTitle } from '@/lib/customization/format-engraving-title';
@@ -132,8 +137,14 @@ export function ConfigurationPanelV6({
   }, [technique, larguraNum, alturaNum]);
 
   // Preview reativo apenas — inserção no orçamento ocorre via botão "Confirmar".
-  const { price, loading, error } = useCustomizationPriceReactive(
-    technique.technique_id,
+  // Técnica de tabela desligada (a_confirmar) não tem preço: nem chama a RPC.
+  const {
+    price,
+    loading,
+    error,
+    aConfirmar: precoAConfirmar,
+  } = useCustomizationPriceReactive(
+    technique.a_confirmar ? null : technique.technique_id,
     quantity,
     technique.cobra_por_cor ? numCores : 1,
     technique.usa_dimensao ? larguraNum : null,
@@ -155,6 +166,9 @@ export function ConfigurationPanelV6({
       colors: technique.cobra_por_cor ? numCores : undefined,
     });
   }, [larguraNum, alturaNum, numCores, technique.usa_dimensao, technique.cobra_por_cor]);
+
+  // Sem preço: a produção confirma. Mesmo comportamento de "sem preço" (não entra no orçamento).
+  const aConfirmar = !!technique.a_confirmar || !!precoAConfirmar;
 
   const canConfirm = !!price && !loading && !error && !dimensionError;
 
@@ -394,8 +408,20 @@ export function ConfigurationPanelV6({
                 </div>
               )}
 
+              {/* Tabela de preço desligada — aviso neutro, sem preço */}
+              {aConfirmar && !loading && (
+                <div
+                  className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-[12px] text-foreground"
+                  data-testid="customization-a-confirmar"
+                  aria-live="polite"
+                >
+                  <Info className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden />
+                  {MENSAGEM_A_CONFIRMAR}
+                </div>
+              )}
+
               {/* Error */}
-              {error && !loading && (
+              {error && !loading && !aConfirmar && (
                 <div className="flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
                   <AlertCircle className="h-3.5 w-3.5" />
                   {error}
@@ -456,7 +482,7 @@ export function ConfigurationPanelV6({
               )}
 
               {/* Waiting for inputs */}
-              {!price && !loading && !error && (
+              {!price && !loading && !error && !aConfirmar && (
                 <div className="rounded-lg bg-muted/30 p-3 text-center text-xs text-muted-foreground">
                   {technique.usa_dimensao && (larguraNum <= 0 || alturaNum <= 0)
                     ? 'Preencha largura e altura para calcular o preço'
@@ -471,7 +497,11 @@ export function ConfigurationPanelV6({
                     <AlertCircle className="h-3.5 w-3.5" />
                     <span>
                       {dimensionError ||
-                        (error ? 'Erro ao calcular preço' : 'Aguarde o cálculo do preço')}
+                        (aConfirmar
+                          ? MENSAGEM_A_CONFIRMAR
+                          : error
+                            ? 'Erro ao calcular preço'
+                            : 'Aguarde o cálculo do preço')}
                     </span>
                   </div>
                 )}
