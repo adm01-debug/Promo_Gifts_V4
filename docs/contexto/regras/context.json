@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "720e242e7a3ac6cfe07773f427b602c19a5bd33d",
+  "sha": "bc06f7a4ef700da683fee90eef9af13644161d06",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 11:55 UTC",
+  "generated_at": "2026-12-05 16:28 UTC",
   "files_total": 11556,
   "code_files": 9451,
-  "code_lines": 1342631
+  "code_lines": 1342686
  },
  "version": "1.3.2",
- "facts_hash": "0024b21e224fa835",
+ "facts_hash": "745db32cc6ce7eaa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161755,7 +161755,7 @@
   {
    "module": "scripts",
    "files": 310,
-   "lines": 68472,
+   "lines": 68501,
    "tables": [
     "a",
     "b",
@@ -164147,7 +164147,7 @@
   {
    "module": "tests",
    "files": 1130,
-   "lines": 181801,
+   "lines": 181827,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -325024,6 +325024,14 @@
    },
    {
     "file": "tests/scripts/drift-baseline.test.mjs",
+    "name": "remove do replay os DROP TABLE das tabelas que o baseline ainda recria"
+   },
+   {
+    "file": "tests/scripts/drift-baseline.test.mjs",
+    "name": "falha fechado se a migration do incidente mudar e não tiver exatamente 14 DROP TABLE"
+   },
+   {
+    "file": "tests/scripts/drift-baseline.test.mjs",
     "name": "neutraliza só a checagem de ACL da extensão gerida pela plataforma no replay"
    },
    {
@@ -325281,14 +325289,6 @@
    {
     "file": "tests/scripts/drift-baseline.test.mjs",
     "name": "recusa dump vazio ou curto e aceita um dump com tabelas"
-   },
-   {
-    "file": "tests/scripts/drift-baseline.test.mjs",
-    "name": "export-schema-snapshot — credenciais presentes e CLI ausente"
-   },
-   {
-    "file": "tests/scripts/drift-baseline.test.mjs",
-    "name": "com token (schedule/dispatch) sai com erro em vez de verde sem dump"
    },
    {
     "file": "tests/scripts/e2e-cart-artifact-safety.test.mjs",
@@ -463976,7 +463976,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "path": "scripts/drift-baseline.mjs",
-   "lines": 1850,
+   "lines": 1879,
    "exports": [
     "const BASELINE_DIR",
     "const BASELINE_NAME_RE",
@@ -587154,7 +587154,7 @@
   },
   "tests/scripts/drift-baseline.test.mjs": {
    "path": "tests/scripts/drift-baseline.test.mjs",
-   "lines": 1564,
+   "lines": 1590,
    "is_test": true,
    "params": [
     {
@@ -587193,6 +587193,8 @@
     "aceita a migration real da #4093 (1 índice CONCURRENTLY) no replay do shadow",
     "remove CONCURRENTLY dos 48 DROP INDEX do PERF-005 no replay do shadow",
     "falha fechado se o PERF-005 mudar e não tiver exatamente 48 DROP INDEX",
+    "remove do replay os DROP TABLE das tabelas que o baseline ainda recria",
+    "falha fechado se a migration do incidente mudar e não tiver exatamente 14 DROP TABLE",
     "neutraliza só a checagem de ACL da extensão gerida pela plataforma no replay",
     "não neutraliza a v4 do tripwire, que registra a mesma checagem sem abortar",
     "falha fechado se a migration do caveat não tiver exatamente uma checagem de ACL",
@@ -587257,9 +587259,7 @@
     "acha chave secreta nova do Supabase, URL de banco com senha, Slack, Google e PASSWORD literal",
     "não acusa chave publicável, URL sem senha nem a palavra password em nome de objeto",
     "looksLikeSchemaDump",
-    "recusa dump vazio ou curto e aceita um dump com tabelas",
-    "export-schema-snapshot — credenciais presentes e CLI ausente",
-    "com token (schedule/dispatch) sai com erro em vez de verde sem dump"
+    "recusa dump vazio ou curto e aceita um dump com tabelas"
    ],
    "uses_service_role": true
   },
@@ -592222,10 +592222,30 @@
   }
  },
  "git": {
-  "sha": "720e242e7a3ac6cfe07773f427b602c19a5bd33d",
+  "sha": "bc06f7a4ef700da683fee90eef9af13644161d06",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "bc06f7a",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(db): replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 (#4468)",
+    "files": [
+     "scripts/drift-baseline.mjs",
+     "supabase/baseline/drift-allowlist.txt",
+     "tests/scripts/drift-baseline.test.mjs"
+    ]
+   },
+   {
+    "sha": "bd76b02",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(security): baseline de policies sem as 14 tabelas apagadas pela 20261013180500 (#4463)",
+    "files": [
+     ".security/policies-baseline.json"
+    ]
+   },
    {
     "sha": "720e242",
     "date": "2026-12-05",
@@ -592587,82 +592607,20 @@
      "scripts/automation.config.json",
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "da274d9",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "chore(db): integra os 7 PRs do bloco de 2026-12-02 num unico diff (log + eslint) (#4420)",
-    "files": [
-     "docs/coordenacao/conflitos-semanticos.md",
-     "src/components/security/GeoBlockingManager.tsx",
-     "src/hooks/admin/useGeoBlocking.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261111222500_fix_touch_seller_cart_secdef.sql",
-     "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
-     "supabase/migrations/20261202160300_revoke_anon_execute_kit_maker_fns.sql",
-     "supabase/migrations/20261202160500_mcp_key_auto_revoke_trigger_user_roles.sql",
-     "supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql",
-     "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
-     "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
-     "supabase/rollbacks/20261202160200_rollback.sql",
-     "supabase/rollbacks/20261202160300_rollback.sql",
-     "supabase/rollbacks/20261202160500_rollback.sql",
-     "supabase/rollbacks/20261202160600_rollback.sql",
-     "supabase/rollbacks/20261202160700_rollback.sql",
-     "supabase/rollbacks/20261202161500_rollback.sql"
-    ]
-   },
-   {
-    "sha": "3d44b91",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)",
-    "files": [
-     ".github/actions-policy.json",
-     ".github/workflows/ci-security-drift.yml",
-     ".github/workflows/cron-failure-report.yml",
-     ".github/workflows/required-checks-guard.yml",
-     ".github/workflows/static-checks.yml",
-     "docs/ci/SEGREDOS.md",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md",
-     "e2e/reporters/redact-secrets.ts",
-     "package.json",
-     "playwright.config.ts",
-     "scripts/automation.config.json",
-     "scripts/check-actions-policy.mjs",
-     "scripts/check-secdef-search-path-safety.mjs",
-     "scripts/cron-failure-check.mjs",
-     "src/hooks/auth/useStepUpAuth.ts",
-     "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx",
-     "src/pages/kit-builder/useKitBuilderQuote.ts",
-     "src/pages/quotes/QuotesKanbanPage.tsx",
-     "src/pages/quotes/__tests__/QuotesKanbanPage.error.test.tsx",
-     "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
-     "supabase/functions/send-transactional-email/index.ts",
-     "supabase/functions/step-up-verify/index.ts",
-     "tests/config/playwright-trace-secrets.test.ts",
-     "tests/config/redact-secrets-reporter.test.ts",
-     "tests/contracts/step-up-otp-email.contract.test.ts",
-     "tests/scripts/check-actions-policy.test.mjs",
-     "tests/scripts/cron-failure-check.test.mjs",
-     "tests/security/secdef-search-path-safety.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
+    12
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     6
    ],
    [
-    "scripts/automation.config.json",
-    3
+    ".security/policies-baseline.json",
+    2
    ],
    [
     "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
@@ -592673,7 +592631,7 @@
     2
    ],
    [
-    "package.json",
+    "scripts/automation.config.json",
     2
    ],
    [
@@ -592681,8 +592639,16 @@
     2
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
-    2
+    "scripts/drift-baseline.mjs",
+    1
+   ],
+   [
+    "supabase/baseline/drift-allowlist.txt",
+    1
+   ],
+   [
+    "tests/scripts/drift-baseline.test.mjs",
+    1
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/README.md",
@@ -592722,14 +592688,6 @@
    ],
    [
     "supabase/baseline/20261202161500_cron_jobs.json",
-    1
-   ],
-   [
-    "supabase/baseline/20261202161500_event_triggers.json",
-    1
-   ],
-   [
-    "supabase/baseline/20261202161500_ledger_versions.json",
     1
    ]
   ]

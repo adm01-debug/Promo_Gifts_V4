@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `720e242e7a3ac6cfe07773f427b602c19a5bd33d` (2026-12-05T11:34:17Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bc06f7a4ef700da683fee90eef9af13644161d06` (2026-12-05T13:19:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11624 |
 | arquivos_codigo | 5812 |
-| linhas_codigo | 1101838 |
+| linhas_codigo | 1101893 |
 | rotas | 143 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -601,8 +601,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52690 nós · 89196 arestas · 2937 comunidades · grafo do commit `720e242e`
-- comunidades maiores: ref_hooks (862), ref_components (792), vitest (689), react (590), @tanstack/react-query (489), ref_node_child_process (482), ref_types (396), ref_integrations (394), sonner (359), test-base.ts (357), ref_utils (351), ref_node_fs (343)
+- 52691 nós · 89198 arestas · 2945 comunidades · grafo do commit `bc06f7a4`
+- comunidades maiores: vitest (1007), ref_components (909), ref_integrations (679), ref_node_child_process (553), @tanstack/react-query (458), ref_hooks (450), react-router-dom (413), ref_types (379), ref_node_fs (375), sonner (364), gotoAndSettle (351), react (338)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -614,13 +614,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/coordenacao/conflitos-semanticos.md (13)
 - audit/supabase-reference-catalog.temporary.json (12)
 - docs/qa/05-PROGRESSO.md (11)
-- scripts/drift-baseline.mjs (10)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (10)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (10)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (10)
-- tests/scripts/drift-baseline.test.mjs (10)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (9)
 - scripts/automation.config.json (9)
+- scripts/drift-baseline.mjs (9)
+- tests/scripts/drift-baseline.test.mjs (9)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
 
 ## Workflows
@@ -1212,6 +1212,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-05 `bc06f7a` fix(db): replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 (#4468)
+- 2026-12-05 `bd76b02` fix(security): baseline de policies sem as 14 tabelas apagadas pela 20261013180500 (#4463)
 - 2026-12-05 `720e242` docs(auditoria): revalidação 2026-12-05 do catálogo de pendências (#4459)
 - 2026-12-05 `dd507b1` docs(migrations-log): recibo E15 — aplicação de 20261013180500 (#4458)
 - 2026-12-05 `b1917a1` chore(schema-snapshot): snapshot semanal 2026-W49 (run 47339027041) (#4440)
@@ -1225,8 +1227,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `5cb72cf` infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)
 - 2026-12-04 `0883c6c` feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)
 - 2026-12-04 `0fba7b1` infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)
-- 2026-12-04 `8d92c2b` docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)
-- 2026-12-04 `9d5ea95` fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

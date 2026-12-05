@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 (#4468)",
+   "fix(security): baseline de policies sem as 14 tabelas apagadas pela 20261013180500 (#4463)",
    "docs(auditoria): revalidação 2026-12-05 do catálogo de pendências (#4459)",
    "docs(migrations-log): recibo E15 — aplicação de 20261013180500 (#4458)",
-   "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47339027041) (#4440)",
-   "docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)"
+   "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47339027041) (#4440)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

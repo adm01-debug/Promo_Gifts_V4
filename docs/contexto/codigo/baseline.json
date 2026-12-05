@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "720e242e7a3ac6cfe07773f427b602c19a5bd33d",
+  "commit": "bc06f7a4ef700da683fee90eef9af13644161d06",
   "branch": "main",
-  "data_commit": "2026-12-05T11:34:17Z",
+  "data_commit": "2026-12-05T13:19:13-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "bc06f7a",
+    "data": "2026-12-05",
+    "assunto": "fix(db): replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 (#4468)"
+   },
+   {
+    "sha": "bd76b02",
+    "data": "2026-12-05",
+    "assunto": "fix(security): baseline de policies sem as 14 tabelas apagadas pela 20261013180500 (#4463)"
+   },
    {
     "sha": "720e242",
     "data": "2026-12-05",
@@ -121,19 +131,9 @@
     "sha": "86b1be2",
     "data": "2026-12-04",
     "assunto": "test(p0): exercita o handler real de full-op-diagnostics (#4431)"
-   },
-   {
-    "sha": "1a3a5fb",
-    "data": "2026-12-04",
-    "assunto": "feat(edge-fn): retry com backoff + jitter em 5xx/timeout das chamadas externas (#4430)"
-   },
-   {
-    "sha": "97671f2",
-    "data": "2026-12-04",
-    "assunto": "docs(audit): corrige o status de 9 itens P0 conferidos no código e no banco (#4429)"
    }
   ],
-  "arquivos_mudados_7d": 549,
+  "arquivos_mudados_7d": 550,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -226,10 +226,6 @@
     "mudancas": 11
    },
    {
-    "arquivo": "scripts/drift-baseline.mjs",
-    "mudancas": 10
-   },
-   {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
     "mudancas": 10
    },
@@ -242,15 +238,19 @@
     "mudancas": 10
    },
    {
-    "arquivo": "tests/scripts/drift-baseline.test.mjs",
-    "mudancas": 10
-   },
-   {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     "mudancas": 9
    },
    {
     "arquivo": "scripts/automation.config.json",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "scripts/drift-baseline.mjs",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 9
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11624,
   "arquivos_codigo": 5812,
-  "linhas_codigo": 1101838,
+  "linhas_codigo": 1101893,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1568,7 +1568,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 1850
+   "linhas": 1879
   },
   "scripts/dry-run-migration-draft.mjs": {
    "arquivos": 1,
@@ -2244,7 +2244,7 @@
   },
   "tests/scripts": {
    "arquivos": 188,
-   "linhas": 31140
+   "linhas": 31166
   },
   "tests/search": {
    "arquivos": 1,
@@ -2374,7 +2374,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linhas": 1850
+   "linhas": 1879
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -2758,7 +2758,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linha": 823,
+   "linha": 852,
    "tipo": "TODO",
    "texto": "objeto (ex.: `.*`, `^create table`, `public`)."
   },
