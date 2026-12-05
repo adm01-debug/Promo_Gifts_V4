@@ -28,7 +28,9 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.tecnicas_gravacao WHERE codigo = 'JATO_AREIA') THEN
     RAISE EXCEPTION 'JATO_AREIA nao foi criada';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.tabela_preco_gravacao_oficial
+  -- So confere onde a tabela existe: o replay do E40 roda sobre um banco so com schema.
+  IF EXISTS (SELECT 1 FROM public.tabela_preco_gravacao_oficial WHERE codigo = 'UVDIG-PL-02')
+     AND NOT EXISTS (SELECT 1 FROM public.tabela_preco_gravacao_oficial
                   WHERE codigo = 'UVDIG-PL-02' AND opcoes_modificadores->'materiais_aplicaveis' ? 'papel') THEN
     RAISE EXCEPTION 'UVDIG-PL-02 nao recebeu papel';
   END IF;
