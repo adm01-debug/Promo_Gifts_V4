@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5cb72cfdec069ed8659b88e2f201b0bdc46c65ef",
+  "sha": "b589911a251e57a3a01e8b4a435f20ec875b1c1b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-04 22:48 UTC",
-  "files_total": 11544,
-  "code_files": 9445,
-  "code_lines": 1342123
+  "generated_at": "2026-12-04 23:57 UTC",
+  "files_total": 11546,
+  "code_files": 9447,
+  "code_lines": 1342262
  },
  "version": "1.3.2",
- "facts_hash": "2bc4b6bba9c914ab",
+ "facts_hash": "cd6b02493fac63b3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3634,
+   ".sql": 3636,
    ".ts": 3249,
    ".tsx": 2071,
    ".mjs": 471,
@@ -93771,6 +93771,7 @@
    "supabase/migrations/20261202161500_seed_security_settings_geo_blocking.sql",
    "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
    "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
+   "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93977,6 +93978,7 @@
    "supabase/rollbacks/20261202161500_rollback.sql",
    "supabase/rollbacks/20261203190000_rollback.sql",
    "supabase/rollbacks/20261204150000_rollback.sql",
+   "supabase/rollbacks/20261204233000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -163689,8 +163691,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3188,
-   "lines": 234837,
+   "files": 3189,
+   "lines": 234949,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163788,8 +163790,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 207,
-   "lines": 8503,
+   "files": 208,
+   "lines": 8530,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -564756,6 +564758,10 @@
    "lines": 66,
    "uses_service_role": true
   },
+  "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql": {
+   "path": "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
+   "lines": 112
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -565617,6 +565623,10 @@
   "supabase/rollbacks/20261204150000_rollback.sql": {
    "path": "supabase/rollbacks/20261204150000_rollback.sql",
    "lines": 4
+  },
+  "supabase/rollbacks/20261204233000_rollback.sql": {
+   "path": "supabase/rollbacks/20261204233000_rollback.sql",
+   "lines": 27
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -591817,10 +591827,21 @@
   }
  },
  "git": {
-  "sha": "5cb72cfdec069ed8659b88e2f201b0bdc46c65ef",
+  "sha": "b589911a251e57a3a01e8b4a435f20ec875b1c1b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b589911",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "﻿fix(db): revoga escrita de anon nas 56 tabelas de public (P1 do E22) (#4448)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
+     "supabase/rollbacks/20261204233000_rollback.sql"
+    ]
+   },
    {
     "sha": "5cb72cf",
     "date": "2026-12-04",
@@ -592340,21 +592361,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "42bf05b",
-    "date": "2026-12-03",
-    "author": "github-actions[bot]",
-    "subject": "chore: ratchet semanal — baselines melhoraram (#4264)",
-    "files": [
-     "bundle-size-baseline.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    8
    ],
    [
     "package.json",

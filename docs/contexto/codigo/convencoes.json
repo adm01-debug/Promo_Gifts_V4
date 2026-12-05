@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): revoga escrita de anon nas 56 tabelas de public (P1 do E22) (#4448)",
    "infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)",
    "feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)",
    "infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)",
-   "docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)",
-   "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)"
+   "docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

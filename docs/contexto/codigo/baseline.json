@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5cb72cfdec069ed8659b88e2f201b0bdc46c65ef",
+  "commit": "b589911a251e57a3a01e8b4a435f20ec875b1c1b",
   "branch": "main",
-  "data_commit": "2026-12-04T19:30:06-03:00",
+  "data_commit": "2026-12-04T20:55:52-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b589911",
+    "data": "2026-12-04",
+    "assunto": "﻿fix(db): revoga escrita de anon nas 56 tabelas de public (P1 do E22) (#4448)"
+   },
    {
     "sha": "5cb72cf",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "46a7311",
     "data": "2026-12-03",
     "assunto": "chore: inventário do estado real 2026-W49 (#4275)"
-   },
-   {
-    "sha": "9bffa3f",
-    "data": "2026-12-03",
-    "assunto": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.3 to 4.39.5 (#4269)"
    }
   ],
-  "arquivos_mudados_7d": 527,
+  "arquivos_mudados_7d": 529,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 117
+    "mudancas": 118
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 117
+    "mudancas": 118
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11612,
+  "arquivos_total": 11614,
   "arquivos_codigo": 5812,
   "linhas_codigo": 1101672,
   "rotas": 143,
@@ -326,7 +326,7 @@
   "hooks": 659,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3189,
+  "migrations": 3190,
   "cron_jobs": 122,
   "testes": 2785,
   "workflows": 91,
