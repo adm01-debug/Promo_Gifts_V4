@@ -13,9 +13,10 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          echo "== teams =="
-          curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v2/teams?limit=20" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);for(const t of (j.teams||[]))console.log(t.id,'|',t.slug,'|',t.name)}catch(e){console.log(s.slice(0,400))}})"
-          echo "== projects (no team) =="
-          curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects?limit=20" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);for(const p of (j.projects||[]))console.log(p.id,'|',p.name,'|',p.accountId)}catch(e){console.log(s.slice(0,400))}})"
-          echo "== deployments prod (no team, project by name) =="
-          curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v6/deployments?limit=10&target=production" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);for(const x of (j.deployments||[]))console.log(x.uid,x.state,x.target,x.created,((x.meta||{}).githubCommitSha||'').slice(0,9))}catch(e){console.log(s.slice(0,400))}})"
+          set -x
+          echo "--- teams ---"
+          curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v2/teams?limit=20" | tee /tmp/teams.json | head -c 2000
+          echo
+          echo "--- projects ---"
+          curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v9/projects?limit=20" | tee /tmp/projects.json | head -c 2000
+          echo
