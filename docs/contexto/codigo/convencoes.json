@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47339027041) (#4440)",
    "docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)",
    "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)",
    "fix(db): documenta INSERT anon de telemetria publica e fecha o gate E22 (#4454)",
-   "fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)",
-   "fix(security,ci): allowlist lint-0029 e excecao ao advisory de glob/rimraf (E208) (#4451)"
+   "fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

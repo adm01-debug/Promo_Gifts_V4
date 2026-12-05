@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b9c53635fe` · branch `main` · 2026-12-05 04:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b1917a1241` · branch `main` · 2026-12-05 04:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -211,6 +211,7 @@
 | `magazine_public_view_events_2026_12` | enabled | — | — | — | — |
 | `magazine_public_view_events_2027_01` | enabled | — | — | — | — |
 | `magazine_public_view_events_2027_02` | enabled | — | — | — | — |
+| `magazine_public_view_events_2027_03` | enabled | — | — | — | — |
 | `magazine_public_view_events_default` | enabled | — | — | — | — |
 | `magazine_reader_state` | enabled | anon, authenticated: true<br>authenticated: user_id = (SELECT auth.uid()) | anon, authenticated: magazine_token IS NOT NULL AND viewer_fingerprint IS NOT NULL AND cardinality(bookmarks) <= 500 AND last_page_index >=  | anon, authenticated: true | — |
 | `magazine_templates` | enabled | authenticated: owner_id = auth.uid()<br>authenticated: shared_in_org = true AND organization_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organ<br>authenticated: owner_id = (SELECT auth.uid())<br>authenticated: shared_in_org = true AND organization_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organ | authenticated: owner_id = auth.uid()<br>authenticated: owner_id = (SELECT auth.uid()) | authenticated: owner_id = auth.uid()<br>authenticated: owner_id = (SELECT auth.uid()) | authenticated: owner_id = auth.uid()<br>authenticated: owner_id = (SELECT auth.uid()) |
@@ -281,7 +282,7 @@
 | `pipeline_known_issues` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
 | `pipeline_run_log` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
 | `point_transactions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `price_history` | enabled | public: ("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SE | — | — | — |
+| `price_history` | enabled | — | — | — | — |
 | `print_area_techniques` | enabled | — | — | — | — |
 | `prod_audit.category_keywords` | enabled | — | — | — | — |
 | `prod_audit.category_suggestions` | enabled | — | — | — | — |
@@ -322,8 +323,7 @@
 | `product_price_freshness_overrides` | enabled | — | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) |
 | `product_print_positions` | enabled | public: true | — | — | — |
 | `product_properties` | enabled | anon: public.fn_product_active_for_rls(product_id) | — | — | — |
-| `product_qa_image_alerts` | enabled | authenticated: true<br>authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) |
-| … +195 linhas — lista completa em `context.json` | | | | | |
+| … +196 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
@@ -331,7 +331,7 @@
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
-- `docs/db/LEDGER_DATA_2026-11-30.sql`
+- `docs/db/LEDGER_DATA_2026-12-04.sql`
 - `docs/db/proposals/20260922210000_create_quote_lineage.sql`
 - `docs/db/proposals/20260922211000_update_quote_lineage_lock.sql`
 - `docs/promo-champions/migration-helpers.sql`
@@ -1154,7 +1154,7 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role | select, insert, update, delete, references, trigger, truncate | `v_products_public` |
 | grant | service_role, authenticated | execute | `record_mcp_access_violation`, `fn_sm_pipeline_health`, `fn_expire_novelties`, `fn_check_schema_signature_drift` |
 | grant | service_role, postgres | execute | `increment_webhook_stats` |
-| revoke | PUBLIC | all | `classification_audit.apply_high_confidence_suggestions`, `_can_act_on_behalf_of_others`, `_get_user_primary_role`, `acquire_ai_quota`, `admin_active_sessions`, `admin_execute_role_migration_batch`, `admin_revoke_user_sessions`, `apply_transform`, `assert_quote_discount_integrity`, `audit_mcp_api_keys_changes`, `audit_mcp_key_insert`, `audit_mcp_key_revoke`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix` … +4040 |
+| revoke | PUBLIC | all | `classification_audit.apply_high_confidence_suggestions`, `_can_act_on_behalf_of_others`, `_get_user_primary_role`, `acquire_ai_quota`, `admin_active_sessions`, `admin_execute_role_migration_batch`, `admin_revoke_user_sessions`, `apply_transform`, `assert_quote_discount_integrity`, `audit_mcp_api_keys_changes`, `audit_mcp_key_insert`, `audit_mcp_key_revoke`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix` … +4052 |
 | revoke | PUBLIC | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `get_edge_function_secret`, `create_organization_with_owner`, `get_quote_token_by_value`, `submit_quote_response`, `get_public_schema_signatures`, `public`, `check_webhook_dedup`, `process_notifications_queue`, `process_notifications_queue`, `process_notifications_queue` … +43 |
 | revoke | PUBLIC | insert, update, delete, truncate, trigger, references | `anon_catalog_grant_audit_log`, `anon_catalog_grant_audit_log` |
 | revoke | PUBLIC | select | `vw_product_availability`, `extensions.pg_stat_statements`, `extensions.pg_stat_statements_info` |
@@ -1243,6 +1243,7 @@ Middleware matcher (Next.js): nenhum
 | `integration_credentials` | RLS ligado sem nenhuma política → só service_role acessa |  |
 | `magic_up_generations` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useMagicUpGeneration.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpState.ts`<br>`src/components/search/useGlobalSearch.ts`<br>`src/hooks/intelligence/useMagicUpGeneration.ts`<br>… +1 |
 | `mockup_drafts` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useMockupDraft.ts`<br>`src/hooks/mockup/useMockupDraft.ts` |
+| `price_history` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/compare/HistoricalPriceOverlay.tsx`<br>`src/components/compare/PriceSparkline.tsx`<br>`src/hooks/products/usePriceHistory.ts` |
 | `print_area_techniques` | RLS ligado sem nenhuma política → só service_role acessa | `src/services/productionLeadTimeService.ts` |
 | `product_commemorative_dates` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts` |
 | `product_materials` | RLS ligado sem nenhuma política → só service_role acessa |  |

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b9c53635fee21c2d2c52bdada6494d88ef68a518` (2026-12-05T01:22:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b1917a124193b7ed5a9edc252d6a5d34396ded7d` (2026-12-05T01:37:40-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5320), SQL (3640), Markdown (1580), JavaScript (478), JSON (146), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5320), SQL (3640), Markdown (1580), JavaScript (478), JSON (148), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11618 |
+| arquivos_total | 11620 |
 | arquivos_codigo | 5812 |
 | linhas_codigo | 1101838 |
 | rotas | 143 |
@@ -601,13 +601,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52504 nós · 88992 arestas · 2977 comunidades · grafo do commit `b9c53635`
+- 52504 nós · 88992 arestas · 2977 comunidades · grafo do commit `b1917a12`
 - comunidades maiores: vitest (993), ref_components (861), ref_integrations (582), ref_node_child_process (510), ref_lib (505), react-router-dom (418), ref_hooks (414), ref_types (385), nav.ts (380), @tanstack/react-query (372), ref_utils (327), sonner (323)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (123)
+- supabase/MIGRATIONS_SYNC_LOG.md (122)
 - package.json (27)
 - package-lock.json (21)
 - CHANGELOG.md (13)
@@ -615,11 +615,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - audit/supabase-reference-catalog.temporary.json (12)
 - docs/qa/05-PROGRESSO.md (12)
 - scripts/drift-baseline.mjs (10)
+- supabase/migrations-snapshot/ALL_IN_ONE.sql (10)
+- supabase/migrations-snapshot/SCHEMA_LIVE.sql (10)
+- supabase/migrations-snapshot/SNAPSHOT_META.json (10)
 - tests/scripts/drift-baseline.test.mjs (10)
 - scripts/automation.config.json (9)
-- supabase/migrations-snapshot/ALL_IN_ONE.sql (9)
-- supabase/migrations-snapshot/SCHEMA_LIVE.sql (9)
-- supabase/migrations-snapshot/SNAPSHOT_META.json (9)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (8)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
 
@@ -1212,6 +1212,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-05 `b1917a1` chore(schema-snapshot): snapshot semanal 2026-W49 (run 47339027041) (#4440)
 - 2026-12-05 `b9c5363` docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)
 - 2026-12-05 `fcda0b4` docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)
 - 2026-12-05 `1e05da7` fix(db): documenta INSERT anon de telemetria publica e fecha o gate E22 (#4454)
@@ -1226,7 +1227,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `9d5ea95` fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)
 - 2026-12-04 `a8df72a` fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)
 - 2026-12-04 `3145d3c` docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)
-- 2026-12-04 `920ade3` test(kit-builder): cobre checklist de validacao impeditiva do Kit Maker (#4436)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

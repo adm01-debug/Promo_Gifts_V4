@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b9c53635fe` · branch `main` · 2026-12-05 04:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b1917a1241` · branch `main` · 2026-12-05 04:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -397,7 +397,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_preferences` | Users update own preferences | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
 | `collection_items_trash` | Users view own collection trash | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
 | `user_preferences` | Users view own preferences | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
-| `price_history` | admin_read_price_history | SELECT | public | permissive | `("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'dev'::"public"."app_role") OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'supervisor': …` |  |
 | `ai_function_routing` | ai_function_routing_dev_all | ALL | public | permissive | `"public"."is_dev"()` | `"public"."is_dev"()` |
 | `ai_models` | ai_models_dev_all | ALL | public | permissive | `"public"."is_dev"()` | `"public"."is_dev"()` |
 | `ai_providers` | ai_providers_dev_all | ALL | public | permissive | `"public"."is_dev"()` | `"public"."is_dev"()` |
@@ -503,7 +502,8 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_filter_presets` | user_filter_presets_insert | INSERT | public | permissive |  | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
 | `user_filter_presets` | user_filter_presets_select | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
 | `user_filter_presets` | user_filter_presets_update | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
-| … +542 linhas — lista completa em `context.json` | | | | | | |
+| `user_favorites` | users_delete_own_favorites | DELETE | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| … +541 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -667,11 +667,11 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `ai_function_routing` | `is_active` | default true |
 | `ai_function_routing` | `created_at` | default "now"() |
 | `ai_function_routing` | `updated_at` | default "now"() |
-| `ai_function_routing` | `updated_by` | FK → users.id |
+| `ai_function_routing` | `updated_by` | FK → users.id ON DELETE SET NULL |
 | `ai_function_routing` | `(tabela)` | constraint ai_function_routing_function_name_key UNIQUE ("function_name") |
 | `ai_function_routing` | `(tabela)` | constraint ai_function_routing_pkey PRIMARY KEY ("id") |
 | `ai_function_routing` | `(tabela)` | constraint ai_function_routing_primary_model_id_fkey FOREIGN KEY ("primary_model_id") REFERENCES "public"."ai_models"("id") ON DELETE RESTRICT |
-| `ai_function_routing` | `(tabela)` | constraint ai_function_routing_updated_by_fkey FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") |
+| `ai_function_routing` | `(tabela)` | constraint ai_function_routing_updated_by_fkey FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL |
 | `dashboard_insights_cache` | `id` | PK; default gen_random_uuid() |
 | `dashboard_insights_cache` | `user_id` | obrigatório |
 | `dashboard_insights_cache` | `function_name` | obrigatório |
@@ -714,18 +714,18 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `ai_providers` | `metadata` | default '{}'::"jsonb" |
 | `ai_providers` | `created_at` | default "now"() |
 | `ai_providers` | `updated_at` | default "now"() |
-| `ai_providers` | `created_by` | FK → users.id |
-| `ai_providers` | `updated_by` | FK → users.id |
+| `ai_providers` | `created_by` | FK → users.id ON DELETE SET NULL |
+| `ai_providers` | `updated_by` | FK → users.id ON DELETE SET NULL |
 | `ai_providers` | `(tabela)` | CONSTRAINT "ai_providers_api_format_check" CHECK (("api_format" = ANY (ARRAY['openai_compatible'::"text", 'anthropic_native'::"text", 'google_native'::"text", 'custom'::"text"]))) |
 | `ai_providers` | `(tabela)` | CONSTRAINT "ai_providers_max_retries_check" CHECK ((("max_retries" >= 0) AND ("max_retries" <= 5))) |
 | `ai_providers` | `(tabela)` | CONSTRAINT "ai_providers_timeout_ms_check" CHECK ((("timeout_ms" >= 1000) AND ("timeout_ms" <= 120000))) |
 | `ai_providers` | `(tabela)` | constraint ai_providers_pkey PRIMARY KEY ("id") |
 | `ai_providers` | `(tabela)` | constraint ai_providers_slug_key UNIQUE ("slug") |
-| `ai_providers` | `(tabela)` | constraint ai_providers_created_by_fkey FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") |
-| `ai_providers` | `(tabela)` | constraint ai_providers_updated_by_fkey FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") |
+| `ai_providers` | `(tabela)` | constraint ai_providers_created_by_fkey FOREIGN KEY ("created_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL |
+| `ai_providers` | `(tabela)` | constraint ai_providers_updated_by_fkey FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL |
 | `ai_routing_decisions` | `id` | default "gen_random_uuid"() |
 | `ai_routing_decisions` | `function_name` | obrigatório |
-| `ai_routing_decisions` | `user_id` | FK → users.id |
+| `ai_routing_decisions` | `user_id` | FK → users.id ON DELETE SET NULL |
 | `ai_routing_decisions` | `attempted_models` | obrigatório |
 | `ai_routing_decisions` | `attempted_providers` | obrigatório |
 | `ai_routing_decisions` | `attempted_outcomes` | default '[]'::"jsonb" |
@@ -739,7 +739,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `ai_routing_decisions` | `(tabela)` | constraint ai_routing_decisions_pkey PRIMARY KEY ("id") |
 | `ai_routing_decisions` | `(tabela)` | constraint ai_routing_decisions_final_model_id_fkey FOREIGN KEY ("final_model_id") REFERENCES "public"."ai_models"("id") |
 | `ai_routing_decisions` | `(tabela)` | constraint ai_routing_decisions_final_provider_id_fkey FOREIGN KEY ("final_provider_id") REFERENCES "public"."ai_providers"("id") |
-| `ai_routing_decisions` | `(tabela)` | constraint ai_routing_decisions_user_id_fkey FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") |
+| `ai_routing_decisions` | `(tabela)` | constraint ai_routing_decisions_user_id_fkey FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE SET NULL |
 | `ai_usage_events` | `id` | PK; default gen_random_uuid() |
 | `ai_usage_events` | `user_id` | obrigatório |
 | `ai_usage_events` | `function_name` | obrigatório |
@@ -809,7 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `attribute_definitions` | `slug` | obrigatório |
 | `attribute_definitions` | `display_name` | obrigatório |
 | `attribute_definitions` | `data_type` | default 'text'::character |
-| … +3854 linhas — lista completa em `context.json` | | |
+| … +3860 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
