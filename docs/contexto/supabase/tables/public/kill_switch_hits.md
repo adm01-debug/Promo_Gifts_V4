@@ -101,6 +101,6 @@ Rotação semanal via cron — ver kill_switch_hits_purge_weekly.
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, TRIGGER, UPDATE |
+| anon | INSERT |
 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

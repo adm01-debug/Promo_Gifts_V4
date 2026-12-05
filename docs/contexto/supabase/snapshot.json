@@ -177351,6 +177351,45 @@
         "volatility": "stable"
       },
       {
+        "args": "p_variant_ids uuid[]",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Frescor de estoque por variante (P0 #44). SECURITY DEFINER; EXECUTE restrito a authenticated e service_role (anon revogado em 20261205013000).",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "607d963f96b0e741",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_variant_stock_freshness",
+        "owner": "postgres",
+        "returns": "TABLE(variant_id uuid, stock_synced_at timestamp with time zone)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -199142,12 +199181,6 @@
           "table": "ai_enrichment_queue"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "ai_function_routing"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -199166,12 +199199,6 @@
           "table": "ai_insights_cache"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "ai_models"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -199182,12 +199209,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "ai_models"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "ai_providers"
         },
         {
           "grantee": "authenticated",
@@ -199251,7 +199272,7 @@
         },
         {
           "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
+          "privileges": "INSERT",
           "schema": "public",
           "table": "analytics_events"
         },
@@ -199298,12 +199319,6 @@
           "table": "art_file_attachments"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "asia_image_import_queue"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -199316,12 +199331,6 @@
           "table": "asia_image_import_queue"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "asia_upload_mapping"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -199332,12 +199341,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "asia_upload_mapping"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "attribute_definitions"
         },
         {
           "grantee": "authenticated",
@@ -199362,12 +199365,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "attribute_equivalences"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "attribute_groups"
         },
         {
           "grantee": "authenticated",
@@ -199533,7 +199530,7 @@
         },
         {
           "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
+          "privileges": "INSERT",
           "schema": "public",
           "table": "catalog_analytics"
         },
@@ -199730,12 +199727,6 @@
           "table": "classify_functions_registry"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "cnpj_backfill_audit"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -199746,12 +199737,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "cnpj_backfill_audit"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "collection_item_reactions"
         },
         {
           "grantee": "authenticated",
@@ -199776,12 +199761,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "collection_items"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "collection_items_trash"
         },
         {
           "grantee": "authenticated",
@@ -199904,12 +199883,6 @@
           "table": "color_variations"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "commemorative_date_colors"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -199922,12 +199895,6 @@
           "table": "commemorative_date_colors"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "commemorative_date_exclusions"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -199938,12 +199905,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "commemorative_date_exclusions"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "commemorative_dates"
         },
         {
           "grantee": "authenticated",
@@ -199970,12 +199931,6 @@
           "table": "companies"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "company_email_patterns"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -199986,12 +199941,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "company_email_patterns"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "comparison_reactions"
         },
         {
           "grantee": "authenticated",
@@ -200330,12 +200279,6 @@
           "table": "edge_function_invocations"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "edge_rate_limits"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -200360,12 +200303,6 @@
           "table": "endomarketing_themes"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "enriched_contacts"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -200376,12 +200313,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "enriched_contacts"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "enrichment_log"
         },
         {
           "grantee": "authenticated",
@@ -200445,7 +200376,7 @@
         },
         {
           "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
+          "privileges": "INSERT",
           "schema": "public",
           "table": "favorite_item_reactions"
         },
@@ -200678,12 +200609,6 @@
           "table": "included_packaging_techniques"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "ingestion_run_log"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -200733,7 +200658,7 @@
         },
         {
           "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
+          "privileges": "INSERT",
           "schema": "public",
           "table": "kill_switch_hits"
         },
@@ -201386,12 +201311,6 @@
           "table": "mockup_credit_transactions"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "mockup_credits"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -201428,12 +201347,6 @@
           "table": "mockup_generation_jobs"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "mockup_prompt_configs"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -201446,12 +201359,6 @@
           "table": "mockup_prompt_configs"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "mockup_prompt_history"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -201462,12 +201369,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "mockup_prompt_history"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "mockup_templates"
         },
         {
           "grantee": "authenticated",
@@ -201602,12 +201503,6 @@
           "table": "notification_preferences"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "notification_templates"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -201620,12 +201515,6 @@
           "table": "notification_templates"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "notifications"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -201636,12 +201525,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "notifications"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "ops_grant_audit"
         },
         {
           "grantee": "authenticated",
@@ -201692,12 +201575,6 @@
           "table": "order_item_personalizations"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "order_items"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -201710,12 +201587,6 @@
           "table": "order_items"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "orders"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -201726,12 +201597,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "orders"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "organization_members"
         },
         {
           "grantee": "authenticated",
@@ -201768,12 +201633,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "outbound_webhooks"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "ownership_audit_reports"
         },
         {
           "grantee": "authenticated",
@@ -201924,12 +201783,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "password_reset_requests"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "permissions"
         },
         {
           "grantee": "authenticated",
@@ -201986,12 +201839,6 @@
           "table": "personalization_techniques"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "pipeline_control"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -202002,12 +201849,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "pipeline_control"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "pipeline_health_log"
         },
         {
           "grantee": "authenticated",
@@ -202022,12 +201863,6 @@
           "table": "pipeline_health_log"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "pipeline_known_issues"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -202038,12 +201873,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "pipeline_known_issues"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "pipeline_run_log"
         },
         {
           "grantee": "authenticated",
@@ -202701,7 +202530,7 @@
         },
         {
           "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
+          "privileges": "INSERT",
           "schema": "public",
           "table": "product_views"
         },
@@ -203108,12 +202937,6 @@
           "table": "sales_goals"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "saved_filters"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -203223,7 +203046,7 @@
         },
         {
           "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
+          "privileges": "INSERT",
           "schema": "public",
           "table": "search_analytics"
         },
@@ -203598,12 +203421,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "supplier_colors"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "supplier_customization_options_raw"
         },
         {
           "grantee": "authenticated",
@@ -204266,12 +204083,6 @@
           "table": "user_allowed_ips"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_comparisons"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -204284,12 +204095,6 @@
           "table": "user_comparisons"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_favorites"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -204300,12 +204105,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "user_favorites"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_filter_presets"
         },
         {
           "grantee": "authenticated",
@@ -204332,12 +204131,6 @@
           "table": "user_ip_allowlist"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_known_devices"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -204348,12 +204141,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "user_known_devices"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_notification_preferences"
         },
         {
           "grantee": "authenticated",
@@ -204368,12 +204155,6 @@
           "table": "user_notification_preferences"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_onboarding"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -204386,12 +204167,6 @@
           "table": "user_onboarding"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_organizations"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -204402,12 +204177,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "user_organizations"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_preferences"
         },
         {
           "grantee": "authenticated",
@@ -204432,12 +204201,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "user_roles"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "user_search_history"
         },
         {
           "grantee": "authenticated",
@@ -205364,12 +205127,6 @@
           "table": "v_xbz_ficha_parse_queue"
         },
         {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "variant_commemorative_dates"
-        },
-        {
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
@@ -205464,12 +205221,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "video_validation_log"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "video_variant_links"
         },
         {
           "grantee": "authenticated",
@@ -206160,12 +205911,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "vw_xbz_scraping_status"
-        },
-        {
-          "grantee": "anon",
-          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
-          "schema": "public",
-          "table": "webhook_deliveries"
         },
         {
           "grantee": "authenticated",
@@ -222905,6 +222650,21 @@
         "method": "btree",
         "name": "idx_spr_unprocessed",
         "predicate": "(status <> ALL (ARRAY['processed'::supplier_raw_status, 'quarantined'::supplier_raw_status]))",
+        "schema": "public",
+        "table": "supplier_products_raw"
+      },
+      {
+        "columns": [
+          "variant_id",
+          "stock_synced_at"
+        ],
+        "definition": "CREATE INDEX idx_spr_variant_stock_synced ON public.supplier_products_raw USING btree (variant_id, stock_synced_at DESC) WHERE ((variant_id IS NOT NULL) AND (stock_synced_at IS NOT NULL))",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_spr_variant_stock_synced",
+        "predicate": "((variant_id IS NOT NULL) AND (stock_synced_at IS NOT NULL))",
         "schema": "public",
         "table": "supplier_products_raw"
       },
@@ -244050,6 +243810,24 @@
         "name": "seed_security_settings_geo_blocking",
         "statements": null,
         "version": "20261202161500"
+      },
+      {
+        "name": "fn_variant_stock_freshness",
+        "statements": 5,
+        "statements_sha": "b7c129400eaedd41",
+        "version": "20261204150000"
+      },
+      {
+        "name": "revoke_anon_write_grants_public",
+        "statements": 2,
+        "statements_sha": "cd3b12afe6610250",
+        "version": "20261204233000"
+      },
+      {
+        "name": "revoke_anon_exec_fn_variant_stock_freshness",
+        "statements": 3,
+        "statements_sha": "af9e81c94bb5fbaa",
+        "version": "20261205013000"
       }
     ],
     "policies": [

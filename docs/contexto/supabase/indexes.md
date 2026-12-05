@@ -1148,6 +1148,7 @@ Uso e tamanho em `stats.md`.
 | public.supplier_products_raw | idx_spr_stock_status_pending | btree | id | não | sim | `(stock_status = 'pending'::supplier_raw_status)` |
 | public.supplier_products_raw | idx_spr_supplier_source_channel | btree | supplier_id, source_channel | não | sim | `(source_channel <> 'legacy'::text)` |
 | public.supplier_products_raw | idx_spr_unprocessed | btree | supplier_id, imported_at | não | sim | `(status <> ALL (ARRAY['processed'::supplier_raw_status, 'quarantined'::supplier_raw_status]))` |
+| public.supplier_products_raw | idx_spr_variant_stock_synced | btree | variant_id, stock_synced_at | não | sim | `((variant_id IS NOT NULL) AND (stock_synced_at IS NOT NULL))` |
 | public.supplier_products_raw | idx_spr_xbz_site_status | btree | supplier_id, site_status | não | sim | `((supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid) AND (site_status IS NOT NULL))` |
 | public.supplier_products_raw | idx_supplier_products_raw_product | btree | product_id | não | sim | `(product_id IS NOT NULL)` |
 | public.supplier_products_raw | supplier_products_raw_pkey | btree | id | sim | sim |  |

@@ -3085,3 +3085,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261202160600 | [add_realtime_publication_kits_prefs_analytics](migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql) | 0 |
 | 20261202160700 | [audit_trigger_quote_items](migrations/20261202160700_audit_trigger_quote_items.sql) | 0 |
 | 20261202161500 | [seed_security_settings_geo_blocking](migrations/20261202161500_seed_security_settings_geo_blocking.sql) | 0 |
+| 20261204150000 | [fn_variant_stock_freshness](migrations/20261204150000_fn_variant_stock_freshness.sql) | 5 |
+| 20261204233000 | [revoke_anon_write_grants_public](migrations/20261204233000_revoke_anon_write_grants_public.sql) | 2 |
+| 20261205013000 | [revoke_anon_exec_fn_variant_stock_freshness](migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql) | 3 |
