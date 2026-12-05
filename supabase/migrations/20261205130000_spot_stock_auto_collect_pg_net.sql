@@ -361,3 +361,5 @@ BEGIN
     $cmd$SELECT public.fn_cron_safe_run(113::bigint, 'SELECT public.fn_spot_stock_collect_harvest();', 120000, 'spot-collect-harvest');$cmd$
   );
 END $sched$;
+
+-- ─────────────────────────────────────────────────────────────────────────────
