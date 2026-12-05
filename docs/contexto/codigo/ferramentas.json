@@ -4,7 +4,7 @@
  "stack": {
   "linguagens": [
    "TypeScript (5320)",
-   "SQL (3638)",
+   "SQL (3640)",
    "Markdown (1580)",
    "JavaScript (478)",
    "JSON (146)",
@@ -4189,7 +4189,7 @@
   {
    "arquivo": "docs/SCHEMA_REFERENCE.md",
    "titulo": "SCHEMA_REFERENCE.md — Banco Canônico PromoGifts (Gold/Medallion)",
-   "linhas": 513
+   "linhas": 532
   },
   {
    "arquivo": "docs/SECURITY-DEFINER-PATTERN.md",

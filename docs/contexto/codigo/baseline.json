@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1664dbeec154625d8f727953a886d4eca0116017",
+  "commit": "1e05da7ba9eb4213b6b07a8fed09efff70ad4223",
   "branch": "main",
-  "data_commit": "2026-12-04T22:54:37-03:00",
+  "data_commit": "2026-12-05T00:04:11-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1e05da7",
+    "data": "2026-12-05",
+    "assunto": "fix(db): documenta INSERT anon de telemetria publica e fecha o gate E22 (#4454)"
+   },
    {
     "sha": "1664dbe",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "3d44b91",
     "data": "2026-12-03",
     "assunto": "chore: integra os 7 PRs restantes da fila (bloco 3) + pin do @eslint/js (#4422)"
-   },
-   {
-    "sha": "8c560e3",
-    "data": "2026-12-03",
-    "assunto": "chore(db): integra os 9 PRs do segundo bloco num unico diff (log + eslint) (#4421)"
    }
   ],
-  "arquivos_mudados_7d": 533,
+  "arquivos_mudados_7d": 538,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 120
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 120
+    "mudancas": 121
    },
    {
     "arquivo": "package.json",
@@ -218,11 +218,11 @@
     "mudancas": 13
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 12
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 12
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11616,
+  "arquivos_total": 11618,
   "arquivos_codigo": 5812,
-  "linhas_codigo": 1101813,
+  "linhas_codigo": 1101838,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 659,
   "edge_functions": 112,
   "tabelas": 536,
-  "migrations": 3191,
+  "migrations": 3192,
   "cron_jobs": 122,
   "testes": 2785,
   "workflows": 91,
@@ -2244,7 +2244,7 @@
   },
   "tests/scripts": {
    "arquivos": 188,
-   "linhas": 31115
+   "linhas": 31140
   },
   "tests/search": {
    "arquivos": 1,

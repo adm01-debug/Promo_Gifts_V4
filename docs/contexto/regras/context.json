@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1664dbeec154625d8f727953a886d4eca0116017",
+  "sha": "1e05da7ba9eb4213b6b07a8fed09efff70ad4223",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 01:59 UTC",
-  "files_total": 11548,
-  "code_files": 9449,
-  "code_lines": 1342465
+  "generated_at": "2026-12-05 03:05 UTC",
+  "files_total": 11550,
+  "code_files": 9451,
+  "code_lines": 1342600
  },
  "version": "1.3.2",
- "facts_hash": "50e548f33d1e9c19",
+ "facts_hash": "217e81d043420203",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3638,
+   ".sql": 3640,
    ".ts": 3249,
    ".tsx": 2071,
    ".mjs": 471,
@@ -93773,6 +93773,7 @@
    "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
    "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
    "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
+   "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93981,6 +93982,7 @@
    "supabase/rollbacks/20261204150000_rollback.sql",
    "supabase/rollbacks/20261204233000_rollback.sql",
    "supabase/rollbacks/20261205013000_rollback.sql",
+   "supabase/rollbacks/20261205023000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -163709,8 +163711,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3190,
-   "lines": 234993,
+   "files": 3191,
+   "lines": 235081,
    "tables": [
     "...",
     "admin_audit_log",
@@ -163808,8 +163810,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 209,
-   "lines": 8548,
+   "files": 210,
+   "lines": 8570,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -163985,7 +163987,7 @@
   {
    "module": "tests",
    "files": 1130,
-   "lines": 181776,
+   "lines": 181801,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -320339,7 +320341,11 @@
    },
    {
     "file": "tests/scripts/check-anon-write-grants.test.mjs",
-    "name": "a allowlist real do repo está vazia (P1 continua fechado)"
+    "name": "a allowlist real do repo cobre só INSERT anon em telemetria"
+   },
+   {
+    "file": "tests/scripts/check-anon-write-grants.test.mjs",
+    "name": "toda exceção da allowlist real tem justificativa auditável"
    },
    {
     "file": "tests/scripts/check-anon-write-grants.test.mjs",
@@ -564830,6 +564836,10 @@
    "lines": 40,
    "uses_service_role": true
   },
+  "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql": {
+   "path": "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql",
+   "lines": 88
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -565700,6 +565710,10 @@
    "path": "supabase/rollbacks/20261205013000_rollback.sql",
    "lines": 18,
    "uses_service_role": true
+  },
+  "supabase/rollbacks/20261205023000_rollback.sql": {
+   "path": "supabase/rollbacks/20261205023000_rollback.sql",
+   "lines": 22
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -584455,9 +584469,10 @@
   },
   "tests/scripts/check-anon-write-grants.test.mjs": {
    "path": "tests/scripts/check-anon-write-grants.test.mjs",
-   "lines": 181,
+   "lines": 206,
    "is_test": true,
    "rule_comments": [
+    "A allowlist NAO pode voltar a aceitar grant amplo. Desde a",
     "superusuário vê tudo, sessão alheia esconde a linha. A resposta do gate não pode"
    ],
    "doc": "PLANO_DBA E22 — testa scripts/check-anon-write-grants.mjs, o gate permanente que falha se `anon` tiver GRANT de INSERT/UPDATE/DELETE em qualquer tabela `public` fora da allowlist deliberadamente vazia (.security/anon-write-grants-allowlist.json). Mesmo padrão de tests/scripts/check-ledger-manifest-d …",
@@ -584466,7 +584481,8 @@
     "devolve grants=[] quando o arquivo não existe",
     "lê grants de um arquivo válido",
     "tolera arquivo sem campo grants (array vazio)",
-    "a allowlist real do repo está vazia (P1 continua fechado)",
+    "a allowlist real do repo cobre só INSERT anon em telemetria",
+    "toda exceção da allowlist real tem justificativa auditável",
     "computeViolations",
     "não sinaliza nada quando não há grants ao vivo",
     "sinaliza qualquer grant de escrita quando a allowlist está vazia",
@@ -591905,10 +591921,24 @@
   }
  },
  "git": {
-  "sha": "1664dbeec154625d8f727953a886d4eca0116017",
+  "sha": "1e05da7ba9eb4213b6b07a8fed09efff70ad4223",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1e05da7",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(db): documenta INSERT anon de telemetria publica e fecha o gate E22 (#4454)",
+    "files": [
+     ".security/anon-write-grants-allowlist.json",
+     "docs/SCHEMA_REFERENCE.md",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql",
+     "supabase/rollbacks/20261205023000_rollback.sql",
+     "tests/scripts/check-anon-write-grants.test.mjs"
+    ]
+   },
    {
     "sha": "1664dbe",
     "date": "2026-12-04",
@@ -592434,21 +592464,12 @@
     "files": [
      ".github/workflows/codeql.yml"
     ]
-   },
-   {
-    "sha": "bb56d6f",
-    "date": "2026-12-03",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4 (#4268)",
-    "files": [
-     ".github/workflows/deploy-gates.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    11
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -592480,10 +592501,6 @@
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
-    ".github/workflows/deploy-gates.yml",
     2
    ],
    [
@@ -592524,6 +592541,10 @@
    ],
    [
     "src/hooks/__tests__/useQuoteBuilderState.unit.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/quotes/__tests__/useQuoteBuilderState.draftHandoff.test.tsx",
     2
    ]
   ]

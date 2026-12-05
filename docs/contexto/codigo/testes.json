@@ -21422,11 +21422,11 @@
   {
    "arquivo": "tests/scripts/check-anon-write-grants.test.mjs",
    "tipo": "unit",
-   "linhas": 181,
+   "linhas": 206,
    "testa": [
     "scripts/check-anon-write-grants.mjs"
    ],
-   "casos": 15
+   "casos": 16
   },
   {
    "arquivo": "tests/scripts/check-any-type-baseline.test.mjs",
