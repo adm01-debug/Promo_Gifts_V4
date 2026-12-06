@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { PackagingHealthPanel } from '@/components/admin/packaging/PackagingHealthPanel';
 import { usePackagingCoverage, usePackagingGaps } from '@/hooks/products/usePackagingCoverage';
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
@@ -118,6 +119,8 @@ export default function AdminEmbalagensPage() {
               hint="impede calcular a caixa"
             />
           </div>
+
+          <PackagingHealthPanel />
 
           <Card>
             <CardHeader>
