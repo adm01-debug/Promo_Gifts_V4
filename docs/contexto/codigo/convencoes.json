@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(migrations-log): recibo E15 — aplicação de 20261205130000 (#4481)",
    "fix(spot): inclui pg_temp no search_path das funcoes de coleta (#4475)",
    "feat(db): muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal (#4464)",
    "Peças de kit pegam o material pelo dicionário do fornecedor (#4460)",
-   "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47547800661) (#4471)",
-   "feat(estoque): coleta horária do estoque SPOT direto no banco via pg_net (#4461)"
+   "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47547800661) (#4471)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

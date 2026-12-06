@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "77e87a5874a1f357408797e31aeddfbdbfbee715",
+  "commit": "ab30f58652106473bf2f2c8ec7f8049425b25d9d",
   "branch": "main",
-  "data_commit": "2026-12-05T20:14:18-03:00",
+  "data_commit": "2026-12-05T21:29:17-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ab30f58",
+    "data": "2026-12-05",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261205130000 (#4481)"
+   },
    {
     "sha": "77e87a5",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "a8df72a",
     "data": "2026-12-04",
     "assunto": "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)"
-   },
-   {
-    "sha": "3145d3c",
-    "data": "2026-12-04",
-    "assunto": "docs(audit): #44 guard do estoque SPOT aplicado e estado real da fila de webhooks (#41) (#4438)"
    }
   ],
-  "arquivos_mudados_7d": 540,
+  "arquivos_mudados_7d": 528,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 124
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 124
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 236
+    "commits": 235
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 58
+    "commits": 59
    },
    {
     "autor": "dependabot[bot]",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `77e87a5874a1f357408797e31aeddfbdbfbee715` (2026-12-05T20:14:18-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ab30f58652106473bf2f2c8ec7f8049425b25d9d` (2026-12-05T21:29:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -603,13 +603,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52697 nós · 89207 arestas · 2852 comunidades · grafo do commit `77e87a58`
+- 52697 nós · 89207 arestas · 2852 comunidades · grafo do commit `ab30f586`
 - comunidades maiores: vitest (867), ref_components (803), ref_integrations (693), ref_lib (480), ref_node_child_process (470), react-router-dom (448), ref_hooks (404), react (390), @tanstack/react-query (384), gotoAndSettle (362), ref_node_fs (353), sonner (331)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (123)
+- supabase/MIGRATIONS_SYNC_LOG.md (124)
 - package.json (27)
 - package-lock.json (21)
 - CHANGELOG.md (13)
@@ -1214,6 +1214,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-05 `ab30f58` docs(migrations-log): recibo E15 — aplicação de 20261205130000 (#4481)
 - 2026-12-05 `77e87a5` fix(spot): inclui pg_temp no search_path das funcoes de coleta (#4475)
 - 2026-12-05 `83a853a` feat(db): muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal (#4464)
 - 2026-12-05 `483fb79` Peças de kit pegam o material pelo dicionário do fornecedor (#4460)
@@ -1228,7 +1229,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `b9c5363` docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)
 - 2026-12-05 `fcda0b4` docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)
 - 2026-12-05 `1e05da7` fix(db): documenta INSERT anon de telemetria publica e fecha o gate E22 (#4454)
-- 2026-12-04 `1664dbe` fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

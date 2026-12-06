@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "77e87a5874a1f357408797e31aeddfbdbfbee715",
+  "sha": "ab30f58652106473bf2f2c8ec7f8049425b25d9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-05 23:28 UTC",
+  "generated_at": "2026-12-06 01:19 UTC",
   "files_total": 11569,
   "code_files": 9462,
   "code_lines": 1344209
@@ -592741,10 +592741,19 @@
   }
  },
  "git": {
-  "sha": "77e87a5874a1f357408797e31aeddfbdbfbee715",
+  "sha": "ab30f58652106473bf2f2c8ec7f8049425b25d9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "ab30f58",
+    "date": "2026-12-05",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261205130000 (#4481)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "77e87a5",
     "date": "2026-12-05",
@@ -593115,21 +593124,12 @@
      "tests/p0/README.md",
      "tests/p0/_mocks.ts"
     ]
-   },
-   {
-    "sha": "56b3344",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "test(p0): cobre processBatch do connections-auto-test (retry e isolamento) (#4432)",
-    "files": [
-     "tests/p0/connections-auto-test.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    16
+    17
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
