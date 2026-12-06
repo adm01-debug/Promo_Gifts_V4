@@ -28,6 +28,8 @@ BEGIN
   END IF;
   SELECT id INTO v_org FROM public.organizations;
 
+  -- soft-delete-exempt: copia pontual de (id, organization_id) antes do backfill,
+  -- usada so pelo rollback 20261206111500_rollback.sql. Append-only, sem ciclo de vida.
   CREATE TABLE IF NOT EXISTS public._bkp_profiles_org_20261206 (
     id uuid PRIMARY KEY,
     organization_id uuid
