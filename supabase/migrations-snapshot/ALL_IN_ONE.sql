@@ -1,7 +1,7 @@
 -- ==============================================================
 -- ALL_IN_ONE.sql — snapshot concatenado de supabase/migrations/
--- Gerado em: 2026-12-04T13:10:16.453Z
--- Total de arquivos: 3187
+-- Gerado em: 2026-12-05T17:32:13.869Z
+-- Total de arquivos: 3193
 -- Ordem: alfabética (mesmo critério do Supabase CLI)
 -- Uso: APENAS auditoria/leitura. NÃO aplicar direto no banco.
 -- SSOT continua sendo os arquivos individuais em supabase/migrations/.
@@ -271459,6 +271459,12 @@ DROP POLICY IF EXISTS "mal_public_select_active" ON public.mockup_approval_links
 -- `SET search_path TO 'public'`, SECURITY INVOKER (prosecdef=false), e
 -- `CREATE OR REPLACE` preserva owner e grants.
 --
+-- ATENCAO: o `md5(prosrc)` de producao DEPOIS desta migration passa a ser
+-- `a42d55f9f16f61dc2fd7e18a4479806b` (19.548 bytes). O
+-- `scripts/check-quote-rpc-canonical-readiness.mjs` (Gate 2.5 "canonical quote
+-- RPC contract is live") foi atualizado no mesmo PR; sem isso a `main` fica
+-- vermelha no Gate 2.5 assim que esta migration for aplicada.
+--
 -- Guarda `auth.uid() IS NOT NULL`: identica a do caminho de criacao. Chamada
 -- interna sem usuario (service_role, cron, edge function) nao e afetada.
 
@@ -271831,8 +271837,21 @@ $_$;
 
 DO $precondition$
 BEGIN
+  -- O bucket é criado por 20260512163629 (public = true) e virou privado em
+  -- produção fora de migration. O dump do schema vivo NÃO carrega dados de
+  -- storage.buckets, então no replay do Gate E40 (baseline + migrations
+  -- aplicadas depois do dump) ele não existe e a versão anterior desta
+  -- migration abortava sempre. Criar com public = false quando ausente
+  -- reproduz o estado real de produção sem depender de dado fora do schema.
   IF NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'recibos-entrega') THEN
-    RAISE EXCEPTION 'Precondição falhou: bucket recibos-entrega não existe';
+    INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    VALUES (
+      'recibos-entrega',
+      'recibos-entrega',
+      false,
+      10 * 1024 * 1024,
+      ARRAY['image/jpeg','image/png','image/webp','application/pdf']
+    );
   END IF;
 
   IF (SELECT public FROM storage.buckets WHERE id = 'recibos-entrega') IS NOT FALSE THEN
@@ -272812,3 +272831,571 @@ VALUES (
 ON CONFLICT (setting_key) DO NOTHING;
 
 -- <<< END 20261202161500_seed_security_settings_geo_blocking.sql <<<
+
+-- >>> BEGIN 20261203190000_quotes_status_transitions_guard.sql >>>
+-- Migration: 20261203190000_quotes_status_transitions_guard
+-- Rollback: supabase/rollbacks/20261203190000_rollback.sql
+--
+-- Faz o banco cobrar a mesma matriz de transicoes que o app ja usa.
+--
+-- Causa (auditoria 2026-11-28, P0 #60): src/lib/quote-status-config.ts:120
+-- define QUOTE_VALID_TRANSITIONS, mas nada no banco a respeita. O CHECK
+-- valid_quote_status apenas garante que o valor pertence ao enum, entao
+-- qualquer UPDATE aceita pares proibidos — 'cancelled' -> 'approved',
+-- 'converted' -> 'draft', 'approved' -> 'cancelled', etc. Hoje sao 54 pares
+-- proibidos aceitos ao vivo em producao. Isso permite ressuscitar orcamento
+-- cancelado e reabrir historico convertido por qualquer caminho que nao seja
+-- o app (script, service_role, RPC, SQL manual).
+--
+-- O que faz: trigger BEFORE UPDATE OF status em public.quotes que recusa a
+-- transicao, espelhando exatamente a matriz do TypeScript. Mesma formula de
+-- recusa ja usada em 20261201050005 (BEFORE DELETE protegido): ERRCODE 23514,
+-- mensagem com origem/destino e HINT acionavel.
+--
+-- Por que e seguro aplicar hoje:
+--   - Producao tem 8 orcamentos (expired 5, draft 2, pending 1); nenhum esta em
+--     'approved'/'converted', entao nenhuma linha existente viola a matriz e o
+--     trigger nao pode falhar na criacao.
+--   - UPDATE que nao muda o status nao dispara o trigger (WHEN IS DISTINCT FROM).
+--   - Transicao para o mesmo status e no-op e e aceita.
+--   - service_role nao tem passe livre de proposito: a matriz e regra de
+--     negocio, nao permissao. Quem precisa mover status fora da matriz (ex.:
+--     reparo de dado) desativa o trigger explicitamente na sessao, o que fica
+--     registrado no log do banco.
+--
+-- Matriz (identica a QUOTE_VALID_TRANSITIONS):
+--   draft            -> pending, pending_approval, sent, cancelled
+--   pending_approval -> draft, pending, cancelled
+--   pending          -> draft, pending_approval, sent, expired, cancelled
+--   sent             -> approved, rejected, viewed, pending, expired, cancelled
+--   viewed           -> approved, rejected, pending, expired, cancelled
+--   approved         -> converted
+--   converted        -> (terminal)
+--   rejected         -> draft, sent, cancelled
+--   expired          -> draft, pending, sent, cancelled
+--   cancelled        -> terminal
+--
+
+CREATE OR REPLACE FUNCTION public.fn_quotes_assert_status_transition()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $fn$
+DECLARE
+  v_allowed text[];
+BEGIN
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  v_allowed := CASE OLD.status
+    WHEN 'draft'            THEN ARRAY['pending', 'pending_approval', 'sent', 'cancelled']
+    WHEN 'pending_approval' THEN ARRAY['draft', 'pending', 'cancelled']
+    WHEN 'pending'          THEN ARRAY['draft', 'pending_approval', 'sent', 'expired', 'cancelled']
+    WHEN 'sent'             THEN ARRAY['approved', 'rejected', 'viewed', 'pending', 'expired', 'cancelled']
+    WHEN 'viewed'           THEN ARRAY['approved', 'rejected', 'pending', 'expired', 'cancelled']
+    WHEN 'approved'         THEN ARRAY['converted']
+    WHEN 'converted'        THEN ARRAY[]::text[]
+    WHEN 'rejected'         THEN ARRAY['draft', 'sent', 'cancelled']
+    WHEN 'expired'          THEN ARRAY['draft', 'pending', 'sent', 'cancelled']
+    WHEN 'cancelled'        THEN ARRAY[]::text[]
+    ELSE NULL
+  END;
+
+  -- Status fora da matriz conhecida (valor futuro de enum) nao e bloqueado por
+  -- este trigger: evita travar a aplicacao antes de a matriz ser atualizada.
+  IF v_allowed IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.status = ANY (v_allowed) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'Transicao de status de orcamento nao permitida: % -> % (orcamento %)',
+    OLD.status, NEW.status, COALESCE(NEW.quote_number, NEW.id::text)
+    USING ERRCODE = '23514',
+          HINT = 'A matriz de transicoes esta em src/lib/quote-status-config.ts (QUOTE_VALID_TRANSITIONS). Crie um novo orcamento em vez de reabrir um encerrado.';
+END;
+$fn$;
+
+COMMENT ON FUNCTION public.fn_quotes_assert_status_transition() IS
+'P0 #60 (auditoria 2026-11-28): recusa transicao de quotes.status fora da matriz QUOTE_VALID_TRANSITIONS. ERRCODE 23514.';
+
+REVOKE ALL ON FUNCTION public.fn_quotes_assert_status_transition() FROM PUBLIC;
+DO $$
+BEGIN
+  -- Roles do Supabase podem nao existir num banco efemero (teste local, CI).
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_quotes_assert_status_transition() FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON FUNCTION public.fn_quotes_assert_status_transition() FROM authenticated;
+  END IF;
+END $$;
+
+DROP TRIGGER IF EXISTS trg_quotes_assert_status_transition ON public.quotes;
+
+CREATE TRIGGER trg_quotes_assert_status_transition
+  BEFORE UPDATE OF status ON public.quotes
+  FOR EACH ROW
+  WHEN (OLD.status IS DISTINCT FROM NEW.status)
+  EXECUTE FUNCTION public.fn_quotes_assert_status_transition();
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname = 'trg_quotes_assert_status_transition'
+      AND tgrelid = 'public.quotes'::regclass
+      AND NOT tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'trg_quotes_assert_status_transition nao criado';
+  END IF;
+END $$;
+
+-- <<< END 20261203190000_quotes_status_transitions_guard.sql <<<
+
+-- >>> BEGIN 20261204150000_fn_variant_stock_freshness.sql >>>
+-- Migration: 20261204150000_fn_variant_stock_freshness
+-- P0 #44 — badge de frescor de estoque usando a idade REAL da fonte.
+--
+-- Rollback: supabase/rollbacks/20261204150000_rollback.sql
+-- (DROP FUNCTION public.fn_variant_stock_freshness(uuid[]) + DROP INDEX
+--  idx_spr_variant_stock_synced; nenhum dado é tocado.)
+--
+-- Causa: `products.last_stock_update_at` e `product_variants.last_sync_at` são
+-- gravados com `now()` por `fn_sync_variant_to_product`/`fn_recalculate_all_stock`
+-- a cada execução, mesmo quando o fornecedor não entregou nada novo. Medido em
+-- produção (doufsxqlfjyuvxuezpln) em 2026-12-04:
+--   max(products.last_stock_update_at)        = 2026-12-04 09:51
+--   max(product_variants.last_sync_at)        = 2026-12-04 08:53
+--   max(supplier_products_raw.stock_synced_at) = 2026-12-02 06:52
+-- Por fornecedor, o bronze está parado há meses:
+--   d6718a29… 14.221 linhas — 2026-06-10
+--   bcfc0d02…  3.671 linhas — 2026-06-23
+--   841cd690…  1.438 linhas — 2026-06-06
+--   c3345743…     40 linhas — 2026-06-06
+--   d2734e23…  1.742 linhas — 2026-12-02  (único ativo)
+-- Um badge baseado nos dois primeiros campos diria "atualizado hoje" sobre
+-- números de junho. A verdade está em `supplier_products_raw.stock_synced_at`,
+-- que é escrita quando o preço/estoque do fornecedor é de fato ingerido.
+--
+-- O que esta migration faz:
+--   1. índice em `supplier_products_raw(variant_id)` — a tabela tem 21.053
+--      linhas com variant_id e nenhum índice cobrindo a coluna; sem ele a RPC
+--      abaixo varreria a tabela a cada chamada;
+--   2. `public.fn_variant_stock_freshness(uuid[])` — devolve, por variante, a
+--      data de sincronização de estoque mais recente no bronze.
+--
+-- Por que RPC e não coluna na view: `v_products_public` é DDL de 5 KB e
+-- reconstruí-la para acrescentar um campo arrisca divergência bit a bit com o
+-- baseline. Uma função aditiva não toca em nada existente.
+--
+-- Consumidor no front: src/hooks/products/useStockFreshness.ts →
+-- `StockFreshnessBadge`. Rollback: supabase/rollbacks/20261204150000_rollback.sql
+
+CREATE INDEX IF NOT EXISTS idx_spr_variant_stock_synced
+  ON public.supplier_products_raw (variant_id, stock_synced_at DESC)
+  WHERE variant_id IS NOT NULL AND stock_synced_at IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION public.fn_variant_stock_freshness(p_variant_ids uuid[])
+RETURNS TABLE (variant_id uuid, stock_synced_at timestamptz)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  -- Lê só do bronze. `stock_synced_at` nulo nunca foi sincronizado: a variante
+  -- simplesmente não aparece no resultado e o front cai em "sem informação".
+  SELECT s.variant_id, max(s.stock_synced_at) AS stock_synced_at
+    FROM public.supplier_products_raw s
+   WHERE s.variant_id = ANY (p_variant_ids)
+     AND s.stock_synced_at IS NOT NULL
+   GROUP BY s.variant_id;
+$$;
+
+COMMENT ON FUNCTION public.fn_variant_stock_freshness(uuid[]) IS
+  'P0 #44: data da sincronização de estoque mais recente no bronze '
+  '(supplier_products_raw.stock_synced_at) por variante. É a idade real da '
+  'fonte — products.last_stock_update_at e product_variants.last_sync_at são '
+  'carimbados com now() pelo enriquecimento e mentem sobre o fornecedor.';
+
+-- Catálogo é público: `anon` consulta a vitrine sem sessão. A função devolve
+-- apenas a data de sincronização, nenhum dado de custo.
+REVOKE ALL ON FUNCTION public.fn_variant_stock_freshness(uuid[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.fn_variant_stock_freshness(uuid[])
+  TO anon, authenticated, service_role;
+
+-- <<< END 20261204150000_fn_variant_stock_freshness.sql <<<
+
+-- >>> BEGIN 20261204233000_revoke_anon_write_grants_public.sql >>>
+﻿-- Migration: 20261204233000_revoke_anon_write_grants_public
+-- Rollback: supabase/rollbacks/20261204233000_rollback.sql
+--
+-- Fecha o P1 "anon com escrita em tabelas de public" (docs/SCHEMA_REFERENCE.md §8.5,
+-- esperado: 0). Medido ao vivo em producao (doufsxqlfjyuvxuezpln) em 2026-12-04,
+-- 56 tabelas tinham INSERT/UPDATE/DELETE para o papel `anon`:
+--
+--   anon=awdxtm/postgres   (escrita SEM select — o padrao de um grant de tabela
+--                           emitido pelo assistente do Supabase em 23/11/2026,
+--                           a janela de DDL que docs/INCIDENTE_2026-10-13_BASELINE.md
+--                           ja alertava)
+--
+-- O gate `scripts/check-anon-write-grants.mjs` (job E22 do supabase-linter-gate)
+-- esta vermelho na main desde 2026-11-24 exatamente por isso.
+--
+-- Por que revogar e seguro (verificado, nao suposto):
+--
+--   1. Os 56 grants sao `awd` SEM `r`. Nenhuma dessas 56 tabelas esta entre as
+--      25 que `anon` pode SELECT, entao nenhum fluxo publico de leitura depende
+--      deles.
+--   2. As 7 tabelas com policy PERMISSIVA de escrita para `anon`
+--      (analytics_events, catalog_analytics, favorite_item_reactions,
+--      frontend_telemetry, kill_switch_hits, product_views, search_analytics)
+--      sao todas INSERT-only. Revogar UPDATE/DELETE nao as afeta. O INSERT e
+--      reconcedido logo abaixo, tabela a tabela, para manter o comportamento
+--      atual sem reabrir escrita ampla.
+--   3. As demais 49 tabelas so tem policy RESTRICTIVE (`permissive = false`,
+--      USING false) ou policy cujo predicado exige `auth.uid() = user_id`.
+--      `auth.uid()` e NULL para `anon`, portanto a escrita ja era negada pela
+--      RLS — o GRANT sobrava. Zero mudanca de comportamento.
+--   4. `authenticated` NAO e tocado: continua com `arwdxtm` e suas policies.
+--      Nenhuma migration do repo escreve nessas tabelas com a chave anonima;
+--      toda escrita do app roda em sessao autenticada.
+--
+-- Nota: o padrao do Supabase re-emite GRANTs quando o schema recebe DDL pelo
+-- assistente. Se o numero voltar a subir, o gate acusa de novo — e o certo e
+-- revogar por migration, como aqui, nunca adicionar entrada na allowlist (que
+-- e deliberadamente vazia).
+
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+  ON TABLE
+    public.ai_function_routing,
+    public.ai_models,
+    public.ai_providers,
+    public.analytics_events,
+    public.asia_image_import_queue,
+    public.asia_upload_mapping,
+    public.attribute_definitions,
+    public.attribute_groups,
+    public.catalog_analytics,
+    public.cnpj_backfill_audit,
+    public.collection_item_reactions,
+    public.collection_items_trash,
+    public.commemorative_date_colors,
+    public.commemorative_date_exclusions,
+    public.commemorative_dates,
+    public.company_email_patterns,
+    public.comparison_reactions,
+    public.edge_rate_limits,
+    public.enriched_contacts,
+    public.enrichment_log,
+    public.favorite_item_reactions,
+    public.frontend_telemetry,
+    public.ingestion_run_log,
+    public.kill_switch_hits,
+    public.mockup_credits,
+    public.mockup_prompt_configs,
+    public.mockup_prompt_history,
+    public.mockup_templates,
+    public.notification_templates,
+    public.notifications,
+    public.ops_grant_audit,
+    public.order_items,
+    public.orders,
+    public.organization_members,
+    public.ownership_audit_reports,
+    public.permissions,
+    public.pipeline_control,
+    public.pipeline_health_log,
+    public.pipeline_known_issues,
+    public.pipeline_run_log,
+    public.product_views,
+    public.saved_filters,
+    public.search_analytics,
+    public.supplier_customization_options_raw,
+    public.user_comparisons,
+    public.user_favorites,
+    public.user_filter_presets,
+    public.user_known_devices,
+    public.user_notification_preferences,
+    public.user_onboarding,
+    public.user_organizations,
+    public.user_preferences,
+    public.user_search_history,
+    public.variant_commemorative_dates,
+    public.video_variant_links,
+    public.webhook_deliveries
+  FROM anon;
+
+-- Telemetria publica: o INSERT era legitimo (policy dedicada para `anon`).
+-- Reconcedido nominalmente para nao depender de "tudo menos X".
+GRANT INSERT ON TABLE
+    public.analytics_events,
+    public.catalog_analytics,
+    public.favorite_item_reactions,
+    public.frontend_telemetry,
+    public.kill_switch_hits,
+    public.product_views,
+    public.search_analytics
+  TO anon;
+
+
+-- <<< END 20261204233000_revoke_anon_write_grants_public.sql <<<
+
+-- >>> BEGIN 20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql >>>
+-- Migration: 20261205013000_revoke_anon_exec_fn_variant_stock_freshness
+-- Rollback: supabase/rollbacks/20261205013000_rollback.sql
+--
+-- Causa (medida em producao, 2026-12-05):
+--   A migration 20261204150000 criou public.fn_variant_stock_freshness como
+--   SECURITY DEFINER. O `REVOKE ALL ... FROM PUBLIC` dela NAO removeu o grant
+--   nominal de `anon` — `proacl` ficou com `anon=X/postgres`, ou seja, a chave
+--   anonima do frontend continuava executando uma SECURITY DEFINER. O gate
+--   `check-secdef-anon-drift.mjs` acusou corretamente:
+--     🚨 1 SECURITY DEFINER exposta(s) para anon SEM revisão:
+--        - public.fn_variant_stock_freshness(p_variant_ids uuid[])
+--
+--   Risco real: com SECURITY DEFINER a funcao roda como `postgres` e ignora a
+--   RLS das tabelas que le (supplier_products_raw, product_variants). Chamada
+--   anonima poderia usar o `p_variant_ids` para inferir idade de estoque de
+--   variantes sem vinculo com o catalogo publico.
+--
+-- Correcao: revoga EXECUTE de `anon` e de `PUBLIC`, mantendo apenas
+--   `authenticated` e `service_role`. Reversivel; nao toca dados.
+
+REVOKE ALL ON FUNCTION public.fn_variant_stock_freshness(uuid[]) FROM PUBLIC;
+
+DO $$
+BEGIN
+  -- Roles do Supabase podem nao existir num banco efemero (teste local, CI).
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_variant_stock_freshness(uuid[]) FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    GRANT EXECUTE ON FUNCTION public.fn_variant_stock_freshness(uuid[]) TO authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.fn_variant_stock_freshness(uuid[]) TO service_role;
+  END IF;
+END
+$$;
+
+COMMENT ON FUNCTION public.fn_variant_stock_freshness(uuid[]) IS
+  'Frescor de estoque por variante (P0 #44). SECURITY DEFINER; EXECUTE restrito a authenticated e service_role (anon revogado em 20261205013000).';
+
+-- <<< END 20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql <<<
+
+-- >>> BEGIN 20261205023000_anon_write_grants_telemetria_allowlist.sql >>>
+-- Migration: 20261205023000_anon_write_grants_telemetria_allowlist
+-- Rollback: supabase/rollbacks/20261205023000_rollback.sql
+--
+-- Fecha o E22 (`scripts/check-anon-write-grants.mjs`) DEPOIS da
+-- 20261204233000_revoke_anon_write_grants_public.sql.
+--
+-- Contexto medido ao vivo em producao (doufsxqlfjyuvxuezpln), 2026-12-05:
+--
+--   public: 56 tabelas com escrita para `anon` -> 7, todas INSERT-only (`anon=am`),
+--   RLS ativa, sem SELECT/UPDATE/DELETE. As 7 sao exatamente aquelas em que a
+--   20261204233000 reconcedeu INSERT nominal, porque o fluxo de captura e
+--   publico (visitante sem sessao):
+--
+--     frontend_telemetry     frontend_telemetry_insert_anon        (125.644 das 135.236 linhas sem user_id)
+--     catalog_analytics      anon_insert_catalog_analytics         (user_id IS NULL)
+--     product_views          anon_can_insert_product_views         (seller_id IS NULL)
+--     search_analytics       anon_can_insert_search_analytics      (user_id IS NULL)
+--     analytics_events       ae_insert_anon                        (user_id IS NULL)
+--     kill_switch_hits       kill_switch_hits_insert_validated     (switch_name/source NOT NULL, janela de 1h, limites)
+--     favorite_item_reactions "Public can insert reactions on shared lists" (shared_token NOT NULL e nao expirado)
+--
+-- Cada uma tinha o INSERT justificado em migration anterior desde 2026-06-23
+-- (20260623171900: "anon mantem INSERT em frontend_telemetry, necessario para
+-- log de eventos publicos"). O gate, porem, lia essas 7 como violacao porque a
+-- allowlist estava vazia — e ela continuara vazia para grants AMPLOS: o que se
+-- documenta aqui e o INSERT nominal, tabela a tabela, com a policy que o
+-- restringe.
+--
+-- Esta migration NAO concede nada novo: apenas reafirma o INSERT das 7 (idempotente)
+-- e prova, no proprio apply, que nenhum UPDATE/DELETE voltou. Se voltar, o
+-- RAISE EXCEPTION aborta a migration em vez de deixar o P1 aberto em silencio.
+--
+-- Nota: o padrao do Supabase re-emite GRANTs quando o schema recebe DDL pelo
+-- assistente. Se o numero de tabelas subir, o gate acusa de novo — e o certo e
+-- revogar por migration, nunca ampliar esta allowlist.
+
+GRANT INSERT ON TABLE
+    public.analytics_events,
+    public.catalog_analytics,
+    public.favorite_item_reactions,
+    public.frontend_telemetry,
+    public.kill_switch_hits,
+    public.product_views,
+    public.search_analytics
+  TO anon;
+
+DO $e22$
+DECLARE
+  v_telemetria constant text[] := ARRAY[
+    'analytics_events',
+    'catalog_analytics',
+    'favorite_item_reactions',
+    'frontend_telemetry',
+    'kill_switch_hits',
+    'product_views',
+    'search_analytics'
+  ];
+  v_bad text[];
+BEGIN
+  -- Nada de UPDATE/DELETE para anon nas tabelas de telemetria.
+  SELECT array_agg(c.relname || '.' || p.priv) INTO v_bad
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  CROSS JOIN (VALUES ('UPDATE'), ('DELETE')) AS p(priv)
+  WHERE n.nspname = 'public'
+    AND c.relname = ANY (v_telemetria)
+    AND has_table_privilege('anon', c.oid, p.priv);
+
+  IF v_bad IS NOT NULL THEN
+    RAISE EXCEPTION 'E22: anon ainda tem UPDATE/DELETE em telemetria: %', array_to_string(v_bad, ', ');
+  END IF;
+
+  -- E nada de INSERT para anon fora das 7 (a allowlist so cobre estas).
+  SELECT array_agg(c.relname) INTO v_bad
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public'
+    AND c.relkind IN ('r', 'p', 'f')
+    AND NOT (c.relname = ANY (v_telemetria))
+    AND has_table_privilege('anon', c.oid, 'INSERT');
+
+  IF v_bad IS NOT NULL THEN
+    RAISE EXCEPTION 'E22: INSERT de anon fora da allowlist: %', array_to_string(v_bad, ', ');
+  END IF;
+END
+$e22$;
+
+NOTIFY pgrst, 'reload schema';
+-- <<< END 20261205023000_anon_write_grants_telemetria_allowlist.sql <<<
+
+-- >>> BEGIN 20261205150000_xbz_stock_fast_sync_quantity_field.sql >>>
+-- Migration: 20261205150000_xbz_stock_fast_sync_quantity_field
+-- Rollback: supabase/rollbacks/20261205150000_rollback.sql
+--
+-- Causa (medida em producao, 2026-12-05):
+--   O catalogo XBZ exibia ao cliente o estoque de junho. O dado BOM chega e e
+--   gravado: `fn_import_stock_xbz` grava `stock_data->>'Quantity'` (estoque
+--   total do fornecedor) e em 2026-12-05 havia 11.658 linhas com esse campo,
+--   9.843 atualizadas no proprio dia. Mas o cron `xbz-stock-sync` (jobid 277,
+--   `53 * * * *`) chama `fn_xbz_stock_fast_sync_v3`, que le o campo ERRADO —
+--   `raw_data->>'QuantidadeDisponivel'`, um residuo estatico que nunca foi
+--   alimentado pela API (a coluna `_ruiz_sync_at` e NULL em 100% das linhas) —
+--   e sobrescreve `variant_supplier_sources.quantity`,
+--   `stock_main_warehouse` e `product_variants.stock_quantity` com ele.
+--
+--   Prova num SKU real (`00002-AZU`): `stock_data.Quantity` = 843.241
+--   (correto), `raw_data.QuantidadeDisponivel` = 222.075 (ruim), e
+--   `vss.quantity` = `pv.stock_quantity` = 222.075, sincronizados as 08:53 do
+--   dia 2026-12-05. O cron tem 0 falhas em 490 execucoes: ele "passa" porque
+--   nao sabe que esta apagando o dado bom.
+--
+--   Escala medida: 9.184 das 11.658 linhas divergem entre as duas fontes; se
+--   a fonte correta fosse usada, 9.046 linhas de `variant_supplier_sources`
+--   mudariam, 577 ficariam zeradas (estoque esgotado de verdade, exibido como
+--   disponivel hoje) e 903 voltariam a ter estoque (esgotado hoje, disponivel
+--   de verdade).
+--
+-- Correcao:
+--   Reaponta as duas CTEs para `stock_data ? 'Quantity'` /
+--   `stock_data->>'Quantity'`, exatamente como `fn_import_stock_xbz` ja faz,
+--   e alinha `stock_main_warehouse` com `quantity` (mesma convencao da funcao
+--   de importacao). `stock_data->>'QuantityMainWarehouse'` NAO e usado: e o
+--   estoque de um unico armazem (ex.: 136 unidades onde o total e 7.105) e
+--   zeraria praticamente todo o catalogo.
+--
+--   O preco (`raw_data->>'PrecoVenda'`) fica como esta: 14.177 dos 14.239
+--   registros tem valor > 0 vindo dessa fonte, e ela nao esta no escopo deste
+--   defeito.
+--
+--   Filtro de nulo explicito: a chave existir nao garante valor utilizavel —
+--   `stock_data ? ''Quantity''` e VERDADEIRO quando o valor e JSON null. O
+--   COALESCE(..., 0) da funcao original transformaria esse null em zero e o
+--   produto apareceria esgotado sem motivo. Por isso o predicado e
+--   `NULLIF(stock_data->>''Quantity'', '''') IS NOT NULL`: linha sem valor
+--   numerico fica intocada. Medido em 2026-12-05: nenhuma das 11.658 linhas
+--   com a chave tem valor nulo, entao o filtro e preventivo.
+--
+--   Nenhuma linha e tocada por esta migration: ela apenas substitui o corpo da
+--   funcao. A aplicacao real acontece na proxima execucao do cron (minuto 53).
+
+CREATE OR REPLACE FUNCTION public.fn_xbz_stock_fast_sync_v3(p_supplier_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+SET statement_timeout = '120s'
+AS $fn$
+DECLARE
+  v_vss_updated      int := 0;
+  v_variants_updated int := 0;
+  v_t0               timestamptz := clock_timestamp();
+BEGIN
+  -- 1) variant_supplier_sources: Quantity e o estoque total do fornecedor.
+  WITH raw_vals AS (
+    SELECT
+      supplier_sku,
+      GREATEST((stock_data->>'Quantity')::numeric, 0) AS qty,
+      NULLIF((raw_data->>'PrecoVenda')::numeric, 0)                          AS preco
+    FROM supplier_products_raw
+    WHERE supplier_id = p_supplier_id
+      AND NULLIF(stock_data->>'Quantity', '') IS NOT NULL
+  )
+  UPDATE variant_supplier_sources vss
+  SET
+    quantity             = rv.qty,
+    stock_main_warehouse = rv.qty,
+    cost_price           = COALESCE(rv.preco, vss.cost_price),
+    last_synced_at       = now()
+  FROM raw_vals rv
+  WHERE vss.supplier_sku = rv.supplier_sku
+    AND vss.supplier_id  = p_supplier_id
+    AND (
+      vss.quantity IS DISTINCT FROM rv.qty
+      OR (rv.preco IS NOT NULL AND vss.cost_price IS DISTINCT FROM rv.preco)
+    );
+  GET DIAGNOSTICS v_vss_updated = ROW_COUNT;
+
+  -- 2) product_variants via variant_id.
+  WITH raw_vals AS (
+    SELECT
+      variant_id,
+      GREATEST((stock_data->>'Quantity')::numeric, 0) AS qty
+    FROM supplier_products_raw
+    WHERE supplier_id = p_supplier_id
+      AND variant_id IS NOT NULL
+      AND NULLIF(stock_data->>'Quantity', '') IS NOT NULL
+  )
+  UPDATE product_variants pv
+  SET
+    stock_quantity        = rv.qty,
+    last_sync_at          = now(),
+    last_sync_supplier_id = p_supplier_id
+  FROM raw_vals rv
+  WHERE pv.id = rv.variant_id
+    AND pv.stock_quantity IS DISTINCT FROM rv.qty;
+  GET DIAGNOSTICS v_variants_updated = ROW_COUNT;
+
+  RETURN jsonb_build_object(
+    'success',          true,
+    'vss_updated',      v_vss_updated,
+    'variants_updated', v_variants_updated,
+    'segundos',         round(extract(epoch FROM clock_timestamp() - v_t0)::numeric, 2),
+    'ts',               now()
+  );
+END;
+$fn$;
+
+COMMENT ON FUNCTION public.fn_xbz_stock_fast_sync_v3(uuid) IS
+'Propaga o estoque XBZ de supplier_products_raw para variant_supplier_sources e product_variants lendo o campo Quantity de stock_data (estoque total do fornecedor). Antes de 2026-12-05 lia QuantidadeDisponivel de raw_data, um residuo estatico que nunca foi alimentado pela API, e sobrescrevia o estoque correto com valor errado em 9.046 linhas de variant_supplier_sources.';
+
+-- <<< END 20261205150000_xbz_stock_fast_sync_quantity_field.sql <<<

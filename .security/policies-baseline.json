@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "6c0a80367b2aeae3a493b52e35398d1666e2870b67efdf62a97ef7e508b8dd6a",
+  "sha256": "b1121252092f4ae79be5d263c4a5dae1514d860fefcd71fb5e26ccf03f41bcd9",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -75,96 +75,6 @@
       "cmd": "ALL",
       "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
       "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_archive_product_ai_20260626",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_archive_product_seo_20260626",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_archive_supplier_price_tiers_20260626",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_kcvs_pre_normalize_20260624",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_kit_color_from_name_20260624",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_kit_dims_20260619",
-      "policyname": "bkp_kit_dims_service_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "ALL",
-      "qual": "true",
-      "with_check": "true"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_kit_packing_type_20260624",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_kit_pkg_material_20260624",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_orphan_active_variants_20260619",
-      "policyname": "bkp_orphan_variants_service_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "ALL",
-      "qual": "true",
-      "with_check": "true"
     },
     {
       "schemaname": "public",
@@ -778,16 +688,6 @@
     },
     {
       "schemaname": "public",
-      "tablename": "backup_produto_ramo_atividade_20260625",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
       "tablename": "binding_colors",
       "policyname": "ref_select_public",
       "permissive": "PERMISSIVE",
@@ -1274,16 +1174,6 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "cnpj_backfill_audit",
-      "policyname": "audit_internal_only",
-      "permissive": "RESTRICTIVE",
-      "roles": "{public}",
-      "cmd": "ALL",
-      "qual": "false",
       "with_check": ""
     },
     {
@@ -2335,26 +2225,6 @@
       "cmd": "ALL",
       "qual": "false",
       "with_check": "false"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "eco_backfill_log_20260625",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "eco_date_reconcile_log_20260626",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
     },
     {
       "schemaname": "public",
@@ -4095,16 +3965,6 @@
       "cmd": "SELECT",
       "qual": "user_belongs_to_org(organization_id)",
       "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "material_reconcile_log_20260626",
-      "policyname": "admin_only",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "ALL",
-      "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
-      "with_check": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))"
     },
     {
       "schemaname": "public",
