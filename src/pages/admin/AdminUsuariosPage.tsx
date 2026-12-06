@@ -212,6 +212,12 @@ export default function AdminUsuariosPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Button asChild variant="outline" className="gap-2">
+                    <Link to="/admin/limites-desconto">
+                      <Percent className="h-4 w-4" />
+                      Limites de Desconto
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" className="gap-2">
                     <Link to="/admin/usuarios/promover">
                       <ArrowUpCircle className="h-4 w-4" />
                       Promover Agente
