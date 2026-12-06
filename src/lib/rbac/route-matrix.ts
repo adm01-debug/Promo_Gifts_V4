@@ -447,6 +447,15 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'ai',
   },
   {
+    path: '/admin/alertas',
+    label: 'Alertas do Sistema',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'ops',
+  },
+  {
     path: '/admin/validade-precos',
     label: 'Validade de preços',
     guard: 'DevRoute',
