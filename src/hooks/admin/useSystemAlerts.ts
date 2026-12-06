@@ -56,6 +56,34 @@ export function normalizeSeverity(value: string | null): AlertSeverity {
   return 'info';
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function textOrNull(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+
+/**
+ * Linhas da RPC sem asserção de tipo (baseline `as <Tipo>`: tipar retorno de
+ * RPC). Descarta linha sem `codigo`, que é a chave de tudo no mapeamento.
+ */
+export function toAlertRows(data: unknown): SystemAlertRow[] {
+  if (!Array.isArray(data)) return [];
+  const rows: SystemAlertRow[] = [];
+  for (const item of data) {
+    if (!isRecord(item) || typeof item.codigo !== 'string') continue;
+    rows.push({
+      codigo: item.codigo,
+      severidade: textOrNull(item.severidade),
+      mensagem: textOrNull(item.mensagem),
+      detalhe: textOrNull(item.detalhe),
+      apurado_em: textOrNull(item.apurado_em),
+    });
+  }
+  return rows;
+}
+
 export function mapAlert(row: SystemAlertRow): SystemAlert {
   return {
     codigo: row.codigo,
@@ -94,8 +122,7 @@ export function useSystemAlerts() {
     queryFn: async (): Promise<SystemAlert[]> => {
       const { data, error } = await untypedRpc('fn_system_alerts_list');
       if (error) throw error;
-      const rows = (data ?? []) as SystemAlertRow[];
-      return sortBySeverity(rows.map(mapAlert));
+      return sortBySeverity(toAlertRows(data).map(mapAlert));
     },
     staleTime: 30_000,
     refetchInterval: 60_000,

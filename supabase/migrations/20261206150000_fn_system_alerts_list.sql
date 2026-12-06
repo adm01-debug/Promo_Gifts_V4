@@ -51,3 +51,15 @@ COMMENT ON FUNCTION public.fn_system_alerts_list() IS
 
 REVOKE ALL ON FUNCTION public.fn_system_alerts_list() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.fn_system_alerts_list() TO authenticated;
+
+-- anon nao executa ------------------------------------------------------------
+-- O schema public tem default ACL de supabase_admin com `anon=X` para funcao
+-- nova (pg_default_acl), e `REVOKE ... FROM PUBLIC` NAO remove grant nominal
+-- de role — foi exatamente o P1 da 20261204150000, corrigido pela
+-- 20261205013000 e apontado pelo gate scripts/check-secdef-anon-drift.mjs.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_system_alerts_list() FROM anon;
+  END IF;
+END$$;
