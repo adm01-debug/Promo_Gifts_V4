@@ -5,6 +5,52 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.27.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.26.0...gifts-store-v1.27.0) (2026-12-06)
+
+
+### Features
+
+* **admin:** tela de produtos ativos sem foto ([#4495](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4495)) ([2c03faf](https://github.com/adm01-debug/Promo_Gifts_V4/commit/2c03faf22ba738baa923016c643ab9e5e79bb03d))
+* **admin:** tela de produtos descontinuados ([#4489](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4489)) ([d15da98](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d15da980dd2487cae3b78c159c30963471e81545))
+* **bi:** inteligencia comercial exibe top clientes e faturamento por segmento ([#4483](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4483)) ([b74ae1e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b74ae1ecd9d54b20696ad458e299d73c96d15ca4))
+* **cadastros:** aba de busca de produto por foto ([#4510](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4510)) ([b99e8be](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b99e8bea5c6ad877c4c02a6f53006eadb7780a5f))
+* **cadastros:** aba Qualidade do catálogo com cobertura de campos ([#4486](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4486)) ([e03340d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e03340d239fcc6cc8b47be7e695f85892b02c5ad))
+* **db:** muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal ([#4464](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4464)) ([83a853a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/83a853aaadb4f82b0b59d851380a00276e2590bd))
+* **edge-fn:** retry com backoff + jitter em 5xx/timeout das chamadas externas ([#4430](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4430)) ([1a3a5fb](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1a3a5fb3207e51b75bbbb66b1163f322d25b109b))
+* **embalagens:** tela de cobertura de embalagem do catálogo ([#4498](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4498)) ([16eb605](https://github.com/adm01-debug/Promo_Gifts_V4/commit/16eb605dc8c925ab03d4702514c52b20cd983e10))
+* **estoque:** /estoque passa a mostrar a saúde do inventário da base inteira ([#4485](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4485)) ([7eb1216](https://github.com/adm01-debug/Promo_Gifts_V4/commit/7eb1216603d940c251ef48902eec2c5d42f1f68c))
+* **estoque:** coleta horária do estoque SPOT direto no banco via pg_net ([#4461](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4461)) ([254b09f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/254b09f53b01628bcb2f69798823b17f03825932))
+* **products:** badge de frescor de estoque a partir do bronze (P0 [#44](https://github.com/adm01-debug/Promo_Gifts_V4/issues/44)) ([#4442](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4442)) ([0883c6c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0883c6c128ca4997dce810883d62e7f00da5e983))
+* **seguranca:** aba de auditoria de CORS das edge functions ([#4511](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4511)) ([fbbbab5](https://github.com/adm01-debug/Promo_Gifts_V4/commit/fbbbab50ac16e61e23f8117dda7ae1fea6f5ea40))
+
+
+### Bug Fixes
+
+* **admin:** container padrao max-w na tela de embalagens ([#4502](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4502)) ([52229f2](https://github.com/adm01-debug/Promo_Gifts_V4/commit/52229f238a5abcf4a41eacbbeeafa33cb3bc32af))
+* **baseline:** SidebarReorganized 708 linhas apos merges cumulativos ([#4500](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4500)) ([6f5a29a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/6f5a29a73f05d6cbb772a686e5455928d1ddd6f7))
+* **busca:** grava a contagem real de resultados no catálogo ([#4506](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4506)) ([9c3d08d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/9c3d08d857647d1b433faabba68733a541ac2921))
+* **ci:** atualiza contrato canonico do Gate 2.5 e registra auditoria das branches ([#4439](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4439)) ([a8df72a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/a8df72aa15cbd0267ac365d61dd7be226be064c3))
+* **db:** baselines registram crons e policy da coleta SPOT ja aplicados ([#4482](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4482)) ([1d26539](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1d2653943c5a2fab18048199b55e4c4e9dfc033f))
+* **db:** documenta INSERT anon de telemetria publica e fecha o gate E22 ([#4454](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4454)) ([1e05da7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1e05da7ba9eb4213b6b07a8fed09efff70ad4223))
+* **db:** preflight da 20261204150000 — cabeçalho de rollback e pg_temp no search_path ([#4447](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4447)) ([0154234](https://github.com/adm01-debug/Promo_Gifts_V4/commit/015423421e7ab844e699343bb57389a1c433f94f))
+* **db:** registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) ([#4443](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4443)) ([9d5ea95](https://github.com/adm01-debug/Promo_Gifts_V4/commit/9d5ea957e93ee84046332c759dd6990c66bf0f7b))
+* **db:** replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 ([#4468](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4468)) ([bc06f7a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/bc06f7a4ef700da683fee90eef9af13644161d06))
+* **db:** restaura o texto integral dos 7 recibos abreviados em MIGRATIONS_SYNC_LOG.md ([#4425](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4425)) ([6f21204](https://github.com/adm01-debug/Promo_Gifts_V4/commit/6f2120416d0562adca47001b36ac827321cdbf28))
+* **db:** revoga escrita de anon nas 56 tabelas de public (P1 do E22) ([#4448](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4448)) ([b589911](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b589911a251e57a3a01e8b4a435f20ec875b1c1b))
+* **db:** revoga EXECUTE de anon em fn_variant_stock_freshness ([#4452](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4452)) ([1664dbe](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1664dbeec154625d8f727953a886d4eca0116017))
+* **estoque:** catalogo XBZ passa a propagar o estoque real do fornecedor ([#4466](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4466)) ([f2fe5cf](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f2fe5cf05a4b5356388d2495a2d2800e44a53a5a))
+* **intelligence:** demanda reprimida separa falha de busca de ausência de produto ([#4503](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4503)) ([8867432](https://github.com/adm01-debug/Promo_Gifts_V4/commit/8867432079bf8dfe1cb8c074990cb8b4e3ccdf16))
+* **kit-builder:** rascunho com personalização de kit volta a abrir ([#4504](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4504)) ([33d1010](https://github.com/adm01-debug/Promo_Gifts_V4/commit/33d1010f154a09329b794485c4695fa11e3315bb))
+* **lint:** zera erros de ESLint que deixaram o Gate 1 vermelho em todas as PRs ([#4423](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4423)) ([dae53c8](https://github.com/adm01-debug/Promo_Gifts_V4/commit/dae53c8f888f1481d5649eb5986c206150af51da))
+* **migrations-log:** recibo E15 de 20261205103000 sobre a main atual ([#4476](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4476)) ([e43af86](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e43af8634248c59d06679148dd5c87fb36f851fb))
+* **pricing:** utilitario unico de arredondamento monetario com paridade ao Postgres ([#4434](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4434)) ([cb7a59f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/cb7a59f1ee4a1a4a3c4fcb84593fc370a13bd23d))
+* **quotes:** alçada máxima de desconto passa a chegar ao app e ao admin (P0 [#56](https://github.com/adm01-debug/Promo_Gifts_V4/issues/56)) ([#4427](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4427)) ([1b32f40](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1b32f4088e26e27471306b9fd2fc12c7abcfd04f))
+* **quotes:** seletor de empresa não mente quando o CRM externo cai (P0 [#63](https://github.com/adm01-debug/Promo_Gifts_V4/issues/63)) ([#4428](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4428)) ([f90629c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f90629c47df82dea5abc33c37ff301710764420d))
+* **security,ci:** allowlist lint-0029 e excecao ao advisory de glob/rimraf (E208) ([#4451](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4451)) ([3d7b826](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3d7b8260c7df5bcb273681aeac80906ec68535a7))
+* **security:** baseline de policies sem as 14 tabelas apagadas pela 20261013180500 ([#4463](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4463)) ([bd76b02](https://github.com/adm01-debug/Promo_Gifts_V4/commit/bd76b02c707badd35b97ce67b932a65bbfa3f432))
+* **spot:** inclui pg_temp no search_path das funcoes de coleta ([#4475](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4475)) ([77e87a5](https://github.com/adm01-debug/Promo_Gifts_V4/commit/77e87a5874a1f357408797e31aeddfbdbfbee715))
+* **tests:** mock do SELECT de status do orçamento no detalhe de aprovação de desconto ([#4507](https://github.com/adm01-debug/Promo_Gifts_V4/issues/4507)) ([0457510](https://github.com/adm01-debug/Promo_Gifts_V4/commit/045751089a012edf148179551078aa5766aa9ec0))
+
 ## [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 
