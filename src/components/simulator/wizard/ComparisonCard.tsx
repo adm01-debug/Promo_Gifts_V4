@@ -10,6 +10,7 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/format';
 import type { TechniqueComparisonResult } from '@/types/domain/simulator-wizard';
+import { SimulationPriceSourceBadge } from '../SimulationPriceSourceBadge';
 
 interface ComparisonCardProps {
   result: TechniqueComparisonResult;
@@ -190,6 +191,14 @@ export function ComparisonCard({
               <p className="mt-1 text-xs text-muted-foreground">
                 {formatCurrency(result.costPerUnit)}/un
               </p>
+              {result.priceSource && (
+                <SimulationPriceSourceBadge
+                  priceSource={result.priceSource}
+                  fallbackReason={result.fallbackReason}
+                  calculatedAt={result.calculatedAt}
+                  className="mt-2"
+                />
+              )}
             </div>
           </div>
         </div>

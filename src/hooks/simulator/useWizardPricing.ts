@@ -211,6 +211,8 @@ export function useWizardPricing({ state, dispatch }: UseWizardPricingParams) {
             tierUsed: flat.tier_used,
             tierMinQty: flat.tier_min_qty,
             tierMaxQty: flat.tier_max_qty,
+            priceSource: 'rpc',
+            calculatedAt: new Date().toISOString(),
             rawData: result as unknown as Record<string, unknown>,
           });
         } catch (err) {
@@ -337,5 +339,6 @@ function createUnavailableResult(
     tierUsed: 0,
     tierMinQty: 0,
     tierMaxQty: 0,
+    priceSource: 'unavailable',
   };
 }

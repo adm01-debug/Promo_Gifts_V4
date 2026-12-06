@@ -21,6 +21,7 @@ import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog'
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
 import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
+import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
@@ -477,6 +478,15 @@ export default function KitBuilderPage() {
               {!usesFullWorkspace && (
                 <div className="space-y-6 lg:col-span-1">
                   {heroPricing}
+                  <SimilarKitsWidget
+                    currentSkus={state.kitState.items
+                      .map(
+                        (it) =>
+                          state.allAvailableItems.find((c) => c.id === it.product_id)?.sku ?? '',
+                      )
+                      .filter(Boolean)}
+                    excludeId={state.currentKitId ?? undefined}
+                  />
                   <Suspense
                     fallback={<div className="aspect-square animate-pulse rounded-2xl bg-muted" />}
                   >

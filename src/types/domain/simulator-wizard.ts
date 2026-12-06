@@ -178,6 +178,11 @@ export interface TechniqueComparisonResult {
   isCheapest?: boolean;
   isFastest?: boolean;
 
+  /** Origem do preço: RPC oficial ou estimativa por falta de resposta. */
+  priceSource?: 'legacy-fallback' | 'rpc' | 'unavailable';
+  fallbackReason?: string;
+  calculatedAt?: string;
+
   // Dados completos do RPC (para uso posterior)
   rawData?: Record<string, unknown>;
 }
