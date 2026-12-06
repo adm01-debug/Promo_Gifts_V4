@@ -4,7 +4,7 @@
  * Manda a imagem para a edge function `product-visual-search` e mostra os
  * produtos do catálogo que batem — idênticos primeiro, depois parecidos.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, ImageOff, Loader2, Search, X } from 'lucide-react';
 
@@ -21,6 +21,54 @@ import {
 function reais(v: number | null): string {
   if (v === null) return '—';
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+/**
+ * Prévia da foto escolhida.
+ *
+ * Desenha a imagem num canvas em vez de pôr a URL do arquivo num `<img src>`:
+ * o arquivo vem do disco do usuário e não deve virar atributo de HTML.
+ */
+function Previa({ file }: { file: File }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (canvas && ctx) {
+        const lado = Math.min(img.width, img.height) || 1;
+        ctx.drawImage(
+          img,
+          (img.width - lado) / 2,
+          (img.height - lado) / 2,
+          lado,
+          lado,
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  return (
+    <div
+      role="img"
+      aria-label="Prévia da imagem enviada"
+      data-testid="previa-busca-foto"
+      className="h-28 w-28 overflow-hidden rounded-md border bg-muted"
+    >
+      <canvas ref={canvasRef} width={112} height={112} className="h-full w-full" />
+    </div>
+  );
 }
 
 function Resultado({ item }: { item: VisualMatch }) {
@@ -73,7 +121,6 @@ function Resultado({ item }: { item: VisualMatch }) {
 
 export function ProductVisualSearchPanel() {
   const [arquivo, setArquivo] = useState<File | null>(null);
-  const [previa, setPrevia] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const busca = useProductVisualSearch();
   const resultado = busca.data;
@@ -81,7 +128,6 @@ export function ProductVisualSearchPanel() {
   function escolher(file: File | null) {
     busca.reset();
     setArquivo(file);
-    setPrevia(file ? URL.createObjectURL(file) : null);
   }
 
   function limpar() {
@@ -134,13 +180,7 @@ export function ProductVisualSearchPanel() {
           )}
         </div>
 
-        {previa && (
-          <img
-            src={previa}
-            alt="Prévia da imagem enviada"
-            className="h-28 w-28 rounded-md border object-cover"
-          />
-        )}
+        {arquivo && <Previa file={arquivo} />}
       </CardHeader>
 
       <CardContent className="space-y-3">
