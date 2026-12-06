@@ -12,6 +12,7 @@ import {
   Truck,
   Tags,
   Sparkles,
+  ClipboardCheck,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -36,6 +37,11 @@ const EngravingRegistrationContent = lazyWithRetry(() =>
 
 const BadgesManager = lazyWithRetry(() =>
   import('@/components/admin/badges-manager').then((m) => ({ default: m.BadgesManager })),
+);
+const CatalogQualityPanel = lazyWithRetry(() =>
+  import('@/components/admin/products/CatalogQualityPanel').then((m) => ({
+    default: m.CatalogQualityPanel,
+  })),
 );
 
 const CategoriesManager = lazyWithRetry(() =>
@@ -145,6 +151,10 @@ export default function AdminCadastrosPage() {
               <Tags className="h-4 w-4" />
               Badges
             </TabsTrigger>
+            <TabsTrigger value="qualidade" className="gap-2">
+              <ClipboardCheck className="h-4 w-4" />
+              Qualidade
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="products">
@@ -205,6 +215,12 @@ export default function AdminCadastrosPage() {
           <TabsContent value="badges">
             <Suspense fallback={<TabFallback />}>
               <BadgesManager />
+            </Suspense>
+          </TabsContent>
+
+          <TabsContent value="qualidade">
+            <Suspense fallback={<TabFallback />}>
+              <CatalogQualityPanel />
             </Suspense>
           </TabsContent>
         </Tabs>
