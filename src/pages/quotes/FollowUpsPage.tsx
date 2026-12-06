@@ -36,6 +36,11 @@ import {
 
 type Aba = 'a-fazer' | 'atrasados' | 'concluidos';
 
+/** Guard em vez de `as Aba` (baseline `as <Tipo>`): valor fora da lista é ignorado. */
+function isAba(value: string): value is Aba {
+  return value === 'a-fazer' || value === 'atrasados' || value === 'concluidos';
+}
+
 function formatDate(iso: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -210,7 +215,12 @@ export default function FollowUpsPage() {
           </Card>
         </div>
 
-        <Tabs value={aba} onValueChange={(v) => setAba(v as Aba)}>
+        <Tabs
+          value={aba}
+          onValueChange={(v) => {
+            if (isAba(v)) setAba(v);
+          }}
+        >
           <TabsList>
             <TabsTrigger value="atrasados">Atrasados ({resumo.atrasados})</TabsTrigger>
             <TabsTrigger value="a-fazer">A fazer ({resumo.aFazer})</TabsTrigger>
