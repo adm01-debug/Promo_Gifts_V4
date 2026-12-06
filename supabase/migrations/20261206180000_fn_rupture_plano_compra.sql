@@ -94,3 +94,17 @@ COMMENT ON FUNCTION public.fn_rupture_confidence_audit() IS
   'Qualidade do sinal de demanda por fornecedor x nivel (public.vw_rupture_confidence_audit). Wrapper SECURITY DEFINER; guard: is_admin().';
 REVOKE ALL ON FUNCTION public.fn_rupture_confidence_audit() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.fn_rupture_confidence_audit() TO authenticated;
+
+-- anon nao executa nenhuma delas ---------------------------------------------
+-- O schema public tem default ACL de supabase_admin com `anon=X` para funcao
+-- nova (pg_default_acl), e `REVOKE ... FROM PUBLIC` NAO remove grant nominal
+-- de role — foi exatamente o P1 da 20261204150000, corrigido pela
+-- 20261205013000 e apontado pelo gate scripts/check-secdef-anon-drift.mjs.
+-- Estas sao SECURITY DEFINER (rodam como postgres), logo o revoke e explicito.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_rupture_gap_purchase() FROM anon;
+    REVOKE ALL ON FUNCTION public.fn_rupture_confidence_audit() FROM anon;
+  END IF;
+END$$;

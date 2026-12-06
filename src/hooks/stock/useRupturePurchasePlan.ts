@@ -72,6 +72,15 @@ export interface RuptureItemRow {
   anomaliaSpike: boolean;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/** Linhas de RPC sem asserção de tipo (baseline `as <Tipo>`: tipar retorno de RPC). */
+function rpcRows(data: unknown): Record<string, unknown>[] {
+  return Array.isArray(data) ? data.filter(isRecord) : [];
+}
+
 function num(value: unknown): number {
   const n = typeof value === 'string' ? Number(value) : value;
   return typeof n === 'number' && Number.isFinite(n) ? n : 0;
@@ -192,7 +201,7 @@ export function usePurchasePlan() {
     queryFn: async (): Promise<PurchasePlanRow[]> => {
       const { data, error } = await untypedRpc('fn_rupture_gap_purchase');
       if (error) throw error;
-      return ((data ?? []) as Record<string, unknown>[]).map(mapPlanRow);
+      return rpcRows(data).map(mapPlanRow);
     },
   });
 }
@@ -205,7 +214,7 @@ export function useRuptureConfidenceAudit() {
     queryFn: async (): Promise<ConfidenceRow[]> => {
       const { data, error } = await untypedRpc('fn_rupture_confidence_audit');
       if (error) throw error;
-      return ((data ?? []) as Record<string, unknown>[]).map(mapConfidenceRow);
+      return rpcRows(data).map(mapConfidenceRow);
     },
   });
 }
@@ -225,7 +234,7 @@ export function useRuptureItemsByLevel(nivel: string | null, page: number) {
         p_preferred: true,
       });
       if (error) throw error;
-      return ((data ?? []) as Record<string, unknown>[]).map(mapItemRow);
+      return rpcRows(data).map(mapItemRow);
     },
   });
 }
@@ -234,7 +243,7 @@ export function useRuptureItemsByLevel(nivel: string | null, page: number) {
 export function useLowConfidenceSuppliers(rows: ConfidenceRow[] | undefined) {
   return useMemo(() => {
     const lista = (rows ?? []).filter(
-      (r) => LEVELS_COM_SINAL.includes(r.nivel as RuptureLevel) && r.totalVss > 0,
+      (r) => LEVELS_COM_SINAL.some((nivel) => nivel === r.nivel) && r.totalVss > 0,
     );
     return [...lista].sort((a, b) => a.pctAltaMedia - b.pctAltaMedia).slice(0, 5);
   }, [rows]);
