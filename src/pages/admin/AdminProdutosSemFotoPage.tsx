@@ -93,7 +93,7 @@ export default function AdminProdutosSemFotoPage() {
   };
 
   return (
-    <div className="container mx-auto space-y-6 px-4 py-6">
+    <div className="mx-auto w-full max-w-[1920px] space-y-6 px-4 py-6">
       <PageSEO title="Produtos sem foto" noIndex />
 
       <header className="space-y-1">
