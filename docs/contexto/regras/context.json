@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ab30f58652106473bf2f2c8ec7f8049425b25d9d",
+  "sha": "da3cb0df01efb45e9f6f0dc9d5164b13a3d6798d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 01:19 UTC",
+  "generated_at": "2026-12-06 02:35 UTC",
   "files_total": 11569,
   "code_files": 9462,
   "code_lines": 1344209
@@ -592741,10 +592741,37 @@
   }
  },
  "git": {
-  "sha": "ab30f58652106473bf2f2c8ec7f8049425b25d9d",
+  "sha": "da3cb0df01efb45e9f6f0dc9d5164b13a3d6798d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "da3cb0d",
+    "date": "2026-12-05",
+    "author": "github-actions[bot]",
+    "subject": "docs: recibo de aplicação — 20261111222500 (E15) (#4473)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "e43af86",
+    "date": "2026-12-05",
+    "author": "github-actions[bot]",
+    "subject": "fix(migrations-log): recibo E15 de 20261205103000 sobre a main atual (#4476)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "267eb06",
+    "date": "2026-12-05",
+    "author": "github-actions[bot]",
+    "subject": "docs: recibo de aplicação — 20261205103100 (E15) (#4477)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "ab30f58",
     "date": "2026-12-05",
@@ -593091,49 +593118,16 @@
     "files": [
      "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx"
     ]
-   },
-   {
-    "sha": "1209ca4",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "docs(audit): P0 #43 e #57 confirmados resolvidos com evidencia (#4435)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md"
-    ]
-   },
-   {
-    "sha": "cb7a59f",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(pricing): utilitario unico de arredondamento monetario com paridade ao Postgres (#4434)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-     "src/components/quotes/QuoteItemsTable.tsx",
-     "src/components/quotes/QuoteTotalsSummary.tsx",
-     "src/lib/__tests__/money.test.ts",
-     "src/lib/kit-builder/money.ts",
-     "src/lib/money.ts"
-    ]
-   },
-   {
-    "sha": "2fecaeb",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "docs(test): atualiza o estado real da suite P0 (#4433)",
-    "files": [
-     "tests/p0/README.md",
-     "tests/p0/_mocks.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    17
+    20
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-    5
+    3
    ],
    [
     "scripts/drift-baseline.mjs",

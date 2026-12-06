@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ab30f58652106473bf2f2c8ec7f8049425b25d9d",
+  "commit": "da3cb0df01efb45e9f6f0dc9d5164b13a3d6798d",
   "branch": "main",
-  "data_commit": "2026-12-05T21:29:17-03:00",
+  "data_commit": "2026-12-05T22:14:08-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "da3cb0d",
+    "data": "2026-12-05",
+    "assunto": "docs: recibo de aplicação — 20261111222500 (E15) (#4473)"
+   },
+   {
+    "sha": "e43af86",
+    "data": "2026-12-05",
+    "assunto": "fix(migrations-log): recibo E15 de 20261205103000 sobre a main atual (#4476)"
+   },
+   {
+    "sha": "267eb06",
+    "data": "2026-12-05",
+    "assunto": "docs: recibo de aplicação — 20261205103100 (E15) (#4477)"
+   },
    {
     "sha": "ab30f58",
     "data": "2026-12-05",
@@ -116,24 +131,9 @@
     "sha": "0fba7b1",
     "data": "2026-12-04",
     "assunto": "infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)"
-   },
-   {
-    "sha": "8d92c2b",
-    "data": "2026-12-04",
-    "assunto": "docs(db): recibo E15 de 20261130013904 + destrava E055 e Gate 2.5 (#4446)"
-   },
-   {
-    "sha": "9d5ea95",
-    "data": "2026-12-04",
-    "assunto": "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)"
-   },
-   {
-    "sha": "a8df72a",
-    "data": "2026-12-04",
-    "assunto": "fix(ci): atualiza contrato canonico do Gate 2.5 e registra auditoria das branches (#4439)"
    }
   ],
-  "arquivos_mudados_7d": 528,
+  "arquivos_mudados_7d": 527,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 124
+    "mudancas": 125
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 124
+    "mudancas": 125
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 235
+    "commits": 232
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 59
+    "commits": 62
    },
    {
     "autor": "dependabot[bot]",
