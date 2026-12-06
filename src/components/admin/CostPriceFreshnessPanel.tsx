@@ -232,7 +232,7 @@ export function CostPriceFreshnessPanel({ thresholdDias }: { thresholdDias: numb
           </TableBody>
         </Table>
         <p className="px-6 py-3 text-xs text-muted-foreground">
-          Mostrando até 50 linhas, das mais antigas para as mais novas.
+          Mostrando até 50 linhas, do custo mais antigo para o mais novo.
         </p>
       </CardContent>
     </Card>
