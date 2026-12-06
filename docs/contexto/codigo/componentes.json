@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 1305,
- "orfaos": 152,
+ "orfaos": 150,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -9700,8 +9700,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/intelligence/SupplierSales.tsx",
@@ -9748,8 +9748,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/intelligence/TrendingProducts.tsx",
@@ -19247,7 +19247,7 @@
     "CommercialIntelligencePage"
    ],
    "export_default": "CommercialIntelligencePage",
-   "linhas": 317,
+   "linhas": 340,
    "dominio": "pages/bi",
    "hooks_locais": [
     "useCommercialKPIs",

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3027,
- "arestas": 11942,
+ "arestas": 11944,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -615,10 +615,10 @@
   "src/components/filters/FilterSection.tsx",
   "src/components/filters/index.ts",
   "src/components/freight-plan/index.ts",
-  "src/components/intelligence/SegmentAnalysis.tsx",
-  "src/components/intelligence/TopClients.tsx",
   "src/components/inventory/HealthScoreInfoDialog.tsx",
-  "src/components/inventory/StockCategoryTreeSelect.tsx"
+  "src/components/inventory/StockCategoryTreeSelect.tsx",
+  "src/components/inventory/VariantStockRowActions.tsx",
+  "src/components/kit-builder/KitComparisonDialog.tsx"
  ],
  "modulos_mais_acoplados": [
   {

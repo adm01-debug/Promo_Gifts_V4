@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1113)",
-   "co-localizado (__tests__) (824)",
+   "co-localizado (__tests__) (825)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(bi): inteligencia comercial exibe top clientes e faturamento por segmento (#4483)",
+   "fix(db): baselines registram crons e policy da coleta SPOT ja aplicados (#4482)",
+   "Estoque XBZ: migration volta a passar no preflight (pg_temp) (#4472)",
    "docs: recibo de aplicação — 20261111222500 (E15) (#4473)",
-   "fix(migrations-log): recibo E15 de 20261205103000 sobre a main atual (#4476)",
-   "docs: recibo de aplicação — 20261205103100 (E15) (#4477)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261205130000 (#4481)",
-   "fix(spot): inclui pg_temp no search_path das funcoes de coleta (#4475)"
+   "fix(migrations-log): recibo E15 de 20261205103000 sobre a main atual (#4476)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

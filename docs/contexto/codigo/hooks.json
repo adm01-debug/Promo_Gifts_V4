@@ -9307,7 +9307,7 @@
     "src/hooks/intelligence/useCommercialIntelligence.ts",
     "src/hooks/intelligence/useZeroResultDiagnosis.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/intelligence/useCommercialIntelligence.ts",

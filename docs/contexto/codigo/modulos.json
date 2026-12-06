@@ -7554,7 +7554,7 @@
   {
    "modulo": "components/intelligence",
    "arquivos": 27,
-   "testes": 1,
+   "testes": 2,
    "linhas": 5870,
    "itens_menu": [],
    "telas": [],
@@ -30128,7 +30128,7 @@
    "modulo": "pages/bi",
    "arquivos": 3,
    "testes": 0,
-   "linhas": 1309,
+   "linhas": 1332,
    "itens_menu": [
     "Análise de Tendências",
     "Inteligência de Mercado",

@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "da3cb0df01efb45e9f6f0dc9d5164b13a3d6798d",
+  "commit": "b74ae1ecd9d54b20696ad458e299d73c96d15ca4",
   "branch": "main",
-  "data_commit": "2026-12-05T22:14:08-03:00",
+  "data_commit": "2026-12-06T07:01:01Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b74ae1e",
+    "data": "2026-12-06",
+    "assunto": "feat(bi): inteligencia comercial exibe top clientes e faturamento por segmento (#4483)"
+   },
+   {
+    "sha": "1d26539",
+    "data": "2026-12-05",
+    "assunto": "fix(db): baselines registram crons e policy da coleta SPOT ja aplicados (#4482)"
+   },
+   {
+    "sha": "ced652f",
+    "data": "2026-12-05",
+    "assunto": "Estoque XBZ: migration volta a passar no preflight (pg_temp) (#4472)"
+   },
    {
     "sha": "da3cb0d",
     "data": "2026-12-05",
@@ -116,24 +131,9 @@
     "sha": "b589911",
     "data": "2026-12-04",
     "assunto": "﻿fix(db): revoga escrita de anon nas 56 tabelas de public (P1 do E22) (#4448)"
-   },
-   {
-    "sha": "5cb72cf",
-    "data": "2026-12-04",
-    "assunto": "infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)"
-   },
-   {
-    "sha": "0883c6c",
-    "data": "2026-12-04",
-    "assunto": "feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)"
-   },
-   {
-    "sha": "0fba7b1",
-    "data": "2026-12-04",
-    "assunto": "infra(ci): remove fallback hardcoded para o banco de producao nos workflows de teste (#4437)"
    }
   ],
-  "arquivos_mudados_7d": 527,
+  "arquivos_mudados_7d": 511,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 125
+    "mudancas": 124
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 125
+    "mudancas": 124
    },
    {
     "arquivo": "package.json",
@@ -214,11 +214,11 @@
     "mudancas": 13
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 13
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 12
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 12
    },
    {
@@ -290,22 +290,22 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/lib/fetch-print-areas.ts",
+    "arquivo": "supabase/functions/_shared/external-fetch.ts",
     "mudancas": 4
    },
    {
-    "arquivo": "supabase/functions/_shared/external-fetch.ts",
+    "arquivo": "tests/p0/rls-data-integrity.test.ts",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 232
+    "commits": 234
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 62
+    "commits": 60
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11637,
-  "arquivos_codigo": 5813,
-  "linhas_codigo": 1102027,
+  "arquivos_total": 11638,
+  "arquivos_codigo": 5814,
+  "linhas_codigo": 1102130,
   "rotas": 143,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 539,
   "migrations": 3197,
   "cron_jobs": 124,
-  "testes": 2786,
+  "testes": 2787,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1584
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1519,
-   "linhas": 297065
+   "arquivos": 1520,
+   "linhas": 297145
   },
   "src/config": {
    "arquivos": 1,
@@ -2024,7 +2024,7 @@
   },
   "src/pages": {
    "arquivos": 386,
-   "linhas": 88544
+   "linhas": 88567
   },
   "src/routes": {
    "arquivos": 16,
@@ -3383,8 +3383,6 @@
    "src/components/expert/ExpertChatButton.tsx",
    "src/components/favorites/QuickListPicker.tsx",
    "src/components/filters/FilterSection.tsx",
-   "src/components/intelligence/SegmentAnalysis.tsx",
-   "src/components/intelligence/TopClients.tsx",
    "src/components/inventory/HealthScoreInfoDialog.tsx",
    "src/components/inventory/StockCategoryTreeSelect.tsx",
    "src/components/inventory/VariantStockRowActions.tsx",
