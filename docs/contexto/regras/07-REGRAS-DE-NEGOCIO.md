@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c3d08d857` · branch `main` · 2026-12-06 10:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d15da980dd` · branch `main` · 2026-12-06 10:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1826,7 +1826,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `partial` | compara, escreve | `src/lib/inventory/future-stock-stats.ts`<br>`supabase/functions/anonymize-user/index.ts` |
 | `status` | `pass` | compara, escreve | `supabase/functions/full-op-diagnostics/index.ts` |
 | `status` | `passed` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx` |
-| `status` | `pending` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useDiscountApproval.ts`<br>`recovery/src-legacy/src/hooks/usePasswordResetRequests.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/DiscountApprovalHeaderBadge.tsx`<br>… +23 |
+| `status` | `pending` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useDiscountApproval.ts`<br>`recovery/src-legacy/src/hooks/usePasswordResetRequests.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/DiscountApprovalHeaderBadge.tsx`<br>… +25 |
 | `status` | `pending_approval` | compara, escreve | `recovery/src-legacy/src/hooks/useDiscountApproval.ts`<br>`recovery/src-legacy/src/hooks/useQuoteBuilderState.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`src/components/quotes/QuoteKanbanBoard.tsx`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>… +4 |
 | `status` | `processing` | compara, escreve | `src/components/ui/StatusBadge.tsx`<br>`supabase/functions/product-webhook/index.ts`<br>`supabase/functions/word-magic/index.ts`<br>`supabase/migrations/20250103090000_mockup_ai_complete.sql` |
 | `status` | `pronto_orcamento` | compara | `recovery/src-legacy/src/components/cart/CartHealthChecklist.tsx`<br>`src/components/cart/CartHealthChecklist.tsx` |
@@ -2002,6 +2002,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MockupGenerationErrorCode | edge_error \| missing_dimensions | `src/hooks/mockup/mockupGeneratorModel.ts` |
 | ViewMode | grid \| list \| table | `src/hooks/products/useCatalogState.helpers.ts` |
 | SortOption | best-seller-promo \| best-seller-supplier \| color-match \| name \| newest \| price-asc \| price-desc \| stock | `src/hooks/products/useCatalogState.helpers.ts` |
+| DiscontinuedStatus | all \| has_request \| inactive \| stock_zero | `src/hooks/products/useDiscontinuedProducts.ts` |
 | EXTERNAL_CATEGORIES_QUERY_KEY | 'external-categories' | `src/hooks/products/useExternalCategoriesQuery.ts` |
 | PACKAGING_COVERAGE_KEY | 'packaging-coverage' | `src/hooks/products/usePackagingCoverage.ts` |
 | TechniquesErrorKind | empty \| network \| rpc \| unknown | `src/hooks/products/useProductCustomizationOptions.ts` |
@@ -2166,8 +2167,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ImageTypeCode | ambient \| area \| box \| component \| detail \| gallery \| location \| logo \| main \| pouch \| product \| set | `src/utils/image-utils.ts` |
 | CdnVariant | card \| large \| medium \| public \| small \| thumbnail | `src/utils/image-utils.ts` |
 | ESTADOS_BR | 'AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO', | `src/utils/masks.ts` |
-| PriceFreshnessStatus | aging \| fresh \| stale \| unknown | `src/utils/price-freshness.ts` |
-| … +29 linhas — lista completa em `context.json` | | |
+| … +30 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -4729,9 +4729,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return boxes .map((box) => evaluateBoxForItems(box, items)) .sort((left, right) => { const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status]; if (statusDifference !== 0) return statusDifference; const occupancyDifference = Math.abs(left.usagePercent - 70) - Math.abs(right.usagePercent - 70); if (occupancyDifference !== 0) return occupancyDifference; return ( left.box.price - right.box.price || left.box.name.localeCompare(right.box.name, 'pt-BR') ); });
   ```
-- **personalizationTotal(personalization: KitPersonalization['box'], quantity: number,)** — `src/lib/kit-builder/price-calculator.ts`
+- **personalizationTotal(personalization: KitPersonalization['box'] | null | undefined, quantity: number,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
-  if (!personalization.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.totalPrice ?? 0; } if ( Number.isFinite(personalization.estimatedPrice) && (personalization.estimatedPrice ?? -1) >= 0 ) { return (personalization.estimatedPrice ?? 0) * quantity; } return 0;
+  // Rascunho persistido pode trazer `personalization.box` nulo: `useKitBuilder` // só aplica o default quando `data.personalization` inteiro e ausente // (useKitBuilder.ts:517), entao um snapshot com `{ box: null }` chegava aqui // e derrubava a renderizacao do Kit Builder. if (!personalization?.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.to …
   ```
 - **isKitPersonalizationPriced(personalization: KitPersonalization, items: KitItem[], quantity = 1,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
@@ -5036,6 +5036,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **computeStats(images: CfImage[])** — `src/pages/admin/AdminCloudflareImagesPage.tsx`
   ```
   const stats: CfStats = { total: images.length, verified: 0, pending: 0, syncing: 0, failed: 0, missing: 0, noStatus: 0, }; for (const img of images) { switch (img.cf_sync_status) { case 'verified': stats.verified++; break; case 'pending': stats.pending++; break; case 'uploading': case 'uploaded': stats.syncing++; break; case 'failed': stats.failed++; break; case 'missing': case 'orphaned': stats.missing++; break; default: stats.noStatus++; } } return stats;
+  ```
+- **applySearch()** — `src/pages/admin/AdminDescontinuadosPage.tsx`
+  ```
+  setSearch(searchInput); setPage(0);
   ```
 - **DiscountRequestDetailPage()** — `src/pages/admin/DiscountRequestDetailPage.tsx`
   ```
@@ -6016,7 +6020,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `LOGO_UPLOAD_ERROR` | `'Não foi possível salvar a logo no rascunho'` | `src/hooks/mockup/useMockupDraft.ts` |
 | `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_DISPLAY_WINDOW_DAYS` | `30` | `src/hooks/products/novelty-core.ts` |
-| … +468 linhas — lista completa em `context.json` | | |
+| … +470 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6388,7 +6392,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 60 | `src/components/compare/PriceSparkline.tsx` |
 | 5 | `src/components/dashboard/RecentKitsWidget.tsx` |
 | 2000 | `src/components/intelligence/HotSearchesCard.tsx` |
-| 500 | `src/components/intelligence/UnmetDemandCard.tsx` |
 | 50 | `src/components/kit-builder/DiscontinuedItemsAlert.tsx` |
 | 100 | `src/components/kit-builder/KitSmartSuggestions.tsx` |
 | 1 | `src/components/layout/SidebarReorganized.tsx` |
@@ -6807,7 +6810,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1420 linhas — lista completa em `context.json` | |
+| … +1427 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6933,7 +6936,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24628 testes em 2457 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24658 testes em 2461 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7237,7 +7240,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
-| … +2157 linhas — lista completa em `context.json` | | |
+| … +2161 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

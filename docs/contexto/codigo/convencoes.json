@@ -3,17 +3,17 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (117)",
+   "src/pages (118)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1000)",
-   "src/pages (189)",
+   "src/components (1002)",
+   "src/pages (190)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (331)",
+   "src/hooks (332)",
    "recovery/src-legacy (196)",
    "src/components (78)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (831)",
+   "co-localizado (__tests__) (835)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 52,
  "extensao_componentes": [
-  ".tsx (1308)"
+  ".tsx (1311)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(admin): tela de produtos descontinuados (#4489)",
+   "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)",
+   "fix(intelligence): demanda reprimida separa falha de busca de ausência de produto (#4503)",
    "fix(busca): grava a contagem real de resultados no catálogo (#4506)",
-   "fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)",
-   "fix(admin): container padrao max-w na tela de embalagens (#4502)",
-   "fix(baseline): SidebarReorganized 708 linhas apos merges cumulativos (#4500)",
-   "feat(cadastros): aba Qualidade do catálogo com cobertura de campos (#4486)"
+   "fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

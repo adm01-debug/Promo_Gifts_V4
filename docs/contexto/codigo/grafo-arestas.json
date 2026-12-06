@@ -3176,6 +3176,23 @@
   "src/components/admin/connections/useZoneCollapse.ts": [
    "src/components/admin/connections/useZoneVisibility.ts"
   ],
+  "src/components/admin/discontinued/DeactivationRequestsPanel.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/products/useDiscontinuedProducts.ts",
+   "src/lib/security/sanitize-error.ts"
+  ],
+  "src/components/admin/discontinued/DiscontinuedTable.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/products/useDiscontinuedProducts.ts",
+   "src/lib/security/sanitize-error.ts"
+  ],
   "src/components/admin/freight-settings/FreightSettingsForm.tsx": [
    "src/components/admin/freight-settings/freightSettingsFormSchema.ts",
    "src/components/ui/button.tsx",
@@ -11622,6 +11639,10 @@
    "src/hooks/products/useSellerCarts.ts",
    "src/lib/security/sanitize-error.ts"
   ],
+  "src/hooks/products/useDiscontinuedProducts.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts"
+  ],
   "src/hooks/products/useExternalCategoriesQuery.ts": [
    "src/lib/db/postgrest.ts",
    "src/lib/query-config.ts"
@@ -13512,6 +13533,17 @@
    "src/components/ui/table.tsx",
    "src/hooks/admin/useCrmSellerLinks.ts",
    "src/lib/crm/seller-links.ts"
+  ],
+  "src/pages/admin/AdminDescontinuadosPage.tsx": [
+   "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+   "src/components/admin/discontinued/DiscontinuedTable.tsx",
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/products/useDiscontinuedProducts.ts"
   ],
   "src/pages/admin/AdminDesignTokensPage.tsx": [
    "src/components/seo/PageSEO.tsx",
@@ -15661,6 +15693,7 @@
    "src/pages/admin/AdminConexoesPage.tsx",
    "src/pages/admin/AdminConexoesStatusPage.tsx",
    "src/pages/admin/AdminCrmSellerLinksPage.tsx",
+   "src/pages/admin/AdminDescontinuadosPage.tsx",
    "src/pages/admin/AdminDesignTokensPage.tsx",
    "src/pages/admin/AdminEmbalagensPage.tsx",
    "src/pages/admin/AdminExternalDbPage.tsx",

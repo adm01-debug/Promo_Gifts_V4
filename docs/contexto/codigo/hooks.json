@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 662,
+ "total": 663,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -11224,6 +11224,43 @@
     "src/contexts/SellerCartContext.tsx"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useDiscontinuedProducts.ts",
+   "hooks_exportados": [
+    "useApproveDeactivation",
+    "useDeactivationRequests",
+    "useDiscontinuedProducts",
+    "useDiscontinuedStats",
+    "useRejectDeactivation",
+    "useRequestDeactivation"
+   ],
+   "linhas": 307,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_approve_product_deactivation",
+    "fn_get_discontinued_products",
+    "fn_get_discontinued_stats",
+    "fn_list_deactivation_requests",
+    "fn_reject_product_deactivation",
+    "fn_request_product_deactivation"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useInvalidateDiscontinued",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+    "src/components/admin/discontinued/DiscontinuedTable.tsx",
+    "src/pages/admin/AdminDescontinuadosPage.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/products/useExternalCategoriesQuery.ts",

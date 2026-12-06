@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1308,
+ "total": 1311,
  "orfaos": 150,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -3789,6 +3789,40 @@
    "dominio": "components/admin",
    "hooks_locais": [
     "useDevAccessAudit"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+   "exports": [
+    "DeactivationRequestsPanel"
+   ],
+   "export_default": null,
+   "linhas": 149,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useApproveDeactivation",
+    "useDeactivationRequests",
+    "useRejectDeactivation"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/discontinued/DiscontinuedTable.tsx",
+   "exports": [
+    "DiscontinuedTable"
+   ],
+   "export_default": null,
+   "linhas": 210,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useRequestDeactivation"
    ],
    "tabelas": [],
    "edges": [],
@@ -9850,12 +9884,10 @@
     "UnmetDemandCard"
    ],
    "export_default": null,
-   "linhas": 140,
+   "linhas": 217,
    "dominio": "components/intelligence",
    "hooks_locais": [],
-   "tabelas": [
-    "search_analytics"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 2,
    "orfao": false
@@ -11563,7 +11595,7 @@
     "SidebarReorganized"
    ],
    "export_default": null,
-   "linhas": 709,
+   "linhas": 716,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -16295,7 +16327,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 137,
+   "usado_por": 138,
    "orfao": false
   },
   {
@@ -16915,7 +16947,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 502,
+   "usado_por": 503,
    "orfao": false
   },
   {
@@ -16950,7 +16982,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 673,
+   "usado_por": 676,
    "orfao": false
   },
   {
@@ -16984,7 +17016,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 371,
+   "usado_por": 373,
    "orfao": false
   },
   {
@@ -17174,7 +17206,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 146,
+   "usado_por": 147,
    "orfao": false
   },
   {
@@ -17333,7 +17365,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 279,
+   "usado_por": 280,
    "orfao": false
   },
   {
@@ -17533,7 +17565,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 147,
+   "usado_por": 148,
    "orfao": false
   },
   {
@@ -17641,7 +17673,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 203,
+   "usado_por": 206,
    "orfao": false
   },
   {
@@ -17737,7 +17769,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 63,
+   "usado_por": 64,
    "orfao": false
   },
   {
@@ -17769,7 +17801,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 68,
+   "usado_por": 69,
    "orfao": false
   },
   {
@@ -18359,6 +18391,23 @@
     "useCrmSellerLinks",
     "useLinkCrmSeller",
     "useUnlinkCrmSeller"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/admin/AdminDescontinuadosPage.tsx",
+   "exports": [
+    "AdminDescontinuadosPage"
+   ],
+   "export_default": "AdminDescontinuadosPage",
+   "linhas": 223,
+   "dominio": "pages/admin",
+   "hooks_locais": [
+    "useDiscontinuedProducts",
+    "useDiscontinuedStats"
    ],
    "tabelas": [],
    "edges": [],

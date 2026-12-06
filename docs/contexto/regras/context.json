@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9c3d08d857647d1b433faabba68733a541ac2921",
+  "sha": "d15da980dd2487cae3b78c159c30963471e81545",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 10:47 UTC",
-  "files_total": 11583,
-  "code_files": 9476,
-  "code_lines": 1346047
+  "generated_at": "2026-12-06 10:50 UTC",
+  "files_total": 11591,
+  "code_files": 9484,
+  "code_lines": 1347580
  },
  "version": "1.3.2",
- "facts_hash": "174d65cc297bfd57",
+ "facts_hash": "3705abe28838ac1f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3650,
-   ".ts": 3257,
-   ".tsx": 2078,
+   ".ts": 3259,
+   ".tsx": 2084,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -152545,6 +152545,7 @@
     ],
     "rpc_transitive": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_get_repressed_demand",
      "fn_get_similar_products",
      "fn_my_rpc",
      "get_catalog_bestseller_page",
@@ -155930,6 +155931,13 @@
     "file": "src/routes/admin-routes.tsx"
    },
    {
+    "path": "/admin/descontinuados",
+    "component": "AdminDescontinuadosPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/admin-routes.tsx"
+   },
+   {
     "path": "/admin/design-tokens",
     "component": "AdminDesignTokensPage",
     "guard": "",
@@ -157411,7 +157419,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1803,
+  "components_count": 1807,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -160094,6 +160102,30 @@
     "file": "src/hooks/products/useDebouncedCartItemActions.ts"
    },
    {
+    "name": "useDiscontinuedStats",
+    "file": "src/hooks/products/useDiscontinuedProducts.ts"
+   },
+   {
+    "name": "useDiscontinuedProducts",
+    "file": "src/hooks/products/useDiscontinuedProducts.ts"
+   },
+   {
+    "name": "useDeactivationRequests",
+    "file": "src/hooks/products/useDiscontinuedProducts.ts"
+   },
+   {
+    "name": "useRequestDeactivation",
+    "file": "src/hooks/products/useDiscontinuedProducts.ts"
+   },
+   {
+    "name": "useApproveDeactivation",
+    "file": "src/hooks/products/useDiscontinuedProducts.ts"
+   },
+   {
+    "name": "useRejectDeactivation",
+    "file": "src/hooks/products/useDiscontinuedProducts.ts"
+   },
+   {
     "name": "useExternalCategoriesQuery",
     "file": "src/hooks/products/useExternalCategoriesQuery.ts"
    },
@@ -162232,8 +162264,8 @@
   },
   {
    "module": "src/components",
-   "files": 1524,
-   "lines": 297696,
+   "files": 1528,
+   "lines": 298459,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162596,8 +162628,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 540,
-   "lines": 97352,
+   "files": 542,
+   "lines": 97825,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162897,7 +162929,7 @@
   {
    "module": "src/lib",
    "files": 454,
-   "lines": 71416,
+   "lines": 71420,
    "tables": [
     "...",
     "categories",
@@ -163106,8 +163138,8 @@
   },
   {
    "module": "src/pages",
-   "files": 388,
-   "lines": 89012,
+   "files": 390,
+   "lines": 89300,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163160,6 +163192,7 @@
     "AdminConexoesPage.tsx: AdminConexoesPage",
     "AdminConexoesStatusPage.tsx: AdminConexoesStatusPage",
     "AdminCrmSellerLinksPage.tsx: AdminCrmSellerLinksPage",
+    "AdminDescontinuadosPage.tsx: AdminDescontinuadosPage",
     "AdminDesignTokensPage.tsx: AdminDesignTokensPage",
     "AdminEmbalagensPage.tsx: AdminEmbalagensPage",
     "AdminExternalDbPage.tsx: AdminExternalDbPage",
@@ -163175,8 +163208,7 @@
     "AdminSegurancaChavesPage.tsx: AdminSegurancaChavesPage",
     "AdminSegurancaPage.tsx: AdminSegurancaPage",
     "AdminSessionsPage.tsx: AdminSessionsPage",
-    "AdminTelemetriaPage.tsx: AdminTelemetriaPage",
-    "AdminTemasPage.tsx: AdminTemasPage"
+    "AdminTelemetriaPage.tsx: AdminTelemetriaPage"
    ],
    "docs": [
     "Index.tsx: Catálogo de Produtos - Index Page (v3 - refactored)",
@@ -163256,6 +163288,7 @@
     "src/pages/admin/AdminConexoesPage.tsx",
     "src/pages/admin/AdminConexoesStatusPage.tsx",
     "src/pages/admin/AdminCrmSellerLinksPage.tsx",
+    "src/pages/admin/AdminDescontinuadosPage.tsx",
     "src/pages/admin/AdminDesignTokensPage.tsx",
     "src/pages/admin/AdminEmbalagensPage.tsx",
     "src/pages/admin/AdminExternalDbPage.tsx",
@@ -163295,6 +163328,7 @@
     "src/pages/admin/StockDashboardPage.tsx",
     "src/pages/admin/StorageTestPage.tsx",
     "src/pages/admin/engraving-schema-diff.ts",
+    "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
     "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
     "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
     "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
@@ -163305,15 +163339,13 @@
     "src/pages/admin/ai-usage/AiQuotaManager.tsx",
     "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx",
     "src/pages/admin/ai-usage/AiSummaryCard.tsx",
-    "src/pages/admin/ai-usage/AiTables.tsx",
-    "src/pages/admin/ai-usage/MarketIntelInsightsUsagePanel.tsx",
-    "src/pages/admin/ai-usage/__tests__/AiQuotaPerUserPanel.test.tsx"
+    "src/pages/admin/ai-usage/AiTables.tsx"
    ]
   },
   {
    "module": "src/routes",
    "files": 16,
-   "lines": 1486,
+   "lines": 1491,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -166598,7 +166630,6 @@
      "src/components/intelligence/ConversionFunnel.tsx",
      "src/components/intelligence/HotSearchesCard.tsx",
      "src/components/intelligence/TrendsHeatmap.tsx",
-     "src/components/intelligence/UnmetDemandCard.tsx",
      "supabase/functions/trends-insights/index.ts"
     ],
     "ref": [
@@ -170225,6 +170256,9 @@
    "fn_apply_crm_callback": [
     "supabase/functions/receive-crm-callback/index.ts"
    ],
+   "fn_approve_product_deactivation": [
+    "src/hooks/products/useDiscontinuedProducts.ts"
+   ],
    "fn_batch_update_cart_item_sort_order": [
     "src/hooks/products/useSellerCarts.ts"
    ],
@@ -170244,11 +170278,20 @@
    "fn_get_color_swatches_batch": [
     "src/hooks/useProductColorSwatch.ts"
    ],
+   "fn_get_discontinued_products": [
+    "src/hooks/products/useDiscontinuedProducts.ts"
+   ],
+   "fn_get_discontinued_stats": [
+    "src/hooks/products/useDiscontinuedProducts.ts"
+   ],
    "fn_get_product_ai_context": [
     "supabase/functions/word-magic/index.ts"
    ],
    "fn_get_reposicao_variants_summary": [
     "src/hooks/products/useReposicaoVariantsSummary.ts"
+   ],
+   "fn_get_repressed_demand": [
+    "src/components/intelligence/UnmetDemandCard.tsx"
    ],
    "fn_get_rupture_alerts": [
     "src/hooks/stock/useRuptureAlerts.ts"
@@ -170262,6 +170305,9 @@
    "fn_global_search": [
     "src/components/search/GlobalSearch.tsx"
    ],
+   "fn_list_deactivation_requests": [
+    "src/hooks/products/useDiscontinuedProducts.ts"
+   ],
    "fn_my_rpc": [
     "src/lib/supabase-untyped.ts",
     "tests/scripts/check-supabase-reference-catalog.test.mjs"
@@ -170271,6 +170317,12 @@
    ],
    "fn_promote_kit_component_padronizacao": [
     "scripts/kit-ai-enrichment.js"
+   ],
+   "fn_reject_product_deactivation": [
+    "src/hooks/products/useDiscontinuedProducts.ts"
+   ],
+   "fn_request_product_deactivation": [
+    "src/hooks/products/useDiscontinuedProducts.ts"
    ],
    "fn_revoke_sessions_on_deactivate": [
     "supabase/functions/manage-users/index.ts"
@@ -175606,6 +175658,11 @@
     "values": "best-seller-promo | best-seller-supplier | color-match | name | newest | price-asc | price-desc | stock"
    },
    {
+    "file": "src/hooks/products/useDiscontinuedProducts.ts",
+    "name": "DiscontinuedStatus",
+    "values": "all | has_request | inactive | stock_zero"
+   },
+   {
     "file": "src/hooks/products/useExternalCategoriesQuery.ts",
     "name": "EXTERNAL_CATEGORIES_QUERY_KEY",
     "values": "'external-categories'"
@@ -178890,6 +178947,30 @@
     "msg": "Falha na auditoria: ${toErrorMessage(err)}"
    },
    {
+    "file": "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+    "msg": "Erro ao aprovar"
+   },
+   {
+    "file": "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+    "msg": "Erro ao rejeitar"
+   },
+   {
+    "file": "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+    "msg": "Não foi possível aprovar"
+   },
+   {
+    "file": "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+    "msg": "Não foi possível rejeitar"
+   },
+   {
+    "file": "src/components/admin/discontinued/DiscontinuedTable.tsx",
+    "msg": "Erro ao solicitar desativação"
+   },
+   {
+    "file": "src/components/admin/discontinued/DiscontinuedTable.tsx",
+    "msg": "Não foi possível solicitar a desativação"
+   },
+   {
     "file": "src/components/admin/freight/FreightReadinessReport.tsx",
     "msg": "\n        className="
    },
@@ -179980,6 +180061,10 @@
    {
     "file": "src/components/intelligence/TrendsInsightsCard.tsx",
     "msg": "Sem créditos de IA"
+   },
+   {
+    "file": "src/components/intelligence/UnmetDemandCard.tsx",
+    "msg": "A consulta de demanda reprimida nao pode ser concluida."
    },
    {
     "file": "src/components/intelligence/ZeroResultDiagnosisCallout.tsx",
@@ -214880,6 +214965,16 @@
     "value": "100"
    },
    {
+    "file": "src/pages/admin/AdminDescontinuadosPage.tsx",
+    "name": "PAGE_SIZE",
+    "value": "25"
+   },
+   {
+    "file": "src/pages/admin/AdminDescontinuadosPage.tsx",
+    "name": "ALL_SUPPLIERS",
+    "value": "'__all__'"
+   },
+   {
     "file": "src/pages/admin/RlsDenialsAdminPage.tsx",
     "name": "ALERT_THRESHOLD_24H",
     "value": "10"
@@ -218471,6 +218566,12 @@
     "file": "src/components/admin/connections/useRecentIncidents.ts",
     "field": "type",
     "value": "warning",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/admin/discontinued/DiscontinuedTable.tsx",
+    "field": "status",
+    "value": "pending",
     "kind": "compara"
    },
    {
@@ -222647,6 +222748,12 @@
     "file": "src/hooks/products/novelty-core.ts",
     "field": "stock_status",
     "value": "in-stock",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/products/useDiscontinuedProducts.ts",
+    "field": "status",
+    "value": "pending",
     "kind": "escreve"
    },
    {
@@ -231546,8 +231653,8 @@
    {
     "file": "src/lib/kit-builder/price-calculator.ts",
     "name": "personalizationTotal",
-    "params": "personalization: KitPersonalization['box'], quantity: number,",
-    "body": "if (!personalization.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.totalPrice ?? 0; } if ( Number.isFinite(personalization.estimatedPrice) && (personalization.estimatedPrice ?? -1) >= 0 ) { return (personalization.estimatedPrice ?? 0) * quantity; } return 0;"
+    "params": "personalization: KitPersonalization['box'] | null | undefined, quantity: number,",
+    "body": "// Rascunho persistido pode trazer `personalization.box` nulo: `useKitBuilder` // só aplica o default quando `data.personalization` inteiro e ausente // (useKitBuilder.ts:517), entao um snapshot com `{ box: null }` chegava aqui // e derrubava a renderizacao do Kit Builder. if (!personalization?.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.to …"
    },
    {
     "file": "src/lib/kit-builder/price-calculator.ts",
@@ -232004,6 +232111,12 @@
     "name": "computeStats",
     "params": "images: CfImage[]",
     "body": "const stats: CfStats = { total: images.length, verified: 0, pending: 0, syncing: 0, failed: 0, missing: 0, noStatus: 0, }; for (const img of images) { switch (img.cf_sync_status) { case 'verified': stats.verified++; break; case 'pending': stats.pending++; break; case 'uploading': case 'uploaded': stats.syncing++; break; case 'failed': stats.failed++; break; case 'missing': case 'orphaned': stats.missing++; break; default: stats.noStatus++; } } return stats;"
+   },
+   {
+    "file": "src/pages/admin/AdminDescontinuadosPage.tsx",
+    "name": "applySearch",
+    "params": "",
+    "body": "setSearch(searchInput); setPage(0);"
    },
    {
     "file": "src/pages/admin/DiscountRequestDetailPage.tsx",
@@ -247228,6 +247341,54 @@
     "name": "aceita %s para cadastro pela UI"
    },
    {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "DiscontinuedTable"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "mostra o produto e o preço de venda"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "mostra skeletons enquanto carrega"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "mostra o erro quando a RPC falha"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "mostra o vazio quando o filtro nao retorna nada"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "troca o botao por selo quando ja existe solicitacao pendente"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "solicita a desativacao com o motivo digitado"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "bloqueia o envio com motivo curto"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "DeactivationRequestsPanel"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "mostra que nao ha pendencias"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "aprova a solicitacao pendente pela RPC"
+   },
+   {
+    "file": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+    "name": "mostra o erro quando a listagem de pendencias falha"
+   },
+   {
     "file": "src/components/admin/freight/__tests__/FreightReadinessReport.test.tsx",
     "name": "buildReadinessRows"
    },
@@ -249854,6 +250015,42 @@
    {
     "file": "src/components/intelligence/__tests__/TopClientsSegmentAnalysis.test.tsx",
     "name": "mostra estado vazio sem segmentos"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "UnmetDemandCard"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "chama fn_get_repressed_demand com a janela da tela"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "separa busca falhando de produto ausente"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "avisa que ha venda perdida por falha de busca"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "soma as buscas perdidas, nao o total de buscas"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "mostra estado de erro quando a RPC falha"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "trata payload de erro da propria funcao como erro"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "mostra vazio quando nao ha busca sem resultado"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+    "name": "em modo demo nao chama a RPC"
    },
    {
     "file": "src/components/inventory/__tests__/BulkAddToCollectionModal.test.tsx",
@@ -264544,6 +264741,30 @@
     "name": "flag altera o tempo de coalescimento no hook SEM quebrar o rollback"
    },
    {
+    "file": "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
+    "name": "useDiscontinuedProducts"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
+    "name": "mapeia as estatisticas reais da RPC"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
+    "name": "envia os nomes de argumento da assinatura da RPC de listagem"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
+    "name": "nao quebra quando a RPC devolve payload vazio"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
+    "name": "envia os argumentos da solicitacao de desativacao"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
+    "name": "propaga o erro de negocio da RPC de aprovacao sem lancar"
+   },
+   {
     "file": "src/hooks/products/__tests__/useNovelties.logic.test.ts",
     "name": "toNovelty — ancoragem na pipeline (P0)"
    },
@@ -277290,6 +277511,18 @@
    {
     "file": "src/pages/__tests__/SimulationPage.blocked.test.tsx",
     "name": "rejeita payload 424 incompleto antes de renderizar o relatório"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
+    "name": "AdminDescontinuadosPage"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
+    "name": "monta KPIs, filtros, painel de aprovacao e tabela"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
+    "name": "mostra a paginacao quando o total passa de uma pagina"
    },
    {
     "file": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
@@ -370917,10 +371150,6 @@
     "limit": "2000"
    },
    {
-    "file": "src/components/intelligence/UnmetDemandCard.tsx",
-    "limit": "500"
-   },
-   {
     "file": "src/components/kit-builder/DiscontinuedItemsAlert.tsx",
     "limit": "50"
    },
@@ -373594,6 +373823,7 @@
       "compara:src/components/admin/DiscountApprovalQueue.tsx",
       "compara:src/components/admin/DiscountManagementPanel.tsx",
       "compara:src/components/admin/PasswordResetApproval.tsx",
+      "compara:src/components/admin/discontinued/DiscontinuedTable.tsx",
       "compara:src/components/dashboard/MyDiscountRequestsWidget.tsx",
       "compara:src/components/dashboard/QuickActionsPanel.tsx",
       "compara:src/components/quotes/QuotesStatusChips.tsx",
@@ -373609,6 +373839,7 @@
       "escreve:recovery/src-legacy/src/hooks/usePasswordResetRequests.ts",
       "escreve:recovery/src-legacy/src/pages/QuoteViewPage.tsx",
       "escreve:src/components/admin/DiscountApprovalFilterBar.tsx",
+      "escreve:src/hooks/products/useDiscontinuedProducts.ts",
       "escreve:src/hooks/stock/stockFetcher.ts",
       "escreve:src/pages/quotes/QuoteViewPage.tsx",
       "escreve:supabase/functions/asia-ingestion/index.ts",
@@ -438240,6 +438471,20 @@
    },
    {
     "kind": "rpc",
+    "msg": "RPC `fn_get_discontinued_products` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/products/useDiscontinuedProducts.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `fn_get_discontinued_stats` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/products/useDiscontinuedProducts.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
     "msg": "RPC `fn_get_rupture_alerts` chamada mas não definida nas migrations/types",
     "where": [
      "src/hooks/stock/useRuptureAlerts.ts"
@@ -438254,10 +438499,31 @@
    },
    {
     "kind": "rpc",
+    "msg": "RPC `fn_list_deactivation_requests` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/products/useDiscontinuedProducts.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
     "msg": "RPC `fn_my_rpc` chamada mas não definida nas migrations/types",
     "where": [
      "src/lib/supabase-untyped.ts",
      "tests/scripts/check-supabase-reference-catalog.test.mjs"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `fn_reject_product_deactivation` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/products/useDiscontinuedProducts.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `fn_request_product_deactivation` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/products/useDiscontinuedProducts.ts"
     ]
    },
    {
@@ -472282,6 +472548,57 @@
     "aceita %s para cadastro pela UI"
    ]
   },
+  "src/components/admin/discontinued/DeactivationRequestsPanel.tsx": {
+   "path": "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+   "lines": 149,
+   "exports": [
+    "function DeactivationRequestsPanel"
+   ],
+   "errors": [
+    "Erro ao aprovar",
+    "Erro ao rejeitar",
+    "Não foi possível aprovar",
+    "Não foi possível rejeitar"
+   ]
+  },
+  "src/components/admin/discontinued/DiscontinuedTable.tsx": {
+   "path": "src/components/admin/discontinued/DiscontinuedTable.tsx",
+   "lines": 210,
+   "exports": [
+    "function DiscontinuedTable"
+   ],
+   "errors": [
+    "Erro ao solicitar desativação",
+    "Não foi possível solicitar a desativação"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    }
+   ]
+  },
+  "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx": {
+   "path": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+   "lines": 180,
+   "is_test": true,
+   "doc": "Testes — tela de produtos descontinuados. Mocka os hooks de RPC; prova que a tabela e o painel de aprovacao estao montados e que o fluxo (solicitar / aprovar / rejeitar) chama as RPCs.",
+   "tests": [
+    "DiscontinuedTable",
+    "mostra o produto e o preço de venda",
+    "mostra skeletons enquanto carrega",
+    "mostra o erro quando a RPC falha",
+    "mostra o vazio quando o filtro nao retorna nada",
+    "troca o botao por selo quando ja existe solicitacao pendente",
+    "solicita a desativacao com o motivo digitado",
+    "bloqueia o envio com motivo curto",
+    "DeactivationRequestsPanel",
+    "mostra que nao ha pendencias",
+    "aprova a solicitacao pendente pela RPC",
+    "mostra o erro quando a listagem de pendencias falha"
+   ]
+  },
   "src/components/admin/freight/FreightReadinessReport.tsx": {
    "path": "src/components/admin/freight/FreightReadinessReport.tsx",
    "lines": 203,
@@ -475965,7 +476282,7 @@
   },
   "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx": {
    "path": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
-   "lines": 461,
+   "lines": 463,
    "is_test": true,
    "errors": [
     ")).not.toBeInTheDocument();\n  });\n});\n\ndescribe(",
@@ -481613,29 +481930,18 @@
   },
   "src/components/intelligence/UnmetDemandCard.tsx": {
    "path": "src/components/intelligence/UnmetDemandCard.tsx",
-   "lines": 140,
+   "lines": 217,
    "exports": [
     "function UnmetDemandCard"
    ],
-   "tables": [
-    {
-     "table": "search_analytics",
-     "op": "select"
-    }
+   "rpc": [
+    "fn_get_repressed_demand"
    ],
-   "table_cols": {
-    "search_analytics": [
-     "created_at",
-     "results_count",
-     "search_term"
-    ]
-   },
    "navigates": [
     "/produtos?search="
    ],
-   "doc": "UnmetDemandCard — Demanda Reprimida. Top termos buscados que retornaram 0 resultados = oportunidades perdidas.",
-   "pagination": [
-    "500"
+   "errors": [
+    "A consulta de demanda reprimida nao pode ser concluida."
    ]
   },
   "src/components/intelligence/ZeroResultDiagnosisCallout.tsx": {
@@ -481686,6 +481992,22 @@
     "tem título próprio, distinto do card de clientes",
     "lista segmentos com pedidos e faturamento",
     "mostra estado vazio sem segmentos"
+   ]
+  },
+  "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx": {
+   "path": "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx",
+   "lines": 130,
+   "is_test": true,
+   "tests": [
+    "UnmetDemandCard",
+    "chama fn_get_repressed_demand com a janela da tela",
+    "separa busca falhando de produto ausente",
+    "avisa que ha venda perdida por falha de busca",
+    "soma as buscas perdidas, nao o total de buscas",
+    "mostra estado de erro quando a RPC falha",
+    "trata payload de erro da propria funcao como erro",
+    "mostra vazio quando nao ha busca sem resultado",
+    "em modo demo nao chama a RPC"
    ]
   },
   "src/components/inventory/BulkAddToCollectionModal.tsx": {
@@ -482623,7 +482945,7 @@
   },
   "src/components/inventory/__tests__/VariantStockRowActions.test.tsx": {
    "path": "src/components/inventory/__tests__/VariantStockRowActions.test.tsx",
-   "lines": 309,
+   "lines": 317,
    "is_test": true,
    "routes": [
     {
@@ -484401,7 +484723,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 709,
+   "lines": 716,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -505352,6 +505674,58 @@
     "useDebouncedCartItemActions"
    ]
   },
+  "src/hooks/products/useDiscontinuedProducts.ts": {
+   "path": "src/hooks/products/useDiscontinuedProducts.ts",
+   "lines": 307,
+   "exports": [
+    "type DiscontinuedStatus",
+    "interface DiscontinuedSupplierStat",
+    "interface DiscontinuedStats",
+    "interface DeactivationRequestSummary",
+    "interface DiscontinuedProduct",
+    "interface DiscontinuedPage",
+    "interface DeactivationRequest",
+    "interface RpcResult",
+    "interface DiscontinuedFilters",
+    "const DISCONTINUED_KEYS",
+    "function useDiscontinuedStats",
+    "function useDiscontinuedProducts",
+    "function useDeactivationRequests",
+    "function useRequestDeactivation",
+    "function useApproveDeactivation",
+    "function useRejectDeactivation"
+   ],
+   "rpc": [
+    "fn_approve_product_deactivation",
+    "fn_get_discontinued_products",
+    "fn_get_discontinued_stats",
+    "fn_list_deactivation_requests",
+    "fn_reject_product_deactivation",
+    "fn_request_product_deactivation"
+   ],
+   "enums": [
+    {
+     "name": "DiscontinuedStatus",
+     "values": "all | has_request | inactive | stock_zero"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Produtos descontinuados e fluxo de desativacao. RPCs: fn_get_discontinued_stats, fn_get_discontinued_products, fn_request_product_deactivation, fn_list_deactivation_requests, fn_approve_product_deactivation, fn_reject_product_deactivation.",
+   "hooks": [
+    "useDiscontinuedStats",
+    "useDiscontinuedProducts",
+    "useDeactivationRequests",
+    "useRequestDeactivation",
+    "useApproveDeactivation",
+    "useRejectDeactivation"
+   ]
+  },
   "src/hooks/products/useExternalCategoriesQuery.ts": {
    "path": "src/hooks/products/useExternalCategoriesQuery.ts",
    "lines": 66,
@@ -507611,6 +507985,20 @@
     "flag válida no localStorage sobrescreve o default",
     "flag fora dos limites (negativa ou absurda) é ignorada",
     "flag altera o tempo de coalescimento no hook SEM quebrar o rollback"
+   ]
+  },
+  "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts": {
+   "path": "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
+   "lines": 166,
+   "is_test": true,
+   "doc": "Testes — useDiscontinuedProducts Mocka o CLIENT do Supabase para provar os NOMES dos argumentos enviados ao PostgREST: nome errado = 404 contra a assinatura real das RPCs fn_get_discontinued_products / fn_request_product_deactivation. Payloads abaixo foram capturados do banco de producao (leitura vi …",
+   "tests": [
+    "useDiscontinuedProducts",
+    "mapeia as estatisticas reais da RPC",
+    "envia os nomes de argumento da assinatura da RPC de listagem",
+    "nao quebra quando a RPC devolve payload vazio",
+    "envia os argumentos da solicitacao de desativacao",
+    "propaga o erro de negocio da RPC de aprovacao sem lancar"
    ]
   },
   "src/hooks/products/__tests__/useNovelties.logic.test.ts": {
@@ -520452,7 +520840,7 @@
   },
   "src/lib/kit-builder/price-calculator.ts": {
    "path": "src/lib/kit-builder/price-calculator.ts",
-   "lines": 280,
+   "lines": 284,
    "exports": [
     "function calculateBoxPrice",
     "function calculateItemsPrice",
@@ -520467,8 +520855,8 @@
    "calc_fns": [
     {
      "name": "personalizationTotal",
-     "params": "personalization: KitPersonalization['box'], quantity: number,",
-     "body": "if (!personalization.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.totalPrice ?? 0; } if ( Number.isFinite(personalization.estimatedPrice) && (personalization.estimatedPrice ?? -1) >= 0 ) { return (personalization.estimatedPrice ?? 0) * quantity; } return 0;"
+     "params": "personalization: KitPersonalization['box'] | null | undefined, quantity: number,",
+     "body": "// Rascunho persistido pode trazer `personalization.box` nulo: `useKitBuilder` // só aplica o default quando `data.personalization` inteiro e ausente // (useKitBuilder.ts:517), entao um snapshot com `{ box: null }` chegava aqui // e derrubava a renderizacao do Kit Builder. if (!personalization?.enabled || quantity <= 0) return 0; if ( personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice) && (personalization.totalPrice ?? -1) >= 0 ) { return personalization.to …"
     },
     {
      "name": "isKitPersonalizationPriced",
@@ -525817,6 +526205,30 @@
     }
    ]
   },
+  "src/pages/admin/AdminDescontinuadosPage.tsx": {
+   "path": "src/pages/admin/AdminDescontinuadosPage.tsx",
+   "lines": 223,
+   "exports": [
+    "function AdminDescontinuadosPage"
+   ],
+   "params": [
+    {
+     "name": "PAGE_SIZE",
+     "value": "25"
+    },
+    {
+     "name": "ALL_SUPPLIERS",
+     "value": "'__all__'"
+    }
+   ],
+   "calc_fns": [
+    {
+     "name": "applySearch",
+     "params": "",
+     "body": "setSearch(searchInput); setPage(0);"
+    }
+   ]
+  },
   "src/pages/admin/AdminDesignTokensPage.tsx": {
    "path": "src/pages/admin/AdminDesignTokensPage.tsx",
    "lines": 360,
@@ -526732,6 +527144,17 @@
     "function buildMarkdownReport"
    ],
    "doc": "Schema esperado pelo front para as 4 tabelas de Gravação. Usado pela página AdminExternalDbPage para comparar com o schema real retornado pela edge function external-db-inspect (mode: 'columns'). Quando o usuário clica em \"Comparar tipos do front com schema atual\", cada tabela é inspecionada e geram …"
+  },
+  "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx": {
+   "path": "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
+   "lines": 65,
+   "is_test": true,
+   "doc": "Testes — AdminDescontinuadosPage Prova que a tela existe montada (KPIs + filtros + tabela + painel de aprovacao) e que a paginacao respeita o total devolvido pela RPC.",
+   "tests": [
+    "AdminDescontinuadosPage",
+    "monta KPIs, filtros, painel de aprovacao e tabela",
+    "mostra a paginacao quando o total passa de uma pagina"
+   ]
   },
   "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx": {
    "path": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
@@ -534043,7 +534466,7 @@
   },
   "src/routes/admin-routes.tsx": {
    "path": "src/routes/admin-routes.tsx",
-   "lines": 159,
+   "lines": 161,
    "exports": [
     "const adminRoutes"
    ],
@@ -534099,6 +534522,12 @@
     {
      "path": "/admin/cadastros",
      "component": "AdminCadastrosPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/admin/descontinuados",
+     "component": "AdminDescontinuadosPage",
      "guard": "",
      "roles": []
     },
@@ -534469,7 +534898,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 242,
+   "lines": 245,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -534502,6 +534931,7 @@
     "const AdminPromoverUsuarioPage",
     "const AdminSegurancaPage",
     "const AdminCadastrosPage",
+    "const AdminDescontinuadosPage",
     "const AdminFreteSettingsPage",
     "const AdminPromptsIAPage",
     "const AdminProductFormPage",
@@ -534529,8 +534959,7 @@
     "const AdminMigracaoPapeisPage",
     "const AdminConexoesPage",
     "const AdminConexoesStatusPage",
-    "const ObservabilityDashboardPage",
-    "const AdminInfraOpsPage"
+    "const ObservabilityDashboardPage"
    ],
    "doc": "Centralized lazy-loaded page imports. All page components are loaded via lazyWithRetry for code-splitting and resilient fetch retry on network failures. Organized by area for navigability."
   },
@@ -593329,10 +593758,54 @@
   }
  },
  "git": {
-  "sha": "9c3d08d857647d1b433faabba68733a541ac2921",
+  "sha": "d15da980dd2487cae3b78c159c30963471e81545",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "d15da98",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(admin): tela de produtos descontinuados (#4489)",
+    "files": [
+     ".file-size-baseline.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
+     "src/components/admin/discontinued/DiscontinuedTable.tsx",
+     "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
+     "src/hooks/products/useDiscontinuedProducts.ts",
+     "src/pages/admin/AdminDescontinuadosPage.tsx",
+     "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
+     "src/routes/admin-routes.tsx",
+     "src/routes/lazy-pages.ts"
+    ]
+   },
+   {
+    "sha": "33d1010",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)",
+    "files": [
+     "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
+     "src/components/inventory/__tests__/VariantStockRowActions.test.tsx",
+     "src/lib/kit-builder/price-calculator.ts",
+     "tests/pages/legacy-KitBuilder.partial-preservation.test.tsx"
+    ]
+   },
+   {
+    "sha": "8867432",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(intelligence): demanda reprimida separa falha de busca de ausência de produto (#4503)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/components/intelligence/UnmetDemandCard.tsx",
+     "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx"
+    ]
+   },
    {
     "sha": "9c3d08d",
     "date": "2026-12-06",
@@ -593645,63 +594118,39 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "1e05da7",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "fix(db): documenta INSERT anon de telemetria publica e fecha o gate E22 (#4454)",
-    "files": [
-     ".security/anon-write-grants-allowlist.json",
-     "docs/SCHEMA_REFERENCE.md",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql",
-     "supabase/rollbacks/20261205023000_rollback.sql",
-     "tests/scripts/check-anon-write-grants.test.mjs"
-    ]
-   },
-   {
-    "sha": "1664dbe",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql",
-     "supabase/rollbacks/20261205013000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "3d7b826",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(security,ci): allowlist lint-0029 e excecao ao advisory de glob/rimraf (E208) (#4451)",
-    "files": [
-     ".security/lint-0029-allowlist.json",
-     "scripts/check-dependency-audit.mjs",
-     "tests/scripts/check-dependency-audit.test.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    15
-   ],
-   [
-    ".file-size-baseline.json",
-    3
+    13
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    3
+    5
    ],
    [
-    "src/pages/admin/AdminEmbalagensPage.tsx",
-    2
+    ".file-size-baseline.json",
+    4
    ],
    [
     "src/components/layout/SidebarReorganized.tsx",
+    3
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    2
+   ],
+   [
+    "src/routes/admin-routes.tsx",
+    2
+   ],
+   [
+    "src/routes/lazy-pages.ts",
+    2
+   ],
+   [
+    "src/pages/admin/AdminEmbalagensPage.tsx",
     2
    ],
    [
@@ -593751,18 +594200,6 @@
    [
     "supabase/migrations-snapshot/SNAPSHOT_META.json",
     2
-   ],
-   [
-    "src/hooks/products/useCatalogState.ts",
-    1
-   ],
-   [
-    "tests/hooks/useCatalogState.trackSearch.test.ts",
-    1
-   ],
-   [
-    "tests/pages/DiscountRequestDetailPage.test.tsx",
-    1
    ]
   ]
  }

@@ -42553,7 +42553,7 @@
    ],
    "fks": [],
    "criada_em": "20251215164521_6de8b3bc-1a58-4a1c-bc1a-3dc254c0ba68.sql",
-   "usada_no_front": 6,
+   "usada_no_front": 5,
    "usada_em_edges": [
     "trends-insights"
    ],
@@ -52050,6 +52050,11 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_approve_product_deactivation",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_batch_update_cart_item_sort_order",
    "definida": true,
    "usada_em": 1
@@ -52070,6 +52075,16 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_get_discontinued_products",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_get_discontinued_stats",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_get_product_ai_context",
    "definida": true,
    "usada_em": 1
@@ -52077,6 +52092,11 @@
   {
    "nome": "fn_get_reposicao_variants_summary",
    "definida": false,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_get_repressed_demand",
+   "definida": true,
    "usada_em": 1
   },
   {
@@ -52095,8 +52115,23 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_list_deactivation_requests",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_products_quality_dashboard",
    "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_reject_product_deactivation",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_request_product_deactivation",
+   "definida": false,
    "usada_em": 1
   },
   {

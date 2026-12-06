@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 144,
+  "urls": 145,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 76,
-  "lazy": 184
+  "itens_menu": 77,
+  "lazy": 185
  },
  "urls": [
   {
@@ -6038,6 +6038,69 @@
     "supervisor"
    ],
    "arquivos_puxados": 426
+  },
+  {
+   "protegida": true,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/descontinuados",
+   "componente": "AdminDescontinuadosPage",
+   "arquivo": "src/pages/admin/AdminDescontinuadosPage.tsx",
+   "definida_em": "src/routes/admin-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useApproveDeactivation",
+    "useCallback",
+    "useContext",
+    "useDeactivationRequests",
+    "useDiscontinuedProducts",
+    "useDiscontinuedStats",
+    "useEffect",
+    "useId",
+    "useInvalidateDiscontinued",
+    "useLayoutEffect",
+    "useMemo",
+    "useMutation",
+    "useOverlayInteractivity",
+    "useQuery",
+    "useQueryClient",
+    "useRejectDeactivation",
+    "useRequestDeactivation",
+    "useState",
+    "useTheme"
+   ],
+   "hooks_locais": [
+    "useApproveDeactivation",
+    "useDeactivationRequests",
+    "useDiscontinuedProducts",
+    "useDiscontinuedStats",
+    "useOverlayInteractivity",
+    "useRejectDeactivation",
+    "useRequestDeactivation",
+    "useTheme"
+   ],
+   "tabelas": [],
+   "rpcs": [
+    "fn_approve_product_deactivation",
+    "fn_get_discontinued_products",
+    "fn_get_discontinued_stats",
+    "fn_list_deactivation_requests",
+    "fn_reject_product_deactivation",
+    "fn_request_product_deactivation"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alertdialog",
+    "dialog",
+    "listbox",
+    "menu"
+   ],
+   "arquivos_puxados": 27
   },
   {
    "protegida": true,
@@ -38507,6 +38570,7 @@
     "check_ai_quota",
     "ensure_default_favorite_list",
     "fn_batch_update_cart_item_sort_order",
+    "fn_get_repressed_demand",
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
@@ -39154,6 +39218,15 @@
    "resolve_para": null
   },
   {
+   "rotulo": "Descontinuados",
+   "destino": "/admin/descontinuados",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/AdminDescontinuadosPage.tsx"
+  },
+  {
    "rotulo": "Design",
    "destino": "design",
    "grupo": null,
@@ -39623,6 +39696,7 @@
   "AdminConexoesPage": "src/pages/admin/AdminConexoesPage.tsx",
   "AdminConexoesStatusPage": "src/pages/admin/AdminConexoesStatusPage.tsx",
   "AdminCrmSellerLinksPage": "src/pages/admin/AdminCrmSellerLinksPage.tsx",
+  "AdminDescontinuadosPage": "src/pages/admin/AdminDescontinuadosPage.tsx",
   "AdminDesignTokensPage": "src/pages/admin/AdminDesignTokensPage.tsx",
   "AdminEmbalagensPage": "src/pages/admin/AdminEmbalagensPage.tsx",
   "AdminExternalDbPage": "src/pages/admin/AdminExternalDbPage.tsx",
