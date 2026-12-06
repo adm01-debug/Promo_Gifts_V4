@@ -109,7 +109,7 @@
     "src/lib/bi/dossierPdfGenerator.ts": 597,
     "src/lib/bi/pptxGenerator.ts": 943,
     "src/lib/crm-db.ts": 788,
-    "src/lib/db/postgrest.ts": 605,
+    "src/lib/db/postgrest.ts": 606,
     "src/lib/external-db/products-detail.ts": 642,
     "src/lib/external-db/products.ts": 653,
     "src/lib/external-db/rest-native.ts": 808,

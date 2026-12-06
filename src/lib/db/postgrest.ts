@@ -225,6 +225,7 @@ function mapRows<T>(resolvedTable: string, rows: T[]): T[] {
 // Valor string[] => OR de ILIKE (name OU sku OU supplier_reference); string => 1 coluna (legado, inalterado).
 const SEARCH_COLUMNS: Record<string, string[] | string> = {
   v_products_public: ['name', 'sku', 'supplier_reference'],
+  v_compras_catalogo: ['name', 'sku', 'supplier_reference'],
   products: ['name', 'sku', 'supplier_reference'],
   categories: 'name',
   v_suppliers_public: 'name',
