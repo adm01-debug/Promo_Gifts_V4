@@ -23,6 +23,7 @@ import {
   Gauge,
   Truck,
   Palette,
+  ImageOff,
   Brain,
   Workflow,
   Layers,
@@ -326,6 +327,12 @@ const navGroups: NavGroup[] = [
             label: 'Gravação',
             href: '/admin/cadastros?tab=personalizacao',
             tooltip: 'Configure técnicas e cores de gravação para precificar a personalização.',
+          },
+          {
+            icon: ImageOff,
+            label: 'Produtos sem foto',
+            href: '/admin/produtos-sem-foto',
+            tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
           },
           {
             icon: Boxes,

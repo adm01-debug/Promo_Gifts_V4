@@ -17,6 +17,7 @@ import {
   AdminSessionsPage,
   AdminMigracaoPapeisPage,
   AdminProductFormPage,
+  AdminProdutosSemFotoPage,
   AdminPromoverUsuarioPage,
   AdminPromptsIAPage,
   AdminRbacRoutesPage,
@@ -74,6 +75,7 @@ export const adminRoutes = (
       <Route path="/admin/rls-denials" element={<RlsDenialsAdminPage />} />
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
+      <Route path="/admin/produtos-sem-foto" element={<AdminProdutosSemFotoPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
       <Route path="/admin/permissoes" element={<PermissionsPage />} />
