@@ -306,6 +306,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Conecte o sistema ao seu CRM e às ferramentas que a equipe já usa.',
       },
       {
+        icon: ShoppingCart,
+        label: 'Plano de Compra (Ruptura)',
+        href: '/admin/plano-compra-ruptura',
+        adminOnly: true,
+        tooltip: 'Veja quanto investir em cada fornecedor para fechar a falta de estoque.',
+      },
+      {
         icon: FolderOpen,
         label: 'Cadastros',
         href: '/admin/cadastros',
