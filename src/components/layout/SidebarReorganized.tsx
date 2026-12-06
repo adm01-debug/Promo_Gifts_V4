@@ -294,6 +294,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
       },
       {
+        icon: Percent,
+        label: 'Limites de Desconto',
+        href: '/admin/limites-desconto',
+        adminOnly: true,
+        tooltip: 'Defina o teto de desconto de cada vendedor e veja o impacto nas aprovações.',
+      },
+      {
         icon: Settings,
         label: 'Configurações',
         href: '/configuracoes',
