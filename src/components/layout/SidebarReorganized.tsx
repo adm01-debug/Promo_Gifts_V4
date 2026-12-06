@@ -413,6 +413,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Gerencie as imagens do catálogo para uma vitrine sempre rápida e bonita.',
       },
       {
+        icon: Boxes,
+        label: 'Embalagens',
+        href: '/admin/embalagens',
+        adminOnly: true,
+        tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
+      },
+      {
         icon: ShieldCheck,
         label: 'Audit Suite',
         href: '/admin/audit-suite',
