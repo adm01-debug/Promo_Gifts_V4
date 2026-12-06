@@ -1720,6 +1720,8 @@ nenhuma delas é descartada.
 | `20261218120000` | `cd168246fcd0d12a37191709f0b863269811d852e3cc94d7721b9e1c5b00d6bb` | — | Claude Code (sessão 014nTibSVawjF3jbJ28BXUZG) | previsto | — | — | pendente — aplicar via db-apply-migration.yml (version=20261218120000), com aprovação do dono (DDL em produção). Banco passa a recusar custom_kits com total_price diferente de box_price + items_price + personalization_price (trigger BEFORE INSERT/UPDATE `trg_custom_kits_price_sum`, erro 22023; total_price NULL continua aceito). Medido pela PR original em produção: 32 de 32 kits satisfazem a soma. Versão renomeada de 20261207180000 (supera #4568) porque a #4744 aberta usa a mesma versão para outra migration. |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
+| `20261205160000` | `20261205160000_spot_harvest_grava_bronze.sql` | `d8ca9056139ef49fb66f26ec256b87d6b85f15c7210e4a2f95d0b595f345b501` | pendente — aplicar via `db-apply-migration.yml` (`version=20261205160000`). A coleta automática do SPOT (20261205130000) estourava com `22P02` ao atribuir o `TABLE` de `fn_import_stock_from_spot` a um `jsonb`, e nunca gravava `stock_data` no bronze — por isso `fn_spot_stock_fast_sync()` recusava com "bronze desatualizado". Agora o harvest grava o bronze por SKU via `upsert_supplier_stock_raw`, chama o import com `PERFORM` e dispara o fast sync; o carimbo do bronze exige `stock_data IS NOT NULL`. Validada em Postgres 16 descartável (bronze_written=2, VSS 555/777, gold 555/777, idempotente, rollback sem resíduo). |
+
 O ledger canônico registra `20260426200011`, `20260426200348` e
 `20260426224900`, mas `to_regclass('public.e2e_cleanup_audit')` retornou
 `NULL`. A migration nova é monotônica: recria/alinha o contrato sem reparar ou
