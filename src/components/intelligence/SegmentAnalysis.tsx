@@ -59,7 +59,7 @@ export function SegmentAnalysis({
           <div className="skin-icon flex h-7 w-7 items-center justify-center rounded-lg">
             <PieChart className="h-3.5 w-3.5" />
           </div>
-          🎯 Top Clientes por Faturamento
+          🎯 Faturamento por Segmento
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2.5">
