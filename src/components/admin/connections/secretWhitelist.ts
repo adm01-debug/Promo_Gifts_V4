@@ -28,6 +28,11 @@ export const ALLOWED_SECRET_NAMES: ReadonlySet<string> = new Set([
   // impossível de cadastrar e o serviço responde 503 "not configured".
   'ELEVENLABS_API_KEY',
   'RESEND_API_KEY',
+  // Colaboradores e cargos vivem no Departamento Pessoal (edge
+  // dp-colaboradores-bridge). Sem estas duas a rota /admin/colaboradores
+  // responde 503 "dp_nao_configurado".
+  'EXTERNAL_DP_URL',
+  'EXTERNAL_DP_SERVICE_ROLE_KEY',
 ]);
 
 export const ALLOWED_SECRET_PREFIXES: readonly string[] = [

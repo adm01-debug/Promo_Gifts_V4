@@ -40,6 +40,7 @@ import {
   Cloud,
   BookOpen,
   UserCheck,
+  Briefcase,
   Database,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -269,6 +270,14 @@ const navGroups: NavGroup[] = [
         href: '/admin/vinculos-vendedor-crm',
         adminOnly: true,
         tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
+      },
+      {
+        icon: Briefcase,
+        label: 'Colaboradores',
+        href: '/admin/colaboradores',
+        adminOnly: true,
+        tooltip:
+          'Quem trabalha na Promo, em qual cargo e departamento — lido do Departamento Pessoal.',
       },
       {
         icon: Settings,

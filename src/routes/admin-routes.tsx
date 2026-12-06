@@ -9,6 +9,7 @@ import {
   AdminConexoesPage,
   AdminConexoesStatusPage,
   AdminCrmSellerLinksPage,
+  AdminColaboradoresPage,
   AdminDescontinuadosPage,
   AdminDesignTokensPage,
   AdminExternalDbPage,
@@ -73,6 +74,7 @@ export const adminRoutes = (
       <Route path="/admin/usuarios" element={<AdminUsuariosPage />} />
       <Route path="/admin/usuarios/promover" element={<AdminPromoverUsuarioPage />} />
       <Route path="/admin/vinculos-vendedor-crm" element={<AdminCrmSellerLinksPage />} />
+      <Route path="/admin/colaboradores" element={<AdminColaboradoresPage />} />
       <Route path="/admin/limites-desconto" element={<SellerDiscountLimitsAdminPage />} />
       <Route path="/admin/rls-denials" element={<RlsDenialsAdminPage />} />
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
