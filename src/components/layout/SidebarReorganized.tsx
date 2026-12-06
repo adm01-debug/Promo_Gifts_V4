@@ -246,6 +246,13 @@ const navGroups: NavGroup[] = [
         href: '/tendencias',
         tooltip: 'Acompanhe o que está em alta e antecipe a próxima campanha do seu cliente.',
       },
+      {
+        icon: BarChart3,
+        label: 'Curva ABC',
+        href: '/admin/curva-abc',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos concentram o dinheiro do catálogo.',
+      },
     ],
   },
   {

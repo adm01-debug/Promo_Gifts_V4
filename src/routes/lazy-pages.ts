@@ -99,6 +99,7 @@ export const AdminClientPerformancePage = lazyWithRetry(
 export const AdminCrmSellerLinksPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCrmSellerLinksPage'),
 );
+export const AdminCurvaAbcPage = lazyWithRetry(() => import('@/pages/admin/AdminCurvaAbcPage'));
 export const AdminDesignTokensPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDesignTokensPage'),
 );
