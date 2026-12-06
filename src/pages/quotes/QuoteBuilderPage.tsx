@@ -747,6 +747,7 @@ export default function QuoteBuilderPage() {
             setNegotiationMarkup={s.setNegotiationMarkup}
             realSubtotal={s.realSubtotal}
             realDiscountPercent={s.realDiscountPercent}
+            currentMarginPercent={s.currentMarginPercent}
             confirmItemPrice={s.confirmItemPrice}
             confirmAllStalePrices={s.confirmAllStalePrices}
             onReorder={(newItems) => s.setItems(newItems)}

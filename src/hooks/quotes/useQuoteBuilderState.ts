@@ -614,6 +614,27 @@ export function useQuoteBuilderState() {
     [realSubtotal, subtotal, discountAmount],
   );
 
+  // Margem real da proposta: quanto do valor que o cliente paga sobra depois do
+  // custo de aquisição (produto + personalização). Item sem custo calculável fica
+  // de fora das duas somas, senão a margem apareceria inflada.
+  const currentMarginPercent = useMemo(() => {
+    let revenue = 0;
+    let cost = 0;
+    for (const item of items) {
+      const lineCost = QuoteCalc.calculateSubtotal([
+        {
+          quantity: item.quantity,
+          unitPrice: Number(item.personalization_cost ?? 0),
+          personalizations: item.personalizations,
+        },
+      ]);
+      if (lineCost <= 0) continue;
+      revenue += item.quantity * item.unit_price;
+      cost += lineCost;
+    }
+    return revenue > 0 ? QuoteCalc.round2(((revenue - cost) / revenue) * 100) : 0;
+  }, [items]);
+
   // BUG-032 FIX: Clamp amount-mode discount when markup decreases below discountValue.
   // FIX-E09: notify the user when the clamp actually fires so they're not surprised.
   useEffect(() => {
@@ -1030,6 +1051,7 @@ export function useQuoteBuilderState() {
     discountAmount,
     total,
     realDiscountPercent,
+    currentMarginPercent,
     validationErrors,
     isFormValid,
     isDraftValid,
