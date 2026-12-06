@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlarmClock,
+  BellRing,
   Package,
   Users,
   Heart,
@@ -86,12 +86,6 @@ const navGroups: NavGroup[] = [
         exact: true,
         shortcut: 'Alt+O',
         tooltip: 'Acompanhe todas as suas propostas: abertas, aprovadas e em negociação.',
-      },
-      {
-        icon: AlarmClock,
-        label: 'Follow-ups',
-        href: '/orcamentos/follow-ups',
-        tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
       },
       {
         icon: ShoppingCart,
@@ -271,6 +265,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
       },
       {
+        icon: BellRing,
+        label: 'Alertas do Sistema',
+        href: '/admin/alertas',
+        adminOnly: true,
+        tooltip: 'Veja o que o sistema já detectou de errado no catálogo e nos fornecedores.',
+      },
+      {
         icon: UserCheck,
         label: 'Vínculos CRM',
         href: '/admin/vinculos-vendedor-crm',
@@ -446,13 +447,6 @@ const navGroups: NavGroup[] = [
         href: '/admin/embalagens',
         adminOnly: true,
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
-      },
-      {
-        icon: ImagePlus,
-        label: 'Fila de imagens Asia',
-        href: '/admin/fila-imagens-asia',
-        adminOnly: true,
-        tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
       },
       {
         icon: ShieldCheck,
