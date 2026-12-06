@@ -91,6 +91,12 @@
       "reason": "Deny-all por desenho: copia da categoria dos 306 produtos (category_id, main_category_id, category_name, locked_fields e vinculos de product_category_assignments) antes da migration 20261205151500. So e lida pelo rollback supabase/rollbacks/20261205151500_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public._bkp_kit_print_areas_20261206",
+      "reason": "Deny-all por desenho: copia da gravacao (kit_component_print_areas) das pecas de kit cobertas pela biblioteca antes da migration 20261206185000. So e lida pelo rollback supabase/rollbacks/20261206185000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
     }
   ]
 }
