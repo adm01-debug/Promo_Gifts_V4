@@ -225,6 +225,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'Step-up de segurança aplicado no diálogo.',
   },
   {
+    path: '/admin/limites-desconto',
+    label: 'Limites de desconto',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin / has_role(_, \'admin\')',
+    category: 'admin',
+    notes:
+      'tabela seller_discount_limits: teto (max_discount_percent) e alçada (approval_required_above) por vendedor.',
+  },
+  {
     path: '/admin/cadastros',
     label: 'Cadastros',
     guard: 'AdminRoute',
