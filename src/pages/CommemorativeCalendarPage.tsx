@@ -244,10 +244,10 @@ export default function CommemorativeCalendarPage() {
                   <CardTitle className="text-base">{nome}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1.5">
-                  {(meses[idx] ?? []).length === 0 ? (
+                  {meses[idx].length === 0 ? (
                     <p className="py-2 text-xs text-muted-foreground">Nenhuma data neste filtro.</p>
                   ) : (
-                    (meses[idx] ?? []).map((d) => (
+                    meses[idx].map((d) => (
                       <DateChip
                         key={d.id}
                         date={d}
