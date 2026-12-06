@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 
 /**
  * Alertas de produto ativo sem imagem (`public.product_qa_image_alerts`).
@@ -141,7 +142,9 @@ export function useDismissImagelessAlert() {
       void queryClient.invalidateQueries({ queryKey: IMAGELESS_KEYS.alerts });
     },
     onError: (error: Error) => {
-      toast.error(`Nao foi possivel dispensar: ${error.message}`);
+      toast.error('Nao foi possivel dispensar o alerta.', {
+        description: sanitizeError(error),
+      });
     },
   });
 }
