@@ -110,6 +110,9 @@ export const AdminAiUsagePage = lazyWithRetry(() => import('@/pages/admin/AdminA
 export const AdminEmbalagensPage = lazyWithRetry(
   () => import('@/pages/admin/AdminEmbalagensPage'),
 );
+export const AdminFilaImagensAsiaPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
+);
 export const KitTemplatesAdminPage = lazyWithRetry(
   () => import('@/pages/admin/KitTemplatesAdminPage'),
 );

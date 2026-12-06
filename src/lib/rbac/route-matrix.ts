@@ -422,6 +422,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
   },
   {
+    path: '/admin/fila-imagens-asia',
+    label: 'Fila de imagens Asia',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above (dentro de fn_asia_image_queue_overview/requeue)',
+    category: 'catalog',
+    notes:
+      'asia_image_import_queue tem RLS deny-all para authenticated; leitura e reprocessamento passam pelas RPC SECURITY DEFINER.',
+  },
+  {
     path: '/admin/workflows',
     label: 'Workflows IA',
     guard: 'DevRoute',
