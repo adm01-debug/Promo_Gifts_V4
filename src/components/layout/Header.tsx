@@ -488,6 +488,11 @@ export const Header = React.memo(({ onMenuToggle, sidebarOpen }: HeaderProps) =>
                     {profile?.avatar_url ? (
                       <img
                         src={profile.avatar_url}
+                        onError={(e) => {
+                          // Bucket privado (20261206080000): URL vencida ou alheia cai
+                          // para o ícone padrão em vez de imagem quebrada.
+                          e.currentTarget.style.display = 'none';
+                        }}
                         alt={displayName}
                         className="h-full w-full object-cover"
                         loading="lazy"

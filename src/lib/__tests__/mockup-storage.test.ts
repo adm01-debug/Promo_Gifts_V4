@@ -36,9 +36,11 @@ beforeEach(() => {
 });
 
 describe('uploadLogoToStorage', () => {
-  it('uploads a data: URL and returns the public URL under {userId}/logos/', async () => {
-    const url = await uploadLogoToStorage('user-42', PNG_DATA_URL, 'My Logo!');
-    expect(url).toMatch(/^https:\/\/storage\.example\.com\//);
+  it('uploads a data: URL and returns the STORAGE PATH under {userId}/logos/', async () => {
+    // Bucket privado (20261206080000): quem exibe assina o caminho; a URL pública
+    // não existe mais, então o retorno é o caminho.
+    const path = await uploadLogoToStorage('user-42', PNG_DATA_URL, 'My Logo!');
+    expect(path).toMatch(/^user-42\/logos\/\d+-My_Logo_\.png$/);
     expect(uploadCalls).toHaveLength(1);
     expect(uploadCalls[0].path).toMatch(/^user-42\/logos\/\d+-My_Logo_\.png$/);
     expect(uploadCalls[0].options).toMatchObject({ contentType: 'image/png', upsert: false });

@@ -34825,6 +34825,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           avatar_url: string | null
           bitrix_id: number | null
           created_at: string
@@ -34842,6 +34843,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          avatar_path?: string | null
           avatar_url?: string | null
           bitrix_id?: number | null
           created_at?: string
@@ -34859,6 +34861,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          avatar_path?: string | null
           avatar_url?: string | null
           bitrix_id?: number | null
           created_at?: string

@@ -10,7 +10,11 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/lib/supabase-untyped';
-import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
+import {
+  uploadLogoToStorage,
+  downloadImageAsPdfFromUrl,
+  getMockupAssetSignedUrl,
+} from '@/lib/mockup-storage';
 import { toast } from 'sonner';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 
@@ -44,6 +48,10 @@ export interface GeneratedMockup {
   technique_name: string;
   mockup_url: string;
   layout_url?: string | null;
+  /** Caminho no bucket privado (20261206080000); preferir às URLs. */
+  asset_path?: string | null;
+  layout_asset_path?: string | null;
+  logo_asset_path?: string | null;
   logo_url: string | null;
   position_x: number | null;
   position_y: number | null;
@@ -96,7 +104,8 @@ export function getTechniquePrompt(technique: Technique): string {
 // user_id and thumbnail_url omitted: never used by the mapper below.
 const MOCKUP_HISTORY_COLUMNS =
   'id, product_id, product_name, product_sku, technique_id, technique_name, ' +
-  'mockup_url, layout_url, logo_url, position_x, position_y, ' +
+  'mockup_url, layout_url, logo_url, asset_path, layout_asset_path, logo_asset_path, ' +
+  'position_x, position_y, ' +
   'logo_width_cm, logo_height_cm, logo_rotation, logo_scale, ' +
   'client_id, client_name, area_name, area_config, created_at';
 
@@ -110,6 +119,9 @@ interface MockupHistoryRow {
   mockup_url: string;
   layout_url: string | null;
   logo_url: string | null;
+  asset_path: string | null;
+  layout_asset_path: string | null;
+  logo_asset_path: string | null;
   position_x: number | null;
   position_y: number | null;
   logo_width_cm: number | null;
@@ -158,6 +170,10 @@ export async function fetchMockupHistory(userId?: string, limit = 200): Promise<
       mockup_url: row.mockup_url,
       layout_url: row.layout_url,
       logo_url: row.logo_url ?? cfg.logoUrl ?? null,
+      // Caminhos no bucket privado (20261206080000): preferir sempre estes.
+      asset_path: row.asset_path ?? null,
+      layout_asset_path: row.layout_asset_path ?? null,
+      logo_asset_path: row.logo_asset_path ?? null,
       position_x: row.position_x ?? cfg.positionX ?? null,
       position_y: row.position_y ?? cfg.positionY ?? null,
       logo_width_cm: row.logo_width_cm ?? cfg.logoWidth ?? null,
@@ -197,12 +213,16 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
     // absent. Use null so the column receives a proper SQL NULL instead of a
     // semantically-invalid empty string for a URL field.
     let logoUrl: string | null = area.logoPreview ?? null;
+    // O upload devolve o CAMINHO no bucket privado. Guardamos o caminho na coluna
+    // dedicada e a URL assinada na coluna legada, para nenhuma tela antiga quebrar.
+    let logoAssetPath: string | null = null;
     if (logoUrl?.startsWith('data:')) {
-      logoUrl = await uploadLogoToStorage(
+      logoAssetPath = await uploadLogoToStorage(
         userId,
         logoUrl,
         `${product.sku || 'product'}-${technique.code || 'tech'}`,
       );
+      logoUrl = logoAssetPath ? await getMockupAssetSignedUrl(logoAssetPath) : null;
     }
 
     // BUG-PRODUCT-EXTRA-SELECT FIX: use product.id directly — no pre-validation SELECT.
@@ -233,6 +253,7 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
       mockup_url: mockupUrl,
       thumbnail_url: mockupUrl,
       logo_url: logoUrl,
+      logo_asset_path: logoAssetPath,
       layout_url: extra?.layoutUrl || null,
       position_x: area.positionX,
       position_y: area.positionY,

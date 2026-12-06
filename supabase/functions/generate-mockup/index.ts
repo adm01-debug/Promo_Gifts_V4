@@ -539,9 +539,15 @@ Deno.serve(async (req) => {
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const { data: urlData } = supabase.storage.from("mockup-assets").getPublicUrl(filePath);
-    const mockupUrl = urlData?.publicUrl;
-    if (!mockupUrl) {
+    // Bucket privado desde 20261206080000: devolvemos o caminho (fonte da verdade)
+    // e uma URL assinada de 1h para render imediato. `getPublicUrl` no bucket
+    // privado devolveria uma URL que não carrega.
+    const { data: signedData, error: signErr } = await supabase.storage
+      .from("mockup-assets")
+      .createSignedUrl(filePath, 3600);
+    const mockupUrl = signedData?.signedUrl;
+    if (signErr || !mockupUrl) {
+      console.error("[generate-mockup] signed url error:", signErr);
       return new Response(
         JSON.stringify({ error: "url_resolution_failed" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -555,6 +561,8 @@ Deno.serve(async (req) => {
         ok: true,
         mockupUrl,
         mockup_url: mockupUrl,
+        mockupPath: filePath,
+        mockup_path: filePath,
         mockup_id: filePath.split("/").pop()?.replace(".png", "") ?? null,
         generated_at: new Date().toISOString(),
         generation_ms: ms,

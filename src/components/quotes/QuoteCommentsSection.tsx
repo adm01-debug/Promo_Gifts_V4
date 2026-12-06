@@ -210,6 +210,11 @@ function CommentItem({
 }) {
   const { user } = useAuth();
   const [isReplying, setIsReplying] = useState(false);
+  // O bucket `avatars` é privado (20261206080000) e a policy só libera a própria
+  // pasta: a foto de outro autor nem sempre abre por URL direta. Tentamos a URL
+  // legada e, se o navegador não carregar, caímos para as iniciais.
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const avatarSrc = avatarFailed ? undefined : comment.author_avatar || undefined;
   const [isEditing, setIsEditing] = useState(false);
   const [replyContent, setReplyContent] = useState('');
   const [editContent, setEditContent] = useState(comment.content);
@@ -271,7 +276,7 @@ function CommentItem({
     >
       <div className="flex gap-3">
         <Avatar className="h-8 w-8 shrink-0">
-          <AvatarImage src={comment.author_avatar || undefined} />
+          <AvatarImage src={avatarSrc} onError={() => setAvatarFailed(true)} />
           <AvatarFallback className="bg-primary/10 text-xs text-primary">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
