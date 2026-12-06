@@ -54,8 +54,9 @@ vi.mock('@/integrations/supabase/client', () => {
   };
 });
 
-const { usePackagingCoverage, usePackagingGaps, usePackagingHealth } =
-  await import('@/hooks/products/usePackagingCoverage');
+const { usePackagingCoverage, usePackagingGaps, usePackagingHealth } = await import(
+  '@/hooks/products/usePackagingCoverage'
+);
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -47,7 +47,9 @@ export function PackagingHealthPanel() {
         <CardContent className="flex items-start gap-3 py-4">
           <AlertTriangle className="mt-0.5 h-5 w-5 text-destructive" />
           <div>
-            <p className="font-medium text-foreground">Não foi possível ler a saúde da embalagem</p>
+            <p className="font-medium text-foreground">
+              Não foi possível ler a saúde da embalagem
+            </p>
             <p className="text-sm text-muted-foreground">
               {error instanceof Error ? error.message : 'Erro desconhecido'}
             </p>
