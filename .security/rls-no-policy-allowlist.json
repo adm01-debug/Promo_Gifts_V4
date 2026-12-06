@@ -93,8 +93,8 @@
       "cron_job": null
     },
     {
-      "table": "public._bkp_sublimacao_tecido_20261206",
-      "reason": "Deny-all por desenho: copia das tecnicas de sublimacao (print_area_techniques) desligadas pela migration 20261206210000. So e lida pelo rollback supabase/rollbacks/20261206210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "table": "public._bkp_sublimacao_20261206",
+      "reason": "Deny-all por desenho: copia das tecnicas de sublimacao (print_area_techniques) desligadas pela migration 20261206210000 (regra: so branco e com texto do fornecedor). So e lida pelo rollback supabase/rollbacks/20261206210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
     }
