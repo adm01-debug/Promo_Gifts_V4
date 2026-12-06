@@ -3081,7 +3081,7 @@ policies com aquelas definicoes via `db-apply-migration.yml` (regra 8).
 
 | versão | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261111222500` | `20261111222500_fix_touch_seller_cart_secdef.sql` | `e4d2a698e1325a9967d0a6645ab0187bce03d5a186460c73980fc9fd3b14175c` | aplicada em producao antes de virar migration - arquivo em main corrige o corpo sem nova escrita; registro conferido ao vivo em 2026-12-03 (#4413) |
+| `20261111222500` | `e4d2a698e1325a9967d0a6645ab0187bce03d5a186460c73980fc9fd3b14175c` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-05 18:20:17 UTC | job post-check da run 47552953248 confirmou a version no ledger | aplicada |
 
 ## 2026-12-02 — submit_quote_response executavel por anon (P1 anon-submit-quote-response)
 
