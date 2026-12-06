@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 663,
+ "total": 664,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -11315,6 +11315,32 @@
     "src/components/products/table-view/TableRowActions.tsx",
     "src/hooks/products/index.ts",
     "src/pages/Index.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useImagelessProducts.ts",
+   "hooks_exportados": [
+    "useDismissImagelessAlert",
+    "useImagelessProducts"
+   ],
+   "linhas": 151,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "product_qa_image_alerts",
+    "suppliers"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/admin/AdminProdutosSemFotoPage.tsx"
    ],
    "coberto_por_testes": 1
   },

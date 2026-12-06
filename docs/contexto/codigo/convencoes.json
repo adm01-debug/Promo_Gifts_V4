@@ -3,17 +3,17 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (118)",
+   "src/pages (119)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
    "src/components (1002)",
-   "src/pages (190)",
+   "src/pages (191)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (332)",
+   "src/hooks (333)",
    "recovery/src-legacy (196)",
    "src/components (78)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (835)",
+   "co-localizado (__tests__) (837)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 52,
  "extensao_componentes": [
-  ".tsx (1311)"
+  ".tsx (1312)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(admin): tela de produtos ativos sem foto (#4495)",
    "feat(admin): tela de produtos descontinuados (#4489)",
    "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)",
    "fix(intelligence): demanda reprimida separa falha de busca de ausência de produto (#4503)",
-   "fix(busca): grava a contagem real de resultados no catálogo (#4506)",
-   "fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)"
+   "fix(busca): grava a contagem real de resultados no catálogo (#4506)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

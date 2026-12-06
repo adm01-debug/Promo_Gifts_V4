@@ -11650,6 +11650,10 @@
   "src/hooks/products/useExternalVariantStock.ts": [
    "src/lib/db/postgrest.ts"
   ],
+  "src/hooks/products/useImagelessProducts.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/security/sanitize-error.ts"
+  ],
   "src/hooks/products/useMaterialFilter.ts": [
    "src/hooks/products/useMaterialGroups.ts",
    "src/hooks/products/useMaterialTypes.ts",
@@ -13623,6 +13627,19 @@
    "src/lib/logger.ts",
    "src/services/productShipsSeparatelyService.ts",
    "src/utils/productPdfExport.ts"
+  ],
+  "src/pages/admin/AdminProdutosSemFotoPage.tsx": [
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/products/useImagelessProducts.ts"
   ],
   "src/pages/admin/AdminPromoverUsuarioPage.tsx": [
    "src/components/admin/users/PromotionDialog.tsx",
@@ -15702,6 +15719,7 @@
    "src/pages/admin/AdminLoginAttemptsPage.tsx",
    "src/pages/admin/AdminMigracaoPapeisPage.tsx",
    "src/pages/admin/AdminProductFormPage.tsx",
+   "src/pages/admin/AdminProdutosSemFotoPage.tsx",
    "src/pages/admin/AdminPromoverUsuarioPage.tsx",
    "src/pages/admin/AdminPromptsIAPage.tsx",
    "src/pages/admin/AdminRbacRoutesPage.tsx",

@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3037,
- "arestas": 11992,
+ "nos": 3039,
+ "arestas": 12006,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 681
+   "importado_por": 682
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -14,15 +14,15 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 503
+   "importado_por": 504
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 479
+   "importado_por": 480
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 373
+   "importado_por": 374
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 280
+   "importado_por": 281
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 206
+   "importado_por": 207
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -50,11 +50,11 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 154
+   "importado_por": 155
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 149
+   "importado_por": 150
   },
   {
    "arquivo": "src/hooks/products/index.ts",
@@ -62,7 +62,7 @@
   },
   {
    "arquivo": "src/components/seo/PageSEO.tsx",
-   "importado_por": 139
+   "importado_por": 140
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
@@ -102,7 +102,7 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 69
+   "importado_por": 70
   },
   {
    "arquivo": "src/lib/supabase-untyped.ts",
@@ -110,7 +110,7 @@
   },
   {
    "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 64
+   "importado_por": 65
   },
   {
    "arquivo": "src/types/stock.ts",
@@ -122,7 +122,7 @@
   },
   {
    "arquivo": "src/lib/security/sanitize-error.ts",
-   "importado_por": 58
+   "importado_por": 59
   },
   {
    "arquivo": "src/utils/image-utils.ts",

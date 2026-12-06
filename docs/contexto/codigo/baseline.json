@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d15da980dd2487cae3b78c159c30963471e81545",
+  "commit": "2c03faf22ba738baa923016c643ab9e5e79bb03d",
   "branch": "main",
-  "data_commit": "2026-12-06T07:46:55-03:00",
+  "data_commit": "2026-12-06T07:59:50-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "2c03faf",
+    "data": "2026-12-06",
+    "assunto": "feat(admin): tela de produtos ativos sem foto (#4495)"
+   },
    {
     "sha": "d15da98",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "bc06f7a",
     "data": "2026-12-05",
     "assunto": "fix(db): replay e allowlist do drift para as 14 tabelas apagadas pela 20261013180500 (#4468)"
-   },
-   {
-    "sha": "bd76b02",
-    "data": "2026-12-05",
-    "assunto": "fix(security): baseline de policies sem as 14 tabelas apagadas pela 20261013180500 (#4463)"
    }
   ],
-  "arquivos_mudados_7d": 542,
+  "arquivos_mudados_7d": 546,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 119
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 87
+    "mudancas": 89
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
@@ -211,14 +211,14 @@
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 17
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 13
+    "mudancas": 18
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "CHANGELOG.md",
     "mudancas": 13
    },
    {
@@ -238,10 +238,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
-   },
-   {
     "arquivo": "scripts/drift-baseline.mjs",
     "mudancas": 9
    },
@@ -254,11 +250,23 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
     "arquivo": "docs/pendencias/_ordem.md",
     "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/routes/admin-routes.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/routes/lazy-pages.ts",
     "mudancas": 6
    },
    {
@@ -275,14 +283,6 @@
    },
    {
     "arquivo": "src/pages/kit-builder/useKitBuilderQuote.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/routes/admin-routes.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/routes/lazy-pages.ts",
     "mudancas": 5
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11659,
-  "arquivos_codigo": 5835,
-  "linhas_codigo": 1105398,
-  "rotas": 145,
+  "arquivos_total": 11663,
+  "arquivos_codigo": 5839,
+  "linhas_codigo": 1106151,
+  "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 77,
+  "itens_menu": 78,
   "modulos": 175,
-  "componentes": 1311,
-  "hooks": 663,
+  "componentes": 1312,
+  "hooks": 664,
   "edge_functions": 112,
   "tabelas": 539,
   "migrations": 3197,
   "cron_jobs": 124,
-  "testes": 2798,
+  "testes": 2800,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1584
@@ -1980,7 +1980,7 @@
   },
   "src/components": {
    "arquivos": 1528,
-   "linhas": 298460
+   "linhas": 298467
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 542,
-   "linhas": 97825
+   "arquivos": 544,
+   "linhas": 98143
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2023,12 +2023,12 @@
    "linhas": 63
   },
   "src/pages": {
-   "arquivos": 390,
-   "linhas": 89300
+   "arquivos": 392,
+   "linhas": 89723
   },
   "src/routes": {
    "arquivos": 16,
-   "linhas": 1491
+   "linhas": 1496
   },
   "src/services": {
    "arquivos": 40,

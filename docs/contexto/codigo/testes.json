@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2798,
+ "total": 2800,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2020
+  "unit": 2022
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 835
+   "arquivos": 837
   },
   {
    "padrao": "e2e/",
@@ -9289,6 +9289,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+   "tipo": "unit",
+   "linhas": 167,
+   "testa": [
+    "src/hooks/products/useImagelessProducts.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/hooks/products/__tests__/useNovelties.logic.test.ts",
    "tipo": "unit",
    "linhas": 151,
@@ -11614,6 +11623,15 @@
     "src/pages/admin/AdminProductFormPage.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 150,
+   "testa": [
+    "src/pages/admin/AdminProdutosSemFotoPage.tsx"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
@@ -24581,6 +24599,7 @@
   "src/hooks/products/useDebouncedCartItemActions.ts": 1,
   "src/hooks/products/useDiscontinuedProducts.ts": 2,
   "src/hooks/products/useExternalVariantStock.ts": 1,
+  "src/hooks/products/useImagelessProducts.ts": 1,
   "src/hooks/products/useNovelties.ts": 10,
   "src/hooks/products/useNoveltiesSelectionMode.ts": 1,
   "src/hooks/products/usePackagingCoverage.ts": 1,
@@ -24900,6 +24919,7 @@
   "src/pages/admin/AdminFreteSettingsPage.tsx": 1,
   "src/pages/admin/AdminLoginAttemptsPage.tsx": 1,
   "src/pages/admin/AdminProductFormPage.tsx": 1,
+  "src/pages/admin/AdminProdutosSemFotoPage.tsx": 1,
   "src/pages/admin/AdminTelemetriaPage.tsx": 1,
   "src/pages/admin/AdminUsuariosPage.tsx": 1,
   "src/pages/admin/AdminVideoVariantsPage.tsx": 1,

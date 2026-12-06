@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1311,
+ "total": 1312,
  "orfaos": 150,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -11595,7 +11595,7 @@
     "SidebarReorganized"
    ],
    "export_default": null,
-   "linhas": 716,
+   "linhas": 723,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -16327,7 +16327,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 138,
+   "usado_por": 139,
    "orfao": false
   },
   {
@@ -16947,7 +16947,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 503,
+   "usado_por": 504,
    "orfao": false
   },
   {
@@ -16982,7 +16982,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 676,
+   "usado_por": 677,
    "orfao": false
   },
   {
@@ -17016,7 +17016,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 373,
+   "usado_por": 374,
    "orfao": false
   },
   {
@@ -17206,7 +17206,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 147,
+   "usado_por": 148,
    "orfao": false
   },
   {
@@ -17365,7 +17365,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 280,
+   "usado_por": 281,
    "orfao": false
   },
   {
@@ -17565,7 +17565,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 148,
+   "usado_por": 149,
    "orfao": false
   },
   {
@@ -17673,7 +17673,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 206,
+   "usado_por": 207,
    "orfao": false
   },
   {
@@ -17769,7 +17769,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 64,
+   "usado_por": 65,
    "orfao": false
   },
   {
@@ -17801,7 +17801,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 69,
+   "usado_por": 70,
    "orfao": false
   },
   {
@@ -18535,6 +18535,23 @@
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAuditLog"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
+   "exports": [
+    "AdminProdutosSemFotoPage"
+   ],
+   "export_default": "AdminProdutosSemFotoPage",
+   "linhas": 273,
+   "dominio": "pages/admin",
+   "hooks_locais": [
+    "useDismissImagelessAlert",
+    "useImagelessProducts"
    ],
    "tabelas": [],
    "edges": [],

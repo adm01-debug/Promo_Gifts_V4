@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d15da980dd2487cae3b78c159c30963471e81545",
+  "sha": "2c03faf22ba738baa923016c643ab9e5e79bb03d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 10:50 UTC",
-  "files_total": 11591,
-  "code_files": 9484,
-  "code_lines": 1347580
+  "generated_at": "2026-12-06 11:05 UTC",
+  "files_total": 11595,
+  "code_files": 9488,
+  "code_lines": 1348333
  },
  "version": "1.3.2",
- "facts_hash": "3705abe28838ac1f",
+ "facts_hash": "f8dd5b2fc8e90335",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3650,
-   ".ts": 3259,
-   ".tsx": 2084,
+   ".ts": 3261,
+   ".tsx": 2086,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -156043,6 +156043,13 @@
     "file": "src/routes/client-routes.tsx"
    },
    {
+    "path": "/admin/produtos-sem-foto",
+    "component": "AdminProdutosSemFotoPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/admin-routes.tsx"
+   },
+   {
     "path": "/admin/prompts-ia",
     "component": "AdminPromptsIAPage",
     "guard": "",
@@ -160142,6 +160149,14 @@
     "file": "src/hooks/products/useExternalVariantStock.ts"
    },
    {
+    "name": "useImagelessProducts",
+    "file": "src/hooks/products/useImagelessProducts.ts"
+   },
+   {
+    "name": "useDismissImagelessAlert",
+    "file": "src/hooks/products/useImagelessProducts.ts"
+   },
+   {
     "name": "useMaterialFilter",
     "file": "src/hooks/products/useMaterialFilter.ts"
    },
@@ -162265,7 +162280,7 @@
   {
    "module": "src/components",
    "files": 1528,
-   "lines": 298459,
+   "lines": 298466,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162628,8 +162643,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 542,
-   "lines": 97825,
+   "files": 544,
+   "lines": 98143,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162673,6 +162688,7 @@
     "product_component_locations",
     "product_components",
     "product_price_freshness_overrides",
+    "product_qa_image_alerts",
     "product_variants",
     "product_views",
     "products",
@@ -163138,8 +163154,8 @@
   },
   {
    "module": "src/pages",
-   "files": 390,
-   "lines": 89300,
+   "files": 392,
+   "lines": 89723,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163201,14 +163217,14 @@
     "AdminLoginAttemptsPage.tsx: AdminLoginAttemptsPage",
     "AdminMigracaoPapeisPage.tsx: AdminMigracaoPapeisPage",
     "AdminProductFormPage.tsx: AdminProductFormPage",
+    "AdminProdutosSemFotoPage.tsx: AdminProdutosSemFotoPage",
     "AdminPromoverUsuarioPage.tsx: AdminPromoverUsuarioPage",
     "AdminPromptsIAPage.tsx: AdminPromptsIAPage",
     "AdminRbacRoutesPage.tsx: AdminRbacRoutesPage",
     "AdminSegurancaAcessoPage.tsx: AdminSegurancaAcessoPage",
     "AdminSegurancaChavesPage.tsx: AdminSegurancaChavesPage",
     "AdminSegurancaPage.tsx: AdminSegurancaPage",
-    "AdminSessionsPage.tsx: AdminSessionsPage",
-    "AdminTelemetriaPage.tsx: AdminTelemetriaPage"
+    "AdminSessionsPage.tsx: AdminSessionsPage"
    ],
    "docs": [
     "Index.tsx: Catálogo de Produtos - Index Page (v3 - refactored)",
@@ -163297,6 +163313,7 @@
     "src/pages/admin/AdminLoginAttemptsPage.tsx",
     "src/pages/admin/AdminMigracaoPapeisPage.tsx",
     "src/pages/admin/AdminProductFormPage.tsx",
+    "src/pages/admin/AdminProdutosSemFotoPage.tsx",
     "src/pages/admin/AdminPromoverUsuarioPage.tsx",
     "src/pages/admin/AdminPromptsIAPage.tsx",
     "src/pages/admin/AdminRbacRoutesPage.tsx",
@@ -163332,20 +163349,19 @@
     "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
     "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
     "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
+    "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
     "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
     "src/pages/admin/__tests__/RolePermissionsPage.save.test.tsx",
     "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
     "src/pages/admin/ai-usage/AiCharts.tsx",
     "src/pages/admin/ai-usage/AiQuotaManager.tsx",
-    "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx",
-    "src/pages/admin/ai-usage/AiSummaryCard.tsx",
-    "src/pages/admin/ai-usage/AiTables.tsx"
+    "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx"
    ]
   },
   {
    "module": "src/routes",
    "files": 16,
-   "lines": 1491,
+   "lines": 1496,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -166129,6 +166145,14 @@
      "src/hooks/products/useProductFreshnessOverride.ts"
     ]
    },
+   "product_qa_image_alerts": {
+    "select": [
+     "src/hooks/products/useImagelessProducts.ts"
+    ],
+    "update": [
+     "src/hooks/products/useImagelessProducts.ts"
+    ]
+   },
    "product_sync_logs": {
     "select": [
      "recovery/src-legacy/src/components/admin/CatalogQualityDashboard.tsx",
@@ -166819,6 +166843,7 @@
    },
    "suppliers": {
     "select": [
+     "src/hooks/products/useImagelessProducts.ts",
      "src/hooks/stock/useStockNotes.ts",
      "src/services/freightReadinessService.ts",
      "supabase/functions/expert-chat/index.ts"
@@ -167987,6 +168012,16 @@
    ],
    "product_price_freshness_overrides": [
     "product_id"
+   ],
+   "product_qa_image_alerts": [
+    "alert_type",
+    "detected_at",
+    "id",
+    "is_resolved",
+    "product_id",
+    "product_name",
+    "sku_promo",
+    "supplier_id"
    ],
    "product_sync_logs": [
     "created_at",
@@ -171703,7 +171738,6 @@
    "product_physical",
    "product_print_positions",
    "product_properties",
-   "product_qa_image_alerts",
    "product_relationships",
    "product_reviews",
    "product_search_logs",
@@ -181229,6 +181263,10 @@
    {
     "file": "src/hooks/products/useCategoryIcons.ts",
     "msg": "Failed to fetch category icons: ${error.message}"
+   },
+   {
+    "file": "src/hooks/products/useImagelessProducts.ts",
+    "msg": "Nao foi possivel dispensar o alerta."
    },
    {
     "file": "src/hooks/products/useProductFreshnessOverride.ts",
@@ -213735,6 +213773,16 @@
     "value": "2000"
    },
    {
+    "file": "src/hooks/products/useImagelessProducts.ts",
+    "name": "IMAGELESS_ALERT_TYPE",
+    "value": "'active_without_image'"
+   },
+   {
+    "file": "src/hooks/products/useImagelessProducts.ts",
+    "name": "MAX_ROWS",
+    "value": "500"
+   },
+   {
     "file": "src/hooks/products/useNovelties.helpers.ts",
     "name": "MS_PER_DAY",
     "value": "1000"
@@ -214973,6 +215021,16 @@
     "file": "src/pages/admin/AdminDescontinuadosPage.tsx",
     "name": "ALL_SUPPLIERS",
     "value": "'__all__'"
+   },
+   {
+    "file": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
+    "name": "ALL_SUPPLIERS",
+    "value": "'__all__'"
+   },
+   {
+    "file": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
+    "name": "MIN_NOTE_LENGTH",
+    "value": "5"
    },
    {
     "file": "src/pages/admin/RlsDenialsAdminPage.tsx",
@@ -264765,6 +264823,34 @@
     "name": "propaga o erro de negocio da RPC de aprovacao sem lancar"
    },
    {
+    "file": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+    "name": "useImagelessProducts"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+    "name": "resolve o nome do fornecedor numa segunda consulta e calcula dias em aberto"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+    "name": "conta abertos, mais de 90 dias e o mais antigo"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+    "name": "agrupa alerta sem fornecedor sob "
+   },
+   {
+    "file": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+    "name": "propaga erro do PostgREST"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+    "name": "useDismissImagelessAlert"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+    "name": "marca resolvido com notas e data"
+   },
+   {
     "file": "src/hooks/products/__tests__/useNovelties.logic.test.ts",
     "name": "toNovelty — ancoragem na pipeline (P0)"
    },
@@ -277667,6 +277753,34 @@
    {
     "file": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
     "name": "criar produto (e duplicar, que cria um novo) invalida o cache de medidas"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+    "name": "AdminProdutosSemFotoPage"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+    "name": "mostra os KPIs medidos e uma linha por produto"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+    "name": "filtra por SKU digitado na busca"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+    "name": "aponta "
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+    "name": "exige justificativa de 5 caracteres para dispensar"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+    "name": "mostra estado vazio quando o filtro nao casa"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+    "name": "mostra erro e esqueleto conforme o estado da consulta"
    },
    {
     "file": "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
@@ -380820,6 +380934,7 @@
     "table": "suppliers",
     "issue": "front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários",
     "files": [
+     "src/hooks/products/useImagelessProducts.ts",
      "src/hooks/stock/useStockNotes.ts",
      "src/services/freightReadinessService.ts"
     ]
@@ -438114,6 +438229,7 @@
     "kind": "rls",
     "msg": "`suppliers`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários",
     "where": [
+     "src/hooks/products/useImagelessProducts.ts",
      "src/hooks/stock/useStockNotes.ts",
      "src/services/freightReadinessService.ts"
     ]
@@ -484723,7 +484839,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 716,
+   "lines": 723,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -505770,6 +505886,66 @@
     "staleTime: 15 * 60 * 1000,"
    ]
   },
+  "src/hooks/products/useImagelessProducts.ts": {
+   "path": "src/hooks/products/useImagelessProducts.ts",
+   "lines": 151,
+   "exports": [
+    "const IMAGELESS_ALERT_TYPE",
+    "interface ImagelessAlert",
+    "interface ImagelessSummary",
+    "const IMAGELESS_KEYS",
+    "function useImagelessProducts",
+    "interface DismissAlertVars",
+    "function useDismissImagelessAlert"
+   ],
+   "tables": [
+    {
+     "table": "suppliers",
+     "op": "select"
+    },
+    {
+     "table": "product_qa_image_alerts",
+     "op": "select"
+    },
+    {
+     "table": "product_qa_image_alerts",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "suppliers": [
+     "id",
+     "name"
+    ],
+    "product_qa_image_alerts": [
+     "alert_type",
+     "detected_at",
+     "id",
+     "is_resolved",
+     "product_id",
+     "product_name",
+     "sku_promo",
+     "supplier_id"
+    ]
+   },
+   "errors": [
+    "Nao foi possivel dispensar o alerta."
+   ],
+   "params": [
+    {
+     "name": "IMAGELESS_ALERT_TYPE",
+     "value": "'active_without_image'"
+    },
+    {
+     "name": "MAX_ROWS",
+     "value": "500"
+    }
+   ],
+   "hooks": [
+    "useImagelessProducts",
+    "useDismissImagelessAlert"
+   ]
+  },
   "src/hooks/products/useMaterialFilter.ts": {
    "path": "src/hooks/products/useMaterialFilter.ts",
    "lines": 219,
@@ -507999,6 +508175,29 @@
     "nao quebra quando a RPC devolve payload vazio",
     "envia os argumentos da solicitacao de desativacao",
     "propaga o erro de negocio da RPC de aprovacao sem lancar"
+   ]
+  },
+  "src/hooks/products/__tests__/useImagelessProducts.test.ts": {
+   "path": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+   "lines": 167,
+   "is_test": true,
+   "errors": [
+    "tabela inesperada: ${table}"
+   ],
+   "params": [
+    {
+     "name": "DIA",
+     "value": "86"
+    }
+   ],
+   "tests": [
+    "useImagelessProducts",
+    "resolve o nome do fornecedor numa segunda consulta e calcula dias em aberto",
+    "conta abertos, mais de 90 dias e o mais antigo",
+    "agrupa alerta sem fornecedor sob ",
+    "propaga erro do PostgREST",
+    "useDismissImagelessAlert",
+    "marca resolvido com notas e data"
    ]
   },
   "src/hooks/products/__tests__/useNovelties.logic.test.ts": {
@@ -526321,6 +526520,23 @@
     "// Evita PGRST204/23502/23514 que tornavam o formulário 100% inoperante."
    ]
   },
+  "src/pages/admin/AdminProdutosSemFotoPage.tsx": {
+   "path": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
+   "lines": 273,
+   "exports": [
+    "function AdminProdutosSemFotoPage"
+   ],
+   "params": [
+    {
+     "name": "ALL_SUPPLIERS",
+     "value": "'__all__'"
+    },
+    {
+     "name": "MIN_NOTE_LENGTH",
+     "value": "5"
+    }
+   ]
+  },
   "src/pages/admin/AdminPromoverUsuarioPage.tsx": {
    "path": "src/pages/admin/AdminPromoverUsuarioPage.tsx",
    "lines": 241,
@@ -527243,6 +527459,20 @@
     "carrega marcado -> salva -> continua marcado ao voltar para a aba Editar",
     "salvar produto editado invalida o cache de medidas do plano de volumes",
     "criar produto (e duplicar, que cria um novo) invalida o cache de medidas"
+   ]
+  },
+  "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx": {
+   "path": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+   "lines": 150,
+   "is_test": true,
+   "tests": [
+    "AdminProdutosSemFotoPage",
+    "mostra os KPIs medidos e uma linha por produto",
+    "filtra por SKU digitado na busca",
+    "aponta ",
+    "exige justificativa de 5 caracteres para dispensar",
+    "mostra estado vazio quando o filtro nao casa",
+    "mostra erro e esqueleto conforme o estado da consulta"
    ]
   },
   "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx": {
@@ -534466,7 +534696,7 @@
   },
   "src/routes/admin-routes.tsx": {
    "path": "src/routes/admin-routes.tsx",
-   "lines": 161,
+   "lines": 163,
    "exports": [
     "const adminRoutes"
    ],
@@ -534522,6 +534752,12 @@
     {
      "path": "/admin/cadastros",
      "component": "AdminCadastrosPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/admin/produtos-sem-foto",
+     "component": "AdminProdutosSemFotoPage",
      "guard": "",
      "roles": []
     },
@@ -534898,7 +535134,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 245,
+   "lines": 248,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -534928,6 +535164,7 @@
     "const QuoteTemplatesPage",
     "const AdminUsuariosPage",
     "const DiscountRequestDetailPage",
+    "const AdminProdutosSemFotoPage",
     "const AdminPromoverUsuarioPage",
     "const AdminSegurancaPage",
     "const AdminCadastrosPage",
@@ -534958,8 +535195,7 @@
     "const DevChallengeExamplesPage",
     "const AdminMigracaoPapeisPage",
     "const AdminConexoesPage",
-    "const AdminConexoesStatusPage",
-    "const ObservabilityDashboardPage"
+    "const AdminConexoesStatusPage"
    ],
    "doc": "Centralized lazy-loaded page imports. All page components are loaded via lazyWithRetry for code-splitting and resilient fetch retry on network failures. Organized by area for navigability."
   },
@@ -593758,10 +593994,28 @@
   }
  },
  "git": {
-  "sha": "d15da980dd2487cae3b78c159c30963471e81545",
+  "sha": "2c03faf22ba738baa923016c643ab9e5e79bb03d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "2c03faf",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(admin): tela de produtos ativos sem foto (#4495)",
+    "files": [
+     ".file-size-baseline.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/hooks/products/__tests__/useImagelessProducts.test.ts",
+     "src/hooks/products/useImagelessProducts.ts",
+     "src/pages/admin/AdminProdutosSemFotoPage.tsx",
+     "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+     "src/routes/admin-routes.tsx",
+     "src/routes/lazy-pages.ts"
+    ]
+   },
    {
     "sha": "d15da98",
     "date": "2026-12-06",
@@ -594109,45 +594363,36 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "fcda0b4",
-    "date": "2026-12-05",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
+    12
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    5
+    6
    ],
    [
     ".file-size-baseline.json",
-    4
+    5
    ],
    [
     "src/components/layout/SidebarReorganized.tsx",
-    3
+    4
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    2
+    3
    ],
    [
     "src/routes/admin-routes.tsx",
-    2
+    3
    ],
    [
     "src/routes/lazy-pages.ts",
-    2
+    3
    ],
    [
     "src/pages/admin/AdminEmbalagensPage.tsx",

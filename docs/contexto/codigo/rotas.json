@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 145,
+  "urls": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 77,
-  "lazy": 185
+  "itens_menu": 78,
+  "lazy": 186
  },
  "urls": [
   {
@@ -7519,6 +7519,56 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 0
+  },
+  {
+   "protegida": true,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/produtos-sem-foto",
+   "componente": "AdminProdutosSemFotoPage",
+   "arquivo": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
+   "definida_em": "src/routes/admin-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useCallback",
+    "useContext",
+    "useDismissImagelessAlert",
+    "useEffect",
+    "useId",
+    "useImagelessProducts",
+    "useLayoutEffect",
+    "useMemo",
+    "useMutation",
+    "useOverlayInteractivity",
+    "useQuery",
+    "useQueryClient",
+    "useState",
+    "useTheme"
+   ],
+   "hooks_locais": [
+    "useDismissImagelessAlert",
+    "useImagelessProducts",
+    "useOverlayInteractivity",
+    "useTheme"
+   ],
+   "tabelas": [
+    "product_qa_image_alerts",
+    "suppliers"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alertdialog",
+    "dialog",
+    "listbox",
+    "menu"
+   ],
+   "arquivos_puxados": 25
   },
   {
    "protegida": true,
@@ -39515,6 +39565,15 @@
    "resolve_para": null
   },
   {
+   "rotulo": "Produtos sem foto",
+   "destino": "/admin/produtos-sem-foto",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/AdminProdutosSemFotoPage.tsx"
+  },
+  {
    "rotulo": "Prompts IA",
    "destino": "/admin/prompts-ia",
    "grupo": null,
@@ -39705,6 +39764,7 @@
   "AdminLoginAttemptsPage": "src/pages/admin/AdminLoginAttemptsPage.tsx",
   "AdminMigracaoPapeisPage": "src/pages/admin/AdminMigracaoPapeisPage.tsx",
   "AdminProductFormPage": "src/pages/admin/AdminProductFormPage.tsx",
+  "AdminProdutosSemFotoPage": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
   "AdminPromoverUsuarioPage": "src/pages/admin/AdminPromoverUsuarioPage.tsx",
   "AdminPromptsIAPage": "src/pages/admin/AdminPromptsIAPage.tsx",
   "AdminRbacRoutesPage": "src/pages/admin/AdminRbacRoutesPage.tsx",
