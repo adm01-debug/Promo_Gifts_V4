@@ -39,9 +39,8 @@ export async function fetchHomeHighlights(): Promise<HomeHighlight[]> {
 }
 
 /**
- * Faixa de destaques da home. A view só tem SELECT para `authenticated`
- * (anon sem SELECT: visitante anônimo recebe erro e a faixa some, ver
- * fetchHomeHighlights). Sem guard de sessão: o erro já degrada para [].
+ * Faixa de destaques da home. Público (a view tem GRANT para anon),
+ * por isso não há guard de autenticação como nos hooks de novidades.
  */
 export function useHomeHighlights(enabled = true) {
   return useQuery<HomeHighlight[]>({

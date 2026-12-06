@@ -69,14 +69,19 @@ export function HomeHighlights({ className }: { className?: string }) {
                 className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
               />
               {item.expiring_soon && (
-                <Badge variant="destructive" className="absolute left-2 top-2 gap-1 text-[10px]">
+                <Badge
+                  variant="destructive"
+                  className="absolute left-2 top-2 gap-1 text-[10px]"
+                >
                   <Clock className="h-3 w-3" aria-hidden="true" />
                   Últimos dias
                 </Badge>
               )}
             </div>
             <div className="space-y-1 p-2.5">
-              <p className="line-clamp-2 text-xs font-medium leading-tight">{item.product_name}</p>
+              <p className="line-clamp-2 text-xs font-medium leading-tight">
+                {item.product_name}
+              </p>
               {item.product_sku && (
                 <p className="truncate text-[11px] text-muted-foreground">{item.product_sku}</p>
               )}
