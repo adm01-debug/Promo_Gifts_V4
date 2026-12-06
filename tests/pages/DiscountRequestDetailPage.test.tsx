@@ -9,6 +9,7 @@ import { HelmetProvider } from 'react-helmet-async';
 const maybeSingleMock = vi.fn();
 const requestUpdateEqMock = vi.fn();
 const quoteUpdateEqMock = vi.fn();
+const quoteStatusSingleMock = vi.fn();
 const getUserMock = vi.fn();
 const fromMock = vi.fn((table: string) => {
   if (table === 'discount_approval_requests') {
@@ -26,6 +27,13 @@ const fromMock = vi.fn((table: string) => {
 
   if (table === 'quotes') {
     return {
+      // updateQuoteStatusSafely le o status atual antes de escrever
+      // (src/lib/quotes/status-transition.ts:119).
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          single: quoteStatusSingleMock,
+        }),
+      }),
       update: vi.fn().mockReturnValue({
         eq: quoteUpdateEqMock,
       }),
@@ -136,6 +144,7 @@ beforeEach(async () => {
   getUserMock.mockResolvedValue({ data: { user: { id: 'admin-1' } }, error: null });
   requestUpdateEqMock.mockResolvedValue({ error: null });
   quoteUpdateEqMock.mockResolvedValue({ error: null });
+  quoteStatusSingleMock.mockResolvedValue({ data: { status: 'pending_approval' }, error: null });
 });
 
 describe('DiscountRequestDetailPage', () => {
