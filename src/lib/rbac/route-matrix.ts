@@ -411,6 +411,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
+    path: '/admin/embalagens',
+    label: 'Embalagens do catálogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'policies permissivas de SELECT em packagings/product_packaging_compatibility',
+    category: 'catalog',
+    notes:
+      'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
+  },
+  {
     path: '/admin/fila-imagens-asia',
     label: 'Fila de imagens Asia',
     guard: 'AdminRoute',
