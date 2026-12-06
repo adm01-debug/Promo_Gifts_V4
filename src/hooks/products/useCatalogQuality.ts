@@ -20,10 +20,16 @@ export interface CatalogQuality {
   snapshot_at: string;
 }
 
+/** Guarda de forma: evita asserção de tipo sobre o `json` da RPC (Gate 1.9). */
+function hasQualityShape(raw: unknown): raw is Partial<CatalogQuality> {
+  if (raw === null || typeof raw !== 'object') return false;
+  return 'totais' in raw && 'cobertura_pct' in raw;
+}
+
 /** A RPC devolve `json`; valida a forma mínima antes de entregar à UI. */
 function parseCatalogQuality(raw: unknown): CatalogQuality | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const obj = raw as Partial<CatalogQuality>;
+  if (!hasQualityShape(raw)) return null;
+  const obj = raw;
   if (!obj.totais || !obj.cobertura_pct) return null;
   return {
     totais: obj.totais,
