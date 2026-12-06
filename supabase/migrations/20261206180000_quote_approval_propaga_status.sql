@@ -67,16 +67,10 @@ BEGIN
      WHERE id::text = _row.quote_id;
   END IF;
 
-  INSERT INTO public.workspace_notifications (user_id, title, message, type, category, action_url)
-  VALUES (
-    _row.seller_id,
-    CASE WHEN _response = 'approved' THEN 'Cliente aprovou o orçamento' ELSE 'Cliente recusou o orçamento' END,
-    COALESCE(_row.client_name, 'O cliente') || ' respondeu ao orçamento: ' || _to_status
-      || COALESCE(' — ' || NULLIF(_response_notes, ''), ''),
-    CASE WHEN _response = 'approved' THEN 'success' ELSE 'warning' END,
-    'quotes',
-    '/orcamentos/' || _row.quote_id
-  );
+  -- Notificacao do vendedor: ja e feita pelo gatilho
+  -- trg_notify_quote_client_response (20260522113314), que dispara no UPDATE do
+  -- token logo acima. Inserir aqui de novo entregaria a mesma resposta duas
+  -- vezes na tela do vendedor.
 
   RETURN true;
 END;
