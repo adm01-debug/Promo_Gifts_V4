@@ -343,6 +343,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
+    path: '/admin/plano-compra-ruptura',
+    label: 'Plano de Compra (Ruptura)',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin (trava dentro das RPCs fn_rupture_*)',
+    notes:
+      'As views vw_rupture_* leem mv_stock_rupture_alert, sem SELECT para authenticated; leitura so por RPC SECURITY DEFINER.',
+    category: 'ops',
+  },
+  {
     path: '/admin/telemetria',
     label: 'Telemetria',
     guard: 'DevRoute',
