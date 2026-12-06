@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
+  TrendingUp,
   Calculator,
   Sparkles,
   FileText,
@@ -335,6 +336,12 @@ const navGroups: NavGroup[] = [
             label: 'Produtos sem foto',
             href: '/admin/produtos-sem-foto',
             tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
+          },
+          {
+            icon: TrendingUp,
+            label: 'SEO do catálogo',
+            href: '/admin/seo-catalogo',
+            tooltip: 'Veja a nota de SEO de cada produto e o que falta para ele aparecer na busca.',
           },
           {
             icon: Boxes,

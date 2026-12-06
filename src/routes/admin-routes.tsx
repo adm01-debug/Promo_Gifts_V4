@@ -25,6 +25,7 @@ import {
   AdminSegurancaAcessoPage,
   AdminSegurancaChavesPage,
   AdminSegurancaPage,
+  AdminSeoCatalogoPage,
   AdminTelemetriaPage,
   EmaHealthPage,
   AdminV4CallbacksPage,
@@ -78,6 +79,7 @@ export const adminRoutes = (
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/produtos-sem-foto" element={<AdminProdutosSemFotoPage />} />
+      <Route path="/admin/seo-catalogo" element={<AdminSeoCatalogoPage />} />
       <Route path="/admin/descontinuados" element={<AdminDescontinuadosPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
