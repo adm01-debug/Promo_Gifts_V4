@@ -59,6 +59,8 @@ import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
+import { BundleSuggestionCard } from '@/components/cart/BundleSuggestionCard';
+import { useSellerCartContext } from '@/contexts/SellerCartContext';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
@@ -82,6 +84,7 @@ export default function ProductDetail() {
   const [futureStockOpen, setFutureStockOpen] = useState(false);
   const [packagingModalOpen, setPackagingModalOpen] = useState(false);
   const { addToRecentlyViewed } = useRecentlyViewedStore();
+  const { carts, addToActiveCart } = useSellerCartContext();
 
   const { data, isLoading, isError } = useProduct(id || '');
   const product = data as Product | null | undefined;
@@ -367,6 +370,21 @@ export default function ProductDetail() {
           isLoadingNiches={isLoading}
           hasErrorNiches={isError}
         />
+
+        {carts.length > 0 && (
+          <BundleSuggestionCard
+            productId={product.id}
+            onAdd={(s) => {
+              addToActiveCart({
+                product_id: s.product_id,
+                product_name: s.product_name,
+                product_image_url: s.product_image_url ?? undefined,
+                product_price: s.product_price ?? 0,
+                quantity: product.minQuantity || 1,
+              });
+            }}
+          />
+        )}
 
         <Suspense fallback={null}>
           <ProductEngravingSection
