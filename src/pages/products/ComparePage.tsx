@@ -42,6 +42,10 @@ import { ComparisonPresentationLauncher } from '@/components/compare/ComparisonP
 import { SimilarProductsRail } from '@/components/compare/SimilarProductsRail';
 import { CompareEmptyStateSmart } from '@/components/compare/CompareEmptyStateSmart';
 import { RecentComparisonsSidebar } from '@/components/compare/RecentComparisonsSidebar';
+import { FocusModeToggle } from '@/components/compare/FocusModeToggle';
+import { ComparisonShortcutsCheatsheet } from '@/components/compare/ComparisonShortcutsCheatsheet';
+import { ImageZoomCell } from '@/components/compare/ImageZoomCell';
+import { HistoricalPriceOverlay } from '@/components/compare/HistoricalPriceOverlay';
 import { FavoritesClientPicker } from '@/components/favorites/FavoritesClientPicker';
 import { useComparisonShortcuts, useComparisonSync } from '@/hooks/comparison';
 
@@ -243,6 +247,8 @@ export default function ComparePage() {
               </PopoverContent>
             </Popover>
             <RecentComparisonsSidebar />
+            <FocusModeToggle />
+            <ComparisonShortcutsCheatsheet />
             <Button
               variant={differencesOnly ? 'default' : 'outline'}
               size="sm"
@@ -349,10 +355,17 @@ export default function ComparePage() {
                         className="card-lift space-y-3 rounded-xl border-[1.5px] border-primary/20 bg-card p-4 transition-all duration-300 hover:border-primary/50 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary"
                       >
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="text-lg font-bold text-primary">
-                              {formatCurrency(entry.product.price)}
-                            </span>
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg font-bold text-primary">
+                                {formatCurrency(entry.product.price)}
+                              </span>
+                              <HistoricalPriceOverlay
+                                productId={String(entry.variant?.id ?? entry.product.id)}
+                                currentPrice={entry.product.price}
+                                formatCurrency={formatCurrency}
+                              />
+                            </div>
                             {entry.variant?.color_name && (
                               <Badge
                                 variant="secondary"
@@ -376,6 +389,13 @@ export default function ComparePage() {
                             <X className="h-4 w-4 text-muted-foreground hover:text-destructive" />
                           </button>
                         </div>
+                        {entry.product.images?.[0] && (
+                          <ImageZoomCell
+                            src={entry.product.images[0]}
+                            alt={entry.product.name ?? ''}
+                            className="aspect-square rounded-lg border border-border/30 bg-muted/20"
+                          />
+                        )}
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Mín:</span>
