@@ -4,6 +4,7 @@ import {
   formatDeliveryTime,
   formatShipping,
 } from '../ProposalHtmlTemplate';
+import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 
 export function ProposalNotes({ data }: { data: ProposalTemplateData }) {
   const paymentLabel = formatPaymentTerms(data.paymentTerms);
@@ -65,7 +66,6 @@ export function ProposalNotes({ data }: { data: ProposalTemplateData }) {
             <span style={{ flex: '1 1 auto' }}>{data.notes}</span>
           </div>
         )}
-
 
         {/* TABLE LAYOUT instead of CSS grid — html2canvas does not support grid */}
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '2px' }}>
@@ -140,17 +140,15 @@ export function ProposalNotes({ data }: { data: ProposalTemplateData }) {
                 <div
                   style={{ fontSize: '10px', color: '#333', fontWeight: 600, lineHeight: '1.4' }}
                 >
-                  {data.validUntil || '15 dias'}
+                  {data.validUntil || `${DEFAULT_QUOTE_VALIDITY_DAYS} dias`}
                 </div>
               </td>
             </tr>
           </tbody>
         </table>
 
-
         {/* Termos de Aceite */}
         <div style={{ paddingTop: '2px' }}>
-
           <div
             style={{
               fontFamily: "'Montserrat', sans-serif",
