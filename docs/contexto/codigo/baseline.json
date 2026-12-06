@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "54ab8c03e36c106f0afd362b855f019e783ebd5d",
+  "commit": "801aba11a73b3f749216029904cd935fd6e26920",
   "branch": "main",
-  "data_commit": "2026-12-06T17:21:58Z",
+  "data_commit": "2026-12-06T14:59:37-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "801aba1",
+    "data": "2026-12-06",
+    "assunto": "Técnica Jato de areia (desligada) e UV Digital plano aceita papel e couro sintético (#4465)"
+   },
    {
     "sha": "54ab8c0",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "77e87a5",
     "data": "2026-12-05",
     "assunto": "fix(spot): inclui pg_temp no search_path das funcoes de coleta (#4475)"
-   },
-   {
-    "sha": "83a853a",
-    "data": "2026-12-05",
-    "assunto": "feat(db): muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal (#4464)"
    }
   ],
-  "arquivos_mudados_7d": 492,
+  "arquivos_mudados_7d": 494,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -294,7 +294,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
     "mudancas": 4
    }
   ],
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11671,
+  "arquivos_total": 11673,
   "arquivos_codigo": 5846,
   "linhas_codigo": 1107450,
   "rotas": 146,
@@ -326,7 +326,7 @@
   "hooks": 666,
   "edge_functions": 112,
   "tabelas": 539,
-  "migrations": 3197,
+  "migrations": 3198,
   "cron_jobs": 124,
   "testes": 2802,
   "workflows": 91,
