@@ -206,6 +206,7 @@
     "visual_search_feedback",
     "voice_command_logs",
     "vw_medallion_coverage",
+    "vw_packaging_health",
     "vw_packagings_catalog",
     "vw_products_min_quantity",
     "vw_products_packaging_info",
