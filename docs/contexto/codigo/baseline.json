@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "083f7926ecb592a17ca81685e89ffc1109766e3b",
+  "commit": "b99e8bea5c6ad877c4c02a6f53006eadb7780a5f",
   "branch": "main",
-  "data_commit": "2026-12-06T08:45:42-03:00",
+  "data_commit": "2026-12-06T09:06:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b99e8be",
+    "data": "2026-12-06",
+    "assunto": "feat(cadastros): aba de busca de produto por foto (#4510)"
+   },
    {
     "sha": "083f792",
     "data": "2026-12-06",
@@ -126,18 +131,13 @@
     "sha": "254b09f",
     "data": "2026-12-05",
     "assunto": "feat(estoque): coleta horária do estoque SPOT direto no banco via pg_net (#4461)"
-   },
-   {
-    "sha": "f2fe5cf",
-    "data": "2026-12-05",
-    "assunto": "fix(estoque): catalogo XBZ passa a propagar o estoque real do fornecedor (#4466)"
    }
   ],
-  "arquivos_mudados_7d": 551,
+  "arquivos_mudados_7d": 554,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 403
+    "mudancas": 405
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 90
+    "mudancas": 91
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
@@ -278,6 +278,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/pages/admin/AdminCadastrosPage.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
     "mudancas": 5
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/components/ui/FocusTrap.tsx",
     "mudancas": 4
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11666,
-  "arquivos_codigo": 5842,
-  "linhas_codigo": 1106732,
+  "arquivos_total": 11669,
+  "arquivos_codigo": 5845,
+  "linhas_codigo": 1107254,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 78,
   "modulos": 175,
-  "componentes": 1313,
-  "hooks": 665,
+  "componentes": 1314,
+  "hooks": 666,
   "edge_functions": 112,
   "tabelas": 539,
   "migrations": 3197,
   "cron_jobs": 124,
-  "testes": 2801,
+  "testes": 2802,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1584
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1529,
-   "linhas": 298708
+   "arquivos": 1530,
+   "linhas": 298940
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 546,
-   "linhas": 98479
+   "arquivos": 548,
+   "linhas": 98752
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2024,7 +2024,7 @@
   },
   "src/pages": {
    "arquivos": 392,
-   "linhas": 89726
+   "linhas": 89743
   },
   "src/routes": {
    "arquivos": 16,
@@ -3198,7 +3198,6 @@
    "migrate-helper",
    "mockup-assistant",
    "ownership-repair",
-   "product-visual-search",
    "product-webhook",
    "quote-sync-promo-champions",
    "rate-limit-check",

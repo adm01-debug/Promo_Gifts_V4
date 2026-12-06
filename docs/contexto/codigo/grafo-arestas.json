@@ -2265,6 +2265,12 @@
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
   ],
+  "src/components/admin/ProductVisualSearchPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/admin/useProductVisualSearch.ts"
+  ],
   "src/components/admin/ProductsManager.tsx": [
    "src/components/admin/products/BulkImportDialog.tsx",
    "src/components/admin/products/ProductFiltersBar.tsx",
@@ -10519,6 +10525,9 @@
    "src/lib/ops/infra-telemetry.ts",
    "src/lib/supabase-untyped.ts"
   ],
+  "src/hooks/admin/useProductVisualSearch.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/admin/useRetestCooldownSetting.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/security/sanitize-error.ts"
@@ -13443,6 +13452,7 @@
    "src/pages/admin/ai-usage/MarketIntelInsightsUsagePanel.tsx"
   ],
   "src/pages/admin/AdminCadastrosPage.tsx": [
+   "src/components/admin/ProductVisualSearchPanel.tsx",
    "src/components/admin/ProductsManager.tsx",
    "src/components/admin/badges-manager/index.ts",
    "src/components/admin/categories-manager/index.ts",

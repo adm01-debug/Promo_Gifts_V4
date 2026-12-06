@@ -258,13 +258,13 @@
   },
   {
    "modulo": "components/admin",
-   "arquivos": 343,
+   "arquivos": 344,
    "testes": 36,
-   "linhas": 76873,
+   "linhas": 77104,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 269,
+   "componentes": 270,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -522,6 +522,7 @@
     "useProductVariants",
     "useProductVariantsWithStock",
     "useProductVideoGallery",
+    "useProductVisualSearch",
     "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
@@ -713,6 +714,7 @@
     "manage-users",
     "materials-api",
     "mcp-server",
+    "product-visual-search",
     "secrets-manager",
     "voice-agent",
     "webhook-inbound"
@@ -9484,6 +9486,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductVisualSearch",
     "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
@@ -9674,6 +9677,7 @@
     "image-proxy",
     "manage-users",
     "materials-api",
+    "product-visual-search",
     "voice-agent"
    ],
    "tabelas": [
@@ -10794,6 +10798,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductVisualSearch",
     "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
@@ -10981,6 +10986,7 @@
     "image-proxy",
     "manage-users",
     "materials-api",
+    "product-visual-search",
     "voice-agent"
    ],
    "tabelas": [
@@ -17631,9 +17637,9 @@
   },
   {
    "modulo": "hooks/admin",
-   "arquivos": 24,
-   "testes": 2,
-   "linhas": 3238,
+   "arquivos": 25,
+   "testes": 3,
+   "linhas": 3385,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17665,6 +17671,7 @@
     "useLinkCrmSeller",
     "useMedallionHealth",
     "useOpsInfraTelemetry",
+    "useProductVisualSearch",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useReprocessCallback",
@@ -17704,6 +17711,7 @@
     "useKillSwitchObservability",
     "useMedallionHealth",
     "useOpsInfraTelemetry",
+    "useProductVisualSearch",
     "useRetestCooldownSetting",
     "useRoleMigration",
     "useSecretsManager",
@@ -17715,7 +17723,8 @@
     "useV4Callbacks"
    ],
    "edges": [
-    "crm-callback-reprocess"
+    "crm-callback-reprocess",
+    "product-visual-search"
    ],
    "tabelas": [
     "admin_settings",
@@ -17759,7 +17768,8 @@
    "papeis": [],
    "diretos": {
     "edges": [
-     "crm-callback-reprocess"
+     "crm-callback-reprocess",
+     "product-visual-search"
     ],
     "tabelas": [
      "admin_settings",
@@ -24096,6 +24106,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductVisualSearch",
     "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
@@ -24283,6 +24294,7 @@
     "image-proxy",
     "manage-users",
     "materials-api",
+    "product-visual-search",
     "voice-agent"
    ],
    "tabelas": [
@@ -28800,7 +28812,7 @@
    "modulo": "pages/admin",
    "arquivos": 67,
    "testes": 9,
-   "linhas": 17585,
+   "linhas": 17602,
    "itens_menu": [
     "Acesso & Bots",
     "Auditoria RBAC",
@@ -29178,6 +29190,7 @@
     "useProductVariants",
     "useProductVariantsWithStock",
     "useProductVideoGallery",
+    "useProductVisualSearch",
     "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
@@ -29373,6 +29386,7 @@
     "materials-api",
     "mcp-keys-update",
     "mcp-server",
+    "product-visual-search",
     "rls-matrix-export",
     "secrets-manager",
     "voice-agent",
@@ -36684,6 +36698,7 @@
     "useProductVariants",
     "useProductVariantsWithStock",
     "useProductVideoGallery",
+    "useProductVisualSearch",
     "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
@@ -36908,6 +36923,7 @@
     "materials-api",
     "mcp-keys-update",
     "mcp-server",
+    "product-visual-search",
     "rls-matrix-export",
     "secrets-manager",
     "voice-agent",

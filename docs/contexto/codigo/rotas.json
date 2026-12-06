@@ -6,7 +6,7 @@
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 78,
-  "lazy": 186
+  "lazy": 187
  },
  "urls": [
   {
@@ -3118,6 +3118,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductVisualSearch",
     "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
@@ -3459,6 +3460,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductVisualSearch",
     "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
@@ -3660,6 +3662,7 @@
     "ai-recommendations",
     "elevenlabs-tts",
     "materials-api",
+    "product-visual-search",
     "voice-agent"
    ],
    "canais_realtime": [
@@ -3689,7 +3692,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 607
+   "arquivos_puxados": 609
   },
   {
    "protegida": true,
@@ -39880,6 +39883,7 @@
   "ProductMatchPage": "src/pages/products/ProductMatchPage.tsx",
   "ProductMediaSection": "src/components/admin/products/sections/ProductMediaSection.tsx",
   "ProductQuickView": "src/components/products/ProductQuickView.tsx",
+  "ProductVisualSearchPanel": "src/components/admin/ProductVisualSearchPanel.tsx",
   "ProductsListingLatencyAlert": "src/components/admin/telemetry/ProductsListingLatencyAlert.tsx",
   "ProductsManager": "src/components/admin/ProductsManager.tsx",
   "PublicMagazineView": "src/pages/magazine/PublicMagazineView.tsx",

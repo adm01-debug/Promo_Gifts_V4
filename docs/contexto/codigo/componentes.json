@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1313,
+ "total": 1314,
  "orfaos": 150,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -5254,6 +5254,22 @@
    "dominio": "components/admin",
    "hooks_locais": [
     "useProductsManager"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/ProductVisualSearchPanel.tsx",
+   "exports": [
+    "ProductVisualSearchPanel"
+   ],
+   "export_default": null,
+   "linhas": 231,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useProductVisualSearch"
    ],
    "tabelas": [],
    "edges": [],
@@ -16964,7 +16980,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 505,
+   "usado_por": 506,
    "orfao": false
   },
   {
@@ -16999,7 +17015,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 678,
+   "usado_por": 679,
    "orfao": false
   },
   {
@@ -17033,7 +17049,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 375,
+   "usado_por": 376,
    "orfao": false
   },
   {
@@ -18322,7 +18338,7 @@
     "AdminCadastrosPage"
    ],
    "export_default": "AdminCadastrosPage",
-   "linhas": 231,
+   "linhas": 248,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],

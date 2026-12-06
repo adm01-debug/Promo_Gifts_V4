@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `083f7926ec` · branch `main` · 2026-12-06 11:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b99e8bea5c` · branch `main` · 2026-12-06 12:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1980,6 +1980,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AuditEntityType | categories \| color_variations \| companies \| company_contacts \| material_types \| order_items \| orders \| product_images \| product_variants \| product_videos \| products \| quote_items \| quotes \| suppliers | `src/hooks/admin/useAuditLog.ts` |
 | CRM_SELLER_LINKS_QUERY_KEY | 'admin-crm-seller-links' | `src/hooks/admin/useCrmSellerLinks.ts` |
 | DEV_EXPECTED_TABLES | 'admin_audit_log', 'ai_usage_logs', 'ai_usage_quotas', 'bot_detection_log', 'external_connections_sync_log', 'integration_credentials', 'inbound_webhook_endpoints', 'inbound_webhook_events', 'ip_access_control', | `src/hooks/admin/useDevAccessAudit.ts` |
+| MatchType | exact_hash \| keyword \| visual_similar | `src/hooks/admin/useProductVisualSearch.ts` |
 | RETEST_COOLDOWN_PRESETS_MS | 3000, 10_000, 30_000, 60_000 | `src/hooks/admin/useRetestCooldownSetting.ts` |
 | EventType | approved \| expired \| order_created \| rejected \| sent_to_client | `src/hooks/admin/useV4Callbacks.ts` |
 | COLUNAS_DE_COR_DA_MARCA | 'brand_colors', 'cores_marca' | `src/hooks/assistant/useClientBrandSignals.ts` |
@@ -2166,8 +2167,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CnpjErrorCode | cnpj_duplicated \| cnpj_dv_invalid \| cnpj_length_invalid \| cnpj_unknown | `src/utils/cnpj-errors.ts` |
 | ImageTypeCode | ambient \| area \| box \| component \| detail \| gallery \| location \| logo \| main \| pouch \| product \| set | `src/utils/image-utils.ts` |
 | CdnVariant | card \| large \| medium \| public \| small \| thumbnail | `src/utils/image-utils.ts` |
-| ESTADOS_BR | 'AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO', | `src/utils/masks.ts` |
-| … +30 linhas — lista completa em `context.json` | | |
+| … +31 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -5944,6 +5944,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `AI_QUOTA_SUMMARY_LIMIT` | `200` | `src/hooks/admin/useAiQuotaSummary.ts` |
 | `MISSING_SETTING_MESSAGE` | `'A configuracao "` | `src/hooks/admin/useGeoBlocking.ts` |
 | `REFRESH_INTERVAL_MS` | `30` | `src/hooks/admin/useKillSwitchObservability.ts` |
+| `MAX_BASE64_CHARS` | `10` | `src/hooks/admin/useProductVisualSearch.ts` |
 | `DEFAULT_MS` | `3000` | `src/hooks/admin/useRetestCooldownSetting.ts` |
 | `DEFAULT_LIMIT` | `1000` | `src/hooks/admin/useV4Callbacks.ts` |
 | `PROFUNDIDADE_MAXIMA` | `3` | `src/hooks/assistant/useClientBrandSignals.ts` |
@@ -6019,8 +6020,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `AUTO_SAVE_DELAY` | `2000` | `src/hooks/mockup/useMockupDraft.ts` |
 | `LOGO_UPLOAD_ERROR` | `'Não foi possível salvar a logo no rascunho'` | `src/hooks/mockup/useMockupDraft.ts` |
 | `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
-| `NOVELTY_DISPLAY_WINDOW_DAYS` | `30` | `src/hooks/products/novelty-core.ts` |
-| … +474 linhas — lista completa em `context.json` | | |
+| … +475 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6810,7 +6810,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1428 linhas — lista completa em `context.json` | |
+| … +1430 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6936,7 +6936,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24682 testes em 2464 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24691 testes em 2465 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7240,7 +7240,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
-| … +2164 linhas — lista completa em `context.json` | | |
+| … +2165 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7332,6 +7332,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `notify` | `src/components/quotes/QuoteProductColorSelector.tsx` |
 | `invoke(` | `src/contexts/DevChallengeContext.tsx` |
 | `.add('dark'` | `src/contexts/ThemeContext.tsx` |
+| `invoke(` | `src/hooks/admin/useProductVisualSearch.ts` |
 | `invoke(` | `src/hooks/admin/useV4Callbacks.ts` |
 | `invoke(` | `src/hooks/intelligence/useExternalDatabase.ts` |
 | `invoke(` | `src/hooks/products/useCategoriesTree.ts` |
@@ -7556,6 +7557,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Delete the backing storage object. Shared/reused artwork must only detach. */ | `src/components/admin/ImageUploadButton.tsx` |
 | 🛡️ Camada de Segurança V2.0: Validação de integridade e tipo real | `src/components/admin/ImageUploadButton.tsx` |
 | artwork can be referenced by multiple kit targets and must be detached | `src/components/admin/ImageUploadButton.tsx` |
+| o arquivo vem do disco do usuário e não deve virar atributo de HTML. | `src/components/admin/ProductVisualSearchPanel.tsx` |
 | * SellerDiscountLimitsPanel — gestão administrativa do limite máximo de desconto por vendedor. | `src/components/admin/SellerDiscountLimitsPanel.tsx` |
 | - Edição: badge_key é imutável (somente leitura); is_system é protegido. | `src/components/admin/badges-manager/BadgeFormDialog.tsx` |
 | Badges de sistema (is_system) não podem ser excluídas — apenas desabilitadas. | `src/components/admin/badges-manager/BadgeTable.tsx` |
@@ -7709,5 +7711,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
-| * Card "Prazo de produção" do orçamento: em quantos dias úteis o pedido fica | `src/components/freight-plan/ProductionLeadTimeCard.tsx` |
-| … +1544 linhas — lista completa em `context.json` | |
+| … +1545 linhas — lista completa em `context.json` | |

@@ -8,12 +8,12 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1003)",
+   "src/components (1004)",
    "src/pages (191)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (334)",
+   "src/hooks (335)",
    "recovery/src-legacy (196)",
    "src/components (78)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (838)",
+   "co-localizado (__tests__) (839)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 52,
  "extensao_componentes": [
-  ".tsx (1313)"
+  ".tsx (1314)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(cadastros): aba de busca de produto por foto (#4510)",
    "Painel de custos de compra fora da validade em /admin/validade-precos (#4508)",
    "feat(admin): tela de produtos ativos sem foto (#4495)",
    "feat(admin): tela de produtos descontinuados (#4489)",
-   "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)",
-   "fix(intelligence): demanda reprimida separa falha de busca de ausência de produto (#4503)"
+   "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

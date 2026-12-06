@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5350)",
+   "TypeScript (5353)",
    "SQL (3650)",
    "Markdown (1584)",
    "JavaScript (478)",
@@ -5583,7 +5583,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 70
+    "ocorrencias": 71
    },
    {
     "papel": "dev",
@@ -5654,6 +5654,10 @@
     "ocorrencias": 13
    },
    {
+    "papel": "img",
+    "ocorrencias": 11
+   },
+   {
     "papel": "region",
     "ocorrencias": 11
    },
@@ -5663,10 +5667,6 @@
    },
    {
     "papel": "combobox",
-    "ocorrencias": 10
-   },
-   {
-    "papel": "img",
     "ocorrencias": 10
    },
    {
