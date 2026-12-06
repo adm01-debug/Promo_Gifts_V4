@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1004)",
+   "src/components (1005)",
    "src/pages (191)",
    "recovery/src-legacy (100)"
   ],
@@ -49,7 +49,7 @@
  },
  "barrels_index": 52,
  "extensao_componentes": [
-  ".tsx (1314)"
+  ".tsx (1315)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(seguranca): aba de auditoria de CORS das edge functions (#4511)",
    "feat(cadastros): aba de busca de produto por foto (#4510)",
    "Painel de custos de compra fora da validade em /admin/validade-precos (#4508)",
    "feat(admin): tela de produtos ativos sem foto (#4495)",
-   "feat(admin): tela de produtos descontinuados (#4489)",
-   "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)"
+   "feat(admin): tela de produtos descontinuados (#4489)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

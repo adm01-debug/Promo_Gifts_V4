@@ -258,13 +258,13 @@
   },
   {
    "modulo": "components/admin",
-   "arquivos": 344,
+   "arquivos": 345,
    "testes": 36,
-   "linhas": 77104,
+   "linhas": 77295,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 270,
+   "componentes": 271,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -28812,7 +28812,7 @@
    "modulo": "pages/admin",
    "arquivos": 67,
    "testes": 9,
-   "linhas": 17602,
+   "linhas": 17607,
    "itens_menu": [
     "Acesso & Bots",
     "Auditoria RBAC",

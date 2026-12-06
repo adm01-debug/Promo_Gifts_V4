@@ -4115,6 +4115,13 @@
    "src/hooks/security/useBlockedAccessLog.ts",
    "src/lib/security/blockedAccess.ts"
   ],
+  "src/components/admin/security/CorsAuditPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/to-error-message.ts"
+  ],
   "src/components/admin/security/ForceGlobalLogoutDialog.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
@@ -13719,6 +13726,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/admin/AdminSegurancaChavesPage.tsx": [
+   "src/components/admin/security/CorsAuditPanel.tsx",
    "src/components/admin/security/RlsAuditPanel.tsx",
    "src/components/admin/security/keys/McpKeysList.tsx",
    "src/components/admin/security/keys/audit/AutoRevocationsPanel.tsx",

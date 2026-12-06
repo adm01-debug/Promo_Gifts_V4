@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b99e8bea5c6ad877c4c02a6f53006eadb7780a5f",
+  "commit": "fbbbab50ac16e61e23f8117dda7ae1fea6f5ea40",
   "branch": "main",
-  "data_commit": "2026-12-06T09:06:40-03:00",
+  "data_commit": "2026-12-06T09:29:05-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "fbbbab5",
+    "data": "2026-12-06",
+    "assunto": "feat(seguranca): aba de auditoria de CORS das edge functions (#4511)"
+   },
    {
     "sha": "b99e8be",
     "data": "2026-12-06",
@@ -126,18 +131,13 @@
     "sha": "ee3180d",
     "data": "2026-12-05",
     "assunto": "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47547800661) (#4471)"
-   },
-   {
-    "sha": "254b09f",
-    "data": "2026-12-05",
-    "assunto": "feat(estoque): coleta horária do estoque SPOT direto no banco via pg_net (#4461)"
    }
   ],
-  "arquivos_mudados_7d": 554,
+  "arquivos_mudados_7d": 556,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 405
+    "mudancas": 406
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 124
+    "mudancas": 123
    },
    {
     "pasta": "src/hooks/products",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 91
+    "mudancas": 92
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 124
+    "mudancas": 123
    },
    {
     "arquivo": "package.json",
@@ -314,15 +314,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11669,
-  "arquivos_codigo": 5845,
-  "linhas_codigo": 1107254,
+  "arquivos_total": 11670,
+  "arquivos_codigo": 5846,
+  "linhas_codigo": 1107450,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 78,
   "modulos": 175,
-  "componentes": 1314,
+  "componentes": 1315,
   "hooks": 666,
   "edge_functions": 112,
   "tabelas": 539,
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1530,
-   "linhas": 298940
+   "arquivos": 1531,
+   "linhas": 299131
   },
   "src/config": {
    "arquivos": 1,
@@ -2024,7 +2024,7 @@
   },
   "src/pages": {
    "arquivos": 392,
-   "linhas": 89743
+   "linhas": 89748
   },
   "src/routes": {
    "arquivos": 16,

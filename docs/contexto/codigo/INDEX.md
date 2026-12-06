@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b99e8bea5c6ad877c4c02a6f53006eadb7780a5f` (2026-12-06T09:06:40-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fbbbab50ac16e61e23f8117dda7ae1fea6f5ea40` (2026-12-06T09:29:05-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5353), SQL (3650), Markdown (1584), JavaScript (478), JSON (150), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5354), SQL (3650), Markdown (1584), JavaScript (478), JSON (150), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,15 +34,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11669 |
-| arquivos_codigo | 5845 |
-| linhas_codigo | 1107254 |
+| arquivos_total | 11670 |
+| arquivos_codigo | 5846 |
+| linhas_codigo | 1107450 |
 | rotas | 146 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
 | itens_menu | 78 |
 | modulos | 175 |
-| componentes | 1314 |
+| componentes | 1315 |
 | hooks | 666 |
 | edge_functions | 112 |
 | tabelas | 539 |
@@ -55,7 +55,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Onde ficam as coisas
 - telas: src/pages (119), src/components (3), api/health.ts (1)
-- componentes: src/components (1004), src/pages (191), recovery/src-legacy (100)
+- componentes: src/components (1005), src/pages (191), recovery/src-legacy (100)
 - hooks: src/hooks (335), recovery/src-legacy (196), src/components (78)
 - servicos_logica: src/lib (284), src/utils (35), src/services (16)
 - testes: tests/ (1114), co-localizado (__tests__) (839), e2e/ (638)
@@ -71,7 +71,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|---|---|---|---|---|
 | api | 0 | 4 | 4 | 0 | 0 | 0 |
 | components/access | 0 | 1 | 2 | 0 | 0 | 1 |
-| components/admin | 0 | 0 | 344 | 402 | 11 | 100 |
+| components/admin | 0 | 0 | 345 | 402 | 11 | 100 |
 | components/audit | 1 | 1 | 3 | 19 | 0 | 8 |
 | components/auth | 0 | 0 | 7 | 16 | 0 | 5 |
 | components/bi | 0 | 0 | 22 | 283 | 4 | 43 |
@@ -606,13 +606,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52895 nós · 89595 arestas · 2936 comunidades · grafo do commit `b99e8bea`
-- comunidades maiores: vitest (1005), ref_components (873), ref_integrations (604), ref_lib (535), ref_node_child_process (503), @tanstack/react-query (464), ref_hooks (447), ref_types (406), ref_node_fs (401), react-router-dom (384), sonner (341), react (340)
+- 52901 nós · 89609 arestas · 2904 comunidades · grafo do commit `fbbbab50`
+- comunidades maiores: vitest (944), ref_components (747), ref_integrations (731), react-router-dom (472), ref_hooks (455), ref_node_child_process (432), @tanstack/react-query (409), ref_types (404), ref_node_url (380), ref_node_fs (372), nav.ts (363), react (361)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (124)
+- supabase/MIGRATIONS_SYNC_LOG.md (123)
 - package.json (27)
 - package-lock.json (21)
 - audit/supabase-reference-catalog.temporary.json (19)
@@ -1217,6 +1217,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-06 `fbbbab5` feat(seguranca): aba de auditoria de CORS das edge functions (#4511)
 - 2026-12-06 `b99e8be` feat(cadastros): aba de busca de produto por foto (#4510)
 - 2026-12-06 `083f792` Painel de custos de compra fora da validade em /admin/validade-precos (#4508)
 - 2026-12-06 `2c03faf` feat(admin): tela de produtos ativos sem foto (#4495)
@@ -1231,7 +1232,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `7eb1216` feat(estoque): /estoque passa a mostrar a saúde do inventário da base inteira (#4485)
 - 2026-12-06 `16eb605` feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)
 - 2026-12-06 `b74ae1e` feat(bi): inteligencia comercial exibe top clientes e faturamento por segmento (#4483)
-- 2026-12-05 `1d26539` fix(db): baselines registram crons e policy da coleta SPOT ja aplicados (#4482)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

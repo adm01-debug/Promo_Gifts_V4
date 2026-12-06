@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1314,
+ "total": 1315,
  "orfaos": 150,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -5465,6 +5465,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/security/CorsAuditPanel.tsx",
+   "exports": [
+    "CorsAuditPanel"
+   ],
+   "export_default": null,
+   "linhas": 191,
+   "dominio": "components/admin",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -16980,7 +16994,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 506,
+   "usado_por": 507,
    "orfao": false
   },
   {
@@ -17015,7 +17029,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 679,
+   "usado_por": 680,
    "orfao": false
   },
   {
@@ -17049,7 +17063,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 376,
+   "usado_por": 377,
    "orfao": false
   },
   {
@@ -18664,7 +18678,7 @@
     "AdminSegurancaChavesPage"
    ],
    "export_default": "AdminSegurancaChavesPage",
-   "linhas": 79,
+   "linhas": 84,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],

@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3043,
- "arestas": 12021,
+ "nos": 3044,
+ "arestas": 12027,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 684
+   "importado_por": 685
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -14,15 +14,15 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 506
+   "importado_por": 507
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 481
+   "importado_por": 482
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 376
+   "importado_por": 377
   },
   {
    "arquivo": "src/lib/logger.ts",

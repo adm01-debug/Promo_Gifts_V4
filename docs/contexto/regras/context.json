@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b99e8bea5c6ad877c4c02a6f53006eadb7780a5f",
+  "sha": "fbbbab50ac16e61e23f8117dda7ae1fea6f5ea40",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 12:07 UTC",
-  "files_total": 11601,
-  "code_files": 9494,
-  "code_lines": 1349436
+  "generated_at": "2026-12-06 12:30 UTC",
+  "files_total": 11602,
+  "code_files": 9495,
+  "code_lines": 1349632
  },
  "version": "1.3.2",
- "facts_hash": "548db6e199ff7c31",
+ "facts_hash": "8c14af3877b6564d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1158,7 +1158,7 @@
   "languages": {
    ".sql": 3650,
    ".ts": 3265,
-   ".tsx": 2088,
+   ".tsx": 2089,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -157426,7 +157426,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1809,
+  "components_count": 1810,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -162291,8 +162291,8 @@
   },
   {
    "module": "src/components",
-   "files": 1530,
-   "lines": 298939,
+   "files": 1531,
+   "lines": 299130,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -163167,7 +163167,7 @@
   {
    "module": "src/pages",
    "files": 392,
-   "lines": 89743,
+   "lines": 89748,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -179563,6 +179563,14 @@
    {
     "file": "src/components/admin/security/BlockIpButton.tsx",
     "msg": "IP obrigatório"
+   },
+   {
+    "file": "src/components/admin/security/CorsAuditPanel.tsx",
+    "msg": "${divergencias} divergência(s) de CORS encontradas ❌"
+   },
+   {
+    "file": "src/components/admin/security/CorsAuditPanel.tsx",
+    "msg": "Falha ao executar auditoria de CORS: ${toErrorMessage(e)}"
    },
    {
     "file": "src/components/admin/security/ForceGlobalLogoutDialog.tsx",
@@ -475470,6 +475478,17 @@
     }
    ]
   },
+  "src/components/admin/security/CorsAuditPanel.tsx": {
+   "path": "src/components/admin/security/CorsAuditPanel.tsx",
+   "lines": 191,
+   "exports": [
+    "function CorsAuditPanel"
+   ],
+   "errors": [
+    "${divergencias} divergência(s) de CORS encontradas ❌",
+    "Falha ao executar auditoria de CORS: ${toErrorMessage(e)}"
+   ]
+  },
   "src/components/admin/security/ForceGlobalLogoutDialog.tsx": {
    "path": "src/components/admin/security/ForceGlobalLogoutDialog.tsx",
    "lines": 114,
@@ -526917,7 +526936,7 @@
   },
   "src/pages/admin/AdminSegurancaChavesPage.tsx": {
    "path": "src/pages/admin/AdminSegurancaChavesPage.tsx",
-   "lines": 79,
+   "lines": 84,
    "exports": [
     "function AdminSegurancaChavesPage"
    ]
@@ -594253,10 +594272,20 @@
   }
  },
  "git": {
-  "sha": "b99e8bea5c6ad877c4c02a6f53006eadb7780a5f",
+  "sha": "fbbbab50ac16e61e23f8117dda7ae1fea6f5ea40",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "fbbbab5",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(seguranca): aba de auditoria de CORS das edge functions (#4511)",
+    "files": [
+     "src/components/admin/security/CorsAuditPanel.tsx",
+     "src/pages/admin/AdminSegurancaChavesPage.tsx"
+    ]
+   },
    {
     "sha": "b99e8be",
     "date": "2026-12-06",
@@ -594613,21 +594642,12 @@
      "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
      "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md"
     ]
-   },
-   {
-    "sha": "dd507b1",
-    "date": "2026-12-05",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261013180500 (#4458)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    11
+    10
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -594698,11 +594718,11 @@
     2
    ],
    [
-    "src/components/admin/ProductVisualSearchPanel.tsx",
+    "src/components/admin/security/CorsAuditPanel.tsx",
     1
    ],
    [
-    "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
+    "src/pages/admin/AdminSegurancaChavesPage.tsx",
     1
    ]
   ]
