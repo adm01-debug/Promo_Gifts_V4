@@ -13,7 +13,7 @@
  *    ou compra.
  *
  * A versao anterior deste card baixava 500 linhas de `search_analytics` e
- * agregava no navegador, e rotulava TODO termo como "sem produtos
+ * agregava no navegador, e rotulava cada termo como "sem produtos
  * cadastrados" — errado para os `false_zero`.
  */
 import { useQuery } from '@tanstack/react-query';
