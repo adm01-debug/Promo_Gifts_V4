@@ -45,7 +45,15 @@ export async function handleDownloadPDF(
   toast.success('PDF gerado com sucesso!');
 }
 
-export function buildWhatsAppUrl(quote: Quote, approvalLink: string | null): string {
+/**
+ * Monta o link `wa.me` da proposta.
+ *
+ * `quoteLink` aponta para /orcamentos/:id, rota protegida: o cliente não tem
+ * login e cai no /auth. Por isso o texto chama de "link" (uso interno) e não
+ * promete aprovação — aprovar exigiria o portal público, descontinuado pelo PO
+ * em 07/05 (FT-022).
+ */
+export function buildWhatsAppUrl(quote: Quote, quoteLink: string | null): string {
   const lines = [
     `📋 *Proposta Comercial ${quote.quote_number || ''}*`,
     '',
@@ -56,8 +64,8 @@ export function buildWhatsAppUrl(quote: Quote, approvalLink: string | null): str
       `📅 Válida até: ${format(parseISO(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
     );
   }
-  if (approvalLink) {
-    lines.push('', `✅ Aprovar proposta: ${approvalLink}`);
+  if (quoteLink) {
+    lines.push('', `🔗 Link da proposta: ${quoteLink}`);
   }
   lines.push('', 'Qualquer dúvida, estou à disposição! 😊');
   const message = encodeURIComponent(lines.join('\n'));
