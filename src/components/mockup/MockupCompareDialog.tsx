@@ -8,6 +8,7 @@ import { X, Download } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { useMockupImageUrl } from '@/hooks/mockup/useMockupImageUrl';
 
 interface CompareMockup {
   id: string;
@@ -24,6 +25,50 @@ interface MockupCompareDialogProps {
   onOpenChange: (open: boolean) => void;
   mockups: CompareMockup[];
   onDownload: (url: string) => void;
+}
+
+function CompareItem({
+  mockup,
+  onDownload,
+}: {
+  mockup: CompareMockup;
+  onDownload: (url: string) => void;
+}) {
+  // Bucket privado (20261206080000): caminho assinado; URL pública antiga como fallback.
+  const imageUrl = useMockupImageUrl(mockup);
+  return (
+    <div className="flex flex-col gap-2 overflow-hidden rounded-xl border bg-card">
+      <div className="aspect-square overflow-hidden bg-muted/30">
+        <img
+          src={imageUrl ?? undefined}
+          alt={mockup.product_name}
+          className="h-full w-full object-contain"
+          loading="lazy"
+        />
+      </div>
+      <div className="space-y-1 p-3">
+        <p className="truncate text-sm font-medium">{mockup.product_name}</p>
+        <Badge variant="secondary" className="text-[10px]">
+          {mockup.technique_name}
+        </Badge>
+        {mockup.client_name && <p className="text-xs text-primary">👤 {mockup.client_name}</p>}
+        <p className="text-[10px] text-muted-foreground">
+          {formatDistanceToNow(new Date(mockup.created_at), {
+            addSuffix: true,
+            locale: ptBR,
+          })}
+        </p>
+        <Button
+          size="sm"
+          variant="outline"
+          className="mt-1 w-full"
+          onClick={() => imageUrl && onDownload(imageUrl)}
+        >
+          <Download className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Baixar
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 export function MockupCompareDialog({
@@ -69,42 +114,7 @@ export function MockupCompareDialog({
           {/* Grid */}
           <div className={`grid ${gridCols} gap-4 overflow-auto p-4`}>
             {mockups.map((mockup) => (
-              <div
-                key={mockup.id}
-                className="flex flex-col gap-2 overflow-hidden rounded-xl border bg-card"
-              >
-                <div className="aspect-square overflow-hidden bg-muted/30">
-                  <img
-                    src={mockup.layout_url || mockup.mockup_url}
-                    alt={mockup.product_name}
-                    className="h-full w-full object-contain"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="space-y-1 p-3">
-                  <p className="truncate text-sm font-medium">{mockup.product_name}</p>
-                  <Badge variant="secondary" className="text-[10px]">
-                    {mockup.technique_name}
-                  </Badge>
-                  {mockup.client_name && (
-                    <p className="text-xs text-primary">👤 {mockup.client_name}</p>
-                  )}
-                  <p className="text-[10px] text-muted-foreground">
-                    {formatDistanceToNow(new Date(mockup.created_at), {
-                      addSuffix: true,
-                      locale: ptBR,
-                    })}
-                  </p>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="mt-1 w-full"
-                    onClick={() => onDownload(mockup.layout_url || mockup.mockup_url)}
-                  >
-                    <Download className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Baixar
-                  </Button>
-                </div>
-              </div>
+              <CompareItem key={mockup.id} mockup={mockup} onDownload={onDownload} />
             ))}
           </div>
         </div>

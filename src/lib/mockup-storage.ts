@@ -6,6 +6,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { MOCKUP_ASSETS_BUCKET, resolveStorageAssetUrl } from '@/lib/storage-assets';
 
 import { logger } from '@/lib/logger';
 /**
@@ -47,13 +48,25 @@ export async function uploadLogoToStorage(
       return null;
     }
 
-    const { data: urlData } = supabase.storage.from('mockup-assets').getPublicUrl(filePath);
-
-    return urlData?.publicUrl || null;
+    // O bucket é privado: a URL assinada dura 1h e só serve para compor o mockup
+    // agora. O caminho é o que precisa sobreviver (mockups.logo_asset_path).
+    return filePath;
   } catch (err) {
     logger.error('[mockup-storage] Exception during upload:', err);
     return null;
   }
+}
+
+/**
+ * URL assinada de um objeto do bucket `mockup-assets`. Cai para a URL legada
+ * quando o registro antigo só tem a URL pública.
+ */
+export async function getMockupAssetSignedUrl(
+  pathOrUrl: string | null | undefined,
+  ttlSeconds = 60 * 60,
+): Promise<string | null> {
+  if (!pathOrUrl) return null;
+  return resolveStorageAssetUrl({ path: pathOrUrl.startsWith('http') ? null : pathOrUrl, url: pathOrUrl }, MOCKUP_ASSETS_BUCKET, ttlSeconds);
 }
 
 /**

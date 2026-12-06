@@ -12,6 +12,7 @@ type QuoteCommentRow = Tables<'quote_comments'>;
 export interface QuoteComment extends QuoteCommentRow {
   author_name: string | null;
   author_avatar: string | null;
+  author_avatar_path?: string | null;
   replies?: QuoteComment[];
 }
 
@@ -57,15 +58,24 @@ export function useQuoteComments(quoteId: string | undefined) {
       );
 
       const userIds = [...new Set(rows.map((row) => row.user_id))];
-      const profileMap = new Map<string, { full_name: string | null; avatar_url: string | null }>();
+      const profileMap = new Map<
+        string,
+        { full_name: string | null; avatar_url: string | null; avatar_path: string | null }
+      >();
       if (userIds.length > 0) {
         const { data: profiles, error: profileError } = await supabase
           .from('profiles')
-          .select('user_id, full_name, avatar_url')
+          .select('user_id, full_name, avatar_url, avatar_path')
           .in('user_id', userIds);
         if (profileError) logger.warn('Could not load comment author profiles', profileError);
         for (const profile of profiles ?? []) {
-          if (profile.user_id) profileMap.set(profile.user_id, profile);
+          if (profile.user_id) {
+            profileMap.set(profile.user_id, {
+              full_name: profile.full_name,
+              avatar_url: profile.avatar_url,
+              avatar_path: profile.avatar_path ?? null,
+            });
+          }
         }
       }
 
@@ -73,6 +83,8 @@ export function useQuoteComments(quoteId: string | undefined) {
         ...row,
         author_name: profileMap.get(row.user_id)?.full_name || 'Usuário',
         author_avatar: profileMap.get(row.user_id)?.avatar_url ?? null,
+        // Bucket privado (20261206080000): foto de outro autor pode não abrir direto.
+        author_avatar_path: profileMap.get(row.user_id)?.avatar_path ?? null,
         replies: [],
       }));
       const byId = new Map(enriched.map((comment) => [comment.id, comment]));

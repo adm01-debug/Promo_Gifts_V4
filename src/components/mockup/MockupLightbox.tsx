@@ -11,6 +11,7 @@ import { Download, RotateCcw, Clock, X, MapPin, ZoomIn, ZoomOut } from 'lucide-r
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ShareMenu } from './ShareMenu';
+import { useMockupImageUrl } from '@/hooks/mockup/useMockupImageUrl';
 import type { GeneratedMockup } from '@/hooks/mockup/mockupGenerationService';
 
 // GeneratedMockup importado de @/hooks/mockup/mockupGenerationService (SSOT)
@@ -29,6 +30,8 @@ export function MockupLightbox({
   onDownload,
 }: MockupLightboxProps) {
   const [zoom, setZoom] = useState(1);
+  // Bucket privado (20261206080000): caminho assinado, URL pública antiga como fallback.
+  const imageUrl = useMockupImageUrl(mockup ?? {});
 
   const handleClose = () => {
     setZoom(1);
@@ -102,7 +105,7 @@ export function MockupLightbox({
                   size="sm"
                   variant="outline"
                   className="h-8 gap-1.5 border-border bg-muted text-xs text-foreground hover:bg-muted"
-                  onClick={() => onDownload(mockup.layout_url || mockup.mockup_url)}
+                  onClick={() => imageUrl && onDownload(imageUrl)}
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" /> Baixar PDF
                 </Button>
@@ -124,7 +127,7 @@ export function MockupLightbox({
               style={{ cursor: zoom > 1 ? 'grab' : 'default', minHeight: '70vh' }}
             >
               <img
-                src={mockup.layout_url || mockup.mockup_url}
+                src={imageUrl ?? undefined}
                 alt={`Mockup de ${mockup.product_name}`}
                 className="max-h-[82vh] select-none object-contain"
                 style={{

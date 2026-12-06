@@ -6,7 +6,7 @@ import type { MockupSelectionSnapshot } from '@/hooks/mockup/mockupSelectionSnap
 import type { Json } from '@/integrations/supabase/types';
 
 import { logger } from '@/lib/logger';
-import { uploadLogoToStorage } from '@/lib/mockup-storage';
+import { uploadLogoToStorage, getMockupAssetSignedUrl } from '@/lib/mockup-storage';
 const LOCAL_STORAGE_KEY = 'mockup_draft_v1';
 const AUTO_SAVE_DELAY = 2000; // 2 segundos de debounce
 // Marca, no logoPreview do localStorage, uma logo data: URL que não cabe ali (quota).
@@ -167,7 +167,10 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
             const cached = uploadedLogosRef.current.get(preview);
             const upload: Promise<string | null> =
               cached ??
-              uploadLogoToStorage(user.id, preview, `draft-${draftKey}-${fingerprintOf(preview)}`);
+              uploadLogoToStorage(user.id, preview, `draft-${draftKey}-${fingerprintOf(preview)}`)
+                // O upload devolve o CAMINHO (bucket privado): a URL é assinada aqui
+                // para a logo aparecer no rascunho e no mockup.
+                .then((path) => getMockupAssetSignedUrl(path));
             if (!cached) uploadedLogosRef.current.set(preview, upload);
             let url: string | null = null;
             let uploadError: unknown = null;
