@@ -468,6 +468,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'audit',
     notes: 'Esta página.',
   },
+  {
+    path: '/admin/experiencia-usuario',
+    label: 'Experiência do usuário',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'admin',
+    notes:
+      'frontend_telemetry: policy frontend_telemetry_admin_read (SELECT) e RPC fn_frontend_telemetry_overview (SECURITY INVOKER).',
+  },
 ];
 
 /** Resumo agregado para cards de overview. */
