@@ -49,6 +49,7 @@ import {
   SidebarQAPage,
   StorageTestPage,
   AdminCloudflareImagesPage,
+  AdminEmbalagensPage,
   SystemStatusPage,
   TrendsPage,
   ObservabilityDashboardPage,
@@ -87,6 +88,7 @@ export const adminRoutes = (
       <Route path="/admin/video-variantes" element={<AdminVideoVariantsPage />} />
       <Route path="/admin/kit-templates" element={<KitTemplatesAdminPage />} />
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
+      <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
       <Route
         path="/admin/aprovacoes-desconto"
         element={<Navigate to="/admin/usuarios?tab=discounts" replace />}
