@@ -281,19 +281,3 @@ COMMENT ON FUNCTION public.fn_seo_recalc_product(uuid) IS
   'Recalcula a nota de SEO de um produto e registra em seo_audit_log (audit_trigger=manual). Trava de papel: is_admin_or_above.';
 REVOKE ALL ON FUNCTION public.fn_seo_recalc_product(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.fn_seo_recalc_product(uuid) TO authenticated;
-
--- anon nao executa as RPCs novas ---------------------------------------------
--- O schema public tem default ACL de supabase_admin com `anon=X` para funcao
--- nova (pg_default_acl), e `REVOKE ... FROM PUBLIC` NAO remove grant nominal
--- de role — foi exatamente o P1 da 20261204150000, corrigido pela
--- 20261205013000 e apontado pelo gate scripts/check-secdef-anon-drift.mjs.
--- Nao se aplica a calculate_seo_score: ela ja existia e CREATE OR REPLACE
--- preserva o ACL dela.
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
-    REVOKE ALL ON FUNCTION public.fn_seo_dashboard() FROM anon;
-    REVOKE ALL ON FUNCTION public.fn_seo_products_status(text, text, integer, integer) FROM anon;
-    REVOKE ALL ON FUNCTION public.fn_seo_recalc_product(uuid) FROM anon;
-  END IF;
-END$$;

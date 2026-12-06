@@ -61,15 +61,6 @@ export const SEO_PAGE_SIZE = 50;
 const DASHBOARD_KEY = ['seo-catalogo', 'dashboard'] as const;
 
 /** PostgREST devolve numeric/bigint como número ou string dependendo do tipo. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-/** Linhas de RPC sem asserção de tipo (baseline `as <Tipo>`: tipar retorno de RPC). */
-function rpcRows(data: unknown): Record<string, unknown>[] {
-  return Array.isArray(data) ? data.filter(isRecord) : [];
-}
-
 export function toNum(value: unknown): number {
   const n = typeof value === 'string' ? Number(value) : value;
   return typeof n === 'number' && Number.isFinite(n) ? n : 0;
@@ -145,7 +136,8 @@ export function useSeoDashboard() {
     queryFn: async (): Promise<SeoDashboardRow[]> => {
       const { data, error } = await untypedRpc('fn_seo_dashboard');
       if (error) throw error;
-      return rpcRows(data).map(mapDashboard);
+      const rows = (data ?? []) as Record<string, unknown>[];
+      return rows.map(mapDashboard);
     },
     staleTime: 120_000,
   });
@@ -169,7 +161,8 @@ export function useSeoProducts(filters: SeoProductsFilters) {
         p_offset: page * SEO_PAGE_SIZE,
       });
       if (error) throw error;
-      return rpcRows(data).map(mapProduct);
+      const rows = (data ?? []) as Record<string, unknown>[];
+      return rows.map(mapProduct);
     },
     staleTime: 60_000,
   });
