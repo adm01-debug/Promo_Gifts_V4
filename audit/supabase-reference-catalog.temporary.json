@@ -378,6 +378,22 @@
   "exceptions": [
     {
       "kind": "rpc",
+      "name": "fn_asia_image_queue_overview",
+      "file": "src/hooks/admin/useAsiaImageQueue.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261206092000_fila_imagens_asia_destrava_e_expoe.sql (RETURNS json; STABLE, SECURITY DEFINER com checagem is_admin_or_above por dentro, search_path fixo; REVOKE de PUBLIC e GRANT EXECUTE para authenticated) e consumida pela tela /admin/fila-imagens-asia. SECURITY DEFINER porque asia_image_import_queue tem RLS deny-all para authenticated (policy rls_infra_deny_public, USING (false)), que a migration mantem. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_asia_image_queue_requeue",
+      "file": "src/hooks/admin/useAsiaImageQueue.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela mesma migration 20261206092000 (RETURNS json; VOLATILE, SECURITY DEFINER com checagem is_admin_or_above por dentro, search_path fixo; REVOKE de PUBLIC e GRANT EXECUTE para authenticated). Devolve um item da fila Asia para pending e zera attempts, sem apagar nada. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
       "name": "fn_variant_stock_freshness",
       "file": "src/hooks/products/useStockFreshness.ts",
       "occurrences": 1,

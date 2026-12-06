@@ -439,6 +439,11 @@ const navGroups: NavGroup[] = [
         href: '/admin/embalagens',
         adminOnly: true,
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
+        icon: ImagePlus,
+        label: 'Fila de imagens Asia',
+        href: '/admin/fila-imagens-asia',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
       },
       {
         icon: ShieldCheck,
