@@ -9,6 +9,7 @@ import {
   FolderOpen,
   ChevronLeft,
   ChevronRight,
+  CalendarDays,
   ShieldCheck,
   Calculator,
   Sparkles,
@@ -139,6 +140,12 @@ const navGroups: NavGroup[] = [
         label: 'Coleções',
         href: '/colecoes',
         tooltip: 'Organize seleções de produtos por cliente, campanha ou tema e compartilhe.',
+      },
+      {
+        icon: CalendarDays,
+        label: 'Calendário de Datas',
+        href: '/calendario-comemorativo',
+        tooltip: 'Veja as datas comemorativas do ano e os produtos já ligados a cada uma.',
       },
       {
         icon: Heart,

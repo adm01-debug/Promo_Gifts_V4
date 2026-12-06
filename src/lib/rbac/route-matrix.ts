@@ -343,6 +343,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
+    path: '/calendario-comemorativo',
+    label: 'Calendário de Datas',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    notes:
+      'Le v_commemorative_dates_calendar e product_commemorative_dates direto por PostgREST (nao pela edge function commemorative-dates, que aponta para banco externo).',
+    category: 'catalog',
+  },
+  {
     path: '/admin/telemetria',
     label: 'Telemetria',
     guard: 'DevRoute',
