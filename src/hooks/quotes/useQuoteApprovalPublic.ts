@@ -58,6 +58,11 @@ export function useQuoteApproval(token: string | undefined) {
       });
       if (error) throw error;
       if (data !== true) throw new Error('resposta_nao_registrada');
+      // Avisa o Promo Champions FORA da transacao: se o webhook falhar, a resposta do
+      // cliente ja esta gravada e nao pode ser desfeita por causa de rede.
+      void supabase.functions
+        .invoke('notify-quote-client-response', { body: { token } })
+        .catch(() => undefined);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['quote-approval-public', token] });
