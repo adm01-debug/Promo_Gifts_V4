@@ -51,7 +51,7 @@ export default function AdminEmbalagensPage() {
   const dados = cobertura.data;
 
   return (
-    <div className="container mx-auto space-y-6 px-4 py-6">
+    <div className="mx-auto w-full max-w-[1920px] space-y-6 px-4 py-6">
       <PageSEO title="Embalagens do catálogo" noIndex />
 
       <header className="space-y-1">
