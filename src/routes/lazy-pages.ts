@@ -107,6 +107,9 @@ export const AdminVideoVariantsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminVideoVariantsPage'),
 );
 export const AdminAiUsagePage = lazyWithRetry(() => import('@/pages/admin/AdminAiUsagePage'));
+export const AdminFilaImagensAsiaPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
+);
 export const KitTemplatesAdminPage = lazyWithRetry(
   () => import('@/pages/admin/KitTemplatesAdminPage'),
 );

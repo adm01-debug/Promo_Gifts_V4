@@ -413,6 +413,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Gerencie as imagens do catálogo para uma vitrine sempre rápida e bonita.',
       },
       {
+        icon: ImagePlus,
+        label: 'Fila de imagens Asia',
+        href: '/admin/fila-imagens-asia',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
+      },
+      {
         icon: ShieldCheck,
         label: 'Audit Suite',
         href: '/admin/audit-suite',

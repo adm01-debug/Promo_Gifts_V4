@@ -59732,6 +59732,11 @@ export type Database = {
       }
       fn_asia_fix_multi_main_images: { Args: never; Returns: Json }
       fn_asia_harvest_queue_batch: { Args: never; Returns: Json }
+      fn_asia_image_queue_overview: { Args: never; Returns: Json }
+      fn_asia_image_queue_requeue: {
+        Args: { p_queue_id: string }
+        Returns: Json
+      }
       fn_asia_import_youtube_videos: { Args: never; Returns: Json }
       fn_asia_ingest_all_pages: {
         Args: { p_por_pagina?: number }
