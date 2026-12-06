@@ -111,6 +111,14 @@ function parseNested(resp: AnyRec): CustomizationPriceFlat {
   const custos = asObj(resp.custos);
   const faixa = asObj(resp.faixa);
   const tabelaCodigo = str(tabela?.codigo_tabela);
+  const markup = asObj(resp.markup);
+  // Nested real (fn_get_customization_price v2) só traz `markup.custo_unitario`,
+  // `markup.custo_setup_tabela` e `markup.markup_pct` — sem isso o custo vira 0 e o
+  // orçamento de gravação sai sem custo. `custo_unitario` é o custo unitário da
+  // peça, equivalente a `custos.custo_unitario_total` no formato aninhado.
+  const nestedCostUnit = num(custos?.custo_unitario_total ?? markup?.custo_unitario);
+  const nestedCostSetup = num(custos?.custo_setup_base ?? markup?.custo_setup_tabela);
+  const nestedMarkup = num(precos?.markup_percent ?? markup?.markup_pct);
   return {
     success: !!resp.success,
     area_id: str(area?.id),
@@ -130,10 +138,10 @@ function parseNested(resp: AnyRec): CustomizationPriceFlat {
     minimum_applied: bool(precos?.aplica_minimo),
     total_price: num(precos?.total_final),
     cost_base_unit: num(custos?.custo_base_unitario),
-    cost_unit_total: num(custos?.custo_unitario_total),
-    cost_setup: num(custos?.custo_setup_base),
-    markup_percent: num(precos?.markup_percent),
-    margin_percent: markupToMargin(num(precos?.markup_percent)),
+    cost_unit_total: nestedCostUnit,
+    cost_setup: nestedCostSetup,
+    markup_percent: nestedMarkup,
+    margin_percent: markupToMargin(nestedMarkup),
     price_by_color: bool(tabela?.cobra_por_cor),
     max_cores: num(tabela?.max_cores) || 1,
     production_days: numOrNull(faixa?.prazo_dias),
