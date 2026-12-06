@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e03340d239fcc6cc8b47be7e695f85892b02c5ad` (2026-12-06T06:14:25-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `52229f238a5abcf4a41eacbbeeafa33cb3bc32af` (2026-12-06T07:18:41-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -604,7 +604,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 52763 nós · 89339 arestas · 2919 comunidades · grafo do commit `e03340d2`
+- 52763 nós · 89339 arestas · 2919 comunidades · grafo do commit `52229f23`
 - comunidades maiores: vitest (980), ref_components (795), ref_integrations (618), react (578), ref_node_child_process (553), ref_lib (525), ref_hooks (468), @tanstack/react-query (427), ref_node_fs (410), ref_types (398), concludeCheck (355), sonner (352)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -624,7 +624,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (9)
 - scripts/automation.config.json (9)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
-- docs/qa/05-PROGRESSO.md (8)
+- docs/pendencias/_ordem.md (7)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1215,6 +1215,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-06 `52229f2` fix(admin): container padrao max-w na tela de embalagens (#4502)
+- 2026-12-06 `6f5a29a` fix(baseline): SidebarReorganized 708 linhas apos merges cumulativos (#4500)
 - 2026-12-06 `e03340d` feat(cadastros): aba Qualidade do catálogo com cobertura de campos (#4486)
 - 2026-12-06 `7eb1216` feat(estoque): /estoque passa a mostrar a saúde do inventário da base inteira (#4485)
 - 2026-12-06 `16eb605` feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)
@@ -1228,8 +1230,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `77e87a5` fix(spot): inclui pg_temp no search_path das funcoes de coleta (#4475)
 - 2026-12-05 `83a853a` feat(db): muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal (#4464)
 - 2026-12-05 `483fb79` Peças de kit pegam o material pelo dicionário do fornecedor (#4460)
-- 2026-12-05 `ee3180d` chore(schema-snapshot): snapshot semanal 2026-W49 (run 47547800661) (#4471)
-- 2026-12-05 `254b09f` feat(estoque): coleta horária do estoque SPOT direto no banco via pg_net (#4461)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

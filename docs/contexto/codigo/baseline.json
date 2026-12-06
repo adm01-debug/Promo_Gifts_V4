@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e03340d239fcc6cc8b47be7e695f85892b02c5ad",
+  "commit": "52229f238a5abcf4a41eacbbeeafa33cb3bc32af",
   "branch": "main",
-  "data_commit": "2026-12-06T06:14:25-03:00",
+  "data_commit": "2026-12-06T07:18:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "52229f2",
+    "data": "2026-12-06",
+    "assunto": "fix(admin): container padrao max-w na tela de embalagens (#4502)"
+   },
+   {
+    "sha": "6f5a29a",
+    "data": "2026-12-06",
+    "assunto": "fix(baseline): SidebarReorganized 708 linhas apos merges cumulativos (#4500)"
+   },
    {
     "sha": "e03340d",
     "data": "2026-12-06",
@@ -121,16 +131,6 @@
     "sha": "fcda0b4",
     "data": "2026-12-05",
     "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)"
-   },
-   {
-    "sha": "1e05da7",
-    "data": "2026-12-05",
-    "assunto": "fix(db): documenta INSERT anon de telemetria publica e fecha o gate E22 (#4454)"
-   },
-   {
-    "sha": "1664dbe",
-    "data": "2026-12-04",
-    "assunto": "fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)"
    }
   ],
   "arquivos_mudados_7d": 528,
@@ -180,12 +180,12 @@
     "mudancas": 86
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/pages/admin",
     "mudancas": 85
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 84
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 85
    },
    {
     "pasta": "src/components/mockup",
@@ -254,11 +254,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 8
+    "arquivo": "docs/pendencias/_ordem.md",
+    "mudancas": 7
    },
    {
-    "arquivo": "docs/pendencias/_ordem.md",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 7
    },
    {

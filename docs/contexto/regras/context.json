@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e03340d239fcc6cc8b47be7e695f85892b02c5ad",
+  "sha": "52229f238a5abcf4a41eacbbeeafa33cb3bc32af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 09:20 UTC",
+  "generated_at": "2026-12-06 10:20 UTC",
   "files_total": 11582,
   "code_files": 9475,
   "code_lines": 1345958
@@ -593302,10 +593302,28 @@
   }
  },
  "git": {
-  "sha": "e03340d239fcc6cc8b47be7e695f85892b02c5ad",
+  "sha": "52229f238a5abcf4a41eacbbeeafa33cb3bc32af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "52229f2",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(admin): container padrao max-w na tela de embalagens (#4502)",
+    "files": [
+     "src/pages/admin/AdminEmbalagensPage.tsx"
+    ]
+   },
+   {
+    "sha": "6f5a29a",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(baseline): SidebarReorganized 708 linhas apos merges cumulativos (#4500)",
+    "files": [
+     ".file-size-baseline.json"
+    ]
+   },
    {
     "sha": "e03340d",
     "date": "2026-12-06",
@@ -593637,51 +593655,24 @@
      "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
      "supabase/rollbacks/20261204233000_rollback.sql"
     ]
-   },
-   {
-    "sha": "5cb72cf",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "infra: porteiro de promoção da Vercel no Gate Final (P0 #38) (#4441)",
-    "files": [
-     "docs/pendencias/_ordem.md",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/check-vercel-promotion-gate.mjs",
-     "scripts/check-vercel-promotion-gate.unit.mjs",
-     "vercel.json"
-    ]
-   },
-   {
-    "sha": "0883c6c",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(products): badge de frescor de estoque a partir do bronze (P0 #44) (#4442)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "docs/pendencias/_ordem.md",
-     "src/components/products/StockFreshnessBadge.test.tsx",
-     "src/components/products/StockFreshnessBadge.tsx",
-     "src/hooks/products/useProductStockSyncedAt.ts",
-     "src/hooks/products/useStockFreshness.ts",
-     "src/pages/products/product-detail/ProductDetailHero.tsx",
-     "src/pages/products/product-detail/ProductStockByColor.tsx",
-     "src/utils/stock-freshness.test.ts",
-     "src/utils/stock-freshness.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
-     "supabase/rollbacks/20261204150000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    18
+    17
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    4
+    3
+   ],
+   [
+    "src/pages/admin/AdminEmbalagensPage.tsx",
+    2
+   ],
+   [
+    ".file-size-baseline.json",
+    2
    ],
    [
     "src/components/layout/SidebarReorganized.tsx",
@@ -593733,14 +593724,6 @@
    ],
    [
     "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    2
-   ],
-   [
-    "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql",
-    2
-   ],
-   [
-    "docs/pendencias/_ordem.md",
     2
    ],
    [

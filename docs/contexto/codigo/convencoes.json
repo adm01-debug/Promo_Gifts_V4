@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(admin): container padrao max-w na tela de embalagens (#4502)",
+   "fix(baseline): SidebarReorganized 708 linhas apos merges cumulativos (#4500)",
    "feat(cadastros): aba Qualidade do catálogo com cobertura de campos (#4486)",
    "feat(estoque): /estoque passa a mostrar a saúde do inventário da base inteira (#4485)",
-   "feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)",
-   "feat(bi): inteligencia comercial exibe top clientes e faturamento por segmento (#4483)",
-   "fix(db): baselines registram crons e policy da coleta SPOT ja aplicados (#4482)"
+   "feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
