@@ -2098,6 +2098,15 @@
    "src/components/ui/tabs.tsx",
    "src/hooks/auth/index.ts"
   ],
+  "src/components/admin/CostPriceFreshnessPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/admin/useCostPriceFreshness.ts"
+  ],
   "src/components/admin/DevAccessAuditAlert.tsx": [
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
@@ -10459,6 +10468,9 @@
    "src/lib/admin/classificationAudit.ts",
    "src/lib/supabase-untyped.ts"
   ],
+  "src/hooks/admin/useCostPriceFreshness.ts": [
+   "src/lib/db/postgrest.ts"
+  ],
   "src/hooks/admin/useCrmSellerLinks.ts": [
    "src/lib/crm/seller-links.ts",
    "src/lib/logger.ts",
@@ -13920,6 +13932,7 @@
    "src/lib/security/sanitize-error.ts"
   ],
   "src/pages/admin/PriceFreshnessSettings.tsx": [
+   "src/components/admin/CostPriceFreshnessPanel.tsx",
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",

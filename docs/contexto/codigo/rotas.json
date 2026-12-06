@@ -10082,6 +10082,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCostPriceCoverage",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -10272,6 +10273,7 @@
     "useSparklineData",
     "useSparklineDataByVariant",
     "useSpeechRecognition",
+    "useStaleCostRows",
     "useState",
     "useStockAlerts",
     "useStockDailySummary",
@@ -10374,6 +10376,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCostPriceCoverage",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -10547,6 +10550,7 @@
     "useSparklineData",
     "useSparklineDataByVariant",
     "useSpeechRecognition",
+    "useStaleCostRows",
     "useStockAlerts",
     "useStockDailySummary",
     "useStockVelocity",
@@ -10683,7 +10687,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 418
+   "arquivos_puxados": 420
   },
   {
    "protegida": true,

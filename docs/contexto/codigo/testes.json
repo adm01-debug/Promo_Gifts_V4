@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2800,
+ "total": 2801,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2022
+  "unit": 2023
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 837
+   "arquivos": 838
   },
   {
    "padrao": "e2e/",
@@ -8696,6 +8696,15 @@
     "src/hooks/quotes/useSellerDiscountLimits.ts"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+   "tipo": "unit",
+   "linhas": 150,
+   "testa": [
+    "src/hooks/admin/useCostPriceFreshness.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/hooks/admin/__tests__/useIntelligenceBadgeSettings.fuzz.test.ts",
@@ -24486,6 +24495,7 @@
   "src/contexts/ThemeContext.tsx": 16,
   "src/hooks/admin/index.ts": 7,
   "src/hooks/admin/useAllowedIPs.ts": 2,
+  "src/hooks/admin/useCostPriceFreshness.ts": 1,
   "src/hooks/admin/useDevGate.ts": 14,
   "src/hooks/admin/useDeviceDetection.ts": 1,
   "src/hooks/admin/useGeoBlocking.ts": 1,

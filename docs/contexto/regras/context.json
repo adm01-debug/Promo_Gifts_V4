@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2c03faf22ba738baa923016c643ab9e5e79bb03d",
+  "sha": "083f7926ecb592a17ca81685e89ffc1109766e3b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 11:05 UTC",
-  "files_total": 11595,
-  "code_files": 9488,
-  "code_lines": 1348333
+  "generated_at": "2026-12-06 11:48 UTC",
+  "files_total": 11598,
+  "code_files": 9491,
+  "code_lines": 1348914
  },
  "version": "1.3.2",
- "facts_hash": "f8dd5b2fc8e90335",
+ "facts_hash": "77f9394ceffa564e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3650,
-   ".ts": 3261,
-   ".tsx": 2086,
+   ".ts": 3263,
+   ".tsx": 2087,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -157426,7 +157426,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1807,
+  "components_count": 1808,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -159067,6 +159067,14 @@
    {
     "name": "useApplyClassificationSuggestions",
     "file": "src/hooks/admin/useClassificationAudit.ts"
+   },
+   {
+    "name": "useCostPriceCoverage",
+    "file": "src/hooks/admin/useCostPriceFreshness.ts"
+   },
+   {
+    "name": "useStaleCostRows",
+    "file": "src/hooks/admin/useCostPriceFreshness.ts"
    },
    {
     "name": "useCrmSellerLinks",
@@ -162279,8 +162287,8 @@
   },
   {
    "module": "src/components",
-   "files": 1528,
-   "lines": 298466,
+   "files": 1529,
+   "lines": 298707,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162350,6 +162358,7 @@
     "DevAccessDeniedPage.tsx: DevAccessUserRole, DevAccessDeniedPage",
     "UnauthorizedPage.tsx: UnauthorizedPage",
     "AccessSecurityManager.tsx: AccessSecurityManager",
+    "CostPriceFreshnessPanel.tsx: CostPriceFreshnessPanel",
     "DevAccessAuditAlert.tsx: DevAccessAuditAlert",
     "DiscountApprovalAuditTrail.tsx: DiscountApprovalAuditTrail",
     "DiscountApprovalFilterBar.tsx: DiscountApprovalStatus, DiscountApprovalFilters, EMPTY_FILTERS, DiscountApprovalFilterBar, applyDiscountApprovalFilters",
@@ -162378,16 +162387,15 @@
     "BadgePreview.tsx: BadgePreview",
     "BadgeTable.tsx: BadgeTable",
     "BadgesManager.tsx: BadgesManager",
-    "types.ts: BadgeDefinition, BadgeDefinitionInsert, BadgeDefinitionUpdate, BADGE_CATEGORIES, BadgeCategory, CATEGORY_LABELS",
-    "useBadgesManager.ts: useBadgesManager"
+    "types.ts: BadgeDefinition, BadgeDefinitionInsert, BadgeDefinitionUpdate, BADGE_CATEGORIES, BadgeCategory, CATEGORY_LABELS"
    ],
    "docs": [
     "BridgeStatusBanner.tsx: Banner global de status do external-db-bridge. Escuta o event bus de bridge-status-events e exibe avisos contextuais. Restrito ao gate de infra dev para evitar vazamento de mensagens técnicas em prod.",
     "RoleBadge.tsx: Badge canônico de role — usar em Header, tabelas e qualquer lugar que precise representar visualmente uma role do usuário.",
     "cnpj-render.test.tsx: B3 — Render tests: componentes puros de PDF/HTML que agora mascaram CNPJ. Cobrem os call-sites mais críticos (barra de cliente em propostas + template de aprovação de mockup) sem depender de router/react-query.",
     "AccessSecurityManager.tsx: AccessSecurityManager — Refactored orchestrator Sub-components extracted to ./access-security/",
-    "DevAccessAuditAlert.tsx: DevAccessAuditAlert Mostra um alerta no dashboard admin quando um usuário com role `dev` NÃO tem acesso esperado a alguma tabela sensível (telemetria/logs/conexões). Indica possível mismatch de RBAC após migration ou regressão de RLS. Visível apenas para devs. Em ambiente saudável, renderiza um bann …",
-    "DiscountApprovalAuditTrail.tsx: DiscountApprovalAuditTrail — histórico cronológico de uma solicitação de aprovação de desconto. Lê `discount_approval_audit` (gerada por trigger `trg_audit_discount_approval`). Renderizado dentro de cada card da `DiscountApprovalQueue`. Lazy: só busca quando o usuário expande o accordion (evita N+1 …"
+    "CostPriceFreshnessPanel.tsx: Painel de custos de compra fora da validade (/admin/validade-precos). Lê `public.v_compras_catalogo` — a visão de compras por variante × fornecedor que nenhuma tela consumia. Mostra quantos custos passaram da janela configurada e a fila dos mais antigos, com fornecedor, MOQ e lead time, para o compr …",
+    "DevAccessAuditAlert.tsx: DevAccessAuditAlert Mostra um alerta no dashboard admin quando um usuário com role `dev` NÃO tem acesso esperado a alguma tabela sensível (telemetria/logs/conexões). Indica possível mismatch de RBAC após migration ou regressão de RLS. Visível apenas para devs. Em ambiente saudável, renderiza um bann …"
    ],
    "deps": [
     "@dnd-kit/core",
@@ -162446,6 +162454,7 @@
     "src/components/access/DevAccessDeniedPage.tsx",
     "src/components/access/UnauthorizedPage.tsx",
     "src/components/admin/AccessSecurityManager.tsx",
+    "src/components/admin/CostPriceFreshnessPanel.tsx",
     "src/components/admin/DevAccessAuditAlert.tsx",
     "src/components/admin/DiscountApprovalAuditTrail.tsx",
     "src/components/admin/DiscountApprovalFilterBar.tsx",
@@ -162511,8 +162520,7 @@
     "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
     "src/components/admin/connections/ConnectionsOverviewTable.tsx",
     "src/components/admin/connections/ConnectionsPulseBar.tsx",
-    "src/components/admin/connections/CredentialCacheMetricsPanel.tsx",
-    "src/components/admin/connections/CredentialSourceBadge.tsx"
+    "src/components/admin/connections/CredentialCacheMetricsPanel.tsx"
    ]
   },
   {
@@ -162643,8 +162651,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 544,
-   "lines": 98143,
+   "files": 546,
+   "lines": 98479,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162744,6 +162752,7 @@
     "useAllowedIPs.ts: useAllowedIPs",
     "useAuditLog.ts: AuditAction, AuditEntityType, useAuditLog, fetchAuditHistory, fetchAllAuditLogs",
     "useClassificationAudit.ts: CLASSIFICATION_SUMMARY_QUERY_KEY, CLASSIFICATION_SUGGESTIONS_QUERY_KEY, UseClassificationSummaryResult, UseClassificationSuggestionsResult, useClassificationSummary, useClassificationSuggestions",
+    "useCostPriceFreshness.ts: CostPriceCoverage, StaleCostRow, cutoffIso, useCostPriceCoverage, useStaleCostRows, idadeEmDias",
     "useCrmSellerLinks.ts: CRM_SELLER_LINKS_QUERY_KEY, LinkCrmSellerInput, useCrmSellerLinks, useLinkCrmSeller, useUnlinkCrmSeller",
     "useDevAccessAudit.ts: DevAccessProbeResult, DEV_EXPECTED_TABLES, useDevAccessAudit",
     "useDevGate.ts: useDevGate",
@@ -162766,8 +162775,7 @@
     "useAccessSecurity.ts: IpWhitelistEntry, CountryWhitelistEntry, AccessBlockedLog, AccessSecuritySettings, useAccessSecurity",
     "useAuthHydrationMetrics.ts: HydrationSample, HydrationMetrics, UseAuthHydrationMetricsResult, useAuthHydrationMetrics",
     "useAuthMFA.ts: useAuthMFA",
-    "useLoginAttempts.ts: LoginAttempt, useLoginAttempts, useLoginAttemptStats",
-    "usePasswordBreachCheck.tsx: usePasswordBreachCheck"
+    "useLoginAttempts.ts: LoginAttempt, useLoginAttempts, useLoginAttemptStats"
    ],
    "docs": [
     "useFutureStockPreference.ts: useFutureStockPreference Persiste a preferência do usuário para o toggle \"Estoque Futuro\" (ligado/desligado + janela de 7/15/30 dias) em localStorage. SSOT do storage key e dos valores válidos para a janela. Defensivo contra SSR, JSON inválido e janelas fora do conjunto permitido.",
@@ -162855,6 +162863,7 @@
     "src/hooks/admin/useAllowedIPs.ts",
     "src/hooks/admin/useAuditLog.ts",
     "src/hooks/admin/useClassificationAudit.ts",
+    "src/hooks/admin/useCostPriceFreshness.ts",
     "src/hooks/admin/useCrmSellerLinks.ts",
     "src/hooks/admin/useDevAccessAudit.ts",
     "src/hooks/admin/useDevGate.ts",
@@ -162871,6 +162880,7 @@
     "src/hooks/admin/useSmokeTests.ts",
     "src/hooks/admin/useSystemSettings.ts",
     "src/hooks/admin/useV4Callbacks.ts",
+    "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
     "src/hooks/admin/__tests__/useIntelligenceBadgeSettings.fuzz.test.ts",
     "src/hooks/assistant/useClientBrandSignals.ts",
     "src/hooks/assistant/useSalesAssistantCandidates.ts",
@@ -162889,9 +162899,7 @@
     "src/hooks/auth/useStepUpAuth.ts",
     "src/hooks/auth/__tests__/login-flow.test.ts",
     "src/hooks/auth/__tests__/usePasswordResetRequests.approve.test.ts",
-    "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts",
-    "src/hooks/bi/index.ts",
-    "src/hooks/bi/useBIDossierExport.ts"
+    "src/hooks/auth/__tests__/usePasswordResetRequests.autoFetch.test.ts"
    ]
   },
   {
@@ -162945,7 +162953,7 @@
   {
    "module": "src/lib",
    "files": 454,
-   "lines": 71420,
+   "lines": 71421,
    "tables": [
     "...",
     "categories",
@@ -163155,7 +163163,7 @@
   {
    "module": "src/pages",
    "files": 392,
-   "lines": 89723,
+   "lines": 89726,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -186319,6 +186327,14 @@
    {
     "file": "src/hooks/admin/useAuditLog.ts",
     "text": "* Helper para calcular apenas os campos alterados em um UPDATE"
+   },
+   {
+    "file": "src/hooks/admin/useCostPriceFreshness.ts",
+    "text": "* Contagens saem com `countMode: 'exact'` e `limit: 1`: o volume (≈21 mil"
+   },
+   {
+    "file": "src/hooks/admin/useCostPriceFreshness.ts",
+    "text": "linhas) não pode descer para o navegador só para somar."
    },
    {
     "file": "src/hooks/admin/useDevAccessAudit.ts",
@@ -233919,6 +233935,14 @@
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
+    "file": "src/hooks/admin/useCostPriceFreshness.ts",
+    "line": "return Math.floor((agora.getTime() - t) / (24 * 60 * 60 * 1000));"
+   },
+   {
+    "file": "src/hooks/admin/useCostPriceFreshness.ts",
+    "line": "return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
     "file": "src/hooks/admin/useIPValidation.ts",
     "line": "const ipTimeout = setTimeout(() => ipCtrl.abort(), 5000);"
    },
@@ -261513,6 +261537,46 @@
    {
     "file": "src/hooks/__tests__/useSellerDiscountLimits.propagation.test.tsx",
     "name": "builder le o teto novo depois que o admin grava outro limite"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "cutoffIso"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "subtrai a janela em dias da data informada"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "cai para 60 dias quando a janela é inválida"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "idadeEmDias"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "conta dias inteiros desde a atualização"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "devolve null sem data ou com data inválida"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "contrato das consultas"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "as contagens pedem count exato e só uma linha, nunca o volume todo"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "a fila filtra por data de corte, ordena do mais antigo e mapeia as colunas"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+    "name": "sem termo de busca não manda _search"
    },
    {
     "file": "src/hooks/admin/__tests__/useIntelligenceBadgeSettings.fuzz.test.ts",
@@ -469144,6 +469208,14 @@
    ],
    "doc": "AccessSecurityManager — Refactored orchestrator Sub-components extracted to ./access-security/"
   },
+  "src/components/admin/CostPriceFreshnessPanel.tsx": {
+   "path": "src/components/admin/CostPriceFreshnessPanel.tsx",
+   "lines": 241,
+   "exports": [
+    "function CostPriceFreshnessPanel"
+   ],
+   "doc": "Painel de custos de compra fora da validade (/admin/validade-precos). Lê `public.v_compras_catalogo` — a visão de compras por variante × fornecedor que nenhuma tela consumia. Mostra quantos custos passaram da janela configurada e a fila dos mais antigos, com fornecedor, MOQ e lead time, para o compr …"
+  },
   "src/components/admin/DevAccessAuditAlert.tsx": {
    "path": "src/components/admin/DevAccessAuditAlert.tsx",
    "lines": 139,
@@ -498312,6 +498384,30 @@
     "useApplyClassificationSuggestions"
    ]
   },
+  "src/hooks/admin/useCostPriceFreshness.ts": {
+   "path": "src/hooks/admin/useCostPriceFreshness.ts",
+   "lines": 186,
+   "exports": [
+    "interface CostPriceCoverage",
+    "interface StaleCostRow",
+    "function cutoffIso",
+    "function useCostPriceCoverage",
+    "function useStaleCostRows",
+    "function idadeEmDias"
+   ],
+   "rule_comments": [
+    "* Contagens saem com `countMode: 'exact'` e `limit: 1`: o volume (≈21 mil",
+    "linhas) não pode descer para o navegador só para somar."
+   ],
+   "hooks": [
+    "useCostPriceCoverage",
+    "useStaleCostRows"
+   ],
+   "temporal": [
+    "return Math.floor((agora.getTime() - t) / (24 * 60 * 60 * 1000));",
+    "return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();"
+   ]
+  },
   "src/hooks/admin/useCrmSellerLinks.ts": {
    "path": "src/hooks/admin/useCrmSellerLinks.ts",
    "lines": 89,
@@ -498793,6 +498889,27 @@
    ],
    "side_effects": [
     "invoke("
+   ]
+  },
+  "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts": {
+   "path": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+   "lines": 150,
+   "is_test": true,
+   "errors": [
+    "queryFn não encontrada"
+   ],
+   "doc": "Garante o contrato de leitura de `v_compras_catalogo`: corte de validade, filtros das contagens e mapeamento da fila de custos vencidos.",
+   "tests": [
+    "cutoffIso",
+    "subtrai a janela em dias da data informada",
+    "cai para 60 dias quando a janela é inválida",
+    "idadeEmDias",
+    "conta dias inteiros desde a atualização",
+    "devolve null sem data ou com data inválida",
+    "contrato das consultas",
+    "as contagens pedem count exato e só uma linha, nunca o volume todo",
+    "a fila filtra por data de corte, ordena do mais antigo e mapeia as colunas",
+    "sem termo de busca não manda _search"
    ]
   },
   "src/hooks/admin/__tests__/useIntelligenceBadgeSettings.fuzz.test.ts": {
@@ -517226,7 +517343,7 @@
   },
   "src/lib/db/postgrest.ts": {
    "path": "src/lib/db/postgrest.ts",
-   "lines": 606,
+   "lines": 607,
    "exports": [
     "type Operation",
     "interface InvokeOptions",
@@ -527061,7 +527178,7 @@
   },
   "src/pages/admin/PriceFreshnessSettings.tsx": {
    "path": "src/pages/admin/PriceFreshnessSettings.tsx",
-   "lines": 215,
+   "lines": 218,
    "exports": [
     "function PriceFreshnessSettings"
    ],
@@ -593994,10 +594111,25 @@
   }
  },
  "git": {
-  "sha": "2c03faf22ba738baa923016c643ab9e5e79bb03d",
+  "sha": "083f7926ecb592a17ca81685e89ffc1109766e3b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "083f792",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "Painel de custos de compra fora da validade em /admin/validade-precos (#4508)",
+    "files": [
+     ".file-size-baseline.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/components/admin/CostPriceFreshnessPanel.tsx",
+     "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
+     "src/hooks/admin/useCostPriceFreshness.ts",
+     "src/lib/db/postgrest.ts",
+     "src/pages/admin/PriceFreshnessSettings.tsx"
+    ]
+   },
    {
     "sha": "2c03faf",
     "date": "2026-12-06",
@@ -594354,29 +594486,20 @@
      "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
      "supabase/migrations-snapshot/SNAPSHOT_META.json"
     ]
-   },
-   {
-    "sha": "b9c5363",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    11
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    6
+    7
    ],
    [
     ".file-size-baseline.json",
-    5
+    6
    ],
    [
     "src/components/layout/SidebarReorganized.tsx",

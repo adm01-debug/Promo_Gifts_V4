@@ -2804,7 +2804,7 @@
     "shouldRetry"
    ],
    "export_default": null,
-   "linhas": 606,
+   "linhas": 607,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2813,7 +2813,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 78,
+   "usado_por": 79,
    "usado_por_modulos": [
     "components/admin",
     "components/expert",
@@ -2822,6 +2822,7 @@
     "components/personalization",
     "components/pricing",
     "components/products",
+    "hooks/admin",
     "hooks/common",
     "hooks/crm",
     "hooks/intelligence",
