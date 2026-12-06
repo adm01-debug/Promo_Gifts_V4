@@ -1650,6 +1650,8 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261205130000` | `bb9f581eefbeea214043ce00a6daaaf751d169f21554e9c9a5ec3cec33f889da` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-05 23:45:05 UTC | job post-check da run 47581633741 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
+| `20261205160000` | `20261205160000_spot_harvest_grava_bronze.sql` | `d8ca9056139ef49fb66f26ec256b87d6b85f15c7210e4a2f95d0b595f345b501` | pendente — aplicar via `db-apply-migration.yml` (`version=20261205160000`). A coleta automática do SPOT (20261205130000) estourava com `22P02` ao atribuir o `TABLE` de `fn_import_stock_from_spot` a um `jsonb`, e nunca gravava `stock_data` no bronze — por isso `fn_spot_stock_fast_sync()` recusava com "bronze desatualizado". Agora o harvest grava o bronze por SKU via `upsert_supplier_stock_raw`, chama o import com `PERFORM` e dispara o fast sync; o carimbo do bronze exige `stock_data IS NOT NULL`. Validada em Postgres 16 descartável (bronze_written=2, VSS 555/777, gold 555/777, idempotente, rollback sem resíduo). |
+
 O ledger canônico registra `20260426200011`, `20260426200348` e
 `20260426224900`, mas `to_regclass('public.e2e_cleanup_audit')` retornou
 `NULL`. A migration nova é monotônica: recria/alinha o contrato sem reparar ou
