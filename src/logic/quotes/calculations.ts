@@ -42,6 +42,36 @@ export const calculateSubtotal = (items: QuoteItemCalculationParams[]): number =
 };
 
 /**
+ * Margem real sobre o valor de venda: `(receita − custo) / receita`.
+ * Receita = quantidade × preço de venda; custo = custo do produto (catálogo),
+ * personalização e embalagem do item. Item sem nenhum custo conhecido fica de
+ * fora para a margem não aparecer como 100%.
+ */
+export const calculateRealMarginPercent = (
+  items: Array<{
+    quantity: number;
+    revenue: number;
+    productCost?: number | null;
+    personalizationCost?: number | null;
+    packagingCost?: number | null;
+  }>,
+): number => {
+  if (!items || !Array.isArray(items)) return 0;
+  let revenue = 0;
+  let cost = 0;
+  for (const item of items) {
+    const lineCost =
+      (Number(item.productCost) || 0) * (Number(item.quantity) || 0) +
+      (Number(item.personalizationCost) || 0) +
+      (Number(item.packagingCost) || 0);
+    if (lineCost <= 0) continue;
+    revenue += Number(item.revenue) || 0;
+    cost += lineCost;
+  }
+  return revenue > 0 ? round2(((revenue - cost) / revenue) * 100) : 0;
+};
+
+/**
  * Aplica markup de negociação a um valor base com arredondamento.
  */
 export const applyMarkup = (baseValue: number, markupPercent: number): number => {

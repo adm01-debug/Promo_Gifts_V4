@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { parseStoredFreightPlan } from '@/lib/freight';
+import { buildQuoteLeadTimeSnapshot } from '@/components/freight-plan/productionLeadTimeFromQuote';
 import {
   formatCurrency as formatCurrencyHelper,
   calcPersTotal,
@@ -239,6 +240,13 @@ export function useQuoteViewData(id: string | undefined) {
     }
   };
 
+  // Prazo de produção do orçamento salvo: mesma fonte que o builder usa, só que
+  // alimentada pelo que foi persistido (delivery_time + itens).
+  const leadTimeSnapshot = useMemo(
+    () => (quote ? buildQuoteLeadTimeSnapshot(quote) : null),
+    [quote],
+  );
+
   const approvalLink = useMemo(
     () => (quote ? `${window.location.origin}/orcamentos/${quote.id}` : null),
     [quote],
@@ -373,6 +381,7 @@ export function useQuoteViewData(id: string | undefined) {
     isSyncing,
     syncingTarget,
     proposalData,
+    leadTimeSnapshot,
     approvalLink,
     // Actions
     handleDownloadPDF,
