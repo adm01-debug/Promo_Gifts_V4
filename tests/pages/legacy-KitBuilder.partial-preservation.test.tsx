@@ -222,7 +222,7 @@ vi.mock('@/components/kit-builder', () => ({
     onAddToQuote: () => void;
   }) => (
     <>
-      <button type="button" onClick={onExportPDF}>
+      <button type="button" onClick={() => onExportPDF()}>
         Exportar PDF real
       </button>
       <button type="button" onClick={onAddToQuote}>

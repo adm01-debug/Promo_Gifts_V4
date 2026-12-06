@@ -106,6 +106,8 @@ export function useCatalogState() {
   // before initialization" e derruba a página. Lemos via ref — sempre o valor
   // atual, sincronizado por effect após as declarações reais.
   const filteredProductsRef = useRef<Product[]>([]);
+  // Ultimo termo ja registrado em search_analytics (1 linha por termo).
+  const trackedSearchTermRef = useRef<string>('');
   const searchQueryRef = useRef('');
 
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
@@ -404,18 +406,12 @@ export function useCatalogState() {
   useEffect(() => {
     setSearchQuery(searchQueryFromUrl);
     if (searchQueryFromUrl.trim()) {
-      // resultsCount via ref para evitar TDZ (filteredProducts é declarado abaixo)
-      trackSearch({
-        searchTerm: searchQueryFromUrl,
-        resultsCount: filteredProductsRef.current.length,
-        filtersUsed: { sortBy },
-      });
       updatePreferences({
         lastSearchTerm: searchQueryFromUrl,
         lastSearchSortBy: sortBy,
       });
     }
-  }, [searchQueryFromUrl, trackSearch, sortBy, updatePreferences]);
+  }, [searchQueryFromUrl, sortBy, updatePreferences]);
 
   // BUG-SORT-01 FIX: Validar o sort param da URL antes de sincronizar com o state.
   // BUG-URL-01 FIX: Normalizar a URL — remover param default (?sort=newest) e
@@ -507,6 +503,29 @@ export function useCatalogState() {
   useEffect(() => {
     filteredProductsRef.current = filteredProducts;
   }, [filteredProducts]);
+
+  // BUG-SEARCH-COUNT FIX: o registro em search_analytics saia do effect que
+  // sincroniza o termo da URL, lendo filteredProductsRef no instante da troca —
+  // a contagem da busca ANTERIOR (ou 0 com o ref vazio), sem re-executar quando
+  // os resultados chegavam. Grava uma vez por termo, com a busca ja resolvida.
+  useEffect(() => {
+    const termo = searchQueryFromUrl.trim();
+    if (!termo || isLoading || isInitialCatalogLoad) return;
+    if (trackedSearchTermRef.current === termo) return;
+    trackedSearchTermRef.current = termo;
+    trackSearch({
+      searchTerm: searchQueryFromUrl,
+      resultsCount: filteredProducts.length,
+      filtersUsed: { sortBy },
+    });
+  }, [
+    searchQueryFromUrl,
+    isLoading,
+    isInitialCatalogLoad,
+    filteredProducts.length,
+    sortBy,
+    trackSearch,
+  ]);
 
   // GAP-2 FIX (PR #689 review): snapshot dos produtos exibidos enquanto NÃO há
   // transição. Antes, o snapshot ficava [] para sempre e displayFilteredProducts
