@@ -185,7 +185,7 @@ export default function AdminNovidadesPipelinePage() {
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
               <span>
                 Nenhuma novidade está marcada como destaque, então a faixa de destaques da home não
-                mostra nada. Marque com a estrela as que devem aparecer.
+                mostra nada. Marque com a estrela quais devem aparecer.
               </span>
             </CardContent>
           </Card>
@@ -426,8 +426,8 @@ export default function AdminNovidadesPipelinePage() {
                 {saude.data.diff !== 0 ? ` (diferença de ${saude.data.diff})` : ' (sem diferença)'}.
               </p>
               <p className="text-muted-foreground">
-                Entre as vigentes: {saude.data.stockout} sem estoque, {saude.data.priceZero} sem
-                preço, {saude.data.noImage} sem foto.
+                Nas vigentes: {saude.data.stockout} sem estoque, {saude.data.priceZero} sem preço,{' '}
+                {saude.data.noImage} sem foto.
               </p>
               {saude.data.checkedAt && (
                 <p className="text-xs text-muted-foreground">

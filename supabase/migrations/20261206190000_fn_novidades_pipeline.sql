@@ -251,3 +251,20 @@ COMMENT ON FUNCTION public.fn_novelty_set_flags(uuid, boolean, boolean, text) IS
   'Curadoria da esteira: liga/desliga destaque e vigencia de uma novidade. Unica via de escrita (a tabela nao tem policy de UPDATE). O gatilho trg_pn_sync_products espelha is_active em products.is_new. Trava: is_admin_or_above.';
 REVOKE ALL ON FUNCTION public.fn_novelty_set_flags(uuid, boolean, boolean, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.fn_novelty_set_flags(uuid, boolean, boolean, text) TO authenticated;
+
+-- 6) anon nao executa nenhuma delas ------------------------------------------
+-- O schema public tem default ACL de supabase_admin com `anon=X` para funcao
+-- nova (pg_default_acl), e `REVOKE ... FROM PUBLIC` NAO remove grant nominal
+-- de role — foi exatamente o P1 da 20261204150000, corrigido pela
+-- 20261205013000 e apontado pelo gate scripts/check-secdef-anon-drift.mjs.
+-- Estas sao SECURITY DEFINER (rodam como postgres), logo o revoke e explicito.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_novelties_pipeline_list(text, text, text, text, integer, integer) FROM anon;
+    REVOKE ALL ON FUNCTION public.fn_novelties_pipeline_stats() FROM anon;
+    REVOKE ALL ON FUNCTION public.fn_novelty_health() FROM anon;
+    REVOKE ALL ON FUNCTION public.fn_novelties_by_source() FROM anon;
+    REVOKE ALL ON FUNCTION public.fn_novelty_set_flags(uuid, boolean, boolean, text) FROM anon;
+  END IF;
+END$$;
