@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "b1121252092f4ae79be5d263c4a5dae1514d860fefcd71fb5e26ccf03f41bcd9",
+  "sha256": "8166e9a43e4eb69435fac8209994e6d3557f106aa2f338b16299afcaa1055e17",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -7870,6 +7870,16 @@
       "schemaname": "public",
       "tablename": "spot_health_log",
       "policyname": "spot_health_log_auth_read",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "spot_stock_collect_log",
+      "policyname": "spot_stock_collect_log_auth_read",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
