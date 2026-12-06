@@ -13,6 +13,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | cf_recon.crawl_run | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.metric_snapshot | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.remediation | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_categoria_20261205 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_kit_material_20261205 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public._qa_pct_results | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.access_blocked_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.access_blocked_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -693,6 +695,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.somarcas_catalogo_publico | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.spot_health_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.spot_health_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.spot_stock_collect_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.spot_stock_collect_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.spot_typecode_map | anon | REFERENCES, SELECT, TRIGGER |
 | public.spot_typecode_map | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.spot_typecode_map | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1361,6 +1365,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.sm_worker_partitions_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.sm_worker_partitions_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.sm_worker_partitions_id_seq | service_role | USAGE, SELECT, UPDATE |
+| public.spot_stock_collect_log_id_seq | anon | SELECT, UPDATE |
+| public.spot_stock_collect_log_id_seq | authenticated | USAGE, SELECT, UPDATE |
+| public.spot_stock_collect_log_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.stock_daily_summary_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.stock_daily_summary_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.stock_daily_summary_id_seq | service_role | USAGE, SELECT, UPDATE |

@@ -791,6 +791,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.smoke_test_runs | smoke_insert_service_role | INSERT | PERMISSIVE | authenticated |  | `((( SELECT current_setting('request.jwt.claim.role'::text, true) AS current_setting) = 'service_role'::text) OR ( SELECT is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) AS is_admin_or_above))` |
 | public.smoke_test_runs | smoke_test_runs_select_admin | SELECT | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
 | public.spot_health_log | spot_health_log_auth_read | SELECT | PERMISSIVE | authenticated | `true` |  |
+| public.spot_stock_collect_log | spot_stock_collect_log_auth_read | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.spot_typecode_map | spot_typecode_map_read | SELECT | PERMISSIVE | anon, authenticated | `true` |  |
 | public.step_up_audit_log | Users can view own audit logs | SELECT | PERMISSIVE | public | `(is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id))` |  |
 | public.step_up_challenges | Users can view own challenges | SELECT | PERMISSIVE | public | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |  |

@@ -2,6 +2,21 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-06 11:46 UTC
+
+- **colunas** adicionado (25): `public._bkp_categoria_20261205.category_id`, `public._bkp_categoria_20261205.category_name`, `public._bkp_categoria_20261205.locked_fields`, `public._bkp_categoria_20261205.lote`, `public._bkp_categoria_20261205.main_category_id`, `public._bkp_categoria_20261205.pca`, `public._bkp_categoria_20261205.product_id`, `public._bkp_categoria_20261205.saved_at`, `public._bkp_kit_material_20261205.camada`, `public._bkp_kit_material_20261205.kit_component_id`, `public._bkp_kit_material_20261205.material_type_id`, `public._bkp_kit_material_20261205.row_id`, `public._bkp_kit_material_20261205.saved_at`, `public._bkp_kit_material_20261205.secondary_material_type_id`, `public.spot_stock_collect_log.bytes_received`, `public.spot_stock_collect_log.error_message`, `public.spot_stock_collect_log.finished_at`, `public.spot_stock_collect_log.http_status`, `public.spot_stock_collect_log.id`, `public.spot_stock_collect_log.import_result`, `public.spot_stock_collect_log.items_count`, `public.spot_stock_collect_log.net_request_id`, `public.spot_stock_collect_log.phase`, `public.spot_stock_collect_log.started_at`, `public.spot_stock_collect_log.status`
+- **constraints** adicionado (1): `public.spot_stock_collect_log.spot_stock_collect_log_pkey`
+- **cron jobs** adicionado (2): `323:spot-stock-collect-dispatch`, `324:spot-stock-collect-harvest`
+- **functions** adicionado (4): `public.fn_kit_material_reconcile(p_apply boolean, p_excluir_textos text[])`, `public.fn_kit_material_resolve(p_text text, p_supplier_id uuid)`, `public.fn_spot_stock_collect_dispatch()`, `public.fn_spot_stock_collect_harvest()`
+- **functions** alterado (16): `public.fn_approve_product_deactivation(p_request_id uuid, p_notes text)`, `public.fn_cron_safe_run(p_key bigint, p_sql text, p_timeout_ms integer, p_job_label text)`, `public.fn_find_material_type_id(material_name text)`, `public.fn_get_discontinued_products(p_supplier_code text, p_search text, p_status text, p_limit integer, p_offset integer)`, `public.fn_get_discontinued_stats()`, `public.fn_get_repressed_demand(p_user_id uuid, p_days integer, p_limit integer)`, `public.fn_get_spot_access_key()`, `public.fn_import_stock_from_spot(p_stocks jsonb)`, `public.fn_list_deactivation_requests(p_status text, p_limit integer)`, `public.fn_pkc_auto_inherit_material()`, `public.fn_products_quality_dashboard()`, `public.fn_reject_product_deactivation(p_request_id uuid, p_rejection_reason text)`, `public.fn_request_product_deactivation(p_product_id uuid, p_reason text, p_reason_code text, p_notes text)`, `public.fn_split_materials(p_materials_string text)`, `public.fn_spot_stock_fast_sync()`, `public.get_inventory_health()`
+- **grants** adicionado (4): `public._bkp_categoria_20261205:service_role`, `public._bkp_kit_material_20261205:service_role`, `public.spot_stock_collect_log:authenticated`, `public.spot_stock_collect_log:service_role`
+- **indexes** adicionado (2): `public.idx_spot_stock_collect_log_started`, `public.spot_stock_collect_log_pkey`
+- **lints** adicionado (4): `no_primary_key:public._bkp_categoria_20261205`, `no_primary_key:public._bkp_kit_material_20261205`, `rls_no_policies:public._bkp_categoria_20261205`, `rls_no_policies:public._bkp_kit_material_20261205`
+- **migrations** adicionado (4): `20261205103000_kit_material_pelo_dicionario`, `20261205103100_kit_material_reconcile_aplicar`, `20261205130000_spot_stock_auto_collect_pg_net`, `20261205151500_categoria_squeeze_canetas_metal`
+- **policies (RLS)** adicionado (1): `public.spot_stock_collect_log.spot_stock_collect_log_auth_read`
+- **tabelas** adicionado (3): `public._bkp_categoria_20261205`, `public._bkp_kit_material_20261205`, `public.spot_stock_collect_log`
+- **triggers** alterado (1): `public.product_kit_components.trg_pkc_auto_inherit_material`
+
 ## 2026-12-05 20:32 UTC
 
 - **functions** alterado (5): `public.fn_cron_safe_run(p_key bigint, p_sql text, p_timeout_ms integer, p_job_label text)`, `public.fn_get_spot_access_key()`, `public.fn_import_stock_from_spot(p_stocks jsonb)`, `public.fn_spot_stock_fast_sync()`, `public.touch_seller_cart_on_item_change()`

@@ -3091,3 +3091,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261204233000 | [revoke_anon_write_grants_public](migrations/20261204233000_revoke_anon_write_grants_public.sql) | 2 |
 | 20261205013000 | [revoke_anon_exec_fn_variant_stock_freshness](migrations/20261205013000_revoke_anon_exec_fn_variant_stock_freshness.sql) | 3 |
 | 20261205023000 | [anon_write_grants_telemetria_allowlist](migrations/20261205023000_anon_write_grants_telemetria_allowlist.sql) | 3 |
+| 20261205103000 | [kit_material_pelo_dicionario](migrations/20261205103000_kit_material_pelo_dicionario.sql) | 8 |
+| 20261205103100 | [kit_material_reconcile_aplicar](migrations/20261205103100_kit_material_reconcile_aplicar.sql) | 6 |
+| 20261205130000 | [spot_stock_auto_collect_pg_net](migrations/20261205130000_spot_stock_auto_collect_pg_net.sql) | 15 |
+| 20261205151500 | [categoria_squeeze_canetas_metal](migrations/20261205151500_categoria_squeeze_canetas_metal.sql) | 14 |

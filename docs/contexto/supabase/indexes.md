@@ -1057,6 +1057,8 @@ Uso e tamanho em `stats.md`.
 | public.smoke_test_runs | idx_smoke_test_runs_ran_at | btree | ran_at | não | sim |  |
 | public.smoke_test_runs | smoke_test_runs_pkey | btree | id | sim | sim |  |
 | public.spot_health_log | spot_health_log_pkey | btree | id | sim | sim |  |
+| public.spot_stock_collect_log | idx_spot_stock_collect_log_started | btree | started_at | não | sim |  |
+| public.spot_stock_collect_log | spot_stock_collect_log_pkey | btree | id | sim | sim |  |
 | public.spot_typecode_map | spot_typecode_map_pkey | btree | legacy_code | sim | sim |  |
 | public.step_up_audit_log | step_up_audit_log_pkey | btree | id | sim | sim |  |
 | public.step_up_challenges | idx_step_up_challenges_expires | btree | expires_at | não | sim | `(consumed = false)` |
