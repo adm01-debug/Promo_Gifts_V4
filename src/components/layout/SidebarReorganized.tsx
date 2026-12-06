@@ -256,6 +256,13 @@ const navGroups: NavGroup[] = [
     defaultOpen: false,
     items: [
       {
+        icon: Gauge,
+        label: 'Experiência do usuário',
+        href: '/admin/experiencia-usuario',
+        adminOnly: true,
+        tooltip: 'Veja os erros e as páginas lentas que seus clientes enfrentam no site.',
+      },
+      {
         icon: Users,
         label: 'Usuários',
         href: '/admin/usuarios',
