@@ -4,18 +4,19 @@ import { DevRoute } from '@/components/layout/DevRoute';
 import { DeprecatedRoute } from '@/components/layout/DeprecatedRoute';
 import {
   AdminAiUsagePage,
-  AdminClientPerformancePage,
   AdminCadastrosPage,
+  AdminClientPerformancePage,
+  AdminCloudflareImagesPage,
   AdminConexoesPage,
   AdminConexoesStatusPage,
   AdminCrmSellerLinksPage,
   AdminDescontinuadosPage,
   AdminDesignTokensPage,
+  AdminEmbalagensPage,
   AdminExternalDbPage,
   AdminFreteSettingsPage,
   AdminInfraOpsPage,
   AdminLoginAttemptsPage,
-  AdminSessionsPage,
   AdminMigracaoPapeisPage,
   AdminProductFormPage,
   AdminProdutosSemFotoPage,
@@ -25,35 +26,35 @@ import {
   AdminSegurancaAcessoPage,
   AdminSegurancaChavesPage,
   AdminSegurancaPage,
+  AdminSessionsPage,
   AdminTelemetriaPage,
-  EmaHealthPage,
-  AdminV4CallbacksPage,
+  AdminUsoCatalogoPage,
   AdminUsuariosPage,
-  DiscountRequestDetailPage,
+  AdminV4CallbacksPage,
   AdminVideoVariantsPage,
   AdminWorkflowsPage,
+  AuditSuitePage,
   DevChallengeExamplesPage,
+  DiscountRequestDetailPage,
+  EmaHealthPage,
   ExternalDatabaseTest,
+  IntelligenceBadgeSettingsPage,
   KitTemplatesAdminPage,
   KitTemplatesMetricsPage,
+  ObservabilityDashboardPage,
   OwnershipAuditAdminPage,
   PermissionsPage,
   PriceFreshnessSettingsPage,
-  IntelligenceBadgeSettingsPage,
   QAPage,
   RateLimitDashboard,
   RlsDenialsAdminPage,
   RolePermissionsPage,
   RolesPage,
   SellerDiscountLimitsAdminPage,
-  AuditSuitePage,
   SidebarQAPage,
   StorageTestPage,
-  AdminCloudflareImagesPage,
-  AdminEmbalagensPage,
   SystemStatusPage,
   TrendsPage,
-  ObservabilityDashboardPage,
 } from './lazy-pages';
 
 /**
@@ -88,6 +89,7 @@ export const adminRoutes = (
       <Route path="/admin/kit-templates" element={<KitTemplatesAdminPage />} />
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
+      <Route path="/admin/uso-do-catalogo" element={<AdminUsoCatalogoPage />} />
       <Route
         path="/admin/aprovacoes-desconto"
         element={<Navigate to="/admin/usuarios?tab=discounts" replace />}
