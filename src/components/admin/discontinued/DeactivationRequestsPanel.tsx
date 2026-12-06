@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { AlertCircle, Check, CheckCircle2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,7 +39,7 @@ export function DeactivationRequestsPanel() {
       }
     } catch (err) {
       toast.error('Erro ao aprovar', {
-        description: err instanceof Error ? err.message : 'Erro desconhecido.',
+        description: sanitizeError(err),
       });
     } finally {
       setBusyId(null);
@@ -63,7 +64,7 @@ export function DeactivationRequestsPanel() {
       }
     } catch (err) {
       toast.error('Erro ao rejeitar', {
-        description: err instanceof Error ? err.message : 'Erro desconhecido.',
+        description: sanitizeError(err),
       });
     } finally {
       setBusyId(null);

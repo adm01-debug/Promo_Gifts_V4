@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { AlertCircle, Ban, Clock, PackageX } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -62,7 +63,7 @@ export function DiscontinuedTable({ items, isLoading, isError }: Props) {
       }
     } catch (err) {
       toast.error('Erro ao solicitar desativação', {
-        description: err instanceof Error ? err.message : 'Erro desconhecido.',
+        description: sanitizeError(err),
       });
     }
   };
