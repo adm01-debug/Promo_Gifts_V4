@@ -9,6 +9,7 @@ import {
   AdminConexoesPage,
   AdminConexoesStatusPage,
   AdminCrmSellerLinksPage,
+  AdminCurvaAbcPage,
   AdminDesignTokensPage,
   AdminExternalDbPage,
   AdminFreteSettingsPage,
@@ -74,6 +75,7 @@ export const adminRoutes = (
       <Route path="/admin/limites-desconto" element={<SellerDiscountLimitsAdminPage />} />
       <Route path="/admin/rls-denials" element={<RlsDenialsAdminPage />} />
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
+      <Route path="/admin/curva-abc" element={<AdminCurvaAbcPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
