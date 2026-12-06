@@ -122,7 +122,9 @@ export default function AdminProdutosSemFotoPage() {
         <Card data-testid="sem-foto-error">
           <CardContent className="p-6">
             <p className="font-medium">Não foi possível carregar a lista.</p>
-            <p className="mt-1 text-sm text-muted-foreground">{(query.error as Error).message}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {query.error instanceof Error ? query.error.message : 'Erro desconhecido.'}
+            </p>
             <Button className="mt-4" onClick={() => query.refetch()}>
               Tentar de novo
             </Button>
