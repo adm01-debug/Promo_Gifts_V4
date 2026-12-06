@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b74ae1ecd9d54b20696ad458e299d73c96d15ca4",
+  "commit": "16eb605dc8c925ab03d4702514c52b20cd983e10",
   "branch": "main",
-  "data_commit": "2026-12-06T07:01:01Z",
+  "data_commit": "2026-12-06T06:13:55-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "16eb605",
+    "data": "2026-12-06",
+    "assunto": "feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)"
+   },
    {
     "sha": "b74ae1e",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "0154234",
     "data": "2026-12-04",
     "assunto": "fix(db): preflight da 20261204150000 — cabeçalho de rollback e pg_temp no search_path (#4447)"
-   },
-   {
-    "sha": "b589911",
-    "data": "2026-12-04",
-    "assunto": "﻿fix(db): revoga escrita de anon nas 56 tabelas de public (P1 do E22) (#4448)"
    }
   ],
-  "arquivos_mudados_7d": 511,
+  "arquivos_mudados_7d": 518,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -156,11 +156,11 @@
     "mudancas": 116
    },
    {
-    "pasta": "src/components/quotes",
-    "mudancas": 112
+    "pasta": "src/hooks/products",
+    "mudancas": 114
    },
    {
-    "pasta": "src/hooks/products",
+    "pasta": "src/components/quotes",
     "mudancas": 112
    },
    {
@@ -188,11 +188,11 @@
     "mudancas": 82
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 80
+    "pasta": "src/pages/admin",
+    "mudancas": 82
    },
    {
-    "pasta": "src/pages/admin",
+    "pasta": "src/components/ui",
     "mudancas": 80
    }
   ],
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -246,10 +246,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 9
-   },
-   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 9
    },
@@ -258,12 +254,16 @@
     "mudancas": 8
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 8
+   },
+   {
     "arquivo": "docs/pendencias/_ordem.md",
     "mudancas": 7
    },
    {
     "arquivo": ".github/workflows/deploy-gates.yml",
-    "mudancas": 6
+    "mudancas": 5
    },
    {
     "arquivo": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
@@ -282,6 +282,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/ui/FocusTrap.tsx",
     "mudancas": 4
    },
@@ -290,11 +294,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "supabase/functions/_shared/external-fetch.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "tests/p0/rls-data-integrity.test.ts",
+    "arquivo": "src/lib/rbac/route-matrix.ts",
     "mudancas": 4
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11638,
-  "arquivos_codigo": 5814,
-  "linhas_codigo": 1102130,
-  "rotas": 143,
+  "arquivos_total": 11642,
+  "arquivos_codigo": 5818,
+  "linhas_codigo": 1102961,
+  "rotas": 144,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 74,
+  "itens_menu": 75,
   "modulos": 175,
-  "componentes": 1305,
-  "hooks": 659,
+  "componentes": 1306,
+  "hooks": 660,
   "edge_functions": 112,
   "tabelas": 539,
   "migrations": 3197,
   "cron_jobs": 124,
-  "testes": 2787,
+  "testes": 2789,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1584
@@ -1980,7 +1980,7 @@
   },
   "src/components": {
    "arquivos": 1520,
-   "linhas": 297145
+   "linhas": 297152
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 534,
-   "linhas": 96700
+   "arquivos": 536,
+   "linhas": 97083
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2012,7 +2012,7 @@
   },
   "src/lib": {
    "arquivos": 453,
-   "linhas": 71395
+   "linhas": 71406
   },
   "src/logic": {
    "arquivos": 4,
@@ -2023,12 +2023,12 @@
    "linhas": 63
   },
   "src/pages": {
-   "arquivos": 386,
-   "linhas": 88567
+   "arquivos": 388,
+   "linhas": 88992
   },
   "src/routes": {
    "arquivos": 16,
-   "linhas": 1481
+   "linhas": 1486
   },
   "src/services": {
    "arquivos": 40,

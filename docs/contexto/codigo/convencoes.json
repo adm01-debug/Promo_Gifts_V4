@@ -3,17 +3,17 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (116)",
+   "src/pages (117)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
    "src/components (998)",
-   "src/pages (188)",
+   "src/pages (189)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (328)",
+   "src/hooks (329)",
    "recovery/src-legacy (196)",
    "src/components (78)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1113)",
-   "co-localizado (__tests__) (825)",
+   "co-localizado (__tests__) (827)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 52,
  "extensao_componentes": [
-  ".tsx (1305)"
+  ".tsx (1306)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)",
    "feat(bi): inteligencia comercial exibe top clientes e faturamento por segmento (#4483)",
    "fix(db): baselines registram crons e policy da coleta SPOT ja aplicados (#4482)",
    "Estoque XBZ: migration volta a passar no preflight (pg_temp) (#4472)",
-   "docs: recibo de aplicação — 20261111222500 (E15) (#4473)",
-   "fix(migrations-log): recibo E15 de 20261205103000 sobre a main atual (#4476)"
+   "docs: recibo de aplicação — 20261111222500 (E15) (#4473)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

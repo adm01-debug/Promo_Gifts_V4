@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b74ae1ecd9` · branch `main` · 2026-12-06 07:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `16eb605dc8` · branch `main` · 2026-12-06 09:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2003,6 +2003,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ViewMode | grid \| list \| table | `src/hooks/products/useCatalogState.helpers.ts` |
 | SortOption | best-seller-promo \| best-seller-supplier \| color-match \| name \| newest \| price-asc \| price-desc \| stock | `src/hooks/products/useCatalogState.helpers.ts` |
 | EXTERNAL_CATEGORIES_QUERY_KEY | 'external-categories' | `src/hooks/products/useExternalCategoriesQuery.ts` |
+| PACKAGING_COVERAGE_KEY | 'packaging-coverage' | `src/hooks/products/usePackagingCoverage.ts` |
 | TechniquesErrorKind | empty \| network \| rpc \| unknown | `src/hooks/products/useProductCustomizationOptions.ts` |
 | ALLOWED_FRESHNESS_THRESHOLDS | 30, 60, 90 | `src/hooks/products/useProductFreshnessOverride.ts` |
 | ReplenishmentStatus | active \| expired \| expiring_soon | `src/hooks/products/useReplenishments.ts` |
@@ -2166,8 +2167,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CdnVariant | card \| large \| medium \| public \| small \| thumbnail | `src/utils/image-utils.ts` |
 | ESTADOS_BR | 'AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO', | `src/utils/masks.ts` |
 | PriceFreshnessStatus | aging \| fresh \| stale \| unknown | `src/utils/price-freshness.ts` |
-| AppRole | dev \| supervisor \| admin \| agente \| vendedor | `supabase/functions/_shared/authorize.ts` |
-| … +28 linhas — lista completa em `context.json` | | |
+| … +29 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -6007,7 +6007,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_DISPLAY_WINDOW_DAYS` | `30` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_FRESH_DAYS` | `5` | `src/hooks/products/novelty-core.ts` |
-| … +466 linhas — lista completa em `context.json` | | |
+| … +467 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6410,6 +6410,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 50 | `src/hooks/kit-builder/useSimilarKits.ts` |
 | 1 | `src/hooks/mockup/mockupGenerationService.ts` |
 | 0 | `src/hooks/products/useNovelties.helpers.ts` |
+| 50 | `src/hooks/products/usePackagingCoverage.ts` |
 | 3 | `src/hooks/products/useProductInsights.ts` |
 | 20 | `src/hooks/products/useProductRecommendations.ts` |
 | 0 | `src/hooks/products/useProductsColorsBatch.ts` |
@@ -6923,7 +6924,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24587 testes em 2450 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24600 testes em 2452 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7227,7 +7228,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
-| … +2150 linhas — lista completa em `context.json` | | |
+| … +2152 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1305,
+ "total": 1306,
  "orfaos": 150,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -11531,7 +11531,7 @@
     "SidebarReorganized"
    ],
    "export_default": null,
-   "linhas": 695,
+   "linhas": 702,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -16263,7 +16263,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 136,
+   "usado_por": 137,
    "orfao": false
   },
   {
@@ -16883,7 +16883,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 500,
+   "usado_por": 501,
    "orfao": false
   },
   {
@@ -16918,7 +16918,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 672,
+   "usado_por": 673,
    "orfao": false
   },
   {
@@ -16952,7 +16952,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 368,
+   "usado_por": 369,
    "orfao": false
   },
   {
@@ -17301,7 +17301,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 278,
+   "usado_por": 279,
    "orfao": false
   },
   {
@@ -17609,7 +17609,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 200,
+   "usado_por": 201,
    "orfao": false
   },
   {
@@ -17705,7 +17705,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 62,
+   "usado_por": 63,
    "orfao": false
   },
   {
@@ -18342,6 +18342,23 @@
    "linhas": 360,
    "dominio": "pages/admin",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/admin/AdminEmbalagensPage.tsx",
+   "exports": [
+    "AdminEmbalagensPage"
+   ],
+   "export_default": "AdminEmbalagensPage",
+   "linhas": 268,
+   "dominio": "pages/admin",
+   "hooks_locais": [
+    "usePackagingCoverage",
+    "usePackagingGaps"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

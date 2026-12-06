@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 143,
+  "urls": 144,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 74,
-  "lazy": 182
+  "itens_menu": 75,
+  "lazy": 183
  },
  "urls": [
   {
@@ -6088,6 +6088,46 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 15
+  },
+  {
+   "protegida": true,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/embalagens",
+   "componente": "AdminEmbalagensPage",
+   "arquivo": "src/pages/admin/AdminEmbalagensPage.tsx",
+   "definida_em": "src/routes/admin-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useCallback",
+    "useContext",
+    "useEffect",
+    "useId",
+    "useLayoutEffect",
+    "usePackagingCoverage",
+    "usePackagingGaps",
+    "useQuery",
+    "useState",
+    "useTheme"
+   ],
+   "hooks_locais": [
+    "usePackagingCoverage",
+    "usePackagingGaps",
+    "useTheme"
+   ],
+   "tabelas": [
+    "vw_packagings_catalog",
+    "vw_products_packaging_info"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 19
   },
   {
    "protegida": true,
@@ -39117,6 +39157,15 @@
    "resolve_para": null
   },
   {
+   "rotulo": "Embalagens",
+   "destino": "/admin/embalagens",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/AdminEmbalagensPage.tsx"
+  },
+  {
    "rotulo": "Estoque",
    "destino": "/estoque",
    "grupo": null,
@@ -39560,6 +39609,7 @@
   "AdminConexoesStatusPage": "src/pages/admin/AdminConexoesStatusPage.tsx",
   "AdminCrmSellerLinksPage": "src/pages/admin/AdminCrmSellerLinksPage.tsx",
   "AdminDesignTokensPage": "src/pages/admin/AdminDesignTokensPage.tsx",
+  "AdminEmbalagensPage": "src/pages/admin/AdminEmbalagensPage.tsx",
   "AdminExternalDbPage": "src/pages/admin/AdminExternalDbPage.tsx",
   "AdminFreteSettingsPage": "src/pages/admin/AdminFreteSettingsPage.tsx",
   "AdminInfraOpsPage": "src/pages/admin/AdminInfraOpsPage.tsx",

@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5322)",
+   "TypeScript (5326)",
    "SQL (3650)",
    "Markdown (1584)",
    "JavaScript (478)",
@@ -5934,7 +5934,7 @@
    "src/components/layout/ProtectedRoute.tsx",
    "src/components/system/RootInteractivityGuard.tsx"
   ],
-  "rotas_protegidas": 34,
+  "rotas_protegidas": 35,
   "rotas_publicas": [
    "/",
    "/__test/alert-dialog",

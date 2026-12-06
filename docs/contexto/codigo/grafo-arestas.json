@@ -11639,6 +11639,9 @@
    "src/hooks/common/index.ts",
    "src/hooks/products/index.ts"
   ],
+  "src/hooks/products/usePackagingCoverage.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/products/usePrefetchProduct.ts": [
    "src/hooks/products/useProducts.ts",
    "src/lib/query-config.ts"
@@ -13495,6 +13498,16 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx"
+  ],
+  "src/pages/admin/AdminEmbalagensPage.tsx": [
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/products/usePackagingCoverage.ts"
   ],
   "src/pages/admin/AdminExternalDbPage.tsx": [
    "src/components/seo/PageSEO.tsx",
@@ -15628,6 +15641,7 @@
    "src/pages/admin/AdminConexoesStatusPage.tsx",
    "src/pages/admin/AdminCrmSellerLinksPage.tsx",
    "src/pages/admin/AdminDesignTokensPage.tsx",
+   "src/pages/admin/AdminEmbalagensPage.tsx",
    "src/pages/admin/AdminExternalDbPage.tsx",
    "src/pages/admin/AdminFreteSettingsPage.tsx",
    "src/pages/admin/AdminInfraOpsPage.tsx",

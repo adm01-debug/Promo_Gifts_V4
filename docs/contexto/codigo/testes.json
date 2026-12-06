@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2787,
+ "total": 2789,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2009
+  "unit": 2011
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 825
+   "arquivos": 827
   },
   {
    "padrao": "e2e/",
@@ -9240,6 +9240,15 @@
    "casos": 12
   },
   {
+   "arquivo": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+   "tipo": "unit",
+   "linhas": 221,
+   "testa": [
+    "src/hooks/products/usePackagingCoverage.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/hooks/products/__tests__/useProductIntelligenceBadges.stress.test.tsx",
    "tipo": "unit",
    "linhas": 264,
@@ -11500,6 +11509,15 @@
     "src/pages/auth/SSOCallbackPage.tsx"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 157,
+   "testa": [
+    "src/pages/admin/AdminEmbalagensPage.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
@@ -24475,6 +24493,7 @@
   "src/hooks/products/useExternalVariantStock.ts": 1,
   "src/hooks/products/useNovelties.ts": 10,
   "src/hooks/products/useNoveltiesSelectionMode.ts": 1,
+  "src/hooks/products/usePackagingCoverage.ts": 1,
   "src/hooks/products/usePrefetchProduct.ts": 1,
   "src/hooks/products/useProductAnalytics.ts": 1,
   "src/hooks/products/useProductBounds.ts": 1,
@@ -24785,6 +24804,7 @@
   "src/pages/admin/AdminCadastrosPage.tsx": 2,
   "src/pages/admin/AdminConexoesPage.tsx": 2,
   "src/pages/admin/AdminConexoesStatusPage.tsx": 1,
+  "src/pages/admin/AdminEmbalagensPage.tsx": 1,
   "src/pages/admin/AdminFreteSettingsPage.tsx": 1,
   "src/pages/admin/AdminLoginAttemptsPage.tsx": 1,
   "src/pages/admin/AdminProductFormPage.tsx": 1,

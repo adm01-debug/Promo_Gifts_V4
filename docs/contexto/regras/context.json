@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b74ae1ecd9d54b20696ad458e299d73c96d15ca4",
+  "sha": "16eb605dc8c925ab03d4702514c52b20cd983e10",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 07:43 UTC",
-  "files_total": 11570,
-  "code_files": 9463,
-  "code_lines": 1344312
+  "generated_at": "2026-12-06 09:15 UTC",
+  "files_total": 11574,
+  "code_files": 9467,
+  "code_lines": 1345143
  },
  "version": "1.3.2",
- "facts_hash": "2e1a8fd2620955fc",
+ "facts_hash": "5946b2804f8c26a9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3650,
-   ".ts": 3250,
-   ".tsx": 2072,
+   ".ts": 3252,
+   ".tsx": 2074,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -155944,6 +155944,13 @@
     "file": "src/routes/admin-routes.tsx"
    },
    {
+    "path": "/admin/embalagens",
+    "component": "AdminEmbalagensPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/admin-routes.tsx"
+   },
+   {
     "path": "/admin/external-db",
     "component": "AdminExternalDbPage",
     "guard": "",
@@ -160155,6 +160162,14 @@
     "file": "src/hooks/products/useNoveltiesSelectionMode.ts"
    },
    {
+    "name": "usePackagingCoverage",
+    "file": "src/hooks/products/usePackagingCoverage.ts"
+   },
+   {
+    "name": "usePackagingGaps",
+    "file": "src/hooks/products/usePackagingCoverage.ts"
+   },
+   {
     "name": "usePrefetchProduct",
     "file": "src/hooks/products/usePrefetchProduct.ts"
    },
@@ -162210,7 +162225,7 @@
   {
    "module": "src/components",
    "files": 1520,
-   "lines": 297144,
+   "lines": 297151,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162573,8 +162588,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 534,
-   "lines": 96700,
+   "files": 536,
+   "lines": 97083,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162651,7 +162666,9 @@
     "v_stock_velocity_safe",
     "video_variant_links",
     "voice_command_logs",
+    "vw_packagings_catalog",
     "vw_products_min_quantity",
+    "vw_products_packaging_info",
     "workspace_notifications"
    ],
    "exports": [
@@ -162872,7 +162889,7 @@
   {
    "module": "src/lib",
    "files": 454,
-   "lines": 71405,
+   "lines": 71416,
    "tables": [
     "...",
     "categories",
@@ -163081,8 +163098,8 @@
   },
   {
    "module": "src/pages",
-   "files": 386,
-   "lines": 88567,
+   "files": 388,
+   "lines": 88992,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163136,6 +163153,7 @@
     "AdminConexoesStatusPage.tsx: AdminConexoesStatusPage",
     "AdminCrmSellerLinksPage.tsx: AdminCrmSellerLinksPage",
     "AdminDesignTokensPage.tsx: AdminDesignTokensPage",
+    "AdminEmbalagensPage.tsx: AdminEmbalagensPage",
     "AdminExternalDbPage.tsx: AdminExternalDbPage",
     "AdminFreteSettingsPage.tsx: AdminFreteSettingsPage",
     "AdminInfraOpsPage.tsx: AdminInfraOpsPage",
@@ -163150,8 +163168,7 @@
     "AdminSegurancaPage.tsx: AdminSegurancaPage",
     "AdminSessionsPage.tsx: AdminSessionsPage",
     "AdminTelemetriaPage.tsx: AdminTelemetriaPage",
-    "AdminTemasPage.tsx: AdminTemasPage",
-    "AdminUsuariosPage.tsx: AdminUsuariosPage"
+    "AdminTemasPage.tsx: AdminTemasPage"
    ],
    "docs": [
     "Index.tsx: Catálogo de Produtos - Index Page (v3 - refactored)",
@@ -163232,6 +163249,7 @@
     "src/pages/admin/AdminConexoesStatusPage.tsx",
     "src/pages/admin/AdminCrmSellerLinksPage.tsx",
     "src/pages/admin/AdminDesignTokensPage.tsx",
+    "src/pages/admin/AdminEmbalagensPage.tsx",
     "src/pages/admin/AdminExternalDbPage.tsx",
     "src/pages/admin/AdminFreteSettingsPage.tsx",
     "src/pages/admin/AdminInfraOpsPage.tsx",
@@ -163269,6 +163287,7 @@
     "src/pages/admin/StockDashboardPage.tsx",
     "src/pages/admin/StorageTestPage.tsx",
     "src/pages/admin/engraving-schema-diff.ts",
+    "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
     "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
     "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
     "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
@@ -163280,15 +163299,13 @@
     "src/pages/admin/ai-usage/AiSummaryCard.tsx",
     "src/pages/admin/ai-usage/AiTables.tsx",
     "src/pages/admin/ai-usage/MarketIntelInsightsUsagePanel.tsx",
-    "src/pages/admin/ai-usage/__tests__/AiQuotaPerUserPanel.test.tsx",
-    "src/pages/admin/telemetry/TelemetrySkeletons.tsx",
-    "src/pages/admin/telemetry/exportHelpers.ts"
+    "src/pages/admin/ai-usage/__tests__/AiQuotaPerUserPanel.test.tsx"
    ]
   },
   {
    "module": "src/routes",
    "files": 16,
-   "lines": 1481,
+   "lines": 1486,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -167052,9 +167069,19 @@
      "src/hooks/voice/logVoiceCommand.ts"
     ]
    },
+   "vw_packagings_catalog": {
+    "select": [
+     "src/hooks/products/usePackagingCoverage.ts"
+    ]
+   },
    "vw_products_min_quantity": {
     "select": [
      "src/hooks/kit-builder/useKitMinQuantityValidation.ts"
+    ]
+   },
+   "vw_products_packaging_info": {
+    "select": [
+     "src/hooks/products/usePackagingCoverage.ts"
     ]
    },
    "webhook_deliveries": {
@@ -168382,9 +168409,36 @@
     "product_id",
     "video_id"
    ],
+   "vw_packagings_catalog": [
+    "cost_price",
+    "fornecedor",
+    "id",
+    "internal_height_cm",
+    "internal_length_cm",
+    "internal_width_cm",
+    "name",
+    "packaging_material",
+    "qtd_produtos_compativeis",
+    "sku",
+    "weight_g"
+   ],
    "vw_products_min_quantity": [
     "effective_min_quantity",
     "id"
+   ],
+   "vw_products_packaging_info": [
+    "active",
+    "dimensoes",
+    "fornecedor",
+    "height_cm",
+    "id",
+    "length_cm",
+    "name",
+    "qtd_compativeis",
+    "qtd_inclusas",
+    "sku",
+    "weight_g",
+    "width_cm"
    ],
    "webhook_deliveries": [
     "attempt",
@@ -175541,6 +175595,11 @@
     "file": "src/hooks/products/useExternalCategoriesQuery.ts",
     "name": "EXTERNAL_CATEGORIES_QUERY_KEY",
     "values": "'external-categories'"
+   },
+   {
+    "file": "src/hooks/products/usePackagingCoverage.ts",
+    "name": "PACKAGING_COVERAGE_KEY",
+    "values": "'packaging-coverage'"
    },
    {
     "file": "src/hooks/products/useProductCustomizationOptions.ts",
@@ -213622,6 +213681,11 @@
     "value": "50"
    },
    {
+    "file": "src/hooks/products/usePackagingCoverage.ts",
+    "name": "SEM_MEDIDA_FILTER",
+    "value": "'height_cm.is.null,width_cm.is.null,length_cm.is.null'"
+   },
+   {
     "file": "src/hooks/products/usePriceHistory.ts",
     "name": "MAX_POINTS",
     "value": "90"
@@ -224688,6 +224752,12 @@
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
     "value": "dev",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
+    "value": "admin",
     "kind": "escreve"
    },
    {
@@ -264411,6 +264481,34 @@
     "name": "valor desconhecido → no-op (preserva ordem)"
    },
    {
+    "file": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+    "name": "usePackagingCoverage"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+    "name": "monta a cobertura a partir da view e dos quatro totais"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+    "name": "propaga erro de qualquer uma das consultas"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+    "name": "usePackagingGaps"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+    "name": "filtra produtos ativos sem caixa e limita a 50"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+    "name": "aplica a busca por código ou nome quando tem 2+ caracteres"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+    "name": "ignora busca de 1 caractere"
+   },
+   {
     "file": "src/hooks/products/__tests__/useProductIntelligenceBadges.stress.test.tsx",
     "name": "useProductIntelligenceBadges — 500 simulações PRNG"
    },
@@ -277061,6 +277159,30 @@
    {
     "file": "src/pages/__tests__/SimulationPage.blocked.test.tsx",
     "name": "rejeita payload 424 incompleto antes de renderizar o relatório"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+    "name": "AdminEmbalagensPage"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+    "name": "mostra a cobertura apurada e o catálogo de embalagens"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+    "name": "lista produtos sem caixa com link para o cadastro"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+    "name": "repassa a busca para o hook"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+    "name": "mostra vazio quando a busca não acha produto sem caixa"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+    "name": "mostra erro e esqueleto de carregamento"
    },
    {
     "file": "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
@@ -370770,6 +370892,10 @@
    {
     "file": "src/hooks/products/useNovelties.helpers.ts",
     "limit": "0"
+   },
+   {
+    "file": "src/hooks/products/usePackagingCoverage.ts",
+    "limit": "50"
    },
    {
     "file": "src/hooks/products/useProductInsights.ts",
@@ -484063,7 +484189,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 695,
+   "lines": 702,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -505259,6 +505385,92 @@
     "useNoveltiesSelectionMode"
    ]
   },
+  "src/hooks/products/usePackagingCoverage.ts": {
+   "path": "src/hooks/products/usePackagingCoverage.ts",
+   "lines": 162,
+   "exports": [
+    "interface PackagingRow",
+    "interface PackagingCoverage",
+    "interface PackagingGapRow",
+    "const PACKAGING_COVERAGE_KEY",
+    "function usePackagingCoverage",
+    "function usePackagingGaps"
+   ],
+   "tables": [
+    {
+     "table": "vw_packagings_catalog",
+     "op": "select"
+    },
+    {
+     "table": "vw_products_packaging_info",
+     "op": "select"
+    },
+    {
+     "table": "vw_products_packaging_info",
+     "op": "select"
+    },
+    {
+     "table": "vw_products_packaging_info",
+     "op": "select"
+    },
+    {
+     "table": "vw_products_packaging_info",
+     "op": "select"
+    },
+    {
+     "table": "vw_products_packaging_info",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "vw_packagings_catalog": [
+     "cost_price",
+     "fornecedor",
+     "id",
+     "internal_height_cm",
+     "internal_length_cm",
+     "internal_width_cm",
+     "name",
+     "packaging_material",
+     "qtd_produtos_compativeis",
+     "sku",
+     "weight_g"
+    ],
+    "vw_products_packaging_info": [
+     "active",
+     "dimensoes",
+     "fornecedor",
+     "height_cm",
+     "id",
+     "length_cm",
+     "name",
+     "qtd_compativeis",
+     "qtd_inclusas",
+     "sku",
+     "weight_g",
+     "width_cm"
+    ]
+   },
+   "enums": [
+    {
+     "name": "PACKAGING_COVERAGE_KEY",
+     "values": "'packaging-coverage'"
+    }
+   ],
+   "params": [
+    {
+     "name": "SEM_MEDIDA_FILTER",
+     "value": "'height_cm.is.null,width_cm.is.null,length_cm.is.null'"
+    }
+   ],
+   "hooks": [
+    "usePackagingCoverage",
+    "usePackagingGaps"
+   ],
+   "pagination": [
+    "50"
+   ]
+  },
   "src/hooks/products/usePrefetchProduct.ts": {
    "path": "src/hooks/products/usePrefetchProduct.ts",
    "lines": 28,
@@ -507190,6 +507402,23 @@
     "name-asc / name-desc → por product_name (pt-BR)",
     "stock → por stock_quantity desc",
     "valor desconhecido → no-op (preserva ordem)"
+   ]
+  },
+  "src/hooks/products/__tests__/usePackagingCoverage.test.ts": {
+   "path": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+   "lines": 221,
+   "is_test": true,
+   "rule_comments": [
+    "os totais pedem apenas a contagem, sem trazer linhas"
+   ],
+   "tests": [
+    "usePackagingCoverage",
+    "monta a cobertura a partir da view e dos quatro totais",
+    "propaga erro de qualquer uma das consultas",
+    "usePackagingGaps",
+    "filtra produtos ativos sem caixa e limita a 50",
+    "aplica a busca por código ou nome quando tem 2+ caracteres",
+    "ignora busca de 1 caractere"
    ]
   },
   "src/hooks/products/__tests__/useProductIntelligenceBadges.stress.test.tsx": {
@@ -522271,7 +522500,7 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 506,
+   "lines": 517,
    "exports": [
     "type RouteRole",
     "type RouteGuard",
@@ -522499,6 +522728,11 @@
     {
      "field": "role",
      "value": "dev",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "admin",
      "kind": "escreve"
     },
     {
@@ -525325,6 +525559,13 @@
     "function AdminDesignTokensPage"
    ]
   },
+  "src/pages/admin/AdminEmbalagensPage.tsx": {
+   "path": "src/pages/admin/AdminEmbalagensPage.tsx",
+   "lines": 268,
+   "exports": [
+    "function AdminEmbalagensPage"
+   ]
+  },
   "src/pages/admin/AdminExternalDbPage.tsx": {
    "path": "src/pages/admin/AdminExternalDbPage.tsx",
    "lines": 501,
@@ -526226,6 +526467,19 @@
     "function buildMarkdownReport"
    ],
    "doc": "Schema esperado pelo front para as 4 tabelas de Gravação. Usado pela página AdminExternalDbPage para comparar com o schema real retornado pela edge function external-db-inspect (mode: 'columns'). Quando o usuário clica em \"Comparar tipos do front com schema atual\", cada tabela é inspecionada e geram …"
+  },
+  "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx": {
+   "path": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+   "lines": 157,
+   "is_test": true,
+   "tests": [
+    "AdminEmbalagensPage",
+    "mostra a cobertura apurada e o catálogo de embalagens",
+    "lista produtos sem caixa com link para o cadastro",
+    "repassa a busca para o hook",
+    "mostra vazio quando a busca não acha produto sem caixa",
+    "mostra erro e esqueleto de carregamento"
+   ]
   },
   "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx": {
    "path": "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
@@ -533524,7 +533778,7 @@
   },
   "src/routes/admin-routes.tsx": {
    "path": "src/routes/admin-routes.tsx",
-   "lines": 157,
+   "lines": 159,
    "exports": [
     "const adminRoutes"
    ],
@@ -533628,6 +533882,12 @@
     {
      "path": "/admin/kit-templates/metricas",
      "component": "KitTemplatesMetricsPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/admin/embalagens",
+     "component": "AdminEmbalagensPage",
      "guard": "",
      "roles": []
     },
@@ -533944,7 +534204,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 239,
+   "lines": 242,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -533993,6 +534253,7 @@
     "const AdminExternalDbPage",
     "const AdminVideoVariantsPage",
     "const AdminAiUsagePage",
+    "const AdminEmbalagensPage",
     "const KitTemplatesAdminPage",
     "const KitTemplatesMetricsPage",
     "const PriceFreshnessSettingsPage",
@@ -534004,8 +534265,7 @@
     "const AdminConexoesPage",
     "const AdminConexoesStatusPage",
     "const ObservabilityDashboardPage",
-    "const AdminInfraOpsPage",
-    "const AdminRbacRoutesPage"
+    "const AdminInfraOpsPage"
    ],
    "doc": "Centralized lazy-loaded page imports. All page components are loaded via lazyWithRetry for code-splitting and resilient fetch retry on network failures. Organized by area for navigability."
   },
@@ -592793,10 +593053,28 @@
   }
  },
  "git": {
-  "sha": "b74ae1ecd9d54b20696ad458e299d73c96d15ca4",
+  "sha": "16eb605dc8c925ab03d4702514c52b20cd983e10",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "16eb605",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)",
+    "files": [
+     ".file-size-baseline.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
+     "src/hooks/products/usePackagingCoverage.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/pages/admin/AdminEmbalagensPage.tsx",
+     "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
+     "src/routes/admin-routes.tsx",
+     "src/routes/lazy-pages.ts"
+    ]
+   },
    {
     "sha": "b74ae1e",
     "date": "2026-12-06",
@@ -593159,21 +593437,16 @@
      "supabase/rollbacks/20261203190000_rollback.sql",
      "tests/db/quote-status-transitions-guard.test.ts"
     ]
-   },
-   {
-    "sha": "9d5ea95",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(db): registra bloqueador da migration órfã 20261130013904 (orçamento não edita em produção) (#4443)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    20
+    19
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    2
    ],
    [
     ".security/policies-baseline.json",
@@ -593232,23 +593505,19 @@
     2
    ],
    [
-    "src/components/intelligence/SegmentAnalysis.tsx",
+    ".file-size-baseline.json",
     1
    ],
    [
-    "src/components/intelligence/__tests__/TopClientsSegmentAnalysis.test.tsx",
+    "src/components/layout/SidebarReorganized.tsx",
     1
    ],
    [
-    "src/pages/bi/CommercialIntelligencePage.tsx",
+    "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
     1
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
-    1
-   ],
-   [
-    "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
+    "src/hooks/products/usePackagingCoverage.ts",
     1
    ]
   ]
