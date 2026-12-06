@@ -538,12 +538,44 @@ function neutralizarAclDePlataforma(fileName, sql) {
   return sql.replace(caveat.statement, caveat.replacement);
 }
 
+// Migrations de DADOS com conferência de contagem: na produção a conferência
+// protege a aplicação (ex.: "esperava 306 produtos"), mas o shadow do replay só
+// tem o schema, sem linhas, e a conta dá 0 — a migration abortaria e derrubaria o
+// E40 em toda PR até a próxima rotação do baseline. Só a cópia do replay troca a
+// condição da conferência por `false`; o arquivo histórico e a produção mantêm a
+// trava. Fail-closed: exige exatamente 1 ocorrência do trecho.
+const REPLAY_DATA_ASSERTION_CAVEAT = new Map([
+  [
+    '20261205151500_categoria_squeeze_canetas_metal.sql',
+    {
+      statement: 'IF v <> 306 THEN',
+      replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
+    },
+  ],
+]);
+
+function neutralizarConferenciaDeDados(fileName, sql) {
+  const caveat = REPLAY_DATA_ASSERTION_CAVEAT.get(fileName);
+  if (!caveat) return sql;
+  const ocorrencias = sql.split(caveat.statement).length - 1;
+  if (ocorrencias !== 1) {
+    throw new Error(
+      `${fileName}: esperada 1 ocorrencia da conferência de dados; encontrada(s) ${ocorrencias}. ` +
+        'A migration mudou: revise REPLAY_DATA_ASSERTION_CAVEAT antes de replayar.',
+    );
+  }
+  return sql.replace(caveat.statement, caveat.replacement);
+}
+
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = neutralizarAclDePlataforma(fileName, normalizedSql);
+  const replaySql = neutralizarConferenciaDeDados(
+    fileName,
+    neutralizarAclDePlataforma(fileName, normalizedSql),
+  );
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
   if (!rules) return replaySql;
 
