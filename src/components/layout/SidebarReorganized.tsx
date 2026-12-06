@@ -413,6 +413,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Gerencie as imagens do catálogo para uma vitrine sempre rápida e bonita.',
       },
       {
+        icon: Activity,
+        label: 'Saúde do banco',
+        href: '/admin/saude-banco',
+        devOnly: true,
+        tooltip: 'Veja num olhar se o banco está íntegro, com alerta real em vez de verde fixo.',
+      },
+      {
         icon: ShieldCheck,
         label: 'Audit Suite',
         href: '/admin/audit-suite',

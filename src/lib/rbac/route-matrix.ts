@@ -411,6 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
+    path: '/admin/saude-banco',
+    label: 'Saúde do banco',
+    guard: 'DevRoute',
+    role: 'dev',
+    mfaAal2: true,
+    rlsHelper: 'fn_system_health_overview (RPC SECURITY DEFINER, admin+)',
+    category: 'audit',
+    notes: 'checks estruturais apurados no banco; expõe summary_error quando o resumo falha.',
+  },
+  {
     path: '/admin/workflows',
     label: 'Workflows IA',
     guard: 'DevRoute',

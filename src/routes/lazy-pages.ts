@@ -151,6 +151,9 @@ export const StorageTestPage = lazyWithRetry(() => import('@/pages/admin/Storage
 export const AdminCloudflareImagesPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCloudflareImagesPage'),
 );
+export const AdminSaudeBancoPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminSaudeBancoPage'),
+);
 
 // ─────────────────────────────────────────────────────────────────
 // Tools
