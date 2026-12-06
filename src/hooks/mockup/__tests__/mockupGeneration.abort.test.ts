@@ -76,7 +76,8 @@ vi.mock('sonner', () => ({
 }));
 // Upload da logo: o stub do client não tem `storage`, então o upload real quebrava a gravação.
 vi.mock('@/lib/mockup-storage', () => ({
-  uploadLogoToStorage: vi.fn(() => Promise.resolve('https://cdn.example.com/logo.png')),
+  uploadLogoToStorage: vi.fn(() => Promise.resolve('u/logos/logo.png')),
+  getMockupAssetSignedUrl: vi.fn(() => Promise.resolve('https://cdn.example.com/logo.png')),
   downloadImageAsPdfFromUrl: vi.fn(() => Promise.resolve(undefined)),
 }));
 

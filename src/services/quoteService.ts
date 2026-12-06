@@ -120,7 +120,7 @@ export const quoteService = {
       try {
         const { data: prodCats } = await supabase
           .from('products')
-          .select('id, category_id, category_name')
+          .select('id, category_id, category_name, cost_price')
           .in('id', productIds);
         if (prodCats) {
           const catById = new Map(
@@ -129,6 +129,7 @@ export const quoteService = {
               {
                 cid: (p as { category_id?: string | null }).category_id ?? null,
                 cname: (p as { category_name?: string | null }).category_name ?? null,
+                cost: Number((p as { cost_price?: number | null }).cost_price) || 0,
               },
             ]),
           );
@@ -139,6 +140,8 @@ export const quoteService = {
               it.product_category_id = c.cid;
               it.product_category_name = c.cname;
             }
+            // Custo do produto também é runtime-only: vem do catálogo, não de quote_items.
+            if (c && c.cost > 0) it.product_cost = c.cost;
           }
         }
       } catch (err) {

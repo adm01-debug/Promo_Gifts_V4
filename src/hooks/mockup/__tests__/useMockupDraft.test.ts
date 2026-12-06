@@ -63,7 +63,11 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 const { mockUploadLogo } = vi.hoisted(() => ({ mockUploadLogo: vi.fn() }));
-vi.mock('@/lib/mockup-storage', () => ({ uploadLogoToStorage: mockUploadLogo }));
+vi.mock('@/lib/mockup-storage', () => ({
+  uploadLogoToStorage: mockUploadLogo,
+  // O hook assina o caminho devolvido pelo upload para exibir a logo.
+  getMockupAssetSignedUrl: (path: string | null) => Promise.resolve(path),
+}));
 
 vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn() },

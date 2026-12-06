@@ -1456,6 +1456,88 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_workflow_runs: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          duration_ms: number | null
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          input_text: string
+          output_text: string | null
+          status: string
+          step_results: Json
+          triggered_by: string | null
+          workflow_id: string
+        }
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          duration_ms?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          input_text?: string
+          output_text?: string | null
+          status?: string
+          step_results?: Json
+          triggered_by?: string | null
+          workflow_id: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          duration_ms?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          input_text?: string
+          output_text?: string | null
+          status?: string
+          step_results?: Json
+          triggered_by?: string | null
+          workflow_id?: string
+        }
+        Relationships: []
+      }
+      ai_workflows: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          description: string
+          id: string
+          name: string
+          status: string
+          steps: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          name?: string
+          status?: string
+          steps?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          name?: string
+          status?: string
+          steps?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       analytics_events: {
         Row: {
           created_at: string | null
@@ -34743,6 +34825,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           avatar_url: string | null
           bitrix_id: number | null
           created_at: string
@@ -34760,6 +34843,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          avatar_path?: string | null
           avatar_url?: string | null
           bitrix_id?: number | null
           created_at?: string
@@ -34777,6 +34861,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          avatar_path?: string | null
           avatar_url?: string | null
           bitrix_id?: number | null
           created_at?: string

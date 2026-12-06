@@ -57,7 +57,11 @@ vi.mock('@/integrations/supabase/client', () => {
 });
 
 vi.mock('@/lib/mockup-storage', () => ({
-  uploadLogoToStorage: vi.fn(() => 'https://storage/uploaded-logo.png'),
+  // Upload devolve o CAMINHO no bucket privado (20261206080000).
+  uploadLogoToStorage: vi.fn(() => 'u/logos/uploaded-logo.png'),
+  getMockupAssetSignedUrl: vi.fn(async (path: string) =>
+    ['https://storage/signed', path].join('/'),
+  ),
   downloadImageAsPdfFromUrl: vi.fn(async () => {}),
 }));
 
@@ -224,7 +228,9 @@ describe('saveMockupToDb', () => {
 
     expect(recordId).toBe('rec-2');
     expect(uploadLogoToStorage).toHaveBeenCalledTimes(1);
-    expect(captured.insert!.logo_url).toBe('https://storage/uploaded-logo.png');
+    // Logo gravada: caminho na coluna dedicada + URL assinada na coluna legada.
+    expect(captured.insert!.logo_asset_path).toBe('u/logos/uploaded-logo.png');
+    expect(captured.insert!.logo_url).toBe('https://storage/signed/u/logos/uploaded-logo.png');
     expect(captured.insert!.product_id).toBeNull();
   });
 

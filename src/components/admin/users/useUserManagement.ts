@@ -4,6 +4,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { type AppRole, type UserWithRole } from './types';
 import { isDuplicateAccountError } from '@/lib/auth/is-duplicate-account-error';
+import {
+  AVATARS_BUCKET,
+  DEFAULT_SIGNED_URL_TTL_SECONDS,
+  resolveStorageAssetUrl,
+} from '@/lib/storage-assets';
 
 const HAS_UPPERCASE_RE = /[A-Z]/;
 const HAS_LOWERCASE_RE = /[a-z]/;
@@ -22,6 +27,7 @@ type ProfileWithRoles = {
   full_name: string | null;
   email: string | null;
   avatar_url: string | null;
+  avatar_path?: string | null;
   is_active: boolean | null;
   created_at: string;
   user_roles: { role: string }[] | null;
@@ -40,7 +46,7 @@ export function useUserManagement() {
       // reconhecido pelos tipos gerados — que causava TS2589 (instanciação
       // profunda). `.returns<T>()` fornece a forma final do resultado.
       const selectCols =
-        'id, user_id, full_name, email, avatar_url, is_active, created_at, user_roles(role)';
+        'id, user_id, full_name, email, avatar_url, avatar_path, is_active, created_at, user_roles(role)';
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select(selectCols)
@@ -62,6 +68,7 @@ export function useUserManagement() {
             full_name: profile.full_name,
             email: profile.email,
             avatar_url: profile.avatar_url,
+            avatar_path: profile.avatar_path ?? null,
             role: (primaryRole as AppRole) || 'vendedor',
             created_at: profile.created_at,
             is_active: profile.is_active,
@@ -221,20 +228,33 @@ export function useUserManagement() {
       const ext = file.name.split('.').pop();
       const filePath = `${userId}/avatar.${ext}`;
       const { error: uploadError } = await supabase.storage
-        .from('avatars')
+        .from(AVATARS_BUCKET)
         .upload(filePath, file, { upsert: true });
       if (uploadError) throw uploadError;
-      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(filePath);
-      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+      // Bucket privado: guarda o caminho e assina a URL (1h) para exibir agora.
+      const publicUrl = await resolveStorageAssetUrl(
+        { path: filePath },
+        AVATARS_BUCKET,
+        DEFAULT_SIGNED_URL_TTL_SECONDS,
+      );
       // BUG-AVATAR-UPDATE-SILENT-FAIL FIX: bare await swallowed RLS errors.
       const { data: profileData, error: profileErr } = await supabase.functions.invoke(
         'manage-users',
-        { body: { action: 'update_profile', user_id: userId, avatar_url: publicUrl } },
+        {
+          body: {
+            action: 'update_profile',
+            user_id: userId,
+            avatar_url: publicUrl,
+            avatar_path: filePath,
+          },
+        },
       );
       if (profileErr) throw profileErr;
       if (profileData?.error) throw new Error(profileData.error);
       setUsers((prev) =>
-        prev.map((u) => (u.user_id === userId ? { ...u, avatar_url: publicUrl } : u)),
+        prev.map((u) =>
+          u.user_id === userId ? { ...u, avatar_url: publicUrl, avatar_path: filePath } : u,
+        ),
       );
       toast.success('Foto atualizada com sucesso');
       return publicUrl;
@@ -252,7 +272,7 @@ export function useUserManagement() {
       // BUG-AVATAR-REMOVE-SILENT-FAIL FIX: bare await swallowed RLS errors.
       const { data: removeData, error: invokeErr } = await supabase.functions.invoke(
         'manage-users',
-        { body: { action: 'update_profile', user_id: userId, avatar_url: null } },
+        { body: { action: 'update_profile', user_id: userId, avatar_url: null, avatar_path: null } },
       );
       const removeErr = invokeErr ?? (removeData?.error ? new Error(removeData.error) : null);
       if (removeErr) {
@@ -260,7 +280,9 @@ export function useUserManagement() {
         toast.error('Erro ao remover foto');
         return false;
       }
-      setUsers((prev) => prev.map((u) => (u.user_id === userId ? { ...u, avatar_url: null } : u)));
+      setUsers((prev) => prev.map((u) =>
+          u.user_id === userId ? { ...u, avatar_url: null, avatar_path: null } : u,
+        ));
       toast.success('Foto removida');
       return true;
     } catch {

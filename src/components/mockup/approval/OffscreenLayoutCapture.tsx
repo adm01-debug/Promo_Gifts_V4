@@ -132,11 +132,17 @@ export function OffscreenLayoutCapture({
           return;
         }
 
-        const { data: urlData } = supabase.storage.from('mockup-assets').getPublicUrl(storagePath);
+        // Bucket privado (20261206080000): o caminho vai para `layout_asset_path`
+        // (fonte da verdade) e `layout_url` recebe uma URL assinada de 7 dias só
+        // para os registros antigos e telas legadas continuarem abrindo.
+        const { data: urlData } = await supabase.storage
+          .from('mockup-assets')
+          .createSignedUrl(storagePath, 60 * 60 * 24 * 7);
+        const signedLayoutUrl = urlData?.signedUrl ?? null;
 
         // Update DB record
         const { error: updateError } = await untypedFrom('generated_mockups')
-          .update({ layout_url: urlData.publicUrl })
+          .update({ layout_url: signedLayoutUrl, layout_asset_path: storagePath })
           .eq('id', currentRecordId);
 
         if (updateError) {
