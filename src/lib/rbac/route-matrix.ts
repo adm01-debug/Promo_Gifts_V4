@@ -422,6 +422,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
   },
   {
+    path: '/admin/saude-banco',
+    label: 'Saúde do banco',
+    guard: 'DevRoute',
+    role: 'dev',
+    mfaAal2: true,
+    rlsHelper: 'fn_system_health_overview (RPC SECURITY DEFINER, admin+)',
+    category: 'audit',
+    notes: 'checks estruturais apurados no banco; expõe summary_error quando o resumo falha.',
+  },
+  {
     path: '/admin/workflows',
     label: 'Workflows IA',
     guard: 'DevRoute',
