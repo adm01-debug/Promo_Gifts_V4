@@ -312,3 +312,7 @@ export const AdminSaudeFiscalPage = lazyWithRetry(
 export const AdminPromessasFornecedorPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPromessasFornecedorPage'),
 );
+
+export const AdminFilaImagensAsiaPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
+);
