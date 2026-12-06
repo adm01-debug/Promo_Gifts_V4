@@ -259,6 +259,7 @@
     "fn_save_ai_enrichment_results",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_abc_curve",
     "get_app_health_summary",
     "get_auto_test_job_status",
     "get_bundle_suggestions",
