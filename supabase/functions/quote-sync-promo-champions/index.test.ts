@@ -15,7 +15,7 @@ import {
 
 const SECRET = "test-secret-super-long-do-not-use-in-prod-1234567890";
 const CHAMPIONS_URL =
-  "https://rapjswienfhkobhlamxb.supabase.co/functions/v1/receive-quote-sync";
+  "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-sync";
 const SELLER_ID = "00000000-0000-0000-0000-000000000001";
 const OTHER_SELLER_ID = "99999999-9999-9999-9999-999999999999";
 const QUOTE_ID = "11111111-2222-3333-4444-555555555555";

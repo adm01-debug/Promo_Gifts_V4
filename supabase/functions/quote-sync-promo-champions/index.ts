@@ -1,8 +1,9 @@
 // quote-sync-promo-champions: proxy fino chamado pelo frontend.
 // - Valida JWT do vendedor
 // - Assina o payload com PROMO_CHAMPIONS_WEBHOOK_SECRET (HMAC-SHA256)
-// - POSTa direto em receive-quote-sync do Promo Champions
-//   (ref do projeto Champions: rapjswienfhkobhlamxb)
+// - POSTa em receive-quote-sync do Promo Champions
+//   (origem: PROMO_CHAMPIONS_RECEIVE_QUOTE_SYNC_URL no cofre; o projeto do CRM
+//    trocou de ref e a URL fixa antiga deixou de resolver no DNS)
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { z } from "npm:zod@3.23.8";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
@@ -12,8 +13,11 @@ import { resolveCredential } from "../_shared/credentials.ts";
 const cors = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 const baseLog = createStructuredLogger({ fn: "quote-sync-promo-champions", requestId: crypto.randomUUID() });
 
-const CHAMPIONS_URL =
-  "https://rapjswienfhkobhlamxb.supabase.co/functions/v1/receive-quote-sync";
+// Ref vigente do Promo Champions: usyxfpqlsspldubptrdl (a antiga
+// rapjswienfhkobhlamxb nao resolve mais no DNS). A URL fica no cofre para
+// sobreviver a proxima troca sem depender de deploy.
+const CHAMPIONS_URL_FALLBACK =
+  "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-sync";
 
 const Body = z.object({
   quote_id: z.string().uuid(),
@@ -68,6 +72,11 @@ export async function handler(req: Request): Promise<Response> {
       503,
     );
   }
+
+  const { value: configuredUrl } = await resolveCredential(
+    "PROMO_CHAMPIONS_RECEIVE_QUOTE_SYNC_URL",
+  );
+  const championsUrl = configuredUrl?.trim() || CHAMPIONS_URL_FALLBACK;
 
   // Ownership check: buscar o quote com service_role e validar seller_id.
   // JWT já foi validado acima (claims.claims.sub = auth.uid do vendedor).
@@ -230,7 +239,7 @@ export async function handler(req: Request): Promise<Response> {
   const startedAt = Date.now();
   let resp: Response;
   try {
-    resp = await fetch(CHAMPIONS_URL, {
+    resp = await fetch(championsUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
