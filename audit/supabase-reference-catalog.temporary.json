@@ -255,6 +255,7 @@
     "fn_get_stock_notification_counts",
     "fn_get_stockout_alerts",
     "fn_global_search",
+    "fn_products_quality_dashboard",
     "fn_run_and_persist_smoke_tests",
     "fn_rupture_health_check",
     "fn_rupture_quick_stats",
