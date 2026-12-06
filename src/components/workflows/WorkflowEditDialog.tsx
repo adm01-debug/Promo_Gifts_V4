@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Settings2 } from 'lucide-react';
 import { STEP_TYPES, AI_MODELS } from './workflowConstants';
-import type { WorkflowStep } from './WorkflowCanvas';
+import type { WorkflowStep } from './workflowModel';
 
 interface WorkflowEditDialogProps {
   step: WorkflowStep | null;
