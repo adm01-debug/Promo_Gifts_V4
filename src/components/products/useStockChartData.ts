@@ -1,6 +1,8 @@
 /**
  * Business logic hook for StockHistoryChart.
- * Extracts data fetching, mock data generation, and derived insights.
+ * Extracts data fetching and derived insights. Never fabricates data: when a
+ * product has no history the consumers receive empty series and must render
+ * an explicit empty state.
  */
 import { useMemo, useState } from 'react';
 import {
@@ -18,15 +20,10 @@ import { useSupplierNames } from '@/hooks/products/useSupplierNames';
 import {
   safeVelocityTrend,
   safeNumber,
-  generateMockStockData,
-  generateMockVelocities,
-  generateMockIntelligence,
-  generateMockSupplierNames,
   formatVelocityTrendCommercial,
   safeParseDateForChart,
   isRealIntelligence,
   safePriceChanges,
-  type MockIntelligenceData,
 } from '@/lib/stock-chart-utils';
 
 export function useStockChartData(productId: string) {
@@ -56,25 +53,14 @@ export function useStockChartData(productId: string) {
 
   const hasData = !!summaries?.length;
   const hasError = !!(summaryError || velocityError || intelligenceError);
-  const isDemo = !hasData && !hasError;
-
-  // Mock data
-  const mockVelocities = useMemo(() => generateMockVelocities(productId), [productId]);
-  const mockIntel = useMemo(() => generateMockIntelligence(productId), [productId]);
-  const mockSupplierNames = useMemo(() => generateMockSupplierNames(productId), [productId]);
 
   // Supplier names
   const supplierIds = useMemo(
-    () =>
-      hasData
-        ? extractUniqueSupplierIds(summaries ?? [])
-        : isDemo
-          ? mockVelocities.map((v) => v.supplier_id)
-          : [],
-    [summaries, hasData, isDemo, mockVelocities],
+    () => (hasData ? extractUniqueSupplierIds(summaries ?? []) : []),
+    [summaries, hasData],
   );
-  const { data: realSupplierNamesMap } = useSupplierNames(hasData ? supplierIds : []);
-  const supplierNamesMap = hasData ? realSupplierNamesMap : isDemo ? mockSupplierNames : undefined;
+  const { data: realSupplierNamesMap } = useSupplierNames(supplierIds);
+  const supplierNamesMap = hasData ? realSupplierNamesMap : undefined;
 
   const supplierOptions = useMemo(() => {
     if (supplierIds.length <= 1) return [];
@@ -85,10 +71,8 @@ export function useStockChartData(productId: string) {
   }, [supplierIds, supplierNamesMap]);
 
   // Chart data
-  const mockChartData = useMemo(() => generateMockStockData(productId, days), [days, productId]);
-
   const chartData = useMemo(() => {
-    if (!hasData) return mockChartData;
+    if (!hasData) return [];
     const supplierId = selectedSupplier === 'all' ? undefined : selectedSupplier;
     const aggregated = aggregateDailySummaryByDate(summaries ?? [], supplierId);
     // BUG-CHART-CUTOFF: new Date('YYYY-MM-DD') is parsed as UTC midnight; comparing
@@ -118,14 +102,11 @@ export function useStockChartData(productId: string) {
         if (parsed) acc.push({ ...d, ...parsed });
         return acc;
       }, []);
-  }, [summaries, days, hasData, mockChartData, selectedSupplier]);
+  }, [summaries, days, hasData, selectedSupplier]);
 
   // Effective data
-  const effectiveIntelligence = intelligence ?? (isDemo ? mockIntel : null);
-  const effectiveVelocities = useMemo(
-    () => (velocity?.length ? velocity : isDemo ? mockVelocities : []),
-    [velocity, isDemo, mockVelocities],
-  );
+  const effectiveIntelligence = intelligence ?? null;
+  const effectiveVelocities = useMemo(() => velocity ?? [], [velocity]);
 
   const bestVelocity = useMemo(() => {
     if (effectiveVelocities.length) {
@@ -149,15 +130,7 @@ export function useStockChartData(productId: string) {
     if (isRealIntelligence(effectiveIntelligence)) {
       return getActiveFlags(effectiveIntelligence);
     }
-    const mock = effectiveIntelligence as MockIntelligenceData;
-    const result: IntelligenceFlag[] = [];
-    if (mock.is_hot_product) result.push('hot-product');
-    if (mock.is_stockout_risk) result.push('stockout-risk');
-    if (mock.is_stagnant) result.push('stagnant');
-    if (mock.is_negotiation_opportunity) result.push('negotiation-opportunity');
-    if (mock.has_frequent_restock) result.push('frequent-restock');
-    if (mock.abc_classification === 'A') result.push('class-a');
-    return result;
+    return [] as IntelligenceFlag[];
   }, [effectiveIntelligence]);
 
   // Derived commercial insights
@@ -217,7 +190,6 @@ export function useStockChartData(productId: string) {
     loadingSummary,
     hasData,
     hasError,
-    isDemo,
 
     // Data
     chartData,

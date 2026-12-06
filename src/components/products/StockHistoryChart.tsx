@@ -62,7 +62,6 @@ export function StockHistoryChart({ productId }: StockHistoryChartProps) {
     loadingSummary,
     hasData,
     hasError,
-    isDemo,
     chartData,
     effectiveIntelligence,
     effectiveVelocities,
@@ -113,6 +112,21 @@ export function StockHistoryChart({ productId }: StockHistoryChartProps) {
     );
   }
 
+  if (!hasData) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+          <Target className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+          <p className="text-sm font-medium">Sem histórico de estoque para este produto</p>
+          <p className="max-w-sm text-xs text-muted-foreground">
+            A inteligência de mercado aparece depois que o produto tiver movimentação de estoque
+            registrada.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -124,11 +138,6 @@ export function StockHistoryChart({ productId }: StockHistoryChartProps) {
             </CardTitle>
             <CardDescription className="mt-1">
               Como o mercado está comprando este produto · {days} dias
-              {isDemo && (
-                <Badge variant="outline" className="ml-2 px-1.5 py-0 text-[10px]">
-                  dados simulados (sem histórico)
-                </Badge>
-              )}
               {hasError && hasData && (
                 <Badge
                   variant="outline"
@@ -421,7 +430,6 @@ export function StockHistoryChart({ productId }: StockHistoryChartProps) {
               <span>
                 Fornecedor alterou preço {priceChanges}x nos últimos 30 dias —
                 <span className="font-medium text-foreground"> trave seu custo ao cotar</span>
-                {isDemo && ' (demo)'}
               </span>
             </div>
           )}

@@ -1,13 +1,11 @@
 /**
  * Unit tests for pure helpers in src/lib/stock-chart-utils.ts
  *
- * seededRandom, hashCode, safeVelocityTrend, safeNumber,
+ * safeVelocityTrend, safeNumber,
  * safePriceChanges, formatVelocityTrendOperational, formatVelocityTrendCommercial
  */
 import { describe, it, expect } from 'vitest';
 import {
-  seededRandom,
-  hashCode,
   safeVelocityTrend,
   safeNumber,
   safePriceChanges,
@@ -16,65 +14,6 @@ import {
 } from '@/lib/stock-chart-utils';
 
 // ============================================
-// seededRandom
-// ============================================
-
-describe('seededRandom', () => {
-  it('returns a value in [0, 1)', () => {
-    for (let i = 0; i < 20; i++) {
-      const v = seededRandom(i);
-      expect(v).toBeGreaterThanOrEqual(0);
-      expect(v).toBeLessThan(1);
-    }
-  });
-
-  it('is deterministic: same seed produces same result', () => {
-    expect(seededRandom(42)).toBe(seededRandom(42));
-    expect(seededRandom(0)).toBe(seededRandom(0));
-  });
-
-  it('different seeds produce different results (most of the time)', () => {
-    const values = new Set([seededRandom(1), seededRandom(2), seededRandom(3)]);
-    expect(values.size).toBeGreaterThan(1);
-  });
-});
-
-// ============================================
-// hashCode
-// ============================================
-
-describe('hashCode', () => {
-  it('returns 0 for empty string', () => {
-    expect(hashCode('')).toBe(0);
-  });
-
-  it('returns a non-negative integer', () => {
-    expect(hashCode('hello')).toBeGreaterThanOrEqual(0);
-    expect(hashCode('abc123')).toBeGreaterThanOrEqual(0);
-  });
-
-  it('is deterministic for the same input', () => {
-    expect(hashCode('test')).toBe(hashCode('test'));
-    expect(hashCode('promo-brindes')).toBe(hashCode('promo-brindes'));
-  });
-
-  it('produces different values for different strings', () => {
-    const h1 = hashCode('product-1');
-    const h2 = hashCode('product-2');
-    expect(h1).not.toBe(h2);
-  });
-
-  it('handles UUID-like strings', () => {
-    const uuid = 'a3bb189e-8bf9-3888-9f83-77b2bcf6e3fb';
-    expect(hashCode(uuid)).toBeGreaterThanOrEqual(0);
-    expect(Number.isInteger(hashCode(uuid))).toBe(true);
-  });
-});
-
-// ============================================
-// safeVelocityTrend
-// ============================================
-
 describe('safeVelocityTrend', () => {
   it('returns null for null', () => {
     expect(safeVelocityTrend(null)).toBeNull();

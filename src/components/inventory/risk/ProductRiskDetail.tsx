@@ -45,15 +45,11 @@ import {
 import {
   safeVelocityTrend,
   safeNumber,
-  generateMockStockData,
-  generateMockVelocity,
-  generateMockIntelligence,
   formatVelocityTrendOperational,
   safeParseDateForChart,
   isRealIntelligence,
   OPERATIONAL_FLAG_CONFIG,
   safePriceChanges,
-  type MockIntelligenceData,
 } from '@/lib/stock-chart-utils';
 import { RiskKpi } from './RiskKpi';
 import { RiskTooltip } from './RiskTooltip';
@@ -88,7 +84,6 @@ export function ProductRiskDetail({ productId, productName }: ProductRiskDetailP
 
   const hasData = !!summaries?.length;
   const hasError = !!(summaryError || velocityError || intelligenceError);
-  const isDemo = !hasData && !hasError;
 
   const handleRetry = () => {
     refetchSummary();
@@ -96,13 +91,9 @@ export function ProductRiskDetail({ productId, productName }: ProductRiskDetailP
     refetchIntelligence();
   };
 
-  const mockVelocity = useMemo(() => generateMockVelocity(productId), [productId]);
-  const mockIntel = useMemo(() => generateMockIntelligence(productId), [productId]);
-  const mockChartData = useMemo(() => generateMockStockData(productId, days), [days, productId]);
-
   // #10 fix: correct type for reduce — use union type instead of intersection
   const chartData = useMemo(() => {
-    if (!hasData) return mockChartData;
+    if (!hasData) return [];
     const aggregated = aggregateDailySummaryByDate(summaries ?? []);
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - days);
@@ -124,10 +115,9 @@ export function ProductRiskDetail({ productId, productName }: ProductRiskDetailP
         if (parsed) acc.push({ ...d, ...parsed });
         return acc;
       }, []);
-  }, [summaries, days, hasData, mockChartData]);
+  }, [summaries, days, hasData]);
 
-  // #9 fix: use mockIntel in demo mode (was `intelligence ?? null`)
-  const effectiveIntelligence = intelligence ?? (isDemo ? mockIntel : null);
+  const effectiveIntelligence = intelligence ?? null;
 
   const bestVelocity = velocity?.length
     ? velocity.reduce(
@@ -135,26 +125,14 @@ export function ProductRiskDetail({ productId, productName }: ProductRiskDetailP
           v.avg_daily_depletion_7d > (best?.avg_daily_depletion_7d ?? 0) ? v : best,
         velocity[0],
       )
-    : isDemo
-      ? mockVelocity
-      : null;
+    : null;
 
-  // #9 fix: derive flags from mock data too (was returning [] for non-real)
   const flags = useMemo(() => {
     if (!effectiveIntelligence) return [];
     if (isRealIntelligence(effectiveIntelligence)) {
       return getActiveFlags(effectiveIntelligence);
     }
-    // For mock data, manually derive flags
-    const mock = effectiveIntelligence as MockIntelligenceData;
-    const result: IntelligenceFlag[] = [];
-    if (mock.is_hot_product) result.push('hot-product');
-    if (mock.is_stockout_risk) result.push('stockout-risk');
-    if (mock.is_stagnant) result.push('stagnant');
-    if (mock.is_negotiation_opportunity) result.push('negotiation-opportunity');
-    if (mock.has_frequent_restock) result.push('frequent-restock');
-    if (mock.abc_classification === 'A') result.push('class-a');
-    return result;
+    return [] as IntelligenceFlag[];
   }, [effectiveIntelligence]);
 
   if (isLoading) {
@@ -185,6 +163,18 @@ export function ProductRiskDetail({ productId, productName }: ProductRiskDetailP
     );
   }
 
+  if (!hasData) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+        <AlertCircle className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+        <p className="text-sm font-medium">Sem histórico de estoque</p>
+        <p className="max-w-[250px] text-xs text-muted-foreground">
+          O risco deste produto aparece depois que houver movimentação de estoque registrada.
+        </p>
+      </div>
+    );
+  }
+
   const daysToStockout = bestVelocity?.days_to_stockout ?? null;
   const isUrgent = daysToStockout !== null && Number.isFinite(daysToStockout) && daysToStockout < 7;
   const isWarning =
@@ -202,11 +192,6 @@ export function ProductRiskDetail({ productId, productName }: ProductRiskDetailP
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <h4 className="truncate text-sm font-semibold">{productName || productId}</h4>
-          {isDemo && (
-            <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[10px]">
-              dados simulados (sem histórico)
-            </Badge>
-          )}
           {hasError && hasData && (
             <Badge
               variant="outline"
