@@ -60,6 +60,7 @@ import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
 import { BundleSuggestionCard } from '@/components/cart/BundleSuggestionCard';
+import { ProductIntelligence } from '@/components/products/ProductIntelligence';
 import { useSellerCartContext } from '@/contexts/SellerCartContext';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
@@ -441,6 +442,14 @@ export default function ProductDetail() {
             />
           </Suspense>
         </div>
+
+        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+          <ProductIntelligence
+            productId={product.id}
+            productSku={product.sku}
+            productName={product.name}
+          />
+        </Suspense>
 
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
 

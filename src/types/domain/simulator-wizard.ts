@@ -243,6 +243,9 @@ export interface SimulatorWizardState {
   comparisonResults: TechniqueComparisonResult[];
   selectedComparison: TechniqueComparisonResult | null;
 
+  /** Cliente da empresa selecionado para o comparativo (opcional). */
+  clientCompanyId: string | null;
+
   // UI State
   isCalculating: boolean;
   error: string | null;
@@ -253,40 +256,20 @@ export interface SimulatorWizardState {
 // ============================================
 
 export type WizardAction =
-  | {
+  {
       type: 'DUPLICATE_PERSONALIZATION';
       payload: { sourceId: string; targetLocation: EngravingLocation };
-    }
-  | {
+    } | {
       type: 'LOAD_DRAFT';
       payload: { product: SelectedProduct; quantity: number; personalizations: Personalization[] };
-    }
-  | {
+    } | {
       type: 'RECALC_PERSONALIZATION_PRICING';
       payload: {
         personalizationId: string;
         pricing: Personalization['pricing'];
         quantity: number;
       };
-    }
-  | { type: 'ADD_PERSONALIZATION'; payload: Personalization }
-  | { type: 'CANCEL_PERSONALIZATION' }
-  | { type: 'EDIT_PERSONALIZATION'; payload: number }
-  | { type: 'REMOVE_ALL_PERSONALIZATIONS' }
-  | { type: 'REMOVE_PERSONALIZATION'; payload: string }
-  | { type: 'RESET_WIZARD' }
-  | { type: 'SELECT_COMPARISON'; payload: TechniqueComparisonResult | null }
-  | { type: 'SELECT_LOCATION'; payload: EngravingLocation | null }
-  | { type: 'SELECT_PRODUCT'; payload: SelectedProduct | null }
-  | { type: 'SET_AVAILABLE_LOCATIONS'; payload: EngravingLocation[] }
-  | { type: 'SET_CALCULATING'; payload: boolean }
-  | { type: 'SET_COMPARISON_RESULTS'; payload: TechniqueComparisonResult[] }
-  | { type: 'SET_ERROR'; payload: string | null }
-  | { type: 'SET_QUANTITY'; payload: number }
-  | { type: 'SET_STEP'; payload: WizardStep }
-  | { type: 'START_NEW_PERSONALIZATION' }
-  | { type: 'UPDATE_PERSONALIZATION'; payload: { index: number; personalization: Personalization } }
-  | { type: 'UPDATE_SPECS'; payload: Partial<EngravingSpecs> };
+    } | { type: 'ADD_PERSONALIZATION'; payload: Personalization } | { type: 'CANCEL_PERSONALIZATION' } | { type: 'EDIT_PERSONALIZATION'; payload: number } | { type: 'REMOVE_ALL_PERSONALIZATIONS' } | { type: 'REMOVE_PERSONALIZATION'; payload: string } | { type: 'RESET_WIZARD' } | { type: 'SELECT_COMPARISON'; payload: TechniqueComparisonResult | null } | { type: 'SELECT_LOCATION'; payload: EngravingLocation | null } | { type: 'SELECT_PRODUCT'; payload: SelectedProduct | null } | { type: 'SET_AVAILABLE_LOCATIONS'; payload: EngravingLocation[] } | { type: 'SET_CALCULATING'; payload: boolean } | { type: 'SET_CLIENT_COMPANY'; payload: string | null } | { type: 'SET_COMPARISON_RESULTS'; payload: TechniqueComparisonResult[] } | { type: 'SET_ERROR'; payload: string | null } | { type: 'SET_QUANTITY'; payload: number } | { type: 'SET_STEP'; payload: WizardStep } | { type: 'START_NEW_PERSONALIZATION' } | { type: 'UPDATE_PERSONALIZATION'; payload: { index: number; personalization: Personalization } } | { type: 'UPDATE_SPECS'; payload: Partial<EngravingSpecs> };
 
 // ============================================
 // HELPERS

@@ -250,6 +250,11 @@ export function useSimulatorWizard() {
     return maxColors.length > 0 ? Math.max(...maxColors) : 4;
   }, [state.selectedLocation]);
 
+  const selectClientCompany = useCallback(
+    (companyId: string | null) => dispatch({ type: 'SET_CLIENT_COMPANY', payload: companyId }),
+    [dispatch],
+  );
+
   return {
     ...state,
     locationsLoading,
@@ -282,6 +287,7 @@ export function useSimulatorWizard() {
     startNewPersonalization,
     cancelPersonalization,
     duplicatePersonalization,
+    selectClientCompany,
     resetWizard,
     isStepComplete: (step: WizardStep) => isStepComplete(step, state),
     canNavigateToStep: (step: WizardStep) => canNavigateToStep(step, state),
