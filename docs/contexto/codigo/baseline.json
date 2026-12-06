@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "801aba11a73b3f749216029904cd935fd6e26920",
+  "commit": "4ef0cc8a508df48dc520dfe6b081455dfc46c943",
   "branch": "main",
-  "data_commit": "2026-12-06T14:59:37-03:00",
+  "data_commit": "2026-12-06T18:46:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "4ef0cc8",
+    "data": "2026-12-06",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261205160000 (#4522)"
+   },
    {
     "sha": "801aba1",
     "data": "2026-12-06",
@@ -126,11 +131,6 @@
     "sha": "ab30f58",
     "data": "2026-12-05",
     "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261205130000 (#4481)"
-   },
-   {
-    "sha": "77e87a5",
-    "data": "2026-12-05",
-    "assunto": "fix(spot): inclui pg_temp no search_path das funcoes de coleta (#4475)"
    }
   ],
   "arquivos_mudados_7d": 494,
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 234
+    "commits": 233
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 60
+    "commits": 61
    },
    {
     "autor": "dependabot[bot]",

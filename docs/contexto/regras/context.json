@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "801aba11a73b3f749216029904cd935fd6e26920",
+  "sha": "4ef0cc8a508df48dc520dfe6b081455dfc46c943",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 18:02 UTC",
+  "generated_at": "2026-12-06 22:29 UTC",
   "files_total": 11605,
   "code_files": 9497,
   "code_lines": 1349682
@@ -594282,10 +594282,19 @@
   }
  },
  "git": {
-  "sha": "801aba11a73b3f749216029904cd935fd6e26920",
+  "sha": "4ef0cc8a508df48dc520dfe6b081455dfc46c943",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "4ef0cc8",
+    "date": "2026-12-06",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261205160000 (#4522)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "801aba1",
     "date": "2026-12-06",
@@ -594636,18 +594645,6 @@
      "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
      "supabase/rollbacks/20261205130000_rollback.sql"
     ]
-   },
-   {
-    "sha": "f2fe5cf",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "fix(estoque): catalogo XBZ passa a propagar o estoque real do fornecedor (#4466)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
-     "supabase/rollbacks/20261205150000_rollback.sql",
-     "tests/db/xbz-stock-fast-sync-quantity.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -594696,14 +594693,6 @@
     2
    ],
    [
-    "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
-    2
-   ],
-   [
-    "supabase/rollbacks/20261205150000_rollback.sql",
-    2
-   ],
-   [
     "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
     2
    ],
@@ -594729,6 +594718,14 @@
    ],
    [
     "src/pages/admin/AdminSegurancaChavesPage.tsx",
+    1
+   ],
+   [
+    "src/components/admin/ProductVisualSearchPanel.tsx",
+    1
+   ],
+   [
+    "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
     1
    ]
   ]

@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(migrations-log): recibo E15 — aplicação de 20261205160000 (#4522)",
    "Técnica Jato de areia (desligada) e UV Digital plano aceita papel e couro sintético (#4465)",
    "docs(migrations-log): recibo E15 da 20261205151500 (aplicada em 05/12) (#4521)",
    "docs(ux): auditoria de UX e navegação com 142 melhorias priorizadas (#4518)",
-   "feat(seguranca): aba de auditoria de CORS das edge functions (#4511)",
-   "feat(cadastros): aba de busca de produto por foto (#4510)"
+   "feat(seguranca): aba de auditoria de CORS das edge functions (#4511)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
