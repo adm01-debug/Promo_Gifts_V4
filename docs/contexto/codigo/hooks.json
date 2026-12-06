@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 660,
+ "total": 662,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -10955,6 +10955,28 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/products/useCatalogQuality.ts",
+   "hooks_exportados": [
+    "useCatalogQuality"
+   ],
+   "linhas": 59,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_products_quality_dashboard"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/CatalogQualityPanel.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
    "arquivo": "src/hooks/products/useCatalogRealStats.ts",
    "hooks_exportados": [
     "useCatalogRealStats"
@@ -13633,6 +13655,28 @@
     "src/components/inventory/StockHeroRiskBanner.tsx"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/stock/useInventoryHealth.ts",
+   "hooks_exportados": [
+    "useInventoryHealth"
+   ],
+   "linhas": 65,
+   "dominio": "hooks/stock",
+   "tabelas": [],
+   "rpcs": [
+    "get_inventory_health"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/inventory/InventoryHealthPanel.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/stock/useRupturaForecast.ts",

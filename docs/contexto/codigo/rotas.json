@@ -5,8 +5,8 @@
   "urls": 144,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 75,
-  "lazy": 183
+  "itens_menu": 76,
+  "lazy": 184
  },
  "urls": [
   {
@@ -2921,6 +2921,7 @@
     "useCartTemplates",
     "useCatalogFiltering",
     "useCatalogPreferences",
+    "useCatalogQuality",
     "useCatalogRealStats",
     "useCatalogSelection",
     "useCatalogState",
@@ -3274,6 +3275,7 @@
     "useCartTemplates",
     "useCatalogFiltering",
     "useCatalogPreferences",
+    "useCatalogQuality",
     "useCatalogRealStats",
     "useCatalogSelection",
     "useCatalogState",
@@ -3638,6 +3640,7 @@
     "ensure_default_favorite_list",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_products_quality_dashboard",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -3686,7 +3689,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 605
+   "arquivos_puxados": 607
   },
   {
    "protegida": true,
@@ -18182,6 +18185,7 @@
     "useIntelligenceBadgeSettings",
     "useIntelligenceBadgeSettingsValue",
     "useInvalidateTecnicas",
+    "useInventoryHealth",
     "useIsMobile",
     "useIsProductNovelty",
     "useIsScrolled",
@@ -18518,6 +18522,7 @@
     "useIntelligenceBadgeSettings",
     "useIntelligenceBadgeSettingsValue",
     "useInvalidateTecnicas",
+    "useInventoryHealth",
     "useIsMobile",
     "useIsProductNovelty",
     "useIsScrolled",
@@ -18767,6 +18772,7 @@
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
+    "get_inventory_health",
     "get_profile_and_roles",
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
@@ -18815,7 +18821,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 532
+   "arquivos_puxados": 534
   },
   {
    "protegida": false,
@@ -39454,6 +39460,15 @@
    "resolve_para": null
   },
   {
+   "rotulo": "Qualidade",
+   "destino": "/admin/cadastros?tab=qualidade",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/AdminCadastrosPage.tsx"
+  },
+  {
    "rotulo": "Raio X",
    "destino": "/raio-x",
    "grupo": null,
@@ -39644,6 +39659,7 @@
   "CartCompanyPickerDialog": "src/components/cart/CartCompanyPickerDialog.tsx",
   "CartSelectorDialog": "src/components/cart/CartSelectorDialog.tsx",
   "CartsListPage": "src/pages/products/CartsListPage.tsx",
+  "CatalogQualityPanel": "src/components/admin/products/CatalogQualityPanel.tsx",
   "CategoriesManager": "src/components/admin/categories-manager/index.ts",
   "ClassificationAuditManager": "src/components/admin/classification-audit/index.ts",
   "ClientComparatorPage": "src/pages/clients/ClientComparatorPage.tsx",

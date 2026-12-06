@@ -52095,6 +52095,11 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_products_quality_dashboard",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_revoke_sessions_on_deactivate",
    "definida": true,
    "usada_em": 1
@@ -52218,6 +52223,11 @@
    "nome": "get_industry_top_products",
    "definida": true,
    "usada_em": 3
+  },
+  {
+   "nome": "get_inventory_health",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "get_material_types_by_group_slug",

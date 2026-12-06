@@ -3361,6 +3361,13 @@
    "src/lib/logger.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/admin/products/CatalogQualityPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/products/useCatalogQuality.ts"
+  ],
   "src/components/admin/products/CategoryCascadeSelector.tsx": [
    "src/components/admin/products/NewCategoryDialog.tsx",
    "src/components/ui/button.tsx",
@@ -6355,6 +6362,12 @@
    "src/components/ui/dialog.tsx",
    "src/lib/inventory/health-score.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/inventory/InventoryHealthPanel.tsx": [
+   "src/components/inventory/StockStatCard.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/stock/useInventoryHealth.ts"
   ],
   "src/components/inventory/PurchaseOrderModal.tsx": [
    "src/components/ui/button.tsx",
@@ -11537,6 +11550,9 @@
    "src/lib/logger.ts",
    "src/lib/profile-preferences.ts"
   ],
+  "src/hooks/products/useCatalogQuality.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/products/useCatalogRealStats.ts": [
    "src/lib/db/postgrest.ts"
   ],
@@ -12227,6 +12243,9 @@
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
    "src/types/ema-health.ts"
+  ],
+  "src/hooks/stock/useInventoryHealth.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/stock/useRupturaForecast.ts": [
    "src/integrations/supabase/client.ts"
@@ -13392,6 +13411,7 @@
    "src/components/admin/categories-manager/index.ts",
    "src/components/admin/classification-audit/index.ts",
    "src/components/admin/freight/index.ts",
+   "src/components/admin/products/CatalogQualityPanel.tsx",
    "src/components/admin/ramos-atividade/index.ts",
    "src/components/admin/shipping-boxes/index.ts",
    "src/components/admin/suppliers-manager/index.ts",
@@ -13924,6 +13944,7 @@
   ],
   "src/pages/admin/StockDashboardPage.tsx": [
    "src/components/a11y/index.ts",
+   "src/components/inventory/InventoryHealthPanel.tsx",
    "src/components/inventory/StockDashboard.tsx",
    "src/components/inventory/StockHeroRiskBanner.tsx",
    "src/components/inventory/StockSavedViewsMenu.tsx",

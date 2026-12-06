@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1306,
+ "total": 1308,
  "orfaos": 150,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -4305,6 +4305,22 @@
    "linhas": 412,
    "dominio": "components/admin",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/products/CatalogQualityPanel.tsx",
+   "exports": [
+    "CatalogQualityPanel"
+   ],
+   "export_default": null,
+   "linhas": 218,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useCatalogQuality"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -9922,6 +9938,22 @@
    "orfao": true
   },
   {
+   "arquivo": "src/components/inventory/InventoryHealthPanel.tsx",
+   "exports": [
+    "InventoryHealthPanel"
+   ],
+   "export_default": null,
+   "linhas": 140,
+   "dominio": "components/inventory",
+   "hooks_locais": [
+    "useInventoryHealth"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/inventory/PurchaseOrderModal.tsx",
    "exports": [
     "PurchaseOrderModal"
@@ -10280,7 +10312,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -11531,7 +11563,7 @@
     "SidebarReorganized"
    ],
    "export_default": null,
-   "linhas": 702,
+   "linhas": 709,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -16883,7 +16915,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 501,
+   "usado_por": 502,
    "orfao": false
   },
   {
@@ -16952,7 +16984,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 369,
+   "usado_por": 371,
    "orfao": false
   },
   {
@@ -17446,7 +17478,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 15,
+   "usado_por": 16,
    "orfao": false
   },
   {
@@ -17609,7 +17641,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 201,
+   "usado_por": 203,
    "orfao": false
   },
   {
@@ -18241,7 +18273,7 @@
     "AdminCadastrosPage"
    ],
    "export_default": "AdminCadastrosPage",
-   "linhas": 215,
+   "linhas": 231,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -19037,7 +19069,7 @@
     "StockDashboardPage"
    ],
    "export_default": "StockDashboardPage",
-   "linhas": 129,
+   "linhas": 133,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useKeyboardShortcut",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "16eb605dc8c925ab03d4702514c52b20cd983e10",
+  "commit": "e03340d239fcc6cc8b47be7e695f85892b02c5ad",
   "branch": "main",
-  "data_commit": "2026-12-06T06:13:55-03:00",
+  "data_commit": "2026-12-06T06:14:25-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "e03340d",
+    "data": "2026-12-06",
+    "assunto": "feat(cadastros): aba Qualidade do catálogo com cobertura de campos (#4486)"
+   },
+   {
+    "sha": "7eb1216",
+    "data": "2026-12-06",
+    "assunto": "feat(estoque): /estoque passa a mostrar a saúde do inventário da base inteira (#4485)"
+   },
    {
     "sha": "16eb605",
     "data": "2026-12-06",
@@ -121,23 +131,13 @@
     "sha": "1664dbe",
     "data": "2026-12-04",
     "assunto": "fix(db): revoga EXECUTE de anon em fn_variant_stock_freshness (#4452)"
-   },
-   {
-    "sha": "3d7b826",
-    "data": "2026-12-04",
-    "assunto": "fix(security,ci): allowlist lint-0029 e excecao ao advisory de glob/rimraf (E208) (#4451)"
-   },
-   {
-    "sha": "0154234",
-    "data": "2026-12-04",
-    "assunto": "fix(db): preflight da 20261204150000 — cabeçalho de rollback e pg_temp no search_path (#4447)"
    }
   ],
-  "arquivos_mudados_7d": 518,
+  "arquivos_mudados_7d": 528,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 396
+    "mudancas": 398
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -152,12 +152,12 @@
     "mudancas": 124
    },
    {
-    "pasta": "tests/edge-functions/live",
+    "pasta": "src/hooks/products",
     "mudancas": 116
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 114
+    "pasta": "tests/edge-functions/live",
+    "mudancas": 116
    },
    {
     "pasta": "src/components/quotes",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/components/inventory",
-    "mudancas": 93
+    "mudancas": 95
    },
    {
     "pasta": "src/pages/magazine",
@@ -184,11 +184,11 @@
     "mudancas": 85
    },
    {
-    "pasta": "src/components/mockup",
-    "mudancas": 82
+    "pasta": "src/pages/admin",
+    "mudancas": 84
    },
    {
-    "pasta": "src/pages/admin",
+    "pasta": "src/components/mockup",
     "mudancas": 82
    },
    {
@@ -210,11 +210,11 @@
     "mudancas": 21
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 13
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 15
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "arquivo": "CHANGELOG.md",
     "mudancas": 13
    },
    {
@@ -266,6 +266,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
     "mudancas": 5
    },
@@ -279,10 +283,6 @@
    },
    {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 4
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11642,
-  "arquivos_codigo": 5818,
-  "linhas_codigo": 1102961,
+  "arquivos_total": 11650,
+  "arquivos_codigo": 5826,
+  "linhas_codigo": 1103776,
   "rotas": 144,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 75,
+  "itens_menu": 76,
   "modulos": 175,
-  "componentes": 1306,
-  "hooks": 660,
+  "componentes": 1308,
+  "hooks": 662,
   "edge_functions": 112,
   "tabelas": 539,
   "migrations": 3197,
   "cron_jobs": 124,
-  "testes": 2789,
+  "testes": 2793,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1584
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1520,
-   "linhas": 297152
+   "arquivos": 1524,
+   "linhas": 297697
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 536,
-   "linhas": 97083
+   "arquivos": 540,
+   "linhas": 97333
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2024,7 +2024,7 @@
   },
   "src/pages": {
    "arquivos": 388,
-   "linhas": 88992
+   "linhas": 89012
   },
   "src/routes": {
    "arquivos": 16,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `16eb605dc8` · branch `main` · 2026-12-06 09:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e03340d239` · branch `main` · 2026-12-06 09:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3897,6 +3897,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   let added = 0; let skipped = 0; try { for (const r of rows) { if (isProductInCollection(r.productId, collectionId)) { skipped++; continue; } addProductToCollection(collectionId, r.productId, r.variant); added++; } toast.success( `${added} ${added === 1 ? 'item adicionado' : 'itens adicionados'} a "${collectionName}"${skipped > 0 ? ` (${skipped} já existia${skipped > 1 ? 'm' : ''})` : ''}`, ); onApplied?.(); onOpenChange(false); } catch { toast.error('Não foi possível adicionar todos os itens. Te …
   ```
+- **formatCurrencyCompact(value: number, currency: string)** — `src/components/inventory/InventoryHealthPanel.tsx`
+  ```
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: currency || 'BRL', notation: 'compact', maximumFractionDigits: 1, }).format(value);
+  ```
+- **formatCurrencyFull(value: number, currency: string)** — `src/components/inventory/InventoryHealthPanel.tsx`
+  ```
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: currency || 'BRL', maximumFractionDigits: 2, }).format(value);
+  ```
 - **calcSuggestedQty(row: RuptureAlertRow)** — `src/components/inventory/PurchaseOrderModal.tsx`
   ```
   if (!row.ema_diaria || row.ema_diaria <= 0) return 1; const gap = Math.max(0, 30 - (row.cobertura_dias ?? 0)); return Math.max(1, Math.ceil(gap * row.ema_diaria));
@@ -5458,6 +5466,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const idx = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95));` | `src/components/admin/connections/useIncidentDetails.ts` |
 | `* OU sucesso 24h < 70%.` | `src/components/admin/connections/usePulseBarStatus.ts` |
 | `* ou sucesso 24h entre 70% e 95%,` | `src/components/admin/connections/usePulseBarStatus.ts` |
+| `/** Abaixo de 80% a lacuna já atrapalha operação (frete, fiscal, vitrine). */` | `src/components/admin/products/CatalogQualityPanel.tsx` |
 | `A chave será exibida apenas uma vez. Geração 100% server-side com validação de` | `src/components/admin/security/keys/McpKeysList.tsx` |
 | `return values[Math.floor(values.length * 0.5)] ?? null;` | `src/components/admin/telemetry/EdgeInvokeLivePanel.tsx` |
 | `* - Amarelo (warning): falhas dentro do esperado (<2% taxa).` | `src/components/admin/telemetry/PlatformFailureCards.tsx` |
@@ -5785,6 +5794,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `BUFFER_DAYS_MAX` | `60` | `src/components/admin/freight-settings/freightSettingsFormSchema.ts` |
 | `BUFFER_FORMAT_MESSAGE` | `'Use só algarismos, sem ponto nem vírgula (ex.: 2).'` | `src/components/admin/freight-settings/freightSettingsFormSchema.ts` |
 | `FACTOR_MESSAGE` | `'Use um valor entre 0,50 e 1,00, com até duas casas decimais.'` | `src/components/admin/freight-settings/freightSettingsFormSchema.ts` |
+| `COVERAGE_WARN` | `80` | `src/components/admin/products/CatalogQualityPanel.tsx` |
 | `PRICE_FRESHNESS_THRESHOLD_COLUMN` | `'price_freshness_threshold_days'` | `src/components/admin/products/priceFreshnessFallback.ts` |
 | `PERMISSION_DENIED_MESSAGE` | `'Sem permissão para editar marketing deste produto'` | `src/components/admin/products/productMarketingData.ts` |
 | `MAX_ROWS` | `10` | `src/components/admin/products/bulk-import/types.ts` |
@@ -6006,8 +6016,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `LOGO_UPLOAD_ERROR` | `'Não foi possível salvar a logo no rascunho'` | `src/hooks/mockup/useMockupDraft.ts` |
 | `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
 | `NOVELTY_DISPLAY_WINDOW_DAYS` | `30` | `src/hooks/products/novelty-core.ts` |
-| `NOVELTY_FRESH_DAYS` | `5` | `src/hooks/products/novelty-core.ts` |
-| … +467 linhas — lista completa em `context.json` | | |
+| … +468 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6924,7 +6933,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24600 testes em 2452 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24624 testes em 2456 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7228,7 +7237,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
-| … +2152 linhas — lista completa em `context.json` | | |
+| … +2156 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
