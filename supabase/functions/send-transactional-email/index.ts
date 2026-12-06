@@ -24,7 +24,7 @@ interface EmailRequest {
   data?: Record<string, unknown>;
 }
 
-function buildEmailContent(event: EmailRequest): { subject: string; html: string } {
+export function buildEmailContent(event: EmailRequest): { subject: string; html: string } {
   const name = event.recipient_name ?? 'Cliente';
   const data = event.data ?? {};
 
@@ -44,6 +44,18 @@ function buildEmailContent(event: EmailRequest): { subject: string; html: string
         subject: `Cotação ${data.quote_number ?? ''} — retorno necessário`,
         html: `<h2>Olá, ${name}.</h2><p>Precisamos conversar sobre a cotação <strong>${data.quote_number ?? ''}</strong>.</p>`,
       };
+    case 'quote_approval_link': {
+      // `approval_url` vem validada por contrato como https do proprio app;
+      // mesmo assim escapa aspas para nao quebrar o atributo do <a>.
+      const url = String(data.approval_url ?? '').replace(/"/g, '&quot;');
+      const validade = data.valid_until
+        ? `<p>O link fica disponivel ate <strong>${String(data.valid_until)}</strong>.</p>`
+        : '';
+      return {
+        subject: `Cotacao ${String(data.quote_number ?? '')} para aprovacao — Promo Gifts`,
+        html: `<h2>Ola, ${name}!</h2><p>A cotacao <strong>${String(data.quote_number ?? '')}</strong> esta pronta para aprovacao.</p><p>Valor total: <strong>R$ ${String(data.total ?? '—')}</strong></p>${validade}<p><a href="${url}" style="background:#111;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">Aprovar ou recusar a cotacao</a></p><p>Se o botao nao abrir, copie o endereco: ${url}</p><p>Qualquer duvida estamos a disposicao.</p><p>Promo Brindes</p>`,
+      };
+    }
     case 'order_created':
       return {
         subject: `Pedido ${data.order_number ?? ''} recebido — Promo Gifts`,
@@ -77,7 +89,7 @@ function buildEmailContent(event: EmailRequest): { subject: string; html: string
 
 const responseHeaders = { 'X-Function': 'send-transactional-email' };
 
-Deno.serve(async (req) => {
+const serveHandler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
 
   if (req.method === 'OPTIONS') {
@@ -171,4 +183,7 @@ Deno.serve(async (req) => {
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
-});
+};
+
+export { serveHandler as handler };
+if (import.meta.main) Deno.serve(serveHandler);

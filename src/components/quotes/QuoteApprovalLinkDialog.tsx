@@ -13,9 +13,12 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, Copy, Check, Link2, ExternalLink } from 'lucide-react';
+import { Loader2, Copy, Check, Link2, ExternalLink, Mail, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { quoteService } from '@/services/quoteService';
+import { sendTransactionalEmail } from '@/hooks/common/useTransactionalEmail';
+import { openWhatsAppShare } from '@/components/products/share/whatsapp';
 
 interface QuoteApprovalLinkDialogProps {
   quoteId: string | null;
@@ -33,6 +36,12 @@ export function QuoteApprovalLinkDialog({ quoteId, open, onOpenChange }: QuoteAp
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [clientEmail, setClientEmail] = useState<string | null>(null);
+  const [clientPhone, setClientPhone] = useState<string | null>(null);
+  const [quoteNumber, setQuoteNumber] = useState<string>('');
+  const [validUntil, setValidUntil] = useState<string | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (!open || !quoteId) return;
@@ -59,6 +68,20 @@ export function QuoteApprovalLinkDialog({ quoteId, open, onOpenChange }: QuoteAp
       const row = Array.isArray(data) ? data[0] : data;
       setLink({ token: row.token, expires_at: row.expires_at ?? null });
       setLoading(false);
+
+      // Contato do cliente vem do Singu via CRM bridge; sem ele o envio fica
+      // desabilitado e o vendedor usa o copiar link.
+      void quoteService
+        .fetchQuote(quoteId)
+        .then((q) => {
+          if (cancelado || !q) return;
+          setClientEmail(q.client_email ?? null);
+          setClientPhone(q.client_phone ?? null);
+          setQuoteNumber(q.quote_number ?? '');
+          setValidUntil(q.valid_until ?? null);
+          setTotal(q.total ?? null);
+        })
+        .catch(() => undefined);
     })();
 
     return () => {
@@ -67,6 +90,34 @@ export function QuoteApprovalLinkDialog({ quoteId, open, onOpenChange }: QuoteAp
   }, [open, quoteId]);
 
   const url = link ? `${window.location.origin}/aprovacao/${link.token}` : '';
+
+  const handleSendEmail = async () => {
+    if (!url || !clientEmail) return;
+    setSending(true);
+    const result = await sendTransactionalEmail({
+      event_type: 'quote_approval_link',
+      recipient_email: clientEmail,
+      recipient_name: undefined,
+      data: {
+        quote_number: quoteNumber,
+        total,
+        valid_until: validUntil,
+        approval_url: url,
+      },
+    });
+    setSending(false);
+    if (result.success) {
+      toast.success(`Link enviado para ${clientEmail}.`);
+    } else {
+      toast.error(result.error ?? 'Nao foi possivel enviar o e-mail. Use o copiar link.');
+    }
+  };
+
+  const handleSendWhatsApp = () => {
+    if (!url) return;
+    const texto = `Ola! A cotacao ${quoteNumber} da Promo Brindes esta pronta para aprovacao. Aprove ou recuse por aqui: ${url}`;
+    openWhatsAppShare({ message: texto, phone: clientPhone });
+  };
 
   const handleCopy = async () => {
     if (!url) return;
@@ -114,6 +165,25 @@ export function QuoteApprovalLinkDialog({ quoteId, open, onOpenChange }: QuoteAp
                 Link válido até {new Date(link.expires_at).toLocaleDateString('pt-BR')}.
               </p>
             )}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSendEmail}
+                disabled={!clientEmail || sending}
+                title={clientEmail ? undefined : 'Cliente sem e-mail cadastrado'}
+              >
+                {sending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Mail className="mr-2 h-4 w-4" />
+                )}
+                {clientEmail ? `Enviar para ${clientEmail}` : 'Cliente sem e-mail'}
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleSendWhatsApp} disabled={!url}>
+                <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp
+              </Button>
+            </div>
           </div>
         )}
 
