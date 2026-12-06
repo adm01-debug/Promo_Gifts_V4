@@ -27,6 +27,7 @@ import {
   Workflow,
   Layers,
   SlidersHorizontal,
+  ClipboardCheck,
   Boxes,
   ImagePlus,
   BarChart3,
@@ -333,6 +334,12 @@ const navGroups: NavGroup[] = [
             href: '/admin/cadastros?tab=caixas',
             tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
           },
+          {
+            icon: ClipboardCheck,
+            label: 'Qualidade',
+            href: '/admin/cadastros?tab=qualidade',
+            tooltip: 'Veja quanto do catálogo está com foto, medida, peso e NCM preenchidos.',
+          },
         ],
       },
       {
@@ -411,6 +418,13 @@ const navGroups: NavGroup[] = [
         href: '/admin/cloudflare-images',
         devOnly: true,
         tooltip: 'Gerencie as imagens do catálogo para uma vitrine sempre rápida e bonita.',
+      },
+      {
+        icon: Boxes,
+        label: 'Embalagens',
+        href: '/admin/embalagens',
+        adminOnly: true,
+        tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
       },
       {
         icon: Activity,
