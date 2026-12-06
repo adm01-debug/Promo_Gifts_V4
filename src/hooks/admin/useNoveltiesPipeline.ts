@@ -81,6 +81,15 @@ export interface NoveltyHealth {
   checkedAt: string | null;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/** Linhas de RPC sem asserção de tipo (baseline `as <Tipo>`: tipar retorno de RPC). */
+function rpcRows(data: unknown): Record<string, unknown>[] {
+  return Array.isArray(data) ? data.filter(isRecord) : [];
+}
+
 function num(value: unknown): number {
   const n = typeof value === 'string' ? Number(value) : value;
   return typeof n === 'number' && Number.isFinite(n) ? n : 0;
@@ -199,7 +208,7 @@ export function useNoveltiesPipeline(filters: NoveltiesListFilters) {
         p_offset: filters.page * NOVELTIES_PAGE_SIZE,
       });
       if (error) throw error;
-      return ((data ?? []) as Record<string, unknown>[]).map(mapNoveltyRow);
+      return rpcRows(data).map(mapNoveltyRow);
     },
   });
 }
@@ -212,8 +221,7 @@ export function useNoveltiesStats() {
     queryFn: async (): Promise<NoveltyStats> => {
       const { data, error } = await untypedRpc('fn_novelties_pipeline_stats');
       if (error) throw error;
-      const rows = (data ?? []) as Record<string, unknown>[];
-      return mapStats(rows[0]);
+      return mapStats(rpcRows(data)[0]);
     },
   });
 }
@@ -226,7 +234,7 @@ export function useNoveltiesBySource() {
     queryFn: async (): Promise<NoveltySourceRow[]> => {
       const { data, error } = await untypedRpc('fn_novelties_by_source');
       if (error) throw error;
-      return ((data ?? []) as Record<string, unknown>[]).map(mapSourceRow);
+      return rpcRows(data).map(mapSourceRow);
     },
   });
 }
@@ -239,8 +247,7 @@ export function useNoveltyHealth() {
     queryFn: async (): Promise<NoveltyHealth> => {
       const { data, error } = await untypedRpc('fn_novelty_health');
       if (error) throw error;
-      const rows = (data ?? []) as Record<string, unknown>[];
-      return mapHealth(rows[0]);
+      return mapHealth(rpcRows(data)[0]);
     },
   });
 }
@@ -269,9 +276,11 @@ export function useNoveltySetFlags() {
         p_notes: input.notes ?? null,
       });
       if (error) throw error;
-      const result = (data ?? {}) as { success?: boolean; error?: string };
+      const result = isRecord(data) ? data : {};
       if (result.success !== true) {
-        throw new Error(result.error ?? 'Não foi possível alterar a novidade');
+        throw new Error(
+          typeof result.error === 'string' ? result.error : 'Não foi possível alterar a novidade',
+        );
       }
       return result;
     },
