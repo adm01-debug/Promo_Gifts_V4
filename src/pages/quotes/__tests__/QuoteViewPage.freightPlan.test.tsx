@@ -1,4 +1,4 @@
-﻿/**
+/**
  * QuoteViewPage — bloco de volumes do frete salvado pelo vendedor.
  *
  * A página em leitura não tem switch: o que foi salvo na edição (`freight_plan`)
@@ -63,6 +63,9 @@ vi.mock('sonner', () => ({
 // Componentes pesados/irrelevantes para o fluxo de frete em leitura.
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('@/components/quotes/QuoteStatusTimeline', () => ({ QuoteStatusTimeline: () => null }));
+vi.mock('@/components/freight-plan/QuoteProductionLeadTimeSection', () => ({
+  QuoteProductionLeadTimeSection: () => null,
+}));
 vi.mock('@/components/quotes/QuoteMobileActionBar', () => ({ QuoteMobileActionBar: () => null }));
 vi.mock('@/components/quotes/QuoteVersionHistory', () => ({ QuoteVersionHistory: () => null }));
 vi.mock('@/components/quotes/QuoteHistoryPanel', () => ({ QuoteHistoryPanel: () => null }));
