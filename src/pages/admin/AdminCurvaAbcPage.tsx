@@ -27,6 +27,9 @@ const METRIC_LABELS: Record<AbcMetric, string> = {
   quantity: 'Unidades vendidas',
 };
 
+/** Ordem do seletor, tipada: evita cast de `Object.keys` (Gate 1.9). */
+const METRIC_ORDER: AbcMetric[] = ['stock_value', 'revenue', 'quantity'];
+
 const CLASS_HINT: Record<'A' | 'B' | 'C', string> = {
   A: 'até 80% do total — prioridade máxima',
   B: 'de 80% a 95% — atenção média',
@@ -80,12 +83,18 @@ export default function AdminCurvaAbcPage() {
               </p>
             </div>
           </div>
-          <Select value={metric} onValueChange={(v) => setMetric(v as AbcMetric)}>
+          <Select
+            value={metric}
+            onValueChange={(v) => {
+              const next = METRIC_ORDER.find((m) => m === v);
+              if (next) setMetric(next);
+            }}
+          >
             <SelectTrigger className="sm:w-[240px]" data-testid="abc-metric">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(Object.keys(METRIC_LABELS) as AbcMetric[]).map((key) => (
+              {METRIC_ORDER.map((key) => (
                 <SelectItem key={key} value={key}>
                   {METRIC_LABELS[key]}
                 </SelectItem>
