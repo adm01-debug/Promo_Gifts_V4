@@ -16,10 +16,14 @@ function lineCents(value: number): number {
 }
 
 function personalizationTotal(
-  personalization: KitPersonalization['box'],
+  personalization: KitPersonalization['box'] | null | undefined,
   quantity: number,
 ): number {
-  if (!personalization.enabled || quantity <= 0) return 0;
+  // Rascunho persistido pode trazer `personalization.box` nulo: `useKitBuilder`
+  // só aplica o default quando `data.personalization` inteiro e ausente
+  // (useKitBuilder.ts:517), entao um snapshot com `{ box: null }` chegava aqui
+  // e derrubava a renderizacao do Kit Builder.
+  if (!personalization?.enabled || quantity <= 0) return 0;
   if (
     personalization.pricedQuantity === quantity &&
     Number.isFinite(personalization.totalPrice) &&
