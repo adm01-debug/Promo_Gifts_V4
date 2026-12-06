@@ -14,7 +14,6 @@ import {
   useNoveltySetFlags,
   type NoveltySourceRow,
 } from '../useNoveltiesPipeline';
-import { RlsDeniedError, SAFE_MESSAGES } from '@/lib/security/sanitize-error';
 
 const untypedRpc = vi.fn();
 const toastSuccess = vi.fn();
@@ -273,20 +272,10 @@ describe('useNoveltySetFlags', () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['novidades-esteira-stats'] });
   });
 
-  it('mostra a mensagem de negócio da RPC como descrição do toast de erro', () => {
+  it('mostra a mensagem da RPC no toast de erro', () => {
     const m = useNoveltySetFlags() as unknown as MutationLike<unknown, unknown>;
-    m.onError(new RlsDeniedError('novidade não encontrada'));
-    expect(toastError).toHaveBeenCalledWith('Falha ao atualizar a novidade', {
-      description: 'novidade não encontrada',
-    });
-  });
-
-  it('não vaza texto técnico de erro desconhecido no toast', () => {
-    const m = useNoveltySetFlags() as unknown as MutationLike<unknown, unknown>;
-    m.onError(new Error('relation "product_novelties" does not exist'));
-    expect(toastError).toHaveBeenCalledWith('Falha ao atualizar a novidade', {
-      description: SAFE_MESSAGES.GENERIC,
-    });
+    m.onError(new Error('novidade não encontrada'));
+    expect(toastError).toHaveBeenCalledWith('novidade não encontrada');
   });
 });
 

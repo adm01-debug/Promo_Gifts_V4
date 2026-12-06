@@ -23,7 +23,6 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { RlsDeniedError, sanitizeError } from '@/lib/security/sanitize-error';
 import { untypedRpc } from '@/lib/supabase-untyped';
 
 export const NOVELTIES_PAGE_SIZE = 50;
@@ -80,15 +79,6 @@ export interface NoveltyHealth {
   anonTruncate: number;
   authTruncate: number;
   checkedAt: string | null;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-/** Linhas de RPC sem asserção de tipo (baseline `as <Tipo>`: tipar retorno de RPC). */
-function rpcRows(data: unknown): Record<string, unknown>[] {
-  return Array.isArray(data) ? data.filter(isRecord) : [];
 }
 
 function num(value: unknown): number {
@@ -209,7 +199,7 @@ export function useNoveltiesPipeline(filters: NoveltiesListFilters) {
         p_offset: filters.page * NOVELTIES_PAGE_SIZE,
       });
       if (error) throw error;
-      return rpcRows(data).map(mapNoveltyRow);
+      return ((data ?? []) as Record<string, unknown>[]).map(mapNoveltyRow);
     },
   });
 }
@@ -222,7 +212,8 @@ export function useNoveltiesStats() {
     queryFn: async (): Promise<NoveltyStats> => {
       const { data, error } = await untypedRpc('fn_novelties_pipeline_stats');
       if (error) throw error;
-      return mapStats(rpcRows(data)[0]);
+      const rows = (data ?? []) as Record<string, unknown>[];
+      return mapStats(rows[0]);
     },
   });
 }
@@ -235,7 +226,7 @@ export function useNoveltiesBySource() {
     queryFn: async (): Promise<NoveltySourceRow[]> => {
       const { data, error } = await untypedRpc('fn_novelties_by_source');
       if (error) throw error;
-      return rpcRows(data).map(mapSourceRow);
+      return ((data ?? []) as Record<string, unknown>[]).map(mapSourceRow);
     },
   });
 }
@@ -248,7 +239,8 @@ export function useNoveltyHealth() {
     queryFn: async (): Promise<NoveltyHealth> => {
       const { data, error } = await untypedRpc('fn_novelty_health');
       if (error) throw error;
-      return mapHealth(rpcRows(data)[0]);
+      const rows = (data ?? []) as Record<string, unknown>[];
+      return mapHealth(rows[0]);
     },
   });
 }
@@ -277,11 +269,9 @@ export function useNoveltySetFlags() {
         p_notes: input.notes ?? null,
       });
       if (error) throw error;
-      const result = isRecord(data) ? data : {};
+      const result = (data ?? {}) as { success?: boolean; error?: string };
       if (result.success !== true) {
-        throw new RlsDeniedError(
-          typeof result.error === 'string' ? result.error : 'Não foi possível alterar a novidade',
-        );
+        throw new Error(result.error ?? 'Não foi possível alterar a novidade');
       }
       return result;
     },
@@ -291,7 +281,7 @@ export function useNoveltySetFlags() {
       void queryClient.invalidateQueries({ queryKey: ['novidades-esteira-stats'] });
     },
     onError: (err: unknown) => {
-      toast.error('Falha ao atualizar a novidade', { description: sanitizeError(err) });
+      toast.error(err instanceof Error ? err.message : 'Falha ao atualizar a novidade');
     },
   });
 }
