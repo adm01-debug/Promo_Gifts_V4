@@ -343,6 +343,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
+    path: '/admin/novidades-pipeline',
+    label: 'Esteira de Novidades',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_novelt*)',
+    notes:
+      'product_novelties so tem policy de SELECT com is_active = true e nenhuma policy de UPDATE; historico e escrita so por RPC SECURITY DEFINER.',
+    category: 'ops',
+  },
+  {
     path: '/admin/telemetria',
     label: 'Telemetria',
     guard: 'DevRoute',
