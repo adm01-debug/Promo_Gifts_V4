@@ -79,6 +79,18 @@
       "reason": "Deny-all por desenho, nao por esquecimento: a tabela nasceu em producao em 2026-11-24 ja com `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` e nenhuma policy, e o diff do schema (artifact schema-reconciliation-evidence da run 45442049128) nao registra nenhum GRANT no objeto — nem anon nem authenticated tem privilegio, e o schema `internal` nao e exposto pelo PostgREST. Dicionario de objetos gerenciados (schema_name/object_type/object_name/service_name/description/partition_of/reviewed_at): registro de inventario do proprio banco, escrito e lido por ferramenta administrativa com service_role (bypassrls). Zero consumidores em src/, supabase/functions/ e cron jobs do repo (grep em main + todas as refs remotas, 2026-11-24). Canonicalizada pela migration 20261124171500, que reproduz o estado vivo e roda como no-op.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public._bkp_kit_material_20261205",
+      "reason": "Deny-all por desenho: copia de seguranca do material das pecas de kit (ouro e prata) criada pela migration 20261205103100 antes de aplicar fn_kit_material_reconcile. So e lida pelo rollback supabase/rollbacks/20261205103100_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_categoria_20261205",
+      "reason": "Deny-all por desenho: copia da categoria dos 306 produtos (category_id, main_category_id, category_name, locked_fields e vinculos de product_category_assignments) antes da migration 20261205151500. So e lida pelo rollback supabase/rollbacks/20261205151500_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
     }
   ]
 }
