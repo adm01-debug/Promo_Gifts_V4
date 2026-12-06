@@ -1,5 +1,7 @@
 # Inventário do trabalho de outros agentes que existe mas não está ligado
 
+**Gerado em 2026-11-18. Revisado em 2026-12-06** (verificação por `grep`, não por nome de arquivo: 11 dos itens da seção 2 já estavam ou foram montados).
+
 **Gerado em 2026-11-18.** Este documento fecha a lacuna do recibo anterior
 (`2026-11-18-recibo-sessao-2.md`), que adjudicou **51** arquivos de
 `recovery/src-legacy/` quando a pasta tem **321** — o critério tinha sido
@@ -69,17 +71,17 @@ renderizados. Os de maior valor:
 
 | componente | onde montar | por que importa |
 |---|---|---|
-| `ExportDossierButton` (`src/components/bi/ExportDossierButton.tsx:13`) | `src/pages/bi/BusinessIntelligencePage.tsx`, junto do `ExecutiveSummaryButton` | PDF de 4 páginas do cliente; hook `useBIDossierExport` e `src/lib/bi/dossierPdfGenerator.ts` prontos |
-| `RupturePanelEma` (`src/components/inventory/risk/RupturePanelEma.tsx:128`) | `/estoque` | a flag `useEmaRupture` está **enabled: true** e o texto dela diz que habilita este painel (`src/lib/feature-flags.ts:64,121-124`) |
-| `CartTabsRich` (`src/components/cart/CartTabsRich.tsx:30`) | `src/pages/products/SellerCartsPage.tsx` | o cabeçalho da própria página promete "Tabs ricas (status dot, contador colorido, +novo)" (`:5`) |
-| `MarginInsightBadge` (`src/components/quotes/MarginInsightBadge.tsx:22`) | `QuoteBuilderSummaryPricing.tsx`, junto do `NegotiationMarkupCard` | hoje o vendedor fecha preço sem ver margem real vs aparente |
+| `ExportDossierButton` (`src/components/bi/ExportDossierButton.tsx:13`) | **MONTADO** — `BusinessIntelligencePage.tsx` (2 usos) | PDF de 4 páginas do cliente; hook `useBIDossierExport` e `src/lib/bi/dossierPdfGenerator.ts` prontos |
+| `RupturePanelEma` (`src/components/inventory/risk/RupturePanelEma.tsx:128`) | **MONTADO** — `src/pages/admin/StockDashboardPage.tsx:14-16` via `lazyWithRetry` | a flag `useEmaRupture` está **enabled: true** |
+| `CartTabsRich` (`src/components/cart/CartTabsRich.tsx:30`) | **MONTADO em 06/12** — `SellerCartsPage.tsx`, abaixo de "Voltar aos carrinhos" (PR #4520) | alterna entre carrinhos sem voltar à lista |
+| `MarginInsightBadge` (`src/components/quotes/MarginInsightBadge.tsx:22`) | **MONTADO** — `QuoteBuilderSummaryPricing.tsx`, junto do `NegotiationMarkupCard` (PR #4492) | margem real vs aparente no fechamento |
 | `QuoteApprovalCard` + `QuoteSignaturePad` | rota pública `/aprovar/:token` (não existe) | a tabela `quote_approval_tokens` tem token, response, viewed_at, signature_hash, signer_name/document/ip — e **ninguém emite token** |
-| `KitVariantsManager`, `KitCollaborationPanel` | Kit Builder | tabelas `kit_variants`, `kit_collaborators`, `kit_comments` existem |
-| `WhatIfPanel`, `useStockNotes` | `/estoque` | `useStockNotes` tem migration dedicada criada só para ele (`20261031000000_create_stock_notes.sql`) |
-| `BundleSuggestionCard` | carrinho | a RPC `get_bundle_suggestions` já roda em produção no BI |
-| `QuoteValidityBanner` | `QuoteViewPage` | "expira em N dias" só existe na lista |
+| `KitVariantsManager`, `KitCollaborationPanel` | **MONTADOS** (3 usos cada) — Kit Builder | tabelas `kit_variants`, `kit_collaborators`, `kit_comments` existem |
+| `WhatIfPanel`, `useStockNotes` | **MONTADOS** (4 e 6 usos) — `/estoque` | `useStockNotes` tem migration dedicada (`20261031000000_create_stock_notes.sql`) |
+| `BundleSuggestionCard` | **MONTADO em 06/12** — `ProductDetail.tsx`, entre o hero e a gravação (PR #4520) | a RPC `get_bundle_suggestions` roda em produção no BI |
+| `QuoteValidityBanner` | **MONTADO em 06/12** — `QuoteViewPage.tsx`, logo após o `QuoteStatusTimeline` (PR #4519) | "expira em N dias" só existia na lista |
 | lote "C6" da tela Comparar (5 componentes) | `ComparePage.tsx` | modo foco, zoom na célula, colunas arrastáveis, cheatsheet, preço histórico |
-| `TechniqueSLACard`, `useTechniqueRecommendations` (291 l de regra) | personalização / simulador | o hook teve até correção de bug (#1482) e nunca rodou |
+| `TechniqueSLACard`, `useTechniqueRecommendations` (291 l de regra) | **MONTADOS** (1 e 2 usos) — personalização / simulador | o hook teve até correção de bug (#1482) |
 
 Dead code confirmado (duplicatas com um lado vivo), **não** resgatar:
 `RecentlyViewedBar`, `useComparison`, `useFavorites`, `DraggableDashboard`,
