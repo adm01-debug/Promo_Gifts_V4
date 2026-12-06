@@ -439,6 +439,11 @@ const navGroups: NavGroup[] = [
         href: '/admin/embalagens',
         adminOnly: true,
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
+        icon: Activity,
+        label: 'Saúde do banco',
+        href: '/admin/saude-banco',
+        devOnly: true,
+        tooltip: 'Veja num olhar se o banco está íntegro, com alerta real em vez de verde fixo.',
       },
       {
         icon: ShieldCheck,
