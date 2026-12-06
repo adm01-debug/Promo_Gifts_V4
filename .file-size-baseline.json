@@ -24,7 +24,7 @@
     "src/components/admin/products/ProductFormFullscreen.tsx": 655,
     "src/components/admin/products/image-gallery/useProductImageGallery.ts": 842,
     "src/components/admin/products/new-supplier/useNewSupplierForm.ts": 730,
-    "src/components/admin/products/sections/ProductEngravingSection.tsx": 577,
+    "src/components/admin/products/sections/ProductEngravingSection.tsx": 579,
     "src/components/admin/products/useProductsManager.ts": 508,
     "src/components/admin/products/video-gallery/useProductVideoGallery.ts": 653,
     "src/components/admin/security/role-migration/RoleMigrationPanel.tsx": 537,

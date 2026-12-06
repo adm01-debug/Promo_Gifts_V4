@@ -45,6 +45,7 @@ import {
 import { useEngravingWizard } from './engraving/useEngravingWizard';
 import { EngravingAreaCard } from './engraving/EngravingAreaCard';
 import { NewAreaProductionDays } from './engraving/NewAreaProductionDays';
+import { PrintAttributesCard } from './engraving/PrintAttributesCard';
 
 interface Props {
   productId?: string;
@@ -471,6 +472,7 @@ export default function ProductEngravingSection({ productId, isEdit, engravingFl
                 transition={{ duration: 0.2 }}
                 className="space-y-3"
               >
+                {isEdit && <PrintAttributesCard productId={productId} />}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground">
