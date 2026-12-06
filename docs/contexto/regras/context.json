@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "fbbbab50ac16e61e23f8117dda7ae1fea6f5ea40",
+  "sha": "54ab8c03e36c106f0afd362b855f019e783ebd5d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 12:30 UTC",
-  "files_total": 11602,
+  "generated_at": "2026-12-06 17:37 UTC",
+  "files_total": 11603,
   "code_files": 9495,
   "code_lines": 1349632
  },
@@ -594272,10 +594272,28 @@
   }
  },
  "git": {
-  "sha": "fbbbab50ac16e61e23f8117dda7ae1fea6f5ea40",
+  "sha": "54ab8c03e36c106f0afd362b855f019e783ebd5d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "54ab8c0",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "docs(migrations-log): recibo E15 da 20261205151500 (aplicada em 05/12) (#4521)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "130d945",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "docs(ux): auditoria de UX e navegação com 142 melhorias priorizadas (#4518)",
+    "files": [
+     "docs/ux/auditoria-ux-navegacao-2026-12-06.md"
+    ]
+   },
    {
     "sha": "fbbbab5",
     "date": "2026-12-06",
@@ -594620,34 +594638,12 @@
      "supabase/baseline/drift-allowlist.txt",
      "tests/scripts/drift-baseline.test.mjs"
     ]
-   },
-   {
-    "sha": "bd76b02",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "fix(security): baseline de policies sem as 14 tabelas apagadas pela 20261013180500 (#4463)",
-    "files": [
-     ".security/policies-baseline.json"
-    ]
-   },
-   {
-    "sha": "720e242",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): revalidação 2026-12-05 do catálogo de pendências (#4459)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/README.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    11
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -594686,10 +594682,6 @@
     2
    ],
    [
-    ".security/policies-baseline.json",
-    2
-   ],
-   [
     "supabase/baseline/20261205023000_cron_jobs.json",
     2
    ],
@@ -594716,6 +594708,10 @@
    [
     ".security/rls-no-policy-allowlist.json",
     2
+   ],
+   [
+    "docs/ux/auditoria-ux-navegacao-2026-12-06.md",
+    1
    ],
    [
     "src/components/admin/security/CorsAuditPanel.tsx",

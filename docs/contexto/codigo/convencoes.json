@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(migrations-log): recibo E15 da 20261205151500 (aplicada em 05/12) (#4521)",
+   "docs(ux): auditoria de UX e navegação com 142 melhorias priorizadas (#4518)",
    "feat(seguranca): aba de auditoria de CORS das edge functions (#4511)",
    "feat(cadastros): aba de busca de produto por foto (#4510)",
-   "Painel de custos de compra fora da validade em /admin/validade-precos (#4508)",
-   "feat(admin): tela de produtos ativos sem foto (#4495)",
-   "feat(admin): tela de produtos descontinuados (#4489)"
+   "Painel de custos de compra fora da validade em /admin/validade-precos (#4508)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

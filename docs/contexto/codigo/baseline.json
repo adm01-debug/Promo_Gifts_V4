@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fbbbab50ac16e61e23f8117dda7ae1fea6f5ea40",
+  "commit": "54ab8c03e36c106f0afd362b855f019e783ebd5d",
   "branch": "main",
-  "data_commit": "2026-12-06T09:29:05-03:00",
+  "data_commit": "2026-12-06T17:21:58Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "54ab8c0",
+    "data": "2026-12-06",
+    "assunto": "docs(migrations-log): recibo E15 da 20261205151500 (aplicada em 05/12) (#4521)"
+   },
+   {
+    "sha": "130d945",
+    "data": "2026-12-06",
+    "assunto": "docs(ux): auditoria de UX e navegação com 142 melhorias priorizadas (#4518)"
+   },
    {
     "sha": "fbbbab5",
     "data": "2026-12-06",
@@ -121,19 +131,9 @@
     "sha": "83a853a",
     "data": "2026-12-05",
     "assunto": "feat(db): muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal (#4464)"
-   },
-   {
-    "sha": "483fb79",
-    "data": "2026-12-05",
-    "assunto": "Peças de kit pegam o material pelo dicionário do fornecedor (#4460)"
-   },
-   {
-    "sha": "ee3180d",
-    "data": "2026-12-05",
-    "assunto": "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47547800661) (#4471)"
    }
   ],
-  "arquivos_mudados_7d": 556,
+  "arquivos_mudados_7d": 492,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 27
+    "mudancas": 26
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -274,10 +274,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/pages/admin/AdminCadastrosPage.tsx",
     "mudancas": 5
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 4
    }
   ],
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11670,
+  "arquivos_total": 11671,
   "arquivos_codigo": 5846,
   "linhas_codigo": 1107450,
   "rotas": 146,
@@ -331,7 +331,7 @@
   "testes": 2802,
   "workflows": 91,
   "scripts": 293,
-  "docs_md": 1584
+  "docs_md": 1585
  },
  "por_pasta": {
   ".github/scripts": {
