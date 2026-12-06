@@ -130,6 +130,7 @@
     "product_materials",
     "product_novelties",
     "product_price_freshness_overrides",
+    "product_qa_image_alerts",
     "product_relationships",
     "product_sync_logs",
     "product_tags",
