@@ -180,7 +180,8 @@ export function groupByMonth(dates: CommemorativeDate[]): CommemorativeDate[][] 
   const meses: CommemorativeDate[][] = Array.from({ length: 12 }, () => []);
   for (const d of dates) {
     const idx = (d.dateMonth ?? 0) - 1;
-    if (idx >= 0 && idx < 12) meses[idx].push(d);
+    const mes = meses[idx];
+    if (mes) mes.push(d);
   }
   return meses;
 }
