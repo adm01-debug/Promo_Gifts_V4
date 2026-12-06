@@ -23,12 +23,12 @@ import {
 const PAGE_SIZE = 25;
 const ALL_SUPPLIERS = '__all__';
 
-const STATUS_LABELS: Record<DiscontinuedStatus, string> = {
-  stock_zero: 'Sem estoque',
-  has_request: 'Com solicitação',
-  inactive: 'Já inativos',
-  all: 'Todos',
-};
+const STATUS_OPTIONS: { label: string; value: DiscontinuedStatus }[] = [
+  { label: 'Sem estoque', value: 'stock_zero' },
+  { label: 'Com solicitação', value: 'has_request' },
+  { label: 'Já inativos', value: 'inactive' },
+  { label: 'Todos', value: 'all' },
+];
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
@@ -132,7 +132,9 @@ export default function AdminDescontinuadosPage() {
           <Select
             value={status}
             onValueChange={(v) => {
-              setStatus(v as DiscontinuedStatus);
+              const option = STATUS_OPTIONS.find((o) => o.value === v);
+              if (!option) return;
+              setStatus(option.value);
               setPage(0);
             }}
           >
@@ -140,9 +142,9 @@ export default function AdminDescontinuadosPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(Object.keys(STATUS_LABELS) as DiscontinuedStatus[]).map((key) => (
-                <SelectItem key={key} value={key}>
-                  {STATUS_LABELS[key]}
+              {STATUS_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>

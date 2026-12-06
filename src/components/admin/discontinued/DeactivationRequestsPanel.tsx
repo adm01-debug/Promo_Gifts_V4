@@ -87,7 +87,7 @@ export function DeactivationRequestsPanel() {
             data-testid="deactivation-requests-error"
           >
             <AlertCircle className="h-4 w-4" />
-            Não foi possível carregar as solicitações.
+            Não foi possível carregar a lista de solicitações.
           </div>
         ) : !data || data.length === 0 ? (
           <div

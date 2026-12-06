@@ -135,8 +135,8 @@ function toProduct(r: Rec): DiscontinuedProduct {
 }
 
 function toResult(raw: Json | null): RpcResult {
-  if (!isRec(raw ?? undefined)) return { ok: false, error: 'resposta_invalida', hint: null };
-  const r = raw as Rec;
+  const r = raw ?? undefined;
+  if (!isRec(r)) return { ok: false, error: 'resposta_invalida', hint: null };
   return { ok: r.ok === true, error: str(r.error), hint: str(r.hint) };
 }
 
@@ -163,8 +163,8 @@ export function useDiscontinuedStats() {
     queryFn: async (): Promise<DiscontinuedStats | null> => {
       const { data, error } = await supabase.rpc('fn_get_discontinued_stats');
       if (error) throw error;
-      if (!isRec(data ?? undefined)) return null;
-      const r = data as Rec;
+      const r = data ?? undefined;
+      if (!isRec(r)) return null;
       return {
         total_ativos: num(r.total_ativos) ?? 0,
         total_stock_zero: num(r.total_stock_zero) ?? 0,
@@ -199,7 +199,8 @@ export function useDiscontinuedProducts(filters: DiscontinuedFilters) {
         p_offset: filters.offset,
       });
       if (error) throw error;
-      const r = isRec(data ?? undefined) ? (data as Rec) : {};
+      const payload = data ?? undefined;
+      const r: Rec = isRec(payload) ? payload : {};
       return {
         items: list(r.items).map(toProduct),
         total: num(r.total) ?? 0,
