@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 2793,
+ "total": 2794,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2015
+  "unit": 2016
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1113
+   "arquivos": 1114
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -18825,6 +18825,13 @@
    "casos": 3
   },
   {
+   "arquivo": "tests/hooks/useCatalogState.trackSearch.test.ts",
+   "tipo": "unit",
+   "linhas": 61,
+   "testa": [],
+   "casos": 3
+  },
+  {
    "arquivo": "tests/hooks/useCatalogState.voiceFilters.test.tsx",
    "tipo": "unit",
    "linhas": 117,
@@ -21130,7 +21137,7 @@
   {
    "arquivo": "tests/pages/DiscountRequestDetailPage.test.tsx",
    "tipo": "unit",
-   "linhas": 174,
+   "linhas": 183,
    "testa": [
     "src/pages/admin/DiscountRequestDetailPage.tsx"
    ],

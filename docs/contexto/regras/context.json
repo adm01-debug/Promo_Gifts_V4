@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "52229f238a5abcf4a41eacbbeeafa33cb3bc32af",
+  "sha": "9c3d08d857647d1b433faabba68733a541ac2921",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-06 10:20 UTC",
-  "files_total": 11582,
-  "code_files": 9475,
-  "code_lines": 1345958
+  "generated_at": "2026-12-06 10:47 UTC",
+  "files_total": 11583,
+  "code_files": 9476,
+  "code_lines": 1346047
  },
  "version": "1.3.2",
- "facts_hash": "cc70bd3d3ffdd701",
+ "facts_hash": "174d65cc297bfd57",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,7 +1157,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3650,
-   ".ts": 3256,
+   ".ts": 3257,
    ".tsx": 2078,
    ".mjs": 471,
    ".py": 19,
@@ -162597,7 +162597,7 @@
   {
    "module": "src/hooks",
    "files": 540,
-   "lines": 97333,
+   "lines": 97352,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -164386,8 +164386,8 @@
   },
   {
    "module": "tests",
-   "files": 1131,
-   "lines": 181929,
+   "files": 1132,
+   "lines": 181999,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -307582,6 +307582,22 @@
    {
     "file": "tests/hooks/useBulkSelection.test.ts",
     "name": "should clear selection"
+   },
+   {
+    "file": "tests/hooks/useCatalogState.trackSearch.test.ts",
+    "name": "useCatalogState — registro de busca em search_analytics"
+   },
+   {
+    "file": "tests/hooks/useCatalogState.trackSearch.test.ts",
+    "name": "grava a contagem da lista já resolvida, não o ref da busca anterior"
+   },
+   {
+    "file": "tests/hooks/useCatalogState.trackSearch.test.ts",
+    "name": "só grava depois que o catálogo terminou de carregar"
+   },
+   {
+    "file": "tests/hooks/useCatalogState.trackSearch.test.ts",
+    "name": "não grava o mesmo termo mais de uma vez"
    },
    {
     "file": "tests/hooks/useCatalogState.voiceFilters.test.tsx",
@@ -505129,7 +505145,7 @@
   },
   "src/hooks/products/useCatalogState.ts": {
    "path": "src/hooks/products/useCatalogState.ts",
-   "lines": 836,
+   "lines": 855,
    "exports": [
     "function useCatalogState"
    ],
@@ -578993,6 +579009,17 @@
     "should clear selection"
    ]
   },
+  "tests/hooks/useCatalogState.trackSearch.test.ts": {
+   "path": "tests/hooks/useCatalogState.trackSearch.test.ts",
+   "lines": 61,
+   "is_test": true,
+   "tests": [
+    "useCatalogState — registro de busca em search_analytics",
+    "grava a contagem da lista já resolvida, não o ref da busca anterior",
+    "só grava depois que o catálogo terminou de carregar",
+    "não grava o mesmo termo mais de uma vez"
+   ]
+  },
   "tests/hooks/useCatalogState.voiceFilters.test.tsx": {
    "path": "tests/hooks/useCatalogState.voiceFilters.test.tsx",
    "lines": 117,
@@ -584675,7 +584702,7 @@
   },
   "tests/pages/DiscountRequestDetailPage.test.tsx": {
    "path": "tests/pages/DiscountRequestDetailPage.test.tsx",
-   "lines": 174,
+   "lines": 183,
    "is_test": true,
    "routes": [
     {
@@ -593302,10 +593329,30 @@
   }
  },
  "git": {
-  "sha": "52229f238a5abcf4a41eacbbeeafa33cb3bc32af",
+  "sha": "9c3d08d857647d1b433faabba68733a541ac2921",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9c3d08d",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(busca): grava a contagem real de resultados no catálogo (#4506)",
+    "files": [
+     ".file-size-baseline.json",
+     "src/hooks/products/useCatalogState.ts",
+     "tests/hooks/useCatalogState.trackSearch.test.ts"
+    ]
+   },
+   {
+    "sha": "0457510",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)",
+    "files": [
+     "tests/pages/DiscountRequestDetailPage.test.tsx"
+    ]
+   },
    {
     "sha": "52229f2",
     "date": "2026-12-06",
@@ -593634,33 +593681,16 @@
      "scripts/check-dependency-audit.mjs",
      "tests/scripts/check-dependency-audit.test.mjs"
     ]
-   },
-   {
-    "sha": "0154234",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(db): preflight da 20261204150000 — cabeçalho de rollback e pg_temp no search_path (#4447)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261204150000_fn_variant_stock_freshness.sql"
-    ]
-   },
-   {
-    "sha": "b589911",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "﻿fix(db): revoga escrita de anon nas 56 tabelas de public (P1 do E22) (#4448)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261204233000_revoke_anon_write_grants_public.sql",
-     "supabase/rollbacks/20261204233000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    17
+    15
+   ],
+   [
+    ".file-size-baseline.json",
+    3
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -593668,10 +593698,6 @@
    ],
    [
     "src/pages/admin/AdminEmbalagensPage.tsx",
-    2
-   ],
-   [
-    ".file-size-baseline.json",
     2
    ],
    [
@@ -593727,15 +593753,15 @@
     2
    ],
    [
-    "src/components/admin/products/CatalogQualityPanel.tsx",
+    "src/hooks/products/useCatalogState.ts",
     1
    ],
    [
-    "src/components/admin/products/__tests__/CatalogQualityPanel.test.tsx",
+    "tests/hooks/useCatalogState.trackSearch.test.ts",
     1
    ],
    [
-    "src/hooks/products/__tests__/useCatalogQuality.test.ts",
+    "tests/pages/DiscountRequestDetailPage.test.tsx",
     1
    ]
   ]

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "52229f238a5abcf4a41eacbbeeafa33cb3bc32af",
+  "commit": "9c3d08d857647d1b433faabba68733a541ac2921",
   "branch": "main",
-  "data_commit": "2026-12-06T07:18:41-03:00",
+  "data_commit": "2026-12-06T07:43:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9c3d08d",
+    "data": "2026-12-06",
+    "assunto": "fix(busca): grava a contagem real de resultados no catálogo (#4506)"
+   },
+   {
+    "sha": "0457510",
+    "data": "2026-12-06",
+    "assunto": "fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)"
+   },
    {
     "sha": "52229f2",
     "data": "2026-12-06",
@@ -121,19 +131,9 @@
     "sha": "b1917a1",
     "data": "2026-12-05",
     "assunto": "chore(schema-snapshot): snapshot semanal 2026-W49 (run 47339027041) (#4440)"
-   },
-   {
-    "sha": "b9c5363",
-    "data": "2026-12-05",
-    "assunto": "docs(migrations-log): recibos E15 de 20261204233000, 20261205013000 e 20261205023000 (#4457)"
-   },
-   {
-    "sha": "fcda0b4",
-    "data": "2026-12-05",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261204150000 (#4449)"
    }
   ],
-  "arquivos_mudados_7d": 528,
+  "arquivos_mudados_7d": 530,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 116
+    "mudancas": 117
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -259,7 +259,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 7
+    "mudancas": 6
    },
    {
     "arquivo": ".github/workflows/deploy-gates.yml",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11650,
-  "arquivos_codigo": 5826,
-  "linhas_codigo": 1103776,
+  "arquivos_total": 11651,
+  "arquivos_codigo": 5827,
+  "linhas_codigo": 1103865,
   "rotas": 144,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 539,
   "migrations": 3197,
   "cron_jobs": 124,
-  "testes": 2793,
+  "testes": 2794,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1584
@@ -2004,7 +2004,7 @@
   },
   "src/hooks": {
    "arquivos": 540,
-   "linhas": 97333
+   "linhas": 97352
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2183,8 +2183,8 @@
    "linhas": 325
   },
   "tests/hooks": {
-   "arquivos": 171,
-   "linhas": 28090
+   "arquivos": 172,
+   "linhas": 28151
   },
   "tests/integration": {
    "arquivos": 11,
@@ -2220,7 +2220,7 @@
   },
   "tests/pages": {
    "arquivos": 20,
-   "linhas": 4566
+   "linhas": 4575
   },
   "tests/product-form-improvements.test.ts": {
    "arquivos": 1,

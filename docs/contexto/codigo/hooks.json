@@ -11016,7 +11016,7 @@
    "hooks_exportados": [
     "useCatalogState"
    ],
-   "linhas": 836,
+   "linhas": 855,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
