@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Loader2, Pencil, Trash2, ArrowUpCircle } from 'lucide-react';
 import { RoleBadge } from '@/components/RoleBadge';
+import { useDpColaboradores } from '@/hooks/admin/useDpColaboradores';
 import { type UserWithRole } from './types';
 
 interface UserTableProps {
@@ -40,6 +41,7 @@ export function UserTable({
           <TableHead>Usuário</TableHead>
           <TableHead>Email</TableHead>
           <TableHead>Role</TableHead>
+          <TableHead>Cargo (DP)</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>Criado em</TableHead>
           <TableHead className="text-right">Ações</TableHead>
@@ -71,6 +73,9 @@ export function UserTable({
                 </div>
               </TableCell>
               <TableCell className="text-muted-foreground">{userItem.email || '-'}</TableCell>
+              <TableCell>
+                <CargoDoColaborador email={userItem.email} />
+              </TableCell>
               <TableCell>
                 <RoleBadge role={userItem.role} />
               </TableCell>
@@ -139,5 +144,25 @@ export function UserTable({
         })}
       </TableBody>
     </Table>
+  );
+}
+
+// Cargo vem do Departamento Pessoal e é casado por e-mail: papel de sistema
+// ("admin") não diz o que a pessoa faz na empresa ("Gerente Comercial").
+function CargoDoColaborador({ email }: { email: string | null | undefined }) {
+  const { data: colaboradores = [] } = useDpColaboradores();
+  const alvo = (email ?? '').toLowerCase();
+  const colaborador = alvo
+    ? colaboradores.find((c) => (c.email ?? '').toLowerCase() === alvo)
+    : undefined;
+
+  if (!colaborador) {
+    return <span className="text-xs text-muted-foreground">—</span>;
+  }
+  return (
+    <div className="leading-tight">
+      <p className="text-sm">{colaborador.cargo}</p>
+      <p className="text-xs text-muted-foreground">{colaborador.departamento}</p>
+    </div>
   );
 }

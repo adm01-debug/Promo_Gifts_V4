@@ -63,6 +63,7 @@ import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
 import { parseStoredFreightPlan } from '@/lib/freight';
+import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
@@ -86,6 +87,7 @@ export default function QuoteViewPage() {
   const { getApprovalStatus } = useDiscountApproval();
   const [approvalRequest, setApprovalRequest] = useState<DiscountApprovalRequest | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [approvalOpen, setApprovalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -556,6 +558,12 @@ export default function QuoteViewPage() {
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
+      />
+
+      <QuoteApprovalLinkDialog
+        quoteId={quote?.id ?? null}
+        open={approvalOpen}
+        onOpenChange={setApprovalOpen}
       />
 
       <ConfirmDialog

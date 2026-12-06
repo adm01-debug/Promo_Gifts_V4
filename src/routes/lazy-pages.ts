@@ -206,6 +206,10 @@ export const MagazineEditorPage = lazyWithRetry(
   () => import('@/pages/magazine/MagazineEditorPage'),
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
+export const QuoteApprovalPage = lazyWithRetry(
+  () => import('@/pages/quotes/QuoteApprovalPage'),
+  'QuoteApprovalPage',
+);
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
 );

@@ -30,6 +30,8 @@ vi.mock('../lazy-pages', async () => {
     TermsPage: () => React.createElement('div', null, 'Termos'),
     PrivacyPage: () => React.createElement('div', null, 'Privacidade'),
     PublicMagazineView: () => React.createElement('div', null, 'Revista'),
+    QuoteApprovalPage: () =>
+      React.createElement('div', { 'data-testid': 'quote-approval' }, 'Aprovacao'),
     MagazinePrintPage: () =>
       React.createElement('div', { 'data-testid': 'magazine-print' }, 'Impressao'),
   };
