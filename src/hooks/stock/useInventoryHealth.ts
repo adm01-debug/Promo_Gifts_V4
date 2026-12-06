@@ -35,12 +35,18 @@ export interface InventoryHealth {
   generated_at: string;
 }
 
-/** A RPC devolve `json`; o cast valida a forma mínima antes de entregar à UI. */
+/** Guarda de forma: evita asserção de tipo sobre o `json` da RPC (Gate 1.9). */
+function hasHealthShape(raw: unknown): raw is Partial<InventoryHealth> {
+  if (raw === null || typeof raw !== 'object') return false;
+  return 'summary' in raw && 'inventory' in raw && 'alerts' in raw;
+}
+
+/** A RPC devolve `json`; valida a forma mínima antes de entregar à UI. */
 function parseInventoryHealth(raw: unknown): InventoryHealth | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const obj = raw as Partial<InventoryHealth>;
-  if (!obj.summary || !obj.inventory || !obj.alerts) return null;
-  return obj as InventoryHealth;
+  if (!hasHealthShape(raw)) return null;
+  const { summary, inventory, alerts, generated_at } = raw;
+  if (!summary || !inventory || !alerts) return null;
+  return { summary, inventory, alerts, generated_at: generated_at ?? '' };
 }
 
 export function useInventoryHealth() {
