@@ -2,7 +2,7 @@
  * useProductPrintAttributes — marcas de gravação do produto (product_print_attributes).
  *
  * A produção marca "corpo cilíndrico", "preparado para sublimação" e "parede simples/dupla".
- * Ao salvar, o gatilho trg_ppa_sync_tecnicas (migration 20261206233500) liga ou desliga no
+ * Ao salvar, o gatilho trg_ppa_sync_tecnicas (migration 20261206200000) liga ou desliga no
  * produto as técnicas do modelo da categoria que dependem da marca (ex.: UV 360°, decalque em
  * borossilicato). Escrita só para admin (RLS); leitura para quem está logado.
  */
