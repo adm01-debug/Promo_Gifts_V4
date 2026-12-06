@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "temporary-stage-054",
+  "status": "temporary-stage-109",
   "project_ref": "doufsxqlfjyuvxuezpln",
   "captured_at": "2026-09-12",
   "source": {
@@ -634,6 +634,38 @@
       "occurrences": 1,
       "stage": 108,
       "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "relation",
+      "name": "ai_workflows",
+      "file": "src/hooks/admin/useWorkflows.ts",
+      "occurrences": 1,
+      "stage": 109,
+      "reason": "Tabela ai_workflows criada pela migration supabase/migrations/20261206060000_create_ai_workflows.sql (RLS habilitada, policies de dono por auth.uid(), FK ai_workflow_runs.workflow_id -> ai_workflows com ON DELETE CASCADE, soft-delete em deleted_at) e consumida pela tela /admin/workflows e pela edge run-workflow. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar a tabela em relations so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "relation",
+      "name": "ai_workflow_runs",
+      "file": "src/hooks/admin/useWorkflows.ts",
+      "occurrences": 1,
+      "stage": 109,
+      "reason": "Tabela ai_workflow_runs criada pela migration supabase/migrations/20261206060000_create_ai_workflows.sql (RLS habilitada, policies de dono por auth.uid(), FK ai_workflow_runs.workflow_id -> ai_workflows com ON DELETE CASCADE, soft-delete em deleted_at) e consumida pela tela /admin/workflows e pela edge run-workflow. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar a tabela em relations so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "relation",
+      "name": "ai_workflows",
+      "file": "supabase/functions/run-workflow/index.ts",
+      "occurrences": 1,
+      "stage": 109,
+      "reason": "Tabela ai_workflows criada pela migration supabase/migrations/20261206060000_create_ai_workflows.sql (RLS habilitada, policies de dono por auth.uid(), FK ai_workflow_runs.workflow_id -> ai_workflows com ON DELETE CASCADE, soft-delete em deleted_at) e consumida pela tela /admin/workflows e pela edge run-workflow. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar a tabela em relations so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "relation",
+      "name": "ai_workflow_runs",
+      "file": "supabase/functions/run-workflow/index.ts",
+      "occurrences": 2,
+      "stage": 109,
+      "reason": "Tabela ai_workflow_runs criada pela migration supabase/migrations/20261206060000_create_ai_workflows.sql (RLS habilitada, policies de dono por auth.uid(), FK ai_workflow_runs.workflow_id -> ai_workflows com ON DELETE CASCADE, soft-delete em deleted_at) e consumida pela tela /admin/workflows e pela edge run-workflow. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar a tabela em relations so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
@@ -1020,6 +1052,30 @@
       "occurrences": 1,
       "stage": 100,
       "reason": "Despacho dinâmico: `untypedFrom(resolveTable(table))` — resolveTable converte slug para nome de tabela; inventariado na etapa 100 do PLANO_WORKFLOWS_CI_V2."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/admin/useWorkflows.ts",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 109,
+      "reason": "Despacho dinamico: chamada supabase.from em useWorkflows com o nome da tabela passado como literal as-never, porque types.ts ainda nao tipa as tabelas criadas pela migration supabase/migrations/20261206060000_create_ai_workflows.sql. Inventariado na etapa 109; remover quando a migration for aplicada no canonico e types.ts for regerado."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/admin/useWorkflows.ts",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 109,
+      "reason": "Despacho dinamico: chamada supabase.from em useWorkflows com o nome da tabela passado como literal as-never, porque types.ts ainda nao tipa as tabelas criadas pela migration supabase/migrations/20261206060000_create_ai_workflows.sql. Inventariado na etapa 109; remover quando a migration for aplicada no canonico e types.ts for regerado."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/admin/useWorkflows.ts",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 109,
+      "reason": "Despacho dinamico: chamada supabase.from em useWorkflows com o nome da tabela passado como literal as-never, porque types.ts ainda nao tipa as tabelas criadas pela migration supabase/migrations/20261206060000_create_ai_workflows.sql. Inventariado na etapa 109; remover quando a migration for aplicada no canonico e types.ts for regerado."
     }
   ]
 }
