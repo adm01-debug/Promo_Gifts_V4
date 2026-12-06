@@ -31,6 +31,16 @@ const NESTED_V59 = {
   precos: { markup_percent: 120, preco_unitario_final: 3.5, subtotal_pecas: 700, faturamento_minimo_gravacao: 150, aplica_minimo: false, total_final: 700 },
 };
 
+// Payload real da fn_get_customization_price v2: sem `custos`/`precos`, só `markup`.
+const NESTED_MARKUP_ONLY = {
+  success: true,
+  tabela: { id: 'tab-1', codigo_tabela: 'LASER-3x12', nome: 'Fiber Laser', grupo_tecnica: 'LASER' },
+  area: { id: 'area-1', code: 'FRENTE' },
+  parametros: { quantidade: 200, num_cores: 1 },
+  markup: { markup_pct: 115, preco_min_unit: 0, custo_unitario: 0.8, custo_setup_tabela: 80 },
+  detalhes: { cobra_por_cor: false, max_cores: 1 },
+};
+
 const FLAT_V6 = {
   success: true,
   area_id: 'area-2',
@@ -117,6 +127,14 @@ describe('adaptPriceResponse — nested v5.9', () => {
     expect(flat.tier_min_qty).toBe(100);
     expect(flat.tier_max_qty).toBe(499);
   });
+
+  it('usa bloco markup quando precos/custos não vêm no payload', () => {
+    const flat = adaptPriceResponse(NESTED_MARKUP_ONLY);
+    expect(flat.markup_percent).toBe(115);
+    expect(flat.margin_percent).toBe(53.49);
+    expect(flat.cost_unit_total).toBe(0.8);
+    expect(flat.cost_setup).toBe(80);
+  });
 });
 
 // ============================================
@@ -159,7 +177,7 @@ describe('adaptPriceResponse — flat v6.x', () => {
 
   // TODO: ativar quando defaults explícitos para markup ausente forem
   // implementados (passo 4 do plano de fallback).
-  it.skip('garante markup default quando ausente no payload', () => {
+  it('garante markup default quando ausente no payload', () => {
     const flat = adaptPriceResponse({
       success: true,
       tabela: 'NO-MK',
