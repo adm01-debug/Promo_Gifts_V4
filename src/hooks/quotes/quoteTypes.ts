@@ -57,6 +57,9 @@ export interface QuoteItem {
    * "Agrupar por categoria" no card Resumo. */
   product_category_id?: string | null;
   product_category_name?: string | null;
+  /** Runtime-only (não persistido em quote_items). Custo unitário do produto
+   * vindo de `products.cost_price`, usado para a margem real no resumo. */
+  product_cost?: number | null;
   /** ISO timestamp da última atualização do preço no catálogo externo (SSOT). Usado pelo badge "preço pode estar defasado". */
   price_updated_at?: string | null;
   /** Janela (em dias) configurada por produto para alertar preço defasado. Default 60. */
