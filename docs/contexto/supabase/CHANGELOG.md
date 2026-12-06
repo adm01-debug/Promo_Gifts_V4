@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-06 21:46 UTC
+
+- **migrations** adicionado (1): `20261205160000_tecnica_jato_areia_e_uvdig_papel`
+
 ## 2026-12-06 11:46 UTC
 
 - **colunas** adicionado (25): `public._bkp_categoria_20261205.category_id`, `public._bkp_categoria_20261205.category_name`, `public._bkp_categoria_20261205.locked_fields`, `public._bkp_categoria_20261205.lote`, `public._bkp_categoria_20261205.main_category_id`, `public._bkp_categoria_20261205.pca`, `public._bkp_categoria_20261205.product_id`, `public._bkp_categoria_20261205.saved_at`, `public._bkp_kit_material_20261205.camada`, `public._bkp_kit_material_20261205.kit_component_id`, `public._bkp_kit_material_20261205.material_type_id`, `public._bkp_kit_material_20261205.row_id`, `public._bkp_kit_material_20261205.saved_at`, `public._bkp_kit_material_20261205.secondary_material_type_id`, `public.spot_stock_collect_log.bytes_received`, `public.spot_stock_collect_log.error_message`, `public.spot_stock_collect_log.finished_at`, `public.spot_stock_collect_log.http_status`, `public.spot_stock_collect_log.id`, `public.spot_stock_collect_log.import_result`, `public.spot_stock_collect_log.items_count`, `public.spot_stock_collect_log.net_request_id`, `public.spot_stock_collect_log.phase`, `public.spot_stock_collect_log.started_at`, `public.spot_stock_collect_log.status`

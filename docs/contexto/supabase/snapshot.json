@@ -242160,6 +242160,12 @@
         "statements": 14,
         "statements_sha": "6e3ff62680852c88",
         "version": "20261205151500"
+      },
+      {
+        "name": "tecnica_jato_areia_e_uvdig_papel",
+        "statements": 3,
+        "statements_sha": "fc99fbfc9f589a73",
+        "version": "20261205160000"
       }
     ],
     "policies": [
