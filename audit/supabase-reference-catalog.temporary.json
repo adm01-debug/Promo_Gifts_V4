@@ -276,6 +276,7 @@
     "get_industry_benchmark_stats",
     "get_industry_seasonality",
     "get_industry_top_products",
+    "get_inventory_health",
     "get_platform_failure_metrics",
     "get_profile_and_roles",
     "get_promo_sales_90d_by_product",
