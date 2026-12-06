@@ -74,6 +74,9 @@ export const AdminPromoverUsuarioPage = lazyWithRetry(
 );
 export const AdminSegurancaPage = lazyWithRetry(() => import('@/pages/admin/AdminSegurancaPage'));
 export const AdminCadastrosPage = lazyWithRetry(() => import('@/pages/admin/AdminCadastrosPage'));
+export const AdminDescontinuadosPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminDescontinuadosPage'),
+);
 export const AdminFreteSettingsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminFreteSettingsPage'),
 );
