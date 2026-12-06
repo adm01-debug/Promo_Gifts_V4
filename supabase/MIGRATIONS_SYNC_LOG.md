@@ -617,6 +617,7 @@ f6def33d0c79c66aab118335ed95d9e3a9b40536cca5cd397bacc54e7858ae96
 | `20261027230000` | `e74521f182e1a0da59ca962a824353a7bc19c5f19a7bd4704bbd492a23042e11` | `—` | claude-code (PR #2603/#2646) | E15 | 2026-10-27 UTC (previsto) | aplicada em 2026-11-25 20:07:28 UTC (run 45691759493) — remoção das 3 entradas stale executada com pré e pós-condições verdes; a análise dos consumidores defensivos está preservada no histórico do PR #4111 |
 | `20261027233000` | `d55fe52339240b24a32192b1363d0914ce54e97bfe57b7f2397f13f4e65e7b73` | `—` | claude-code (PR #2603/#2646) | E15 | 2026-10-27 UTC (previsto) | obsoleta — `XBZ_IMAGE_UPLOADER_CRON_SECRET` continua ausente do Vault e o job `xbz-image-uploader` não existe mais em `cron.job` (snapshot de 2026-11-25); a migration habilitaria um secret para uma cron que a `20261027220000` desativaria e que já não existe — nada a liberar no allowlist |
 | `20261027234500` | `b73793066e69362966b9edf32182c226fa141c62b4e7b5a2f2705eb1d8ffdd04` | `—` | claude-code (PR #2603/#2646) | E15 | 2026-10-27 UTC (previsto) | obsoleta — o job `xbz-image-uploader` não existe em `cron.job` (snapshot de 2026-11-25); não há o que reativar |
+| `20261206040000` | `c52a83311c148d717e9ca60020f61cdea030bce8a97f9f560182ddf19e2cf382` | `—` | claude-code (PR #4490) | E15 | 2026-12-06 UTC (previsto) | pendente — aguarda aprovação do dono e execução pelo workflow `db-apply-migration.yml`; corrige `public.get_abc_curve`, que falha com `42703: column pv.price_1 does not exist` em todas as métricas |
 
 ## Gate de CI (E48)
 
