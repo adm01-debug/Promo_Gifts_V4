@@ -1,13 +1,17 @@
 /**
  * Diagnósticos que o banco já calcula e que não tinham tela.
  *
- * Só entram funções `STABLE` sem argumento obrigatório: STABLE no Postgres não
- * pode escrever, então abrir a tela nunca altera dado. Cada função foi conferida
- * em `pg_proc` em 07/12/2026 — existe, é STABLE e tem EXECUTE para `authenticated`.
+ * Critério para entrar: a função não escreve e não exige argumento. Cada uma foi
+ * conferida em `pg_proc` em 07/12/2026 — existe, tem EXECUTE para `authenticated`
+ * e todos os argumentos têm valor padrão. As marcadas como `STABLE` não podem
+ * escrever por definição do Postgres; as `VOLATILE` são relatórios cujo corpo foi
+ * lido e não tem `INSERT`/`UPDATE`/`DELETE`/`REFRESH` (em
+ * `fn_deploy_readiness_check` essas palavras aparecem só no texto das
+ * recomendações). Abrir a tela nunca altera dado.
  */
 
 export type DiagnosticoFormato = 'json' | 'tabela';
-export type DiagnosticoGrupo = 'catalogo' | 'infraestrutura' | 'seguranca';
+export type DiagnosticoGrupo = 'catalogo' | 'infraestrutura' | 'seguranca' | 'uso';
 
 export interface BackendDiagnostico {
   /** Nome da função no schema `public`. */
@@ -24,6 +28,7 @@ export interface BackendDiagnostico {
 export const DIAGNOSTICO_GRUPOS: Array<{ id: DiagnosticoGrupo; titulo: string }> = [
   { id: 'catalogo', titulo: 'Qualidade do catálogo' },
   { id: 'infraestrutura', titulo: 'Infraestrutura e pipeline' },
+  { id: 'uso', titulo: 'Uso e conversão' },
   { id: 'seguranca', titulo: 'Segurança e permissões' },
 ];
 
@@ -110,6 +115,79 @@ export const BACKEND_DIAGNOSTICOS: BackendDiagnostico[] = [
     titulo: 'Camadas de dados (bronze, prata, ouro)',
     descricao: 'Cobertura de cada camada do pipeline de dados de produto.',
     grupo: 'infraestrutura',
+    formato: 'json',
+    apenasDev: true,
+  },
+  {
+    rpc: 'check_image_quality_report',
+    titulo: 'Qualidade das imagens',
+    descricao: 'Produto sem imagem, imagem fora de padrão e arquivo quebrado no catálogo.',
+    grupo: 'catalogo',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'check_video_health',
+    titulo: 'Saúde dos vídeos',
+    descricao: 'Vídeos ligados ao produto, pendentes e com erro, por categoria de métrica.',
+    grupo: 'catalogo',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'fn_relatorio_cores_pendentes',
+    titulo: 'Cores pendentes de cadastro',
+    descricao: 'Cor que aparece no fornecedor e ainda não existe no cadastro, com quantidade.',
+    grupo: 'catalogo',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'fn_pipeline_status',
+    titulo: 'Andamento do pipeline de dados',
+    descricao: 'Etapas concluídas, em andamento, com erro e qual é a próxima da fila.',
+    grupo: 'infraestrutura',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'fn_video_queue_stats',
+    titulo: 'Fila de vídeos do fornecedor',
+    descricao: 'Fila de download e envio de vídeo do fornecedor padrão: feito, pendente e erro.',
+    grupo: 'infraestrutura',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'get_automation_stats',
+    titulo: 'Automações por fornecedor',
+    descricao: 'Quanto as automações de importação já processaram, somando todos os fornecedores.',
+    grupo: 'infraestrutura',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'fn_deploy_readiness_check',
+    titulo: 'Pronto para publicar',
+    descricao: 'Onze checagens que travam publicação: cron, órfãos, estoque, RLS, NCM e alertas.',
+    grupo: 'infraestrutura',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'fn_capacity_forecast',
+    titulo: 'Projeção de crescimento (90 dias)',
+    descricao: 'Para onde cada volume do banco cresce em 90 dias no ritmo atual.',
+    grupo: 'infraestrutura',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'fn_get_conversion_funnel',
+    titulo: 'Funil de conversão (todos os usuários)',
+    descricao:
+      'Busca, visualização, orçamento e pedido nos últimos 30 dias, somando a equipe toda.',
+    grupo: 'uso',
+    formato: 'json',
+    apenasDev: true,
+  },
+  {
+    rpc: 'fn_get_navigation_patterns',
+    titulo: 'Caminhos de navegação (todos os usuários)',
+    descricao: 'Telas e botões mais usados nos últimos 30 dias, somando a equipe toda.',
+    grupo: 'uso',
     formato: 'json',
     apenasDev: true,
   },

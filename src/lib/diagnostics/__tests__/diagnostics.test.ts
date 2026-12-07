@@ -28,6 +28,9 @@ describe('registro de diagnósticos', () => {
       'fn_insights_cache_count',
       'refresh_materialized_views',
       'fn_refresh_media_health',
+      'fn_get_product_accessories',
+      'get_variant_with_suppliers',
+      'fn_product_market_intelligence',
     ];
     for (const rpc of proibidos) {
       expect(
@@ -44,6 +47,14 @@ describe('registro de diagnósticos', () => {
     expect(paraAdmin.every((d) => !d.apenasDev)).toBe(true);
     expect(paraDev.some((d) => d.rpc === 'fn_dev_medallion_health')).toBe(true);
     expect(paraAdmin.some((d) => d.rpc === 'fn_dev_medallion_health')).toBe(false);
+  });
+
+  it('diagnóstico que soma dados de toda a equipe é restrito a dev', () => {
+    for (const rpc of ['fn_get_conversion_funnel', 'fn_get_navigation_patterns']) {
+      const d = BACKEND_DIAGNOSTICOS.find((x) => x.rpc === rpc);
+      expect(d, rpc).toBeDefined();
+      expect(d?.apenasDev, rpc).toBe(true);
+    }
   });
 
   it('todo grupo tem ao menos um diagnóstico', () => {
