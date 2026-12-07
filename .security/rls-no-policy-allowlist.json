@@ -94,7 +94,7 @@
     },
     {
       "table": "public._bkp_material_incertos_20261206",
-      "reason": "Deny-all por desenho: copia dos materiais (product_materials) dos 59 produtos corrigidos pela migration 20261206177000. So e lida pelo rollback supabase/rollbacks/20261206177000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "reason": "Deny-all por desenho: copia dos materiais (product_materials) dos 59 produtos corrigidos pela migration 20261206176900. So e lida pelo rollback supabase/rollbacks/20261206176900_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
     }
