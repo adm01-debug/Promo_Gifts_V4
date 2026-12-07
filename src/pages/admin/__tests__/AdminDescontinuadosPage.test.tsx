@@ -42,6 +42,17 @@ vi.mock('@/hooks/products/useDiscontinuedProducts', () => ({
   useRejectDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
+vi.mock('@/hooks/products/useDimensionQuality', () => ({
+  DIMENSION_QUALITY_LIMIT: 300,
+  useDimensionQuality: () => ({
+    data: undefined,
+    isLoading: true,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+}));
+
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
