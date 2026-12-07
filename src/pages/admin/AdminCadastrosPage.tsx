@@ -12,6 +12,8 @@ import {
   Truck,
   Tags,
   Sparkles,
+  ClipboardCheck,
+  Camera,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -36,6 +38,17 @@ const EngravingRegistrationContent = lazyWithRetry(() =>
 
 const BadgesManager = lazyWithRetry(() =>
   import('@/components/admin/badges-manager').then((m) => ({ default: m.BadgesManager })),
+);
+
+const ProductVisualSearchPanel = lazyWithRetry(() =>
+  import('@/components/admin/ProductVisualSearchPanel').then((m) => ({
+    default: m.ProductVisualSearchPanel,
+  })),
+);
+const CatalogQualityPanel = lazyWithRetry(() =>
+  import('@/components/admin/products/CatalogQualityPanel').then((m) => ({
+    default: m.CatalogQualityPanel,
+  })),
 );
 
 const CategoriesManager = lazyWithRetry(() =>
@@ -145,6 +158,14 @@ export default function AdminCadastrosPage() {
               <Tags className="h-4 w-4" />
               Badges
             </TabsTrigger>
+            <TabsTrigger value="qualidade" className="gap-2">
+              <ClipboardCheck className="h-4 w-4" />
+              Qualidade
+            </TabsTrigger>
+            <TabsTrigger value="busca-foto" className="gap-2">
+              <Camera className="h-4 w-4" />
+              Busca por foto
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="products">
@@ -205,6 +226,18 @@ export default function AdminCadastrosPage() {
           <TabsContent value="badges">
             <Suspense fallback={<TabFallback />}>
               <BadgesManager />
+            </Suspense>
+          </TabsContent>
+
+          <TabsContent value="qualidade">
+            <Suspense fallback={<TabFallback />}>
+              <CatalogQualityPanel />
+            </Suspense>
+          </TabsContent>
+
+          <TabsContent value="busca-foto">
+            <Suspense fallback={<TabFallback />}>
+              <ProductVisualSearchPanel />
             </Suspense>
           </TabsContent>
         </Tabs>
