@@ -41,7 +41,7 @@ import {
   type KitTemplateRow,
 } from '@/hooks/kit-builder';
 import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
-import { buildCustomKitInsert } from '@/lib/kit-library/buildCustomKitInsert';
+import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { cn } from '@/lib/utils';
 
@@ -218,15 +218,7 @@ export default function KitLibraryPage() {
   const duplicateMutation = useMutation({
     mutationFn: async (kit: CustomKitRow) => {
       if (!user?.id) throw new Error('Não autenticado');
-      const payload = buildCustomKitInsert(kit, {
-        user_id: user.id,
-        name: `${kit.name} (cópia)`,
-        status: 'draft',
-        is_pinned: false,
-        last_used_at: null,
-      });
-      const { error } = await supabase.from('custom_kits').insert(payload as never);
-      if (error) throw error;
+      await duplicateCustomKit(kit, crypto.randomUUID());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
