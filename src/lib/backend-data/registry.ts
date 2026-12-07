@@ -32,18 +32,6 @@ export const BACKEND_DATA_GROUPS: BackendDataGroup[] = [
     descricao: 'Violações, trilhas de auditoria, limites de taxa, drift e testes de fumaça.',
   },
   {
-    id: 'ia-custo',
-    titulo: 'IA, custo e voz',
-    descricao:
-      'Chamadas de IA com custo e erro, provedores, modelos, cotas, roteamento e comandos de voz.',
-  },
-  {
-    id: 'visoes',
-    titulo: 'Visões prontas',
-    descricao:
-      'Visões do banco que já juntam catálogo, kits, embalagens, vídeos, novidades e sitemap.',
-  },
-  {
     id: 'catalogo-comercial',
     titulo: 'Catálogo e comercial',
     descricao: 'Preços de personalização, similaridade, desativações, SEO e documentação.',

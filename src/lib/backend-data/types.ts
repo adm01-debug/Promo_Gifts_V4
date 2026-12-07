@@ -12,10 +12,8 @@ export type BackendDataGroupId =
   | 'catalogo-comercial'
   | 'embalagens-kits'
   | 'fornecedores'
-  | 'ia-custo'
   | 'pipeline'
-  | 'seguranca-auditoria'
-  | 'visoes';
+  | 'seguranca-auditoria';
 
 export interface BackendDataGroup {
   id: BackendDataGroupId;
