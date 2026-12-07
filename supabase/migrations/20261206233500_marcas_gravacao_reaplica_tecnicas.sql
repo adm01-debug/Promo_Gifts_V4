@@ -1,5 +1,5 @@
--- Migration: 20261206200000_marcas_gravacao_reaplica_tecnicas
--- Rollback: supabase/rollbacks/20261206200000_rollback.sql
+-- Migration: 20261206233500_marcas_gravacao_reaplica_tecnicas
+-- Rollback: supabase/rollbacks/20261206233500_rollback.sql
 --
 -- Itens 12 e 13 do plano de padronização + decalque em borossilicato (aprovados em 04 e 06/12/2026):
 -- a produção marca no cadastro do produto "corpo cilíndrico", "preparado para sublimação" e
@@ -17,7 +17,7 @@
 
 CREATE OR REPLACE FUNCTION public.fn_product_print_attributes_sync(p_product_id uuid)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_cat uuid; v_model uuid; v_lig integer := 0; v_desl integer := 0;
 BEGIN
@@ -85,7 +85,7 @@ GRANT EXECUTE ON FUNCTION public.fn_product_print_attributes_sync(uuid) TO authe
 
 CREATE OR REPLACE FUNCTION public.trg_product_print_attributes_sync()
 RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
   IF TG_OP = 'INSERT'
      OR NEW.corpo_cilindrico IS DISTINCT FROM OLD.corpo_cilindrico

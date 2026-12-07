@@ -654,7 +654,7 @@
       "file": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
       "occurrences": 2,
       "stage": 104,
-      "reason": "Tabela criada por supabase/migrations/20261206180000_modelo_squeeze_garrafas.sql, ainda pendente do workflow E15. Verificado via pg_catalog (doufsxqlfjyuvxuezpln) em 2026-12-07: a relacao ainda NAO existe. Remover esta excecao source-scoped e promover ao catalogo somente apos a aplicacao e a recaptura administrativa."
+      "reason": "Tabela criada por supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql, ainda pendente do workflow E15. Verificado via pg_catalog (doufsxqlfjyuvxuezpln) em 2026-12-07: a relacao ainda NAO existe. Remover esta excecao source-scoped e promover ao catalogo somente apos a aplicacao e a recaptura administrativa."
     }
   ],
   "dynamic_baseline": [

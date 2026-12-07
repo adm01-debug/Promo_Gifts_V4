@@ -76,7 +76,7 @@ CREATE OR REPLACE FUNCTION public.fn_product_body_material(p_product_id uuid)
  LANGUAGE sql
  STABLE
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
   SELECT mt.slug::text, mg.slug::text
     FROM public.product_materials pm
@@ -96,7 +96,7 @@ CREATE OR REPLACE FUNCTION public.fn_category_template_for_product(p_product_id 
  LANGUAGE sql
  STABLE
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
   WITH mat AS (SELECT * FROM public.fn_product_body_material(p_product_id)),
        attr AS (SELECT a.* FROM public.product_print_attributes a WHERE a.product_id = p_product_id)
@@ -122,7 +122,7 @@ CREATE OR REPLACE FUNCTION public.fn_apply_print_profiles(p_limit integer DEFAUL
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_applied  integer := 0;
