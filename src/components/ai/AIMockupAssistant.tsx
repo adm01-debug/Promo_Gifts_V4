@@ -17,6 +17,8 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import { logger } from '@/lib/logger';
 
 interface Message {
   id: string;
@@ -64,9 +66,10 @@ const QUICK_ACTION_TIPS: Record<string, string> = {
   tips: 'Peça ao fornecedor a área de impressão em mm antes de criar a arte. Entregue sempre em vetor (AI/EPS/SVG) e confirme se a técnica aceita degradê ou só cor plana.',
 };
 
-// R4: exibida apenas quando o usuário digita texto livre (não é uma ação rápida conhecida)
+// Exibida quando o provedor de IA falha ou está fora do ar — o texto livre
+// é respondido pela edge mockup-assistant (Matheus), nunca por conteúdo fixo.
 const ASSISTANT_UNAVAILABLE_MSG =
-  'O assistente de IA para mockup está em desenvolvimento. Em breve você poderá receber sugestões automáticas de posicionamento e técnica.';
+  'Não consegui falar com o assistente agora. Tente novamente em instantes ou use uma das ações rápidas.';
 
 const INITIAL_MESSAGES: Message[] = [
   {
@@ -80,8 +83,8 @@ const INITIAL_MESSAGES: Message[] = [
 ];
 
 export function AIMockupAssistant({
-  productName: _productName,
-  techniqueName: _techniqueName,
+  productName,
+  techniqueName,
   className,
 }: AIMockupAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -90,8 +93,6 @@ export function AIMockupAssistant({
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Sem backend de IA: texto livre só em DEV; em produção ficam só as ações rápidas
-  const freeTextEnabled = import.meta.env.DEV;
 
   useEffect(() => {
     return () => {
@@ -99,7 +100,9 @@ export function AIMockupAssistant({
     };
   }, []);
 
-  const postHonestReply = (userContent: string) => {
+  // Texto livre vai para a edge mockup-assistant, que devolve a orientação
+  // do Matheus com o contexto real da tela (produto, técnica, logo).
+  const postAiReply = (userContent: string) => {
     const userMessage: Message = {
       id: Date.now().toString(),
       role: 'user',
@@ -109,34 +112,53 @@ export function AIMockupAssistant({
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
 
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: (Date.now() + 1).toString(),
-          role: 'assistant',
-          content: ASSISTANT_UNAVAILABLE_MSG,
-          timestamp: new Date(),
+    const history = messages
+      .filter((m) => m.id !== 'welcome')
+      .slice(-10)
+      .map((m) => ({ role: m.role, content: m.content }));
+
+    void invokeEdge<{ answer?: string }>('mockup-assistant', {
+      body: {
+        message: userContent,
+        history,
+        context: {
+          productName,
+          techniqueName,
+          hasLogo: undefined,
         },
-      ]);
-      setIsLoading(false);
-    }, 500);
+      },
+    })
+      .then(({ data, error }) => {
+        if (error) logger.warn('[MOCKUP_ASSISTANT] falha na edge', error.message);
+        return data?.answer ?? ASSISTANT_UNAVAILABLE_MSG;
+      })
+      .catch(() => ASSISTANT_UNAVAILABLE_MSG)
+      .then((answer) => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: (Date.now() + 1).toString(),
+            role: 'assistant',
+            content: answer,
+            timestamp: new Date(),
+          },
+        ]);
+        setIsLoading(false);
+      });
   };
 
   const handleSend = () => {
     if (!input.trim() || isLoading) return;
     const text = input;
     setInput('');
-    postHonestReply(text);
+    postAiReply(text);
   };
 
   const handleQuickAction = (action: QuickAction) => {
     if (isLoading) return;
     const tip = QUICK_ACTION_TIPS[action.id];
     if (!tip) {
-      postHonestReply(action.label);
+      postAiReply(action.label);
       return;
     }
     // Resposta estática imediata — sem simular loading para ações conhecidas
@@ -231,7 +253,7 @@ export function AIMockupAssistant({
           <ScrollArea
             className={cn(
               'flex-1',
-              freeTextEnabled ? 'h-[calc(100%-130px)]' : 'h-[calc(100%-60px)]',
+              'h-[calc(100%-130px)]',
             )}
           >
             <div className="space-y-4 p-3">
@@ -305,8 +327,7 @@ export function AIMockupAssistant({
           </ScrollArea>
 
           {/* Input */}
-          {freeTextEnabled && (
-            <div className="border-t bg-muted/30 p-3">
+          <div className="border-t bg-muted/30 p-3">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -335,8 +356,7 @@ export function AIMockupAssistant({
                   )}
                 </Button>
               </form>
-            </div>
-          )}
+          </div>
         </>
       )}
     </motion.div>
