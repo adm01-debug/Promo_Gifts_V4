@@ -2,6 +2,8 @@ import { toSavedKitSnapshot } from '@/lib/kit-builder/snapshot/read-draft';
 export { toSavedKitSnapshot } from '@/lib/kit-builder/snapshot/read-draft';
 import { useAuth } from '@/contexts/AuthContext';
 import { dbInvoke } from '@/lib/db/postgrest';
+import { supabase } from '@/integrations/supabase/client';
+import type { CustomKitRow } from '@/hooks/kit-builder/useCustomKitPersistence';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { useSearchParams } from 'react-router-dom';
@@ -219,44 +221,80 @@ export function useKitBuilderPageState() {
     setIsHydrating(true);
     if (isLoadingKits || !user?.id) return;
 
-    const row = savedKits.find((kit) => kit.id === kitIdParam);
-    hydratedKitIdRef.current = scope;
-    if (!row) {
-      logger.warn('[kit-builder] Saved kit was not found or is no longer accessible:', kitIdParam);
-      setHydrationError('Não foi possível abrir este kit salvo.');
-      toast.error('Não foi possível abrir este kit salvo.');
-      setIsHydrating(false);
-      return;
-    }
+    // A lista de kits é filtrada por user_id, então um coordenador abrindo o link
+    // de um kit de outra pessoa não o encontrava aqui. O ref era marcado antes da
+    // validação, o que impedia qualquer nova tentativa na mesma sessão.
+    const fromList = savedKits.find((kit) => kit.id === kitIdParam);
+    const hydrateRow = (row: CustomKitRow) => {
+      const snapshot = toSavedKitSnapshot(row);
+      if (!snapshot) {
+        logger.warn('[kit-builder] Invalid saved kit snapshot:', kitIdParam);
+        setHydrationError(
+          'O rascunho contém campos incompletos ou inválidos. Revise o kit na biblioteca antes de salvar.',
+        );
+        toast.error('O rascunho do kit está em um formato inválido.');
+        setIsHydrating(false);
+        return;
+      }
+      hydratedKitIdRef.current = scope;
 
-    const snapshot = toSavedKitSnapshot(row);
-    if (!snapshot) {
-      logger.warn('[kit-builder] Invalid saved kit snapshot:', kitIdParam);
-      setHydrationError(
-        'O rascunho contém campos incompletos ou inválidos. Revise o kit na biblioteca antes de salvar.',
+      loadKit(snapshot);
+      setQuoteClient(snapshot.quoteClient);
+      setAIBriefing(snapshot.aiBriefing);
+      setCurrentKitId(row.id);
+      setCurrentRevision(row.revision);
+      setQuantityNeedsConfirmation(
+        typeof row.kit_quantity !== 'number' ||
+          !Number.isSafeInteger(row.kit_quantity) ||
+          row.kit_quantity < 1,
       );
-      toast.error('O rascunho do kit está em um formato inválido.');
+      setHydratedScope(scope);
+      setHydrationError(null);
+      if (originParam === 'manual' || originParam === 'template' || originParam === 'ai') {
+        setKitOrigin(originParam);
+      }
       setIsHydrating(false);
+    };
+
+    const notFoundMessage =
+      'Kit não encontrado ou sem permissão de acesso. Se você recebeu este link de outra pessoa, peça que compartilhe o kit pela biblioteca.';
+    const reportNotFound = () => {
+      logger.warn('[kit-builder] Saved kit was not found or is no longer accessible:', kitIdParam);
+      setHydrationError(notFoundMessage);
+      toast.error('Kit não encontrado ou sem permissão de acesso.');
+      // Só marca o ref depois de resolver, para uma nova tentativa ser possível.
+      hydratedKitIdRef.current = null;
+      setIsHydrating(false);
+    };
+
+    if (fromList) {
+      hydrateRow(fromList);
       return;
     }
 
-    loadKit(snapshot);
-    setQuoteClient(snapshot.quoteClient);
-    setAIBriefing(snapshot.aiBriefing);
-    setCurrentKitId(row.id);
-    setCurrentRevision(row.revision);
-    setQuantityNeedsConfirmation(
-      typeof row.kit_quantity !== 'number' ||
-        !Number.isSafeInteger(row.kit_quantity) ||
-        row.kit_quantity < 1,
-    );
-    setHydratedScope(scope);
-    setHydrationError(null);
-    if (originParam === 'manual' || originParam === 'template' || originParam === 'ai') {
-      setKitOrigin(originParam);
-    }
-    setIsHydrating(false);
-  }, [isLoadingKits, kitIdParam, user?.id, loadKit, originParam, savedKits, setKitOrigin]);
+    let cancelled = false;
+    void supabase
+      .from('custom_kits')
+      .select('*')
+      .eq('id', kitIdParam)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) {
+          logger.warn('[kit-builder] Saved kit lookup failed:', kitIdParam, error.message);
+          reportNotFound();
+          return;
+        }
+        if (!data) {
+          reportNotFound();
+          return;
+        }
+        hydrateRow(data as unknown as CustomKitRow);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoadingKits, kitIdParam, user?.id, loadKit, originParam, savedKits, setKitOrigin, setAIBriefing, setQuoteClient]);
 
   useEffect(() => {
     if (productIdParam && !kitIdParam) {
