@@ -1,20 +1,8 @@
--- Rollback de 20261207120000_public_quote_portal
---
--- Remove apenas o que esta migration criou. quote_approval_tokens,
--- get_quote_token_public e submit_quote_response NAO sao tocadas (sao
--- anteriores e seguem em uso pelo funil de vendas).
+-- Rollback de 20261207120000_backfill_supplier_external_id_recorrente.sql
+-- Remove o cron e a funcao. Os ids ja preenchidos NAO sao apagados: eles sao
+-- dado correto e a migration 20261121223000 os reconstitui de qualquer forma.
 
-DROP FUNCTION IF EXISTS public.sign_quote_public(text, text, text, text, text);
-DROP FUNCTION IF EXISTS public.get_quote_public_by_token(text);
+select cron.unschedule('backfill-supplier-external-id')
+where exists (select 1 from cron.job where jobname = 'backfill-supplier-external-id');
 
-DO $$
-BEGIN
-  IF to_regprocedure('public.sign_quote_public(text,text,text,text,text)') IS NOT NULL THEN
-    RAISE EXCEPTION 'rollback 20261207120000: sign_quote_public ainda existe';
-  END IF;
-  IF to_regprocedure('public.get_quote_public_by_token(text)') IS NOT NULL THEN
-    RAISE EXCEPTION 'rollback 20261207120000: get_quote_public_by_token ainda existe';
-  END IF;
-  RAISE NOTICE '✓ [rollback 20261207120000] funcoes do portal publico removidas.';
-END;
-$$;
+drop function if exists public.fn_backfill_supplier_external_id();
