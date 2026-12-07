@@ -505,6 +505,7 @@ export interface LoadedQuoteSetters {
   setDeliveryMode: (v: 'data' | 'prazo') => void;
   setDeliveryDate: (v: Date) => void;
   setDeliveryTime: (v: string) => void;
+  setEstimatedDeliveryDays: (v: number | null) => void;
   setItems: (v: QuoteItem[]) => void;
   baselineUpdatedAtRef: MutableRefObject<string | null>;
   quoteVersionRef: MutableRefObject<number | null>;
@@ -576,6 +577,9 @@ export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
     }
     s.setDeliveryTime(quote.delivery_time);
   }
+  // Prazo de producao gravado no orcamento: volta para o card "Prazo de producao".
+  if (quote.estimated_delivery_days !== null && quote.estimated_delivery_days !== undefined)
+    s.setEstimatedDeliveryDays(quote.estimated_delivery_days);
   if (quote.items) s.setItems(quote.items);
   // Salva baseline para detecção de conflito
   s.baselineUpdatedAtRef.current = quote.updated_at ?? null;

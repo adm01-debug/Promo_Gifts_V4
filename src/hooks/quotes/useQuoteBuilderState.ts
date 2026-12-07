@@ -114,6 +114,9 @@ export function useQuoteBuilderState() {
   const [paymentTerms, setPaymentTerms] = useState('');
   const [deliveryTime, setDeliveryTime] = useState('');
   const [deliveryMode, setDeliveryMode] = useState<'data' | 'prazo'>('prazo');
+  // Prazo de producao em dias uteis (quotes.estimated_delivery_days), preenchido
+  // pelo card "Prazo de producao" e editavel pelo vendedor.
+  const [estimatedDeliveryDays, setEstimatedDeliveryDays] = useState<number | null>(null);
   const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
   const [shippingType, setShippingType] = useState('');
   const [shippingCost, setShippingCost] = useState(0);
@@ -284,6 +287,7 @@ export function useQuoteBuilderState() {
       paymentMethod,
       paymentTerms,
       deliveryTime,
+      estimatedDeliveryDays,
       shippingType,
       shippingCost,
       freightMixMode,
@@ -313,6 +317,7 @@ export function useQuoteBuilderState() {
         setDeliveryTime,
         setDeliveryMode,
         setDeliveryDate,
+        setEstimatedDeliveryDays,
         setPendingShippingTypeRestore,
         setShippingCost,
         setFreightMixMode: freightPlan.setFreightMixMode,
@@ -358,6 +363,7 @@ export function useQuoteBuilderState() {
             setDeliveryMode,
             setDeliveryDate,
             setDeliveryTime,
+            setEstimatedDeliveryDays,
             setItems,
             baselineUpdatedAtRef,
             quoteVersionRef,
@@ -788,6 +794,7 @@ export function useQuoteBuilderState() {
           payment_method: paymentMethod || undefined,
           payment_terms: paymentTerms || undefined,
           delivery_time: deliveryTime || undefined,
+          estimated_delivery_days: estimatedDeliveryDays,
           shipping_type: shippingType || undefined,
           shipping_cost: shippingType === 'fob_pre' ? shippingCost || 0 : 0,
           freight_plan: freightPlanValue ? toStoredFreightPlan(freightPlanValue) : null,
@@ -883,6 +890,7 @@ export function useQuoteBuilderState() {
       paymentMethod,
       paymentTerms,
       deliveryTime,
+      estimatedDeliveryDays,
       shippingType,
       shippingCost,
       freightMixMode,
@@ -927,6 +935,7 @@ export function useQuoteBuilderState() {
     setDeliveryTime('');
     setDeliveryMode('prazo');
     setDeliveryDate(undefined);
+    setEstimatedDeliveryDays(null);
     setShippingType('');
     setShippingCost(0);
     resetFreightPlanOptions();
@@ -1005,6 +1014,8 @@ export function useQuoteBuilderState() {
     handleDeliveryModeChange,
     deliveryDate,
     handleDeliveryDateChange,
+    estimatedDeliveryDays,
+    setEstimatedDeliveryDays,
     shippingType,
     setShippingType: handleShippingTypeChange,
     shippingCost,

@@ -46,6 +46,7 @@ import { QuoteBuilderStepper } from '@/components/quotes/QuoteBuilderStepper';
 import { QuoteBuilderSummaryColumn } from '@/components/quotes/QuoteBuilderSummaryColumn';
 import { QuoteBuilderSkeleton } from '@/components/quotes/QuoteBuilderSkeleton';
 import { FreightPlanCard } from '@/components/freight-plan/FreightPlanCard';
+import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
 
 import { QuoteBuilderProductSearch } from '@/components/quotes/QuoteBuilderProductSearch';
 import { useQuoteBuilderState } from '@/hooks/quotes';
@@ -677,6 +678,30 @@ export default function QuoteBuilderPage() {
                       onShowToClientChange={s.setShowFreightPlanToClient}
                       onPlanChange={s.setFreightPlanValue}
                       savedPlan={s.freightPlanValue}
+                    />
+
+                    <ProductionLeadTimeCard
+                      items={s.items.map((item) => ({
+                        productId: item.product_id,
+                        quantity: item.quantity,
+                        personalizations: (item.personalizations ?? []).map((p) => ({
+                          techniqueId: p.technique_id,
+                          locationCode: p.location_code ?? null,
+                          quantity: p.personalized_quantity ?? null,
+                        })),
+                      }))}
+                      approvedOn={null}
+                      productNames={
+                        new Map(
+                          s.items
+                            .filter((item) => item.product_id)
+                            .map((item) => [item.product_id as string, item.product_name]),
+                        )
+                      }
+                      deliveryMode={s.deliveryMode}
+                      requestedDate={s.deliveryDate ? format(s.deliveryDate, 'yyyy-MM-dd') : null}
+                      estimatedDeliveryDays={s.estimatedDeliveryDays}
+                      onEstimatedDeliveryDaysChange={s.setEstimatedDeliveryDays}
                     />
 
                     {s.companyInfo?.id && (

@@ -7,7 +7,7 @@
  * vendedor não o altera; digitando outro número, aparece "ajustado manualmente"
  * (valor diferente do calculado) e o botão "Usar o calculado" desfaz.
  *
- * PONTO ÚNICO DE MONTAGEM (ainda não montado em `QuoteBuilderPage.tsx`):
+ * PONTO ÚNICO DE MONTAGEM (montado em `QuoteBuilderPage.tsx`, ao lado do FreightPlanCard):
  *   <ProductionLeadTimeCard
  *     items={quoteItems.map(...)}            // productId, quantity, personalizations
  *     approvedOn={null}                      // dia da aprovação AAAA-MM-DD, ou null (= hoje)
