@@ -1758,14 +1758,11 @@ Contagem da confirmacao destrutiva do Connections Hub consulta coluna inexistent
 - **Evidência:** src/components/admin/connections/pendingDestructiveCounts.ts:32 filtra .lt('received_at', ninetyDaysAgo) em inbound_webhook_events. SQL information_schema.columns: a tabela tem created_at, processed_at, mas NAO tem received_at. O erro e descartado e :36 faz (oldOutbound ?? 0) + (oldInbound ?? 0).
 - **Correção proposta:** Trocar 'received_at' por 'created_at' em pendingDestructiveCounts.ts:32 e deixar de ignorar o error do PostgREST (propagar ou logar), para a contagem refletir o que a limpeza vai apagar.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 No Kit Maker, 'Falar com o comercial' continua jogando para /orcamentos sem levar o kit montado
 
-- **Risco se ficar como está:** O cliente que nao achou caixa compativel cai numa tela de orcamentos vazia e precisa remontar o kit do zero; na pratica abandona.
-
-- **Evidência:** src/components/kit-builder/BoxSelector.tsx:520-527 (origin/main): o botao rotulado 'Falar com o comercial' (:526) tem onClick={() => navigate('/orcamentos')} (:524), sem nenhum state, query string ou id do kit.
-- **Correção proposta:** Passar contexto na navegacao — navigate('/orcamentos', { state: { kitId, itens, caixaIncompativel: true } }) — e ler esse state na tela de orcamentos para abrir um rascunho ja preenchido. Se o canal certo for outro (WhatsApp comercial), e decisao do dono qual canal usar.
+- **Como foi feito:** o botão do passo de caixa (`src/components/kit-builder/BoxSelector.tsx`) deixou de navegar para `/orcamentos` e passou a abrir o WhatsApp com a composição do kit na mensagem — nome do kit (`kitName`, novo prop, alimentado por `state.kitState.name` em `KitBuilderPage.tsx`) e cada linha com quantidade e nome, mais o motivo (nenhuma caixa compatível / nenhuma caixa disponível com os filtros). A mensagem é montada por `src/lib/kit-builder/commercial-inquiry.ts`, no mesmo padrão do botão WhatsApp do resumo (`KitActionsBar.tsx`): `https://wa.me/?text=...`, sem número fixo — o vendedor escolhe a conversa. Casos cobertos por `src/lib/kit-builder/__tests__/commercial-inquiry.test.ts`.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
