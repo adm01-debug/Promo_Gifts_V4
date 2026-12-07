@@ -26,13 +26,13 @@
 -- os modelos de categoria usarem Decalque, Laser UV etc. (tabelas ainda sem
 -- preço real).
 --
--- SECURITY DEFINER, `SET search_path` e GRANTs atuais preservados.
+-- SECURITY DEFINER e GRANTs atuais preservados; `SET search_path` ganha `pg_temp` (preflight E066).
 
 CREATE OR REPLACE FUNCTION public.fn_get_product_customization_options(p_product_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE v_result JSONB;
 BEGIN
@@ -115,7 +115,7 @@ CREATE OR REPLACE FUNCTION public.fn_get_customization_price(p_area_id uuid, p_q
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_tabela_id          UUID;
