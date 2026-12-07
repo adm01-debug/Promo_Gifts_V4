@@ -28,6 +28,10 @@ import {
   checkItemFits,
   calculateTotalKitPrice,
 } from '@/lib/kit-builder';
+import {
+  replaceKitItemLine,
+  carryPersonalizationToReplacement,
+} from '@/lib/kit-builder/replace-item';
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
@@ -279,6 +283,51 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       }
 
       return result;
+    },
+    [selectedBox, selectedItems],
+  );
+
+  /**
+   * Swaps one kit line for another product while preserving the quantity and,
+   * when the substitute still accepts the configured technique, the artwork
+   * configuration. Replacing used to call `removeItem` + `addItem`, which
+   * silently reset a 10-unit line to 1 unit and dropped the personalization.
+   */
+  const replaceItem = useCallback(
+    (oldItemId: string, newItem: KitItem): CompatibilityResult => {
+      const existing = selectedItems.find(
+        (candidate) => getKitItemLineId(candidate) === oldItemId,
+      );
+      if (!existing) {
+        return { fits: false, reason: 'O item que seria substituído não está mais no kit.' };
+      }
+
+      const preservedQuantity = Math.max(1, existing.quantity);
+      const normalizedItem = normalizeKitItemLine({ ...newItem, quantity: preservedQuantity });
+
+      const others = selectedItems.filter(
+        (candidate) => getKitItemLineId(candidate) !== oldItemId,
+      );
+
+      if (selectedBox) {
+        const result = checkItemFits(normalizedItem, selectedBox, others, preservedQuantity);
+        if (!result.fits) return result;
+
+        setSelectedItems((prev) => replaceKitItemLine(prev, oldItemId, newItem));
+        setPersonalization((previous) =>
+          carryPersonalizationToReplacement(previous, oldItemId, newItem),
+        );
+        return result;
+      }
+
+      setSelectedItems((prev) => replaceKitItemLine(prev, oldItemId, newItem));
+      setPersonalization((previous) =>
+        carryPersonalizationToReplacement(previous, oldItemId, newItem),
+      );
+      return {
+        fits: true,
+        reason: 'Item substituído. A compatibilidade será validada após a escolha da caixa.',
+      };
     },
     [selectedBox, selectedItems],
   );
@@ -683,6 +732,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     selectBox,
     clearBox,
     addItem,
+    replaceItem,
     removeItem,
     clearItems,
     updateItemQuantity,
