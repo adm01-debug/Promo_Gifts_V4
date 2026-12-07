@@ -220,6 +220,7 @@ export default function PermissionsPage() {
                     <div className="space-y-2">
                       <Label>Código</Label>
                       <Input
+                      aria-label="Codigo da permissao"
                         value={formData.code}
                         onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                         placeholder="ex: view_products"
@@ -228,6 +229,7 @@ export default function PermissionsPage() {
                     <div className="space-y-2">
                       <Label>Nome</Label>
                       <Input
+                      aria-label="Nome da permissao"
                         value={formData.label}
                         onChange={(e) => setFormData({ ...formData, label: e.target.value })}
                         placeholder="ex: Visualizar Produtos"

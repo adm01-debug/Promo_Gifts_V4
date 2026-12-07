@@ -135,6 +135,7 @@ export default function KitTemplatesAdminPage() {
         </div>
 
         <Input
+        aria-label="Buscar template"
           placeholder="Buscar template…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}

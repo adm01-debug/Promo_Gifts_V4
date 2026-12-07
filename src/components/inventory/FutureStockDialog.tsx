@@ -548,6 +548,7 @@ export function FutureStockDialog({ open, onOpenChange, entries }: FutureStockDi
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Buscar produto, SKU, cor ou fornecedor..."
+              aria-label="Buscar produto, SKU, cor ou fornecedor"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-9 pl-9"

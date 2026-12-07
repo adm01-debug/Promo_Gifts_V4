@@ -112,6 +112,7 @@ export default function AdminVideoVariantsPage() {
                 <div>
                   <Label>ID do Produto *</Label>
                   <Input
+                  aria-label="ID do produto"
                     value={newLink.product_id}
                     onChange={(e) => setNewLink({ ...newLink, product_id: e.target.value })}
                     placeholder="Ex: PROD-001"
@@ -120,6 +121,7 @@ export default function AdminVideoVariantsPage() {
                 <div>
                   <Label>ID da Variante *</Label>
                   <Input
+                  aria-label="ID da variante"
                     value={newLink.variant_id}
                     onChange={(e) => setNewLink({ ...newLink, variant_id: e.target.value })}
                     placeholder="Ex: VAR-001"
@@ -128,6 +130,7 @@ export default function AdminVideoVariantsPage() {
                 <div>
                   <Label>Nome da Variante</Label>
                   <Input
+                  aria-label="Nome da variante"
                     value={newLink.variant_name}
                     onChange={(e) => setNewLink({ ...newLink, variant_name: e.target.value })}
                     placeholder="Ex: Azul Royal"
@@ -137,6 +140,7 @@ export default function AdminVideoVariantsPage() {
                   <Label>Cor (hex)</Label>
                   <div className="flex gap-2">
                     <Input
+                    aria-label="Cor em hexadecimal"
                       value={newLink.variant_color_hex}
                       onChange={(e) =>
                         setNewLink({ ...newLink, variant_color_hex: e.target.value })
@@ -154,6 +158,7 @@ export default function AdminVideoVariantsPage() {
                 <div>
                   <Label>ID do Vídeo *</Label>
                   <Input
+                  aria-label="ID do video"
                     value={newLink.video_id}
                     onChange={(e) => setNewLink({ ...newLink, video_id: e.target.value })}
                     placeholder="URL ou ID do vídeo"
@@ -162,6 +167,7 @@ export default function AdminVideoVariantsPage() {
                 <div>
                   <Label>Código Fornecedor</Label>
                   <Input
+                  aria-label="Codigo do fornecedor"
                     value={newLink.supplier_code}
                     onChange={(e) => setNewLink({ ...newLink, supplier_code: e.target.value })}
                   />
@@ -189,6 +195,7 @@ export default function AdminVideoVariantsPage() {
             <div className="relative max-w-md">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+              aria-label="Filtrar por produto ou variante"
                 placeholder="Filtrar por produto ou variante..."
                 value={productFilter}
                 onChange={(e) => setProductFilter(e.target.value)}
