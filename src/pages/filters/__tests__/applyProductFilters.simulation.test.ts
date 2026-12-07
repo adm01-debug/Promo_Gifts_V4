@@ -989,6 +989,44 @@ describe('SIM — regressões e casos extremos adicionais', () => {
     expect(ids(out)).not.toContain('tech-p'); // bordado != serigrafia
   });
 
+  it('técnicas server-side: filtra pelo Set de fn_products_by_technique', () => {
+    const ctx = baseCtx({
+      hasTechniqueFilter: true,
+      techniqueFilteredProductIds: new Set(['2', '8']),
+      isLoadingTechniqueFilter: false,
+    });
+    const out = run(f({ techniques: ['uuid-sublimacao'] }), ctx);
+    expect(ids(out)).toEqual(['2', '8']);
+  });
+
+  it('técnicas server-side: Set vazio sem erro (0 produtos reais) zera a grade', () => {
+    const ctx = baseCtx({
+      hasTechniqueFilter: true,
+      techniqueFilteredProductIds: new Set(),
+      isLoadingTechniqueFilter: false,
+    });
+    expect(run(f({ techniques: ['uuid-x'] }), ctx)).toEqual([]);
+  });
+
+  it('técnicas server-side: erro da RPC preserva a grade (degradação)', () => {
+    const ctx = baseCtx({
+      hasTechniqueFilter: true,
+      techniqueFilteredProductIds: new Set(),
+      isLoadingTechniqueFilter: false,
+      techniqueFilterError: new Error('timeout'),
+    });
+    expect(ids(run(f({ techniques: ['uuid-x'] }), ctx))).toEqual(ids(run(f())));
+  });
+
+  it('técnicas server-side: carregando não zera a grade', () => {
+    const ctx = baseCtx({
+      hasTechniqueFilter: true,
+      techniqueFilteredProductIds: new Set(),
+      isLoadingTechniqueFilter: true,
+    });
+    expect(ids(run(f({ techniques: ['uuid-x'] }), ctx))).toEqual(ids(run(f())));
+  });
+
   it('pipeline completo: 8 filtros simultâneos retorna exatamente os corretos', () => {
     // produto 8: AcmeCo, preço 89.9, hasCommercialPackaging, stock 50
     const ctx = baseCtx({
