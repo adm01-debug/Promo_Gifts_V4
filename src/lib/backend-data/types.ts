@@ -12,6 +12,7 @@ export type BackendDataGroupId =
   | 'catalogo-comercial'
   | 'embalagens-kits'
   | 'fornecedores'
+  | 'ia-custo'
   | 'pipeline'
   | 'seguranca-auditoria';
 
