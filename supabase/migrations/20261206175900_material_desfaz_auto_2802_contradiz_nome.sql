@@ -1,5 +1,5 @@
--- Migration: 20261206176000_material_desfaz_auto_2802_contradiz_nome
--- Rollback: supabase/rollbacks/20261206176000_rollback.sql
+-- Migration: 20261206175900_material_desfaz_auto_2802_contradiz_nome
+-- Rollback: supabase/rollbacks/20261206175900_rollback.sql
 --
 -- Desfaz o preenchimento "Auto" de 28/02/2026 nos produtos em que o NOME contradiz o material
 -- que ele deixou ligado. Naquele dia um preenchimento automático desligou os materiais de 175
@@ -77,19 +77,19 @@ BEGIN
 END $$;
 -- Sem policy de proposito: copia de seguranca so para o rollback (service_role/postgres).
 COMMENT ON TABLE public._bkp_material_auto2802_20261206 IS
-  'Copia dos materiais dos produtos em que o "Auto" de 28/02/2026 contradiz o nome, antes da 20261206176000 (rollback). Sem acesso pelo app.';
+  'Copia dos materiais dos produtos em que o "Auto" de 28/02/2026 contradiz o nome, antes da 20261206175900 (rollback). Sem acesso pelo app.';
 
 -- 1. Desliga o material "Auto" (primeiro, para o gatilho de percentuais não somar os dois)
 UPDATE public.product_materials pm
    SET is_active = false, updated_at = now(),
-       notes = concat_ws(' · ', NULLIF(pm.notes, ''), 'desligado: nome do produto contradiz (20261206176000)')
+       notes = concat_ws(' · ', NULLIF(pm.notes, ''), 'desligado: nome do produto contradiz (20261206175900)')
   FROM _alvo_auto a
  WHERE pm.product_id = a.product_id AND pm.is_active AND pm.notes ILIKE 'auto%';
 
 -- 2. Religa os materiais desligados em 28/02
 UPDATE public.product_materials pm
    SET is_active = true, updated_at = now(),
-       notes = concat_ws(' · ', NULLIF(pm.notes, ''), 'religado: desfaz o Auto de 28/02 (20261206176000)')
+       notes = concat_ws(' · ', NULLIF(pm.notes, ''), 'religado: desfaz o Auto de 28/02 (20261206175900)')
   FROM _alvo_auto a
  WHERE pm.product_id = a.product_id AND NOT pm.is_active
    AND pm.updated_at::date = DATE '2026-02-28';
@@ -98,8 +98,8 @@ DO $$
 DECLARE v_alvo integer; v_off integer; v_on integer; v_sem integer;
 BEGIN
   SELECT count(*) INTO v_alvo FROM _alvo_auto;
-  SELECT count(*) INTO v_off FROM public.product_materials WHERE notes LIKE '%desligado: nome do produto contradiz (20261206176000)%';
-  SELECT count(*) INTO v_on FROM public.product_materials WHERE notes LIKE '%religado: desfaz o Auto de 28/02 (20261206176000)%';
+  SELECT count(*) INTO v_off FROM public.product_materials WHERE notes LIKE '%desligado: nome do produto contradiz (20261206175900)%';
+  SELECT count(*) INTO v_on FROM public.product_materials WHERE notes LIKE '%religado: desfaz o Auto de 28/02 (20261206175900)%';
   SELECT count(*) INTO v_sem FROM _alvo_auto a
    WHERE NOT EXISTS (SELECT 1 FROM public.product_materials pm WHERE pm.product_id = a.product_id AND pm.is_active);
   IF v_sem > 0 THEN
