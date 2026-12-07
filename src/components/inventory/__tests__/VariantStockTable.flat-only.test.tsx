@@ -56,6 +56,13 @@ vi.mock('@/components/products/QuickViewThumb', () => ({
   QuickViewThumb: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+// A célula de "Ações" monta VariantStockRowActions (carrinho/notas/compartilhar),
+// que depende de SellerCartProvider e do QueryClient da aplicação. Estes testes
+// verificam o contrato de linhas/paginação da tabela, não a barra de ações.
+vi.mock('@/components/inventory/VariantStockRowActions', () => ({
+  VariantStockRowActions: () => <span data-testid="stock-row-actions" />,
+}));
+
 const v = (
   id: string,
   color: string,
