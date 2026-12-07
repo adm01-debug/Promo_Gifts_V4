@@ -159,14 +159,14 @@ export function useStockNotes(variantId: string | null) {
   };
 }
 
-/** Fornecedores de `public.suppliers` para associar (opcionalmente) a uma nota. */
+/** Fornecedores de `public.v_suppliers_public` para associar (opcionalmente) a uma nota. */
 export function useStockNoteSuppliers() {
   return useQuery({
     queryKey: ['stock-note-suppliers'],
     staleTime: 30 * 60_000,
     queryFn: async (): Promise<StockNoteSupplierOption[]> => {
       const { data, error } = await supabase
-        .from('suppliers')
+        .from('v_suppliers_public')
         .select('id, name')
         .order('name')
         .limit(200);
