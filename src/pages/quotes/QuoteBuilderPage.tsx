@@ -54,6 +54,7 @@ import { UnsavedChangesDialog } from '@/components/common/UnsavedChangesDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { getQuoteStatusLabel } from '@/lib/quote-status-config';
 import { formatQuoteNumberLabel } from '@/utils/quote-number';
+import { QUOTE_DEFAULT_VALIDITY_DAYS } from '@/lib/quotes/expiration';
 import { useNextQuoteNumberPreview } from '@/hooks/quotes/useNextQuoteNumberPreview';
 
 /**
@@ -370,7 +371,10 @@ export default function QuoteBuilderPage() {
                           onValueChange={(val) => {
                             s.setValidityDays(val);
                             s.setValidUntil(
-                              format(addDays(new Date(), parseInt(val, 10) || 1), 'yyyy-MM-dd'),
+                              format(
+                                addDays(new Date(), parseInt(val, 10) || QUOTE_DEFAULT_VALIDITY_DAYS),
+                                'yyyy-MM-dd',
+                              ),
                             );
                           }}
                         >

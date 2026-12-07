@@ -22,6 +22,7 @@ import {
 import { validateQuoteForm } from '@/lib/validations';
 import type { PromobrindProduct } from '@/lib/external-db';
 import { logger } from '@/lib/logger';
+import { QUOTE_DEFAULT_VALIDITY_DAYS } from '@/lib/quotes/expiration';
 import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFreightPlanOptions';
 import { parseStoredFreightPlan, type FreightPlan, type MixMode } from '@/lib/freight';
 
@@ -513,7 +514,7 @@ export interface LoadedQuoteSetters {
 export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
   s.setClientId(quote.client_id || '');
   s.setContactId(quote.contact_id || '');
-  s.setValidUntil(quote.valid_until || format(addDays(new Date(), 30), 'yyyy-MM-dd'));
+  s.setValidUntil(quote.valid_until || format(addDays(new Date(), QUOTE_DEFAULT_VALIDITY_DAYS), 'yyyy-MM-dd'));
   // BUG-007 FIX: sync validityDays Select ao carregar quote existente
   if (quote.valid_until) {
     s.setValidityDays(syncValidityDaysFromDate(quote.valid_until));

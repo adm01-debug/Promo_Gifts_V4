@@ -28,6 +28,13 @@ export interface ExpirationInfo {
   formattedDate: string | null;
 }
 
+/**
+ * Validade padrão da proposta, em dias, conforme `docs/contexto/regras/manual/regras.md`
+ * §6 ("Orçamento expira 30 dias a partir de `submitted`"). Fonte única: o builder
+ * usava 7 na criação, 30 ao editar e 7 no placeholder do seletor.
+ */
+export const QUOTE_DEFAULT_VALIDITY_DAYS = 30;
+
 const MS_PER_DAY = 86_400_000;
 const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 

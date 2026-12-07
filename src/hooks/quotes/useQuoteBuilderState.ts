@@ -24,6 +24,7 @@ import { sanitizeError } from '@/lib/security/sanitize-error';
 import { formatCurrency as fmtCurrency } from '@/lib/format';
 import { validateQuoteForm, QUOTE_FIELD_LABELS } from '@/lib/validations';
 import { rascunhoRestauradoEValido } from '@/lib/quotes/quoteDraftRecovery';
+import { QUOTE_DEFAULT_VALIDITY_DAYS } from '@/lib/quotes/expiration';
 import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
 import { toStoredFreightPlan } from '@/lib/freight/planSchema';
 import type { FreightPlan } from '@/lib/freight';
@@ -85,8 +86,10 @@ export function useQuoteBuilderState() {
   const [conflictInfo, setConflictInfo] = useState<ConflictInfo | null>(null);
   const pendingSaveStatusRef = useRef<'draft' | 'pending_approval' | 'pending'>('draft');
   const pendingSellerNotesRef = useRef<string | undefined>(undefined);
-  const [validityDays, setValidityDays] = useState('7');
-  const [validUntil, setValidUntil] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
+  const [validityDays, setValidityDays] = useState(String(QUOTE_DEFAULT_VALIDITY_DAYS));
+  const [validUntil, setValidUntil] = useState(
+    format(addDays(new Date(), QUOTE_DEFAULT_VALIDITY_DAYS), 'yyyy-MM-dd'),
+  );
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('percent');
   const [discountValue, setDiscountValue] = useState(0);
   const [negotiationMarkup, setNegotiationMarkup] = useState(0);
@@ -934,8 +937,8 @@ export function useQuoteBuilderState() {
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
-    setValidityDays('7');
-    setValidUntil(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
+    setValidityDays(String(QUOTE_DEFAULT_VALIDITY_DAYS));
+    setValidUntil(format(addDays(new Date(), QUOTE_DEFAULT_VALIDITY_DAYS), 'yyyy-MM-dd'));
     setActiveItemIndex(0);
     setExpandedItems(new Set());
     setProductSearch('');
