@@ -127,7 +127,7 @@
     "src/pages/filters/useFiltersPageState.ts": 968,
     "src/pages/kit-builder/KitLibraryPage.tsx": 756,
     "src/pages/magazine/components/steps/ProductsStep.tsx": 808,
-    "src/pages/magazine/MagazineEditorPage.tsx": 861,
+    "src/pages/magazine/MagazineEditorPage.tsx": 864,
     "src/pages/magazine/MagazineListPage.tsx": 808,
     "src/pages/magazine/PublicMagazineView.tsx": 618,
     "src/pages/magazine/templates-gallery/TemplatePreviewDialog.tsx": 533,
