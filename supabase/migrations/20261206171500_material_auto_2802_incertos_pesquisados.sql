@@ -1,5 +1,5 @@
--- Migration: 20261206176900_material_auto_2802_incertos_pesquisados
--- Rollback: supabase/rollbacks/20261206176900_rollback.sql
+-- Migration: 20261206171500_material_auto_2802_incertos_pesquisados
+-- Rollback: supabase/rollbacks/20261206171500_rollback.sql
 --
 -- Segunda parte da correção do preenchimento "Auto" de 28/02/2026 (a primeira é a 20261206176000).
 -- Os 126 casos que o nome não decidia foram pesquisados um a um (nome, descrição, NCM e ficha no site
@@ -21,8 +21,8 @@
 -- 1. Tipos novos (Juta em Tecidos; Percalux em Papéis e Derivados), na organização dos vizinhos
 INSERT INTO public.material_types (organization_id, group_id, name, slug, description, is_active)
 SELECT viz.organization_id, viz.group_id, n.nome, n.slug, n.descr, true
-  FROM (VALUES ('Juta', 'juta', 'algodao', 'Fibra natural de juta (sacolas). Criado na 20261206176900.'),
-               ('Percalux', 'percalux', 'cartao', 'Papel revestido com textura de tecido, para capa de caderno. Criado na 20261206176900.')
+  FROM (VALUES ('Juta', 'juta', 'algodao', 'Fibra natural de juta (sacolas). Criado na 20261206171500.'),
+               ('Percalux', 'percalux', 'cartao', 'Papel revestido com textura de tecido, para capa de caderno. Criado na 20261206171500.')
        ) n(nome, slug, vizinho, descr)
   JOIN public.material_types viz ON viz.slug = n.vizinho
  WHERE NOT EXISTS (SELECT 1 FROM public.material_types x WHERE x.slug = n.slug
@@ -115,12 +115,12 @@ BEGIN
 END $$;
 -- Sem policy de proposito: copia de seguranca so para o rollback (service_role/postgres).
 COMMENT ON TABLE public._bkp_material_incertos_20261206 IS
-  'Copia dos materiais dos 59 produtos corrigidos pela 20261206176900 (Auto de 28/02, casos pesquisados). Rollback. Sem acesso pelo app.';
+  'Copia dos materiais dos 59 produtos corrigidos pela 20261206171500 (Auto de 28/02, casos pesquisados). Rollback. Sem acesso pelo app.';
 
 -- 2. Desliga o que não é corpo nem secundário (primeiro, por causa do gatilho de percentuais)
 UPDATE public.product_materials pm
    SET is_active = false, updated_at = now(),
-       notes = concat_ws(' · ', NULLIF(pm.notes, ''), 'desligado: pesquisa do Auto 28/02 (20261206176900)')
+       notes = concat_ws(' · ', NULLIF(pm.notes, ''), 'desligado: pesquisa do Auto 28/02 (20261206171500)')
   FROM _alvo_inc a, public.material_types mt
  WHERE pm.product_id = a.product_id AND mt.id = pm.material_id AND pm.is_active
    AND mt.slug <> a.corpo AND mt.slug IS DISTINCT FROM a.secundario;
@@ -131,7 +131,7 @@ UPDATE public.product_materials pm
        sort_order = CASE WHEN mt.slug = a.corpo THEN 0 ELSE 1 END,
        notes = concat_ws(' · ', NULLIF(pm.notes, ''),
                          CASE WHEN mt.slug = a.corpo THEN 'corpo' ELSE 'secundario' END
-                         || ': pesquisa do Auto 28/02 (20261206176900)')
+                         || ': pesquisa do Auto 28/02 (20261206171500)')
   FROM _alvo_inc a, public.material_types mt
  WHERE pm.product_id = a.product_id AND mt.id = pm.material_id
    AND (mt.slug = a.corpo OR mt.slug = a.secundario);
@@ -139,7 +139,7 @@ UPDATE public.product_materials pm
 -- 4. Corpo que não existe no produto: cria
 INSERT INTO public.product_materials (organization_id, product_id, material_id, part, sort_order, is_active, notes)
 SELECT DISTINCT ON (a.product_id) pm.organization_id, a.product_id, mt.id, 'corpo', 0, true,
-       'corpo: pesquisa do Auto 28/02 (20261206176900)'
+       'corpo: pesquisa do Auto 28/02 (20261206171500)'
   FROM _alvo_inc a
   JOIN public.product_materials pm ON pm.product_id = a.product_id
   JOIN public.material_types mt ON mt.slug = a.corpo AND mt.organization_id IS NOT DISTINCT FROM pm.organization_id
@@ -157,7 +157,7 @@ BEGIN
            WHERE pm.product_id = a.product_id AND pm.is_active
            ORDER BY (pm.part = 'corpo') DESC NULLS LAST, pm.sort_order NULLS LAST, pm.created_at LIMIT 1) = a.corpo;
   SELECT count(*) INTO v_novos FROM public.product_materials
-   WHERE notes = 'corpo: pesquisa do Auto 28/02 (20261206176900)'
+   WHERE notes = 'corpo: pesquisa do Auto 28/02 (20261206171500)'
      AND id NOT IN (SELECT id FROM public._bkp_material_incertos_20261206);
   SELECT count(*) INTO v_tipos FROM public.material_types WHERE slug IN ('juta', 'percalux');
   IF v_ok <> v_prod THEN
