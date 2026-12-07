@@ -40,7 +40,7 @@
     "src/components/expert/chat/useExpertChat.ts": 736,
     "src/components/filters/PresetsBar.tsx": 546,
     "src/components/intelligence/MarketIntelligenceChart.tsx": 611,
-    "src/components/inventory/FutureStockDialog.tsx": 726,
+    "src/components/inventory/FutureStockDialog.tsx": 727,
     "src/components/inventory/StockAlertsIndicator.tsx": 531,
     "src/components/inventory/StockDashboard.tsx": 768,
     "src/components/inventory/StockFilterToolbar.tsx": 813,
