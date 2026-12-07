@@ -61,6 +61,13 @@ paths = [
   # Dossies de analise de PRs — contêm exemplos/fixtures de tokens (ex: AKIA fake
   # em PR-2428.md:23 usado como exemplo de chave AWS). Nao sao segredos operacionais.
   '''analise-prs/.*''',
+  # Dossies de analise de BRANCHES — mesmo caso dos de PRs: registram o proprio
+  # achado de gitleaks usando o placeholder `AKIA<exemplo-redigido>` (18 chars,
+  # nao e um access key ID AWS de 16 chars alfanumericos). Issue #4242, run 46235020115.
+  '''analise-branches/dossies/.*''',
+  # Relatorio gerado pelo graphify — indice de docs com nomes de arquivo longos
+  # que o detector `generic-api-key` confunde com chave. Nao contem segredo.
+  '''graphify-out/.*''',
   # Fixtures e2e — playwright usa JWT anon hardcoded como fallback quando o secret
   # SUPABASE_ANON_KEY não está configurado no runner (falso-positivo confirmado).
   '''e2e/.*''',
@@ -127,4 +134,9 @@ commits = [
   "13c58825187aa8d5b0d7a608ab65fe7effa41092", # (b/c) dispatcher-auth.test.ts + migrations cron apikey [ROTACIONAR]
   # Adicionado em 2026-12-07 (auditoria full-history da #2584/#264 — 29.459 commits).
   "b9924a323946a83c0980bdc169a83b9490fc6f6e", # (b) scripts/contract-testing.mjs — "simulation token" marcado no codigo; UUID nao e credencial Supabase
+  # Issue #4242 / run 46235020115 — PROMOGIFTS_WEBHOOK_SECRET commitado em claro em
+  # 20260710113150_fn_notify_champions_on_quote_status.sql:13 e no ALL_IN_ONE.sql.
+  # O valor foi REDIGIDO nesses arquivos; o commit antigo continua no historico.
+  # [ROTACIONAR] trocar o valor no Vault webhook_dispatcher_secret e no Champions V2.
+  "1f8101b636548de1259dcc55c91e64dfe86cec87",
 ]

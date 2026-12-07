@@ -35,9 +35,9 @@ Deno.test("constantTimeEqual: input nao-string => false", () => {
 });
 
 Deno.test("constantTimeEqual: secrets longos do mundo real", () => {
-  const a = "4aszZ/Nh0cInRX0RVTkt+YGqA8BObghWsoAjEOGB7g8=";
-  const b = "4aszZ/Nh0cInRX0RVTkt+YGqA8BObghWsoAjEOGB7g8=";
-  const c = "4aszZ/Nh0cInRX0RVTkt+YGqA8BObghWsoAjEOGB7g9=";
+  const a = "fixture-secret-longo-nao-e-real-0000000000000a=";
+  const b = "fixture-secret-longo-nao-e-real-0000000000000a=";
+  const c = "fixture-secret-longo-nao-e-real-0000000000000b=";
   assertStrictEquals(constantTimeEqual(a, b), true);
   assertStrictEquals(constantTimeEqual(a, c), false);
 });
@@ -126,7 +126,7 @@ Deno.test("authorizeCron: header de tamanho diferente nao causa timing leak", as
 });
 
 Deno.test("authorizeCron: secret com chars especiais (base64)", async () => {
-  const realSecret = "j/nKCXCqyvYgucMAX1wuHJO6QhEDPVaWLWoIsqlfp+o=";
+  const realSecret = "fixture-cron-secret-nao-e-real-000000000000=";
   Deno.env.set("TEST_CRON_SECRET_6", realSecret);
   const req = makeRequest({ "x-cron-secret": realSecret });
   const result = await authorizeCron(req, {
