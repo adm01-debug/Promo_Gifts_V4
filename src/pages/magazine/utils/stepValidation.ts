@@ -16,9 +16,6 @@ export interface StepValidation {
   warnings: string[];
 }
 
-// SSOT: mesmo título padrão aplicado em magazineService.create (p_title).
-export const DEFAULT_MAGAZINE_TITLE = 'Nova Revista';
-
 export function validateStep(step: StepId, m: Magazine): StepValidation {
   const blocks: string[] = [];
   const warnings: string[] = [];
@@ -62,12 +59,9 @@ export function canPublish(m: Magazine): boolean {
  *
  * A revista reabria sempre em "Identidade", mesmo com tudo preenchido, exigindo
  * um clique de aquecimento até o ponto onde falta trabalho. Aqui o passo é
- * derivado: título ainda padrão ou vazio abre em Identidade; depois, o primeiro
- * com bloqueio; revista sem pendência abre na geração.
+ * derivado: primeiro com bloqueio; revista sem pendência abre na geração.
  */
 export function resolveInitialStep(m: Magazine, orderedSteps: readonly StepId[]): StepId {
-  // Revista recém-criada nasce com o título padrão: o usuário ainda precisa nomeá-la.
-  if ((m.title ?? '').trim() === DEFAULT_MAGAZINE_TITLE) return 'identity';
   const blocked = orderedSteps.find((id) => validateStep(id, m).blocks.length > 0);
   return blocked ?? 'layout';
 }
