@@ -685,12 +685,11 @@ Nao da para cotar frete dentro do orcamento: o custo e digitado a mao e nao exis
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
+### `RESOLVIDO` · tamanho pequeno
+
 CartsListPage gera orcamento sem checar se o produto foi descontinuado/inativado.
 
-- **Risco se ficar como está:** Orcamento sai com produto que a fabrica nao fornece mais: o cliente aprova e o pedido nao pode ser atendido pelo preco cotado.
-
-- **Evidência:** src/pages/products/CartsListPage.tsx:144-186 handleGenerateQuote so valida 'carrinho vazio' e navega para /orcamentos/novo com os itens; git grep de 'discontinu' ou 'is_active' em src/hooks/quotes/useQuoteBuilderState.ts = 0.
-- **Correção proposta:** Antes do navigate em CartsListPage.tsx:181, consultar is_active/descontinuado dos product_id do carrinho (a mesma leitura usada no catalogo) e avisar/remover os itens invalidos; alternativa melhor: validar na entrada do builder (useQuoteBuilderState handoff) para cobrir todos os caminhos.
+- **Como foi feito:** antes de navegar para o construtor, `CartsListPage.handleGenerateQuote` le `products.is_active` dos itens (`src/services/productAvailabilityService.ts`), retira os desativados do orcamento e avisa o vendedor com os nomes (`src/lib/products/cart-availability.ts`). Se o carrinho inteiro estiver fora de linha, nao navega. Falha de leitura nao bloqueia a venda: mostra aviso para conferir os itens. Regressao em `src/lib/products/__tests__/cart-availability.test.ts`.
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
