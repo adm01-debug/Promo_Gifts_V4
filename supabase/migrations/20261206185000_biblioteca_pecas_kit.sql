@@ -107,7 +107,7 @@ END $$;
 -- 3. Técnicas da biblioteca para uma peça (material = tipo ou grupo do material principal da peça)
 CREATE OR REPLACE FUNCTION public.fn_kit_component_library_techniques(p_kit_component_id uuid)
 RETURNS TABLE (forma text, tabela_preco_id uuid, technique_order integer)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT l.forma, l.tabela_preco_id, l.technique_order
     FROM public.product_kit_components c
     JOIN public.material_types mt ON mt.id = c.material_type_id
@@ -124,7 +124,7 @@ GRANT EXECUTE ON FUNCTION public.fn_kit_component_library_techniques(uuid) TO au
 --    Retorna o número de áreas tratadas (0 = peça fora da biblioteca ou sem área).
 CREATE OR REPLACE FUNCTION public.fn_apply_kit_print_library(p_kit_component_id uuid)
 RETURNS integer
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE v_areas integer := 0; r record;
 BEGIN
   IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN
