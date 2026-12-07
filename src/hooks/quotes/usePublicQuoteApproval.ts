@@ -11,6 +11,7 @@
  *  - `status !== 'active'` → proposta já respondida → modo somente leitura;
  *  - `signed_at != null` → assinatura registrada → não permite reassinar.
  */
+import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedRpc } from '@/lib/supabase-untyped';
 
@@ -80,6 +81,30 @@ export function usePublicQuote(token: string | undefined) {
     staleTime: 60 * 1000,
     retry: 1,
   });
+}
+
+/**
+ * Registra a primeira visualização do cliente (viewed_at).
+ *
+ * A leitura é feita por `get_quote_public_by_token`, que é STABLE e por isso não
+ * escreve nada. Sem este disparo o token nunca recebia viewed_at, e o badge
+ * "Visualizado" e a etapa "Visualizado" do funil ficavam permanentemente em 0.
+ * A RPC só grava quando viewed_at IS NULL, então reabrir o link é seguro.
+ * Falha aqui nunca bloqueia o portal: a visualização é telemetria, não contrato.
+ */
+export function useMarkQuoteViewed(token: string | undefined, carregado: boolean) {
+  const jaEnviado = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!token || !carregado) return;
+    if (jaEnviado.current === token) return;
+    jaEnviado.current = token;
+    // `.then(undefined, ...)` porque untypedRpc devolve um builder do PostgREST,
+    // que é thenable mas não expõe `.catch`.
+    void untypedRpc('mark_quote_viewed', { _token: token }).then(undefined, () => {
+      // Silencioso de propósito: o cliente não pode ver erro de telemetria.
+    });
+  }, [token, carregado]);
 }
 
 /** SHA-256 hex de token+nome+documento+timestamp — prova de integridade local. */

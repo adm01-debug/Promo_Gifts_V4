@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { QuoteSignaturePad } from '@/components/quotes/QuoteSignaturePad';
 import { formatCurrency } from '@/lib/format';
 import {
+  useMarkQuoteViewed,
   usePublicQuote,
   useRespondPublicQuote,
   useSignPublicQuote,
@@ -25,6 +26,8 @@ import {
 export default function PublicQuoteApprovalPage() {
   const { token } = useParams<{ token: string }>();
   const { data, isLoading, isError } = usePublicQuote(token);
+  // Registra a primeira abertura do link — alimenta o badge e o funil "Visualizado".
+  useMarkQuoteViewed(token, Boolean(data));
 
   if (isLoading) {
     return (

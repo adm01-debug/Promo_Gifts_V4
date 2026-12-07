@@ -155,6 +155,40 @@ REVOKE EXECUTE ON FUNCTION public.sign_quote_public(text, text, text, text, text
 REVOKE EXECUTE ON FUNCTION public.sign_quote_public(text, text, text, text, text) FROM authenticated;
 GRANT EXECUTE ON FUNCTION public.sign_quote_public(text, text, text, text, text) TO anon, service_role;
 
+-- ── 2b. Registro da primeira visualização do cliente ──────────────────────
+-- Sem esta função o portal só LÊ viewed_at: nenhuma linha da tabela jamais
+-- recebia a data, então o badge "Visualizado" e a etapa "Visualizado" do funil
+-- ficavam estruturalmente em zero. Primeira visualização é imutável.
+CREATE OR REPLACE FUNCTION public.mark_quote_viewed(_token text)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = 'pg_catalog', 'public'
+AS $$
+BEGIN
+  IF _token IS NULL OR pg_catalog.length(_token) < 8 THEN
+    RETURN false;
+  END IF;
+
+  UPDATE public.quote_approval_tokens
+     SET viewed_at  = pg_catalog.now(),
+         updated_at = pg_catalog.now()
+   WHERE token = _token
+     AND viewed_at IS NULL
+     AND (expires_at IS NULL OR expires_at > pg_catalog.now());
+
+  RETURN FOUND;
+END;
+$$;
+
+COMMENT ON FUNCTION public.mark_quote_viewed(text) IS
+  'Portal público de aprovação: grava a primeira visualização (viewed_at) do cliente '
+  'no token válido. Idempotente — só escreve quando viewed_at IS NULL, então a data '
+  'registrada é sempre a primeira. Alimenta o badge/funil "Visualizado". SEC-007.';
+
+REVOKE EXECUTE ON FUNCTION public.mark_quote_viewed(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.mark_quote_viewed(text) TO anon, service_role;
+
 -- ── 3. Validação ───────────────────────────────────────────────────────────
 DO $$
 BEGIN
@@ -166,6 +200,9 @@ BEGIN
   END IF;
   IF has_function_privilege('authenticated', 'public.sign_quote_public(text,text,text,text,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'N02: authenticated nao deveria executar sign_quote_public';
+  END IF;
+  IF NOT has_function_privilege('anon', 'public.mark_quote_viewed(text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'N02: anon sem EXECUTE em mark_quote_viewed';
   END IF;
   RAISE NOTICE '✓ [N02] portal público de orçamento instalado.';
 END;
