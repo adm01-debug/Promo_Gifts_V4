@@ -126,7 +126,7 @@ Deno.test("authorizeCron: header de tamanho diferente nao causa timing leak", as
 });
 
 Deno.test("authorizeCron: secret com chars especiais (base64)", async () => {
-  const realSecret = "j/nKCXCqyvYgucMAX1wuHJO6QhEDPVaWLWoIsqlfp+o=";
+  const realSecret = "fixture-cron-secret-nao-e-real-000000000000=";
   Deno.env.set("TEST_CRON_SECRET_6", realSecret);
   const req = makeRequest({ "x-cron-secret": realSecret });
   const result = await authorizeCron(req, {
