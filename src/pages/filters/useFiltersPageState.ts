@@ -11,6 +11,7 @@ import { useProductsByColor } from '@/hooks/products/useProductsByColor';
 import { useProductsByMaterial } from '@/hooks/products/useProductsByMaterial';
 import { useProductsBySize } from '@/hooks/products/useProductsBySize';
 import { useProductsByMetadata } from '@/hooks/products/useProductsByMetadata';
+import { useProductsByTechnique } from '@/hooks/products/useProductsByTechnique';
 import { useProductsCatalog } from '@/hooks/products/useProductsLightweight';
 import { useSupplierSalesRanking } from '@/hooks/products/useSupplierSalesRanking';
 import { useDebounce } from '@/hooks/common/useDebounce';
@@ -196,12 +197,11 @@ export function useFiltersPageState() {
     [catalogData],
   );
 
-  // FIX-20: o filtro de Técnicas só funciona se os produtos carregados trouxerem
-  // `metadata.techniques`. Quando nenhum produto tem esse dado (caso do catálogo
-  // lightweight atual), selecionar uma técnica não filtra nada — então não
-  // devemos contá-la como filtro ativo nem exibir o chip (evita falso positivo).
-  // Até existir um hook server-side (useProductsByTechnique), este sinal mantém
-  // a UI honesta.
+  // FIX-20: sinal do bloco LEGADO de técnicas (match por `metadata.techniques`,
+  // que o catálogo leve não preenche). A filtragem real agora é server-side via
+  // useProductsByTechnique (fn_products_by_technique), então técnica selecionada
+  // conta como filtro ativo e gera chip independentemente deste sinal; ele só
+  // decide o fallback client-side em applyProductFilters.
   const techniquesDataAvailable = useMemo(
     () =>
       realProducts.some((p) => ((p.metadata?.techniques as string[] | undefined)?.length || 0) > 0),
@@ -384,6 +384,26 @@ export function useFiltersPageState() {
     prevColorErrorRef.current = msg;
   }, [colorFilterError]);
 
+  // Técnicas server-side (fn_products_by_technique). Erro não zera a grade
+  // (applyProductFilters preserva) e avisa o usuário, como nos demais filtros.
+  const {
+    productIds: techniqueFilteredProductIds,
+    hasFilter: hasTechniqueFilter,
+    isLoading: isLoadingTechniqueFilter,
+    error: techniqueFilterError,
+  } = useProductsByTechnique(filters.techniques || []);
+
+  const prevTechniqueErrorRef = useRef<string | null>(null);
+  useEffect(() => {
+    const msg = techniqueFilterError ? String(techniqueFilterError) : null;
+    if (techniqueFilterError && msg !== prevTechniqueErrorRef.current) {
+      toast.error('Erro ao aplicar filtro de técnicas', {
+        description: 'O filtro de Técnicas falhou temporariamente. Tente alterar o filtro.',
+      });
+    }
+    prevTechniqueErrorRef.current = msg;
+  }, [techniqueFilterError]);
+
   const [activePresetId, setActivePresetId] = useState<string | undefined>();
   // FIX-9: inicializa viewMode a partir da URL para preservar modo ao compartilhar link.
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'table'>(() => {
@@ -493,13 +513,13 @@ export function useFiltersPageState() {
     if (filters.hasPersonalization) count++;
     if (filters.onSale) count++;
     if (filters.hasCommercialPackaging) count++;
-    if (techniquesDataAvailable && (filters.techniques?.length || 0) > 0) count++;
+    if ((filters.techniques?.length || 0) > 0) count++;
     if ((filters.tags?.length || 0) > 0) count++;
     if ((filters.gender?.length || 0) > 0) count++;
     if ((filters.sizes?.length || 0) > 0) count++;
     if (filters.search) count++;
     return count;
-  }, [filters, techniquesDataAvailable]);
+  }, [filters]);
 
   const handleReset = () => {
     const hadFilters = activeFiltersCount > 0;
@@ -545,6 +565,10 @@ export function useFiltersPageState() {
         metadataFilteredProductIds,
         isLoadingMetadataFilter,
         metadataFilterError,
+        hasTechniqueFilter,
+        techniqueFilteredProductIds,
+        isLoadingTechniqueFilter,
+        techniqueFilterError,
         promoSalesMap,
         supplierSalesMap,
         promoSales90dMap,
@@ -576,6 +600,10 @@ export function useFiltersPageState() {
       colorFilteredProductIds,
       isLoadingColorFilter,
       colorFilterError,
+      hasTechniqueFilter,
+      techniqueFilteredProductIds,
+      isLoadingTechniqueFilter,
+      techniqueFilterError,
       promoSalesMap,
       supplierSalesMap,
       promoSales90dMap,
@@ -821,7 +849,7 @@ export function useFiltersPageState() {
       });
     // Tipos ausentes no original — FIX-05:
     const techArr = filters.techniques || [];
-    if (techArr.length > 0 && techniquesDataAvailable)
+    if (techArr.length > 0)
       summary.push({
         label: 'Técnicas',
         value: `${techArr.length} selecionada${techArr.length > 1 ? 's' : ''}`,
@@ -871,7 +899,7 @@ export function useFiltersPageState() {
     if (filters.search)
       summary.push({ label: 'Busca', value: `"${filters.search}"`, key: 'search' });
     return summary;
-  }, [filters, techniquesDataAvailable, colorNameBySlug]);
+  }, [filters, colorNameBySlug]);
 
   const clearSingleFilter = (key: keyof FilterState) => {
     if (key === 'colors')
