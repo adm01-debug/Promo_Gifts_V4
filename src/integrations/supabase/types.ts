@@ -46576,6 +46576,22 @@ export type Database = {
         }
         Relationships: []
       }
+      v_integration_credentials_metadata: {
+        Row: {
+          created_at: string | null
+          credential_type: string | null
+          description: string | null
+          expires_at: string | null
+          id: string | null
+          is_active: boolean | null
+          length: number | null
+          masked_suffix: string | null
+          provider: string | null
+          secret_name: string | null
+          updated_at: string | null
+        }
+        Relationships: []
+      }
       v_kill_switch_hits_summary: {
         Row: {
           hits: number | null
