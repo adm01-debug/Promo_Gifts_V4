@@ -343,6 +343,24 @@ describe('executeRestNativeWrite — escopo array vazio (issue #537)', () => {
     ).rejects.toThrow(/mass mutation guard/);
   });
 
+  // Caso trazido da PR #4553 (autor original) — exercita o caminho `options.id`,
+  // que monta o escopo por `.eq('id', ...)` em vez de `filters`, e combina com um
+  // filtro array NAO-vazio. Prova que o guard nao e largo demais nesse caminho.
+  it('id + filtro array nao-vazio continua passando e aplica os dois', async () => {
+    const table = makeWriteStub({ data: [{ id: 'a' }], error: null, count: null });
+    fromMock.mockReturnValue(table!);
+    const r = await executeRestNativeWrite({
+      table: 'products',
+      operation: 'update',
+      id: 'a',
+      data: { status: 'active' },
+      filters: { category_id: ['c1'] },
+    });
+    expect(table!.__calls.eq?.[0]).toEqual(['id', 'a']);
+    expect(table!.__calls.in?.[0]).toEqual(['category_id', ['c1']]);
+    expect(r.count).toBe(1);
+  });
+
   it('filtro array NAO-vazio segue normal (nao regride)', async () => {
     const table = makeWriteStub({ data: [{ id: 'a' }], error: null, count: null });
     fromMock.mockReturnValue(table);
