@@ -94,7 +94,7 @@
     },
     {
       "table": "public._bkp_material_auto2802_20261206",
-      "reason": "Deny-all por desenho: copia dos materiais (product_materials) dos produtos em que o preenchimento Auto de 28/02/2026 contradiz o nome, antes da migration 20261206176000. So e lida pelo rollback supabase/rollbacks/20261206176000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "reason": "Deny-all por desenho: copia dos materiais (product_materials) dos produtos em que o preenchimento Auto de 28/02/2026 contradiz o nome, antes da migration 20261206175900. So e lida pelo rollback supabase/rollbacks/20261206175900_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
     }
