@@ -5,11 +5,12 @@
 -- Admins/supervisores (has_role('admin') / has_role('supervisor') / can_view_all_sales())
 -- continuam podendo ajustar preço quando necessário. Sellers comuns NÃO.
 
+-- Rollback: supabase/rollbacks/20260629142224_rollback.sql
 CREATE OR REPLACE FUNCTION public.prevent_non_admin_quote_item_price_change()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_uid uuid := auth.uid();
@@ -42,6 +43,10 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+-- Trigger functions are invoked by the trigger machinery, never called directly, so no role
+-- needs EXECUTE on them. Required by the SECURITY DEFINER ACL gate (lints Supabase 0028/0029).
+REVOKE EXECUTE ON FUNCTION public.prevent_non_admin_quote_item_price_change() FROM public, anon, authenticated;
 
 DROP TRIGGER IF EXISTS trg_prevent_non_admin_quote_item_price_change ON public.quote_items;
 CREATE TRIGGER trg_prevent_non_admin_quote_item_price_change
