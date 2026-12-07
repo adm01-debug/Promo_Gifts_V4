@@ -59,7 +59,10 @@ export async function fetchActiveProductsForFreight(): Promise<FreightReadinessP
 
 /** Nome dos fornecedores, para a coluna e o filtro do relatório. */
 export async function fetchSupplierNames(): Promise<Map<string, string>> {
-  const { data, error } = await supabase.from('suppliers').select('id, name').order('name');
+  const { data, error } = await supabase
+    .from('v_suppliers_public')
+    .select('id, name')
+    .order('name');
   if (error) {
     logger.error('[freightReadinessService] falha ao listar fornecedores', {
       code: error.code,

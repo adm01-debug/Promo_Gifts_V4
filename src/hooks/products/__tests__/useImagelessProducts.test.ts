@@ -37,7 +37,7 @@ vi.mock('@/integrations/supabase/client', () => {
             }),
           };
         }
-        if (table === 'suppliers') {
+        if (table === 'v_suppliers_public') {
           return {
             select: () => ({
               in: (_col: string, ids: string[]) => {
@@ -53,9 +53,8 @@ vi.mock('@/integrations/supabase/client', () => {
   };
 });
 
-const { useImagelessProducts, useDismissImagelessAlert } = await import(
-  '@/hooks/products/useImagelessProducts'
-);
+const { useImagelessProducts, useDismissImagelessAlert } =
+  await import('@/hooks/products/useImagelessProducts');
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -125,7 +124,7 @@ describe('useImagelessProducts', () => {
     expect(result.current.data?.bySupplier).toEqual([{ name: 'XBZ Brindes', count: 2 }]);
   });
 
-  it('agrupa alerta sem fornecedor sob "Sem fornecedor" e nao consulta suppliers', async () => {
+  it('agrupa alerta sem fornecedor sob "Sem fornecedor" e nao consulta v_suppliers_public', async () => {
     mocks.alertRows = [
       {
         id: 'a1',
