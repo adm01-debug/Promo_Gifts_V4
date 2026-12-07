@@ -343,6 +343,13 @@ const navGroups: NavGroup[] = [
             tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
           },
           {
+            icon: Database,
+            label: 'Dados do backend',
+            href: '/admin/dados-backend',
+            tooltip:
+              'Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo.',
+          },
+          {
             icon: ClipboardCheck,
             label: 'Qualidade',
             href: '/admin/cadastros?tab=qualidade',
