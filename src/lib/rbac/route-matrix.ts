@@ -412,7 +412,20 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes:
       'relatórios que o banco já calculava sem tela (src/lib/diagnostics/registry.ts); somente leitura, nenhuma RPC nova.',  },
   {
-    path: '/admin/embalagens',
+  },
+  {
+    path: '/admin/dados-backend',
+    label: 'Dados do backend',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      'RLS de cada tabela decide as linhas; leitura apenas, colunas sensíveis filtradas no cliente',
+    category: 'admin',
+    notes:
+      'viewer somente leitura de tabelas de apoio sem tela própria (src/lib/backend-data/groups); nenhuma RPC nova.',
+  },
+  {    path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',
     role: 'admin',

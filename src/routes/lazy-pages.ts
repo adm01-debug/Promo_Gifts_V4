@@ -118,7 +118,8 @@ export const AdminLoginAttemptsPage = lazyWithRetry(
 export const AdminSessionsPage = lazyWithRetry(() => import('@/pages/admin/AdminSessionsPage'));
 export const AdminDiagnosticosPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDiagnosticosPage'),
-);
+export const AdminDadosBackendPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminDadosBackendPage'),);
 export const AdminExternalDbPage = lazyWithRetry(() => import('@/pages/admin/AdminExternalDbPage'));
 export const AdminVideoVariantsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminVideoVariantsPage'),
@@ -130,8 +131,9 @@ export const AdminEmbalagensFerramentasPage = lazyWithRetry(
 );
 export const AdminDatasComemorativasPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDatasComemorativasPage'),
-);export const KitTemplatesAdminPage = lazyWithRetry(
-  () => import('@/pages/admin/KitTemplatesAdminPage'),
+);
+export const KitTemplatesAdminPage = lazyWithRetry(
+export const KitTemplatesAdminPage = lazyWithRetry(  () => import('@/pages/admin/KitTemplatesAdminPage'),
 );
 export const KitTemplatesMetricsPage = lazyWithRetry(
   () => import('@/pages/admin/KitTemplatesMetricsPage'),
