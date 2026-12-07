@@ -64,6 +64,13 @@ paths = [
   # Fixtures e2e — playwright usa JWT anon hardcoded como fallback quando o secret
   # SUPABASE_ANON_KEY não está configurado no runner (falso-positivo confirmado).
   '''e2e/.*''',
+  # Dossies de analise de branches — registram o historico de remediacoes do proprio
+  # gitleaks e citam, como exemplo redigido, a chave-demo oficial da AWS
+  # (AKIAIOSFODNN7EXAMPLE). Nao e chave operacional. Run 46235020115.
+  '''analise-branches/.*''',
+  # Relatorio gerado pelo graphify — indice de busca do codigo que reproduz trechos
+  # de docs/ e nomes de simbolos. Build artifact, nao codigo-fonte. Run 46235020115.
+  '''graphify-out/.*''',
 ]
 
 # Commits historicos com secrets detectados pelo gitleaks (run 40283428329 — 2026-10-26).
