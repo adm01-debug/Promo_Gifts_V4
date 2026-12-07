@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 369,
+ "total": 370,
  "por_camada": {
   "api": 4,
   "config": 1,
@@ -9,7 +9,7 @@
   "integrations": 8,
   "lib": 284,
   "python": 9,
-  "services": 16,
+  "services": 17,
   "stores": 9,
   "utils": 35
  },
@@ -3895,7 +3895,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 19,
+   "usado_por": 20,
    "usado_por_modulos": [
     "components/pricing",
     "components/products",
@@ -3904,7 +3904,8 @@
     "hooks/products",
     "hooks/simulation",
     "hooks/simulator",
-    "pages/admin"
+    "pages/admin",
+    "services"
    ],
    "coberto_por_testes": 7,
    "orfao": false
@@ -5971,7 +5972,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 314,
+   "usado_por": 315,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -10097,6 +10098,29 @@
     "hooks/freight"
    ],
    "coberto_por_testes": 7,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/services/techniqueService.ts",
+   "camada": "services",
+   "exports": [
+    "techniqueService"
+   ],
+   "export_default": null,
+   "linhas": 26,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "hooks/products"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {

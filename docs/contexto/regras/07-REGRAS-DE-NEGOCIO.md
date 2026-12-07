@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4ef0cc8a50` · branch `main` · 2026-12-06 22:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8bc3210478` · branch `main` · 2026-12-07 02:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6326,7 +6326,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const timeout = setTimeout(() => controller.abort(), 8000);` | `src/hooks/auth/usePasswordBreachCheck.tsx` |
 | `gcTime: 10 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
-| … +422 linhas — lista completa em `context.json` | |
+| … +424 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -6810,7 +6810,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1432 linhas — lista completa em `context.json` | |
+| … +1433 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6936,7 +6936,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24691 testes em 2465 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24697 testes em 2466 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7240,7 +7240,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
 | `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
 | `tests/hooks/useQuoteComments.test.ts` | 20 | quote comments service boundary · does not fetch or mutate without an authenticated user · does not fetch or mutate without a quote id · shows loading while the first page is unresolved … |
-| … +2165 linhas — lista completa em `context.json` | | |
+| … +2166 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7711,4 +7711,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
-| … +1545 linhas — lista completa em `context.json` | |
+| … +1546 linhas — lista completa em `context.json` | |

@@ -9325,7 +9325,7 @@
     "SECTION_GROUPS"
    ],
    "export_default": null,
-   "linhas": 360,
+   "linhas": 356,
    "dominio": "components/filters",
    "hooks_locais": [
     "useFilterPanelState"

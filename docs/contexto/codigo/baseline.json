@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4ef0cc8a508df48dc520dfe6b081455dfc46c943",
+  "commit": "8bc32104780777f793e3c013780dde3fda7b44bf",
   "branch": "main",
-  "data_commit": "2026-12-06T18:46:46-03:00",
+  "data_commit": "2026-12-07T00:34:17Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8bc3210",
+    "data": "2026-12-07",
+    "assunto": "Filtro por técnica volta a funcionar no catálogo (#4467)"
+   },
    {
     "sha": "4ef0cc8",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "267eb06",
     "data": "2026-12-05",
     "assunto": "docs: recibo de aplicação — 20261205103100 (E15) (#4477)"
-   },
-   {
-    "sha": "ab30f58",
-    "data": "2026-12-05",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261205130000 (#4481)"
    }
   ],
-  "arquivos_mudados_7d": 494,
+  "arquivos_mudados_7d": 505,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -148,12 +148,12 @@
     "mudancas": 160
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "pasta": "src/hooks/products",
+    "mudancas": 127
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 121
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 124
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 124
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 233
+    "commits": 234
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 61
+    "commits": 60
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11673,
-  "arquivos_codigo": 5846,
-  "linhas_codigo": 1107450,
+  "arquivos_total": 11678,
+  "arquivos_codigo": 5849,
+  "linhas_codigo": 1107805,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 78,
   "modulos": 175,
   "componentes": 1315,
-  "hooks": 666,
+  "hooks": 667,
   "edge_functions": 112,
   "tabelas": 539,
-  "migrations": 3198,
+  "migrations": 3199,
   "cron_jobs": 124,
-  "testes": 2802,
+  "testes": 2803,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1585
@@ -1980,7 +1980,7 @@
   },
   "src/components": {
    "arquivos": 1531,
-   "linhas": 299131
+   "linhas": 299127
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 548,
-   "linhas": 98752
+   "arquivos": 550,
+   "linhas": 98996
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2024,15 +2024,15 @@
   },
   "src/pages": {
    "arquivos": 392,
-   "linhas": 89748
+   "linhas": 89837
   },
   "src/routes": {
    "arquivos": 16,
    "linhas": 1496
   },
   "src/services": {
-   "arquivos": 40,
-   "linhas": 7376
+   "arquivos": 41,
+   "linhas": 7402
   },
   "src/stores": {
    "arquivos": 12,
@@ -2437,6 +2437,10 @@
    "linhas": 1012
   },
   {
+   "arquivo": "src/pages/filters/useFiltersPageState.ts",
+   "linhas": 968
+  },
+  {
    "arquivo": "src/components/compare/SupplierComparisonModal.tsx",
    "linhas": 959
   },
@@ -2450,10 +2454,6 @@
   },
   {
    "arquivo": "src/data/mock-match-products.ts",
-   "linhas": 940
-  },
-  {
-   "arquivo": "src/pages/filters/useFiltersPageState.ts",
    "linhas": 940
   },
   {

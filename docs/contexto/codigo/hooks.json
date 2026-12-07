@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 666,
+ "total": 667,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -10951,7 +10951,7 @@
    "hooks_exportados": [
     "useCatalogFiltering"
    ],
-   "linhas": 352,
+   "linhas": 377,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
@@ -11059,7 +11059,7 @@
    "hooks_exportados": [
     "useCatalogState"
    ],
-   "linhas": 855,
+   "linhas": 870,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
@@ -11085,6 +11085,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsContext",
     "usePromoSales90dByProduct",
@@ -12014,6 +12015,29 @@
    "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/filters/filter-panel/useFilterPanelState.ts",
+    "src/hooks/products/useCatalogState.ts",
+    "src/pages/filters/useFiltersPageState.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useProductsByTechnique.ts",
+   "hooks_exportados": [
+    "useProductsByTechnique"
+   ],
+   "linhas": 60,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMemo",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/hooks/products/index.ts",
     "src/hooks/products/useCatalogState.ts",
     "src/pages/filters/useFiltersPageState.ts"
    ],
@@ -15124,7 +15148,7 @@
    "hooks_exportados": [
     "useFiltersPageState"
    ],
-   "linhas": 940,
+   "linhas": 968,
    "dominio": "pages/filters",
    "tabelas": [],
    "rpcs": [],
@@ -15143,6 +15167,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "usePromoSales90dByProduct",
     "usePromoSalesRanking",

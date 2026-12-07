@@ -11538,6 +11538,7 @@
    "src/hooks/products/useProductsByCategory.ts",
    "src/hooks/products/useProductsByColor.ts",
    "src/hooks/products/useProductsByMaterial.ts",
+   "src/hooks/products/useProductsByTechnique.ts",
    "src/hooks/products/useProductsLightweight.ts",
    "src/hooks/products/useRecentProducts.ts",
    "src/hooks/products/useRecentlyViewed.ts",
@@ -11629,6 +11630,7 @@
    "src/hooks/products/useProductsByMaterial.ts",
    "src/hooks/products/useProductsByMetadata.ts",
    "src/hooks/products/useProductsBySize.ts",
+   "src/hooks/products/useProductsByTechnique.ts",
    "src/hooks/products/useProductsLightweight.ts",
    "src/hooks/products/useSupplierSalesRanking.ts",
    "src/hooks/ui/use-toast.ts",
@@ -11817,6 +11819,10 @@
   ],
   "src/hooks/products/useProductsBySize.ts": [
    "src/lib/db/postgrest.ts"
+  ],
+  "src/hooks/products/useProductsByTechnique.ts": [
+   "src/lib/logger.ts",
+   "src/services/techniqueService.ts"
   ],
   "src/hooks/products/useProductsColorsBatch.ts": [
    "src/lib/logger.ts",
@@ -14459,6 +14465,7 @@
    "src/hooks/products/useProductsByMaterial.ts",
    "src/hooks/products/useProductsByMetadata.ts",
    "src/hooks/products/useProductsBySize.ts",
+   "src/hooks/products/useProductsByTechnique.ts",
    "src/hooks/products/useProductsLightweight.ts",
    "src/hooks/products/useSupplierSalesRanking.ts",
    "src/pages/filters/applyProductFilters.ts"
@@ -15940,6 +15947,9 @@
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts",
    "src/lib/security/rls-denial-logger.ts"
+  ],
+  "src/services/techniqueService.ts": [
+   "src/lib/external-rpc.ts"
   ],
   "src/services/telemetryService.ts": [
    "src/integrations/supabase/client.ts",

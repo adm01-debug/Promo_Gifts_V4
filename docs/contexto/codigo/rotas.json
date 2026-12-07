@@ -245,6 +245,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -569,6 +570,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -789,7 +791,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 552
+   "arquivos_puxados": 554
   },
   {
    "protegida": false,
@@ -1354,6 +1356,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -1634,6 +1637,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -1813,7 +1817,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 415
+   "arquivos_puxados": 417
   },
   {
    "protegida": false,
@@ -2065,6 +2069,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -2361,6 +2366,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -2566,7 +2572,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 500
+   "arquivos_puxados": 502
   },
   {
    "protegida": false,
@@ -3127,6 +3133,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -3469,6 +3476,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -3692,7 +3700,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 609
+   "arquivos_puxados": 611
   },
   {
    "protegida": true,
@@ -3928,6 +3936,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -4243,6 +4252,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -4458,7 +4468,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 591
+   "arquivos_puxados": 593
   },
   {
    "protegida": true,
@@ -4787,6 +4797,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -5104,6 +5115,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -5334,7 +5346,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 571
+   "arquivos_puxados": 573
   },
   {
    "protegida": true,
@@ -5578,6 +5590,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -5859,6 +5872,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -6040,7 +6054,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 426
+   "arquivos_puxados": 428
   },
   {
    "protegida": true,
@@ -6407,6 +6421,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -6687,6 +6702,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -6866,7 +6882,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 417
+   "arquivos_puxados": 419
   },
   {
    "protegida": true,
@@ -9363,6 +9379,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -9679,6 +9696,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -9903,7 +9921,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 550
+   "arquivos_puxados": 552
   },
   {
    "protegida": true,
@@ -10226,6 +10244,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -10509,6 +10528,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -10690,7 +10710,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 420
+   "arquivos_puxados": 422
   },
   {
    "protegida": true,
@@ -10901,6 +10921,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -11181,6 +11202,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -11360,7 +11382,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 416
+   "arquivos_puxados": 418
   },
   {
    "protegida": true,
@@ -11865,6 +11887,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -12146,6 +12169,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -12325,7 +12349,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 419
+   "arquivos_puxados": 421
   },
   {
    "protegida": false,
@@ -12586,6 +12610,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -12870,6 +12895,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -13053,7 +13079,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 435
+   "arquivos_puxados": 437
   },
   {
    "protegida": false,
@@ -13266,6 +13292,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -13554,6 +13581,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -13737,7 +13765,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 444
+   "arquivos_puxados": 446
   },
   {
    "protegida": false,
@@ -13951,6 +13979,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -14234,6 +14263,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -14416,7 +14446,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 434
+   "arquivos_puxados": 436
   },
   {
    "protegida": false,
@@ -14731,6 +14761,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -15018,6 +15049,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -15203,7 +15235,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 435
+   "arquivos_puxados": 437
   },
   {
    "protegida": false,
@@ -15438,6 +15470,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -15754,6 +15787,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -15959,7 +15993,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 510
   },
   {
    "protegida": false,
@@ -16201,6 +16235,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -16488,6 +16523,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -16673,7 +16709,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 446
+   "arquivos_puxados": 448
   },
   {
    "protegida": false,
@@ -16912,6 +16948,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -17209,6 +17246,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -17416,7 +17454,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 518
+   "arquivos_puxados": 520
   },
   {
    "protegida": false,
@@ -17666,6 +17704,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -17960,6 +17999,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -18150,7 +18190,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 447
+   "arquivos_puxados": 449
   },
   {
    "protegida": false,
@@ -18389,6 +18429,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -18718,6 +18759,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -18941,7 +18983,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 534
+   "arquivos_puxados": 536
   },
   {
    "protegida": false,
@@ -19152,6 +19194,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -19432,6 +19475,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -19611,7 +19655,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 415
+   "arquivos_puxados": 417
   },
   {
    "protegida": false,
@@ -19846,6 +19890,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -20160,6 +20205,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -20368,7 +20414,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 516
+   "arquivos_puxados": 518
   },
   {
    "protegida": false,
@@ -20592,6 +20638,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -20887,6 +20934,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -21076,7 +21124,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 464
+   "arquivos_puxados": 466
   },
   {
    "protegida": false,
@@ -21295,6 +21343,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -21584,6 +21633,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -21769,7 +21819,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 427
+   "arquivos_puxados": 429
   },
   {
    "protegida": false,
@@ -22034,6 +22084,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -22358,6 +22409,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -22576,7 +22628,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 545
+   "arquivos_puxados": 547
   },
   {
    "protegida": false,
@@ -22857,6 +22909,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -23161,6 +23214,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -23355,7 +23409,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 467
+   "arquivos_puxados": 469
   },
   {
    "protegida": false,
@@ -24176,6 +24230,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -24456,6 +24511,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -24641,7 +24697,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 438
+   "arquivos_puxados": 440
   },
   {
    "protegida": false,
@@ -24852,6 +24908,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -25132,6 +25189,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -25311,7 +25369,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 421
+   "arquivos_puxados": 423
   },
   {
    "protegida": false,
@@ -25680,6 +25738,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -25971,6 +26030,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -26160,7 +26220,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 472
+   "arquivos_puxados": 474
   },
   {
    "protegida": false,
@@ -26371,6 +26431,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -26651,6 +26712,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -26830,7 +26892,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 418
+   "arquivos_puxados": 420
   },
   {
    "protegida": false,
@@ -27085,6 +27147,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -27397,6 +27460,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -27605,7 +27669,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -27843,6 +27907,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -28181,6 +28246,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -28418,7 +28484,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 638
+   "arquivos_puxados": 640
   },
   {
    "protegida": false,
@@ -28635,6 +28701,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -28931,6 +28998,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -29138,7 +29206,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 538
+   "arquivos_puxados": 540
   },
   {
    "protegida": false,
@@ -29374,6 +29442,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -29703,6 +29772,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -29931,7 +30001,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 574
+   "arquivos_puxados": 576
   },
   {
    "protegida": false,
@@ -30147,6 +30217,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -30442,6 +30513,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -30645,7 +30717,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 494
+   "arquivos_puxados": 496
   },
   {
    "protegida": false,
@@ -30860,6 +30932,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -31157,6 +31230,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -31359,7 +31433,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 491
+   "arquivos_puxados": 493
   },
   {
    "protegida": false,
@@ -31597,6 +31671,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -31935,6 +32010,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -32172,7 +32248,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 638
+   "arquivos_puxados": 640
   },
   {
    "protegida": false,
@@ -32406,6 +32482,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -32735,6 +32812,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -32963,7 +33041,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 574
+   "arquivos_puxados": 576
   },
   {
    "protegida": false,
@@ -33394,6 +33472,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -33710,6 +33789,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -33922,7 +34002,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 536
+   "arquivos_puxados": 538
   },
   {
    "protegida": false,
@@ -34162,6 +34242,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -34486,6 +34567,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -34704,7 +34786,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 545
+   "arquivos_puxados": 547
   },
   {
    "protegida": false,
@@ -35031,6 +35113,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -35311,6 +35394,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -35492,7 +35576,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 416
+   "arquivos_puxados": 418
   },
   {
    "protegida": false,
@@ -35726,6 +35810,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -36041,6 +36126,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -36253,7 +36339,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 517
   },
   {
    "protegida": false,
@@ -36776,6 +36862,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -37077,6 +37164,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -37285,7 +37373,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 516
+   "arquivos_puxados": 518
   },
   {
    "protegida": false,
@@ -37496,6 +37584,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -37776,6 +37865,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -37955,7 +38045,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 439
+   "arquivos_puxados": 441
   },
   {
    "protegida": false,
@@ -38179,6 +38269,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -38479,6 +38570,7 @@
     "useProductsByMaterial",
     "useProductsByMetadata",
     "useProductsBySize",
+    "useProductsByTechnique",
     "useProductsCatalog",
     "useProductsColorsBatch",
     "useProductsContext",
@@ -38674,7 +38766,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 454
+   "arquivos_puxados": 456
   },
   {
    "protegida": false,
