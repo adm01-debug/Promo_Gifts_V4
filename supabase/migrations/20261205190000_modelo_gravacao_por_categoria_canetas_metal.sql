@@ -86,7 +86,7 @@ CREATE OR REPLACE FUNCTION public.fn_category_print_template_category(p_category
  LANGUAGE sql
  STABLE
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
   WITH RECURSIVE sobe AS (
     SELECT c.id, c.parent_id, 0 AS nivel FROM public.categories c WHERE c.id = p_category_id
@@ -111,7 +111,7 @@ CREATE OR REPLACE FUNCTION public.fn_apply_print_profiles(p_limit integer DEFAUL
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_applied  integer := 0;
