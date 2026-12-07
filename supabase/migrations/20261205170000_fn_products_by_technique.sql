@@ -32,7 +32,7 @@
 -- A função só devolve IDs de produtos ativos e não apagados — o mesmo que a
 -- policy `products_authenticated_read` já entrega a qualquer usuário logado.
 -- Mesmo padrão de `fn_super_filtro_product_ids` (STABLE, SECURITY DEFINER,
--- search_path=public, EXECUTE para authenticated e service_role).
+-- search_path=public,pg_temp, EXECUTE para authenticated e service_role).
 --
 -- Autorização: EXECUTE só para `authenticated` e `service_role` (anon e PUBLIC
 -- revogados, como `fn_super_filtro_product_ids` e a correção 20261205013000) e,
@@ -45,7 +45,7 @@ RETURNS TABLE (product_id uuid)
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path TO 'public'
+SET search_path TO 'public', 'pg_temp'
 AS $$
   WITH entrada AS (
     SELECT DISTINCT lower(btrim(x)) AS v
