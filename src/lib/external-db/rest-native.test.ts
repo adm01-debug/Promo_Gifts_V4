@@ -28,7 +28,11 @@ vi.mock('@/lib/telemetry/bridgeCallMetrics', () => ({
 }));
 vi.mock('@/lib/telemetry/requestId', () => ({ newRequestId: vi.fn(() => 'req-test') }));
 
-import { isRestNativeEligible, executeRestNativeSelect } from './rest-native';
+import {
+  isRestNativeEligible,
+  executeRestNativeSelect,
+  executeRestNativeWrite,
+} from './rest-native';
 
 type CannedResult = {
   data: unknown[] | null;
@@ -59,6 +63,10 @@ function makeQueryStub(result: CannedResult) {
     'not',
     'order',
     'range',
+    'update',
+    'delete',
+    'insert',
+    'upsert',
   ]) {
     stub[m] = (...args: unknown[]) => record(m, args);
   }
@@ -239,5 +247,47 @@ describe('executeRestNativeSelect — not.* filters (parsePostgrestString)', () 
       filters: { category_id: 'not.in.(a,b,c)' },
     });
     expect(stub.__calls.not?.[0]).toEqual(['category_id', 'in', '(a,b,c)']);
+  });
+});
+
+describe('executeRestNativeWrite — escopo array vazio (issue #537)', () => {
+  it('update com filtro array vazio falha cedo, sem ir à rede', async () => {
+    const stub = makeQueryStub({ data: [], error: null, count: null });
+    fromMock.mockReturnValue(stub);
+    await expect(
+      executeRestNativeWrite({
+        table: 'products',
+        operation: 'update',
+        data: { status: 'active' },
+        filters: { id: [] },
+      }),
+    ).rejects.toThrow(/empty-array filter 'id'/);
+    expect(fromMock).not.toHaveBeenCalled();
+  });
+
+  it('delete com filtro array vazio falha cedo, sem ir à rede', async () => {
+    const stub = makeQueryStub({ data: [], error: null, count: null });
+    fromMock.mockReturnValue(stub);
+    await expect(
+      executeRestNativeWrite({
+        table: 'products',
+        operation: 'delete',
+        filters: { category_id: [] },
+      }),
+    ).rejects.toThrow(/empty-array filter 'category_id'/);
+    expect(fromMock).not.toHaveBeenCalled();
+  });
+
+  it('update com filtro nao-vazio continua passando (so array vazio bloqueia)', async () => {
+    const stub = makeQueryStub({ data: [{ id: 'a' }], error: null, count: null });
+    fromMock.mockReturnValue(stub);
+    const r = await executeRestNativeWrite({
+      table: 'products',
+      operation: 'update',
+      id: 'a',
+      data: { status: 'active' },
+      filters: { id: ['a'] },
+    });
+    expect(r.count).toBe(1);
   });
 });
