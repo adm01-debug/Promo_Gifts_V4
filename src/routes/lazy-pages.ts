@@ -115,6 +115,7 @@ export const AdminVideoVariantsPage = lazyWithRetry(
 export const AdminAiUsagePage = lazyWithRetry(() => import('@/pages/admin/AdminAiUsagePage'));
 export const AdminEmbalagensPage = lazyWithRetry(
   () => import('@/pages/admin/AdminEmbalagensPage'),
+);
 export const AdminFilaImagensAsiaPage = lazyWithRetry(
   () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
 );

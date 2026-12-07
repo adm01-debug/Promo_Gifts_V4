@@ -420,6 +420,8 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
+  },
+  {
     path: '/admin/fila-imagens-asia',
     label: 'Fila de imagens Asia',
     guard: 'AdminRoute',
