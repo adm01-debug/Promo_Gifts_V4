@@ -435,12 +435,11 @@ As telas /admin/kit-templates e /admin/kit-templates/metricas nao tem link em ne
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
+### `RESOLVIDO` · tamanho pequeno
+
 Largura/altura da gravacao sao cortadas em silencio quando passam do maximo da tecnica
 
-- **Risco se ficar como está:** O vendedor digita 20 cm, o campo mostra 8 cm sem avisar, e ele acredita que pediu 20. O preco e o mockup saem da medida errada.
-
-- **Evidência:** src/components/kit-builder/PersonalizationConfig.tsx:130-132 clampConfiguredDimension = Math.min(value, maximum); :641 e :671 fazem Math.min(value, currentTech.efetiva_largura_max / efetiva_altura_max) no onChange do input, sem mensagem de erro no campo. Nada impede concluir a etapa com a arte fora da area.
-- **Correção proposta:** Em PersonalizationConfig.tsx, guardar o valor digitado, exibir erro junto ao campo ('maximo X cm para esta tecnica/area') e bloquear o avanco no wizard (src/hooks/kit-builder/wizard-navigation.ts / personalization-review.ts) enquanto estiver fora do limite; aceitar virgula sem truncar.
+- **Como foi feito:** `PersonalizationConfig` guarda o texto digitado em vez de cortar com `Math.min`. Acima do maximo da tecnica o campo mostra o que o vendedor digitou e um aviso ("passa do maximo de X cm desta tecnica/area"), aceita virgula como decimal (`src/lib/kit-builder/dimension-input.ts`) e grava `dimensionIssue` na personalizacao. `getKitValidationIssues` transforma isso na pendencia `personalization_dimension_exceeded`, que reprova `kitState.isValid` e impede avancar a revisao e criar o orcamento. O valor enviado ao calculo de preco continua limitado ao maximo, para o preco nao sair de uma medida impossivel. Regressao em `src/lib/kit-builder/__tests__/dimension-input.test.ts` e `validate-composition.test.ts`.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 

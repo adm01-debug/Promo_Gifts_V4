@@ -137,6 +137,11 @@ export interface KitItemPersonalization {
   totalPrice?: number;
   /** Exact quantity used by the RPC. A different quantity invalidates all persisted prices. */
   pricedQuantity?: number;
+  /**
+   * Medida digitada acima do máximo da técnica/área. Bloqueia a revisão do kit
+   * enquanto o vendedor não corrigir; o valor usado no preço já vai limitado.
+   */
+  dimensionIssue?: string;
 }
 
 export interface KitPersonalization {
@@ -221,6 +226,7 @@ export type KitValidationCode =
   | 'item_dimensions_unknown'
   | 'item_incompatible'
   | 'items_missing'
+  | 'personalization_dimension_exceeded'
   | 'personalization_incomplete'
   | 'personalization_price_pending'
   | 'price_unknown'
