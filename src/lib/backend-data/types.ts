@@ -14,7 +14,8 @@ export type BackendDataGroupId =
   | 'fornecedores'
   | 'ia-custo'
   | 'pipeline'
-  | 'seguranca-auditoria';
+  | 'seguranca-auditoria'
+  | 'visoes';
 
 export interface BackendDataGroup {
   id: BackendDataGroupId;
