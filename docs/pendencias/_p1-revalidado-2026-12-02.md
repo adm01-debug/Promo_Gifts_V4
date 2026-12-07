@@ -1888,12 +1888,11 @@ Preços de personalização e tabelas de customização da SPOT sem job de sincr
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
+### `RESOLVIDO` · tamanho pequeno
+
 Notas de estoque por variante: banco, hook e diálogo existem, mas o componente que abre o diálogo nunca é renderizado em nenhuma tela.
 
-- **Risco se ficar como está:** O vendedor não tem como registrar nem ler observação de estoque de uma variante (ex.: 'fornecedor prometeu reposição dia 10') — a tela nunca mostra o botão. Zero notas em produção.
-
-- **Evidência:** git grep -n 'VariantStockRowActions' origin/main -- src: só o próprio arquivo (src/components/inventory/VariantStockRowActions.tsx:76 export) e o teste src/components/inventory/__tests__/VariantStockRowActions.test.tsx:12 — zero imports de tela. SQL prod: stock_notes tem 4 policies em pg_policies e count(*)=0.
-- **Correção proposta:** Renderizar <VariantStockRowActions product={...} variant={v} /> numa nova TableCell de ação na linha de variante em src/components/inventory/VariantStockTable.tsx (as células da linha vão de :172 a :303), que é a tabela da tela /estoque. O hook src/hooks/stock/useStockNotes.ts e o src/components/inventory/VariantStockNotesDialog.tsx já existem e já têm teste. Alternativa: decidir remover os três arquivos e a tabela.
+- **Como foi feito:** a celula de acoes da linha de variacao em `src/components/inventory/VariantStockTable.tsx` passou a renderizar `<VariantStockRowActions product variant />` (dentro de um `TooltipProvider`), no lugar dos dois botoes avulsos que existiam. A linha agora tem Copiar SKU, Carrinho, Orcamento, Colecao, Favoritar, Comparar, Visualizar, **Notas da variacao** e Compartilhar. A acao de notas abre `VariantStockNotesDialog` ligado a `stock_notes` daquela variacao. Integracao guardada por `src/components/inventory/__tests__/VariantStockTable.notes-action.test.tsx` (a acao existe e abre o dialogo da variacao certa); os dois testes de contrato da tabela mockam a barra de acoes, que depende de `SellerCartProvider`.
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
