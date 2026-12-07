@@ -3,7 +3,7 @@
 --
 -- Itens 12 e 13 do plano de padronização + decalque em borossilicato (aprovados em 04 e 06/12/2026):
 -- a produção marca no cadastro do produto "corpo cilíndrico", "preparado para sublimação" e
--- "parede simples/dupla" (tabela product_print_attributes, criada na 20261206180000).
+-- "parede simples/dupla" (tabela product_print_attributes, criada na 20261206233000).
 -- Hoje marcar não muda nada: o modelo da categoria só é aplicado a produto SEM técnica.
 --
 -- Esta migration faz a marca valer na hora, só no que depende dela:
@@ -12,7 +12,7 @@
 --   se o produto cumpre o requisito, liga (ou cria) a técnica naquela área; se não cumpre, desliga.
 --   Nenhuma outra técnica do produto é tocada; nada é apagado.
 -- - gatilho em product_print_attributes chama a função a cada mudança de marca.
--- Depende da 20261206180000 (tabela e colunas materiais/requisito) e da 20261205190000
+-- Depende da 20261206233000 (tabela e colunas materiais/requisito) e da 20261205190000
 -- (fn_category_print_template_category).
 
 CREATE OR REPLACE FUNCTION public.fn_product_print_attributes_sync(p_product_id uuid)
