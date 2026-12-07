@@ -30,7 +30,6 @@ import { useWordMagicStore } from '@/stores/useWordMagicStore'; // fix_version: 
 import type { PromobrindProduct } from '@/lib/external-db';
 import { logger } from '@/lib/logger';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
-import { redactPii } from './global-search-privacy';
 
 export type SearchResultType =
   | 'art_file'
@@ -94,6 +93,19 @@ export interface QuickSuggestion {
 }
 
 const RERANK_TYPES: SearchResultType[] = ['quote', 'conversation', 'reminder'];
+
+/**
+ * FIX BUG-GS-14: Redact potential PII from search queries before logging to analytics.
+ * Patterns: CPF (###.###.###-##), CNPJ (##.###.###/####-##), e-mail addresses.
+ * Any matched pattern is replaced with '[REDACTED]' so analytics remain useful
+ * (query length, intent type, latency) without storing personal identifiers.
+ */
+function redactPii(query: string): string {
+  return query
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[REDACTED]') // CPF
+    .replace(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, '[REDACTED]') // CNPJ
+    .replace(/\S+@\S+\.\S+/g, '[REDACTED]'); // e-mail
+}
 
 export function useGlobalSearch() {
   const { open, setOpen, voiceOverlayOpen, setVoiceOverlayOpen } = useSearchStore();
@@ -320,6 +332,7 @@ export function useGlobalSearch() {
     const controller = new AbortController();
     abortRef.current = controller;
 
+    const startedAt = performance.now();
     setIsSearching(true);
     setIsAIProcessing(true);
     try {
@@ -575,10 +588,9 @@ export function useGlobalSearch() {
       }
       if (wants('mockup')) {
         try {
-          // `deleted_at` fora dos types gerados: untypedFrom para ocultar mockups na lixeira (L1164).
-          const { data } = await untypedFrom('generated_mockups')
+          const { data } = await supabase
+            .from('generated_mockups')
             .select('id, product_name, technique_name, created_at')
-            .is('deleted_at', null)
             .or(`product_name.ilike.%${term}%,technique_name.ilike.%${term}%`)
             .order('created_at', { ascending: false })
             .limit(5);
@@ -762,6 +774,7 @@ export function useGlobalSearch() {
       setResults(finalResults);
       searchCache.set(searchQuery, finalResults);
 
+      const latencyMs = Math.round(performance.now() - startedAt);
       void supabase.auth.getUser().then(
         ({ data }) => {
           const userId = data.user?.id;
@@ -774,7 +787,10 @@ export function useGlobalSearch() {
             .rpc('fn_log_search_analytics', {
               p_search_term: redactPii(searchQuery.toLowerCase().trim()).slice(0, 200),
               p_results_count: finalResults.length,
-              p_search_context: 'global',
+              p_search_context: JSON.stringify({
+                latency_ms: latencyMs,
+                intent_type: intent.type,
+              }),
             })
             .then(
               () => undefined,
