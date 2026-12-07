@@ -36,6 +36,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
+import { StorageImage } from '@/components/common/StorageImage';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -892,7 +893,9 @@ function PersonalizationPreview({
         <div className="absolute inset-0 bg-gradient-to-t from-background/55 via-transparent to-transparent" />
         {!personalization.generatedMockupUrl && personalization.artworkUrl ? (
           <div className="absolute inset-x-[22%] top-[35%] flex aspect-square items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]">
-            <img
+            {/* personalization-images é bucket privado: a URL devolvida pelo
+                upload responde 400. StorageImage assina no render. */}
+            <StorageImage
               src={personalization.artworkUrl}
               alt="Arte enviada para personalização"
               className="h-full w-full object-contain"
