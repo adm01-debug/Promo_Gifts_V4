@@ -206,6 +206,10 @@ export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/Ma
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
 );
+// N02 — portal público de aprovação de orçamento (sem login).
+export const PublicQuoteApprovalPage = lazyWithRetry(
+  () => import('@/pages/quotes/PublicQuoteApprovalPage'),
+);
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );
