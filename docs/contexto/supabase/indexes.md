@@ -1301,6 +1301,8 @@ Uso e tamanho em `stats.md`.
 | public.webhook_request_nonces | webhook_request_nonces_pkey | btree | id | sim | sim |  |
 | public.webhook_request_nonces | webhook_request_nonces_source_nonce_key | btree | source, nonce | sim | sim |  |
 | public.workspace_notifications | idx_workspace_notifications_category | btree | category | não | sim |  |
+| public.workspace_notifications | idx_workspace_notifications_undispatched | btree | created_at | não | sim | `(dispatched_at IS NULL)` |
+| public.workspace_notifications | idx_workspace_notifications_unread | btree | user_id, created_at | não | sim | `(is_read = false)` |
 | public.workspace_notifications | idx_workspace_notifications_user_unread | btree | user_id, is_read, created_at | não | sim |  |
 | public.workspace_notifications | idx_workspace_notifications_user_unread_v2 | btree | user_id, created_at | não | sim | `(is_read = false)` |
 | public.workspace_notifications | uq_workspace_notifications_idempotency | btree | idempotency_key | sim | sim |  |

@@ -83,7 +83,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `(organization_id IN ( SELECT attribute_groups.organization_id    FROM profiles   WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))` |
+| USING | `user_belongs_to_org(organization_id)` |
 | WITH CHECK |  |
 
 ### `attribute_groups_update_policy`

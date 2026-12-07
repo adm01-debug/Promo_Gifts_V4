@@ -48,13 +48,13 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.asia_upload_mapping | rls_infra_deny_public | ALL | PERMISSIVE | anon, authenticated | `false` |  |
 | public.attribute_definitions | attribute_definitions_delete_policy | DELETE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` |  |
 | public.attribute_definitions | attribute_definitions_insert_policy | INSERT | PERMISSIVE | authenticated |  | `is_org_owner_or_admin(organization_id)` |
-| public.attribute_definitions | attribute_definitions_select_policy | SELECT | PERMISSIVE | public | `(organization_id IN ( SELECT attribute_definitions.organization_id    FROM profiles   WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))` |  |
+| public.attribute_definitions | attribute_definitions_select_policy | SELECT | PERMISSIVE | public | `user_belongs_to_org(organization_id)` |  |
 | public.attribute_definitions | attribute_definitions_update_policy | UPDATE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` | `is_org_owner_or_admin(organization_id)` |
 | public.attribute_equivalences | aeq_select_authenticated | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.attribute_equivalences | aeq_write_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.attribute_groups | attribute_groups_delete_policy | DELETE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` |  |
 | public.attribute_groups | attribute_groups_insert_policy | INSERT | PERMISSIVE | authenticated |  | `is_org_owner_or_admin(organization_id)` |
-| public.attribute_groups | attribute_groups_select_policy | SELECT | PERMISSIVE | public | `(organization_id IN ( SELECT attribute_groups.organization_id    FROM profiles   WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))` |  |
+| public.attribute_groups | attribute_groups_select_policy | SELECT | PERMISSIVE | public | `user_belongs_to_org(organization_id)` |  |
 | public.attribute_groups | attribute_groups_update_policy | UPDATE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` | `is_org_owner_or_admin(organization_id)` |
 | public.audit_log | audit_log_insert_self | INSERT | PERMISSIVE | authenticated |  | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
 | public.audit_log | audit_log_select_dev | SELECT | PERMISSIVE | authenticated | `can_view_audit_logs(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
@@ -406,7 +406,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.material_types | mt_update | UPDATE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` | `is_org_owner_or_admin(organization_id)` |
 | public.material_variations | mv_delete | DELETE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` |  |
 | public.material_variations | mv_insert | INSERT | PERMISSIVE | authenticated |  | `is_org_owner_or_admin(organization_id)` |
-| public.material_variations | mv_select | SELECT | PERMISSIVE | public | `(organization_id IN ( SELECT material_variations.organization_id    FROM profiles   WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))` |  |
+| public.material_variations | mv_select | SELECT | PERMISSIVE | public | `user_belongs_to_org(organization_id)` |  |
 | public.material_variations | mv_update | UPDATE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` | `is_org_owner_or_admin(organization_id)` |
 | public.mcp_access_violations | Admins read mcp violations | SELECT | PERMISSIVE | authenticated | `is_admin(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
 | public.mcp_api_keys | Devs read mcp_api_keys | SELECT | PERMISSIVE | authenticated | `is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
@@ -810,7 +810,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.stock_snapshots | auth_read_stock_snapshots | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.supplier_attribute_definitions | supplier_attribute_definitions_delete_policy | DELETE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` |  |
 | public.supplier_attribute_definitions | supplier_attribute_definitions_insert_policy | INSERT | PERMISSIVE | authenticated |  | `is_org_owner_or_admin(organization_id)` |
-| public.supplier_attribute_definitions | supplier_attribute_definitions_select_policy | SELECT | PERMISSIVE | public | `(organization_id IN ( SELECT supplier_attribute_definitions.organization_id    FROM profiles   WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))` |  |
+| public.supplier_attribute_definitions | supplier_attribute_definitions_select_policy | SELECT | PERMISSIVE | public | `user_belongs_to_org(organization_id)` |  |
 | public.supplier_attribute_definitions | supplier_attribute_definitions_update_policy | UPDATE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` | `is_org_owner_or_admin(organization_id)` |
 | public.supplier_branches | auth_read_supplier_branches | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.supplier_branches | supplier_branches_oa_del | DELETE | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM suppliers p   WHERE ((p.id = supplier_branches.supplier_id) AND is_org_owner_or_admin(p.organization_id))))` |  |
@@ -829,7 +829,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.supplier_import_batches | auth_read_supplier_import_batches | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.supplier_materials | sm_delete | DELETE | PERMISSIVE | authenticated | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE is_org_owner_or_admin(s.organization_id)))` |  |
 | public.supplier_materials | sm_insert | INSERT | PERMISSIVE | authenticated |  | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE is_org_owner_or_admin(s.organization_id)))` |
-| public.supplier_materials | sm_select | SELECT | PERMISSIVE | public | `(supplier_id IN ( SELECT suppliers.id    FROM suppliers   WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id            FROM profiles           WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |  |
+| public.supplier_materials | sm_select | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM suppliers s   WHERE ((s.id = supplier_materials.supplier_id) AND user_belongs_to_org(s.organization_id))))` |  |
 | public.supplier_materials | sm_update | UPDATE | PERMISSIVE | authenticated | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE is_org_owner_or_admin(s.organization_id)))` | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE is_org_owner_or_admin(s.organization_id)))` |
 | public.supplier_packagings | auth_read_supplier_packagings | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.supplier_products_raw | spr_all_service | ALL | PERMISSIVE | service_role | `true` | `true` |

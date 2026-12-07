@@ -82,7 +82,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `(supplier_id IN ( SELECT suppliers.id    FROM suppliers   WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id            FROM profiles           WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |
+| USING | `(EXISTS ( SELECT 1    FROM suppliers s   WHERE ((s.id = supplier_materials.supplier_id) AND user_belongs_to_org(s.organization_id))))` |
 | WITH CHECK |  |
 
 ### `sm_update`

@@ -53,6 +53,7 @@ BEGIN
   -- chamador, como já documentado.
   IF _uid IS NOT NULL THEN
     PERFORM public.fn_quote_assert_server_price(_items);
+    PERFORM public.fn_quote_assert_personalization_price(_items);
   END IF;
 
   INSERT INTO public.quotes (

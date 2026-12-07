@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-07 19:11 UTC
+
+- **colunas** adicionado (2): `public.workspace_notifications.dispatch_claim_expires_at`, `public.workspace_notifications.dispatched_at`
+- **functions** adicionado (1): `public.fn_quote_assert_personalization_price(_items jsonb)`
+- **functions** alterado (5): `public.confirm_notifications_dispatched(p_ids uuid[])`, `public.create_quote_transactional(_quote jsonb, _items jsonb)`, `public.fn_get_customization_price(p_area_id uuid, p_quantidade integer, p_num_cores integer, p_largura_cm numeric, p_altura_cm numeric, p_num_pontos integer)`, `public.process_notifications_queue(p_limit integer)`, `public.update_quote_transactional(_quote_id uuid, _quote_patch jsonb, _items jsonb, _expected_version integer)`
+- **indexes** adicionado (2): `public.idx_workspace_notifications_undispatched`, `public.idx_workspace_notifications_unread`
+- **migrations** adicionado (1): `20261130011644_fix_select_self_reference_catalog_policies`
+- **policies (RLS)** alterado (5): `public.attribute_definitions.attribute_definitions_select_policy`, `public.attribute_groups.attribute_groups_select_policy`, `public.material_variations.mv_select`, `public.supplier_attribute_definitions.supplier_attribute_definitions_select_policy`, `public.supplier_materials.sm_select`
+
 ## 2026-12-06 21:46 UTC
 
 - **migrations** adicionado (1): `20261205160000_tecnica_jato_areia_e_uvdig_papel`

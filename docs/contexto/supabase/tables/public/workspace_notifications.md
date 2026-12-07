@@ -30,6 +30,8 @@
 | 10 | `created_at` | `timestamp with time zone` | não | `now()` |  | Data e hora de criação da notificação. |
 | 12 | `search_vector` | `tsvector` | sim |  |  | Vetor de texto usado para busca textual nas notificações. |
 | 13 | `idempotency_key` | `text` | sim |  |  | Chave opcional para identificar e evitar notificações duplicadas. |
+| 14 | `dispatched_at` | `timestamp with time zone` | sim |  |  |  |
+| 15 | `dispatch_claim_expires_at` | `timestamp with time zone` | sim |  |  |  |
 
 
 ## Constraints
@@ -45,6 +47,8 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_workspace_notifications_category | btree | category | não | sim |  | `CREATE INDEX idx_workspace_notifications_category ON public.workspace_notifications USING btree (category)` |
+| idx_workspace_notifications_undispatched | btree | created_at | não | sim | `(dispatched_at IS NULL)` | `CREATE INDEX idx_workspace_notifications_undispatched ON public.workspace_notifications USING btree (created_at) WHERE (dispatched_at IS NULL)` |
+| idx_workspace_notifications_unread | btree | user_id, created_at | não | sim | `(is_read = false)` | `CREATE INDEX idx_workspace_notifications_unread ON public.workspace_notifications USING btree (user_id, created_at DESC) WHERE (is_read = false)` |
 | idx_workspace_notifications_user_unread | btree | user_id, is_read, created_at | não | sim |  | `CREATE INDEX idx_workspace_notifications_user_unread ON public.workspace_notifications USING btree (user_id, is_read, created_at DESC)` |
 | idx_workspace_notifications_user_unread_v2 | btree | user_id, created_at | não | sim | `(is_read = false)` | `CREATE INDEX idx_workspace_notifications_user_unread_v2 ON public.workspace_notifications USING btree (user_id, created_at DESC) WHERE (is_read = false)` |
 | uq_workspace_notifications_idempotency | btree | idempotency_key | sim | sim |  | `CREATE UNIQUE INDEX uq_workspace_notifications_idempotency ON public.workspace_notifications USING btree (idempotency_key)` |

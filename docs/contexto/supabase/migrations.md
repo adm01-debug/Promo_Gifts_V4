@@ -3057,6 +3057,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261129020000 | [saved_stock_views_role_authenticated](migrations/20261129020000_saved_stock_views_role_authenticated.sql) | 0 |
 | 20261129030000 | [remove_pg_temp_mcp_kv](migrations/20261129030000_remove_pg_temp_mcp_kv.sql) | 0 |
 | 20261129040000 | [guarda_admin_rpc_analytics](migrations/20261129040000_guarda_admin_rpc_analytics.sql) | 2 |
+| 20261130011644 | [fix_select_self_reference_catalog_policies](migrations/20261130011644_fix_select_self_reference_catalog_policies.sql) | 7 |
 | 20261130013904 | [fn_quote_assert_server_price](migrations/20261130013904_fn_quote_assert_server_price.sql) | 6 |
 | 20261130015015 | [fn_cron_safe_run_surface_failures](migrations/20261130015015_fn_cron_safe_run_surface_failures.sql) | 1 |
 | 20261130015420 | [fn_quotes_enforce_transition_matrix](migrations/20261130015420_fn_quotes_enforce_transition_matrix.sql) | 1 |

@@ -106867,6 +106867,32 @@
       },
       {
         "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dispatched_at",
+        "nullable": true,
+        "position": 14,
+        "schema": "public",
+        "table": "workspace_notifications",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dispatch_claim_expires_at",
+        "nullable": true,
+        "position": 15,
+        "schema": "public",
+        "table": "workspace_notifications",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
         "identity": null,
@@ -145752,21 +145778,21 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Marca as notificações com IDs p_ids como lidas (dispatched_at semântico). Idempotente. Criada em 2026-06-23 para corrigir BUG-4.",
+        "comment": "Confirma entrega apos o process-queue: grava dispatched_at e limpa o lease. NUNCA altera is_read, que e estado do usuario.",
         "config": [
-          "search_path=public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "5dd9442daac6cc39",
+        "definition_sha": "034f24b3ee628be2",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
-        "language": "sql",
+        "language": "plpgsql",
         "leakproof": false,
         "name": "confirm_notifications_dispatched",
         "owner": "postgres",
-        "returns": "void",
+        "returns": "integer",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -146165,7 +146191,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "dcc4483b57d0b2b2",
+        "definition_sha": "633f2af4bccaf5bb",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -157467,7 +157493,8 @@
           "code_total_files": 4,
           "cron": [],
           "db": [
-            "public.fn_health_check_gravacao"
+            "public.fn_health_check_gravacao",
+            "public.fn_quote_assert_personalization_price"
           ],
           "triggers": [],
           "views": []
@@ -165315,6 +165342,39 @@
         "name": "fn_qip_propagate_to_quote_items",
         "owner": "postgres",
         "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "_items jsonb",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.create_quote_transactional",
+            "public.update_quote_transactional"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "P0 #61/#62: confere total_cost de cada personalizacao contra fn_get_customization_price.",
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "e6f146806e191b24",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_quote_assert_personalization_price",
+        "owner": "postgres",
+        "returns": "void",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -188948,17 +189008,17 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Retorna até p_limit notificações não lidas em ordem FIFO. Criada em 2026-06-23 para corrigir BUG-4: edge fn process-queue invocava esta RPC que não existia, causando HTTP 500 a cada cron run.",
+        "comment": "Claim de notificacoes nao despachadas com lease de 15 min. NAO altera is_read nem dispatched_at — chame confirm_notifications_dispatched() apos a entrega.",
         "config": [
-          "search_path=public"
+          "search_path=pg_catalog, public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "2268978a974538db",
+        "definition_sha": "a2fea30085f78456",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
-        "language": "sql",
+        "language": "plpgsql",
         "leakproof": false,
         "name": "process_notifications_queue",
         "owner": "postgres",
@@ -194598,7 +194658,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "1d4812da6619a647",
+        "definition_sha": "fc2bde2cee66aea6",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": false,
@@ -223309,6 +223369,35 @@
       },
       {
         "columns": [
+          "created_at"
+        ],
+        "definition": "CREATE INDEX idx_workspace_notifications_undispatched ON public.workspace_notifications USING btree (created_at) WHERE (dispatched_at IS NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_workspace_notifications_undispatched",
+        "predicate": "(dispatched_at IS NULL)",
+        "schema": "public",
+        "table": "workspace_notifications"
+      },
+      {
+        "columns": [
+          "user_id",
+          "created_at"
+        ],
+        "definition": "CREATE INDEX idx_workspace_notifications_unread ON public.workspace_notifications USING btree (user_id, created_at DESC) WHERE (is_read = false)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_workspace_notifications_unread",
+        "predicate": "(is_read = false)",
+        "schema": "public",
+        "table": "workspace_notifications"
+      },
+      {
+        "columns": [
           "user_id",
           "is_read",
           "created_at"
@@ -241946,6 +242035,12 @@
         "version": "20261129040000"
       },
       {
+        "name": "fix_select_self_reference_catalog_policies",
+        "statements": 7,
+        "statements_sha": "16e56186128f66bc",
+        "version": "20261130011644"
+      },
+      {
         "name": "fn_quote_assert_server_price",
         "statements": 6,
         "statements_sha": "e91b854332604519",
@@ -242696,7 +242791,7 @@
         ],
         "schema": "public",
         "table": "attribute_definitions",
-        "using": "(organization_id IN ( SELECT attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "user_belongs_to_org(organization_id)",
         "with_check": null
       },
       {
@@ -242768,7 +242863,7 @@
         ],
         "schema": "public",
         "table": "attribute_groups",
-        "using": "(organization_id IN ( SELECT attribute_groups.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "user_belongs_to_org(organization_id)",
         "with_check": null
       },
       {
@@ -247006,7 +247101,7 @@
         ],
         "schema": "public",
         "table": "material_variations",
-        "using": "(organization_id IN ( SELECT material_variations.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "user_belongs_to_org(organization_id)",
         "with_check": null
       },
       {
@@ -251866,7 +251961,7 @@
         ],
         "schema": "public",
         "table": "supplier_attribute_definitions",
-        "using": "(organization_id IN ( SELECT supplier_attribute_definitions.organization_id\n   FROM profiles\n  WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))",
+        "using": "user_belongs_to_org(organization_id)",
         "with_check": null
       },
       {
@@ -252095,7 +252190,7 @@
         ],
         "schema": "public",
         "table": "supplier_materials",
-        "using": "(supplier_id IN ( SELECT suppliers.id\n   FROM suppliers\n  WHERE (suppliers.organization_id IN ( SELECT suppliers.organization_id\n           FROM profiles\n          WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))",
+        "using": "(EXISTS ( SELECT 1\n   FROM suppliers s\n  WHERE ((s.id = supplier_materials.supplier_id) AND user_belongs_to_org(s.organization_id))))",
         "with_check": null
       },
       {
