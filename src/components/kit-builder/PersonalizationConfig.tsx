@@ -36,10 +36,8 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
-import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
-import { useSignedPersonalizationImageUrl } from '@/hooks/storage/useSignedPersonalizationImageUrl';
+import { StorageImage } from '@/components/common/StorageImage';
 import { cn } from '@/lib/utils';
-import { useDimensionDrafts } from './useDimensionDrafts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   formatCurrency,
@@ -271,12 +269,6 @@ function ItemPersonalizationCard({
       t.technique_id === personalization.techniqueId &&
       (!personalization.positionCode || t.location_code === personalization.positionCode),
   );
-
-  // Medidas digitadas: o texto fica preservado para não esconder valor acima do limite.
-  const widthLimit = currentTech?.usa_dimensao ? currentTech.efetiva_largura_max : 0;
-  const heightLimit = currentTech?.usa_dimensao ? currentTech.efetiva_altura_max : 0;
-  const { widthDraft, heightDraft, widthError, heightError, handleDimensionChange } =
-    useDimensionDrafts(personalization, onChange, widthLimit, heightLimit);
 
   // Reactive price from real RPC
   const { price: priceData, loading: priceLoading } = useCustomizationPriceReactive(
@@ -637,18 +629,27 @@ function ItemPersonalizationCard({
                         </span>
                       </Label>
                       <Input
-                        type="text"
-                        inputMode="decimal"
-                        aria-invalid={widthError ? true : undefined}
+                        type="number"
+                        step="0.1"
+                        max={currentTech.efetiva_largura_max}
                         placeholder={`Até ${currentTech.efetiva_largura_max}cm`}
-                        value={widthDraft}
-                        onChange={(e) => handleDimensionChange('width', e.target.value)}
+                        value={personalization.width || ''}
+                        onChange={(e) => {
+                          const value = Number.parseFloat(e.target.value);
+                          onChange({
+                            ...personalization,
+                            width:
+                              Number.isFinite(value) && value > 0
+                                ? Math.min(value, currentTech.efetiva_largura_max)
+                                : undefined,
+                            estimatedPrice: undefined,
+                            pricedQuantity: undefined,
+                            setupCost: undefined,
+                            totalPrice: undefined,
+                            generatedMockupUrl: undefined,
+                          });
+                        }}
                       />
-                      {widthError && (
-                        <p className="text-xs text-destructive" role="alert">
-                          {widthError}
-                        </p>
-                      )}
                     </div>
                     <div className="space-y-2">
                       <Label>
@@ -658,18 +659,27 @@ function ItemPersonalizationCard({
                         </span>
                       </Label>
                       <Input
-                        type="text"
-                        inputMode="decimal"
-                        aria-invalid={heightError ? true : undefined}
+                        type="number"
+                        step="0.1"
+                        max={currentTech.efetiva_altura_max}
                         placeholder={`Até ${currentTech.efetiva_altura_max}cm`}
-                        value={heightDraft}
-                        onChange={(e) => handleDimensionChange('height', e.target.value)}
+                        value={personalization.height || ''}
+                        onChange={(e) => {
+                          const value = Number.parseFloat(e.target.value);
+                          onChange({
+                            ...personalization,
+                            height:
+                              Number.isFinite(value) && value > 0
+                                ? Math.min(value, currentTech.efetiva_altura_max)
+                                : undefined,
+                            estimatedPrice: undefined,
+                            pricedQuantity: undefined,
+                            setupCost: undefined,
+                            totalPrice: undefined,
+                            generatedMockupUrl: undefined,
+                          });
+                        }}
                       />
-                      {heightError && (
-                        <p className="text-xs text-destructive" role="alert">
-                          {heightError}
-                        </p>
-                      )}
                     </div>
                   </div>
                 )}
@@ -803,9 +813,6 @@ function PersonalizationPreview({
   const [fullscreen, setFullscreen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { isBlocked: mockupBlocked } = useMockupKillSwitch();
-  const { signedUrl: artworkPreviewUrl } = useSignedPersonalizationImageUrl(
-    personalization.artworkUrl,
-  );
   const generationRef = useRef(0);
   const personalizationRef = useRef(personalization);
 
@@ -884,10 +891,12 @@ function PersonalizationPreview({
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/55 via-transparent to-transparent" />
-        {!personalization.generatedMockupUrl && artworkPreviewUrl ? (
+        {!personalization.generatedMockupUrl && personalization.artworkUrl ? (
           <div className="absolute inset-x-[22%] top-[35%] flex aspect-square items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]">
-            <img
-              src={artworkPreviewUrl}
+            {/* personalization-images é bucket privado: a URL devolvida pelo
+                upload responde 400. StorageImage assina no render. */}
+            <StorageImage
+              src={personalization.artworkUrl}
               alt="Arte enviada para personalização"
               className="h-full w-full object-contain"
             />
@@ -1011,14 +1020,20 @@ function PersonalizationPreview({
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {savedArtworkUrls.map((url) => (
-              <SavedArtworkThumbnail
+              <button
                 key={url}
-                url={url}
-                selected={personalization.artworkUrl === url}
+                type="button"
                 onClick={() =>
                   onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
                 }
-              />
+                className={cn(
+                  'h-12 w-12 shrink-0 overflow-hidden rounded border bg-background p-1',
+                  personalization.artworkUrl === url && 'border-primary ring-2 ring-primary/30',
+                )}
+                aria-label="Reutilizar arte salva"
+              >
+                <img src={url} alt="Arte salva" className="h-full w-full object-contain" />
+              </button>
             ))}
           </div>
         </div>
@@ -1049,6 +1064,7 @@ interface PersonalizationTarget {
   quantity: number;
 }
 
+
 /** Read-only projection of the left-hand target list — no new domain data. */
 function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarget[] }) {
   return (
@@ -1058,7 +1074,10 @@ function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarg
       </CardHeader>
       <CardContent className="space-y-2">
         {targets.map((target) => {
-          const configured = isPersonalizationConfigured(target.personalization, target.quantity);
+          const configured = isPersonalizationConfigured(
+            target.personalization,
+            target.quantity,
+          );
           // FT-107: estado inválido — técnica selecionada mas preço retornou 0 ou negativo
           const invalid =
             target.personalization.enabled &&
