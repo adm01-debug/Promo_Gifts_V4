@@ -37,8 +37,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
-import { QuoteCancelDialog, QuoteCancelMenuItem } from '@/components/quotes/QuoteCancelDialog';
 import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -53,7 +51,6 @@ import {
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
 
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
-import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
 
 import { QuoteVersionHistory } from '@/components/quotes/QuoteVersionHistory';
 
@@ -64,13 +61,29 @@ import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
+import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
+import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
+import type { LeadTimeQuoteItemInput } from '@/hooks/freight';
+import type { IsoDate } from '@/lib/lead-time';
+import { parseStoredFreightPlan } from '@/lib/freight';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
-import { useFreightPlanView } from '@/pages/quotes/quote-view/useFreightPlanView';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
+
+/** Item vindo de `fetchQuote`: carrega o array runtime-only de personalizações. */
+type QuoteItemWithPersonalizations = QuoteItem & {
+  personalizations?: Array<{
+    technique_id?: string | null;
+    location_code?: string | null;
+    personalized_quantity?: number | null;
+  }>;
+};
+
+/** A visualização não altera o prazo: o card entra em modo somente leitura. */
+const ignoreEstimatedDeliveryDaysChange = () => undefined;
 
 const statusConfig = Object.fromEntries(
   Object.entries(QUOTE_STATUS_CONFIG).map(([k, v]) => [
@@ -88,7 +101,6 @@ export default function QuoteViewPage() {
   const { getApprovalStatus } = useDiscountApproval();
   const [approvalRequest, setApprovalRequest] = useState<DiscountApprovalRequest | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [cancelOpen, setCancelOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -124,7 +136,58 @@ export default function QuoteViewPage() {
     [quote],
   );
 
-  const freightPlanView = useFreightPlanView(quote);
+  // Frete: o plano de volumes salvo pelo vendedor no builder. Em leitura não há
+  // switch — o que foi salvo na edição é o que aparece (etapa 66).
+  const freightPlanView = useMemo(() => {
+    if (!quote) return null;
+    const resultado = parseStoredFreightPlan(quote.freight_plan);
+    if (resultado.status !== 'ok') return null;
+    const products: FreightProductLabels = new Map(
+      (quote.items ?? []).map((item) => [
+        item.product_id,
+        { name: item.product_name, sku: item.product_sku ?? '' },
+      ]),
+    );
+    return { plan: resultado.plan, products };
+  }, [quote]);
+
+  // Prazo de produção na proposta: usa as personalizações que `fetchQuote` já
+  // carrega por item (campo runtime-only `personalizations`) — sem elas o cálculo
+  // ignoraria a personalização e prometeria um prazo menor que o real.
+  const leadTimeItems = useMemo<LeadTimeQuoteItemInput[]>(() => {
+    if (!quote?.items) return [];
+    return quote.items.map((raw) => {
+      const item = raw as QuoteItemWithPersonalizations;
+      return {
+        productId: item.product_id,
+        quantity: item.quantity,
+        personalizations: (item.personalizations ?? []).map((pers) => ({
+          techniqueId: pers.technique_id ?? null,
+          locationCode: pers.location_code ?? null,
+          quantity: pers.personalized_quantity ?? null,
+        })),
+      };
+    });
+  }, [quote]);
+
+  const leadTimeProductNames = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const item of quote?.items ?? []) {
+      if (item.product_id) names.set(item.product_id, item.product_name);
+    }
+    return names;
+  }, [quote]);
+
+  // `approved_at` existe em `quotes` mas ainda não está no tipo `Quote`.
+  const leadTimeApprovedOn = useMemo<IsoDate | null>(() => {
+    const approvedAt = (quote as { approved_at?: string | null } | null)?.approved_at;
+    if (!approvedAt) return null;
+    const parsed = new Date(approvedAt);
+    return Number.isNaN(parsed.getTime()) ? null : format(parsed, 'yyyy-MM-dd');
+  }, [quote]);
+
+  const quoteEstimatedDeliveryDays = (quote as { estimated_delivery_days?: number | null } | null)
+    ?.estimated_delivery_days ?? null;
 
   useEffect(() => {
     if (id && quote?.status === 'pending_approval') {
@@ -175,10 +238,6 @@ export default function QuoteViewPage() {
           />
         </div>
 
-        <div className="print:hidden">
-          <QuoteValidityBanner validUntil={quote.valid_until} status={quote.status} />
-        </div>
-
         {/* Header */}
         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center print:hidden">
           <div className="flex items-center gap-2.5">
@@ -213,7 +272,6 @@ export default function QuoteViewPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <QuoteConvertToOrderButton quote={quote} />
             {quote.status !== 'pending_approval' && (
               <PdfGenerationDialog
                 proposalData={proposalData}
@@ -365,7 +423,6 @@ export default function QuoteViewPage() {
                 >
                   <Copy className="mr-2 h-4 w-4" /> Duplicar
                 </DropdownMenuItem>
-                <QuoteCancelMenuItem status={quote.status} onRequest={() => setCancelOpen(true)} />
                 <DropdownMenuItem
                   onSelect={(e) => {
                     e.preventDefault();
@@ -444,6 +501,18 @@ export default function QuoteViewPage() {
               shippingType={quote.shipping_type}
               shippingCost={quote.shipping_cost}
             />
+            {/* Prazo de produção: o vendedor via isso só no construtor; na proposta
+                enviada o cliente cobrava a data e ele respondia por fora do sistema. */}
+            <ProductionLeadTimeCard
+              items={leadTimeItems}
+              approvedOn={leadTimeApprovedOn}
+              productNames={leadTimeProductNames}
+              deliveryMode="prazo"
+              requestedDate={null}
+              estimatedDeliveryDays={quoteEstimatedDeliveryDays}
+              onEstimatedDeliveryDaysChange={ignoreEstimatedDeliveryDaysChange}
+              readOnly
+            />
 
             {(quote.payment_terms || quote.delivery_time) && (
               <>
@@ -516,7 +585,10 @@ export default function QuoteViewPage() {
             {freightPlanView && (
               <>
                 <Separator />
-                <FreightPlanPanel plan={freightPlanView.plan} products={freightPlanView.products} />
+                <FreightPlanPanel
+                  plan={freightPlanView.plan}
+                  products={freightPlanView.products}
+                />
               </>
             )}
 
@@ -549,13 +621,6 @@ export default function QuoteViewPage() {
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
-      />
-
-      <QuoteCancelDialog
-        quoteId={quote.id}
-        open={cancelOpen}
-        onOpenChange={setCancelOpen}
-        onCancelled={() => setQuote((prev) => (prev ? { ...prev, status: 'cancelled' } : prev))}
       />
 
       <ConfirmDialog

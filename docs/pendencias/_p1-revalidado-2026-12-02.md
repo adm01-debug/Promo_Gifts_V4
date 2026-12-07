@@ -1894,14 +1894,11 @@ Notas de estoque por variante: banco, hook e diálogo existem, mas o componente 
 
 - **Como foi feito:** a celula de acoes da linha de variacao em `src/components/inventory/VariantStockTable.tsx` passou a renderizar `<VariantStockRowActions product variant />` (dentro de um `TooltipProvider`), no lugar dos dois botoes avulsos que existiam. A linha agora tem Copiar SKU, Carrinho, Orcamento, Colecao, Favoritar, Comparar, Visualizar, **Notas da variacao** e Compartilhar. A acao de notas abre `VariantStockNotesDialog` ligado a `stock_notes` daquela variacao. Integracao guardada por `src/components/inventory/__tests__/VariantStockTable.notes-action.test.tsx` (a acao existe e abre o dialogo da variacao certa); os dois testes de contrato da tabela mockam a barra de acoes, que depende de `SellerCartProvider`.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 Prazo de produção (Bloco H): o card e o hook existem e são testados, mas nenhuma tela do vendedor os renderiza.
 
-- **Risco se ficar como está:** O vendedor não vê em nenhuma tela em quantos dias úteis o pedido fica pronto; o prazo é combinado de cabeça com o cliente, mesmo com o cálculo já pronto e testado no código.
-
-- **Evidência:** git grep -n 'ProductionLeadTimeCard' origin/main -- src: aparece apenas no próprio arquivo, no seu teste e na linha de export src/components/freight-plan/index.ts:9 — nenhum import de página. useProductionLeadTime só é consumido por src/components/freight-plan/ProductionLeadTimeCard.tsx:88 e pelo próprio teste. git grep de prazo/lead time em src/pages só acha lead_time_days no formulário admin (AdminProductFormPage.tsx:225,397) e o prazo do produto na vitrine (ProductDetailHero.tsx:400). Os dados existem: SQL prod, supplier_settings com default_lead_time_days não-nulo = 5 linhas.
-- **Correção proposta:** Importar e renderizar <ProductionLeadTimeCard> ao lado do FreightPlanCard nas telas que já consomem o bloco de frete: src/pages/quotes/QuoteBuilderPage.tsx, src/pages/quotes/QuoteViewPage.tsx e src/components/kit-builder/KitSummary.tsx, passando os quote_items e a data de aprovação. O card já calcula sozinho via useProductionLeadTime (quotes/quote_items/supplier_settings/feriados).
+- **Como foi feito:** o card passou a ser montado nas telas de leitura do vendedor: `src/pages/quotes/QuoteViewPage.tsx` (logo abaixo dos totais, usando os itens com as personalizações que o `fetchQuote` já carrega e a data de aprovação `quotes.approved_at`) e `src/components/kit-builder/KitSummary.tsx` (ao lado do `FreightPlanPanel`). O construtor do orçamento (`QuoteBuilderPage.tsx`) monta o mesmo card com o ajuste manual e a gravação em `quotes.estimated_delivery_days`. Nas duas telas de leitura ele entra em modo `readOnly` (novo prop do card): mostra o prazo calculado e o prazo salvo, sem campo para digitar outro valor — quem grava continua sendo o construtor. `src/services/quoteService.ts` passou a trazer `estimated_delivery_days` e `approved_at` no `fetchQuote`, senão o prazo salvo voltaria vazio. Casos cobertos por `src/components/freight-plan/__tests__/ProductionLeadTimeCard.test.tsx` (somente leitura, com e sem prazo salvo) e `src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx` (a página monta o card em leitura com o prazo salvo e os itens).
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
