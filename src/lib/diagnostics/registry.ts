@@ -8,6 +8,14 @@
  * lido e não tem `INSERT`/`UPDATE`/`DELETE`/`REFRESH` (em
  * `fn_deploy_readiness_check` essas palavras aparecem só no texto das
  * recomendações). Abrir a tela nunca altera dado.
+ *
+ * Todas as 30 foram executadas em produção com `set local role authenticated`
+ * e devolveram resultado sem erro. Esse teste derrubou três candidatas, que
+ * por isso não estão aqui: `fn_system_health_summary` (42P01, procura a tabela
+ * `_bkp_kit_dims_20260619`, que não existe mais), `get_abc_curve` (42703,
+ * procura `product_variants.price_1`, coluna que não existe mais) e
+ * `get_sitemap_public`, que devolve o mesmo que a view `vw_sitemap_all` já
+ * registrada na Central de dados.
  */
 
 export type DiagnosticoFormato = 'json' | 'tabela';
@@ -192,6 +200,31 @@ export const BACKEND_DIAGNOSTICOS: BackendDiagnostico[] = [
     apenasDev: true,
   },
   {
+    rpc: 'fn_get_reposicao_metrics',
+    titulo: 'Reposição: números do período',
+    descricao:
+      'Quantos produtos voltaram ao estoque, de quais fornecedores e em quanto tempo, nos últimos 30 dias.',
+    grupo: 'catalogo',
+    formato: 'json',
+  },
+  {
+    rpc: 'fn_rupture_by_level',
+    titulo: 'Ruptura por nível de alerta',
+    descricao:
+      'Cada variante em risco com nível, cobertura em dias, consumo diário, gap de unidades e valor em estoque.',
+    grupo: 'catalogo',
+    formato: 'tabela',
+  },
+  {
+    rpc: 'fn_test_dimension_parsers',
+    titulo: 'Autoteste dos leitores de medida',
+    descricao:
+      'Roda os casos de teste dos leitores de dimensão do fornecedor e diz quais passam e quais falham.',
+    grupo: 'infraestrutura',
+    formato: 'json',
+    apenasDev: true,
+  },
+  {
     rpc: 'check_hardening_status',
     titulo: 'Endurecimento de segurança',
     descricao: 'Checagens de segurança do banco e o que ainda está em aberto.',
@@ -211,6 +244,15 @@ export const BACKEND_DIAGNOSTICOS: BackendDiagnostico[] = [
     descricao: 'Estado da proteção por linha em cada tabela, com políticas e papéis.',
     grupo: 'seguranca',
     formato: 'json',
+  },
+  {
+    rpc: 'get_step_up_audit',
+    titulo: 'Trilha de confirmação em duas etapas',
+    descricao:
+      'Quem pediu confirmação extra para uma ação sensível, quando, e se passou ou falhou.',
+    grupo: 'seguranca',
+    formato: 'json',
+    apenasDev: true,
   },
   {
     rpc: 'get_full_scope_grants',

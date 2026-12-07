@@ -49,8 +49,13 @@ describe('registro de diagnósticos', () => {
     expect(paraAdmin.some((d) => d.rpc === 'fn_dev_medallion_health')).toBe(false);
   });
 
-  it('diagnóstico que soma dados de toda a equipe é restrito a dev', () => {
-    for (const rpc of ['fn_get_conversion_funnel', 'fn_get_navigation_patterns']) {
+  it('diagnóstico de dado de toda a equipe, trilha de segurança ou autoteste é restrito a dev', () => {
+    for (const rpc of [
+      'fn_get_conversion_funnel',
+      'fn_get_navigation_patterns',
+      'get_step_up_audit',
+      'fn_test_dimension_parsers',
+    ]) {
       const d = BACKEND_DIAGNOSTICOS.find((x) => x.rpc === rpc);
       expect(d, rpc).toBeDefined();
       expect(d?.apenasDev, rpc).toBe(true);
