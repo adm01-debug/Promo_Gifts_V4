@@ -106,6 +106,33 @@ export async function loadQuoteSearchProducts(search: string): Promise<Product[]
 // ============================================
 // STEPPER (ex-bloco do hook)
 // ============================================
+export const QUOTE_STEPS: QuoteBuilderStep[] = [
+  'client',
+  'conditions',
+  'items',
+  'personalization',
+  'review',
+];
+
+/**
+ * Primeiro passo que ainda tem pendência.
+ *
+ * Um orçamento já preenchido abria sempre em "Cliente", exigindo um clique de
+ * aquecimento para chegar onde falta trabalho. Derivar o passo do que está
+ * preenchido evita guardar mais um campo no rascunho.
+ */
+export function firstPendingQuoteStep(
+  completedSteps: QuoteBuilderStep[],
+  { hasPersonalization = false }: { hasPersonalization?: boolean } = {},
+): QuoteBuilderStep {
+  const done = new Set(completedSteps);
+  return (
+    QUOTE_STEPS.find(
+      (step) => !done.has(step) && (step !== 'personalization' || hasPersonalization),
+    ) ?? 'review'
+  );
+}
+
 export function useQuoteBuilderSteps(deps: {
   clientId: string;
   contactId: string;
