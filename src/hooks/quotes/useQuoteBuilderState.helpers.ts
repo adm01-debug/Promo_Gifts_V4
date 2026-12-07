@@ -19,7 +19,7 @@ import {
   dedupeById,
   rankProductSearchResults,
 } from '@/utils/product-search';
-import { validateQuoteForm } from '@/lib/validations';
+import { validateQuoteForm, findItemsBelowMinQuantity, formatMinQuantityViolations } from '@/lib/validations';
 import type { PromobrindProduct } from '@/lib/external-db';
 import { logger } from '@/lib/logger';
 import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFreightPlanOptions';
@@ -234,6 +234,16 @@ export function useQuoteBuilderSteps(deps: {
             toast.error('Adicione pelo menos um item');
             announce('Erro: Adicione pelo menos um item');
             return false;
+          }
+          {
+            // MOQ: quantidade abaixo do mínimo do fornecedor não é produzida.
+            const belowMin = findItemsBelowMinQuantity(items);
+            if (belowMin.length > 0) {
+              const message = `Quantidade mínima do fornecedor não atendida: ${formatMinQuantityViolations(belowMin)}`;
+              toast.error(message);
+              announce(`Erro: ${message}`);
+              return false;
+            }
           }
           return true;
         case 'personalization':
@@ -464,12 +474,15 @@ export function buildUrlParamQuoteItem(searchParams: URLSearchParams): {
   const productName = searchParams.get('product_name') || '';
   const colorName = searchParams.get('color_name') || undefined;
   const colorHex = searchParams.get('color_hex') || undefined;
+  // MOQ vinda da URL: guardada no item para o envio poder bloquear quantidade inviável.
+  const urlMinQuantity = Math.max(1, parseInt(searchParams.get('min_quantity') || '1', 10) || 1);
   const newItem: QuoteItem = {
     product_id: productId,
     product_name: productName,
     product_sku: searchParams.get('product_sku') || '',
     product_image_url: searchParams.get('product_image') || undefined,
-    quantity: Math.max(1, parseInt(searchParams.get('min_quantity') || '1', 10)),
+    quantity: urlMinQuantity,
+    min_quantity: urlMinQuantity > 1 ? urlMinQuantity : null,
     unit_price: parseFloat(searchParams.get('product_price') ?? '') || 0,
     color_name: colorName,
     color_hex: colorHex,

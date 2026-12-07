@@ -66,6 +66,10 @@ export interface QuoteItem {
   selected_packaging_id?: string | null;
   selected_packaging_name?: string | null;
   selected_packaging_unit_cost?: number | null;
+  /** Quantidade mínima de pedido do fornecedor (MOQ), copiada do catálogo ao adicionar
+   * o item. Runtime-only (não persistido em quote_items): usada para bloquear o envio
+   * do orçamento abaixo do mínimo que o fornecedor produz. */
+  min_quantity?: number | null;
   personalizations?: QuoteItemPersonalization[];
 }
 

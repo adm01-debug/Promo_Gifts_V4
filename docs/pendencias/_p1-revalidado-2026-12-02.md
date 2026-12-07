@@ -728,14 +728,11 @@ Rascunho nao e restaurado quando o orcamento e aberto em edicao.
 - **Evidência:** src/hooks/quotes/useQuoteBuilderState.ts:270-271 'enabled: (!!clientId || items.length > 0) && !isEditMode' e 'restoreEnabled: !isEditMode && !hasIncomingHandoff'.
 - **Correção proposta:** Habilitar autosave/restore no modo edicao com chave por quoteId e conflito contra o que veio do banco (useQuoteBuilderState.ts:270-271 + src/lib/quotes/quoteDraftRecovery.ts), com teste do caso de recarregar a pagina no meio da edicao.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 MOQ (quantidade minima do produto) nao e validada no envio do orcamento comum.
 
-- **Risco se ficar como está:** Vendedor envia orcamento com quantidade abaixo do minimo do fornecedor; o pedido nao pode ser produzido pelo preco cotado e a proposta ja foi para o cliente.
-
-- **Evidência:** src/hooks/quotes/useQuoteBuilderState.helpers.ts:78 'minQuantity: p.min_quantity ?? 1' e :472 'quantity: Math.max(1, parseInt(searchParams.get("min_quantity")...))' sao os unicos usos; validateQuoteForm (chamado em :198) nao recebe nem checa min_quantity.
-- **Correção proposta:** Levar minQuantity de cada item ao validateQuoteForm (src/lib/validations) e bloquear o submit em src/hooks/quotes/useQuoteBuilderState.helpers.ts:198, com mensagem por item; teste unitario no mesmo arquivo de validacao.
+- **Como foi feito:** o item do orcamento passou a carregar `min_quantity` do catalogo (`src/hooks/quotes/quoteTypes.ts`, gravado em `useQuoteItems.addProductWithColor` e no pre-fill por query string em `useQuoteBuilderState.helpers.ts`) e dois gates usam isso: o avanco do passo "Itens" (`validateStep('items')`, bloquearia o vendedor de seguir com quantidade inviavel) e o envio (`handleSaveQuote` em `useQuoteBuilderState.ts`, para `pending_approval`/`pending` — rascunho continua liberado). A mensagem cita produto, minimo e quantidade atual (`findItemsBelowMinQuantity`/`formatMinQuantityViolations` em `src/lib/validations/quoteSchema.ts`). `min_quantity` e runtime-only: `buildItemsInsertPayload` monta o payload campo a campo, entao a coluna nao vai para `quote_items` (a tabela nao tem esse campo). Casos cobertos por `src/lib/validations/__tests__/quoteSchema.minQuantity.test.ts` (4), `src/hooks/quotes/__tests__/useQuoteBuilderState.moq.test.tsx` (4 — bloqueio no envio, rascunho liberado, item no minimo passa, avanco barrado) e um caso em `useQuoteItems.test.ts` (o item guarda o minimo).
 
 ### `PENDENTE-DECISAO` · tamanho grande
 
