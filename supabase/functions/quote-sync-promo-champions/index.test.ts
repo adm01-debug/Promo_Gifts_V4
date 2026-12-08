@@ -1,9 +1,10 @@
 // Testes de integração para quote-sync-promo-champions.
-// - Valida cálculo HMAC-SHA256 do body
-// - Valida headers enviados ao Champions (x-webhook-event, x-webhook-signature, x-correlation-key)
-// - Valida body no formato { event, correlation_key, payload }
+// - Valida destino (receive-quote-webhook do projeto atual; override por PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL)
+// - Valida headers enviados ao Champions (x-api-key, x-correlation-key)
+// - Valida body no contrato { action: "create_or_update_quote", quote: { ..., items }, timestamp }
+// - Valida rateio: soma dos itens (+ frete) fecha com o total (regra [TOTAL_MISMATCH] do Champions)
 // - Valida formato da resposta ao frontend { ok, correlation_key, champions_status, champions_response }
-// - Cobre 401 (sem Authorization), 400 (Zod), 405 (método), 503 (secret ausente)
+// - Cobre 401 (sem Authorization), 400 (Zod), 405 (método), 503 (chave ausente), 422 (orçamento incompleto), 502 (rede)
 // - Cobre ownership check (404 quote_not_found, 403 forbidden)
 // - Cobre atualização de status para 'sent' no DB antes do sync
 
@@ -13,9 +14,9 @@ import {
   assertStringIncludes,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
-const SECRET = "test-secret-super-long-do-not-use-in-prod-1234567890";
+const API_KEY = "test-api-key-super-long-do-not-use-in-prod-1234567890";
 const CHAMPIONS_URL =
-  "https://rapjswienfhkobhlamxb.supabase.co/functions/v1/receive-quote-sync";
+  "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook";
 const SELLER_ID = "00000000-0000-0000-0000-000000000001";
 const OTHER_SELLER_ID = "99999999-9999-9999-9999-999999999999";
 const QUOTE_ID = "11111111-2222-3333-4444-555555555555";
@@ -24,7 +25,7 @@ const QUOTE_ID = "11111111-2222-3333-4444-555555555555";
 Deno.env.set("SUPABASE_URL", "https://fake-project.supabase.co");
 Deno.env.set("SUPABASE_ANON_KEY", "fake-anon-key");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "fake-service-role-key");
-Deno.env.set("PROMO_CHAMPIONS_WEBHOOK_SECRET", SECRET);
+Deno.env.set("QUOTE_SYNC_API_KEY", API_KEY);
 
 const mod = await import("./index.ts");
 // Contrato real: index.ts:61 resolve o secret por resolveCredential(), que cacheia
@@ -32,11 +33,7 @@ const mod = await import("./index.ts");
 // Logo, Deno.env.delete/set nao basta; e preciso invalidar o cache, como ja faz
 // asia-ingestion/credential-client.test.ts:46,69,88.
 const { invalidateCredentialCache } = await import("../_shared/credentials.ts");
-const { handler, hmacSha256Hex, normalizeTs } = mod as {
-  handler: (req: Request) => Promise<Response>;
-  hmacSha256Hex: (s: string, m: string) => Promise<string>;
-  normalizeTs: (ts: string | null | undefined) => string | null;
-};
+const { handler, normalizeTs, buildChampionsQuote, CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK } = mod;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────
 
@@ -69,9 +66,81 @@ interface QuoteRow {
   client_id: string | null;
   client_name: string | null;
   client_email: string | null;
+  client_phone: string | null;
+  client_cnpj: string | null;
+  client_company: string | null;
+  subtotal: number | string | null;
+  discount_percent: number | string | null;
+  discount_amount: number | string | null;
+  shipping_type: string | null;
+  shipping_cost: number | string | null;
+  notes: string | null;
+  valid_until: string | null;
+  created_at: string | null;
   total: number | string | null;
   updated_at: string | null;
   sent_at: string | null;
+}
+
+interface ItemRow {
+  id: string;
+  product_id: string | null;
+  product_name: string | null;
+  product_sku: string | null;
+  quantity: number;
+  unit_price: number;
+  subtotal: number | null;
+  color_name: string | null;
+  sort_order: number;
+  quote_item_personalizations: {
+    technique_id: string | null;
+    technique_name: string | null;
+    location_name: string | null;
+    colors_count: number | null;
+    positions_count: number | null;
+    personalized_quantity: number | null;
+  }[];
+}
+
+const PRODUCT_ID = "22222222-3333-4444-5555-666666666666";
+const TECHNIQUE_ID = "33333333-4444-5555-6666-777777777777";
+
+function defaultItems(): ItemRow[] {
+  return [
+    {
+      id: "item-1",
+      product_id: PRODUCT_ID,
+      product_name: "Caneca 300ml",
+      product_sku: "CAN-300",
+      quantity: 100,
+      unit_price: 10,
+      subtotal: 1100, // 100 × 10 + 100 de gravação
+      color_name: "Branca",
+      sort_order: 0,
+      quote_item_personalizations: [
+        {
+          technique_id: TECHNIQUE_ID,
+          technique_name: "Silk 1 cor",
+          location_name: "Frente",
+          colors_count: 1,
+          positions_count: 1,
+          personalized_quantity: 100,
+        },
+      ],
+    },
+    {
+      id: "item-2",
+      product_id: null,
+      product_name: "Caneta metal",
+      product_sku: null,
+      quantity: 50,
+      unit_price: 2.69,
+      subtotal: 134.5,
+      color_name: null,
+      sort_order: 1,
+      quote_item_personalizations: [],
+    },
+  ];
 }
 
 function defaultQuoteRow(overrides: Partial<QuoteRow> = {}): QuoteRow {
@@ -82,8 +151,19 @@ function defaultQuoteRow(overrides: Partial<QuoteRow> = {}): QuoteRow {
     seller_id: SELLER_ID,
     client_id: null,
     client_name: "ACME Ltda",
-    client_email: null,
-    total: 1234.56,
+    client_email: "compras@acme.com.br",
+    client_phone: null,
+    client_cnpj: null,
+    client_company: null,
+    subtotal: 1234.5,
+    discount_percent: null,
+    discount_amount: 0,
+    shipping_type: null,
+    shipping_cost: null,
+    notes: null,
+    valid_until: null,
+    created_at: "2026-07-01T10:00:00.000Z",
+    total: 1234.5, // = soma dos itens (1100 + 134,50)
     updated_at: "2026-07-06T12:00:00.000Z",
     sent_at: null,
     ...overrides,
@@ -106,7 +186,10 @@ interface RateLimitRow {
 function installFetchStub(opts: {
   championsResponse: { status: number; body: unknown };
   quote?: QuoteRow | null; // undefined = default, null = not found
+  items?: ItemRow[];
   rateLimitStore?: Map<string, RateLimitRow>;
+  championsUrl?: string;
+  championsThrows?: boolean;
 }): {
   captured: CapturedRequest[];
   postgrest: CapturedRequest[];
@@ -117,6 +200,8 @@ function installFetchStub(opts: {
   const postgrest: CapturedRequest[] = [];
   const original = globalThis.fetch;
   const quote = opts.quote === undefined ? defaultQuoteRow() : opts.quote;
+  const items = opts.items ?? defaultItems();
+  const championsUrl = opts.championsUrl ?? CHAMPIONS_URL;
   const rateLimitStore = opts.rateLimitStore ?? new Map<string, RateLimitRow>();
 
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -134,8 +219,9 @@ function installFetchStub(opts: {
         ? String(init.body)
         : "";
 
-    if (url.startsWith(CHAMPIONS_URL)) {
+    if (url.startsWith(championsUrl)) {
       captured.push({ url, method, headers, body });
+      if (opts.championsThrows) throw new TypeError("error sending request: dns error");
       return new Response(JSON.stringify(opts.championsResponse.body), {
         status: opts.championsResponse.status,
         headers: { "content-type": "application/json" },
@@ -194,6 +280,15 @@ function installFetchStub(opts: {
         } catch { /* ignore */ }
         return new Response(null, { status: 204, headers: { "content-type": "application/json" } });
       }
+    }
+
+    // PostgREST: quote_items (com gravações embutidas)
+    if (url.includes("/rest/v1/quote_items")) {
+      postgrest.push({ url, method, headers, body });
+      return new Response(JSON.stringify(items), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
     }
 
     // PostgREST: quotes SELECT/UPDATE
@@ -268,14 +363,6 @@ function buildRequest(body: unknown, opts: { auth?: string; method?: string } = 
 }
 
 // ─── Testes ──────────────────────────────────────────────────────────────
-
-Deno.test("hmacSha256Hex: assinatura estável e determinística", async () => {
-  const sig1 = await hmacSha256Hex("k", "hello");
-  const sig2 = await hmacSha256Hex("k", "hello");
-  assertEquals(sig1, sig2);
-  assertEquals(sig1.length, 64);
-  assert(/^[0-9a-f]{64}$/.test(sig1));
-});
 
 // ─── normalizeTs: variantes equivalentes de timestamptz colapsam ────────
 Deno.test("normalizeTs: variantes do mesmo instante colapsam no ISO canônico", () => {
@@ -360,11 +447,11 @@ Deno.test({ name: "POST com body invalido: 400 invalid_body", sanitizeOps: false
   }
 });
 
-Deno.test({ name: "POST sem PROMO_CHAMPIONS_WEBHOOK_SECRET: 503 service_misconfigured", sanitizeOps: false, sanitizeResources: false }, async () => {
+Deno.test({ name: "POST sem QUOTE_SYNC_API_KEY: 503 service_misconfigured", sanitizeOps: false, sanitizeResources: false }, async () => {
   const stub = installFetchStub({ championsResponse: { status: 200, body: { ok: true } } });
-  const prev = Deno.env.get("PROMO_CHAMPIONS_WEBHOOK_SECRET");
-  Deno.env.delete("PROMO_CHAMPIONS_WEBHOOK_SECRET");
-  invalidateCredentialCache("PROMO_CHAMPIONS_WEBHOOK_SECRET");
+  const prev = Deno.env.get("QUOTE_SYNC_API_KEY");
+  Deno.env.delete("QUOTE_SYNC_API_KEY");
+  invalidateCredentialCache("QUOTE_SYNC_API_KEY");
   try {
     const res = await handler(
       buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }),
@@ -372,12 +459,13 @@ Deno.test({ name: "POST sem PROMO_CHAMPIONS_WEBHOOK_SECRET: 503 service_misconfi
     assertEquals(res.status, 503);
     const j = await res.json();
     assertEquals(j.error, "service_misconfigured");
-    assertStringIncludes(j.hint, "PROMO_CHAMPIONS_WEBHOOK_SECRET");
+    assertStringIncludes(j.hint, "QUOTE_SYNC_API_KEY");
+    assertEquals(stub.captured.length, 0, "Champions NAO deve ser chamado sem a chave");
   } finally {
-    if (prev) Deno.env.set("PROMO_CHAMPIONS_WEBHOOK_SECRET", prev);
+    if (prev) Deno.env.set("QUOTE_SYNC_API_KEY", prev);
     // Sem isto, o null cacheado aqui vazaria para TODOS os testes seguintes
     // (503 em vez de 200/404/403/429) ate expirar o TTL de 60s.
-    invalidateCredentialCache("PROMO_CHAMPIONS_WEBHOOK_SECRET");
+    invalidateCredentialCache("QUOTE_SYNC_API_KEY");
     stub.restore();
   }
 });
@@ -435,26 +523,44 @@ Deno.test({ name: "happy path: envia headers/body corretos e devolve resposta ao
     assertEquals(call.url, CHAMPIONS_URL);
     assertEquals(call.method, "POST");
     assertEquals(call.headers["content-type"], "application/json");
-    assertEquals(call.headers["x-webhook-event"], "quote.sent");
-    const expectedCorrelation = `quote:${input.quote_id}:sent:${input.updated_at}`;
+    // Autenticação do receive-quote-webhook: x-api-key = QUOTE_SYNC_API_KEY
+    assertEquals(call.headers["x-api-key"], API_KEY);
+    const expectedCorrelation =
+      `gift_store:create_or_update_quote:${input.quote_id}:${input.updated_at}`;
     assertEquals(call.headers["x-correlation-key"], expectedCorrelation);
 
-    // HMAC valida sobre o body cru enviado
-    const sigHeader = call.headers["x-webhook-signature"];
-    assert(sigHeader?.startsWith("sha256="), `x-webhook-signature invalida: ${sigHeader}`);
-    const providedHex = sigHeader.slice("sha256=".length);
-    const expectedHex = await hmacSha256Hex(SECRET, call.body);
-    assertEquals(providedHex, expectedHex, "HMAC divergente do body enviado");
-
-    // Body { event, correlation_key, payload } — status sempre 'sent' no evento
+    // Body no contrato quoteSync do Champions — dados do DB, não do front
     const sent = JSON.parse(call.body);
-    assertEquals(sent.event, "quote.sent");
-    assertEquals(sent.correlation_key, expectedCorrelation);
-    assertEquals(sent.payload.quote_id, input.quote_id);
-    assertEquals(sent.payload.quote_number, input.quote_number);
-    assertEquals(sent.payload.status, "sent");
-    assertEquals(sent.payload.total, input.total);
-    assertEquals(sent.payload.seller_email, input.seller_email);
+    assertEquals(sent.action, "create_or_update_quote");
+    assertEquals(sent.timestamp, input.updated_at);
+    assertEquals(sent.quote.id, input.quote_id);
+    assertEquals(sent.quote.quote_number, "ORC-2026-0001");
+    assertEquals(sent.quote.status, "sent");
+    assertEquals(sent.quote.total, 1234.5);
+    assertEquals(sent.quote.client_name, "ACME Ltda");
+    assertEquals(sent.quote.client_email, "compras@acme.com.br");
+    assertEquals(sent.quote.seller_id, SELLER_ID);
+    assertEquals(sent.quote.seller_email, input.seller_email);
+
+    // Itens com produto, sku, quantidade, preço, cor e gravação
+    assertEquals(sent.quote.items.length, 2);
+    const [i1, i2] = sent.quote.items;
+    assertEquals(i1.product_id, PRODUCT_ID);
+    assertEquals(i1.gifts_produto_id, PRODUCT_ID);
+    assertEquals(i1.product_name, "Caneca 300ml");
+    assertEquals(i1.product_sku, "CAN-300");
+    assertEquals(i1.quantity, 100);
+    assertEquals(i1.unit_price, 11);
+    assertEquals(i1.subtotal, 1100);
+    assertEquals(i1.color_name, "Branca");
+    assertEquals(i1.personalizations[0].gifts_tecnica_id, TECHNIQUE_ID);
+    assertEquals(i1.personalizations[0].technique_name, "Silk 1 cor");
+    assertEquals(i1.personalizations[0].total_cost, undefined, "custo real da gravação não sai");
+    // Campos opcionais do contrato não aceitam null: ausentes, não null
+    assertEquals("product_id" in i2, false);
+    assertEquals("product_sku" in i2, false);
+    assertEquals("color_name" in i2, false);
+    assertEquals(i2.subtotal, 134.5);
 
     // Deve ter feito UPDATE em quotes (status='sent' + sent_at + last_sent_at)
     const patch = stub.postgrest.find((r) => r.method === "PATCH");
@@ -530,7 +636,8 @@ Deno.test({ name: "updated_at ausente (DB e body): correlation_key usa quote_id 
     const call = stub.captured[0];
     const key = call.headers["x-correlation-key"];
     // Fallback deterministico: usa quote_id quando DB e body nao tem updated_at.
-    assertEquals(key, `quote:${input.quote_id}:sent:${input.quote_id}`);
+    assertEquals(key, `gift_store:create_or_update_quote:${input.quote_id}:${input.quote_id}`);
+    assertEquals(JSON.parse(call.body).timestamp, input.quote_id);
 
     // Segunda chamada com o mesmo input deve produzir a MESMA key.
     const res2 = await handler(
@@ -676,7 +783,7 @@ Deno.test({ name: "rate-limit: blocked_until ativo devolve 429 sem sequer bater 
 Deno.test({ name: "correlation_key: 50 chamadas em rajada com mesmo updated_at → todas idênticas", sanitizeOps: false, sanitizeResources: false }, async () => {
   // Simula "clique frenético" — usa store fresh e re-instala stub a cada 10 pra não bater no limit.
   const inputs = { ...baseBody() };
-  const expected = `quote:${inputs.quote_id}:sent:${inputs.updated_at}`;
+  const expected = `gift_store:create_or_update_quote:${inputs.quote_id}:${inputs.updated_at}`;
 
   let totalCalls = 0;
   for (let batch = 0; batch < 5; batch++) {
@@ -695,7 +802,7 @@ Deno.test({ name: "correlation_key: 50 chamadas em rajada com mesmo updated_at �
           `correlation_key deve ser determinística em todas as 50 chamadas (falhou na chamada #${totalCalls})`,
         );
         const parsed = JSON.parse(call.body);
-        assertEquals(parsed.correlation_key, expected);
+        assertEquals(parsed.timestamp, inputs.updated_at);
       }
     } finally {
       stub.restore();
@@ -716,9 +823,168 @@ Deno.test({ name: "correlation_key: DB.updated_at prevalece sobre body.updated_a
     // Deve usar o updated_at do DB, ignorando o body
     assertEquals(
       call.headers["x-correlation-key"],
-      `quote:${staleBody.quote_id}:sent:${dbUpdatedAt}`,
+      `gift_store:create_or_update_quote:${staleBody.quote_id}:${dbUpdatedAt}`,
       "correlation_key deve derivar do DB, não do body",
     );
+  } finally {
+    stub.restore();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Envio completo ao Champions (receive-quote-webhook)
+// ═══════════════════════════════════════════════════════════════════════════
+
+function somaItens(items: { subtotal: number }[]): number {
+  return Math.round(items.reduce((s, it) => s + it.subtotal, 0) * 100) / 100;
+}
+
+Deno.test("buildChampionsQuote: margem + desconto + frete FOB — itens + frete fecham no total", () => {
+  // Gifts: subtotal real 1234,50; margem 10% → 1357,95; desconto 5% → 67,90;
+  // frete FOB 80 → total 1370,05 (quoteHelpers.calculateQuoteTotals).
+  const quote = {
+    ...defaultQuoteRow(),
+    subtotal: 1357.95,
+    discount_percent: 5,
+    discount_amount: 67.9,
+    shipping_type: "fob_pre",
+    shipping_cost: 80,
+    total: 1370.05,
+    client_id: "empresa-singu-1",
+    client_cnpj: "12.345.678/0001-90",
+  };
+  const r = buildChampionsQuote(quote, defaultItems());
+  assert(r.ok);
+  const q = r.quote as Record<string, unknown> & { items: Record<string, number | string>[] };
+  assertEquals(q.total, 1370.05);
+  // Diferença máxima aceita pelo Champions: R$ 0,02 — aqui fecha no centavo.
+  assertEquals(somaItens(q.items as { subtotal: number }[]), 1370.05);
+  const frete = q.items[q.items.length - 1];
+  assertEquals(frete.product_name, "Frete");
+  assertEquals(frete.subtotal, 80);
+  assertEquals(q.discount_percent, 5);
+  assertEquals(q.discount_amount, 67.9);
+  assertEquals(q.client_id, "empresa-singu-1");
+  assertEquals(q.singu_empresa_id, "empresa-singu-1");
+  assertEquals(q.client_cnpj, "12.345.678/0001-90");
+  // Margem nunca sai em separado (BUG-043)
+  assertEquals(JSON.stringify(q).includes("markup"), false);
+});
+
+Deno.test("buildChampionsQuote: sobra de arredondamento vai para o maior item (soma exata)", () => {
+  const items: ItemRow[] = [1, 2, 3].map((n) => ({
+    ...defaultItems()[1],
+    id: `i${n}`,
+    quantity: 3,
+    unit_price: 3.33,
+    subtotal: 9.99,
+  }));
+  const r = buildChampionsQuote({ ...defaultQuoteRow(), total: 20 }, items);
+  assert(r.ok);
+  const q = r.quote as { items: { subtotal: number }[] };
+  assertEquals(somaItens(q.items), 20);
+});
+
+Deno.test("buildChampionsQuote: frete CIF (não cobrado no orçamento) não vira item", () => {
+  const r = buildChampionsQuote(
+    { ...defaultQuoteRow(), shipping_type: "cif", shipping_cost: 150 },
+    defaultItems(),
+  );
+  assert(r.ok);
+  const q = r.quote as { items: { product_name: string; subtotal: number }[] };
+  assertEquals(q.items.length, 2);
+  assertEquals(somaItens(q.items), 1234.5);
+});
+
+Deno.test("buildChampionsQuote: sem itens, sem contato e e-mail inválido → lista o que falta", () => {
+  const r = buildChampionsQuote(
+    { ...defaultQuoteRow(), client_email: "sem-arroba", client_phone: null },
+    [],
+  );
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.missing.includes("items"), true);
+    assertEquals(r.missing.includes("client_email_ou_client_phone"), true);
+  }
+});
+
+Deno.test({ name: "orçamento sem itens: 422 quote_incomplete, Champions não chamado e status não muda", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const stub = installFetchStub({ championsResponse: { status: 200, body: { ok: true } }, items: [] });
+  try {
+    const res = await handler(buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }));
+    assertEquals(res.status, 422);
+    const j = await res.json();
+    assertEquals(j.ok, false);
+    assertEquals(j.error, "quote_incomplete");
+    assertEquals(j.missing, ["items"]);
+    assertEquals(stub.captured.length, 0, "Champions NAO deve ser chamado");
+    assertEquals(stub.postgrest.some((r) => r.method === "PATCH"), false, "status NAO pode virar 'sent'");
+  } finally {
+    stub.restore();
+  }
+});
+
+Deno.test({ name: "destino configurável: PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL substitui o endereço padrão", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const custom = "https://champions-homolog.example.com/functions/v1/receive-quote-webhook";
+  Deno.env.set("PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL", custom);
+  invalidateCredentialCache("PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL");
+  const stub = installFetchStub({ championsResponse: { status: 200, body: { success: true } }, championsUrl: custom });
+  try {
+    const res = await handler(buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }));
+    assertEquals(res.status, 200);
+    assertEquals(stub.captured.length, 1);
+    assertEquals(stub.captured[0].url, custom);
+  } finally {
+    Deno.env.delete("PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL");
+    invalidateCredentialCache("PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL");
+    stub.restore();
+  }
+});
+
+Deno.test("destino padrão: receive-quote-webhook do projeto atual do Champions", () => {
+  assertEquals(CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK, CHAMPIONS_URL);
+});
+
+Deno.test({ name: "reenvio do mesmo orçamento: mesmo timestamp (Champions ignora duplicata e faz upsert)", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const stub = installFetchStub({ championsResponse: { status: 200, body: { status: "duplicate_ignored" } } });
+  try {
+    const r1 = await handler(buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }));
+    const r2 = await handler(buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }));
+    assertEquals(r1.status, 200);
+    assertEquals(r2.status, 200);
+    const [b1, b2] = stub.captured.map((c) => JSON.parse(c.body));
+    assertEquals(b1.timestamp, b2.timestamp);
+    assertEquals(b1.quote.id, b2.quote.id);
+    assertEquals(stub.captured[0].headers["x-correlation-key"], stub.captured[1].headers["x-correlation-key"]);
+  } finally {
+    stub.restore();
+  }
+});
+
+Deno.test({ name: "Champions fora do ar: 502 champions_unreachable devolvido ao front", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const stub = installFetchStub({ championsResponse: { status: 200, body: {} }, championsThrows: true });
+  try {
+    const res = await handler(buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }));
+    assertEquals(res.status, 502);
+    const j = await res.json();
+    assertEquals(j.ok, false);
+    assertEquals(j.error, "champions_unreachable");
+  } finally {
+    stub.restore();
+  }
+});
+
+Deno.test({ name: "Champions recusa o contrato (422): erro e detalhes voltam ao front", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const stub = installFetchStub({
+    championsResponse: { status: 422, body: { error: "validation_failed", details: ["quote.client_email inválido"] } },
+  });
+  try {
+    const res = await handler(buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }));
+    assertEquals(res.status, 422);
+    const j = await res.json();
+    assertEquals(j.ok, false);
+    assertEquals(j.error, "champions_failed");
+    assertStringIncludes(j.details, "client_email");
   } finally {
     stub.restore();
   }
