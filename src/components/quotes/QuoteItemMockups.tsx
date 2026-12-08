@@ -32,7 +32,7 @@ interface QuoteItemMockupsProps {
 
 /** Nome legível do arquivo anexado (o caminho no bucket é longo e opaco). */
 export function mockupFileName(path: string): string {
-  const clean = path.split('?')[0];
+  const clean = path.split('?')[0] ?? path;
   const base = clean.substring(clean.lastIndexOf('/') + 1);
   return base || clean;
 }
