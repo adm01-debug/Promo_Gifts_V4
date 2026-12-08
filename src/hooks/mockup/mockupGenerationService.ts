@@ -525,7 +525,7 @@ async function findMockupUsage(
     } else {
       quoteNumbers = Array.from(
         new Set(
-          ((data as QuoteItemUsageRow[] | null) ?? [])
+          ((data as unknown as QuoteItemUsageRow[] | null) ?? [])
             .map((row) => row.quotes?.quote_number?.trim())
             .filter((quoteNumber): quoteNumber is string => !!quoteNumber),
         ),
@@ -567,8 +567,9 @@ export async function deleteMockupFromDb(id: string, userId?: string): Promise<v
   const usage = await findMockupUsage(id, mockupUrl);
   if (usage) throw new MockupInUseError(usage);
 
-  let trashQuery = supabase
-    .from('generated_mockups')
+  // `deleted_at` existe no banco mas ainda não nos types gerados — untypedFrom é o
+  // caminho do arquivo para tabelas fora do types.ts (evita depender de regen).
+  let trashQuery = untypedFrom('generated_mockups')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id);
   if (userId) trashQuery = trashQuery.eq('user_id', userId);
