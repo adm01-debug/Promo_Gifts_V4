@@ -115,16 +115,16 @@ DECLARE
 BEGIN
   -- 1. campo de categoria de cada fornecedor (o marcador em transform_config permite o rollback)
   FOR x IN SELECT * FROM (VALUES
-    (v_asia, 'categorias', 'json_object_keys', '{}'::jsonb),
-    (v_spot, 'TypeCode_SubTypeCode', 'concat', '{"campos": ["TypeCode", "SubTypeCode"], "separador": "_"}'::jsonb),
-    (v_spot, 'TypeCode', 'direct', '{}'::jsonb),
-    (v_xbz, 'supplier_categories', 'padronizacao_json_array', '{"chave": "path"}'::jsonb)
-  ) AS t(sup, campo, tipo, cfg) LOOP
+    (v_asia, 'categorias', 'json_object_keys', '{}'::jsonb, 23),
+    (v_spot, 'TypeCode_SubTypeCode', 'concat', '{"campos": ["TypeCode", "SubTypeCode"], "separador": "_"}'::jsonb, 22),  -- par (mais especifico) vence o empate
+    (v_spot, 'TypeCode', 'direct', '{}'::jsonb, 23),
+    (v_xbz, 'supplier_categories', 'padronizacao_json_array', '{"chave": "path"}'::jsonb, 23)
+  ) AS t(sup, campo, tipo, cfg, prio) LOOP
     CONTINUE WHEN NOT EXISTS (SELECT 1 FROM public.suppliers WHERE id = x.sup);
     INSERT INTO public.supplier_field_mappings
       (supplier_id, source_field, source_path, target_table, target_field, transform_type, transform_config, is_active, priority)
     VALUES (x.sup, x.campo, NULL, 'product_categories', 'categories', x.tipo,
-            x.cfg || '{"migration": "20261208230000"}'::jsonb, true, 23)
+            x.cfg || '{"migration": "20261208230000"}'::jsonb, true, x.prio)
     ON CONFLICT (supplier_id, source_field, target_table, target_field) DO NOTHING;
     GET DIAGNOSTICS v_n = ROW_COUNT;
     IF v_n = 0 THEN
