@@ -33,6 +33,7 @@
 -- Produtos com category_id travado nao sao tocados (regra de sempre).
 
 -- copia do de-para dos 3 fornecedores antes da mudanca (rollback)
+-- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
 CREATE TABLE IF NOT EXISTS public._bkp_depara_xbz_asia_spot_20261208 AS
 SELECT sc.supplier_id, sc.id AS supplier_category_id, sc.supplier_code, sc.ignorar_na_categorizacao,
        scm.id AS mapping_id, scm.category_id
