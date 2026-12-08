@@ -28,6 +28,7 @@ COMMENT ON COLUMN public.supplier_categories.ignorar_na_categorizacao IS
   'true = codigo do fornecedor e vitrine comercial ou mistura tipos de produto; a importacao nao usa para escolher categoria.';
 
 -- copia do de-para da So Marcas antes da mudanca (rollback)
+-- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
 CREATE TABLE IF NOT EXISTS public._bkp_depara_somarcas_20261208 AS
 SELECT sc.id AS supplier_category_id, sc.supplier_code, scm.id AS mapping_id, scm.category_id
   FROM public.supplier_categories sc
