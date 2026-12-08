@@ -462,7 +462,7 @@ export const quoteService = {
     // válidas concorrentes (gerente aprova, vendedor cancela) perderiam uma das
     // escritas — 0 linhas afetadas significa conflito, não sucesso.
     const { data: written, error } = await supabase
-      .from('quotes')
+      .from('quotes') // rls-allow: UPDATE de status por id; can_access_quote valida ownership
       .update({ status })
       .eq('id', quoteId)
       .eq('status', fromStatus)
