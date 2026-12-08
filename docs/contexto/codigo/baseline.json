@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8bc32104780777f793e3c013780dde3fda7b44bf",
+  "commit": "3431ceb6c48ba8e35f356e95e1cc15584cfe2478",
   "branch": "main",
-  "data_commit": "2026-12-07T00:34:17Z",
+  "data_commit": "2026-12-08T08:01:50-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "3431ceb",
+    "data": "2026-12-08",
+    "assunto": "fix(ci): gate de quote RPC volta a aceitar o contrato que esta em producao (#4597)"
+   },
+   {
+    "sha": "a9dd103",
+    "data": "2026-12-08",
+    "assunto": "fix(ci): baseline de policies acompanha a correcao de isolamento por organizacao (#4599)"
+   },
    {
     "sha": "8bc3210",
     "data": "2026-12-07",
@@ -121,19 +131,9 @@
     "sha": "da3cb0d",
     "data": "2026-12-05",
     "assunto": "docs: recibo de aplicação — 20261111222500 (E15) (#4473)"
-   },
-   {
-    "sha": "e43af86",
-    "data": "2026-12-05",
-    "assunto": "fix(migrations-log): recibo E15 de 20261205103000 sobre a main atual (#4476)"
-   },
-   {
-    "sha": "267eb06",
-    "data": "2026-12-05",
-    "assunto": "docs: recibo de aplicação — 20261205103100 (E15) (#4477)"
    }
   ],
-  "arquivos_mudados_7d": 505,
+  "arquivos_mudados_7d": 385,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,14 +203,14 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 25
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 19
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 19
    },
    {
@@ -270,10 +270,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/deploy-gates.yml",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/pages/admin/AdminCadastrosPage.tsx",
     "mudancas": 5
    },
@@ -290,11 +286,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": ".github/workflows/deploy-gates.yml",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
+    "arquivo": "scripts/check-quote-rpc-canonical-readiness.mjs",
     "mudancas": 4
    }
   ],
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11678,
   "arquivos_codigo": 5849,
-  "linhas_codigo": 1107805,
+  "linhas_codigo": 1107813,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1364,7 +1364,7 @@
   },
   "scripts/check-quote-rpc-canonical-readiness.mjs": {
    "arquivos": 1,
-   "linhas": 219
+   "linhas": 227
   },
   "scripts/check-removed-phrases.mjs": {
    "arquivos": 1,

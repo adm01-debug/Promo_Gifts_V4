@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8bc32104780777f793e3c013780dde3fda7b44bf` (2026-12-07T00:34:17Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3431ceb6c48ba8e35f356e95e1cc15584cfe2478` (2026-12-08T08:01:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11678 |
 | arquivos_codigo | 5849 |
-| linhas_codigo | 1107805 |
+| linhas_codigo | 1107813 |
 | rotas | 146 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -606,16 +606,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53078 nós · 89845 arestas · 3011 comunidades · grafo do commit `8bc32104`
+- 53078 nós · 89845 arestas · 3011 comunidades · grafo do commit `3431ceb6`
 - comunidades maiores: ref_lib (562), ref_node_child_process (494), react (460), lucide-react (441), react-router-dom (431), vitest (390), @testing-library/react (378), ref_integrations (369), ref_hooks (364), gotoAndSettle (355), ref_node_fs (350), scripts (321)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (124)
-- package.json (26)
-- package-lock.json (20)
+- package.json (25)
 - audit/supabase-reference-catalog.temporary.json (19)
+- package-lock.json (19)
 - docs/coordenacao/conflitos-semanticos.md (14)
 - CHANGELOG.md (13)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (11)
@@ -1217,6 +1217,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-08 `3431ceb` fix(ci): gate de quote RPC volta a aceitar o contrato que esta em producao (#4597)
+- 2026-12-08 `a9dd103` fix(ci): baseline de policies acompanha a correcao de isolamento por organizacao (#4599)
 - 2026-12-07 `8bc3210` Filtro por técnica volta a funcionar no catálogo (#4467)
 - 2026-12-06 `4ef0cc8` docs(migrations-log): recibo E15 — aplicação de 20261205160000 (#4522)
 - 2026-12-06 `801aba1` Técnica Jato de areia (desligada) e UV Digital plano aceita papel e couro sintético (#4465)
@@ -1230,8 +1232,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `33d1010` fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)
 - 2026-12-06 `8867432` fix(intelligence): demanda reprimida separa falha de busca de ausência de produto (#4503)
 - 2026-12-06 `9c3d08d` fix(busca): grava a contagem real de resultados no catálogo (#4506)
-- 2026-12-06 `0457510` fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)
-- 2026-12-06 `52229f2` fix(admin): container padrao max-w na tela de embalagens (#4502)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
