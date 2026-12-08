@@ -101,24 +101,25 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
       const log = createClientLogger('magicUp.score');
       log.info('score_start', { channel: variantBrief.channel });
       try {
-        const { data, error } = await supabase.functions.invoke<MagicUpQualityDiagnosis>(
-          'magic-up-score',
-          {
-            body: {
-              imageUrl,
-              productName: deps.selectedProduct?.name,
-              clientName: deps.selectedClient?.name || deps.activeCampaign?.clientName,
-              campaignBrief: variantBrief,
-              brandKit: deps.brandKit,
-              creativeControls: variantControls,
-              promptText: deps.fullPromptPreview || deps.effectivePrompt,
-              channel: variantBrief.channel,
-              aspectRatio: variantControls.aspectRatio,
-            },
-            headers: log.headers(),
+        // E-4/L1155: sem timeout a tela ficava em "gerando" para sempre quando a
+        // edge de score pendurava, com a imagem já paga e invisível para o vendedor.
+        const { data, error } = await invokeEdge<MagicUpQualityDiagnosis>('magic-up-score', {
+          body: {
+            imageUrl,
+            productName: deps.selectedProduct?.name,
+            clientName: deps.selectedClient?.name || deps.activeCampaign?.clientName,
+            campaignBrief: variantBrief,
+            brandKit: deps.brandKit,
+            creativeControls: variantControls,
+            promptText: deps.fullPromptPreview || deps.effectivePrompt,
+            channel: variantBrief.channel,
+            aspectRatio: variantControls.aspectRatio,
           },
-        );
-        if (error || !data) throw error || new Error('Score indisponível');
+          headers: log.headers(),
+          timeoutMs: 15_000,
+          maxRetries: 1,
+        });
+        if (error || !data) throw new Error(error?.message || 'Score indisponível');
         log.info('score_ok', { total: data.total, source: data.source });
         return { ...data, source: data.source || 'ai' };
       } catch (error) {
