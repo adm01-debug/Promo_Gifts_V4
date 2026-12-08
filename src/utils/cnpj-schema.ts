@@ -20,7 +20,8 @@ export const cnpjOptionalSchema = z
     return normalizeCnpj(v);
   })
   .refine((v) => v === null || isNormalizedCnpj(v), {
-    message: 'CNPJ deve conter exatamente 14 caracteres (sem máscara).',
+    message:
+      'CNPJ deve conter exatamente 14 caracteres (sem máscara), com as 2 últimas posições numéricas.',
   })
   .refine((v) => v === null || validateCnpj(v), {
     message: 'CNPJ inválido (dígitos verificadores não conferem).',
