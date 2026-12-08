@@ -6,6 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { renderHook, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type * as QuotesHooks from '@/hooks/quotes';
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }));
 vi.mock('react-router-dom', () => ({
@@ -16,7 +17,7 @@ vi.mock('react-router-dom', () => ({
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/hooks/quotes', async (orig) => {
-  const actual = await orig<typeof import('@/hooks/quotes')>();
+  const actual = await orig<typeof QuotesHooks>();
   return {
     ...actual,
     useQuotes: () => ({
