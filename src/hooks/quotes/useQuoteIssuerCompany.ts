@@ -40,7 +40,6 @@ export function useQuoteIssuerCompany(quoteId: string | undefined) {
             .select('id, legal_name, trade_name, cnpj, archived_at')
             .order('sort_order', { ascending: true })
             .order('legal_name', { ascending: true }),
-          // rls-allow: lookup por quote_id; RLS valida ownership
           supabase.from('quotes').select('issuer_company_id').eq('id', quoteId).maybeSingle(),
         ]);
         if (cancelled) return;
@@ -69,7 +68,6 @@ export function useQuoteIssuerCompany(quoteId: string | undefined) {
       setSelectedId(nextId);
       setIsSaving(true);
       const { error } = await supabase
-        // rls-allow: update por quote_id; RLS valida ownership
         .from('quotes')
         .update({ issuer_company_id: nextId })
         .eq('id', quoteId);
