@@ -28,7 +28,7 @@ const REJECTED: Case[] = [
   // Contagem inválida.
   { label: 'menos de 14', input: '02931668000', errorRegex: /14 caracteres/i },
   // 14 caracteres, mas os DVs precisam ser numéricos (alfanumérico só nas 12 primeiras posições).
-  { label: 'só letras', input: 'ABCDEFGHIJKLMN', errorRegex: /inv[aá]lido/i },
+  { label: 'só letras', input: 'ABCDEFGHIJKLMN', errorRegex: /14 caracteres/i },
   { label: 'letras nos DVs', input: 'abc02931668000', errorRegex: /inv[aá]lido/i },
   // DVs inválidos.
   { label: 'DV errado canônico', input: '02.931.668/0001-00', errorRegex: /inv[aá]lido/i },

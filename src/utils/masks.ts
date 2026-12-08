@@ -11,15 +11,26 @@
  * do render — o estado permanece cru (`^[0-9A-Z]{0,14}$`).
  */
 export function normalizeCnpj(value: string | null | undefined): string {
-  return (value ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 14);
+  return (value ?? '')
+    .toUpperCase()
+    // Rótulo textual ("CNPJ: ", "CNPJ  ") não faz parte do documento. Exige
+    // separador logo após o rótulo: um CNPJ alfanumérico legítimo que comece
+    // com as letras CNPJ não tem separador na 5ª posição.
+    .replace(/^CNPJ[\s.:/-]+/, '')
+    .replace(/[^0-9A-Z]/g, '')
+    .slice(0, 14);
 }
 
 /**
- * True quando o valor contém exatamente 14 caracteres (sem máscara).
- * Não valida os DVs — para isso use `validateCnpj`.
+ * True quando o valor está no formato canônico: 14 caracteres sem máscara,
+ * com as 12 primeiras posições em `[0-9A-Z]` e os 2 DVs numéricos.
+ * Não calcula os DVs — para isso use `validateCnpj`.
+ *
+ * Os DVs numéricos são o que impede texto livre (ex.: "Peças automotivas")
+ * de ser confundido com documento agora que letras são válidas.
  */
 export function isNormalizedCnpj(value: string | null | undefined): boolean {
-  return /^[0-9A-Z]{14}$/.test(value ?? '');
+  return /^[0-9A-Z]{12}[0-9]{2}$/.test(value ?? '');
 }
 
 export function maskCnpj(value: string | null | undefined): string {
