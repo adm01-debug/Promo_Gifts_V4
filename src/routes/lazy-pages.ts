@@ -72,6 +72,9 @@ export const DiscountRequestDetailPage = lazyWithRetry(
 export const AdminProdutosSemFotoPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProdutosSemFotoPage'),
 );
+export const AdminCategoriaRevisarPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminCategoriaRevisarPage'),
+);
 export const AdminPromoverUsuarioPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPromoverUsuarioPage'),
 );
