@@ -471,6 +471,81 @@ export function downloadMockupAsPdf(
   return downloadImageAsPdfFromUrl(mockupUrl, fileName);
 }
 
+export interface MockupUsageReferences {
+  quoteNumbers: string[];
+  artAttachments: number;
+}
+
+/**
+ * Mockup anexado a orçamento/arquivo de arte: excluir deixaria a proposta já
+ * enviada ao cliente com imagem quebrada.
+ */
+export class MockupInUseError extends Error {
+  readonly code = 'MOCKUP_IN_USE';
+  readonly references: MockupUsageReferences;
+  constructor(references: MockupUsageReferences) {
+    super(buildMockupInUseMessage(references));
+    this.name = 'MockupInUseError';
+    this.references = references;
+  }
+}
+
+export function isMockupInUseError(error: unknown): error is MockupInUseError {
+  return error instanceof MockupInUseError;
+}
+
+function buildMockupInUseMessage(references: MockupUsageReferences): string {
+  const parts: string[] = [];
+  if (references.quoteNumbers.length > 0) {
+    const label = references.quoteNumbers.length === 1 ? 'orçamento' : 'orçamentos';
+    parts.push(`${label} ${references.quoteNumbers.join(', ')}`);
+  }
+  if (references.artAttachments > 0) {
+    const label = references.artAttachments === 1 ? 'arquivo' : 'arquivos';
+    parts.push(`${references.artAttachments} ${label} de arte`);
+  }
+  return `Este mockup já está anexado a ${parts.join(' e ')}. Remova o vínculo antes de excluir.`;
+}
+
+/** Referências ao mockup fora do histórico. Falha de leitura não bloqueia a exclusão. */
+async function findMockupUsage(
+  id: string,
+  mockupUrl: string | null,
+): Promise<MockupUsageReferences | null> {
+  let quoteNumbers: string[] = [];
+  if (mockupUrl) {
+    type QuoteItemUsageRow = { quotes: { quote_number: string | null } | null };
+    const { data, error } = await untypedFrom('quote_items')
+      .select('quote_id, quotes(quote_number)')
+      .contains('mockup_urls', [mockupUrl])
+      .limit(20);
+    if (error) {
+      logger.warn('[deleteMockupFromDb] Falha ao checar quote_items (não bloqueia)', error);
+    } else {
+      quoteNumbers = Array.from(
+        new Set(
+          ((data as QuoteItemUsageRow[] | null) ?? [])
+            .map((row) => row.quotes?.quote_number?.trim())
+            .filter((quoteNumber): quoteNumber is string => !!quoteNumber),
+        ),
+      );
+    }
+  }
+
+  type ArtAttachmentRow = { id: string };
+  const { data: artRows, error: artError } = await untypedFrom('art_file_attachments')
+    .select('id')
+    .eq('mockup_id', id)
+    .limit(20);
+  if (artError) {
+    logger.warn('[deleteMockupFromDb] Falha ao checar art_file_attachments (não bloqueia)', artError);
+  }
+  const artAttachments = ((artRows as ArtAttachmentRow[] | null) ?? []).length;
+
+  if (quoteNumbers.length === 0 && artAttachments === 0) return null;
+  return { quoteNumbers, artAttachments };
+}
+
 export async function deleteMockupFromDb(id: string, userId?: string): Promise<void> {
   // BUG-22 FIX: fetch logo_url before deleting the row so we can clean up
   // the uploaded logo from storage. Best-effort — storage failure must not
@@ -484,6 +559,11 @@ export async function deleteMockupFromDb(id: string, userId?: string): Promise<v
   const row = (rows as MockupUrlsRow[] | null)?.[0] ?? null;
   const logoUrl = row?.logo_url ?? null;
   const mockupUrl = row?.mockup_url ?? null;
+
+  // L1137: mockup anexado a orçamento/arte não pode ser apagado — a proposta já
+  // enviada ficaria com imagem quebrada.
+  const usage = await findMockupUsage(id, mockupUrl);
+  if (usage) throw new MockupInUseError(usage);
 
   let deleteQuery = supabase.from('generated_mockups').delete().eq('id', id);
   if (userId) deleteQuery = deleteQuery.eq('user_id', userId);

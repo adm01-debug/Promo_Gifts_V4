@@ -37,7 +37,17 @@ vi.mock('@/integrations/supabase/client', () => {
         if (method === 'insert') captured.insert = args[0] as Record<string, unknown>;
         return q;
       });
-    for (const m of ['select', 'insert', 'update', 'delete', 'upsert', 'eq', 'order', 'limit']) {
+    for (const m of [
+      'select',
+      'insert',
+      'update',
+      'delete',
+      'upsert',
+      'eq',
+      'order',
+      'limit',
+      'contains',
+    ]) {
       q[m] = chain(m);
     }
     q.maybeSingle = vi.fn(() => Promise.resolve(result()));
@@ -73,6 +83,7 @@ import {
   saveMockupToDb,
   fetchMockupHistory,
   deleteMockupFromDb,
+  isMockupInUseError,
   generateMockupApi,
   validateSvgLogo,
   buildTechniqueList,
@@ -296,6 +307,45 @@ describe('deleteMockupFromDb', () => {
   it('throws on delete error', async () => {
     tableResults.generated_mockups = { data: null, error: new Error('delete boom') };
     await expect(deleteMockupFromDb('m3', 'user-1')).rejects.toThrow('delete boom');
+  });
+
+  it('bloqueia exclusão quando o mockup está em quote_items.mockup_urls (L1137)', async () => {
+    tableResults.generated_mockups = {
+      data: [{ logo_url: null, mockup_url: 'https://cdn/x/mockup.png' }],
+      error: null,
+    };
+    tableResults.quote_items = {
+      data: [{ quote_id: 'q1', quotes: { quote_number: 'ORC-1001' } }],
+      error: null,
+    };
+    tableResults.art_file_attachments = { data: [], error: null };
+
+    const failure = await deleteMockupFromDb('m4', 'user-1').catch((e: unknown) => e);
+    expect(isMockupInUseError(failure)).toBe(true);
+    expect((failure as Error).message).toContain('ORC-1001');
+    expect(calls.some((c) => c.table === 'quote_items' && c.method === 'contains')).toBe(true);
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'delete')).toBe(false);
+  });
+
+  it('bloqueia exclusão quando há arquivo de arte com mockup_id (L1137)', async () => {
+    tableResults.generated_mockups = { data: [{ logo_url: null, mockup_url: null }], error: null };
+    tableResults.art_file_attachments = { data: [{ id: 'a1' }], error: null };
+
+    const failure = await deleteMockupFromDb('m5').catch((e: unknown) => e);
+    expect(isMockupInUseError(failure)).toBe(true);
+    expect((failure as Error).message).toContain('arquivo de arte');
+  });
+
+  it('segue com a exclusão quando não há referência (L1137)', async () => {
+    tableResults.generated_mockups = {
+      data: [{ logo_url: null, mockup_url: 'https://cdn/x/mockup.png' }],
+      error: null,
+    };
+    tableResults.quote_items = { data: [], error: null };
+    tableResults.art_file_attachments = { data: [], error: null };
+
+    await expect(deleteMockupFromDb('m6')).resolves.toBeUndefined();
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'delete')).toBe(true);
   });
 });
 
