@@ -1,7 +1,7 @@
 -- ==============================================================
 -- ALL_IN_ONE.sql — snapshot concatenado de supabase/migrations/
--- Gerado em: 2026-12-05T17:32:13.869Z
--- Total de arquivos: 3193
+-- Gerado em: 2026-12-08T16:47:35.758Z
+-- Total de arquivos: 3199
 -- Ordem: alfabética (mesmo critério do Supabase CLI)
 -- Uso: APENAS auditoria/leitura. NÃO aplicar direto no banco.
 -- SSOT continua sendo os arquivos individuais em supabase/migrations/.
@@ -273278,6 +273278,700 @@ $e22$;
 NOTIFY pgrst, 'reload schema';
 -- <<< END 20261205023000_anon_write_grants_telemetria_allowlist.sql <<<
 
+-- >>> BEGIN 20261205103000_kit_material_pelo_dicionario.sql >>>
+-- Migration: 20261205103000_kit_material_pelo_dicionario
+-- Rollback: supabase/rollbacks/20261205103000_rollback.sql
+--
+-- Causa (medida na copia local de 02/12/2026):
+--   O material das pecas de kit (product_kit_components.material_type_id) vem do
+--   PADRAO DO TIPO de peca (kit_component_types.default_material_type_id), via
+--   fn_pkc_auto_inherit_material / fn_kit_material_quick_propagate. O texto que o
+--   fornecedor manda (product_kit_components.material) nunca passa pelo dicionario
+--   (supplier_materials -> material_equivalences). Resultado: 3.176 de 3.218 pecas
+--   com material = padrao do tipo; 1.083 delas o dicionario traduz para OUTRO
+--   material (ex.: colher de bambu como "Aco Inox", copo de vidro como "Plastico
+--   Generico"). A tecnica de gravacao depende do material (R9.7b).
+--
+-- Correcao (termina e liga a arquitetura que ja existe, sem tabela nova):
+--   1. fn_kit_material_resolve(texto, fornecedor): separa o texto com
+--      fn_split_materials; cada parte vai ao dicionario (fornecedor do kit primeiro)
+--      e, se nao achar, a fn_find_material_type_id. Devolve principal + secundario.
+--   2. fn_pkc_auto_inherit_material passa a usar o dicionario ANTES do padrao do
+--      tipo; o gatilho tambem dispara quando o texto `material` muda.
+--   3. fn_kit_material_reconcile(p_apply, p_excluir_textos): lista (p_apply=false) ou aplica
+--      (p_apply=true) a correcao nas pecas cujo material ainda e o padrao do tipo
+--      (nao mexe em material escolhido a mao). Aplica no ouro e na prata.
+--      Peca de dois materiais: se o material atual e uma das partes, ele continua
+--      principal e a outra parte vira secundaria (faca "Madeira/Inox" segue Aco Inox).
+--      Esta migration NAO aplica nada: a aplicacao e outra etapa, com aprovacao.
+
+CREATE OR REPLACE FUNCTION public.fn_kit_material_resolve(p_text text, p_supplier_id uuid)
+RETURNS TABLE(material_type_id uuid, secondary_material_type_id uuid)
+LANGUAGE sql STABLE
+SET search_path TO 'public'
+AS $$
+  WITH partes AS (
+    SELECT sp.sort_order,
+           COALESCE(
+             (SELECT e.promo_type_id
+                FROM supplier_materials sm
+                JOIN material_equivalences e ON e.supplier_material_id = sm.id
+               WHERE lower(trim(sm.api_material_name)) = lower(trim(sp.material_part))
+                 AND e.promo_type_id IS NOT NULL
+               ORDER BY (sm.supplier_id = p_supplier_id) DESC NULLS LAST, e.confidence_score DESC NULLS LAST
+               LIMIT 1),
+             fn_find_material_type_id(sp.material_part)) AS tipo
+      FROM fn_split_materials(p_text) sp
+  ), uteis AS (
+    SELECT tipo, row_number() OVER (ORDER BY min(sort_order)) AS n
+      FROM partes WHERE tipo IS NOT NULL GROUP BY tipo
+  )
+  SELECT (SELECT tipo FROM uteis WHERE n = 1), (SELECT tipo FROM uteis WHERE n = 2)
+   WHERE EXISTS (SELECT 1 FROM uteis);
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_pkc_auto_inherit_material()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_new_material UUID;
+  v_new_secondary UUID;
+  v_old_default_material UUID;
+  v_dic_material UUID;
+  v_dic_secondary UUID;
+  v_supplier UUID;
+BEGIN
+  -- 1) Texto do fornecedor pelo dicionario (novo). Vale no INSERT e quando o
+  --    texto muda, mas so se ninguem escolheu o material a mao nesta operacao.
+  IF COALESCE(trim(NEW.material), '') <> ''
+     AND (TG_OP = 'INSERT' OR NEW.material IS DISTINCT FROM OLD.material)
+     AND (TG_OP = 'INSERT' OR NEW.material_type_id IS NOT DISTINCT FROM OLD.material_type_id)
+  THEN
+    SELECT p.supplier_id INTO v_supplier FROM products p WHERE p.id = NEW.kit_product_id;
+    SELECT r.material_type_id, r.secondary_material_type_id
+      INTO v_dic_material, v_dic_secondary
+      FROM fn_kit_material_resolve(NEW.material, v_supplier) r;
+    IF v_dic_material IS NOT NULL THEN
+      IF TG_OP = 'INSERT' AND NEW.material_type_id IS NOT NULL THEN
+        NULL; -- material informado explicitamente no INSERT: respeita
+      ELSE
+        -- Peca de dois materiais: se o material atual (ou o padrao do tipo) e uma
+        -- das partes, ele continua principal (ex.: faca "Madeira/Inox" = Aco Inox
+        -- + Madeira), e a outra parte vira secundaria.
+        SELECT COALESCE(NEW.material_type_id, k.default_material_type_id) INTO v_new_material
+          FROM (SELECT 1) x LEFT JOIN kit_component_types k ON k.code = NEW.component_type_code;
+        IF v_dic_secondary IS NOT NULL AND v_dic_secondary = v_new_material THEN
+          v_dic_secondary := v_dic_material;
+          v_dic_material := v_new_material;
+        END IF;
+        NEW.material_type_id := v_dic_material;
+        NEW.secondary_material_type_id := COALESCE(v_dic_secondary, NEW.secondary_material_type_id);
+        RETURN NEW;
+      END IF;
+    END IF;
+  END IF;
+
+  -- 2) Comportamento anterior: padrao do tipo de peca.
+  IF NEW.component_type_code IS NOT NULL THEN
+    SELECT default_material_type_id, secondary_material_type_id
+      INTO v_new_material, v_new_secondary
+      FROM kit_component_types
+     WHERE code = NEW.component_type_code;
+
+    IF NEW.material_type_id IS NULL THEN
+      NEW.material_type_id := v_new_material;
+      IF NEW.secondary_material_type_id IS NULL THEN
+        NEW.secondary_material_type_id := v_new_secondary;
+      END IF;
+    ELSIF TG_OP = 'UPDATE'
+      AND OLD.component_type_code IS DISTINCT FROM NEW.component_type_code
+    THEN
+      SELECT default_material_type_id INTO v_old_default_material
+        FROM kit_component_types WHERE code = OLD.component_type_code;
+      IF NEW.material_type_id = v_old_default_material THEN
+        NEW.material_type_id := v_new_material;
+        IF NEW.secondary_material_type_id IS NULL OR NEW.secondary_material_type_id = v_old_default_material THEN
+          NEW.secondary_material_type_id := v_new_secondary;
+        END IF;
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_pkc_auto_inherit_material ON public.product_kit_components;
+CREATE TRIGGER trg_pkc_auto_inherit_material
+  BEFORE INSERT OR UPDATE OF component_type_code, material ON public.product_kit_components
+  FOR EACH ROW EXECUTE FUNCTION public.fn_pkc_auto_inherit_material();
+
+CREATE OR REPLACE FUNCTION public.fn_kit_material_reconcile(p_apply boolean DEFAULT false,
+                                                            p_excluir_textos text[] DEFAULT NULL)
+RETURNS TABLE(kit_component_id uuid, tipo text, texto text,
+              antes text, depois text, antes_secundario text, depois_secundario text)
+LANGUAGE plpgsql
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  CREATE TEMP TABLE IF NOT EXISTS _kit_mat_rec ON COMMIT DROP AS
+  SELECT c.id, c.component_type_code::text AS tipo, c.material::text AS texto,
+         c.material_type_id AS antes_id,
+         CASE WHEN r.secondary_material_type_id = c.material_type_id THEN c.material_type_id
+              ELSE r.material_type_id END AS depois_id,
+         c.secondary_material_type_id AS antes2_id,
+         CASE WHEN r.secondary_material_type_id = c.material_type_id THEN r.material_type_id
+              ELSE COALESCE(r.secondary_material_type_id, c.secondary_material_type_id) END AS depois2_id
+    FROM product_kit_components c
+    JOIN products p ON p.id = c.kit_product_id
+    LEFT JOIN kit_component_types k ON k.code = c.component_type_code
+    CROSS JOIN LATERAL fn_kit_material_resolve(c.material, p.supplier_id) r
+   WHERE NOT c.is_packaging
+     AND COALESCE(trim(c.material), '') <> ''
+     -- textos cuja traducao ainda depende de entrada nova no dicionario
+     AND NOT (lower(trim(c.material)) = ANY (SELECT lower(trim(t)) FROM unnest(COALESCE(p_excluir_textos, '{}'::text[])) t))
+     AND r.material_type_id IS NOT NULL
+     -- so pecas que ainda estao com o padrao do tipo (ou sem material)
+     AND (c.material_type_id IS NULL OR c.material_type_id = k.default_material_type_id)
+     AND ((CASE WHEN r.secondary_material_type_id = c.material_type_id THEN c.material_type_id
+                ELSE r.material_type_id END) IS DISTINCT FROM c.material_type_id
+          OR (CASE WHEN r.secondary_material_type_id = c.material_type_id THEN r.material_type_id
+                ELSE COALESCE(r.secondary_material_type_id, c.secondary_material_type_id) END)
+             IS DISTINCT FROM c.secondary_material_type_id)
+     -- dicionario generico nao rebaixa material especifico do mesmo grupo
+     AND NOT EXISTS (
+       SELECT 1 FROM material_types novo JOIN material_types atual ON atual.id = c.material_type_id
+        WHERE novo.id = r.material_type_id AND novo.slug LIKE '%generico%'
+          AND novo.group_id = atual.group_id AND r.secondary_material_type_id IS NULL);
+
+  IF p_apply THEN
+    UPDATE product_kit_components c
+       SET material_type_id = x.depois_id, secondary_material_type_id = x.depois2_id,
+           updated_at = now()
+      FROM _kit_mat_rec x WHERE c.id = x.id;
+    UPDATE kit_component_padronizacao s
+       SET material_type_id = x.depois_id, secondary_material_type_id = x.depois2_id, updated_at = now()
+      FROM _kit_mat_rec x WHERE s.kit_component_id = x.id;
+  END IF;
+
+  RETURN QUERY
+  SELECT x.id, x.tipo, x.texto, a.name::text, d.name::text, a2.name::text, d2.name::text
+    FROM _kit_mat_rec x
+    LEFT JOIN material_types a ON a.id = x.antes_id
+    LEFT JOIN material_types d ON d.id = x.depois_id
+    LEFT JOIN material_types a2 ON a2.id = x.antes2_id
+    LEFT JOIN material_types d2 ON d2.id = x.depois2_id
+   ORDER BY x.tipo, x.texto;
+  DROP TABLE IF EXISTS _kit_mat_rec;
+END;
+$function$;
+
+-- Funcoes internas: nao expor para o frontend.
+REVOKE ALL ON FUNCTION public.fn_kit_material_resolve(text, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean, text[]) FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_kit_material_resolve(text, uuid) FROM anon;
+    REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean, text[]) FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON FUNCTION public.fn_kit_material_resolve(text, uuid) FROM authenticated;
+    REVOKE ALL ON FUNCTION public.fn_kit_material_reconcile(boolean, text[]) FROM authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.fn_kit_material_resolve(text, uuid) TO service_role;
+    GRANT EXECUTE ON FUNCTION public.fn_kit_material_reconcile(boolean, text[]) TO service_role;
+  END IF;
+END $$;
+
+-- <<< END 20261205103000_kit_material_pelo_dicionario.sql <<<
+
+-- >>> BEGIN 20261205103100_kit_material_reconcile_aplicar.sql >>>
+-- Migration: 20261205103100_kit_material_reconcile_aplicar
+-- Rollback: supabase/rollbacks/20261205103100_rollback.sql
+--
+-- Aplica a correcao de material das pecas de kit criada na 20261205103000
+-- (aprovada pelo dono em 05/12/2026: lista 10-MATERIAL-KIT-ANTES-DEPOIS.md).
+-- So mexe em pecas cujo material ainda e o padrao do tipo de peca.
+--
+-- Ficam de fora os 29 textos cuja traducao automatica foi corrigida na lista
+-- 09-DICIONARIO-MATERIAL-A-COMPLETAR.md (ex.: "Fibra de Bambu", "PTFE", "Pedra"):
+-- eles dependem de entradas novas no dicionario (PR seguinte) e, se aplicados
+-- agora, ganhariam material errado.
+--
+-- Antes de aplicar, guarda o material de cada peca alterada em
+-- public._bkp_kit_material_20261205 (usada pelo rollback).
+
+-- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
+CREATE TABLE public._bkp_kit_material_20261205 AS
+WITH alvo AS (SELECT r.kit_component_id FROM public.fn_kit_material_reconcile(false, ARRAY[
+    'ABS reciclável',
+    'Alumínio Esmaltado',
+    'Cera',
+    'Corvim',
+    'Couro Sintético/Fibra de Café',
+    'Fibra bambu/PP',
+    'Fibra de Bambu',
+    'Fibra de Bambu/PP',
+    'Madeira/Fibra de Carbono',
+    'Metal Cromado',
+    'Metal/Fibra café',
+    'Natural',
+    'PET reciclado',
+    'PP/Fibra café',
+    'PTFE',
+    'PU/Fibra café',
+    'Papel reciclado',
+    'Papel reciclado/PLA',
+    'Papelão Reciclado',
+    'Papelão reciclado',
+    'Pedra',
+    'Pedra-sabão',
+    'Plástico PS',
+    'Plástico reciclado',
+    'Plástico/Aço Carbono',
+    'Plástico/Fibra café',
+    'Plástico/Liga metálica',
+    'Tecido/Metal/Madeira',
+    'Variado'
+  ]::text[]) r)
+SELECT 'ouro'::text AS camada, c.id AS row_id, c.id AS kit_component_id,
+       c.material_type_id, c.secondary_material_type_id, now() AS saved_at
+  FROM public.product_kit_components c WHERE c.id IN (SELECT kit_component_id FROM alvo)
+UNION ALL
+SELECT 'prata', s.id, s.kit_component_id, s.material_type_id, s.secondary_material_type_id, now()
+  FROM public.kit_component_padronizacao s WHERE s.kit_component_id IN (SELECT kit_component_id FROM alvo);
+
+ALTER TABLE public._bkp_kit_material_20261205 ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public._bkp_kit_material_20261205 FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON TABLE public._bkp_kit_material_20261205 FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON TABLE public._bkp_kit_material_20261205 FROM authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT SELECT ON TABLE public._bkp_kit_material_20261205 TO service_role;
+  END IF;
+END $$;
+-- Sem policy de proposito: copia de seguranca so para o rollback (service_role/postgres).
+COMMENT ON TABLE public._bkp_kit_material_20261205 IS
+  'Copia do material das pecas de kit antes da 20261205103100 (rollback). Sem acesso pelo app.';
+
+DO $$
+DECLARE v_n integer; v_bkp integer;
+BEGIN
+  SELECT count(*) INTO v_bkp FROM public._bkp_kit_material_20261205 WHERE camada = 'ouro';
+  SELECT count(*) INTO v_n FROM public.fn_kit_material_reconcile(true, ARRAY[
+    'ABS reciclável',
+    'Alumínio Esmaltado',
+    'Cera',
+    'Corvim',
+    'Couro Sintético/Fibra de Café',
+    'Fibra bambu/PP',
+    'Fibra de Bambu',
+    'Fibra de Bambu/PP',
+    'Madeira/Fibra de Carbono',
+    'Metal Cromado',
+    'Metal/Fibra café',
+    'Natural',
+    'PET reciclado',
+    'PP/Fibra café',
+    'PTFE',
+    'PU/Fibra café',
+    'Papel reciclado',
+    'Papel reciclado/PLA',
+    'Papelão Reciclado',
+    'Papelão reciclado',
+    'Pedra',
+    'Pedra-sabão',
+    'Plástico PS',
+    'Plástico reciclado',
+    'Plástico/Aço Carbono',
+    'Plástico/Fibra café',
+    'Plástico/Liga metálica',
+    'Tecido/Metal/Madeira',
+    'Variado'
+  ]::text[]);
+  IF v_n <> v_bkp THEN
+    RAISE EXCEPTION 'Correcao aplicou % pecas, mas a copia tem %', v_n, v_bkp;
+  END IF;
+  RAISE NOTICE 'Material corrigido em % pecas de kit', v_n;
+END $$;
+
+-- <<< END 20261205103100_kit_material_reconcile_aplicar.sql <<<
+
+-- >>> BEGIN 20261205130000_spot_stock_auto_collect_pg_net.sql >>>
+-- Migration: 20261205130000_spot_stock_auto_collect_pg_net
+-- Rollback: supabase/rollbacks/20261205130000_rollback.sql
+--
+-- Causa (medida em producao, 2026-12-05):
+--   O estoque SPOT ficou congelado em 2026-06-23 porque a coleta era feita
+--   exclusivamente pelo workflow n8n "SPOT - ATUALIZACAO ESTOQUE"
+--   (xOzV2EOv3uJUgKyJ), que parou. O cron `spot-stock-fast-sync` (jobid 265)
+--   fazia a coisa certa — recusava propagar estoque velho — e por isso acumulou
+--   101 falhas em 7 dias. Nenhuma funcao do banco buscava estoque da API.
+--
+--   Diagnostico: a credencial `SPOT_ACCESS_KEY` no Vault esta VIVA. A API
+--   responde em `GET /api/v1SSL/AuthenticateClient?accessKey=<K>` (token de
+--   sessao) e `GET /api/v1SSL/stocks?token=<T>&lang=PT` (3.776 SKUs, ~1,1 MB).
+--   Chamando `fn_import_stock_from_spot` com o payload completo, 3.468 SKUs
+--   foram atualizados, 0 erros, e o cron 265 voltou a passar.
+--
+-- Correcao: coleta nativa no banco, sem n8n e sem segredo no codigo.
+--   1. tabela `spot_stock_collect_log` — uma linha por tentativa, com request_id
+--      do pg_net, resultado da importacao e erro. Serve de trilha de auditoria.
+--   2. `fn_spot_stock_collect_dispatch()` — autentica, guarda o request_id e
+--      respeita o limite da API.
+--   3. `fn_spot_stock_collect_harvest()` — consome net._http_response e chama
+--      fn_import_stock_from_spot com o payload recebido.
+--   4. crons horarios: dispatch `5 * * * *`, harvest `25 * * * *`.
+--
+-- Limites da API SPOT (docs/SPOT_API_MCP_ANALISE_EXAUSTIVA.md):
+--   96 leituras de `stocks` por dia. 24/dia cabe com folga (25% da cota).
+--   Timeout da resposta: a leitura de ~1,1 MB levou ~3s no teste.
+--
+-- Seguranca: a chave nunca sai do Vault para o codigo; as funcoes sao
+-- SECURITY DEFINER (precisam ler net._http_response e o Vault), search_path
+-- fixo, e EXECUTE restrito a service_role/postgres. Nenhuma role de frontend
+-- pode disparar coleta.
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 1. Trilha de auditoria da coleta
+-- ─────────────────────────────────────────────────────────────────────────────
+-- soft-delete-exempt: trilha de auditoria append-only da coleta SPOT, uma linha por fase de cada ciclo horario. Registro nao e editado nem apagado e a retencao e feita pelo job de limpeza, mesma natureza de spot_health_log.
+CREATE TABLE IF NOT EXISTS public.spot_stock_collect_log (
+  id            bigserial PRIMARY KEY,
+  started_at    timestamptz NOT NULL DEFAULT now(),
+  finished_at   timestamptz,
+  phase         text NOT NULL,                 -- auth | stocks | import | harvest
+  status        text NOT NULL,                 -- ok | pending | error | skipped
+  http_status   int,
+  net_request_id bigint,
+  items_count   int,
+  bytes_received int,
+  import_result jsonb,
+  error_message text
+);
+
+CREATE INDEX IF NOT EXISTS idx_spot_stock_collect_log_started
+  ON public.spot_stock_collect_log (started_at DESC);
+
+-- Mesmo padrao de spot_health_log: RLS ligada, leitura para a equipe,
+-- escrita so pelo dono da tabela (as funcoes SECURITY DEFINER). Sem `anon`.
+ALTER TABLE public.spot_stock_collect_log ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.spot_stock_collect_log FROM PUBLIC;
+DO $grants$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON public.spot_stock_collect_log FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    GRANT SELECT ON public.spot_stock_collect_log TO authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT ALL ON public.spot_stock_collect_log TO service_role;
+  END IF;
+END $grants$;
+
+DROP POLICY IF EXISTS spot_stock_collect_log_auth_read ON public.spot_stock_collect_log;
+CREATE POLICY spot_stock_collect_log_auth_read
+  ON public.spot_stock_collect_log
+  FOR SELECT
+  TO authenticated
+  USING (true);
+
+COMMENT ON TABLE public.spot_stock_collect_log IS
+  'Trilha de auditoria da coleta horaria de estoque SPOT via pg_net. Uma linha por fase (auth, stocks, harvest).';
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2. Dispatch: autentica na API SPOT e agenda a leitura de stocks
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION public.fn_spot_stock_collect_dispatch()
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, net, vault, pg_temp
+AS $fn$
+DECLARE
+  v_key        text;
+  v_req        bigint;
+  v_log_id     bigint;
+  v_last_ok    timestamptz;
+  v_pending    boolean;
+BEGIN
+  IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_collect_dispatch')::bigint) THEN
+    RETURN jsonb_build_object('skipped', 'lock_ocupado', 'at', now());
+  END IF;
+
+  -- Nao empilha coleta: se qualquer fase anterior ainda espera resposta do
+  -- pg_net, nao dispara outra. O harvest (:25) processa a anterior antes.
+  SELECT EXISTS (
+    SELECT 1 FROM public.spot_stock_collect_log
+    WHERE phase IN ('auth', 'stocks') AND status = 'pending'
+      AND started_at > now() - interval '30 minutes'
+  ) INTO v_pending;
+
+  IF v_pending THEN
+    RETURN jsonb_build_object('skipped', 'coleta_anterior_pendente', 'at', now());
+  END IF;
+
+  v_key := public.fn_get_spot_access_key();
+
+  IF v_key IS NULL OR length(v_key) = 0 THEN
+    INSERT INTO public.spot_stock_collect_log (phase, status, error_message)
+    VALUES ('auth', 'error', 'SPOT_ACCESS_KEY ausente no Vault')
+    RETURNING id INTO v_log_id;
+    RAISE EXCEPTION 'fn_spot_stock_collect_dispatch: SPOT_ACCESS_KEY ausente no Vault';
+  END IF;
+
+  -- A API responde o token de sessao no corpo: {"Token":"<32 hex>"}.
+  -- O pg_net entrega a resposta de forma assincrona; o token e lido no harvest.
+  SELECT net.http_get(
+    url                  := 'https://ws.spotgifts.com.br/api/v1SSL/AuthenticateClient?accessKey=' || v_key,
+    timeout_milliseconds := 15000
+  ) INTO v_req;
+
+  INSERT INTO public.spot_stock_collect_log (phase, status, net_request_id)
+  VALUES ('auth', 'pending', v_req)
+  RETURNING id INTO v_log_id;
+
+  RETURN jsonb_build_object(
+    'dispatched', 'auth',
+    'request_id', v_req,
+    'log_id', v_log_id,
+    'at', now()
+  );
+END;
+$fn$;
+
+REVOKE ALL ON FUNCTION public.fn_spot_stock_collect_dispatch() FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_spot_stock_collect_dispatch() FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON FUNCTION public.fn_spot_stock_collect_dispatch() FROM authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.fn_spot_stock_collect_dispatch() TO service_role;
+  END IF;
+  GRANT EXECUTE ON FUNCTION public.fn_spot_stock_collect_dispatch() TO postgres;
+END $$;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 3. Harvest: le a resposta do pg_net e importa o estoque
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION public.fn_spot_stock_collect_harvest()
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, net, vault, pg_temp
+AS $fn$
+DECLARE
+  rec            record;
+  v_sc           int;
+  v_body         text;
+  v_token        text;
+  v_payload      jsonb;
+  v_items        int;
+  v_req          bigint;
+  v_import       jsonb;
+  v_auth_ok      int := 0;
+  v_auth_err     int := 0;
+  v_stocks_ok    int := 0;
+  v_stocks_err   int := 0;
+  v_wait         int := 0;
+BEGIN
+  IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_collect_harvest')::bigint) THEN
+    RETURN jsonb_build_object('skipped', 'lock_ocupado', 'at', now());
+  END IF;
+
+  -- ── Fase 1: respostas de autenticacao pendentes ──
+  FOR rec IN
+    SELECT l.id AS log_id, l.net_request_id
+    FROM public.spot_stock_collect_log l
+    WHERE l.phase = 'auth' AND l.status = 'pending'
+      AND l.started_at > now() - interval '60 minutes'
+    ORDER BY l.id
+    LIMIT 5
+  LOOP
+    SELECT status_code, content
+    INTO v_sc, v_body
+    FROM net._http_response
+    WHERE id = rec.net_request_id;
+
+    IF NOT FOUND THEN
+      v_wait := v_wait + 1;
+      CONTINUE;
+    END IF;
+
+    v_token := NULL;
+    IF v_sc = 200 AND v_body IS NOT NULL THEN
+      BEGIN
+        v_payload := v_body::jsonb;
+        v_token   := v_payload->>'Token';
+      EXCEPTION WHEN OTHERS THEN
+        v_token := NULL;
+      END;
+    END IF;
+
+    IF v_token IS NULL OR length(v_token) < 8 THEN
+      UPDATE public.spot_stock_collect_log
+      SET status = 'error', finished_at = now(), http_status = v_sc,
+          bytes_received = length(COALESCE(v_body, '')),
+          error_message = 'autenticacao recusada: HTTP ' || COALESCE(v_sc::text, '?')
+                          || ' ' || left(COALESCE(v_body, ''), 200)
+      WHERE id = rec.log_id;
+      v_auth_err := v_auth_err + 1;
+      CONTINUE;
+    END IF;
+
+    UPDATE public.spot_stock_collect_log
+    SET status = 'ok', finished_at = now(), http_status = v_sc,
+        bytes_received = length(v_body)
+    WHERE id = rec.log_id;
+    v_auth_ok := v_auth_ok + 1;
+
+    -- Leitura de estoque com o token de sessao
+    SELECT net.http_get(
+      url                  := 'https://ws.spotgifts.com.br/api/v1SSL/stocks?token=' || v_token || '&lang=PT',
+      timeout_milliseconds := 60000
+    ) INTO v_req;
+
+    INSERT INTO public.spot_stock_collect_log (phase, status, net_request_id)
+    VALUES ('stocks', 'pending', v_req);
+  END LOOP;
+
+  -- ── Fase 2: respostas de estoque pendentes ──
+  FOR rec IN
+    SELECT l.id AS log_id, l.net_request_id
+    FROM public.spot_stock_collect_log l
+    WHERE l.phase = 'stocks' AND l.status = 'pending'
+      AND l.started_at > now() - interval '60 minutes'
+    ORDER BY l.id
+    LIMIT 3
+  LOOP
+    SELECT status_code, content
+    INTO v_sc, v_body
+    FROM net._http_response
+    WHERE id = rec.net_request_id;
+
+    IF NOT FOUND THEN
+      v_wait := v_wait + 1;
+      CONTINUE;
+    END IF;
+
+    v_payload := NULL;
+    v_items   := 0;
+
+    IF v_sc = 200 AND v_body IS NOT NULL THEN
+      BEGIN
+        v_payload := v_body::jsonb;
+        IF jsonb_typeof(v_payload->'Stocks') = 'array' THEN
+          v_items := jsonb_array_length(v_payload->'Stocks');
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        v_payload := NULL;
+      END;
+    END IF;
+
+    IF v_payload IS NULL OR v_items = 0 THEN
+      UPDATE public.spot_stock_collect_log
+      SET status = 'error', finished_at = now(), http_status = v_sc,
+          bytes_received = length(COALESCE(v_body, '')),
+          items_count = v_items,
+          error_message = 'payload de estoque invalido: HTTP ' || COALESCE(v_sc::text, '?')
+                          || ' ' || left(COALESCE(v_body, ''), 200)
+      WHERE id = rec.log_id;
+      v_stocks_err := v_stocks_err + 1;
+      CONTINUE;
+    END IF;
+
+    -- Importacao real: bronze -> VSS -> product_variants
+    v_import := public.fn_import_stock_from_spot(v_payload->'Stocks');
+
+    UPDATE public.spot_stock_collect_log
+    SET status = 'ok', finished_at = now(), http_status = v_sc,
+        bytes_received = length(v_body), items_count = v_items,
+        import_result = v_import
+    WHERE id = rec.log_id;
+    v_stocks_ok := v_stocks_ok + 1;
+
+    -- Fecha a cadeia: apos importar, propaga bronze -> gold sem esperar o cron.
+    BEGIN
+      PERFORM public.fn_spot_stock_fast_sync();
+    EXCEPTION WHEN OTHERS THEN
+      INSERT INTO public.spot_stock_collect_log (phase, status, finished_at, error_message)
+      VALUES ('import', 'error', now(), 'fn_spot_stock_fast_sync: ' || SQLERRM);
+    END;
+  END LOOP;
+
+  -- Respostas antigas de servidor ficam marcadas para nao travar a fila
+  UPDATE public.spot_stock_collect_log
+  SET status = 'error', finished_at = now(),
+      error_message = COALESCE(error_message, 'sem resposta do pg_net (timeout)')
+  WHERE status = 'pending'
+    AND started_at < now() - interval '60 minutes';
+
+  RETURN jsonb_build_object(
+    'auth_ok', v_auth_ok,
+    'auth_err', v_auth_err,
+    'stocks_ok', v_stocks_ok,
+    'stocks_err', v_stocks_err,
+    'waiting', v_wait,
+    'at', now()
+  );
+END;
+$fn$;
+
+REVOKE ALL ON FUNCTION public.fn_spot_stock_collect_harvest() FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_spot_stock_collect_harvest() FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON FUNCTION public.fn_spot_stock_collect_harvest() FROM authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.fn_spot_stock_collect_harvest() TO service_role;
+  END IF;
+  GRANT EXECUTE ON FUNCTION public.fn_spot_stock_collect_harvest() TO postgres;
+END $$;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 4. Agendamento horario
+--    dispatch :05  → autentica e enfileira stocks
+--    harvest  :25  → consome, importa e propaga
+--    O cron 265 (spot-stock-fast-sync :40) segue como rede de seguranca.
+-- ─────────────────────────────────────────────────────────────────────────────
+DO $sched$
+BEGIN
+  PERFORM cron.unschedule(jobid) FROM cron.job
+   WHERE jobname IN ('spot-stock-collect-dispatch', 'spot-stock-collect-harvest');
+
+  PERFORM cron.schedule(
+    'spot-stock-collect-dispatch',
+    '5 * * * *',
+    $cmd$SELECT public.fn_cron_safe_run(112::bigint, 'SELECT public.fn_spot_stock_collect_dispatch();', 44000, 'spot-collect-dispatch');$cmd$
+  );
+
+  PERFORM cron.schedule(
+    'spot-stock-collect-harvest',
+    '25 * * * *',
+    $cmd$SELECT public.fn_cron_safe_run(113::bigint, 'SELECT public.fn_spot_stock_collect_harvest();', 120000, 'spot-collect-harvest');$cmd$
+  );
+END $sched$;
+
+-- <<< END 20261205130000_spot_stock_auto_collect_pg_net.sql <<<
+
 -- >>> BEGIN 20261205150000_xbz_stock_fast_sync_quantity_field.sql >>>
 -- Migration: 20261205150000_xbz_stock_fast_sync_quantity_field
 -- Rollback: supabase/rollbacks/20261205150000_rollback.sql
@@ -273332,7 +274026,7 @@ CREATE OR REPLACE FUNCTION public.fn_xbz_stock_fast_sync_v3(p_supplier_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, pg_temp
 SET statement_timeout = '120s'
 AS $fn$
 DECLARE
@@ -273399,3 +274093,554 @@ COMMENT ON FUNCTION public.fn_xbz_stock_fast_sync_v3(uuid) IS
 'Propaga o estoque XBZ de supplier_products_raw para variant_supplier_sources e product_variants lendo o campo Quantity de stock_data (estoque total do fornecedor). Antes de 2026-12-05 lia QuantidadeDisponivel de raw_data, um residuo estatico que nunca foi alimentado pela API, e sobrescrevia o estoque correto com valor errado em 9.046 linhas de variant_supplier_sources.';
 
 -- <<< END 20261205150000_xbz_stock_fast_sync_quantity_field.sql <<<
+
+-- >>> BEGIN 20261205151500_categoria_squeeze_canetas_metal.sql >>>
+-- Migration: 20261205151500_categoria_squeeze_canetas_metal
+-- Rollback: supabase/rollbacks/20261205151500_rollback.sql
+--
+-- Muda de categoria os produtos que nao pertencem a Squeeze | Garrafas (267) e a
+-- Canetas | Metal (39). Listas aprovadas pelo dono em 04/12/2026 (escolha 1A,
+-- "nada e apagado"): _docs/Promo_Gifts_V4/analise-padronizacao-2026-12-03/
+-- 03-SQUEEZE-MUDANCA-DE-CATEGORIA.md e 05-CANETAS-METAL-MUDANCA-DE-CATEGORIA.md.
+--
+-- - products.category_id e main_category_id (hoje sempre iguais nos ativos).
+-- - product_category_assignments: a categoria nova vira a principal; as antigas
+--   ficam, como secundarias (nada e apagado).
+-- - O gatilho fn_products_capture_manual_edits trava category_id, para a
+--   importacao do fornecedor nao desfazer a mudanca.
+-- - Copia do estado anterior em public._bkp_categoria_20261205 (rollback).
+-- - Lista 03: o destino "CANECAS | CERAMICA" e a categoria real
+--   "CANECAS | PORCELANA | CERAMICA" (7 produtos).
+
+CREATE TEMP TABLE _mudanca(lote text, fornecedor text, sku text, destino text) ON COMMIT DROP;
+INSERT INTO _mudanca VALUES
+    ('squeeze', 'Só Marcas', 'IG-00311', 'BAR | COZINHA > ARTIGOS | CAFÉ > ACESSÓRIOS | CAFÉ'),
+    ('squeeze', 'Só Marcas', 'IG-00320', 'BAR | COZINHA > ARTIGOS | CAFÉ > ACESSÓRIOS | CAFÉ'),
+    ('squeeze', 'Só Marcas', 'IG-00401', 'BAR | COZINHA > ARTIGOS | CAFÉ > ACESSÓRIOS | CAFÉ'),
+    ('squeeze', 'Só Marcas', 'IG-00428', 'BAR | COZINHA > ARTIGOS | CAFÉ > ACESSÓRIOS | CAFÉ'),
+    ('squeeze', 'Só Marcas', 'IG-00431', 'BAR | COZINHA > ARTIGOS | CAFÉ > ACESSÓRIOS | CAFÉ'),
+    ('squeeze', 'Só Marcas', 'IG-00461', 'BAR | COZINHA > ARTIGOS | CAFÉ > ACESSÓRIOS | CAFÉ'),
+    ('squeeze', 'Só Marcas', 'CO-03054', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ'),
+    ('squeeze', 'Só Marcas', 'CO-21230', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ'),
+    ('squeeze', 'Só Marcas', 'CO-21270', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ'),
+    ('squeeze', 'Só Marcas', 'CO-21350', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ'),
+    ('squeeze', 'Só Marcas', 'KT-90153', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ'),
+    ('squeeze', 'Só Marcas', 'KT-90160', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ'),
+    ('squeeze', 'Só Marcas', 'CO-03082', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'CO-03202', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'IX-01611', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'IX-41211', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'IX-41601', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90231', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90261', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90264', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90275', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90291', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90360', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90361', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90362', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90391', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9039D', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9040U', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9046A', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9059Q', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'VI-00812', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'VI-00822', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'IX-02411', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90118', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90186', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90269', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90270', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90278', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90286', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90324', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90392', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90398', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90421', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9042F', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90439', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90441', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9044L', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9047Z', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90542', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90567', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90567-BCO', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 03 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'CO-03084', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'CO-03092', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90271', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90279', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90314', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9039F', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90419', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90420', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90437', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90440', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-9046L', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90487', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90614', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90141', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90257', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90257-BCO', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90296', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90296-BCO', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90438', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90443', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90444', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90456', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'CO-03086', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'CO-03094', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90059', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90075', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90094', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90095', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90103', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90113', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90176', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90177', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90178', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90280', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90442', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90445', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90488', 'BAR | COZINHA > ARTIGOS | CAFÉ > KIT CAFÉ > KIT CAFÉ | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'VI-00352', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KE-00543', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'VI-00354', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90125', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90175', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90175-BCO', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90433', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 05 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KC-00443', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KC-00463', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KE-00463', 'BAR | COZINHA > ARTIGOS | CAIPIRINHA > KIT CAIPIRINHA > KIT CAIPIRINHA | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90079', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-90156', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-9019Y', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-90424', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-90436', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-90466', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-90484', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-90511', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-90617', 'BAR | COZINHA > ARTIGOS | CHURRASCO > KIT CHURRASCO'),
+    ('squeeze', 'Só Marcas', 'KT-90002', 'BAR | COZINHA > ARTIGOS | PIZZA > KIT PIZZA > KIT PIZZA | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90002-BCO', 'BAR | COZINHA > ARTIGOS | PIZZA > KIT PIZZA > KIT PIZZA | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90010', 'BAR | COZINHA > ARTIGOS | QUEIJO > KIT QUEIJO > KIT QUEIJO | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90012', 'BAR | COZINHA > ARTIGOS | QUEIJO > KIT QUEIJO > KIT QUEIJO | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90201', 'BAR | COZINHA > ARTIGOS | QUEIJO > KIT QUEIJO > KIT QUEIJO | 06+ PEÇAS'),
+    ('squeeze', 'Só Marcas', 'VI-18612', 'BAR | COZINHA > ARTIGOS | VINHO > KIT VINHO > KIT VINHO | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'VI-18612-BCO', 'BAR | COZINHA > ARTIGOS | VINHO > KIT VINHO > KIT VINHO | 02 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'KT-90015', 'BAR | COZINHA > ARTIGOS | VINHO > KIT VINHO > KIT VINHO | 04 PEÇAS'),
+    ('squeeze', 'Só Marcas', 'IC-01350', 'BAR | COZINHA > CANECAS'),
+    ('squeeze', 'Só Marcas', 'IC-A1350', 'BAR | COZINHA > CANECAS'),
+    ('squeeze', 'Só Marcas', 'CO-01230', 'BAR | COZINHA > CANECAS > CANECAS | PORCELANA | CERÂMICA'),
+    ('squeeze', 'Só Marcas', 'CO-01270', 'BAR | COZINHA > CANECAS > CANECAS | PORCELANA | CERÂMICA'),
+    ('squeeze', 'Só Marcas', 'CO-01350', 'BAR | COZINHA > CANECAS > CANECAS | PORCELANA | CERÂMICA'),
+    ('squeeze', 'Só Marcas', 'CO-41230', 'BAR | COZINHA > CANECAS > CANECAS | PORCELANA | CERÂMICA'),
+    ('squeeze', 'Só Marcas', 'CO-41270', 'BAR | COZINHA > CANECAS > CANECAS | PORCELANA | CERÂMICA'),
+    ('squeeze', 'Só Marcas', 'CO-41350', 'BAR | COZINHA > CANECAS > CANECAS | PORCELANA | CERÂMICA'),
+    ('squeeze', 'Só Marcas', 'CO-42271-900', 'BAR | COZINHA > CANECAS > CANECAS | PORCELANA | CERÂMICA'),
+    ('squeeze', 'XBZ Brindes', '18910', 'BAR | COZINHA > CANECAS > CANECAS | INOX | METAL'),
+    ('squeeze', 'Só Marcas', 'IC-00330', 'BAR | COZINHA > CANECAS > CANECAS | INOX | METAL'),
+    ('squeeze', 'Só Marcas', 'IC-00500', 'BAR | COZINHA > CANECAS > CANECAS | INOX | METAL'),
+    ('squeeze', 'Só Marcas', 'VI-00361', 'BAR | COZINHA > CANECAS > CANECAS | PLÁSTICO'),
+    ('squeeze', 'Só Marcas', 'VI-00361-900', 'BAR | COZINHA > CANECAS > CANECAS | PLÁSTICO'),
+    ('squeeze', 'Só Marcas', 'CO-42271', 'BAR | COZINHA > CANECAS > CANECAS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'CO-42300', 'BAR | COZINHA > CANECAS > CANECAS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'CO-42311', 'BAR | COZINHA > CANECAS > CANECAS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'CO-42311-900', 'BAR | COZINHA > CANECAS > CANECAS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00340', 'BAR | COZINHA > CANECAS > CANECAS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00381-900', 'BAR | COZINHA > CANECAS > CANECAS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-18341', 'BAR | COZINHA > CANECAS > CANECAS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-40501', 'BAR | COZINHA > CANTIL | PORTA WHISKY'),
+    ('squeeze', 'Só Marcas', 'IC-01450', 'BAR | COZINHA > COPOS'),
+    ('squeeze', 'Só Marcas', 'IC-03511', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | ALUMÍNIO'),
+    ('squeeze', 'XBZ Brindes', '15159', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'IC-00161', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'IC-00350', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'IC-03340', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'IC-03400', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'IC-03401', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'IC-03403', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'IC-03405', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'IC-03406', 'BAR | COZINHA > COPOS > COPOS | METAL > COPOS | INOX'),
+    ('squeeze', 'Só Marcas', 'KT-90016', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'KT-90429', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00042', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00044', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00046', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00191-900', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00192', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00194', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-00196', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-01100', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-01102', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-01250', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-01252', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-01352', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-01500', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-01500-472', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-40221', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-40301', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-40351', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-40511', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-88041-900', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Só Marcas', 'VI-88511-900', 'BAR | COZINHA > COPOS > COPOS | VIDRO'),
+    ('squeeze', 'Asia Import', 'GA5000P', 'BAR | COZINHA > COQUETELEIRA | BAR'),
+    ('squeeze', 'Asia Import', 'GA5000PP', 'BAR | COZINHA > COQUETELEIRA | BAR'),
+    ('squeeze', 'Asia Import', 'GA5010', 'BAR | COZINHA > COQUETELEIRA | BAR'),
+    ('squeeze', 'Asia Import', 'GA5010PP', 'BAR | COZINHA > COQUETELEIRA | BAR'),
+    ('squeeze', 'Só Marcas', 'KE-00643', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90013', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90024', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90040', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90154', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90225', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-9032Y', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90434', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90435', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90509', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90510', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90514', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90616', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00222', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00224', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00226', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00302', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00304', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00312', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00314', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00322', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00362', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00504', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-00514', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-18322', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-18342', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-18342-BCO', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-18362', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-18512', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-18522', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-18522-BCO', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'VI-18622', 'BAR | COZINHA > COQUETELEIRA | BAR > KIT DRINK'),
+    ('squeeze', 'Só Marcas', 'KT-90485', 'BAR | COZINHA > MARMITAS | LANCHEIRAS'),
+    ('squeeze', 'XBZ Brindes', '05022', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '05023', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '05024M', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '05024P', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '05026', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '06386', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '15438', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '18736', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '18864', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '18865', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'Só Marcas', 'CO-03081-900', 'BAR | COZINHA > XÍCARAS > XÍCARAS | VIDRO'),
+    ('squeeze', 'XBZ Brindes', '05691', 'CHAVEIROS > CHAVEIROS | METAL'),
+    ('squeeze', 'Só Marcas', 'KT-90045', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90119', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9013B', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9019F', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9034B', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90351', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90352', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90353', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90357', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90365', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90366', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90381-BCO', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9040E', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9042M', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90446', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90448', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90449', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9045P', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9047R', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9049T', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90506', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90519', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90520', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90521', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90522', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90524', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90525', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90527', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90528', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90529', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90530', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90541', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90545', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90549', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90560', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-90585', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9072T', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'Só Marcas', 'KT-9073Q', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('squeeze', 'XBZ Brindes', 'P@05027P', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '13324', 'BAR | COZINHA'),
+    ('squeeze', 'XBZ Brindes', '01304', 'BAR | COZINHA'),
+    ('squeeze', 'XBZ Brindes', 'P@05027M', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '01303', 'BAR | COZINHA'),
+    ('squeeze', 'XBZ Brindes', 'P@05027G', 'BAR | COZINHA > PORTA GARRAFA'),
+    ('squeeze', 'XBZ Brindes', '19049', 'BAR | COZINHA'),
+    ('squeeze', 'XBZ Brindes', '13324B', 'BAR | COZINHA'),
+    ('squeeze', 'XBZ Brindes', '18713', 'BAR | COZINHA'),
+    ('squeeze', 'XBZ Brindes', '06385', 'BAR | COZINHA'),
+    ('canetas_metal', 'XBZ Brindes', '09339', 'PAPELARIA | ESCRITÓRIO > CANETAS > CANETAS | ECOLÓGICAS > CANETAS | BAMBU'),
+    ('canetas_metal', 'Asia Import', 'CM0119P', 'PAPELARIA | ESCRITÓRIO > CANETAS > CANETAS | ECOLÓGICAS > CANETAS | BAMBU'),
+    ('canetas_metal', 'XBZ Brindes', 'ER193B', 'PAPELARIA | ESCRITÓRIO > CANETAS > CANETAS | SEMI METAL'),
+    ('canetas_metal', 'XBZ Brindes', 'ER192B', 'PAPELARIA | ESCRITÓRIO > CANETAS > CANETAS | SEMI METAL'),
+    ('canetas_metal', 'XBZ Brindes', '14795', 'PAPELARIA | ESCRITÓRIO > CANETAS > CANETAS | SEMI METAL'),
+    ('canetas_metal', 'XBZ Brindes', '06078', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', 'P@14536', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '08094', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '07005', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '15458', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', 'P@15153', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', 'P@177PAR', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '09433', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Spot | Stricker', '91834', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '15363', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '201PAR', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '19317', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Spot | Stricker', '93499', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Spot | Stricker', '93315', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CAD450P', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CAD450', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CAD155P', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CAD155', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CAD455PP', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CAD445P', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CAD445', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '15621', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '15624', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '15620', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '15623', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CJ300PP', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CJ300P', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '14005', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CJ150P', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'Asia Import', 'CJ150', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', 'P@12609', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '15626', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '19314', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO'),
+    ('canetas_metal', 'XBZ Brindes', '15585', 'PAPELARIA | ESCRITÓRIO > KIT EXECUTIVO');
+
+UPDATE _mudanca SET destino = 'BAR | COZINHA > CANECAS > CANECAS | PORCELANA | CERÂMICA'
+ WHERE destino = 'BAR | COZINHA > CANECAS > CANECAS | CERÂMICA';
+
+CREATE TEMP TABLE _alvo ON COMMIT DROP AS
+SELECT DISTINCT ON (p.id) p.id AS product_id, c.id AS nova_categoria, m.lote
+  FROM _mudanca m
+  JOIN public.suppliers s ON s.name = m.fornecedor
+  JOIN public.products p ON p.supplier_id = s.id AND p.sku = m.sku AND p.deleted_at IS NULL
+  JOIN public.categories c ON upper(c.full_path_readable) = upper(m.destino);
+
+DO $$
+DECLARE v integer;
+BEGIN
+  SELECT count(*) INTO v FROM _alvo;
+  IF v <> 306 THEN
+    RAISE EXCEPTION 'Esperava 306 produtos com categoria de destino encontrada, achou %', v;
+  END IF;
+END $$;
+
+-- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
+CREATE TABLE public._bkp_categoria_20261205 AS
+SELECT p.id AS product_id, p.category_id, p.main_category_id, p.category_name, p.locked_fields,
+       COALESCE((SELECT jsonb_agg(jsonb_build_object('category_id', pca.category_id, 'is_primary', pca.is_primary))
+                   FROM public.product_category_assignments pca WHERE pca.product_id = p.id), '[]'::jsonb) AS pca,
+       a.lote, now() AS saved_at
+  FROM public.products p JOIN _alvo a ON a.product_id = p.id;
+
+ALTER TABLE public._bkp_categoria_20261205 ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public._bkp_categoria_20261205 FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON TABLE public._bkp_categoria_20261205 FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON TABLE public._bkp_categoria_20261205 FROM authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT SELECT ON TABLE public._bkp_categoria_20261205 TO service_role;
+  END IF;
+END $$;
+COMMENT ON TABLE public._bkp_categoria_20261205 IS
+  'Copia da categoria dos produtos antes da 20261205151500 (rollback). Sem acesso pelo app.';
+
+UPDATE public.products p
+   SET category_id = a.nova_categoria, main_category_id = a.nova_categoria
+  FROM _alvo a
+ WHERE p.id = a.product_id
+   AND (p.category_id IS DISTINCT FROM a.nova_categoria OR p.main_category_id IS DISTINCT FROM a.nova_categoria);
+
+UPDATE public.product_category_assignments pca
+   SET is_primary = false
+  FROM _alvo a
+ WHERE pca.product_id = a.product_id AND pca.is_primary AND pca.category_id <> a.nova_categoria;
+
+INSERT INTO public.product_category_assignments (product_id, category_id, is_primary, display_order, created_at)
+SELECT a.product_id, a.nova_categoria, true, 0, now() FROM _alvo a
+ON CONFLICT (product_id, category_id) DO UPDATE SET is_primary = true;
+
+DO $$
+DECLARE v_err integer;
+BEGIN
+  SELECT count(*) INTO v_err FROM _alvo a JOIN public.products p ON p.id = a.product_id
+   WHERE p.category_id IS DISTINCT FROM a.nova_categoria
+      OR NOT EXISTS (SELECT 1 FROM public.product_category_assignments x
+                      WHERE x.product_id = a.product_id AND x.category_id = a.nova_categoria AND x.is_primary);
+  IF v_err > 0 THEN
+    RAISE EXCEPTION '% produtos nao ficaram na categoria nova', v_err;
+  END IF;
+  RAISE NOTICE 'Categoria alterada em 306 produtos';
+END $$;
+
+-- <<< END 20261205151500_categoria_squeeze_canetas_metal.sql <<<
+
+-- >>> BEGIN 20261205160000_tecnica_jato_areia_e_uvdig_papel.sql >>>
+-- Migration: 20261205160000_tecnica_jato_areia_e_uvdig_papel
+-- Rollback: supabase/rollbacks/20261205160000_rollback.sql
+--
+-- Itens 3 e 5 do plano unico (aprovado pelo dono em 05/12/2026):
+-- 1. Jato de areia vira a 17a tecnica-mae (JATO_AREIA), decisao 3b-A de 04/12/2026.
+--    Entra DESLIGADA: ainda nao ha tabela de preco (R10). Fica igual a LASER_UV e
+--    DECALQUE, que tambem esperam preco.
+-- 2. A tabela UVDIG-PL-02 (UV Digital plano) passa a aceitar papel, kraft e couro
+--    sintetico (capa de caderno), decisao de 05/12/2026. Hoje so fn_recomendar_tecnica
+--    le esse campo.
+
+INSERT INTO public.tecnicas_gravacao (codigo, nome, slug, ativo, ordem_exibicao)
+VALUES ('JATO_AREIA', 'Jato de Areia', 'jato-de-areia', false, 72)
+ON CONFLICT DO NOTHING;
+
+UPDATE public.tabela_preco_gravacao_oficial
+   SET opcoes_modificadores = jsonb_set(
+         opcoes_modificadores, '{materiais_aplicaveis}',
+         COALESCE(opcoes_modificadores->'materiais_aplicaveis', '[]'::jsonb)
+         || (SELECT COALESCE(jsonb_agg(v), '[]'::jsonb)
+               FROM unnest(ARRAY['papel', 'kraft', 'couro_sintetico']) v
+              WHERE NOT COALESCE(opcoes_modificadores->'materiais_aplicaveis', '[]'::jsonb) ? v)),
+       updated_at = now()
+ WHERE codigo = 'UVDIG-PL-02';
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.tecnicas_gravacao WHERE codigo = 'JATO_AREIA') THEN
+    RAISE EXCEPTION 'JATO_AREIA nao foi criada';
+  END IF;
+  -- So confere onde a tabela existe: o replay do E40 roda sobre um banco so com schema.
+  IF EXISTS (SELECT 1 FROM public.tabela_preco_gravacao_oficial WHERE codigo = 'UVDIG-PL-02')
+     AND NOT EXISTS (SELECT 1 FROM public.tabela_preco_gravacao_oficial
+                  WHERE codigo = 'UVDIG-PL-02' AND opcoes_modificadores->'materiais_aplicaveis' ? 'papel') THEN
+    RAISE EXCEPTION 'UVDIG-PL-02 nao recebeu papel';
+  END IF;
+END $$;
+
+-- <<< END 20261205160000_tecnica_jato_areia_e_uvdig_papel.sql <<<
+
+-- >>> BEGIN 20261205170000_fn_products_by_technique.sql >>>
+-- Migration: 20261205170000_fn_products_by_technique
+-- Filtro "Técnicas" do catálogo: IDs de produtos que aceitam as técnicas escolhidas.
+--
+-- Rollback: supabase/rollbacks/20261205170000_rollback.sql
+-- (DROP FUNCTION public.fn_products_by_technique(text[]); nenhum dado é tocado.)
+--
+-- Causa: a seção "Técnicas" do painel de filtros estava oculta
+-- (SF-TECNICAS-DEAD-FILTER, src/components/filters/FilterPanel.tsx) porque o
+-- front filtrava por `product.metadata.techniques`, que nenhum mapper preenche.
+-- Selecionar "Sublimação" não filtrava nada. Esta função resolve no servidor,
+-- no mesmo padrão de cor/material/metadados (Set de product IDs).
+--
+-- Caminho dos dados (só linhas ativas):
+--   print_area_techniques (product_id, is_active, tabela_preco_id)
+--     → tabela_preco_gravacao_oficial (id, ativo, grupo_tecnica)
+--     → tecnicas_gravacao.codigo (SERIGRAFIA, LASER, SUBLIMACAO, UV_DIGITAL…)
+--   produto ativo e não apagado (is_active, deleted_at IS NULL, is_deleted).
+--
+-- Formato de `p_tecnicas` (cada item, sem diferenciar maiúsculas):
+--   * id de `personalization_techniques` — é o que o painel guarda em
+--     `filters.techniques` (TechniquesFilter, SimpleFilters.tsx: `tech.id`);
+--   * `personalization_techniques.code` (ex.: 'sublimacao', 'silk');
+--   * `tecnicas_gravacao.codigo` (ex.: 'SUBLIMACAO', 'SERIGRAFIA').
+--   Os dois primeiros viram código de `tecnicas_gravacao` pela ponte
+--   `personalization_technique_mappings` (11 linhas). Itens desconhecidos são
+--   ignorados; lista vazia/nula devolve zero linhas.
+--
+-- Por que SECURITY DEFINER (e não INVOKER): `personalization_technique_mappings`
+-- tem RLS `admin_only` para `authenticated`. Medido na cópia local
+-- (backup 2026-12-02) com papel `authenticated` sem admin: 0 de 11 linhas
+-- visíveis. Como INVOKER, o vendedor receberia zero produtos e a grade zeraria.
+-- A função só devolve IDs de produtos ativos e não apagados — o mesmo que a
+-- policy `products_authenticated_read` já entrega a qualquer usuário logado.
+-- Mesmo padrão de `fn_super_filtro_product_ids` (STABLE, SECURITY DEFINER,
+-- search_path=public, EXECUTE para authenticated e service_role).
+--
+-- Autorização: EXECUTE só para `authenticated` e `service_role` (anon e PUBLIC
+-- revogados, como `fn_super_filtro_product_ids` e a correção 20261205013000) e,
+-- dentro da função, exige sessão (`auth.uid()`) ou `service_role`.
+--
+-- Consumidor no front: src/hooks/products/useProductsByTechnique.ts.
+
+CREATE OR REPLACE FUNCTION public.fn_products_by_technique(p_tecnicas text[])
+RETURNS TABLE (product_id uuid)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  WITH entrada AS (
+    SELECT DISTINCT lower(btrim(x)) AS v
+      FROM unnest(COALESCE(p_tecnicas, '{}'::text[])) AS x
+     WHERE NULLIF(btrim(x), '') IS NOT NULL
+  ),
+  codigos AS (
+    -- id ou code de personalization_techniques → código pela ponte
+    SELECT m.tecnica_gravacao_codigo::text AS codigo
+      FROM personalization_technique_mappings m
+      JOIN personalization_techniques pt ON pt.id = m.personalization_tech_id
+     WHERE pt.id::text IN (SELECT v FROM entrada)
+        OR lower(pt.code) IN (SELECT v FROM entrada)
+    UNION
+    -- código direto de tecnicas_gravacao
+    SELECT tg.codigo::text
+      FROM tecnicas_gravacao tg
+     WHERE lower(tg.codigo) IN (SELECT v FROM entrada)
+  )
+  SELECT DISTINCT pat.product_id
+    FROM print_area_techniques pat
+    JOIN tabela_preco_gravacao_oficial t
+      ON t.id = pat.tabela_preco_id
+     AND t.ativo = true
+    JOIN products p
+      ON p.id = pat.product_id
+     AND p.is_active = true
+     AND p.deleted_at IS NULL
+     AND p.is_deleted IS NOT TRUE
+   WHERE pat.is_active = true
+     AND t.grupo_tecnica::text IN (SELECT codigo FROM codigos)
+     AND ((SELECT auth.uid()) IS NOT NULL OR (SELECT auth.role()) = 'service_role');
+$$;
+
+COMMENT ON FUNCTION public.fn_products_by_technique(text[]) IS
+  'Filtro Técnicas do catálogo: IDs de produtos ativos com área de gravação ativa '
+  'nas técnicas pedidas (id/code de personalization_techniques ou codigo de '
+  'tecnicas_gravacao). SECURITY DEFINER porque a ponte '
+  'personalization_technique_mappings é admin_only na RLS; EXECUTE só para '
+  'authenticated e service_role.';
+
+REVOKE ALL ON FUNCTION public.fn_products_by_technique(text[]) FROM PUBLIC;
+
+DO $$
+BEGIN
+  -- Roles do Supabase podem não existir num banco efêmero (teste local, CI).
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON FUNCTION public.fn_products_by_technique(text[]) FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    GRANT EXECUTE ON FUNCTION public.fn_products_by_technique(text[]) TO authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.fn_products_by_technique(text[]) TO service_role;
+  END IF;
+END
+$$;
+
+-- <<< END 20261205170000_fn_products_by_technique.sql <<<
