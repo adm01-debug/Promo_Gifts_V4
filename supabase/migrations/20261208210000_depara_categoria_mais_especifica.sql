@@ -17,7 +17,6 @@
 -- 3. fn_promote_padronizacao: le todos os codigos, ignora os marcados, fica com o destino mais especifico,
 --    nunca tira produto de subcategoria final e registra WARNING em vez de engolir erro. O motor e o
 --    mesmo para qualquer fornecedor com campo de categoria em supplier_field_mappings.
---    Com categoria atual, so aceita destino que fique embaixo dela (nunca sobe nem troca de ramo).
 -- Simulacao na copia do banco (02/12) contra as decisoes produto a produto da etapa 3:
 -- subcategoria final certa em 34 de 41 casos; categoria-mae no ramo certo em 656 de 730.
 -- Produtos com category_id travado nao sao tocados (regra de sempre).
@@ -28,7 +27,6 @@ COMMENT ON COLUMN public.supplier_categories.ignorar_na_categorizacao IS
   'true = codigo do fornecedor e vitrine comercial ou mistura tipos de produto; a importacao nao usa para escolher categoria.';
 
 -- copia do de-para da So Marcas antes da mudanca (rollback)
--- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
 CREATE TABLE IF NOT EXISTS public._bkp_depara_somarcas_20261208 AS
 SELECT sc.id AS supplier_category_id, sc.supplier_code, scm.id AS mapping_id, scm.category_id
   FROM public.supplier_categories sc
@@ -189,22 +187,10 @@ BEGIN
     END;
   END IF;
 
-  -- O de-para so aprofunda: com categoria atual, so aceita destino que fique EMBAIXO dela (mais
-  -- especifico, mesmo ramo). Nunca tira produto de subcategoria final, nunca sobe de nivel e nunca
-  -- troca de ramo sozinho; o que nao chega a uma subcategoria final fica para revisao humana.
-  -- "Outros" (c0000000-...0000, sem subcategorias) e categoria desativada contam como SEM categoria:
-  -- senao o produto que caiu ali nunca sai, mesmo depois de cadastrar o codigo do fornecedor.
-  IF v_cat_id IS NOT NULL AND v_existing_cat IS NOT NULL AND v_cat_id <> v_existing_cat
-     AND v_existing_cat <> 'c0000000-0000-0000-0000-000000000000'::uuid
-     AND EXISTS (SELECT 1 FROM public.categories ce WHERE ce.id = v_existing_cat AND ce.is_active)
-     AND NOT EXISTS (
-       WITH RECURSIVE acima AS (
-         SELECT k.id, k.parent_id, 1 AS n FROM public.categories k WHERE k.id = v_cat_id
-         UNION ALL
-         SELECT c.id, c.parent_id, a.n + 1 FROM public.categories c JOIN acima a ON c.id = a.parent_id WHERE a.n < 20
-       )
-       SELECT 1 FROM acima WHERE acima.parent_id = v_existing_cat
-     ) THEN
+  -- Nunca tira um produto de uma subcategoria final: o de-para so decide para quem esta sem categoria
+  -- ou numa categoria-mae (o que nao chega a uma subcategoria final fica para revisao humana).
+  IF v_cat_id IS NOT NULL AND v_existing_cat IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.categories k WHERE k.parent_id = v_existing_cat AND k.is_active) THEN
     v_cat_id := NULL;
   END IF;
 
