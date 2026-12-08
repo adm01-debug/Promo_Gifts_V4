@@ -3092,3 +3092,4 @@ version,name
 20261205130000,spot_stock_auto_collect_pg_net
 20261205151500,categoria_squeeze_canetas_metal
 20261205160000,tecnica_jato_areia_e_uvdig_papel
+20261208120000,fn_products_by_technique
