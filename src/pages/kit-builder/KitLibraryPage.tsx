@@ -155,7 +155,7 @@ export async function setOwnKitStatus(
   if (!userId) throw new Error('Não autenticado');
   const { error } = await supabase
     .from('custom_kits')
-    .update({ status } as never)
+    .update({ status })
     .eq('id', id)
     .eq('user_id', userId);
   if (error) throw error;
