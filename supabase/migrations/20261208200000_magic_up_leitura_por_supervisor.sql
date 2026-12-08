@@ -24,30 +24,30 @@
 
 CREATE POLICY "brand_kits_coordinator read" ON public.magic_up_brand_kits
   FOR SELECT TO authenticated
-  USING (public.is_coord_or_above((SELECT auth.uid())));
+  USING (public.is_coord_or_above(auth.uid()));
 
 CREATE POLICY "campaigns_coordinator read" ON public.magic_up_campaigns
   FOR SELECT TO authenticated
-  USING (public.is_coord_or_above((SELECT auth.uid())));
+  USING (public.is_coord_or_above(auth.uid()));
 
 CREATE POLICY "comments_coordinator read" ON public.magic_up_comments
   FOR SELECT TO authenticated
-  USING (public.is_coord_or_above((SELECT auth.uid())));
+  USING (public.is_coord_or_above(auth.uid()));
 
 CREATE POLICY "generations_coordinator read" ON public.magic_up_generations
   FOR SELECT TO authenticated
-  USING (public.is_coord_or_above((SELECT auth.uid())));
+  USING (public.is_coord_or_above(auth.uid()));
 
 CREATE POLICY "public_shares_coordinator read" ON public.magic_up_public_shares
   FOR SELECT TO authenticated
-  USING (public.is_coord_or_above((SELECT auth.uid())));
+  USING (public.is_coord_or_above(auth.uid()));
 
 CREATE POLICY "reactions_coordinator read" ON public.magic_up_reactions
   FOR SELECT TO authenticated
-  USING (public.is_coord_or_above((SELECT auth.uid())));
+  USING (public.is_coord_or_above(auth.uid()));
 
 -- generated_mockups fica no mesmo nivel: hoje so `is_admin_or_above` abre a
 -- leitura de mockup de outro vendedor, e coordenador nao e admin.
 CREATE POLICY "generated_mockups_coordinator read" ON public.generated_mockups
   FOR SELECT TO authenticated
-  USING (public.is_coord_or_above((SELECT auth.uid())));
+  USING (public.is_coord_or_above(auth.uid()));
