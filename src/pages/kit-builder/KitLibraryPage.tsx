@@ -143,6 +143,26 @@ export async function deleteOwnKit(userId: string, id: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * L420: arquivar kit. O filtro "Arquivados" da biblioteca existia mas nada
+ * gravava `status`, então ele vinha sempre vazio e a única saída era excluir.
+ * Reativar volta como 'draft' — o status anterior ('ready') não é recuperável
+ * e 'draft' nunca promete um kit válido que não é.
+ */
+export async function setOwnKitStatus(
+  userId: string,
+  id: string,
+  status: 'archived' | 'draft',
+): Promise<void> {
+  if (!userId) throw new Error('Não autenticado');
+  const { error } = await supabase
+    .from('custom_kits')
+    .update({ status } as never)
+    .eq('id', id)
+    .eq('user_id', userId);
+  if (error) throw error;
+}
+
 export async function setOwnKitFavorite(userId: string, id: string, value: boolean): Promise<void> {
   if (!userId) throw new Error('Não autenticado');
   const { error } = await supabase
@@ -213,6 +233,18 @@ export default function KitLibraryPage() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] }),
     onError: () => toast.error('Erro ao atualizar favorito'),
+  });
+
+  const archiveMutation = useMutation({
+    mutationFn: async ({ id, archived }: { id: string; archived: boolean }) => {
+      await setOwnKitStatus(user?.id ?? '', id, archived ? 'archived' : 'draft');
+      return archived;
+    },
+    onSuccess: (archived) => {
+      queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
+      toast.success(archived ? 'Kit arquivado' : 'Kit reativado');
+    },
+    onError: () => toast.error('Erro ao arquivar kit'),
   });
 
   const duplicateMutation = useMutation({
@@ -556,6 +588,12 @@ export default function KitLibraryPage() {
                       selectable
                       selected={compareIds.includes(pinnedKit.id)}
                       onToggleSelect={() => toggleCompare(pinnedKit.id)}
+                      onToggleArchive={() =>
+                        archiveMutation.mutate({
+                          id: pinnedKit.id,
+                          archived: pinnedKit.status !== 'archived',
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -583,6 +621,9 @@ export default function KitLibraryPage() {
                       selectable
                       selected={compareIds.includes(k.id)}
                       onToggleSelect={() => toggleCompare(k.id)}
+                      onToggleArchive={() =>
+                        archiveMutation.mutate({ id: k.id, archived: k.status !== 'archived' })
+                      }
                     />
                   ))}
                 </div>
