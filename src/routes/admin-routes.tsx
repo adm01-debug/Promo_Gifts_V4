@@ -71,6 +71,7 @@ import {
   AdminNovidadesPipelinePage,
   AdminSaudeFiscalPage,
   AdminPromessasFornecedorPage,
+  AdminCategoriaRevisarPage,
 } from './lazy-pages';
 
 /**
