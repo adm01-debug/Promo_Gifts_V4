@@ -1,5 +1,5 @@
 -- 20261209110000_captura_funcoes_esteira_do_banco.sql
--- Pacote F2.0 (BSG): captura, no repositorio, do corpo ATUAL em producao de 126
+-- Pacote F2.0 (BSG): captura, no repositorio, do corpo ATUAL em producao de 124
 -- funcoes da esteira Bronze -> Prata -> Ouro que so existiam no banco (sem CREATE em
 -- migration) ou estavam com corpo diferente da ultima migration (doc 17, D5).
 --
@@ -24,6 +24,8 @@
 --   fn_import_stock_from_spot ...... PR #4480
 --   fn_spot_direct_prices_gold ..... PR #4544
 --   fn_xbz_stock_fast_sync_v3 ...... migration 20261205150000 (na main, nao aplicada)
+--   fn_request_product_deactivation . PR #4675 (versao 20261209120000)
+--   fn_spot_gold_enrich ............ PR #4661
 
 -- deactivate_products(uuid[])
 -- md5(pg_get_functiondef) em producao: 2c5a6f9c2a59354f5dcd45c597b973d8
@@ -4211,68 +4213,6 @@ END;
 $function$
 ;
 
--- fn_request_product_deactivation(uuid,text,text,text)
--- md5(pg_get_functiondef) em producao: 2806ff3226e152ba906fb787f708eefd
-CREATE OR REPLACE FUNCTION public.fn_request_product_deactivation(p_product_id uuid, p_reason text, p_reason_code text DEFAULT 'manual'::text, p_notes text DEFAULT NULL::text)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_p    products%ROWTYPE;
-  v_uid  uuid := auth.uid();
-  v_req  uuid;
-  v_name text;
-BEGIN
-  -- Validar produto
-  SELECT * INTO v_p FROM products WHERE id = p_product_id;
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object('ok', false, 'error', 'produto_nao_encontrado');
-  END IF;
-
-  IF NOT v_p.is_active THEN
-    RETURN jsonb_build_object('ok', false, 'error', 'produto_ja_inativo');
-  END IF;
-
-  -- Verificar se já existe solicitação pending para este produto
-  IF EXISTS (
-    SELECT 1 FROM product_deactivation_requests
-    WHERE product_id = p_product_id AND status = 'pending'
-  ) THEN
-    RETURN jsonb_build_object('ok', false, 'error', 'ja_existe_solicitacao_pendente',
-      'hint', 'Use fn_list_deactivation_requests() para ver pendentes');
-  END IF;
-
-  -- Nome do usuário solicitante
-  SELECT COALESCE(raw_user_meta_data->>'full_name', email)
-  INTO v_name FROM auth.users WHERE id = v_uid;
-
-  INSERT INTO product_deactivation_requests (
-    product_id, supplier_id, supplier_reference, product_name,
-    reason, reason_code, notes,
-    requested_by, requested_by_name, status
-  )
-  VALUES (
-    p_product_id, v_p.supplier_id, v_p.supplier_reference, v_p.name,
-    p_reason, p_reason_code, p_notes,
-    v_uid, COALESCE(v_name,'sistema'), 'pending'
-  )
-  RETURNING id INTO v_req;
-
-  RETURN jsonb_build_object(
-    'ok', true,
-    'request_id', v_req,
-    'product_id', p_product_id,
-    'product_name', v_p.name,
-    'supplier_reference', v_p.supplier_reference,
-    'status', 'pending',
-    'message', 'Solicitação criada. Aguarda aprovação de administrador.'
-  );
-END;
-$function$
-;
-
 -- fn_resync_all_category_counts()
 -- md5(pg_get_functiondef) em producao: 22b4cda03fcdbf83d35cdd24a18c3fb3
 CREATE OR REPLACE FUNCTION public.fn_resync_all_category_counts()
@@ -6145,72 +6085,6 @@ AS $function$
   ORDER BY raw_data->>'ProdReference'
   LIMIT p_limit OFFSET p_offset;
 $function$
-;
-
--- fn_spot_gold_enrich(uuid,text)
--- md5(pg_get_functiondef) em producao: 12a90adace45275c2c15576d1c04741a
-CREATE OR REPLACE FUNCTION public.fn_spot_gold_enrich(p_supplier_id uuid, p_parent_ref text DEFAULT NULL::text)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'extensions'
-AS $function$
-DECLARE v_tax int; v_cat int; v_seo int; v_extra int;
-BEGIN
-  PERFORM set_config('app.bulk_import_mode','true', true);
-
-  UPDATE public.products p
-  SET supplier_type=pp.supplier_type, supplier_type_code=pp.supplier_type_code,
-      supplier_subtype=pp.supplier_subtype, supplier_subtype_code=pp.supplier_subtype_code,
-      supplier_categories=pp.supplier_categories
-  FROM public.produtos_padronizacao pp
-  WHERE pp.product_id=p.id AND pp.supplier_id=p_supplier_id
-    AND (p_parent_ref IS NULL OR pp.supplier_reference=p_parent_ref);
-  GET DIAGNOSTICS v_tax = ROW_COUNT;
-
-  UPDATE public.products p
-  SET category_id = m.category_id
-  FROM public.produtos_padronizacao pp
-  JOIN public.supplier_subtype_category_map m
-    ON m.supplier_id = pp.supplier_id
-   AND lower(unaccent(m.subtype_desc)) = lower(unaccent(pp.supplier_subtype))
-  WHERE pp.product_id=p.id AND pp.supplier_id=p_supplier_id
-    AND p.category_id IS NULL AND m.category_id IS NOT NULL
-    AND (p_parent_ref IS NULL OR pp.supplier_reference=p_parent_ref);
-  GET DIAGNOSTICS v_cat = ROW_COUNT;
-
-  UPDATE public.products p
-  SET ai_title        = COALESCE(p.ai_title, nullif(pp.supplier_seo_name,'')),
-      ai_description  = COALESCE(p.ai_description, nullif(pp.supplier_seo_short_description,'')),
-      og_description  = COALESCE(p.og_description, nullif(pp.supplier_seo_short_description,'')),
-      meta_description= COALESCE(p.meta_description,
-                          CASE WHEN char_length(nullif(pp.supplier_seo_short_description,'')) BETWEEN 50 AND 170
-                               THEN pp.supplier_seo_short_description END)
-  FROM public.produtos_padronizacao pp
-  WHERE pp.product_id=p.id AND pp.supplier_id=p_supplier_id
-    AND (p_parent_ref IS NULL OR pp.supplier_reference=p_parent_ref)
-    AND (pp.supplier_seo_name IS NOT NULL OR pp.supplier_seo_short_description IS NOT NULL);
-  GET DIAGNOSTICS v_seo = ROW_COUNT;
-
-  UPDATE public.products p
-  SET certificates        = COALESCE(pp.certificates, p.certificates),
-      certificate_files   = COALESCE(pp.certificate_files, p.certificate_files),
-      related_references  = COALESCE(pp.related_references, p.related_references),
-      is_seasonal         = COALESCE(pp.is_seasonal, p.is_seasonal),
-      pvc_free            = COALESCE(pp.pvc_free, p.pvc_free),
-      is_stockout         = COALESCE(pp.is_stockout, p.is_stockout),
-      is_new              = COALESCE(pp.is_new, p.is_new),
-      is_textil           = COALESCE(pp.is_textil, p.is_textil),
-      is_online_exclusive = COALESCE(pp.is_online_exclusive, p.is_online_exclusive),
-      has_colors          = COALESCE(pp.has_colors, p.has_colors),
-      has_sizes           = COALESCE(pp.has_sizes, p.has_sizes)
-  FROM public.produtos_padronizacao pp
-  WHERE pp.product_id=p.id AND pp.supplier_id=p_supplier_id
-    AND (p_parent_ref IS NULL OR pp.supplier_reference=p_parent_ref);
-  GET DIAGNOSTICS v_extra = ROW_COUNT;
-
-  RETURN jsonb_build_object('taxonomia_gold',v_tax,'categorias_por_subtype',v_cat,'seo_atualizados',v_seo,'extras_atualizados',v_extra);
-END $function$
 ;
 
 -- fn_spot_link_video(uuid,text,text,text,text,text,integer)
