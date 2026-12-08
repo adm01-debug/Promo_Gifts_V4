@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(schema-snapshot): snapshot semanal 2026-W50 (run 48103787558) (#4648)",
    "Validade da proposta fica em 7 dias em todo o sistema (não cai mais para 30 nem 15) (#4537)",
    "fix(quotes): orçamento chega ao Promo Champions com itens e vira pedido (#4529)",
    "docs(migrations-log): recibo E15 — aplicação de 20261130011644 (#4626)",
-   "fix(ci): gate de quote RPC volta a aceitar o contrato que esta em producao (#4597)",
-   "fix(ci): baseline de policies acompanha a correcao de isolamento por organizacao (#4599)"
+   "fix(ci): gate de quote RPC volta a aceitar o contrato que esta em producao (#4597)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

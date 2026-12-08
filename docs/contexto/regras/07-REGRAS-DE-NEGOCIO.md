@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a2e582d3cb` · branch `main` · 2026-12-08 17:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `72837826ba` · branch `main` · 2026-12-08 17:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -490,8 +490,8 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `saved_filters` | saved_filters_update | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
 | `secret_rotation_log` | secret_rotation_log_dev_select | SELECT | public | permissive | `"public"."is_dev"()` |  |
 | `secret_rotation_log` | secret_rotation_log_service_insert | INSERT | public | permissive |  | `false` |
-| `supplier_materials` | sm_select | SELECT | public | permissive | `("supplier_id" IN ( SELECT "suppliers"."id" FROM "public"."suppliers" WHERE ("suppliers"."organization_id" IN ( SELECT "suppliers"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))))` |  |
-| `supplier_attribute_definitions` | supplier_attribute_definitions_select_policy | SELECT | public | permissive | `("organization_id" IN ( SELECT "supplier_attribute_definitions"."organization_id" FROM "public"."profiles" WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))))` |  |
+| `supplier_materials` | sm_select | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."suppliers" "s" WHERE (("s"."id" = "supplier_materials"."supplier_id") AND "public"."user_belongs_to_org"("s"."organization_id"))))` |  |
+| `supplier_attribute_definitions` | supplier_attribute_definitions_select_policy | SELECT | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
 | `suppliers` | suppliers_delete | DELETE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` |  |
 | `suppliers` | suppliers_insert | INSERT | public | permissive |  | `"public"."is_org_owner_or_admin"("organization_id")` |
 | `suppliers` | suppliers_update | UPDATE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` | `"public"."is_org_owner_or_admin"("organization_id")` |

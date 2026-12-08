@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a2e582d3cb4bf4e07117f3d05bb7829d52c8b4c3",
+  "commit": "72837826ba66971fc4449effa92a02adea70f022",
   "branch": "main",
-  "data_commit": "2026-12-08T17:15:43Z",
+  "data_commit": "2026-12-08T14:20:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "7283782",
+    "data": "2026-12-08",
+    "assunto": "chore(schema-snapshot): snapshot semanal 2026-W50 (run 48103787558) (#4648)"
+   },
    {
     "sha": "a2e582d",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "16eb605",
     "data": "2026-12-06",
     "assunto": "feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)"
-   },
-   {
-    "sha": "b74ae1e",
-    "data": "2026-12-06",
-    "assunto": "feat(bi): inteligencia comercial exibe top clientes e faturamento por segmento (#4483)"
    }
   ],
-  "arquivos_mudados_7d": 392,
+  "arquivos_mudados_7d": 399,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -219,19 +219,19 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 234
+    "commits": 233
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 60
+    "commits": 61
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11680,
+  "arquivos_total": 11682,
   "arquivos_codigo": 5851,
   "linhas_codigo": 1108383,
   "rotas": 146,
