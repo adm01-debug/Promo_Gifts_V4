@@ -13,7 +13,7 @@
  * de markup nunca é exibido — apenas o seu efeito nos preços — conforme
  * `quoteTypes.ts` ("NUNCA exposto ao cliente").
  */
-import { round2 } from './quoteHelpers';
+import { roundMoney } from '@/lib/money';
 import type { QuoteItem } from './quoteTypes';
 
 /** Mesmo teto usado em quoteHelpers.calculateQuoteTotals / clampMarkup. */
@@ -39,13 +39,13 @@ export function applyNegotiationMarkup(
   if (factor === 1) return items;
   return items.map((item) => ({
     ...item,
-    unit_price: round2((item.unit_price || 0) * factor),
-    subtotal: typeof item.subtotal === 'number' ? round2(item.subtotal * factor) : item.subtotal,
+    unit_price: roundMoney((item.unit_price || 0) * factor),
+    subtotal: typeof item.subtotal === 'number' ? roundMoney(item.subtotal * factor) : item.subtotal,
     personalizations: item.personalizations?.map((p) => ({
       ...p,
-      setup_cost: typeof p.setup_cost === 'number' ? round2(p.setup_cost * factor) : p.setup_cost,
-      unit_cost: typeof p.unit_cost === 'number' ? round2(p.unit_cost * factor) : p.unit_cost,
-      total_cost: typeof p.total_cost === 'number' ? round2(p.total_cost * factor) : p.total_cost,
+      setup_cost: typeof p.setup_cost === 'number' ? roundMoney(p.setup_cost * factor) : p.setup_cost,
+      unit_cost: typeof p.unit_cost === 'number' ? roundMoney(p.unit_cost * factor) : p.unit_cost,
+      total_cost: typeof p.total_cost === 'number' ? roundMoney(p.total_cost * factor) : p.total_cost,
     })),
   }));
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 import { calculateQuoteTotals, round2 } from '@/hooks/quotes/quoteHelpers';
-import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
+import type { QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes/quoteTypes';
 
 /**
  * Etapa 103 (ACH-091) — os quatro "totais da cotacao".
@@ -30,7 +30,7 @@ const items: QuoteItem[] = [
 ];
 
 describe('ACH-091 — markup por linha x markup sobre o agregado (etapa 103)', () => {
-  it.fails('a soma das linhas com markup fecha com o subtotal persistido', () => {
+  it('a soma das linhas com markup fecha com o subtotal persistido', () => {
     const lineSum = applyNegotiationMarkup(items, MARKUP).reduce(
       (sum, item) => sum + round2(item.unit_price * item.quantity),
       0,
@@ -42,5 +42,35 @@ describe('ACH-091 — markup por linha x markup sobre o agregado (etapa 103)', (
       somaDasLinhas: subtotal,
       subtotalPersistido: subtotal,
     });
+  });
+  it('sem markup o subtotal persistido é o custo real dos itens', () => {
+    const { subtotal, realSubtotal } = calculateQuoteTotals(
+      { negotiation_markup_percent: 0 },
+      items,
+    );
+
+    expect(subtotal).toBe(realSubtotal);
+    expect(subtotal).toBe(7.07);
+  });
+
+  it('arredonda a personalização ao centavo antes de somar', () => {
+    const withPersonalization: QuoteItem[] = [
+      {
+        product_id: 'p-ach-091-pers',
+        product_name: 'Gravação 0,335',
+        quantity: 1,
+        unit_price: 0,
+        personalizations: [{ total_cost: 0.335 } as QuoteItemPersonalization],
+      },
+    ];
+
+    const marked = applyNegotiationMarkup(withPersonalization, MARKUP);
+    const { subtotal } = calculateQuoteTotals(
+      { negotiation_markup_percent: MARKUP },
+      withPersonalization,
+    );
+
+    expect(marked[0].personalizations?.[0].total_cost).toBe(0.38);
+    expect(subtotal).toBe(0.38);
   });
 });

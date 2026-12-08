@@ -2,6 +2,7 @@
  * quoteHelpers — Cálculos e payloads reutilizáveis de orçamentos
  */
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
+import { roundMoney, sumMoney } from '@/lib/money';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 
 /**
@@ -85,7 +86,22 @@ export function calculateQuoteTotals(quote: Partial<Quote>, items: QuoteItem[]) 
   }
   const markup = Math.max(0, rawMarkup);
 
-  const subtotal = markup > 0 ? round2(realSubtotal * (1 + markup / 100)) : realSubtotal;
+  // ACH-091 (L659): o caminho agregado precisa somar as MESMAS linhas que o
+  // cliente vê (unit_price com markup arredondado, × quantidade), em centavos.
+  // `round2(realSubtotal * fator)` divergia em centavos (1,01×7 @13% → 7,99
+  // contra 7,98 nas linhas) e a proposta impressa não fechava com o subtotal.
+  const markupFactor = 1 + markup / 100;
+  const markedLineTotal = (item: QuoteItem): number => {
+    const unit = roundMoney((item.unit_price || 0) * markupFactor);
+    const base = unit * item.quantity;
+    const pers = (item.personalizations || []).reduce(
+      (pSum, p) => pSum + roundMoney((p.total_cost || 0) * markupFactor),
+      0,
+    );
+    return base + pers;
+  };
+
+  const subtotal = markup > 0 ? sumMoney(items.map(markedLineTotal)) : realSubtotal;
 
   const discountAmount = quote.discount_percent
     ? round2(subtotal * (quote.discount_percent / 100))
