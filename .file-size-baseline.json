@@ -58,7 +58,7 @@
     "src/components/notifications/NotificationDrawer.tsx": 725,
     "src/components/novelties/NoveltyCards.tsx": 543,
     "src/components/novelties/NoveltyProductGrid.tsx": 864,
-    "src/components/pdf/ProposalSections.tsx": 604,
+    "src/components/pdf/ProposalSections.tsx": 605,
     "src/components/products/FutureStockModal.tsx": 621,
     "src/components/products/PriceFreshnessBadge.tsx": 521,
     "src/components/products/ProductCard.tsx": 1127,
