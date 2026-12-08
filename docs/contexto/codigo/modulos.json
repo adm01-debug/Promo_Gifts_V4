@@ -8567,7 +8567,7 @@
    "modulo": "components/kit-builder",
    "arquivos": 50,
    "testes": 2,
-   "linhas": 10736,
+   "linhas": 10737,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9060,6 +9060,7 @@
     "lib/edge",
     "lib/freight",
     "lib/kit-builder",
+    "lib/quotes",
     "lib/security",
     "stores",
     "types"
@@ -12466,7 +12467,7 @@
    "modulo": "components/pdf",
    "arquivos": 14,
    "testes": 18,
-   "linhas": 2805,
+   "linhas": 2803,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14036,7 +14037,7 @@
    "modulo": "components/quotes",
    "arquivos": 64,
    "testes": 41,
-   "linhas": 13636,
+   "linhas": 13643,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -22182,8 +22183,8 @@
   {
    "modulo": "hooks/quotes",
    "arquivos": 30,
-   "testes": 23,
-   "linhas": 5920,
+   "testes": 24,
+   "linhas": 5923,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -26939,9 +26940,9 @@
   },
   {
    "modulo": "lib/quotes",
-   "arquivos": 11,
+   "arquivos": 12,
    "testes": 12,
-   "linhas": 1443,
+   "linhas": 1459,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -27387,6 +27388,7 @@
    },
    "importado_por_outros_modulos": [
     "components/admin",
+    "components/kit-builder",
     "components/pdf",
     "components/quotes",
     "hooks/quotes",
@@ -27404,6 +27406,7 @@
     "types"
    ],
    "pacotes_externos": [
+    "date-fns",
     "jspdf",
     "zod"
    ]

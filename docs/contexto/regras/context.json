@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "79045ebec4042c1b4019b95d474454ec1b56a04c",
+  "sha": "a2e582d3cb4bf4e07117f3d05bb7829d52c8b4c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-08 16:58 UTC",
-  "files_total": 11610,
-  "code_files": 9502,
-  "code_lines": 1350651
+  "generated_at": "2026-12-08 17:17 UTC",
+  "files_total": 11612,
+  "code_files": 9504,
+  "code_lines": 1350727
  },
  "version": "1.3.2",
- "facts_hash": "fd1bfea2a2592a31",
+ "facts_hash": "81a62d82f80f734c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,7 +1157,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3654,
-   ".ts": 3267,
+   ".ts": 3269,
    ".tsx": 2090,
    ".mjs": 471,
    ".py": 19,
@@ -150014,7 +150014,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 297
+    "deps_count": 298
    },
    {
     "path": "",
@@ -150160,7 +150160,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 252
+    "deps_count": 253
    },
    {
     "path": "",
@@ -150908,7 +150908,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 250
+    "deps_count": 251
    },
    {
     "path": "*",
@@ -151533,7 +151533,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 262
+    "deps_count": 263
    },
    {
     "path": "/dropbox",
@@ -152173,7 +152173,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 219
+    "deps_count": 220
    },
    {
     "path": "/orcamentos/dashboard",
@@ -152263,7 +152263,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 166
+    "deps_count": 167
    },
    {
     "path": "/orcamentos/novo",
@@ -152323,7 +152323,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 307
+    "deps_count": 308
    },
    {
     "path": "/orcamentos/templates",
@@ -152366,7 +152366,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 147
+    "deps_count": 148
    },
    {
     "path": "/promoflix-playground",
@@ -162309,7 +162309,7 @@
   {
    "module": "src/components",
    "files": 1531,
-   "lines": 299126,
+   "lines": 299132,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162672,8 +162672,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 550,
-   "lines": 98996,
+   "files": 551,
+   "lines": 99050,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -162973,8 +162973,8 @@
   },
   {
    "module": "src/lib",
-   "files": 454,
-   "lines": 71421,
+   "files": 455,
+   "lines": 71437,
    "tables": [
     "...",
     "categories",
@@ -188848,6 +188848,10 @@
    {
     "file": "src/lib/quotes/templateTotal.ts",
     "text": "* Texto que a tela mostra quando o total não pode ser calculado. */"
+   },
+   {
+    "file": "src/lib/quotes/validity.ts",
+    "text": "* Data de vencimento padrão (`yyyy-MM-dd`) contada a partir de `from`. */"
    },
    {
     "file": "src/lib/rbac/route-matrix.ts",
@@ -214998,6 +215002,11 @@
     "value": "'Valor indisponível'"
    },
    {
+    "file": "src/lib/quotes/validity.ts",
+    "name": "DEFAULT_QUOTE_VALIDITY_DAYS",
+    "value": "7"
+   },
+   {
     "file": "src/lib/security/blockedAccess.ts",
     "name": "BLOCKED_ACCESS_ALL_REASONS",
     "value": "'todos'"
@@ -231213,7 +231222,7 @@
     "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
     "name": "applyLoadedQuote",
     "params": "quote: Quote, s: LoadedQuoteSetters",
-    "body": "s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || format(addDays(new Date(), 30), 'yyyy-MM-dd')); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.clie …"
+    "body": "s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || defaultQuoteValidUntil()); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.client_name, email: quote …"
    },
    {
     "file": "src/hooks/quotes/useQuotes.ts",
@@ -234560,18 +234569,6 @@
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
     "line": "(new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),"
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
-    "line": "s.setValidUntil(quote.valid_until || format(addDays(new Date(), 30), 'yyyy-MM-dd'));"
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteBuilderState.ts",
-    "line": "const [validUntil, setValidUntil] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));"
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteBuilderState.ts",
-    "line": "setValidUntil(format(addDays(new Date(), 7), 'yyyy-MM-dd'));"
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.ts",
@@ -266468,6 +266465,22 @@
    {
     "file": "src/hooks/quotes/__tests__/quoteMarkup.test.ts",
     "name": "handles items without personalizations"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
+    "name": "validade padrão da proposta (RN-05)"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
+    "name": "é de 7 dias"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
+    "name": "orçamento carregado sem data mostra 7 dias, não 30"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
+    "name": "orçamento com data salva mantém a data do banco"
    },
    {
     "file": "src/hooks/quotes/__tests__/quoteVariant.contract.test.ts",
@@ -484451,7 +484464,7 @@
   },
   "src/components/kit-builder/KitPresentablePreview.tsx": {
    "path": "src/components/kit-builder/KitPresentablePreview.tsx",
-   "lines": 215,
+   "lines": 216,
    "exports": [
     "function KitPresentablePreview"
    ]
@@ -488415,7 +488428,7 @@
   },
   "src/components/pdf/proposal/ProposalNotes.tsx": {
    "path": "src/components/pdf/proposal/ProposalNotes.tsx",
-   "lines": 188,
+   "lines": 186,
    "exports": [
     "function ProposalNotes"
    ]
@@ -492518,7 +492531,7 @@
   },
   "src/components/quotes/QuoteTemplateForm.tsx": {
    "path": "src/components/quotes/QuoteTemplateForm.tsx",
-   "lines": 301,
+   "lines": 308,
    "exports": [
     "function QuoteTemplateForm"
    ],
@@ -509716,7 +509729,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.helpers.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
-   "lines": 585,
+   "lines": 586,
    "exports": [
     "function syncValidityDaysFromDate",
     "interface Product",
@@ -509801,12 +509814,11 @@
     {
      "name": "applyLoadedQuote",
      "params": "quote: Quote, s: LoadedQuoteSetters",
-     "body": "s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || format(addDays(new Date(), 30), 'yyyy-MM-dd')); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.clie …"
+     "body": "s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || defaultQuoteValidUntil()); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.client_name, email: quote …"
     }
    ],
    "temporal": [
-    "(new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),",
-    "s.setValidUntil(quote.valid_until || format(addDays(new Date(), 30), 'yyyy-MM-dd'));"
+    "(new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),"
    ]
   },
   "src/hooks/quotes/useQuoteBuilderState.test.tsx": {
@@ -509823,7 +509835,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "lines": 1097,
+   "lines": 1098,
    "exports": [
     "function useQuoteBuilderState"
    ],
@@ -509905,8 +509917,6 @@
     "useQuoteBuilderState"
    ],
    "temporal": [
-    "const [validUntil, setValidUntil] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));",
-    "setValidUntil(format(addDays(new Date(), 7), 'yyyy-MM-dd'));",
     "staleTime: 5 * 60 * 1000,"
    ],
    "side_effects": [
@@ -510075,7 +510085,7 @@
   },
   "src/hooks/quotes/useQuoteTemplates.ts": {
    "path": "src/hooks/quotes/useQuoteTemplates.ts",
-   "lines": 484,
+   "lines": 485,
    "exports": [
     "function useQuoteTemplates"
    ],
@@ -510557,6 +510567,18 @@
     "keeps the displayed subtotal consistent with the persisted (marked-up) subtotal",
     "does not mutate the input items",
     "handles items without personalizations"
+   ]
+  },
+  "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts": {
+   "path": "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
+   "lines": 51,
+   "is_test": true,
+   "doc": "RB-034 / RN-05 — a proposta vale 7 dias. Orçamento carregado sem data não pode cair para 30 dias, e o padrão vem de uma constante só.",
+   "tests": [
+    "validade padrão da proposta (RN-05)",
+    "é de 7 dias",
+    "orçamento carregado sem data mostra 7 dias, não 30",
+    "orçamento com data salva mantém a data do banco"
    ]
   },
   "src/hooks/quotes/__tests__/quoteVariant.contract.test.ts": {
@@ -523474,6 +523496,24 @@
      "body": "const itens = Array.isArray(template.items) ? template.items : []; if (itens.some((item) => !itemTemplateEhCalculavel(item))) return null; const itemsTotal = itens.reduce((sum, item) => { const personalizationCost = item.personalizations?.reduce( (pSum, p) => pSum + (numeroUsavel(p.unitCost) ? p.unitCost : 0) * item.quantity + (numeroUsavel(p.setupCost) ? p.setupCost : 0), 0, ) ?? 0; return sum + item.quantity * item.unitPrice + personalizationCost; }, 0); const percentual = numeroUsavel(templat …"
     }
    ]
+  },
+  "src/lib/quotes/validity.ts": {
+   "path": "src/lib/quotes/validity.ts",
+   "lines": 16,
+   "exports": [
+    "const DEFAULT_QUOTE_VALIDITY_DAYS",
+    "function defaultQuoteValidUntil"
+   ],
+   "params": [
+    {
+     "name": "DEFAULT_QUOTE_VALIDITY_DAYS",
+     "value": "7"
+    }
+   ],
+   "rule_comments": [
+    "* Data de vencimento padrão (`yyyy-MM-dd`) contada a partir de `from`. */"
+   ],
+   "doc": "Validade padrão da proposta comercial — fonte única (RN-05: 7 dias). Vencida, o vendedor reemite com o preço atualizado. Todo ponto que precisa de um padrão (orçamento novo, orçamento carregado sem data, modelo de orçamento, kit, PDF) lê daqui em vez de repetir o número."
   },
   "src/lib/quotes/__tests__/applyTemplateToQuote.test.ts": {
    "path": "src/lib/quotes/__tests__/applyTemplateToQuote.test.ts",
@@ -594501,10 +594541,27 @@
   }
  },
  "git": {
-  "sha": "79045ebec4042c1b4019b95d474454ec1b56a04c",
+  "sha": "a2e582d3cb4bf4e07117f3d05bb7829d52c8b4c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "a2e582d",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "Validade da proposta fica em 7 dias em todo o sistema (não cai mais para 30 nem 15) (#4537)",
+    "files": [
+     ".file-size-baseline.json",
+     "src/components/kit-builder/KitPresentablePreview.tsx",
+     "src/components/pdf/proposal/ProposalNotes.tsx",
+     "src/components/quotes/QuoteTemplateForm.tsx",
+     "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
+     "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
+     "src/hooks/quotes/useQuoteBuilderState.ts",
+     "src/hooks/quotes/useQuoteTemplates.ts",
+     "src/lib/quotes/validity.ts"
+    ]
+   },
    {
     "sha": "79045eb",
     "date": "2026-12-08",
@@ -594848,25 +594905,16 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "ab30f58",
-    "date": "2026-12-05",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261205130000 (#4481)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    9
    ],
    [
     ".file-size-baseline.json",
-    7
+    8
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -594909,35 +594957,35 @@
     2
    ],
    [
-    "docs/ci/SEGREDOS.md",
+    "src/components/kit-builder/KitPresentablePreview.tsx",
     1
    ],
    [
-    "supabase/functions/quote-sync-promo-champions/index.test.ts",
+    "src/components/pdf/proposal/ProposalNotes.tsx",
     1
    ],
    [
-    "supabase/functions/quote-sync-promo-champions/index.ts",
+    "src/components/quotes/QuoteTemplateForm.tsx",
     1
    ],
    [
-    "scripts/check-quote-rpc-canonical-readiness.mjs",
+    "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
     1
    ],
    [
-    "tests/fixtures/quote-rpc-readiness-hardened.json",
+    "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
     1
    ],
    [
-    "src/components/filters/FilterPanel.tsx",
+    "src/hooks/quotes/useQuoteBuilderState.ts",
     1
    ],
    [
-    "src/hooks/products/__tests__/useCatalogFiltering.test.ts",
+    "src/hooks/quotes/useQuoteTemplates.ts",
     1
    ],
    [
-    "src/hooks/products/__tests__/useProductsByTechnique.test.tsx",
+    "src/lib/quotes/validity.ts",
     1
    ]
   ]

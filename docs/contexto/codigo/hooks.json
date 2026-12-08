@@ -12797,7 +12797,7 @@
    "hooks_exportados": [
     "useQuoteBuilderSteps"
    ],
-   "linhas": 585,
+   "linhas": 586,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -12813,14 +12813,14 @@
     "src/hooks/quotes/useQuoteBuilderState.ts",
     "src/pages/freight/FreightSimulatorPage.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
    "hooks_exportados": [
     "useQuoteBuilderState"
    ],
-   "linhas": 1097,
+   "linhas": 1098,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quotes"
@@ -13015,7 +13015,7 @@
    "hooks_exportados": [
     "useQuoteTemplates"
    ],
-   "linhas": 484,
+   "linhas": 485,
    "dominio": "hooks/quotes",
    "tabelas": [
     "profiles",

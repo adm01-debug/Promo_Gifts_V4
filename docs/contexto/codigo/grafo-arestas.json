@@ -6938,7 +6938,8 @@
    "src/components/ui/card.tsx",
    "src/components/ui/separator.tsx",
    "src/lib/kit-builder/index.ts",
-   "src/lib/kit-builder/pricing-availability.ts"
+   "src/lib/kit-builder/pricing-availability.ts",
+   "src/lib/quotes/validity.ts"
   ],
   "src/components/kit-builder/KitShortcutsDialog.tsx": [
    "src/components/ui/dialog.tsx"
@@ -7959,7 +7960,8 @@
    "src/components/pdf/proposal/LogoWithTransparentBg.tsx"
   ],
   "src/components/pdf/proposal/ProposalNotes.tsx": [
-   "src/components/pdf/ProposalHtmlTemplate.tsx"
+   "src/components/pdf/ProposalHtmlTemplate.tsx",
+   "src/lib/quotes/validity.ts"
   ],
   "src/components/pdf/proposal/ProposalProductTable.tsx": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",
@@ -9368,7 +9370,8 @@
    "src/components/ui/switch.tsx",
    "src/components/ui/textarea.tsx",
    "src/hooks/quotes/useQuoteTemplates.ts",
-   "src/lib/quotes/templateTotal.ts"
+   "src/lib/quotes/templateTotal.ts",
+   "src/lib/quotes/validity.ts"
   ],
   "src/components/quotes/QuoteTemplateSelector.tsx": [
    "src/components/quotes/QuoteTemplatesList.tsx",
@@ -12027,6 +12030,7 @@
    "src/lib/external-db/index.ts",
    "src/lib/freight/index.ts",
    "src/lib/logger.ts",
+   "src/lib/quotes/validity.ts",
    "src/lib/validations/index.ts",
    "src/utils/product-search.ts"
   ],
@@ -12049,6 +12053,7 @@
    "src/lib/quote-status-config.ts",
    "src/lib/quotes/applyRestoredDraft.ts",
    "src/lib/quotes/quoteDraftRecovery.ts",
+   "src/lib/quotes/validity.ts",
    "src/lib/security/sanitize-error.ts",
    "src/lib/telemetry/quoteHandoffTelemetry.ts",
    "src/lib/validations/index.ts",
@@ -12089,7 +12094,8 @@
    "src/hooks/ui/index.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
-   "src/lib/logger.ts"
+   "src/lib/logger.ts",
+   "src/lib/quotes/validity.ts"
   ],
   "src/hooks/quotes/useQuoteVersions.ts": [
    "src/contexts/AuthContext.tsx",

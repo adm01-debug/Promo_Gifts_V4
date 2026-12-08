@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2803,
+ "total": 2804,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2025
+  "unit": 2026
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 840
+   "arquivos": 841
   },
   {
    "padrao": "e2e/",
@@ -9652,6 +9652,17 @@
     "src/hooks/quotes/quoteTypes.ts"
    ],
    "casos": 9
+  },
+  {
+   "arquivo": "src/hooks/quotes/__tests__/quoteValidityDefault.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/hooks/quotes/quoteTypes.ts",
+    "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
+    "src/lib/quotes/validity.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/quotes/__tests__/quoteVariant.contract.test.ts",
@@ -24670,11 +24681,11 @@
   "src/hooks/quotes/quoteHelpers.ts": 10,
   "src/hooks/quotes/quoteMarkup.ts": 2,
   "src/hooks/quotes/quoteTemplateItemGuard.ts": 1,
-  "src/hooks/quotes/quoteTypes.ts": 17,
+  "src/hooks/quotes/quoteTypes.ts": 18,
   "src/hooks/quotes/restoredDraftBase.ts": 2,
   "src/hooks/quotes/useAutoSaveQuote.ts": 8,
   "src/hooks/quotes/useDiscountApproval.ts": 3,
-  "src/hooks/quotes/useQuoteBuilderState.helpers.ts": 2,
+  "src/hooks/quotes/useQuoteBuilderState.helpers.ts": 3,
   "src/hooks/quotes/useQuoteBuilderState.ts": 11,
   "src/hooks/quotes/useQuoteConcurrencyGuard.ts": 1,
   "src/hooks/quotes/useQuoteFunnel.ts": 1,
@@ -24892,6 +24903,7 @@
   "src/lib/quotes/quoteDraftRecovery.ts": 2,
   "src/lib/quotes/status-transition.ts": 1,
   "src/lib/quotes/templateTotal.ts": 1,
+  "src/lib/quotes/validity.ts": 1,
   "src/lib/roles.ts": 1,
   "src/lib/security/anonAccessAudit.ts": 2,
   "src/lib/security/anonExposure.ts": 2,

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "79045ebec4042c1b4019b95d474454ec1b56a04c",
+  "commit": "a2e582d3cb4bf4e07117f3d05bb7829d52c8b4c3",
   "branch": "main",
-  "data_commit": "2026-12-08T16:30:35Z",
+  "data_commit": "2026-12-08T17:15:43Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "a2e582d",
+    "data": "2026-12-08",
+    "assunto": "Validade da proposta fica em 7 dias em todo o sistema (não cai mais para 30 nem 15) (#4537)"
+   },
    {
     "sha": "79045eb",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "b74ae1e",
     "data": "2026-12-06",
     "assunto": "feat(bi): inteligencia comercial exibe top clientes e faturamento por segmento (#4483)"
-   },
-   {
-    "sha": "1d26539",
-    "data": "2026-12-05",
-    "assunto": "fix(db): baselines registram crons e policy da coleta SPOT ja aplicados (#4482)"
    }
   ],
-  "arquivos_mudados_7d": 385,
+  "arquivos_mudados_7d": 392,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 122
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 112
+    "mudancas": 113
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 123
+    "mudancas": 122
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 233
+    "commits": 234
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 61
+    "commits": 60
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11678,
-  "arquivos_codigo": 5849,
-  "linhas_codigo": 1108307,
+  "arquivos_total": 11680,
+  "arquivos_codigo": 5851,
+  "linhas_codigo": 1108383,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 539,
   "migrations": 3199,
   "cron_jobs": 124,
-  "testes": 2803,
+  "testes": 2804,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1585
@@ -1980,7 +1980,7 @@
   },
   "src/components": {
    "arquivos": 1531,
-   "linhas": 299127
+   "linhas": 299133
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,16 +2003,16 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 550,
-   "linhas": 98996
+   "arquivos": 551,
+   "linhas": 99050
   },
   "src/integrations": {
    "arquivos": 11,
    "linhas": 66760
   },
   "src/lib": {
-   "arquivos": 453,
-   "linhas": 71411
+   "arquivos": 454,
+   "linhas": 71427
   },
   "src/logic": {
    "arquivos": 4,
@@ -2414,7 +2414,7 @@
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "linhas": 1097
+   "linhas": 1098
   },
   {
    "arquivo": "supabase/functions/crm-db-bridge/index.ts",

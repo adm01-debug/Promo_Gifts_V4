@@ -11060,7 +11060,7 @@
     "KitPresentablePreview"
    ],
    "export_default": null,
-   "linhas": 215,
+   "linhas": 216,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -12950,7 +12950,7 @@
     "ProposalNotes"
    ],
    "export_default": null,
-   "linhas": 188,
+   "linhas": 186,
    "dominio": "components/pdf",
    "hooks_locais": [],
    "tabelas": [],
@@ -15586,7 +15586,7 @@
     "QuoteTemplateForm"
    ],
    "export_default": null,
-   "linhas": 301,
+   "linhas": 308,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useQuoteTemplates"
