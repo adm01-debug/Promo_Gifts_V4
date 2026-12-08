@@ -1,19 +1,20 @@
--- Migration: 20261208180000_asia_desativa_copias_pp
+-- Migration: 20261208180000_asia_pede_desativacao_copias_pp
 -- Rollback: supabase/rollbacks/20261208180000_rollback.sql
 --
 -- A carga diaria da Asia (API oficial) grava o produto-pai (SKU terminado em P, ex. CH7005P) como se
 -- fosse variacao; fn_derive_parent_ref acrescenta outro P e a esteira cria um segundo produto
--- "CH7005PP" com uma variante falsa sem cor e estoque 0, ao lado do produto real "CH7005P".
+-- "CH7005PP" com uma variante falsa sem cor, ao lado do produto real "CH7005P".
 -- Analise de 08/12/2026 (cada um conferido): 175 dos 202 produtos "PP" sao copias; 27 sao o unico
 -- cadastro do produto e ficam. Decisao do dono em 08/12/2026.
 --
 -- Esta migration:
 -- - leva para o produto real, so quando ele esta vazio: descricao (9) e embalagem do fornecedor (13);
--- - desativa 173 copias (nada e apagado: apagar quebraria 723 tecnicas de gravacao e a carga
---   recriaria o produto ativo). A trava de is_active do gatilho fn_products_capture_manual_edits impede
---   que a carga as reative.
--- - Fica de fora: KC0124PP (esta num orcamento pendente; editar orcamento exige produto ativo) e
---   MC700PP (o produto real MC700P foi desativado por auditoria; reativar e decisao do dono).
+-- - cria o pedido de desativacao (pendente) das copias, para aprovacao humana em /admin/descontinuados;
+--   nada e desativado nem apagado aqui (apagar quebraria 723 tecnicas de gravacao).
+-- - Fica de fora: KC0124PP (esta num orcamento pendente; editar orcamento exige produto ativo),
+--   MC700PP e BAC005PP (o produto real foi desativado pela auditoria automatica de jun/2026; a copia e o
+--   unico anuncio do produto no site, e produto sem estoque continua no site - regra do dono).
+-- Estoque nao e criterio: so sai a copia que tem o produto real ativo ao lado.
 -- - Materiais que so a copia tem (116) NAO sao levados: parte e excesso da extracao; revisao a parte.
 -- A correcao da carga (abrir as variacoes do pai) vem em PR propria.
 
@@ -21,7 +22,6 @@ CREATE TEMP TABLE _pp (copia_id uuid PRIMARY KEY, copia_sku text, real_id uuid, 
 INSERT INTO _pp VALUES
   ('f7988616-dddf-4245-bee3-9b53823fd566'::uuid, 'BAC003PP', '79b46ff1-c71e-42af-86ab-a871346d4f47'::uuid, 'BAC003P'),
   ('809b99aa-9906-407e-ab3f-224086019510'::uuid, 'BAC004PP', 'd71013f4-2866-49c5-9c8d-bb96e169f185'::uuid, 'BAC004P'),
-  ('4891e22c-833a-4397-9a36-9ee973a10780'::uuid, 'BAC005PP', '82f9a138-7f14-4190-bdee-f960317b2fc5'::uuid, 'BAC005P'),
   ('36b94d58-4a3e-4d42-8ced-83d2d900feae'::uuid, 'BAC007PP', '49396808-0269-4e34-8a0b-866f1fb0b666'::uuid, 'BAC007P'),
   ('616bad12-471a-4888-a33d-7d73ada55f7e'::uuid, 'BAC009PP', 'a364f7f7-a5d2-47f5-837a-66b411774e3a'::uuid, 'BAC009P'),
   ('946d59b7-3714-4630-9190-a723fea84442'::uuid, 'BAC010PP', 'e91c612e-0302-41b7-8564-c606a492bdac'::uuid, 'BAC010P'),
@@ -196,7 +196,8 @@ INSERT INTO _pp VALUES
 CREATE TEMP TABLE _pp_alvo ON COMMIT DROP AS
 SELECT x.* FROM _pp x
   JOIN public.products c ON c.id = x.copia_id AND c.sku = x.copia_sku AND c.is_active AND c.deleted_at IS NULL
-  JOIN public.products r ON r.id = x.real_id AND r.sku = x.real_sku AND r.deleted_at IS NULL;
+  JOIN public.products r ON r.id = x.real_id AND r.sku = x.real_sku AND r.deleted_at IS NULL
+                        AND r.is_active;  -- o produto continua no site pelo anuncio real
 
 -- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
 CREATE TABLE public._bkp_asia_pp_20261208 AS
@@ -220,7 +221,7 @@ BEGIN
 END $$;
 -- Sem policy de proposito: copia de seguranca so para o rollback (service_role/postgres).
 COMMENT ON TABLE public._bkp_asia_pp_20261208 IS
-  'Estado das copias PP da Asia e dos produtos reais antes da 20261208180000 (rollback). Sem acesso pelo app.';
+  'Descricao/embalagem dos produtos reais da Asia antes da 20261208180000 (rollback). Sem acesso pelo app.';
 
 -- 1. Descricao: so quando o produto real esta sem
 UPDATE public.products r
@@ -238,26 +239,33 @@ UPDATE public.products r
    AND coalesce(r.description_packaging_info->>'packing_raw', '') = ''
    AND c.description_packaging_info->>'packing_raw' IS NOT NULL;
 
--- 3. Desativa as copias. fn_block_unauthorized_product_deactivation exige aprovacao e libera uma
---    desativacao por vez (app.deactivation_approved volta a false apos cada uma): aprovacao do dono
---    em 08/12/2026, uma copia por vez.
-DO $$
-DECLARE x record;
-BEGIN
-  FOR x IN SELECT copia_id FROM _pp_alvo LOOP
-    PERFORM set_config('app.deactivation_approved', 'true', true);
-    UPDATE public.products SET is_active = false WHERE id = x.copia_id;
-  END LOOP;
-  PERFORM set_config('app.deactivation_approved', 'false', true);
-END $$;
+-- 3. Pede a desativacao das copias. Nada e desativado aqui: produto so e desativado depois de
+--    aprovacao humana (regra do dono). Os pedidos entram como 'pending' no fluxo que ja existe
+--    (tela /admin/descontinuados -> fn_approve_product_deactivation, que exige admin).
+INSERT INTO public.product_deactivation_requests
+  (product_id, supplier_id, supplier_reference, product_name, reason, reason_code, notes,
+   requested_by, requested_by_name, status)
+SELECT c.id, c.supplier_id, c.supplier_reference, c.name,
+       'Cópia criada pela importação da Asia (o pai entrou como variação). O produto real continua ativo no site: '
+         || x.real_sku || '.',
+       'duplicate',
+       'migration 20261208180000; produto real ' || x.real_id::text,
+       NULL, 'Migration 20261208180000 (aguarda aprovação humana)', 'pending'
+  FROM _pp_alvo x
+  JOIN public.products c ON c.id = x.copia_id
+ WHERE NOT EXISTS (SELECT 1 FROM public.product_deactivation_requests r
+                    WHERE r.product_id = x.copia_id AND r.status = 'pending');
 
 DO $$
-DECLARE v_alvo integer; v_ativas integer;
+DECLARE v_alvo integer; v_ped integer; v_inativas integer;
 BEGIN
   SELECT count(*) INTO v_alvo FROM _pp_alvo;
-  SELECT count(*) INTO v_ativas FROM _pp_alvo x JOIN public.products c ON c.id = x.copia_id WHERE c.is_active;
-  IF v_ativas > 0 THEN
-    RAISE EXCEPTION '% copias PP continuam ativas', v_ativas;
+  SELECT count(*) INTO v_ped FROM public.product_deactivation_requests r JOIN _pp_alvo x ON x.copia_id = r.product_id
+   WHERE r.status = 'pending';
+  SELECT count(*) INTO v_inativas FROM _pp_alvo x JOIN public.products c ON c.id = x.copia_id WHERE NOT c.is_active;
+  IF v_inativas > 0 THEN
+    RAISE EXCEPTION '% copias foram desativadas sem aprovacao humana', v_inativas;
   END IF;
-  RAISE NOTICE 'Asia PP: % copias na lista, % desativadas agora', (SELECT count(*) FROM _pp), v_alvo;
+  RAISE NOTICE 'Asia PP: % copias na lista, % com pedido de desativacao pendente (aguardam aprovacao em /admin/descontinuados)',
+    (SELECT count(*) FROM _pp), v_ped;
 END $$;
