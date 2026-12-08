@@ -41,7 +41,13 @@ BEGIN
         v_raw := r.raw || jsonb_build_object(pg_temp.k_nome(c), 'NOME NOVO DO FORNECEDOR ' || c,
                                              pg_temp.k_desc(c), v_desc_novo);
         IF c = 'ASIA' THEN
+          -- a API da Asia carrega o preço no pai e em cada variação; o custo da variante vem da variação
           v_raw := v_raw || jsonb_build_object('preco', v_preco_novo::text);
+          IF jsonb_typeof(v_raw -> 'variacoes') = 'array' THEN
+            v_raw := jsonb_set(v_raw, '{variacoes}',
+                       (SELECT COALESCE(jsonb_agg(e || jsonb_build_object('preco', v_preco_novo::text)), '[]'::jsonb)
+                          FROM jsonb_array_elements(v_raw -> 'variacoes') AS t(e)));
+          END IF;
         ELSE
           v_raw := v_raw || jsonb_build_object(pg_temp.k_preco(c), v_preco_novo);
         END IF;

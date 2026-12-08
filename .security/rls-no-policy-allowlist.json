@@ -91,6 +91,12 @@
       "reason": "Deny-all por desenho: copia da categoria dos 306 produtos (category_id, main_category_id, category_name, locked_fields e vinculos de product_category_assignments) antes da migration 20261205151500. So e lida pelo rollback supabase/rollbacks/20261205151500_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public._bkp_products_padronizacao_id_20261209150000",
+      "reason": "Deny-all por desenho: copia dos produtos que receberam products.padronizacao_id no backfill da migration 20261209150000 (valor anterior sempre NULL). So e lida pelo rollback supabase/rollbacks/20261209150000_rollback.sql (postgres, bypassrls). Sem consumidor em src/ ou supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
     }
   ]
 }
