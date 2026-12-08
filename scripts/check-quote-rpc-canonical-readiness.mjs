@@ -51,9 +51,13 @@ const CONTRACTS = {
     // (freight_plan, freight_mix_mode, show_freight_plan_to_client)
     // mantendo todo o contrato transacional (baseline 20261015140000).
     // 2026-12-04: a migration 20261130013904 (P0 #61) passou a chamar
-    // fn_quote_assert_server_price antes de gravar itens. Aplicada em
-    // producao em 2026-12-04; este hash vinha do corpo anterior.
-    bodyMd5: '5ffd358024588ba90f75570fd9092b0b',
+    // fn_quote_assert_server_price antes de gravar itens.
+    // 2026-12-07: hash realinhado ao corpo que esta em producao. Medido ao
+    // vivo em pg_proc: md5(prosrc)=3021a1f9e3fe578e56829797451e6222, com
+    // fn_quote_assert_server_price(jsonb) presente e chamada pelo corpo. O
+    // hash anterior era do corpo de antes do apply de 2026-12-04, e reprovava
+    // o gate em toda PR.
+    bodyMd5: '3021a1f9e3fe578e56829797451e6222',
     proconfig: 'search_path=public',
     markers: [
       'has_product_variant_id',
@@ -75,8 +79,12 @@ const CONTRACTS = {
     // 2026-12-04: a migration 20261202134500 passou a chamar
     // fn_quote_assert_server_price (fecha o P0 #61) e trocou o coalesce de
     // client_cnpj por CASE WHEN _quote_patch ? 'client_cnpj'. Aplicada em
-    // producao em 2026-12-04; este hash vinha do corpo anterior.
-    bodyMd5: 'a42d55f9f16f61dc2fd7e18a4479806b',
+    // producao em 2026-12-04.
+    // 2026-12-07: hash realinhado ao corpo que esta em producao. Medido ao
+    // vivo em pg_proc: md5(prosrc)=25b59340d63bf228ba230871ba61a83b, com a chamada de
+    // fn_quote_assert_server_price e o CASE WHEN _quote_patch ? 'client_cnpj'
+    // presentes. O hash anterior era do corpo de antes do apply.
+    bodyMd5: '25b59340d63bf228ba230871ba61a83b',
     proconfig: 'search_path=public',
     markers: [
       'has_product_variant_id',
