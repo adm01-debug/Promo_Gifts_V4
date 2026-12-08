@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "72837826ba66971fc4449effa92a02adea70f022",
+  "commit": "6021b6e6f3d94d6a4ea1e64171549dce281a67a8",
   "branch": "main",
-  "data_commit": "2026-12-08T14:20:34-03:00",
+  "data_commit": "2026-12-08T17:44:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6021b6e",
+    "data": "2026-12-08",
+    "assunto": "Filtro por técnica: migration vira 20261208120000 com pg_temp (destrava a aplicação da #4467) (#4625)"
+   },
    {
     "sha": "7283782",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "7eb1216",
     "data": "2026-12-06",
     "assunto": "feat(estoque): /estoque passa a mostrar a saúde do inventário da base inteira (#4485)"
-   },
-   {
-    "sha": "16eb605",
-    "data": "2026-12-06",
-    "assunto": "feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)"
    }
   ],
-  "arquivos_mudados_7d": 399,
+  "arquivos_mudados_7d": 401,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 233
+    "commits": 234
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 61
+    "commits": 60
    },
    {
     "autor": "dependabot[bot]",
