@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronsUpDown, FolderTree, ImageOff, Search } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
-import { DeparaCoberturaPanel } from '@/components/admin/categoria-revisar/DeparaCoberturaPanel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -244,8 +243,6 @@ export default function AdminCategoriaRevisarPage() {
           catálogo e sai desta lista.
         </p>
       </header>
-
-      <DeparaCoberturaPanel />
 
       <div className="flex flex-wrap items-center gap-2">
         <Select value={supplier} onValueChange={setSupplier}>
