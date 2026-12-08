@@ -196,7 +196,8 @@ Configurados via `supabase secrets set`; obrigatórios para as funções listada
 | `N8N_QUOTE_WEBHOOK_URL` | URL webhook N8N | Semestral | `quote-sync/index.ts` |
 | `PRODUCT_WEBHOOK_ALLOWED_ORIGINS` | Config CORS | — | `product-webhook/index.ts` |
 | `PRODUCT_WEBHOOK_BATCH_SIZE` | Config batch | — | `product-webhook/index.ts` |
-| `PROMO_CHAMPIONS_WEBHOOK_SECRET` | Secret webhook | Trimestral | `quote-sync-promo-champions/index.test.ts` |
+| `PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL` | URL webhook Promo Champions (opcional; padrão = `receive-quote-webhook` do projeto `usyxfpqlsspldubptrdl`) | — | `quote-sync-promo-champions/index.ts` |
+| `QUOTE_SYNC_API_KEY` | API Key (`x-api-key`) do `receive-quote-webhook` do Promo Champions — mesmo valor nos dois projetos | Trimestral | `quote-sync-promo-champions/index.ts`, `quote-sync/index.ts` |
 | `SIMULATION_BYPASS_KEY` | Chave bypass | Trimestral | `cnpj-lookup/index.ts`, `tests/load-resilience.ts` |
 | `TEST_ADMIN_JWT` | JWT de teste | Sob demanda | `secrets-manager/list-contract.test.ts` |
 | `TEST_SELLER_A_JWT` | JWT de teste | Sob demanda | `tests/seller-carts-rls_test.ts` |
