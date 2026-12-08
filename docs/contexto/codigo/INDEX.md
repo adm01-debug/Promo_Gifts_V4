@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6021b6e6f3d94d6a4ea1e64171549dce281a67a8` (2026-12-08T17:44:56Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `79c6fffb6ba406576db0b0ec6270707eede0e138` (2026-12-08T15:26:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5359), SQL (3654), Markdown (1585), JavaScript (478), JSON (152), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5359), SQL (3654), Markdown (1585), JavaScript (478), JSON (154), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11682 |
+| arquivos_total | 11684 |
 | arquivos_codigo | 5851 |
 | linhas_codigo | 1108383 |
 | rotas | 146 |
@@ -606,21 +606,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53095 nós · 89877 arestas · 2934 comunidades · grafo do commit `6021b6e6`
+- 53095 nós · 89877 arestas · 2934 comunidades · grafo do commit `79c6fffb`
 - comunidades maiores: ref_components (894), ref_hooks (788), vitest (700), ref_integrations (664), ref_node_child_process (505), @tanstack/react-query (452), ref_utils (403), ref_node_fs (381), gotoAndSettle (379), ref_types (379), react (374), react-router-dom (369)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (122)
+- supabase/MIGRATIONS_SYNC_LOG.md (121)
 - package.json (24)
 - audit/supabase-reference-catalog.temporary.json (19)
 - package-lock.json (18)
 - docs/coordenacao/conflitos-semanticos.md (14)
+- supabase/migrations-snapshot/ALL_IN_ONE.sql (13)
+- supabase/migrations-snapshot/SCHEMA_LIVE.sql (13)
+- supabase/migrations-snapshot/SNAPSHOT_META.json (13)
 - CHANGELOG.md (12)
-- supabase/migrations-snapshot/ALL_IN_ONE.sql (12)
-- supabase/migrations-snapshot/SCHEMA_LIVE.sql (12)
-- supabase/migrations-snapshot/SNAPSHOT_META.json (12)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (9)
 - scripts/drift-baseline.mjs (9)
 - tests/scripts/drift-baseline.test.mjs (9)
@@ -1217,6 +1217,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-08 `79c6fff` chore(schema-snapshot): snapshot semanal 2026-W50 (run 48124304336) (#4654)
 - 2026-12-08 `6021b6e` Filtro por técnica: migration vira 20261208120000 com pg_temp (destrava a aplicação da #4467) (#4625)
 - 2026-12-08 `7283782` chore(schema-snapshot): snapshot semanal 2026-W50 (run 48103787558) (#4648)
 - 2026-12-08 `a2e582d` Validade da proposta fica em 7 dias em todo o sistema (não cai mais para 30 nem 15) (#4537)
@@ -1231,7 +1232,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `130d945` docs(ux): auditoria de UX e navegação com 142 melhorias priorizadas (#4518)
 - 2026-12-06 `fbbbab5` feat(seguranca): aba de auditoria de CORS das edge functions (#4511)
 - 2026-12-06 `b99e8be` feat(cadastros): aba de busca de produto por foto (#4510)
-- 2026-12-06 `083f792` Painel de custos de compra fora da validade em /admin/validade-precos (#4508)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

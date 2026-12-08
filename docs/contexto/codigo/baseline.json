@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6021b6e6f3d94d6a4ea1e64171549dce281a67a8",
+  "commit": "79c6fffb6ba406576db0b0ec6270707eede0e138",
   "branch": "main",
-  "data_commit": "2026-12-08T17:44:56Z",
+  "data_commit": "2026-12-08T15:26:50-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "79c6fff",
+    "data": "2026-12-08",
+    "assunto": "chore(schema-snapshot): snapshot semanal 2026-W50 (run 48124304336) (#4654)"
+   },
    {
     "sha": "6021b6e",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "e03340d",
     "data": "2026-12-06",
     "assunto": "feat(cadastros): aba Qualidade do catálogo com cobertura de campos (#4486)"
-   },
-   {
-    "sha": "7eb1216",
-    "data": "2026-12-06",
-    "assunto": "feat(estoque): /estoque passa a mostrar a saúde do inventário da base inteira (#4485)"
    }
   ],
-  "arquivos_mudados_7d": 401,
+  "arquivos_mudados_7d": 405,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 122
+    "mudancas": 121
    },
    {
     "arquivo": "package.json",
@@ -218,19 +218,19 @@
     "mudancas": 14
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 12
-   },
-   {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "CHANGELOG.md",
     "mudancas": 12
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 234
+    "commits": 233
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 60
+    "commits": 61
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11682,
+  "arquivos_total": 11684,
   "arquivos_codigo": 5851,
   "linhas_codigo": 1108383,
   "rotas": 146,
