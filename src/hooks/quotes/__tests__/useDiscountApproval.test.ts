@@ -311,7 +311,8 @@ describe('respondToApproval', () => {
       if (table === 'discount_approval_requests') {
         const innerSingleFn = vi.fn().mockResolvedValue({ data: fakeRequest, error: null });
         const innerSelectAfterEq = vi.fn().mockReturnValue({ single: innerSingleFn });
-        const statusEqFn = vi.fn().mockReturnValue({ select: innerSelectAfterEq });
+        const versionFilterFn = vi.fn().mockReturnValue({ select: innerSelectAfterEq });
+        const statusEqFn = vi.fn().mockReturnValue({ filter: versionFilterFn });
         const eqFn = vi.fn().mockReturnValue({ eq: statusEqFn });
         return { update: vi.fn().mockReturnValue({ eq: eqFn }) } as never;
       }
@@ -331,7 +332,7 @@ describe('respondToApproval', () => {
     const { result } = renderHook(() => useDiscountApproval());
     let outcome: boolean | undefined;
     await act(async () => {
-      outcome = await result.current.respondToApproval('req-1', true, 'aprovado por diretoria');
+      outcome = await result.current.respondToApproval('req-1', true, 'aprovado por diretoria', 1);
     });
     expect(outcome).toBe(true);
     expect(vi.mocked(toast.success)).toHaveBeenCalled();
@@ -343,7 +344,7 @@ describe('respondToApproval', () => {
     const { result } = renderHook(() => useDiscountApproval());
     let outcome: boolean | undefined;
     await act(async () => {
-      outcome = await result.current.respondToApproval('req-1', false, 'acima do limite');
+      outcome = await result.current.respondToApproval('req-1', false, 'acima do limite', 1);
     });
     expect(outcome).toBe(true);
     expect(vi.mocked(toast.success)).toHaveBeenCalled();
@@ -362,7 +363,8 @@ describe('respondToApproval', () => {
       if (table === 'discount_approval_requests') {
         const singleFn = vi.fn().mockResolvedValue({ data: fakeRequest, error: null });
         const selectAfterEq = vi.fn().mockReturnValue({ single: singleFn });
-        const statusEqFn = vi.fn().mockReturnValue({ select: selectAfterEq });
+        const versionFilterFn = vi.fn().mockReturnValue({ select: selectAfterEq });
+        const statusEqFn = vi.fn().mockReturnValue({ filter: versionFilterFn });
         const eqFn = vi.fn().mockReturnValue({ eq: statusEqFn });
         return { update: vi.fn().mockReturnValue({ eq: eqFn }) } as never;
       }
@@ -380,7 +382,7 @@ describe('respondToApproval', () => {
     const { result } = renderHook(() => useDiscountApproval());
     let outcome: boolean | undefined;
     await act(async () => {
-      outcome = await result.current.respondToApproval('req-notify-fail', true, 'ok');
+      outcome = await result.current.respondToApproval('req-notify-fail', true, 'ok', 1);
     });
 
     expect(outcome).toBe(true);
@@ -403,7 +405,9 @@ describe('respondToApproval', () => {
         darCalls += 1;
         if (darCalls === 1) {
           const single = vi.fn().mockResolvedValue({ data: fakeRequest, error: null });
-          const statusEq = vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ single }) });
+          const statusEq = vi.fn().mockReturnValue({
+            filter: vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ single }) }),
+          });
           return {
             update: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ eq: statusEq }) }),
           } as never;
@@ -429,7 +433,7 @@ describe('respondToApproval', () => {
     const { result } = renderHook(() => useDiscountApproval());
     let outcome: boolean | undefined;
     await act(async () => {
-      outcome = await result.current.respondToApproval('req-compensate', true, 'ok');
+      outcome = await result.current.respondToApproval('req-compensate', true, 'ok', 1);
     });
 
     expect(outcome).toBe(false);
