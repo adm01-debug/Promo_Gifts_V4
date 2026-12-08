@@ -199,6 +199,7 @@ export function useCollectionsPageState() {
             product_image_url: p.images?.[0] || null,
             unit_price: p.price || 0,
             quantity: 1,
+            min_quantity: p.minQuantity ?? null,
           });
         }
       });

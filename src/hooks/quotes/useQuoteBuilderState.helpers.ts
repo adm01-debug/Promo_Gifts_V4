@@ -229,13 +229,29 @@ export function useQuoteBuilderSteps(deps: {
           }
           return true;
         }
-        case 'items':
+        case 'items': {
           if (items.length === 0) {
             toast.error('Adicione pelo menos um item');
             announce('Erro: Adicione pelo menos um item');
             return false;
           }
+          // MOQ: quantidade mínima de venda do fornecedor. Sem este bloqueio o
+          // vendedor envia proposta que não pode ser produzida pelo preço cotado.
+          const belowMin = items.filter(
+            (it) => (it.min_quantity ?? 0) > 0 && it.quantity < it.min_quantity!,
+          );
+          if (belowMin.length > 0) {
+            const [first] = belowMin;
+            const message =
+              belowMin.length === 1
+                ? `"${first.product_name}": mínimo de ${first.min_quantity} un. (atual ${first.quantity})`
+                : `${belowMin.length} itens abaixo do mínimo de venda — ex.: "${first.product_name}" (mín. ${first.min_quantity} un.)`;
+            toast.error('Quantidade abaixo do mínimo de venda', { description: message });
+            announce(`Erro: ${message}`);
+            return false;
+          }
           return true;
+        }
         case 'personalization':
           return true;
         case 'review':
@@ -334,7 +350,14 @@ export function useQuoteBuilderSteps(deps: {
 // MAPPERS DE PRE-FILL (simulador / carrinho / coleção / URL params)
 // ============================================
 export interface SimulatorPrefillData {
-  product?: { id: string; name: string; sku?: string; imageUrl?: string; price?: number };
+  product?: {
+    id: string;
+    name: string;
+    sku?: string;
+    imageUrl?: string;
+    price?: number;
+    minQuantity?: number;
+  };
   quantity?: number;
   personalizations?: Array<{
     technique?: { id: string; name: string };
@@ -378,6 +401,7 @@ export function buildSimulatorQuoteItem(simulationData: SimulatorPrefillData): {
     product_image_url: product.imageUrl || undefined,
     quantity: quantity || 1,
     unit_price: product.price || 0,
+    min_quantity: product.minQuantity ?? undefined,
     personalizations: quotePersonalizations,
   };
   return { item: newItem, personalizationsCount: quotePersonalizations.length };
@@ -392,6 +416,7 @@ export interface CartPrefillItem {
   unit_price: number;
   color_name?: string;
   color_hex?: string;
+  min_quantity?: number;
 }
 
 export function mapCartItemsToQuoteItems(items: CartPrefillItem[]): QuoteItem[] {
@@ -404,6 +429,7 @@ export function mapCartItemsToQuoteItems(items: CartPrefillItem[]): QuoteItem[] 
     unit_price: i.unit_price,
     color_name: i.color_name || undefined,
     color_hex: i.color_hex || undefined,
+    min_quantity: i.min_quantity,
     personalizations: [],
   }));
 }
@@ -417,6 +443,7 @@ export interface CollectionPrefillProduct {
   quantity: number;
   color_name?: string | null;
   color_hex?: string | null;
+  min_quantity?: number | null;
 }
 
 export function mapCollectionProductsToQuoteItems(
@@ -431,6 +458,7 @@ export function mapCollectionProductsToQuoteItems(
     unit_price: p.unit_price || 0,
     color_name: p.color_name || undefined,
     color_hex: p.color_hex || undefined,
+    min_quantity: p.min_quantity ?? undefined,
     personalizations: [],
   }));
 }
@@ -448,6 +476,7 @@ export function parseUrlItemsParam(rawItems: string[]): QuoteItem[] {
       color_name: p.color_name || undefined,
       color_hex: p.color_hex || undefined,
       size_code: p.size_code || undefined,
+      min_quantity: p.min_quantity ? Number(p.min_quantity) : undefined,
       personalizations: [],
     };
   });

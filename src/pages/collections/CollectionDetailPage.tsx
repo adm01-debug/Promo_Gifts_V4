@@ -239,6 +239,7 @@ export default function CollectionDetailPage() {
           quantity: 1,
           color_name: variantMap.get(p.id)?.color_name || null,
           color_hex: variantMap.get(p.id)?.color_hex || null,
+          min_quantity: p.minQuantity ?? null,
         })),
       },
     });
@@ -365,6 +366,7 @@ export default function CollectionDetailPage() {
           quantity: 1,
           color_name: variantMap.get(p.id)?.color_name || null,
           color_hex: variantMap.get(p.id)?.color_hex || null,
+          min_quantity: p.minQuantity ?? null,
         })),
       },
     });

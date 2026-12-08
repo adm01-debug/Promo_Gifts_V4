@@ -63,6 +63,10 @@ export interface QuoteItem {
   price_freshness_threshold_days?: number | null;
   /** Timestamp em que o vendedor confirmou o preço com o fornecedor durante a montagem do orçamento. Quando preenchido, o badge de preço defasado é suprimido neste item. */
   price_confirmed_at?: string | null;
+  /** Runtime-only (não persistido em quote_items). Quantidade mínima de venda do
+   * fornecedor para este produto/variante; hidratado nos prefills e no seletor de
+   * produto. Usado para bloquear a avanço do builder com qty abaixo do mínimo. */
+  min_quantity?: number;
   selected_packaging_id?: string | null;
   selected_packaging_name?: string | null;
   selected_packaging_unit_cost?: number | null;
