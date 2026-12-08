@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(migrations-log): recibo E15 — aplicação de 20261130011644 (#4626)",
    "fix(ci): gate de quote RPC volta a aceitar o contrato que esta em producao (#4597)",
    "fix(ci): baseline de policies acompanha a correcao de isolamento por organizacao (#4599)",
    "Filtro por técnica volta a funcionar no catálogo (#4467)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261205160000 (#4522)",
-   "Técnica Jato de areia (desligada) e UV Digital plano aceita papel e couro sintético (#4465)"
+   "docs(migrations-log): recibo E15 — aplicação de 20261205160000 (#4522)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

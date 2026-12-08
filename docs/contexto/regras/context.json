@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3431ceb6c48ba8e35f356e95e1cc15584cfe2478",
+  "sha": "6a104cb33b3b10a706394c284c2c7e1ac081fe13",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-08 15:09 UTC",
+  "generated_at": "2026-12-08 16:13 UTC",
   "files_total": 11610,
   "code_files": 9502,
   "code_lines": 1350157
@@ -594396,10 +594396,19 @@
   }
  },
  "git": {
-  "sha": "3431ceb6c48ba8e35f356e95e1cc15584cfe2478",
+  "sha": "6a104cb33b3b10a706394c284c2c7e1ac081fe13",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6a104cb",
+    "date": "2026-12-08",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261130011644 (#4626)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "3431ceb",
     "date": "2026-12-08",
@@ -594744,18 +594753,6 @@
      "supabase/MIGRATIONS_SYNC_LOG.md",
      "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
      "tests/scripts/drift-baseline.test.mjs"
-    ]
-   },
-   {
-    "sha": "83a853a",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "feat(db): muda de categoria os 306 produtos aprovados de Squeeze e Canetas | Metal (#4464)",
-    "files": [
-     ".security/rls-no-policy-allowlist.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
-     "supabase/rollbacks/20261205151500_rollback.sql"
     ]
    }
   ],

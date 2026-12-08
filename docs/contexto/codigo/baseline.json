@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3431ceb6c48ba8e35f356e95e1cc15584cfe2478",
+  "commit": "6a104cb33b3b10a706394c284c2c7e1ac081fe13",
   "branch": "main",
-  "data_commit": "2026-12-08T08:01:50-03:00",
+  "data_commit": "2026-12-08T11:21:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6a104cb",
+    "data": "2026-12-08",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261130011644 (#4626)"
+   },
    {
     "sha": "3431ceb",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "ced652f",
     "data": "2026-12-05",
     "assunto": "Estoque XBZ: migration volta a passar no preflight (pg_temp) (#4472)"
-   },
-   {
-    "sha": "da3cb0d",
-    "data": "2026-12-05",
-    "assunto": "docs: recibo de aplicação — 20261111222500 (E15) (#4473)"
    }
   ],
-  "arquivos_mudados_7d": 385,
+  "arquivos_mudados_7d": 383,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 234
+    "commits": 233
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 60
+    "commits": 61
    },
    {
     "autor": "dependabot[bot]",
