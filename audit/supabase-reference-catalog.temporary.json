@@ -647,6 +647,14 @@
       "occurrences": 1,
       "stage": 108,
       "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "relation",
+      "name": "issuer_companies",
+      "file": "src/hooks/quotes/useQuoteIssuerCompany.ts",
+      "occurrences": 1,
+      "stage": 116,
+      "reason": "DD-133 (decisao do dono, 08/12/2026): tabela criada pela migration supabase/migrations/20261209200000_dd133_empresa_emissora_proposta.sql (cadastro das empresas emissoras do rodape da proposta), pendente de aplicacao em producao via db-apply-migration.yml. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
