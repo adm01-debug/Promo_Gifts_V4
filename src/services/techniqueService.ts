@@ -4,7 +4,7 @@ import { invokeExternalRpc } from '@/lib/external-rpc';
  * Serviço do filtro "Técnicas" do catálogo.
  *
  * Chama a RPC `fn_products_by_technique(p_tecnicas text[])`
- * (migration 20261205170000), que resolve no servidor:
+ * (migration 20261208120000), que resolve no servidor:
  * print_area_techniques → tabela_preco_gravacao_oficial → tecnicas_gravacao.
  * Aceita id/code de `personalization_techniques` (o painel guarda o id) ou o
  * código de `tecnicas_gravacao`.

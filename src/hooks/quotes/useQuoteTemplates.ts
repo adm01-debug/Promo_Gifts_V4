@@ -13,6 +13,7 @@ import type {
   QuoteTemplateRow,
 } from './quoteTemplateTypes';
 import { validateTemplateItems } from './quoteTemplateItemGuard';
+import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 
 export type { CreateTemplateInput, QuoteTemplate, QuoteTemplateItem, QuoteTemplateRow };
 
@@ -33,7 +34,7 @@ function transformTemplates(data: QuoteTemplateRow[]): QuoteTemplate[] {
         : {},
     discount_percent: item.discount_percent ?? 0,
     discount_amount: item.discount_amount ?? 0,
-    validity_days: item.validity_days ?? 30,
+    validity_days: item.validity_days ?? DEFAULT_QUOTE_VALIDITY_DAYS,
   }));
   templates.forEach((template, index) => {
     const source = data[index];
@@ -219,7 +220,7 @@ export function useQuoteTemplates() {
           internal_notes: input.internal_notes || null,
           payment_terms: input.payment_terms || null,
           delivery_time: input.delivery_time || null,
-          validity_days: input.validity_days || 30,
+          validity_days: input.validity_days || DEFAULT_QUOTE_VALIDITY_DAYS,
         };
 
         const { data: inserted, error: insErr } = await supabase
