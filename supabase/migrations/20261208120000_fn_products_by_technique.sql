@@ -1,8 +1,12 @@
--- Migration: 20261205170000_fn_products_by_technique
+-- Migration: 20261208120000_fn_products_by_technique
 -- Filtro "Técnicas" do catálogo: IDs de produtos que aceitam as técnicas escolhidas.
 --
--- Rollback: supabase/rollbacks/20261205170000_rollback.sql
+-- Rollback: supabase/rollbacks/20261208120000_rollback.sql
 -- (DROP FUNCTION public.fn_products_by_technique(text[]); nenhum dado é tocado.)
+--
+-- Versão original 20261205170000 (mergeada na #4467, nunca aplicada): o preflight E066 recusou
+-- por falta de pg_temp no search_path; como migration pendente não pode ser alterada (E75),
+-- vira esta versão nova com a correção (mesmo precedente da 20261112011000).
 --
 -- Causa: a seção "Técnicas" do painel de filtros estava oculta
 -- (SF-TECNICAS-DEAD-FILTER, src/components/filters/FilterPanel.tsx) porque o
