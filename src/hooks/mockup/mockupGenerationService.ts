@@ -273,10 +273,22 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
           productId: safeProductId,
         });
         const { data: retryRow, error: retryError } = await untypedFrom('generated_mockups')
-          .insert({ ...insertPayload, product_id: null })
+          .insert({
+            ...insertPayload,
+            product_id: null,
+            area_config: {
+              ...insertPayload.area_config,
+              product_link_warning: { code: '23503', productId: safeProductId },
+            },
+          })
           .select('id')
           .single();
-        if (!retryError) return retryRow?.id || null;
+        if (!retryError) {
+          toast.warning('Mockup salvo sem vínculo com o produto', {
+            description: 'O histórico não vai conseguir filtrar este mockup pelo produto.',
+          });
+          return retryRow?.id || null;
+        }
         logger.error('[saveMockupToDb] FK retry also failed:', retryError);
       }
       logger.error('Error saving to history:', error);
