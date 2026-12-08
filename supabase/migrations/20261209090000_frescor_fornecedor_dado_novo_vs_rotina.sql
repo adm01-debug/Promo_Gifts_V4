@@ -31,9 +31,11 @@
 --     nao da mais 100 com o catalogo parado.
 --
 -- Limites conhecidos (NAO VERIFICADO em producao):
---  * Canal catalogo: dado novo = MAX(supplier_products_raw.imported_at). Se a PR #4667 entrar,
---    imported_at passa a ser "visto em" e updated_at o "mudou dado" (poluido por raspagem de
---    site); a fonte do catalogo deve passar a ser outra (ver PR).
+--  * Canal catalogo: dado novo = MAX(updated_at) (com a #4667, aplicada antes desta, updated_at
+--    so avanca quando o dado muda; imported_at e o "visto em"). Linhas cujo updated_at coincide
+--    (ate 2 s) com atividade de raspagem/estoque (site_enqueued_at, site_scraped_at,
+--    site_processed_at, stock_synced_at, stock_processed_at) nao contam: a fila de raspagem da XBZ
+--    regravava a linha todo dia e fingiria catalogo novo.
 --  * Canal estoque: dado novo = GREATEST(MAX(stock_synced_at), MAX(vss.last_synced_at) gravado
 --    depois de honesto_desde). Carimbos antigos (falsos) ficam de fora ate a primeira mudanca real.
 --
@@ -75,11 +77,11 @@ CREATE POLICY supplier_freshness_config_admin_read ON public.supplier_freshness_
 INSERT INTO public.supplier_freshness_config
   (canal, limite_atrasado_horas, limite_parado_horas, limite_falhas, severidade_parado, ignorar_fornecedores, observacao)
 VALUES
-  ('catalogo',   72,  168, NULL, 'critical', '{}', 'Produto/texto/preco de catalogo chegando ao Bronze.'),
-  ('estoque',    24,   72, NULL, 'critical', '{}', 'Estoque chegando ao Bronze ou mudando em variant_supplier_sources.'),
-  ('preco',     336,  720, NULL, 'warning',  '{}', 'Custo mudando em variant_supplier_sources (price_updated_at, gravado por gatilho so quando o custo muda).'),
-  ('site',      168,  336, 1000, 'warning',  ARRAY['d2734e23-d633-4819-bb15-e51aa44e2118']::uuid[], 'Raspagem do site do fornecedor. Asia ignorada: nao tem rotina de raspagem. 1000 falhas acumuladas sem dado novo no prazo de atraso = parado.'),
-  ('imagem',   1440, 2880, NULL, 'warning',  '{}', 'Imagem nova do fornecedor em product_images.')
+  ('catalogo',  120,  240, NULL, 'critical', '{}', 'EVIDENCIA: na copia, nos ultimos 60 dias o maior intervalo entre mudancas de conteudo (supplier_products_raw_history) foi 3 dias (Asia, Só Marcas) e 4 (XBZ); atrasado = 5 dias, parado = 10 (dobro, chute).'),
+  ('estoque',    12,   48, NULL, 'critical', '{}', 'EVIDENCIA: crons de estoque horarios (xbz-stock-sync, spot-stock-fast-sync, asia-stock-sync, sm-stock-guard) e suppliers.sync_interval_minutes=240; atrasado = 3 intervalos (12 h). parado = 48 h e chute.'),
+  ('preco',     336,  720, NULL, 'warning',  '{}', 'CHUTE (sem cron de preco; preco muda por evento): 14 e 30 dias. Fonte: variant_supplier_sources.price_updated_at, gravado por gatilho so quando o custo muda.'),
+  ('site',       48,  168, 1000, 'warning',  ARRAY['d2734e23-d633-4819-bb15-e51aa44e2118']::uuid[], 'EVIDENCIA: crons xbz-site-scrape e sm-site-scrape rodam todo dia entre 01h e 08h; atrasado = 48 h (2 dias sem sucesso). parado = 168 h e limite_falhas = 1000 sao chute. Asia ignorada: nao tem rotina de raspagem.'),
+  ('imagem',   1440, 2880, NULL, 'warning',  '{}', 'CHUTE: 60 e 120 dias (sem cron de imagem nova). Fonte: product_images.created_at.')
 ON CONFLICT (canal) DO NOTHING;
 
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -91,7 +93,10 @@ WITH sup AS (
   SELECT s.id, s.code, s.name FROM public.suppliers s WHERE s.sync_enabled = true
 ), spr AS (
   SELECT supplier_id,
-         max(imported_at)                                               AS cat_novo,
+         max(updated_at) FILTER (WHERE updated_at > COALESCE(GREATEST(site_enqueued_at, site_scraped_at,
+              site_processed_at, stock_synced_at, stock_processed_at), '-infinity'::timestamptz)
+              + interval '2 seconds')                                   AS cat_novo,
+         max(imported_at)                                               AS cat_visto,
          max(stock_synced_at)                                           AS est_novo,
          max(site_scraped_at) FILTER (WHERE site_data IS NOT NULL)      AS site_novo,
          max(GREATEST(site_scraped_at, site_enqueued_at))               AS site_visto,
@@ -133,7 +138,7 @@ WITH sup AS (
     LEFT JOIN prd  ON prd.supplier_id  = sup.id
     LEFT JOIN img  ON img.supplier_id  = sup.id
     CROSS JOIN LATERAL (VALUES
-      ('catalogo'::text, spr.cat_novo,                          GREATEST(spr.cat_novo, runs.visto),                  0::bigint),
+      ('catalogo'::text, spr.cat_novo,                          GREATEST(spr.cat_visto, runs.visto),                  0::bigint),
       ('estoque'::text,  GREATEST(spr.est_novo, vss.est_novo),  GREATEST(spr.est_novo, vss.est_novo, vss.visto),      0::bigint),
       ('preco'::text,    vss.preco_novo,                        GREATEST(vss.preco_novo, prd.preco_visto),           0::bigint),
       ('site'::text,     spr.site_novo,                         GREATEST(spr.site_novo, spr.site_visto),             COALESCE(spr.site_falhas, 0)),
