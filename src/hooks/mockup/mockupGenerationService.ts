@@ -137,6 +137,7 @@ interface MockupHistoryRow {
 export async function fetchMockupHistory(userId?: string, limit = 200): Promise<GeneratedMockup[]> {
   let query = untypedFrom('generated_mockups')
     .select(MOCKUP_HISTORY_COLUMNS)
+    .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(Math.trunc(limit) > 0 ? Math.trunc(limit) : 200);
   if (userId) query = query.eq('user_id', userId);
@@ -546,52 +547,33 @@ async function findMockupUsage(
   return { quoteNumbers, artAttachments };
 }
 
+/**
+ * Lixeira (L1164): a exclusão de mockup é **soft delete** — grava `deleted_at` e
+ * mantém os arquivos no storage. Antes era delete físico: um clique errado
+ * apagava o mockup e os PNGs sem volta, e a lixeira que a tela já sabe exibir
+ * (`useClientMockups.isMockupTrashed`) nunca recebia nada. A limpeza física dos
+ * arquivos fica para um purge posterior.
+ */
 export async function deleteMockupFromDb(id: string, userId?: string): Promise<void> {
-  // BUG-22 FIX: fetch logo_url before deleting the row so we can clean up
-  // the uploaded logo from storage. Best-effort — storage failure must not
-  // prevent the DB delete from proceeding.
-  // BUG-DELETE-ORPHANED-MOCKUP-PNG FIX: also fetch mockup_url so the composite
-  // PNG (${userId}/mockups/${ts}-${uuid}.png) is removed — previously leaked.
   type MockupUrlsRow = { logo_url: string | null; mockup_url: string | null };
   let selectQuery = untypedFrom('generated_mockups').select('logo_url, mockup_url').eq('id', id);
   if (userId) selectQuery = selectQuery.eq('user_id', userId);
   const { data: rows } = await selectQuery.limit(1);
   const row = (rows as MockupUrlsRow[] | null)?.[0] ?? null;
-  const logoUrl = row?.logo_url ?? null;
   const mockupUrl = row?.mockup_url ?? null;
 
-  // L1137: mockup anexado a orçamento/arte não pode ser apagado — a proposta já
-  // enviada ficaria com imagem quebrada.
+  // L1137: mockup anexado a orçamento/arte não pode ir para a lixeira — a
+  // proposta já enviada ficaria com imagem quebrada quando o purge do storage rodar.
   const usage = await findMockupUsage(id, mockupUrl);
   if (usage) throw new MockupInUseError(usage);
 
-  let deleteQuery = supabase.from('generated_mockups').delete().eq('id', id);
-  if (userId) deleteQuery = deleteQuery.eq('user_id', userId);
-  const { error } = await deleteQuery;
+  let trashQuery = supabase
+    .from('generated_mockups')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id);
+  if (userId) trashQuery = trashQuery.eq('user_id', userId);
+  const { error } = await trashQuery;
   if (error) throw error;
-
-  // Remove both logo and composite mockup PNG from storage after successful DB
-  // delete (best-effort — storage failures must not surface to the caller).
-  // Extract the storage path directly from the URL — avoids an extra getPublicUrl('')
-  // round-trip and is robust to base-URL format variations (trailing slash, etc.).
-  // Supabase storage public URLs follow the pattern:
-  //   .../storage/v1/object/public/mockup-assets/<path>
-  const STORAGE_PATH_RE = /\/storage\/v1\/object\/public\/mockup-assets\/(.+)$/;
-  const pathsToRemove: string[] = [];
-  for (const url of [logoUrl, mockupUrl]) {
-    if (!url) continue;
-    const match = STORAGE_PATH_RE.exec(url);
-    if (match?.[1]) pathsToRemove.push(match[1]);
-  }
-
-  if (pathsToRemove.length > 0) {
-    // BUG-MOCKUP-STORAGE-REMOVE-SILENT-FAIL FIX: storage.remove returns { data, error } — not throws.
-    const { error: storageErr } = await supabase.storage
-      .from('mockup-assets')
-      .remove(pathsToRemove);
-    if (storageErr)
-      logger.warn('[deleteMockupFromDb] Storage cleanup failed (non-fatal):', storageErr);
-  }
 }
 
 export function validateSvgLogo(logoDataUrl: string): { valid: boolean; reason?: string } {

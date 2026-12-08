@@ -17,7 +17,7 @@ let tableResults: Record<
   string,
   { data: unknown; error: unknown }[] | { data: unknown; error: unknown }
 > = {};
-const captured: { insert?: Record<string, unknown> } = {};
+const captured: { insert?: Record<string, unknown>; update?: Record<string, unknown> } = {};
 
 vi.mock('@/integrations/supabase/client', () => {
   const makeBuilder = (table: string) => {
@@ -35,6 +35,7 @@ vi.mock('@/integrations/supabase/client', () => {
       vi.fn((...args: unknown[]) => {
         calls.push({ table, method, args });
         if (method === 'insert') captured.insert = args[0] as Record<string, unknown>;
+        if (method === 'update') captured.update = args[0] as Record<string, unknown>;
         return q;
       });
     for (const m of [
@@ -47,6 +48,7 @@ vi.mock('@/integrations/supabase/client', () => {
       'order',
       'limit',
       'contains',
+      'is',
     ]) {
       q[m] = chain(m);
     }
@@ -127,6 +129,7 @@ beforeEach(() => {
   calls.length = 0;
   tableResults = {};
   captured.insert = undefined;
+  captured.update = undefined;
   invoke.mockReset();
   (uploadLogoToStorage as unknown as ReturnType<typeof vi.fn>).mockClear();
   (toast.warning as ReturnType<typeof vi.fn>).mockClear();
@@ -304,6 +307,23 @@ describe('deleteMockupFromDb', () => {
     expect(calls.some((c) => c.method === 'eq' && c.args[0] === 'user_id')).toBe(false);
   });
 
+  it('grava deleted_at (lixeira) em vez de apagar a linha — L1164', async () => {
+    tableResults.generated_mockups = {
+      data: [{ logo_url: 'https://cdn/l.png', mockup_url: 'https://cdn/x/mockup.png' }],
+      error: null,
+    };
+    tableResults.quote_items = { data: [], error: null };
+    tableResults.art_file_attachments = { data: [], error: null };
+    await deleteMockupFromDb('m7', 'user-1');
+
+    expect(captured.update).toEqual({ deleted_at: expect.any(String) });
+    expect(new Date(String(captured.update?.deleted_at)).toISOString()).toBe(
+      String(captured.update?.deleted_at),
+    );
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'delete')).toBe(false);
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'update')).toBe(true);
+  });
+
   it('throws on delete error', async () => {
     tableResults.generated_mockups = { data: null, error: new Error('delete boom') };
     await expect(deleteMockupFromDb('m3', 'user-1')).rejects.toThrow('delete boom');
@@ -324,7 +344,7 @@ describe('deleteMockupFromDb', () => {
     expect(isMockupInUseError(failure)).toBe(true);
     expect((failure as Error).message).toContain('ORC-1001');
     expect(calls.some((c) => c.table === 'quote_items' && c.method === 'contains')).toBe(true);
-    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'delete')).toBe(false);
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'update')).toBe(false);
   });
 
   it('bloqueia exclusão quando há arquivo de arte com mockup_id (L1137)', async () => {
@@ -345,7 +365,15 @@ describe('deleteMockupFromDb', () => {
     tableResults.art_file_attachments = { data: [], error: null };
 
     await expect(deleteMockupFromDb('m6')).resolves.toBeUndefined();
-    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'delete')).toBe(true);
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'update')).toBe(true);
+  });
+
+  it('histórico do gerador ignora itens na lixeira — L1164', async () => {
+    tableResults.generated_mockups = { data: [], error: null };
+    await fetchMockupHistory();
+
+    const isCall = calls.find((c) => c.table === 'generated_mockups' && c.method === 'is');
+    expect(isCall?.args).toEqual(['deleted_at', null]);
   });
 });
 
