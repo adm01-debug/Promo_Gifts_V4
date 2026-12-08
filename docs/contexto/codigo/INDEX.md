@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6a104cb33b3b10a706394c284c2c7e1ac081fe13` (2026-12-08T11:21:58-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `79045ebec4042c1b4019b95d474454ec1b56a04c` (2026-12-08T16:30:35Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11678 |
 | arquivos_codigo | 5849 |
-| linhas_codigo | 1107813 |
+| linhas_codigo | 1108307 |
 | rotas | 146 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -416,7 +416,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `product-webhook` — tabelas: categories, product_sync_logs, products, webhook_request_nonces; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `quote-followup-reminders` (verify_jwt=false) — tabelas: follow_up_reminders, quotes; chamada por 0 arquivo(s) do front, por SQL/cron
 - `quote-sync` — tabelas: profiles, quote_items, quotes; chamada por 1 arquivo(s) do front
-- `quote-sync-promo-champions` — tabelas: quotes, request_rate_limits; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `quote-sync-promo-champions` — tabelas: quote_items, quotes, request_rate_limits; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `rate-limit-check` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `receive-crm-callback` (verify_jwt=false) — tabelas: crm_callback_events; chamada por 0 arquivo(s) do front
 - `rls-audit` — tabelas: discount_approval_requests, orders, quotes; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -580,7 +580,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: ElevenLabs, Sentry, Supabase, react-query, zod
 - hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, test.supabase.co, fixture.invalid, imagedelivery.net, api.supabase.com, edge-contract.invalid, example.test, ai.gateway.lovable.dev, api.ipify.org, edge.local, api.resend.com, fonts.googleapis.com
 - webhooks recebidos: ai-recommendations, asia-ingestion, backfill-image-dimensions, check-login, cleanup-notifications, cleanup-novelties, collections-watcher, comparison-price-watcher, connections-auto-test, connections-health-check, crm-callback-alerts, crm-callback-reprocess, crm-db-bridge, e2e-cleanup, external-db-inspect, favorites-watcher, get-visitor-info, image-proxy, log-login-attempt, magazine-import-local, magazine-public-react, magazine-public-view, magazine-reader-state-read, magazine-reader-state-write, mcp-server, ownership-audit, process-queue, process-scheduled-reports, quote-followup-reminders, receive-crm-callback, send-digest, send-notification, send-scheduled-reports, sync-external-db, webhook-dispatcher, webhook-inbound
-- env de integração (só nomes): CF_ORIGIN_SECRET, CONNECTIONS_AUTO_TEST_SECRET, CRM_CALLBACK_API_KEY, CSRF_SECRET, E2E_CLEANUP_TOKEN, LOVABLE_API_KEY, PRODUCT_WEBHOOK_ALLOWED_ORIGINS, PRODUCT_WEBHOOK_BATCH_SIZE, PROMO_CHAMPIONS_WEBHOOK_SECRET, TURNSTILE_SECRET_KEY, VITE_SENTRY_DSN, VITE_SENTRY_ENVIRONMENT, WEBHOOK_DISPATCHER_SECRET
+- env de integração (só nomes): CF_ORIGIN_SECRET, CONNECTIONS_AUTO_TEST_SECRET, CRM_CALLBACK_API_KEY, CSRF_SECRET, E2E_CLEANUP_TOKEN, LOVABLE_API_KEY, PRODUCT_WEBHOOK_ALLOWED_ORIGINS, PRODUCT_WEBHOOK_BATCH_SIZE, QUOTE_SYNC_API_KEY, TURNSTILE_SECRET_KEY, VITE_SENTRY_DSN, VITE_SENTRY_ENVIRONMENT, WEBHOOK_DISPATCHER_SECRET
 
 ## Permissões / papéis
 - papéis no código: status (87), alert (71), dev (48), button (41), user (36), group (33), admin (31), vendedor (28), listitem (27), agente (26), supervisor (25), dialog (22), radio (21), system (20), list (18), radiogroup (18), tooltip (18), authenticated (14), option (13), img (11), region (11), anon (10), combobox (10), progressbar (10), tablist (10), seller (9), tab (9), assistant (8), switch (8), listbox (7), main (7), checkbox (6), manager (6), menu (6), navigation (6), public (6), columnheader (5), document (5), slider (5), alertdialog (3), cell (3), link (3), presentation (3), separator (3), toolbar (3), OFFSET (2), PUBLIC (2), agent (2), desconhecido (2), editor (2), grid (2), gridcell (2), log (2), menuitem (2), publico (2), service_role (2), table (2), Paperclip (1), Textos (1), banner (1), complementary (1), contentinfo (1), coordenador (1), heading (1), none (1), note (1), searchbox (1), spinbutton (1), string (1), sup (1), superadmin_bypass (1), tool (1), x (1)
@@ -593,7 +593,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes_ambiguos: 0
 - menu_sem_destino: 18 — ex.: Ação -> #fab, AI Router -> ai-router, Bem-vindo ao Promo Brindes! -> welcome
 - edges_orfas: 49 — ex.: anonymize-user, audit-suite, bi-copilot
-- edges_chamadas_sem_pasta: 1 — ex.: receive-quote-sync
+- edges_chamadas_sem_pasta: 1 — ex.: receive-quote-webhook
 - tabelas_sem_rls: 29 — ex.: _backup_quotes_orgid_null_20260614, _bkp_asia_raw_pre_fix_referencia, binding_colors
 - tabelas_usadas_sem_definicao: 10 — ex.: ai_models, avatars, categories_tree_visual
 - tabelas_com_drift_migration_vs_types: 0
@@ -606,13 +606,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53078 nós · 89845 arestas · 3011 comunidades · grafo do commit `6a104cb3`
-- comunidades maiores: ref_lib (562), ref_node_child_process (494), react (460), lucide-react (441), react-router-dom (431), vitest (390), @testing-library/react (378), ref_integrations (369), ref_hooks (364), gotoAndSettle (355), ref_node_fs (350), scripts (321)
+- 53090 nós · 89864 arestas · 2968 comunidades · grafo do commit `79045ebe`
+- comunidades maiores: ref_hooks (916), ref_components (895), vitest (753), ref_integrations (736), @tanstack/react-query (475), ref_node_child_process (442), ref_types (439), gotoAndSettle (404), react (397), ref_utils (382), sonner (368), ref_node_fs (347)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (124)
+- supabase/MIGRATIONS_SYNC_LOG.md (123)
 - package.json (25)
 - audit/supabase-reference-catalog.temporary.json (19)
 - package-lock.json (19)
@@ -1217,6 +1217,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-08 `79045eb` fix(quotes): orçamento chega ao Promo Champions com itens e vira pedido (#4529)
 - 2026-12-08 `6a104cb` docs(migrations-log): recibo E15 — aplicação de 20261130011644 (#4626)
 - 2026-12-08 `3431ceb` fix(ci): gate de quote RPC volta a aceitar o contrato que esta em producao (#4597)
 - 2026-12-08 `a9dd103` fix(ci): baseline de policies acompanha a correcao de isolamento por organizacao (#4599)
@@ -1231,7 +1232,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `2c03faf` feat(admin): tela de produtos ativos sem foto (#4495)
 - 2026-12-06 `d15da98` feat(admin): tela de produtos descontinuados (#4489)
 - 2026-12-06 `33d1010` fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)
-- 2026-12-06 `8867432` fix(intelligence): demanda reprimida separa falha de busca de ausência de produto (#4503)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

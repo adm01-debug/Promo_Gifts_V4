@@ -39172,7 +39172,8 @@
    "usada_no_front": 18,
    "usada_em_edges": [
     "e2e-cleanup",
-    "quote-sync"
+    "quote-sync",
+    "quote-sync-promo-champions"
    ],
    "triggers": [
     "trg_audit_quote_items",

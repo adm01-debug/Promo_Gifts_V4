@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6a104cb33b3b10a706394c284c2c7e1ac081fe13",
+  "commit": "79045ebec4042c1b4019b95d474454ec1b56a04c",
   "branch": "main",
-  "data_commit": "2026-12-08T11:21:58-03:00",
+  "data_commit": "2026-12-08T16:30:35Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "79045eb",
+    "data": "2026-12-08",
+    "assunto": "fix(quotes): orçamento chega ao Promo Champions com itens e vira pedido (#4529)"
+   },
    {
     "sha": "6a104cb",
     "data": "2026-12-08",
@@ -126,14 +131,9 @@
     "sha": "1d26539",
     "data": "2026-12-05",
     "assunto": "fix(db): baselines registram crons e policy da coleta SPOT ja aplicados (#4482)"
-   },
-   {
-    "sha": "ced652f",
-    "data": "2026-12-05",
-    "assunto": "Estoque XBZ: migration volta a passar no preflight (pg_temp) (#4472)"
    }
   ],
-  "arquivos_mudados_7d": 383,
+  "arquivos_mudados_7d": 385,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 124
+    "mudancas": 123
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 124
+    "mudancas": 123
    },
    {
     "arquivo": "package.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11678,
   "arquivos_codigo": 5849,
-  "linhas_codigo": 1107813,
+  "linhas_codigo": 1108307,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2056,7 +2056,7 @@
   },
   "supabase/functions": {
    "arquivos": 283,
-   "linhas": 52866
+   "linhas": 53360
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2471,7 +2471,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 111,
-  "arquivos_acima_500_linhas": 188
+  "arquivos_acima_500_linhas": 189
  },
  "todos": [
   {
@@ -3219,7 +3219,7 @@
    "word-magic"
   ],
   "edges_chamadas_sem_pasta": [
-   "receive-quote-sync"
+   "receive-quote-webhook"
   ],
   "tabelas_sem_rls": [
    "_backup_quotes_orgid_null_20260614",

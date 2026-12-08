@@ -4634,7 +4634,7 @@
    "MAGAZINE_IP_SALT",
    "PRODUCT_WEBHOOK_ALLOWED_ORIGINS",
    "PRODUCT_WEBHOOK_BATCH_SIZE",
-   "PROMO_CHAMPIONS_WEBHOOK_SECRET",
+   "QUOTE_SYNC_API_KEY",
    "SIMULATION_BYPASS_KEY",
    "SUPABASE_ANON_KEY",
    "SUPABASE_DB_URL",
@@ -4995,10 +4995,6 @@
     "arquivos": 2
    },
    {
-    "host": "rapjswienfhkobhlamxb.supabase.co",
-    "arquivos": 2
-   },
-   {
     "host": "seudominio.bitrix24.com.br",
     "arquivos": 2
    },
@@ -5008,6 +5004,10 @@
    },
    {
     "host": "storage.test",
+    "arquivos": 2
+   },
+   {
+    "host": "usyxfpqlsspldubptrdl.supabase.co",
     "arquivos": 2
    },
    {
@@ -5520,7 +5520,7 @@
    "LOVABLE_API_KEY",
    "PRODUCT_WEBHOOK_ALLOWED_ORIGINS",
    "PRODUCT_WEBHOOK_BATCH_SIZE",
-   "PROMO_CHAMPIONS_WEBHOOK_SECRET",
+   "QUOTE_SYNC_API_KEY",
    "TURNSTILE_SECRET_KEY",
    "VITE_SENTRY_DSN",
    "VITE_SENTRY_ENVIRONMENT",

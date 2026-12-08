@@ -14197,12 +14197,12 @@
   {
    "arquivo": "supabase/functions/quote-sync-promo-champions/index.test.ts",
    "tipo": "unit",
-   "linhas": 726,
+   "linhas": 992,
    "testa": [
     "supabase/functions/_shared/credentials.ts",
     "supabase/functions/quote-sync-promo-champions/index.ts"
    ],
-   "casos": 23
+   "casos": 31
   },
   {
    "arquivo": "supabase/functions/receive-crm-callback/index.test.ts",

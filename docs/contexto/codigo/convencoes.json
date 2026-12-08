@@ -47,7 +47,7 @@
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (86%)"
  },
- "barrels_index": 52,
+ "barrels_index": 53,
  "extensao_componentes": [
   ".tsx (1315)"
  ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(quotes): orçamento chega ao Promo Champions com itens e vira pedido (#4529)",
    "docs(migrations-log): recibo E15 — aplicação de 20261130011644 (#4626)",
    "fix(ci): gate de quote RPC volta a aceitar o contrato que esta em producao (#4597)",
    "fix(ci): baseline de policies acompanha a correcao de isolamento por organizacao (#4599)",
-   "Filtro por técnica volta a funcionar no catálogo (#4467)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261205160000 (#4522)"
+   "Filtro por técnica volta a funcionar no catálogo (#4467)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

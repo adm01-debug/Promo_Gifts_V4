@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6a104cb33b` · branch `main` · 2026-12-08 16:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `79045ebec4` · branch `main` · 2026-12-08 16:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5405,6 +5405,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   // Uint8Array.from creates an ArrayBuffer-backed view accepted by the Web Crypto // BufferSource type in Deno 2, even when the source view is ArrayBufferLike. const digestInput = Uint8Array.from(imageBytes); const hashBuffer = await crypto.subtle.digest('SHA-256', digestInput); return Array.from(new Uint8Array(hashBuffer)) .map(b => b.toString(16).padStart(2, '0')) .join('');
   ```
+- **round2(n: number)** — `supabase/functions/quote-sync-promo-champions/index.ts`
+  ```
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+  ```
+- **round4(n: number)** — `supabase/functions/quote-sync-promo-champions/index.ts`
+  ```
+  return Math.round((n + Number.EPSILON) * 10000) / 10000;
+  ```
 - **scanMet(a)** — `supabase/functions/secure-upload/index.ts`
   ```
   file_name: string; file_size: number | null; mime_type: string | null
@@ -6020,7 +6028,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `AUTO_SAVE_DELAY` | `2000` | `src/hooks/mockup/useMockupDraft.ts` |
 | `LOGO_UPLOAD_ERROR` | `'Não foi possível salvar a logo no rascunho'` | `src/hooks/mockup/useMockupDraft.ts` |
 | `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
-| … +475 linhas — lista completa em `context.json` | | |
+| … +476 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6936,7 +6944,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24697 testes em 2466 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24701 testes em 2466 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7711,4 +7719,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
-| … +1546 linhas — lista completa em `context.json` | |
+| … +1548 linhas — lista completa em `context.json` | |

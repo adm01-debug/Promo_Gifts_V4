@@ -2872,13 +2872,14 @@
    "nome": "quote-sync-promo-champions",
    "entrada": "supabase/functions/quote-sync-promo-champions/index.ts",
    "arquivos": 1,
-   "linhas": 345,
+   "linhas": 573,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
+    "quote_items",
     "quotes",
     "request_rate_limits"
    ],
@@ -2890,7 +2891,7 @@
    ],
    "buckets": [],
    "chama_edges": [
-    "receive-quote-sync"
+    "receive-quote-webhook"
    ],
    "hosts_externos": [],
    "usa_shared": [
@@ -3998,6 +3999,6 @@
   }
  ],
  "chamadas_sem_pasta": [
-  "receive-quote-sync"
+  "receive-quote-webhook"
  ]
 }
