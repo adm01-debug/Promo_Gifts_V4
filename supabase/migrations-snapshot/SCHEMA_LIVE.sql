@@ -1,7 +1,7 @@
 -- ==============================================================
 -- SCHEMA_LIVE.sql — dump do schema do projeto canônico
 -- Projeto: doufsxqlfjyuvxuezpln
--- Gerado em: 2026-12-05T17:37:51.313Z
+-- Gerado em: 2026-12-08T16:54:54.016Z
 -- Fonte: supabase db dump --linked
 -- ==============================================================
 
@@ -8619,21 +8619,35 @@ COMMENT ON FUNCTION "public"."compute_quote_snapshot_hash"("_quote_id" "uuid") I
 
 
 
-CREATE OR REPLACE FUNCTION "public"."confirm_notifications_dispatched"("p_ids" "uuid"[]) RETURNS "void"
-    LANGUAGE "sql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+CREATE OR REPLACE FUNCTION "public"."confirm_notifications_dispatched"("p_ids" "uuid"[]) RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
+DECLARE
+  v_count integer;
+BEGIN
+  IF p_ids IS NULL OR cardinality(p_ids) = 0 THEN
+    RETURN 0;
+  END IF;
+
   UPDATE public.workspace_notifications
-  SET is_read = true
-  WHERE id = ANY(p_ids)
-    AND is_read = false;
+     SET dispatched_at = NOW(),
+         dispatch_claim_expires_at = NULL
+   WHERE id = ANY(p_ids)
+     AND dispatched_at IS NULL
+     AND dispatch_claim_expires_at IS NOT NULL
+     AND dispatch_claim_expires_at > NOW();
+
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END;
 $$;
 
 
 ALTER FUNCTION "public"."confirm_notifications_dispatched"("p_ids" "uuid"[]) OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."confirm_notifications_dispatched"("p_ids" "uuid"[]) IS 'Marca as notificações com IDs p_ids como lidas (dispatched_at semântico). Idempotente. Criada em 2026-06-23 para corrigir BUG-4.';
+COMMENT ON FUNCTION "public"."confirm_notifications_dispatched"("p_ids" "uuid"[]) IS 'Confirma entrega apos o process-queue: grava dispatched_at e limpa o lease. NUNCA altera is_read, que e estado do usuario.';
 
 
 
@@ -9666,6 +9680,7 @@ BEGIN
   -- chamador, como já documentado.
   IF _uid IS NOT NULL THEN
     PERFORM public.fn_quote_assert_server_price(_items);
+    PERFORM public.fn_quote_assert_personalization_price(_items);
   END IF;
 
   INSERT INTO public.quotes (
@@ -32436,6 +32451,95 @@ $$;
 ALTER FUNCTION "public"."fn_kit_material_quick_propagate"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."fn_kit_material_reconcile"("p_apply" boolean DEFAULT false, "p_excluir_textos" "text"[] DEFAULT NULL::"text"[]) RETURNS TABLE("kit_component_id" "uuid", "tipo" "text", "texto" "text", "antes" "text", "depois" "text", "antes_secundario" "text", "depois_secundario" "text")
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public'
+    AS $$
+BEGIN
+  CREATE TEMP TABLE IF NOT EXISTS _kit_mat_rec ON COMMIT DROP AS
+  SELECT c.id, c.component_type_code::text AS tipo, c.material::text AS texto,
+         c.material_type_id AS antes_id,
+         CASE WHEN r.secondary_material_type_id = c.material_type_id THEN c.material_type_id
+              ELSE r.material_type_id END AS depois_id,
+         c.secondary_material_type_id AS antes2_id,
+         CASE WHEN r.secondary_material_type_id = c.material_type_id THEN r.material_type_id
+              ELSE COALESCE(r.secondary_material_type_id, c.secondary_material_type_id) END AS depois2_id
+    FROM product_kit_components c
+    JOIN products p ON p.id = c.kit_product_id
+    LEFT JOIN kit_component_types k ON k.code = c.component_type_code
+    CROSS JOIN LATERAL fn_kit_material_resolve(c.material, p.supplier_id) r
+   WHERE NOT c.is_packaging
+     AND COALESCE(trim(c.material), '') <> ''
+     -- textos cuja traducao ainda depende de entrada nova no dicionario
+     AND NOT (lower(trim(c.material)) = ANY (SELECT lower(trim(t)) FROM unnest(COALESCE(p_excluir_textos, '{}'::text[])) t))
+     AND r.material_type_id IS NOT NULL
+     -- so pecas que ainda estao com o padrao do tipo (ou sem material)
+     AND (c.material_type_id IS NULL OR c.material_type_id = k.default_material_type_id)
+     AND ((CASE WHEN r.secondary_material_type_id = c.material_type_id THEN c.material_type_id
+                ELSE r.material_type_id END) IS DISTINCT FROM c.material_type_id
+          OR (CASE WHEN r.secondary_material_type_id = c.material_type_id THEN r.material_type_id
+                ELSE COALESCE(r.secondary_material_type_id, c.secondary_material_type_id) END)
+             IS DISTINCT FROM c.secondary_material_type_id)
+     -- dicionario generico nao rebaixa material especifico do mesmo grupo
+     AND NOT EXISTS (
+       SELECT 1 FROM material_types novo JOIN material_types atual ON atual.id = c.material_type_id
+        WHERE novo.id = r.material_type_id AND novo.slug LIKE '%generico%'
+          AND novo.group_id = atual.group_id AND r.secondary_material_type_id IS NULL);
+
+  IF p_apply THEN
+    UPDATE product_kit_components c
+       SET material_type_id = x.depois_id, secondary_material_type_id = x.depois2_id,
+           updated_at = now()
+      FROM _kit_mat_rec x WHERE c.id = x.id;
+    UPDATE kit_component_padronizacao s
+       SET material_type_id = x.depois_id, secondary_material_type_id = x.depois2_id, updated_at = now()
+      FROM _kit_mat_rec x WHERE s.kit_component_id = x.id;
+  END IF;
+
+  RETURN QUERY
+  SELECT x.id, x.tipo, x.texto, a.name::text, d.name::text, a2.name::text, d2.name::text
+    FROM _kit_mat_rec x
+    LEFT JOIN material_types a ON a.id = x.antes_id
+    LEFT JOIN material_types d ON d.id = x.depois_id
+    LEFT JOIN material_types a2 ON a2.id = x.antes2_id
+    LEFT JOIN material_types d2 ON d2.id = x.depois2_id
+   ORDER BY x.tipo, x.texto;
+  DROP TABLE IF EXISTS _kit_mat_rec;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_kit_material_reconcile"("p_apply" boolean, "p_excluir_textos" "text"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_kit_material_resolve"("p_text" "text", "p_supplier_id" "uuid") RETURNS TABLE("material_type_id" "uuid", "secondary_material_type_id" "uuid")
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'public'
+    AS $$
+  WITH partes AS (
+    SELECT sp.sort_order,
+           COALESCE(
+             (SELECT e.promo_type_id
+                FROM supplier_materials sm
+                JOIN material_equivalences e ON e.supplier_material_id = sm.id
+               WHERE lower(trim(sm.api_material_name)) = lower(trim(sp.material_part))
+                 AND e.promo_type_id IS NOT NULL
+               ORDER BY (sm.supplier_id = p_supplier_id) DESC NULLS LAST, e.confidence_score DESC NULLS LAST
+               LIMIT 1),
+             fn_find_material_type_id(sp.material_part)) AS tipo
+      FROM fn_split_materials(p_text) sp
+  ), uteis AS (
+    SELECT tipo, row_number() OVER (ORDER BY min(sort_order)) AS n
+      FROM partes WHERE tipo IS NOT NULL GROUP BY tipo
+  )
+  SELECT (SELECT tipo FROM uteis WHERE n = 1), (SELECT tipo FROM uteis WHERE n = 2)
+   WHERE EXISTS (SELECT 1 FROM uteis);
+$$;
+
+
+ALTER FUNCTION "public"."fn_kit_material_resolve"("p_text" "text", "p_supplier_id" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'public'
@@ -36663,34 +36767,59 @@ DECLARE
   v_new_material UUID;
   v_new_secondary UUID;
   v_old_default_material UUID;
+  v_dic_material UUID;
+  v_dic_secondary UUID;
+  v_supplier UUID;
 BEGIN
+  -- 1) Texto do fornecedor pelo dicionario (novo). Vale no INSERT e quando o
+  --    texto muda, mas so se ninguem escolheu o material a mao nesta operacao.
+  IF COALESCE(trim(NEW.material), '') <> ''
+     AND (TG_OP = 'INSERT' OR NEW.material IS DISTINCT FROM OLD.material)
+     AND (TG_OP = 'INSERT' OR NEW.material_type_id IS NOT DISTINCT FROM OLD.material_type_id)
+  THEN
+    SELECT p.supplier_id INTO v_supplier FROM products p WHERE p.id = NEW.kit_product_id;
+    SELECT r.material_type_id, r.secondary_material_type_id
+      INTO v_dic_material, v_dic_secondary
+      FROM fn_kit_material_resolve(NEW.material, v_supplier) r;
+    IF v_dic_material IS NOT NULL THEN
+      IF TG_OP = 'INSERT' AND NEW.material_type_id IS NOT NULL THEN
+        NULL; -- material informado explicitamente no INSERT: respeita
+      ELSE
+        -- Peca de dois materiais: se o material atual (ou o padrao do tipo) e uma
+        -- das partes, ele continua principal (ex.: faca "Madeira/Inox" = Aco Inox
+        -- + Madeira), e a outra parte vira secundaria.
+        SELECT COALESCE(NEW.material_type_id, k.default_material_type_id) INTO v_new_material
+          FROM (SELECT 1) x LEFT JOIN kit_component_types k ON k.code = NEW.component_type_code;
+        IF v_dic_secondary IS NOT NULL AND v_dic_secondary = v_new_material THEN
+          v_dic_secondary := v_dic_material;
+          v_dic_material := v_new_material;
+        END IF;
+        NEW.material_type_id := v_dic_material;
+        NEW.secondary_material_type_id := COALESCE(v_dic_secondary, NEW.secondary_material_type_id);
+        RETURN NEW;
+      END IF;
+    END IF;
+  END IF;
+
+  -- 2) Comportamento anterior: padrao do tipo de peca.
   IF NEW.component_type_code IS NOT NULL THEN
-    -- Buscar material padrão do NOVO tipo
     SELECT default_material_type_id, secondary_material_type_id
       INTO v_new_material, v_new_secondary
       FROM kit_component_types
      WHERE code = NEW.component_type_code;
 
-    -- Caso 1: INSERT ou material ainda NULL → herdar do tipo
     IF NEW.material_type_id IS NULL THEN
       NEW.material_type_id := v_new_material;
       IF NEW.secondary_material_type_id IS NULL THEN
         NEW.secondary_material_type_id := v_new_secondary;
       END IF;
-
-    -- Caso 2: UPDATE com mudança de type_code E material atual = default do tipo ANTIGO
-    -- (material não foi customizado manualmente → deve acompanhar o novo tipo)
     ELSIF TG_OP = 'UPDATE'
       AND OLD.component_type_code IS DISTINCT FROM NEW.component_type_code
     THEN
-      -- Verificar se o material atual era o default do tipo antigo
       SELECT default_material_type_id INTO v_old_default_material
         FROM kit_component_types WHERE code = OLD.component_type_code;
-
-      -- Se o material atual era o padrão do tipo antigo → atualiza
       IF NEW.material_type_id = v_old_default_material THEN
         NEW.material_type_id := v_new_material;
-        -- Atualiza secondary só se também era o padrão do tipo antigo
         IF NEW.secondary_material_type_id IS NULL OR NEW.secondary_material_type_id = v_old_default_material THEN
           NEW.secondary_material_type_id := v_new_secondary;
         END IF;
@@ -39973,6 +40102,137 @@ ALTER FUNCTION "public"."fn_qip_propagate_to_quote_items"() OWNER TO "postgres";
 
 
 COMMENT ON FUNCTION "public"."fn_qip_propagate_to_quote_items"() IS 'A1-6: Propaga mudancas em personalizations para quote_items.personalization_cost.';
+
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_quote_assert_personalization_price"("_items" "jsonb") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+DECLARE
+  _item       jsonb;
+  _pers       jsonb;
+  _product_id uuid;
+  _qty_item   integer;
+  _qty_pers   integer;
+  _area_id    uuid;
+  _codigo     text;
+  _resp       jsonb;
+  _esperado   numeric;
+  _enviado    numeric;
+  _qtd_calc   integer;
+BEGIN
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb))
+  LOOP
+    _product_id := nullif(_item->>'product_id', '')::uuid;
+    _qty_item   := nullif(_item->>'quantity', '')::integer;
+
+    IF _product_id IS NULL OR jsonb_typeof(_item->'personalizations') <> 'array' THEN
+      CONTINUE;
+    END IF;
+
+    FOR _pers IN SELECT value FROM jsonb_array_elements(_item->'personalizations') LOOP
+      _esperado := round(coalesce((_pers->>'total_cost')::numeric, 0), 2);
+      IF _esperado <= 0 THEN
+        CONTINUE;
+      END IF;
+
+      -- Localiza a tabela oficial. O front grava em notes "<local> — <CODIGO> | ..."
+      -- (PersonalizationItem -> notes em QuoteProductCustomization.tsx).
+      SELECT t.codigo_tabela
+      INTO _codigo
+      FROM public.tabela_preco_gravacao_oficial t
+      WHERE t.codigo_tabela IS NOT NULL
+        AND t.codigo_tabela <> ''
+        AND coalesce(_pers->>'notes', '') LIKE '%' || t.codigo_tabela || '%'
+      ORDER BY length(t.codigo_tabela) DESC, t.codigo_tabela
+      LIMIT 1;
+
+      IF _codigo IS NULL THEN
+        -- Sem codigo legivel em notes: casa pelo nome da tabela da tecnica.
+        SELECT t.codigo_tabela
+        INTO _codigo
+        FROM public.tabela_preco_gravacao_oficial t
+        WHERE t.nome = _pers->>'technique_name'
+        LIMIT 1;
+      END IF;
+
+      IF _codigo IS NULL THEN
+        CONTINUE;
+      END IF;
+
+      SELECT pat.id
+      INTO _area_id
+      FROM public.print_area_techniques pat
+      JOIN public.tabela_preco_gravacao_oficial t ON t.id = pat.tabela_preco_id
+      WHERE pat.product_id = _product_id
+        AND pat.is_active
+        AND t.codigo_tabela = _codigo
+      ORDER BY (pat.location_code IS NOT DISTINCT FROM nullif(_pers->>'location_code', '')) DESC,
+               pat.location_order, pat.id
+      LIMIT 1;
+
+      IF _area_id IS NULL THEN
+        CONTINUE;
+      END IF;
+
+      _qty_pers := coalesce(nullif(_pers->>'personalized_quantity', '')::integer, _qty_item, 1);
+
+      _resp := public.fn_get_customization_price(
+        _area_id,
+        _qty_pers,
+        coalesce((_pers->>'colors_count')::integer, 1),
+        nullif(_pers->>'width_cm', '')::numeric,
+        nullif(_pers->>'height_cm', '')::numeric
+      );
+
+      IF coalesce((_resp->>'success')::boolean, false) IS NOT TRUE THEN
+        RAISE EXCEPTION 'Gravacao "%" nao pode ser precificada pelo servidor: %.',
+          coalesce(_pers->>'technique_name', _codigo),
+          coalesce(_resp->>'error', 'erro desconhecido')
+          USING ERRCODE = '23514';
+      END IF;
+
+      _qtd_calc := nullif(_resp->>'quantidade', '')::integer;
+
+      -- Personalized quantity diferente da quantidade do item: recalcula pela
+      -- quantidade do item, que e a que entra no subtotal.
+      IF _qtd_calc IS DISTINCT FROM coalesce(_qty_item, _qtd_calc) THEN
+        _resp := public.fn_get_customization_price(
+          _area_id,
+          _qty_item,
+          coalesce((_pers->>'colors_count')::integer, 1),
+          nullif(_pers->>'width_cm', '')::numeric,
+          nullif(_pers->>'height_cm', '')::numeric
+        );
+
+        IF coalesce((_resp->>'success')::boolean, false) IS NOT TRUE THEN
+          RAISE EXCEPTION 'Gravacao "%" nao pode ser precificada pelo servidor: %.',
+            coalesce(_pers->>'technique_name', _codigo),
+            coalesce(_resp->>'error', 'erro desconhecido')
+            USING ERRCODE = '23514';
+        END IF;
+      END IF;
+
+      _enviado := round(coalesce((_resp->>'total_cobrado')::numeric, 0), 2);
+
+      IF _enviado <> _esperado THEN
+        RAISE EXCEPTION 'Preco da gravacao "%" nao corresponde a tabela oficial (enviado %, tabela %). Recalcule antes de salvar o orcamento.',
+          coalesce(_pers->>'technique_name', _codigo), _esperado, _enviado
+          USING ERRCODE = '23514',
+                HINT = 'Use fn_get_customization_price com area, quantidade, cores e dimensoes.';
+      END IF;
+    END LOOP;
+  END LOOP;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_quote_assert_personalization_price"("_items" "jsonb") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_quote_assert_personalization_price"("_items" "jsonb") IS 'P0 #61/#62: confere total_cost de cada personalizacao contra fn_get_customization_price.';
 
 
 
@@ -48169,6 +48429,231 @@ $$;
 
 
 ALTER FUNCTION "public"."fn_spot_split_list"("p" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_spot_stock_collect_dispatch"() RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'net', 'vault', 'pg_temp'
+    AS $$
+DECLARE
+  v_key        text;
+  v_req        bigint;
+  v_log_id     bigint;
+  v_last_ok    timestamptz;
+  v_pending    boolean;
+BEGIN
+  IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_collect_dispatch')::bigint) THEN
+    RETURN jsonb_build_object('skipped', 'lock_ocupado', 'at', now());
+  END IF;
+
+  -- Nao empilha coleta: se qualquer fase anterior ainda espera resposta do
+  -- pg_net, nao dispara outra. O harvest (:25) processa a anterior antes.
+  SELECT EXISTS (
+    SELECT 1 FROM public.spot_stock_collect_log
+    WHERE phase IN ('auth', 'stocks') AND status = 'pending'
+      AND started_at > now() - interval '30 minutes'
+  ) INTO v_pending;
+
+  IF v_pending THEN
+    RETURN jsonb_build_object('skipped', 'coleta_anterior_pendente', 'at', now());
+  END IF;
+
+  v_key := public.fn_get_spot_access_key();
+
+  IF v_key IS NULL OR length(v_key) = 0 THEN
+    INSERT INTO public.spot_stock_collect_log (phase, status, error_message)
+    VALUES ('auth', 'error', 'SPOT_ACCESS_KEY ausente no Vault')
+    RETURNING id INTO v_log_id;
+    RAISE EXCEPTION 'fn_spot_stock_collect_dispatch: SPOT_ACCESS_KEY ausente no Vault';
+  END IF;
+
+  -- A API responde o token de sessao no corpo: {"Token":"<32 hex>"}.
+  -- O pg_net entrega a resposta de forma assincrona; o token e lido no harvest.
+  SELECT net.http_get(
+    url                  := 'https://ws.spotgifts.com.br/api/v1SSL/AuthenticateClient?accessKey=' || v_key,
+    timeout_milliseconds := 15000
+  ) INTO v_req;
+
+  INSERT INTO public.spot_stock_collect_log (phase, status, net_request_id)
+  VALUES ('auth', 'pending', v_req)
+  RETURNING id INTO v_log_id;
+
+  RETURN jsonb_build_object(
+    'dispatched', 'auth',
+    'request_id', v_req,
+    'log_id', v_log_id,
+    'at', now()
+  );
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_spot_stock_collect_dispatch"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_spot_stock_collect_harvest"() RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'net', 'vault', 'pg_temp'
+    AS $$
+DECLARE
+  rec            record;
+  v_sc           int;
+  v_body         text;
+  v_token        text;
+  v_payload      jsonb;
+  v_items        int;
+  v_req          bigint;
+  v_import       jsonb;
+  v_auth_ok      int := 0;
+  v_auth_err     int := 0;
+  v_stocks_ok    int := 0;
+  v_stocks_err   int := 0;
+  v_wait         int := 0;
+BEGIN
+  IF NOT pg_try_advisory_xact_lock(hashtext('fn_spot_stock_collect_harvest')::bigint) THEN
+    RETURN jsonb_build_object('skipped', 'lock_ocupado', 'at', now());
+  END IF;
+
+  -- ── Fase 1: respostas de autenticacao pendentes ──
+  FOR rec IN
+    SELECT l.id AS log_id, l.net_request_id
+    FROM public.spot_stock_collect_log l
+    WHERE l.phase = 'auth' AND l.status = 'pending'
+      AND l.started_at > now() - interval '60 minutes'
+    ORDER BY l.id
+    LIMIT 5
+  LOOP
+    SELECT status_code, content
+    INTO v_sc, v_body
+    FROM net._http_response
+    WHERE id = rec.net_request_id;
+
+    IF NOT FOUND THEN
+      v_wait := v_wait + 1;
+      CONTINUE;
+    END IF;
+
+    v_token := NULL;
+    IF v_sc = 200 AND v_body IS NOT NULL THEN
+      BEGIN
+        v_payload := v_body::jsonb;
+        v_token   := v_payload->>'Token';
+      EXCEPTION WHEN OTHERS THEN
+        v_token := NULL;
+      END;
+    END IF;
+
+    IF v_token IS NULL OR length(v_token) < 8 THEN
+      UPDATE public.spot_stock_collect_log
+      SET status = 'error', finished_at = now(), http_status = v_sc,
+          bytes_received = length(COALESCE(v_body, '')),
+          error_message = 'autenticacao recusada: HTTP ' || COALESCE(v_sc::text, '?')
+                          || ' ' || left(COALESCE(v_body, ''), 200)
+      WHERE id = rec.log_id;
+      v_auth_err := v_auth_err + 1;
+      CONTINUE;
+    END IF;
+
+    UPDATE public.spot_stock_collect_log
+    SET status = 'ok', finished_at = now(), http_status = v_sc,
+        bytes_received = length(v_body)
+    WHERE id = rec.log_id;
+    v_auth_ok := v_auth_ok + 1;
+
+    -- Leitura de estoque com o token de sessao
+    SELECT net.http_get(
+      url                  := 'https://ws.spotgifts.com.br/api/v1SSL/stocks?token=' || v_token || '&lang=PT',
+      timeout_milliseconds := 60000
+    ) INTO v_req;
+
+    INSERT INTO public.spot_stock_collect_log (phase, status, net_request_id)
+    VALUES ('stocks', 'pending', v_req);
+  END LOOP;
+
+  -- ── Fase 2: respostas de estoque pendentes ──
+  FOR rec IN
+    SELECT l.id AS log_id, l.net_request_id
+    FROM public.spot_stock_collect_log l
+    WHERE l.phase = 'stocks' AND l.status = 'pending'
+      AND l.started_at > now() - interval '60 minutes'
+    ORDER BY l.id
+    LIMIT 3
+  LOOP
+    SELECT status_code, content
+    INTO v_sc, v_body
+    FROM net._http_response
+    WHERE id = rec.net_request_id;
+
+    IF NOT FOUND THEN
+      v_wait := v_wait + 1;
+      CONTINUE;
+    END IF;
+
+    v_payload := NULL;
+    v_items   := 0;
+
+    IF v_sc = 200 AND v_body IS NOT NULL THEN
+      BEGIN
+        v_payload := v_body::jsonb;
+        IF jsonb_typeof(v_payload->'Stocks') = 'array' THEN
+          v_items := jsonb_array_length(v_payload->'Stocks');
+        END IF;
+      EXCEPTION WHEN OTHERS THEN
+        v_payload := NULL;
+      END;
+    END IF;
+
+    IF v_payload IS NULL OR v_items = 0 THEN
+      UPDATE public.spot_stock_collect_log
+      SET status = 'error', finished_at = now(), http_status = v_sc,
+          bytes_received = length(COALESCE(v_body, '')),
+          items_count = v_items,
+          error_message = 'payload de estoque invalido: HTTP ' || COALESCE(v_sc::text, '?')
+                          || ' ' || left(COALESCE(v_body, ''), 200)
+      WHERE id = rec.log_id;
+      v_stocks_err := v_stocks_err + 1;
+      CONTINUE;
+    END IF;
+
+    -- Importacao real: bronze -> VSS -> product_variants
+    v_import := public.fn_import_stock_from_spot(v_payload->'Stocks');
+
+    UPDATE public.spot_stock_collect_log
+    SET status = 'ok', finished_at = now(), http_status = v_sc,
+        bytes_received = length(v_body), items_count = v_items,
+        import_result = v_import
+    WHERE id = rec.log_id;
+    v_stocks_ok := v_stocks_ok + 1;
+
+    -- Fecha a cadeia: apos importar, propaga bronze -> gold sem esperar o cron.
+    BEGIN
+      PERFORM public.fn_spot_stock_fast_sync();
+    EXCEPTION WHEN OTHERS THEN
+      INSERT INTO public.spot_stock_collect_log (phase, status, finished_at, error_message)
+      VALUES ('import', 'error', now(), 'fn_spot_stock_fast_sync: ' || SQLERRM);
+    END;
+  END LOOP;
+
+  -- Respostas antigas de servidor ficam marcadas para nao travar a fila
+  UPDATE public.spot_stock_collect_log
+  SET status = 'error', finished_at = now(),
+      error_message = COALESCE(error_message, 'sem resposta do pg_net (timeout)')
+  WHERE status = 'pending'
+    AND started_at < now() - interval '60 minutes';
+
+  RETURN jsonb_build_object(
+    'auth_ok', v_auth_ok,
+    'auth_err', v_auth_err,
+    'stocks_ok', v_stocks_ok,
+    'stocks_err', v_stocks_err,
+    'waiting', v_wait,
+    'at', now()
+  );
+END;
+$$;
+
+
+ALTER FUNCTION "public"."fn_spot_stock_collect_harvest"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."fn_spot_stock_fast_sync"() RETURNS "jsonb"
@@ -68462,29 +68947,42 @@ $$;
 ALTER FUNCTION "public"."prevent_role_self_update"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."process_notifications_queue"("p_limit" integer DEFAULT 100) RETURNS TABLE("id" "uuid", "user_id" "uuid", "title" "text", "message" "text", "type" "text", "category" "text", "created_at" timestamp with time zone)
-    LANGUAGE "sql" SECURITY DEFINER
-    SET "search_path" TO 'public'
+CREATE OR REPLACE FUNCTION "public"."process_notifications_queue"("p_limit" integer DEFAULT 500) RETURNS TABLE("id" "uuid", "user_id" "uuid", "title" "text", "message" "text", "type" "text", "category" "text", "created_at" timestamp with time zone)
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-  SELECT
-    wn.id,
-    wn.user_id,
-    wn.title,
-    wn.message,
-    wn.type,
-    wn.category,
-    wn.created_at
-  FROM public.workspace_notifications wn
-  WHERE wn.is_read = false
-  ORDER BY wn.created_at ASC
-  LIMIT p_limit;
+BEGIN
+  RETURN QUERY
+    WITH claimed AS (
+      SELECT wn.id
+      FROM public.workspace_notifications wn
+      WHERE wn.dispatched_at IS NULL
+        AND (wn.dispatch_claim_expires_at IS NULL
+             OR wn.dispatch_claim_expires_at < NOW())
+      ORDER BY wn.created_at ASC
+      LIMIT p_limit
+      FOR UPDATE SKIP LOCKED
+    )
+    UPDATE public.workspace_notifications wn
+       SET dispatch_claim_expires_at = NOW() + INTERVAL '15 minutes'
+      FROM claimed
+     WHERE wn.id = claimed.id
+    RETURNING wn.id, wn.user_id, wn.title, wn.message, wn.type, wn.category, wn.created_at;
+
+  -- Retencao: so apaga o que ja foi confirmado E ja foi lido pelo usuario.
+  -- Colunas qualificadas: created_at e is_read colidem com o RETURNS TABLE.
+  DELETE FROM public.workspace_notifications wn
+   WHERE wn.dispatched_at IS NOT NULL
+     AND wn.is_read = true
+     AND wn.created_at < NOW() - INTERVAL '90 days';
+END;
 $$;
 
 
 ALTER FUNCTION "public"."process_notifications_queue"("p_limit" integer) OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."process_notifications_queue"("p_limit" integer) IS 'Retorna até p_limit notificações não lidas em ordem FIFO. Criada em 2026-06-23 para corrigir BUG-4: edge fn process-queue invocava esta RPC que não existia, causando HTTP 500 a cada cron run.';
+COMMENT ON FUNCTION "public"."process_notifications_queue"("p_limit" integer) IS 'Claim de notificacoes nao despachadas com lease de 15 min. NAO altera is_read nem dispatched_at — chame confirm_notifications_dispatched() apos a entrega.';
 
 
 
@@ -72856,21 +73354,18 @@ ALTER FUNCTION "public"."toggle_user_step_up"("_user_id" "uuid", "_enabled" bool
 
 
 CREATE OR REPLACE FUNCTION "public"."touch_seller_cart_on_item_change"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'public'
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
     UPDATE public.seller_carts SET updated_at = now() WHERE id = OLD.cart_id;
     RETURN OLD;
   END IF;
-
   UPDATE public.seller_carts SET updated_at = now() WHERE id = NEW.cart_id;
-
   IF TG_OP = 'UPDATE' AND NEW.cart_id <> OLD.cart_id THEN
     UPDATE public.seller_carts SET updated_at = now() WHERE id = OLD.cart_id;
   END IF;
-
   RETURN NEW;
 END;
 $$;
@@ -74119,6 +74614,7 @@ BEGIN
 
   IF auth.uid() IS NOT NULL THEN
     PERFORM public.fn_quote_assert_server_price(_items);
+    PERFORM public.fn_quote_assert_personalization_price(_items);
   END IF;
 
   UPDATE public.quotes SET
@@ -77040,6 +77536,42 @@ CREATE OR REPLACE VIEW "prod_audit"."v_category_suggestions_review" WITH ("secur
 
 
 ALTER VIEW "prod_audit"."v_category_suggestions_review" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."_bkp_categoria_20261205" (
+    "product_id" "uuid",
+    "category_id" "uuid",
+    "main_category_id" "uuid",
+    "category_name" "text",
+    "locked_fields" "text"[],
+    "pca" "jsonb",
+    "lote" "text",
+    "saved_at" timestamp with time zone
+);
+
+
+ALTER TABLE "public"."_bkp_categoria_20261205" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."_bkp_categoria_20261205" IS 'Copia da categoria dos produtos antes da 20261205151500 (rollback). Sem acesso pelo app.';
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."_bkp_kit_material_20261205" (
+    "camada" "text",
+    "row_id" "uuid",
+    "kit_component_id" "uuid",
+    "material_type_id" "uuid",
+    "secondary_material_type_id" "uuid",
+    "saved_at" timestamp with time zone
+);
+
+
+ALTER TABLE "public"."_bkp_kit_material_20261205" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."_bkp_kit_material_20261205" IS 'Copia do material das pecas de kit antes da 20261205103100 (rollback). Sem acesso pelo app.';
+
 
 
 CREATE TABLE IF NOT EXISTS "public"."_qa_pct_results" (
@@ -88266,6 +88798,43 @@ COMMENT ON TABLE "public"."spot_health_log" IS 'Snapshots de saúde do catálogo
 
 
 
+CREATE TABLE IF NOT EXISTS "public"."spot_stock_collect_log" (
+    "id" bigint NOT NULL,
+    "started_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "finished_at" timestamp with time zone,
+    "phase" "text" NOT NULL,
+    "status" "text" NOT NULL,
+    "http_status" integer,
+    "net_request_id" bigint,
+    "items_count" integer,
+    "bytes_received" integer,
+    "import_result" "jsonb",
+    "error_message" "text"
+);
+
+
+ALTER TABLE "public"."spot_stock_collect_log" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."spot_stock_collect_log" IS 'Trilha de auditoria da coleta horaria de estoque SPOT via pg_net. Uma linha por fase (auth, stocks, harvest).';
+
+
+
+CREATE SEQUENCE IF NOT EXISTS "public"."spot_stock_collect_log_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE "public"."spot_stock_collect_log_id_seq" OWNER TO "postgres";
+
+
+ALTER SEQUENCE "public"."spot_stock_collect_log_id_seq" OWNED BY "public"."spot_stock_collect_log"."id";
+
+
+
 CREATE TABLE IF NOT EXISTS "public"."spot_typecode_map" (
     "legacy_code" "text" NOT NULL,
     "canonical_code" "text" NOT NULL,
@@ -97668,7 +98237,9 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_notifications" (
     "metadata" "jsonb" DEFAULT '{}'::"jsonb",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "search_vector" "tsvector",
-    "idempotency_key" "text"
+    "idempotency_key" "text",
+    "dispatched_at" timestamp with time zone,
+    "dispatch_claim_expires_at" timestamp with time zone
 );
 
 ALTER TABLE ONLY "public"."workspace_notifications" REPLICA IDENTITY FULL;
@@ -98729,6 +99300,10 @@ ALTER TABLE ONLY "public"."schema_signature_drift_allowlist" ALTER COLUMN "id" S
 
 
 ALTER TABLE ONLY "public"."sm_worker_partitions" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."sm_worker_partitions_id_seq"'::"regclass");
+
+
+
+ALTER TABLE ONLY "public"."spot_stock_collect_log" ALTER COLUMN "id" SET DEFAULT "nextval"('"public"."spot_stock_collect_log_id_seq"'::"regclass");
 
 
 
@@ -101074,6 +101649,11 @@ ALTER TABLE ONLY "public"."smoke_test_runs"
 
 ALTER TABLE ONLY "public"."spot_health_log"
     ADD CONSTRAINT "spot_health_log_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."spot_stock_collect_log"
+    ADD CONSTRAINT "spot_stock_collect_log_pkey" PRIMARY KEY ("id");
 
 
 
@@ -104119,6 +104699,10 @@ CREATE INDEX "idx_snapshots_captured_at" ON "public"."stock_snapshots" USING "bt
 
 
 
+CREATE INDEX "idx_spot_stock_collect_log_started" ON "public"."spot_stock_collect_log" USING "btree" ("started_at" DESC);
+
+
+
 CREATE INDEX "idx_spr_images_status_pending" ON "public"."supplier_products_raw" USING "btree" ("id") WHERE ("images_status" = 'pending'::"public"."supplier_raw_status");
 
 
@@ -104485,6 +105069,14 @@ CREATE INDEX "idx_webhook_request_nonces_expires_at" ON "public"."webhook_reques
 
 
 CREATE INDEX "idx_workspace_notifications_category" ON "public"."workspace_notifications" USING "btree" ("category");
+
+
+
+CREATE INDEX "idx_workspace_notifications_undispatched" ON "public"."workspace_notifications" USING "btree" ("created_at") WHERE ("dispatched_at" IS NULL);
+
+
+
+CREATE INDEX "idx_workspace_notifications_unread" ON "public"."workspace_notifications" USING "btree" ("user_id", "created_at" DESC) WHERE ("is_read" = false);
 
 
 
@@ -106269,7 +106861,7 @@ CREATE OR REPLACE TRIGGER "trg_pkc_auto_enrich_status" BEFORE INSERT OR UPDATE O
 
 
 
-CREATE OR REPLACE TRIGGER "trg_pkc_auto_inherit_material" BEFORE INSERT OR UPDATE OF "component_type_code" ON "public"."product_kit_components" FOR EACH ROW EXECUTE FUNCTION "public"."fn_pkc_auto_inherit_material"();
+CREATE OR REPLACE TRIGGER "trg_pkc_auto_inherit_material" BEFORE INSERT OR UPDATE OF "component_type_code", "material" ON "public"."product_kit_components" FOR EACH ROW EXECUTE FUNCTION "public"."fn_pkc_auto_inherit_material"();
 
 
 
@@ -110114,6 +110706,12 @@ CREATE POLICY "View comments if owner/collab/admin" ON "public"."kit_comments" F
 
 
 
+ALTER TABLE "public"."_bkp_categoria_20261205" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."_bkp_kit_material_20261205" ENABLE ROW LEVEL SECURITY;
+
+
 CREATE POLICY "_deactivation_auth_service_all" ON "public"."product_deactivation_tokens" TO "service_role" USING (true) WITH CHECK (true);
 
 
@@ -110384,9 +110982,7 @@ CREATE POLICY "attribute_definitions_insert_policy" ON "public"."attribute_defin
 
 
 
-CREATE POLICY "attribute_definitions_select_policy" ON "public"."attribute_definitions" FOR SELECT USING (("organization_id" IN ( SELECT "attribute_definitions"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "attribute_definitions_select_policy" ON "public"."attribute_definitions" FOR SELECT USING ("public"."user_belongs_to_org"("organization_id"));
 
 
 
@@ -110408,9 +111004,7 @@ CREATE POLICY "attribute_groups_insert_policy" ON "public"."attribute_groups" FO
 
 
 
-CREATE POLICY "attribute_groups_select_policy" ON "public"."attribute_groups" FOR SELECT USING (("organization_id" IN ( SELECT "attribute_groups"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "attribute_groups_select_policy" ON "public"."attribute_groups" FOR SELECT USING ("public"."user_belongs_to_org"("organization_id"));
 
 
 
@@ -112249,9 +112843,7 @@ CREATE POLICY "mv_insert" ON "public"."material_variations" FOR INSERT TO "authe
 
 
 
-CREATE POLICY "mv_select" ON "public"."material_variations" FOR SELECT USING (("organization_id" IN ( SELECT "material_variations"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "mv_select" ON "public"."material_variations" FOR SELECT USING ("public"."user_belongs_to_org"("organization_id"));
 
 
 
@@ -113970,11 +114562,9 @@ CREATE POLICY "sm_insert" ON "public"."supplier_materials" FOR INSERT TO "authen
 
 
 
-CREATE POLICY "sm_select" ON "public"."supplier_materials" FOR SELECT USING (("supplier_id" IN ( SELECT "suppliers"."id"
-   FROM "public"."suppliers"
-  WHERE ("suppliers"."organization_id" IN ( SELECT "suppliers"."organization_id"
-           FROM "public"."profiles"
-          WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))))));
+CREATE POLICY "sm_select" ON "public"."supplier_materials" FOR SELECT USING ((EXISTS ( SELECT 1
+   FROM "public"."suppliers" "s"
+  WHERE (("s"."id" = "supplier_materials"."supplier_id") AND "public"."user_belongs_to_org"("s"."organization_id")))));
 
 
 
@@ -114019,6 +114609,13 @@ ALTER TABLE "public"."spot_health_log" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "spot_health_log_auth_read" ON "public"."spot_health_log" FOR SELECT TO "authenticated" USING (true);
+
+
+
+ALTER TABLE "public"."spot_stock_collect_log" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "spot_stock_collect_log_auth_read" ON "public"."spot_stock_collect_log" FOR SELECT TO "authenticated" USING (true);
 
 
 
@@ -114106,9 +114703,7 @@ CREATE POLICY "supplier_attribute_definitions_insert_policy" ON "public"."suppli
 
 
 
-CREATE POLICY "supplier_attribute_definitions_select_policy" ON "public"."supplier_attribute_definitions" FOR SELECT USING (("organization_id" IN ( SELECT "supplier_attribute_definitions"."organization_id"
-   FROM "public"."profiles"
-  WHERE ("profiles"."id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")))));
+CREATE POLICY "supplier_attribute_definitions_select_policy" ON "public"."supplier_attribute_definitions" FOR SELECT USING ("public"."user_belongs_to_org"("organization_id"));
 
 
 
@@ -118787,6 +119382,16 @@ GRANT ALL ON FUNCTION "public"."fn_kit_material_quick_propagate"() TO "service_r
 
 
 
+REVOKE ALL ON FUNCTION "public"."fn_kit_material_reconcile"("p_apply" boolean, "p_excluir_textos" "text"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_kit_material_reconcile"("p_apply" boolean, "p_excluir_textos" "text"[]) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_kit_material_resolve"("p_text" "text", "p_supplier_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_kit_material_resolve"("p_text" "text", "p_supplier_id" "uuid") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_kit_print_area_normalizar_eixos"() TO "authenticated";
@@ -119451,6 +120056,12 @@ GRANT ALL ON FUNCTION "public"."fn_qa_scan_imageless_products"() TO "service_rol
 
 REVOKE ALL ON FUNCTION "public"."fn_qip_propagate_to_quote_items"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_qip_propagate_to_quote_items"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_quote_assert_personalization_price"("_items" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_quote_assert_personalization_price"("_items" "jsonb") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_quote_assert_personalization_price"("_items" "jsonb") TO "service_role";
 
 
 
@@ -120208,6 +120819,16 @@ REVOKE ALL ON FUNCTION "public"."fn_spot_split_list"("p" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."fn_spot_split_list"("p" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_spot_split_list"("p" "text") TO "service_role";
 GRANT ALL ON FUNCTION "public"."fn_spot_split_list"("p" "text") TO "anon";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_spot_stock_collect_dispatch"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_spot_stock_collect_dispatch"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_spot_stock_collect_harvest"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_spot_stock_collect_harvest"() TO "service_role";
 
 
 
@@ -123378,8 +123999,7 @@ GRANT ALL ON FUNCTION "public"."toggle_user_step_up"("_user_id" "uuid", "_enable
 
 
 
-GRANT ALL ON FUNCTION "public"."touch_seller_cart_on_item_change"() TO "anon";
-GRANT ALL ON FUNCTION "public"."touch_seller_cart_on_item_change"() TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."touch_seller_cart_on_item_change"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."touch_seller_cart_on_item_change"() TO "service_role";
 
 
@@ -123859,6 +124479,14 @@ GRANT ALL ON TABLE "cf_recon"."remediation" TO "service_role";
 
 
 
+
+
+
+GRANT ALL ON TABLE "public"."_bkp_categoria_20261205" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."_bkp_kit_material_20261205" TO "service_role";
 
 
 
@@ -125935,6 +126563,17 @@ GRANT ALL ON TABLE "public"."somarcas_catalogo_publico" TO "service_role";
 GRANT MAINTAIN ON TABLE "public"."spot_health_log" TO "anon";
 GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."spot_health_log" TO "authenticated";
 GRANT ALL ON TABLE "public"."spot_health_log" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,MAINTAIN,UPDATE ON TABLE "public"."spot_stock_collect_log" TO "authenticated";
+GRANT ALL ON TABLE "public"."spot_stock_collect_log" TO "service_role";
+
+
+
+GRANT SELECT,UPDATE ON SEQUENCE "public"."spot_stock_collect_log_id_seq" TO "anon";
+GRANT ALL ON SEQUENCE "public"."spot_stock_collect_log_id_seq" TO "authenticated";
+GRANT ALL ON SEQUENCE "public"."spot_stock_collect_log_id_seq" TO "service_role";
 
 
 
