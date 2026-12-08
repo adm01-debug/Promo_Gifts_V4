@@ -3282,3 +3282,9 @@ e **~113 mil linhas**, com **0 chaves estrangeiras** apontando para elas (`pg_co
 | `20261205151500` | `e1759c3eb10ec9acea6d3b5908f11805f21248c82aa03ef6fc665bbbaf4e08b9` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-05 21:33:44 UTC | job post-check da run 47571307456 confirmou a version no ledger | aplicada |
 | `20261205160000` | `20261205160000_tecnica_jato_areia_e_uvdig_papel.sql` | `f58ee94675e996415ed762b00918f15d0fa5ffdab8aee7423f379389199723d5` | pendente — aplicar via `db-apply-migration.yml` (`version=20261205160000`). Cria a tecnica-mae `JATO_AREIA` desligada (sem preco ainda, R10) e acrescenta papel, kraft e couro sintetico aos materiais de `UVDIG-PL-02`. Aprovado pelo dono em 05/12/2026 (plano unico, itens 3 e 5). |
 | `20261205170000` | `20261205170000_fn_products_by_technique.sql` | `b86006edf006100d477a6b3b07ecc4197be3a695bf21c04e26442f5c9a8f0bea` | pendente — aplicar via `db-apply-migration.yml` (`version=20261205170000`). Cria `public.fn_products_by_technique(text[])` (SECURITY DEFINER, search_path fixo, exige `auth.uid()` ou service_role; EXECUTE so authenticated/service_role) para religar o filtro Tecnicas do catalogo. Item 10 do plano unico, aprovado pelo dono em 05/12/2026. |
+
+## 2026-12-05 — colaboração do Kit Maker volta a receber comentário em tempo real (L104)
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261205200000` | `20261205200000_kit_comments_realtime.sql` | `83b80f2eb77cf2bd00b328f9dbc478888813d7d9bfd76a63352add72d7660af3` | pendente — aplicar via `db-apply-migration.yml` (`version=20261205200000`). Adiciona `public.kit_comments` à publicação `supabase_realtime` (idempotente via pg_publication_tables), religando o tempo real da colaboração do Kit Maker (L104). `integration_credentials` fica fora de propósito: o payload leva `secret_value`. |
