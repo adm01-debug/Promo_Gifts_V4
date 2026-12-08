@@ -20,14 +20,12 @@ import { KitHeroPricingCard } from '@/components/kit-builder/KitHeroPricingCard'
 import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog';
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
-import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { boxSwapImpactItems, describeBoxSwapLoss, type BoxSwapLoss } from '@/lib/kit-builder/box-swap';
+import { useKitMakerGuide } from '@/components/kit-builder/KitMakerGuideHost';
+import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
 import type { FreightPlan } from '@/lib/freight';
-import type { KitBox, KitMakerGuideChapterId } from '@/lib/kit-builder';
 
 const KitIsometricPreview = lazy(() =>
   import('@/components/kit-builder/KitIsometricPreview').then((m) => ({
@@ -39,28 +37,10 @@ export default function KitBuilderPage() {
   const { state, actions, meta } = useKitBuilderPageState();
   const { handleSaveKit, redo, undo } = actions;
   const [tourOpen, setTourOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const [guideChapter, setGuideChapter] = useState<KitMakerGuideChapterId>('items');
-  const openGuide = (chapter: KitMakerGuideChapterId) => {
-    setGuideChapter(chapter);
-    setGuideOpen(true);
-  };
+  const { openGuide, guideDialog } = useKitMakerGuide();
 
   // L355: trocar a embalagem apaga a técnica/área/preço cotados para a anterior.
-  // A confirmação existe para o vendedor não descobrir isso depois de cotar.
-  const [boxSwap, setBoxSwap] = useState<{ box: KitBox; loss: BoxSwapLoss } | null>(null);
-  const handleSelectBox = (box: KitBox) => {
-    const loss = describeBoxSwapLoss(
-      state.kitState.box,
-      box.id,
-      state.kitState.personalization.box,
-    );
-    if (!loss) {
-      actions.selectBox(box);
-      return;
-    }
-    setBoxSwap({ box, loss });
-  };
+  const { handleSelectBox, confirmDialog } = useKitBoxSwapConfirm(state.kitState, actions.selectBox);
 
   const isSummary = state.wizardState.currentStep === 'summary';
   const usesFullWorkspace = ['items', 'personalization', 'summary'].includes(
@@ -264,32 +244,8 @@ export default function KitBuilderPage() {
       />
       {!state.isLanding && <KitShortcutsDialog />}
       <KitOnboardingTour open={tourOpen} onOpenChange={setTourOpen} />
-      <KitMakerGuideDialog
-        open={guideOpen}
-        onOpenChange={setGuideOpen}
-        initialChapter={guideChapter}
-      />
-      <ConfirmDialog
-        open={!!boxSwap}
-        onOpenChange={(open) => {
-          if (!open) setBoxSwap(null);
-        }}
-        title="Trocar a embalagem e refazer a gravação?"
-        description="A gravação foi cotada para a embalagem atual. Ao trocar, a configuração abaixo deixa de valer para o novo item."
-        confirmLabel="Trocar e refazer"
-        cancelLabel="Manter atual"
-        variant="warning"
-        impactPreview={{
-          title: 'O que será descartado',
-          items: boxSwap ? boxSwapImpactItems(boxSwap.loss) : [],
-        }}
-        onConfirm={() => {
-          const next = boxSwap?.box;
-          setBoxSwap(null);
-          if (next) actions.selectBox(next);
-        }}
-        testId="kit-box-swap-confirm"
-      />
+      {guideDialog}
+      {confirmDialog}
 
       {state.isLanding ? (
         <KitMakerLanding
