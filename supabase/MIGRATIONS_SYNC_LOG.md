@@ -1696,6 +1696,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261208210000` | `d79fb2829e887d199a56521ff856381315ea0cedd1ee47316a52da3b9e4b42e1` | — | Claude (sessão do dono, Management API) — ledger created_by=claude-direto-dono-20261210 | aplicação direta autorizada pelo dono em 10/12/2026 | 2026-12-10 | version presente em supabase_migrations.schema_migrations; arquivo = statements[1] do ledger (conferido em 10/12, leitura) | aplicada |
 | `20261207092500` | `ad1dc2f28a5a73b1ac5ea9539498776d2a24e2cfcc32731128a1ad79f91b73ad` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-11 06:05:27 UTC | job post-check da run 48725449050 confirmou a version no ledger | aplicada |
 | `20261207172000` | `3476dd5dd72eaa59c2f617cf00ff2ddc853fd883d4c90453a52e72a902c70d67` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-11 08:21:22 UTC | job post-check da run 48743966082 confirmou a version no ledger | aplicada |
+| `20261209104000` | — | — | — | previsto | — | — | pendente — aplicar via db-apply-migration.yml (version=20261209104000) |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 O ledger canônico registra `20260426200011`, `20260426200348` e
