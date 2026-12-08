@@ -33,7 +33,6 @@
 -- Produtos com category_id travado nao sao tocados (regra de sempre).
 
 -- copia do de-para dos 3 fornecedores antes da mudanca (rollback)
--- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
 CREATE TABLE IF NOT EXISTS public._bkp_depara_xbz_asia_spot_20261208 AS
 SELECT sc.supplier_id, sc.id AS supplier_category_id, sc.supplier_code, sc.ignorar_na_categorizacao,
        scm.id AS mapping_id, scm.category_id
@@ -116,16 +115,16 @@ DECLARE
 BEGIN
   -- 1. campo de categoria de cada fornecedor (o marcador em transform_config permite o rollback)
   FOR x IN SELECT * FROM (VALUES
-    (v_asia, 'categorias', 'json_object_keys', '{}'::jsonb, 23),
-    (v_spot, 'TypeCode_SubTypeCode', 'concat', '{"campos": ["TypeCode", "SubTypeCode"], "separador": "_"}'::jsonb, 22),  -- par (mais especifico) vence o empate
-    (v_spot, 'TypeCode', 'direct', '{}'::jsonb, 23),
-    (v_xbz, 'supplier_categories', 'padronizacao_json_array', '{"chave": "path"}'::jsonb, 23)
-  ) AS t(sup, campo, tipo, cfg, prio) LOOP
+    (v_asia, 'categorias', 'json_object_keys', '{}'::jsonb),
+    (v_spot, 'TypeCode_SubTypeCode', 'concat', '{"campos": ["TypeCode", "SubTypeCode"], "separador": "_"}'::jsonb),
+    (v_spot, 'TypeCode', 'direct', '{}'::jsonb),
+    (v_xbz, 'supplier_categories', 'padronizacao_json_array', '{"chave": "path"}'::jsonb)
+  ) AS t(sup, campo, tipo, cfg) LOOP
     CONTINUE WHEN NOT EXISTS (SELECT 1 FROM public.suppliers WHERE id = x.sup);
     INSERT INTO public.supplier_field_mappings
       (supplier_id, source_field, source_path, target_table, target_field, transform_type, transform_config, is_active, priority)
     VALUES (x.sup, x.campo, NULL, 'product_categories', 'categories', x.tipo,
-            x.cfg || '{"migration": "20261208230000"}'::jsonb, true, x.prio)
+            x.cfg || '{"migration": "20261208230000"}'::jsonb, true, 23)
     ON CONFLICT (supplier_id, source_field, target_table, target_field) DO NOTHING;
     GET DIAGNOSTICS v_n = ROW_COUNT;
     IF v_n = 0 THEN
@@ -438,22 +437,10 @@ BEGIN
     END;
   END IF;
 
-  -- O de-para so aprofunda: com categoria atual, so aceita destino que fique EMBAIXO dela (mais
-  -- especifico, mesmo ramo). Nunca tira produto de subcategoria final, nunca sobe de nivel e nunca
-  -- troca de ramo sozinho; o que nao chega a uma subcategoria final fica para revisao humana.
-  -- "Outros" (c0000000-...0000, sem subcategorias) e categoria desativada contam como SEM categoria:
-  -- senao o produto que caiu ali nunca sai, mesmo depois de cadastrar o codigo do fornecedor.
-  IF v_cat_id IS NOT NULL AND v_existing_cat IS NOT NULL AND v_cat_id <> v_existing_cat
-     AND v_existing_cat <> 'c0000000-0000-0000-0000-000000000000'::uuid
-     AND EXISTS (SELECT 1 FROM public.categories ce WHERE ce.id = v_existing_cat AND ce.is_active)
-     AND NOT EXISTS (
-       WITH RECURSIVE acima AS (
-         SELECT k.id, k.parent_id, 1 AS n FROM public.categories k WHERE k.id = v_cat_id
-         UNION ALL
-         SELECT c.id, c.parent_id, a.n + 1 FROM public.categories c JOIN acima a ON c.id = a.parent_id WHERE a.n < 20
-       )
-       SELECT 1 FROM acima WHERE acima.parent_id = v_existing_cat
-     ) THEN
+  -- Nunca tira um produto de uma subcategoria final: o de-para so decide para quem esta sem categoria
+  -- ou numa categoria-mae (o que nao chega a uma subcategoria final fica para revisao humana).
+  IF v_cat_id IS NOT NULL AND v_existing_cat IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.categories k WHERE k.parent_id = v_existing_cat AND k.is_active) THEN
     v_cat_id := NULL;
   END IF;
 
