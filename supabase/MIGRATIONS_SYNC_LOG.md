@@ -1546,6 +1546,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261210150000` | `e00da2db3da005cbf603fdd8090fa9e376e485bb2cd035aa5eb2e412f635b76c` | — | Claude (sessão do dono, Management API) — ledger created_by=claude-direto-dono-20261210 | aplicação direta autorizada pelo dono em 10/12/2026 | 2026-12-10 | version presente em supabase_migrations.schema_migrations; arquivo = statements[1] do ledger (conferido em 10/12, leitura) | aplicada |
 | `20261210160000` | `e0178167e3cd85de63d071b825e2202955032787b10865c3febed8de8663a62b` | — | Claude (sessão do dono, Management API) — ledger created_by=claude-direto-dono-20261210 | aplicação direta autorizada pelo dono em 10/12/2026 | 2026-12-10 | version presente em supabase_migrations.schema_migrations; arquivo = statements[1] do ledger (conferido em 10/12, leitura) | aplicada |
 | `20261208210000` | `d79fb2829e887d199a56521ff856381315ea0cedd1ee47316a52da3b9e4b42e1` | — | Claude (sessão do dono, Management API) — ledger created_by=claude-direto-dono-20261210 | aplicação direta autorizada pelo dono em 10/12/2026 | 2026-12-10 | version presente em supabase_migrations.schema_migrations; arquivo = statements[1] do ledger (conferido em 10/12, leitura) | aplicada |
+| `20261209104000` | — | — | — | previsto | — | — | pendente — aplicar via db-apply-migration.yml (version=20261209104000) |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 ### 2026-12-10 — versões lidas direto do ledger de produção (fora do workflow E15)
