@@ -13018,6 +13018,7 @@
     "product_price_freshness_overrides",
     "product_variants",
     "product_views",
+    "products",
     "profiles",
     "quote_items",
     "quotes",
@@ -13079,7 +13080,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 437
+   "arquivos_puxados": 438
   },
   {
    "protegida": false,

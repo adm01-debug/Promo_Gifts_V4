@@ -18,13 +18,13 @@
    "src/components (78)"
   ],
   "servicos_logica": [
-   "src/lib (285)",
+   "src/lib (286)",
    "src/utils (35)",
    "src/services (17)"
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (841)",
+   "co-localizado (__tests__) (842)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(carrinho): impede gerar orcamento com produto descontinuado (#4636)",
+   "fix(security): libera viacep.com.br no connect-src e remove cdn.gpteng.co do script-src (#4629)",
+   "chore(ci): baseline de tamanho aceita o crescimento das correcoes abertas (#4645)",
    "chore(schema-snapshot): snapshot semanal 2026-W50 (run 48124304336) (#4654)",
-   "Filtro por técnica: migration vira 20261208120000 com pg_temp (destrava a aplicação da #4467) (#4625)",
-   "chore(schema-snapshot): snapshot semanal 2026-W50 (run 48103787558) (#4648)",
-   "Validade da proposta fica em 7 dias em todo o sistema (não cai mais para 30 nem 15) (#4537)",
-   "fix(quotes): orçamento chega ao Promo Champions com itens e vira pedido (#4529)"
+   "Filtro por técnica: migration vira 20261208120000 com pg_temp (destrava a aplicação da #4467) (#4625)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

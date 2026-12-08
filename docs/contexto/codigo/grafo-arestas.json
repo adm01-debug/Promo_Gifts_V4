@@ -13182,6 +13182,10 @@
    "src/hooks/quotes/useQuoteTemplates.ts",
    "src/lib/quotes/templateTotal.ts"
   ],
+  "src/lib/quotes/cart-product-availability.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
   "src/lib/quotes/personalizationSummary.ts": [
    "src/lib/customization/format-engraving-title.ts"
   ],
@@ -15082,6 +15086,7 @@
    "src/hooks/products/index.ts",
    "src/lib/analytics/cartAnalytics.ts",
    "src/lib/carts/shipping-deadline.ts",
+   "src/lib/quotes/cart-product-availability.ts",
    "src/lib/utils.ts",
    "src/pages/products/seller-carts/undoCopy.ts",
    "src/utils/masks.ts",

@@ -26940,9 +26940,9 @@
   },
   {
    "modulo": "lib/quotes",
-   "arquivos": 12,
-   "testes": 12,
-   "linhas": 1459,
+   "arquivos": 13,
+   "testes": 13,
+   "linhas": 1563,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -27382,6 +27382,7 @@
    "diretos": {
     "edges": [],
     "tabelas": [
+     "products",
      "quotes"
     ],
     "rpcs": []
@@ -27393,6 +27394,7 @@
     "components/quotes",
     "hooks/quotes",
     "pages/admin",
+    "pages/products",
     "pages/quotes"
    ],
    "depende_de_modulos": [
@@ -34274,7 +34276,7 @@
    "modulo": "pages/products",
    "arquivos": 26,
    "testes": 25,
-   "linhas": 8192,
+   "linhas": 8203,
    "itens_menu": [
     "Carrinhos",
     "Comparador de Produtos",
@@ -34841,6 +34843,7 @@
     "lib",
     "lib/analytics",
     "lib/carts",
+    "lib/quotes",
     "lib/security",
     "pages/filters",
     "stores",

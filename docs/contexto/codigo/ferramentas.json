@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5359)",
+   "TypeScript (5361)",
    "SQL (3654)",
    "Markdown (1585)",
    "JavaScript (478)",
@@ -4209,7 +4209,7 @@
   {
    "arquivo": "docs/SECURITY_HEADERS.md",
    "titulo": "Security Headers — Promo Gifts",
-   "linhas": 103
+   "linhas": 104
   },
   {
    "arquivo": "docs/SECURITY_RUNBOOK.md",

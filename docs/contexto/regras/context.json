@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "79c6fffb6ba406576db0b0ec6270707eede0e138",
+  "sha": "e2c6404e117afc0dd517183f0b4336eaf17e1ecd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-08 18:28 UTC",
-  "files_total": 11616,
-  "code_files": 9504,
-  "code_lines": 1350739
+  "generated_at": "2026-12-08 20:24 UTC",
+  "files_total": 11618,
+  "code_files": 9506,
+  "code_lines": 1351005
  },
  "version": "1.3.2",
- "facts_hash": "65c0aa32c2f7eb4a",
+ "facts_hash": "4396433581c83da2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,7 +1157,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3654,
-   ".ts": 3269,
+   ".ts": 3271,
    ".tsx": 2090,
    ".mjs": 471,
    ".py": 19,
@@ -163141,8 +163141,8 @@
   },
   {
    "module": "src/lib",
-   "files": 455,
-   "lines": 71437,
+   "files": 457,
+   "lines": 71675,
    "tables": [
     "...",
     "categories",
@@ -163352,7 +163352,7 @@
   {
    "module": "src/pages",
    "files": 392,
-   "lines": 89837,
+   "lines": 89848,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -164634,7 +164634,7 @@
   {
    "module": "tests",
    "files": 1132,
-   "lines": 181999,
+   "lines": 182016,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -166410,6 +166410,7 @@
      "src/hooks/freight/useProductMeasures.ts",
      "src/integrations/supabase/__tests__/edge-request-id.test.ts",
      "src/lib/freight/columns.ts",
+     "src/lib/quotes/cart-product-availability.ts",
      "src/pages/products/ProductDetail.tsx",
      "src/pages/products/seller-carts/useSellerCartsPage.ts",
      "src/services/freightReadinessService.ts",
@@ -182722,6 +182723,10 @@
     "msg": "Carrinho vazio"
    },
    {
+    "file": "src/pages/products/CartsListPage.tsx",
+    "msg": "Produto descontinuado no carrinho"
+   },
+   {
     "file": "src/pages/products/FiltersPage.tsx",
     "msg": ">\n                    <EmptyState\n                      variant="
    },
@@ -188956,6 +188961,10 @@
    {
     "file": "src/lib/quotes/applyTemplateToQuote.ts",
     "text": "porque é a forma que o limite do vendedor usa."
+   },
+   {
+    "file": "src/lib/quotes/cart-product-availability.ts",
+    "text": "algo que a fábrica não fornece mais — o cliente aprova e o pedido não pode ser"
    },
    {
     "file": "src/lib/quotes/collapsedItemsStorage.ts",
@@ -274739,6 +274748,58 @@
     "name": "total calculado por calculateQuoteTotals bate com totalDoTemplate"
    },
    {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "isUuidLike"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "aceita uuid e recusa id externo/SKU"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "pickInactiveProducts"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "devolve só o produto desativado, com o nome do carrinho"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "não trata produto desconhecido (fora da tabela) como inativo"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "ignora product_id não-uuid e usa o id como nome quando o item não tem nome"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "deduplica o mesmo produto repetido em linhas diferentes"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "findInactiveCartProducts"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "consulta só ids uuid-like e devolve os inativos"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "não consulta o banco quando nenhum item tem id uuid-like"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "falha de leitura não bloqueia a venda: devolve vazio e loga"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "inactiveProductsMessage"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "name": "lista até 3 nomes e resume o resto"
+   },
+   {
     "file": "src/lib/quotes/__tests__/collapsedItemsStorage.fuzz.test.ts",
     "name": "collapsedItemsStorage — fuzz/simulation suite"
    },
@@ -330157,6 +330218,14 @@
    {
     "file": "tests/security/security-headers.test.ts",
     "name": "does not allow data: or blob: in script-src (XSS vectors)"
+   },
+   {
+    "file": "tests/security/security-headers.test.ts",
+    "name": "allows viacep.com.br in connect-src (autofill de CEP)"
+   },
+   {
+    "file": "tests/security/security-headers.test.ts",
+    "name": "nao permite cdn.gpteng.co em script-src (so serve ao editor Lovable)"
    },
    {
     "file": "tests/security/security-headers.test.ts",
@@ -523525,6 +523594,34 @@
     }
    ]
   },
+  "src/lib/quotes/cart-product-availability.ts": {
+   "path": "src/lib/quotes/cart-product-availability.ts",
+   "lines": 104,
+   "exports": [
+    "interface CartItemRef",
+    "interface InactiveProductHit",
+    "function isUuidLike",
+    "function pickInactiveProducts",
+    "function inactiveProductsMessage",
+    "function findInactiveCartProducts"
+   ],
+   "tables": [
+    {
+     "table": "products",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "products": [
+     "id",
+     "is_active"
+    ]
+   },
+   "rule_comments": [
+    "algo que a fábrica não fornece mais — o cliente aprova e o pedido não pode ser"
+   ],
+   "doc": "cart-product-availability — guarda de produto descontinuado/inativo no caminho carrinho → orçamento. O carrinho guarda uma fotografia do produto (`product_id` TEXT + preço congelado). Se o produto for desativado depois disso, o orçamento sairia com algo que a fábrica não fornece mais — o cliente apr …"
+  },
   "src/lib/quotes/collapsedItemsStorage.ts": {
    "path": "src/lib/quotes/collapsedItemsStorage.ts",
    "lines": 110,
@@ -523879,6 +523976,36 @@
     "items não-array no banco não derruba a aplicação",
     "round-trip: personalização de template chega em calculateQuoteTotals (ACH-084)",
     "total calculado por calculateQuoteTotals bate com totalDoTemplate"
+   ]
+  },
+  "src/lib/quotes/__tests__/cart-product-availability.test.ts": {
+   "path": "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+   "lines": 134,
+   "is_test": true,
+   "params": [
+    {
+     "name": "PRODUCT_A",
+     "value": "'11111111-1111-4111-8111-111111111111'"
+    },
+    {
+     "name": "PRODUCT_B",
+     "value": "'22222222-2222-4222-8222-222222222222'"
+    }
+   ],
+   "tests": [
+    "isUuidLike",
+    "aceita uuid e recusa id externo/SKU",
+    "pickInactiveProducts",
+    "devolve só o produto desativado, com o nome do carrinho",
+    "não trata produto desconhecido (fora da tabela) como inativo",
+    "ignora product_id não-uuid e usa o id como nome quando o item não tem nome",
+    "deduplica o mesmo produto repetido em linhas diferentes",
+    "findInactiveCartProducts",
+    "consulta só ids uuid-like e devolve os inativos",
+    "não consulta o banco quando nenhum item tem id uuid-like",
+    "falha de leitura não bloqueia a venda: devolve vazio e loga",
+    "inactiveProductsMessage",
+    "lista até 3 nomes e resume o resto"
    ]
   },
   "src/lib/quotes/__tests__/collapsedItemsStorage.fuzz.test.ts": {
@@ -532398,7 +532525,7 @@
   },
   "src/pages/products/CartsListPage.tsx": {
    "path": "src/pages/products/CartsListPage.tsx",
-   "lines": 1037,
+   "lines": 1048,
    "exports": [
     "function CartsListPage"
    ],
@@ -532407,7 +532534,8 @@
     "/orcamentos/novo"
    ],
    "errors": [
-    "Carrinho vazio"
+    "Carrinho vazio",
+    "Produto descontinuado no carrinho"
    ],
    "status_values": [
     {
@@ -592258,7 +592386,7 @@
   },
   "tests/security/security-headers.test.ts": {
    "path": "tests/security/security-headers.test.ts",
-   "lines": 249,
+   "lines": 266,
    "is_test": true,
    "rule_comments": [
     "* Security Headers Validation",
@@ -592293,6 +592421,8 @@
     "allows the self-hosted GlitchTip/Sentry ingest host (VITE_SENTRY_DSN) in connect-src",
     "does not allow unsafe-inline in script-src",
     "does not allow data: or blob: in script-src (XSS vectors)",
+    "allows viacep.com.br in connect-src (autofill de CEP)",
+    "nao permite cdn.gpteng.co em script-src (so serve ao editor Lovable)",
     "does not allow data: in worker-src",
     "restricts object-src to none",
     "has frame-ancestors none (anti-clickjacking)",
@@ -594877,10 +595007,43 @@
   }
  },
  "git": {
-  "sha": "79c6fffb6ba406576db0b0ec6270707eede0e138",
+  "sha": "e2c6404e117afc0dd517183f0b4336eaf17e1ecd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "e2c6404",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(carrinho): impede gerar orcamento com produto descontinuado (#4636)",
+    "files": [
+     "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+     "src/lib/quotes/cart-product-availability.ts",
+     "src/pages/products/CartsListPage.tsx"
+    ]
+   },
+   {
+    "sha": "ae61f25",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(security): libera viacep.com.br no connect-src e remove cdn.gpteng.co do script-src (#4629)",
+    "files": [
+     "docs/SECURITY_HEADERS.md",
+     "public/_headers",
+     "tests/security/security-headers.test.ts",
+     "vercel.json"
+    ]
+   },
+   {
+    "sha": "42d27e3",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "chore(ci): baseline de tamanho aceita o crescimento das correcoes abertas (#4645)",
+    "files": [
+     ".file-size-baseline.json",
+     "docs/coordenacao/conflitos-semanticos.md"
+    ]
+   },
    {
     "sha": "79c6fff",
     "date": "2026-12-08",
@@ -595231,56 +595394,28 @@
      "src/routes/admin-routes.tsx",
      "src/routes/lazy-pages.ts"
     ]
-   },
-   {
-    "sha": "b74ae1e",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(bi): inteligencia comercial exibe top clientes e faturamento por segmento (#4483)",
-    "files": [
-     "src/components/intelligence/SegmentAnalysis.tsx",
-     "src/components/intelligence/__tests__/TopClientsSegmentAnalysis.test.tsx",
-     "src/pages/bi/CommercialIntelligencePage.tsx"
-    ]
-   },
-   {
-    "sha": "1d26539",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "fix(db): baselines registram crons e policy da coleta SPOT ja aplicados (#4482)",
-    "files": [
-     ".security/policies-baseline.json",
-     "supabase/baseline/20261205023000_cron_jobs.json"
-    ]
-   },
-   {
-    "sha": "ced652f",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "Estoque XBZ: migration volta a passar no preflight (pg_temp) (#4472)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
-     "supabase/rollbacks/20261205150000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     ".file-size-baseline.json",
-    8
-   ],
-   [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    9
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
     7
    ],
    [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    6
+   ],
+   [
     "src/components/layout/SidebarReorganized.tsx",
     4
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    3
    ],
    [
     "src/routes/admin-routes.tsx",
@@ -595319,10 +595454,6 @@
     2
    ],
    [
-    ".security/policies-baseline.json",
-    2
-   ],
-   [
     "src/hooks/products/useCatalogState.ts",
     2
    ],
@@ -595335,15 +595466,15 @@
     2
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
-    2
-   ],
-   [
     "src/pages/admin/AdminEmbalagensPage.tsx",
     2
    ],
    [
-    "supabase/baseline/20261208120000_baseline_schema.sql",
+    "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    1
+   ],
+   [
+    "src/lib/quotes/cart-product-availability.ts",
     1
    ]
   ]

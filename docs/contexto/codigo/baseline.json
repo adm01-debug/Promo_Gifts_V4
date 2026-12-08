@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "79c6fffb6ba406576db0b0ec6270707eede0e138",
+  "commit": "e2c6404e117afc0dd517183f0b4336eaf17e1ecd",
   "branch": "main",
-  "data_commit": "2026-12-08T15:26:50-03:00",
+  "data_commit": "2026-12-08T20:22:09Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "e2c6404",
+    "data": "2026-12-08",
+    "assunto": "fix(carrinho): impede gerar orcamento com produto descontinuado (#4636)"
+   },
+   {
+    "sha": "ae61f25",
+    "data": "2026-12-08",
+    "assunto": "fix(security): libera viacep.com.br no connect-src e remove cdn.gpteng.co do script-src (#4629)"
+   },
+   {
+    "sha": "42d27e3",
+    "data": "2026-12-08",
+    "assunto": "chore(ci): baseline de tamanho aceita o crescimento das correcoes abertas (#4645)"
+   },
    {
     "sha": "79c6fff",
     "data": "2026-12-08",
@@ -116,24 +131,9 @@
     "sha": "0457510",
     "data": "2026-12-06",
     "assunto": "fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)"
-   },
-   {
-    "sha": "52229f2",
-    "data": "2026-12-06",
-    "assunto": "fix(admin): container padrao max-w na tela de embalagens (#4502)"
-   },
-   {
-    "sha": "6f5a29a",
-    "data": "2026-12-06",
-    "assunto": "fix(baseline): SidebarReorganized 708 linhas apos merges cumulativos (#4500)"
-   },
-   {
-    "sha": "e03340d",
-    "data": "2026-12-06",
-    "assunto": "feat(cadastros): aba Qualidade do catálogo com cobertura de campos (#4486)"
    }
   ],
-  "arquivos_mudados_7d": 405,
+  "arquivos_mudados_7d": 411,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 119
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 121
+    "mudancas": 119
    },
    {
     "arquivo": "package.json",
@@ -215,22 +215,22 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 14
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 13
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 13
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 13
+    "mudancas": 15
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
     "mudancas": 12
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11684,
-  "arquivos_codigo": 5851,
-  "linhas_codigo": 1108383,
+  "arquivos_total": 11686,
+  "arquivos_codigo": 5853,
+  "linhas_codigo": 1108649,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 539,
   "migrations": 3199,
   "cron_jobs": 124,
-  "testes": 2804,
+  "testes": 2805,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1585
@@ -2011,8 +2011,8 @@
    "linhas": 66760
   },
   "src/lib": {
-   "arquivos": 454,
-   "linhas": 71427
+   "arquivos": 456,
+   "linhas": 71665
   },
   "src/logic": {
    "arquivos": 4,
@@ -2024,7 +2024,7 @@
   },
   "src/pages": {
    "arquivos": 392,
-   "linhas": 89837
+   "linhas": 89848
   },
   "src/routes": {
    "arquivos": 16,
@@ -2252,7 +2252,7 @@
   },
   "tests/security": {
    "arquivos": 31,
-   "linhas": 3311
+   "linhas": 3328
   },
   "tests/setup-ref-warning-capture.ts": {
    "arquivos": 1,
@@ -2426,7 +2426,7 @@
   },
   {
    "arquivo": "src/pages/products/CartsListPage.tsx",
-   "linhas": 1037
+   "linhas": 1048
   },
   {
    "arquivo": "scripts/automation.mjs",

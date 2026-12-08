@@ -20522,7 +20522,7 @@
     "CartsListPage"
    ],
    "export_default": "CartsListPage",
-   "linhas": 1037,
+   "linhas": 1048,
    "dominio": "pages/products",
    "hooks_locais": [
     "useCrmCompanies",
