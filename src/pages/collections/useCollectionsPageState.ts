@@ -183,6 +183,7 @@ export function useCollectionsPageState() {
       product_image_url: string | null;
       unit_price: number;
       quantity: number;
+      min_quantity: number | null;
     }> = [];
     const collectionNames: string[] = [];
 
