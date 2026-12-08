@@ -91,6 +91,12 @@
       "reason": "Deny-all por desenho: copia da categoria dos 306 produtos (category_id, main_category_id, category_name, locked_fields e vinculos de product_category_assignments) antes da migration 20261205151500. So e lida pelo rollback supabase/rollbacks/20261205151500_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public._bkp_desativacao_sem_pessoa_20261209",
+      "reason": "Deny-all por desenho: copia das notas e do status dos 404 pedidos de desativacao aprovados sem pessoa e do estado dos produtos reativados (variantes ativas, campos derivados, alertas de QA abertos) antes da migration 20261209030000. So e lida pelo rollback supabase/rollbacks/20261209030000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
     }
   ]
 }
