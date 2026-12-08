@@ -311,3 +311,7 @@ export const AdminSaudeFiscalPage = lazyWithRetry(
 export const AdminPromessasFornecedorPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPromessasFornecedorPage'),
 );
+
+export const AdminCategoriaRevisarPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminCategoriaRevisarPage'),
+);
