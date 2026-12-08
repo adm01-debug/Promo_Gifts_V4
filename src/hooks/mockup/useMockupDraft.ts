@@ -6,7 +6,7 @@ import type { MockupSelectionSnapshot } from '@/hooks/mockup/mockupSelectionSnap
 import type { Json } from '@/integrations/supabase/types';
 
 import { logger } from '@/lib/logger';
-import { uploadLogoToStorage } from '@/lib/mockup-storage';
+import { uploadLogoToStorage, extractMockupStoragePath, resolveMockupAssetUrl } from '@/lib/mockup-storage';
 const LOCAL_STORAGE_KEY = 'mockup_draft_v1';
 const AUTO_SAVE_DELAY = 2000; // 2 segundos de debounce
 // Marca, no logoPreview do localStorage, uma logo data: URL que não cabe ali (quota).
@@ -40,7 +40,9 @@ function resolvePendingLogos(
       if (!a.logoPreview?.startsWith(LOGO_PENDING_PREFIX)) return a;
       const fp = a.logoPreview.slice(LOGO_PENDING_PREFIX.length);
       const uploaded = backend?.personalizationAreas.find((ba) => ba.id === a.id)?.logoPreview;
-      const match = uploaded?.startsWith('http') && uploaded.includes(`-${fp}.`) ? uploaded : null;
+      // L131: o backend guarda o CAMINHO (`…/-<fingerprint>.png`); URL assinada
+      // também contém o fingerprint, então o teste do nome serve para os dois.
+      const match = uploaded?.includes(`-${fp}.`) ? uploaded : null;
       if (!match) {
         logger.warn('[useMockupDraft] logo do rascunho local não chegou ao backend', {
           areaId: a.id,
@@ -195,7 +197,9 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
 
         // logo_data só leva a logo da 1ª área: loadFromBackend a usa para preencher
         // areas[0], então gravar a logo de outra área aqui a poria na área errada.
-        const safeLogoData = areasWithLogos[0]?.logoPreview ?? null;
+        // L131: grava o CAMINHO, não a URL assinada (que vence em 7 dias).
+        const firstLogo = areasWithLogos[0]?.logoPreview ?? null;
+        const safeLogoData = firstLogo ? (extractMockupStoragePath(firstLogo) ?? firstLogo) : null;
 
         // BUG-A FIX: IDs used directly — no pre-validation queries.
         // FK violations are caught below and handled via fallback.
@@ -212,7 +216,12 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
           technique_name: data.techniqueName,
           client_id: safeClientId,
           client_name: data.clientName,
-          personalization_areas: areasWithLogos as unknown as Json,
+          personalization_areas: areasWithLogos.map((a) => ({
+            ...a,
+            logoPreview: a.logoPreview
+              ? (extractMockupStoragePath(a.logoPreview) ?? a.logoPreview)
+              : null,
+          })) as unknown as Json,
           logo_data: safeLogoData,
           updated_at: new Date().toISOString(),
         };
@@ -333,6 +342,19 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
         if (data.logo_data && areas.length > 0 && !areas[0].logoPreview) {
           areas[0].logoPreview = data.logo_data;
         }
+
+        // L131: bucket privado — logo gravada como caminho/URL legada precisa de
+        // URL assinada nova ao reabrir o rascunho (a antiga expirou).
+        await Promise.all(
+          areas.map(async (area, index) => {
+            const raw = area.logoPreview;
+            if (!raw) return;
+            const path = extractMockupStoragePath(raw);
+            if (!path) return;
+            const signed = await resolveMockupAssetUrl(raw);
+            if (signed) areas[index].logoPreview = signed;
+          }),
+        );
 
         return {
           productId: data.product_id,

@@ -59,6 +59,16 @@ vi.mock('@/integrations/supabase/client', () => {
 vi.mock('@/lib/mockup-storage', () => ({
   uploadLogoToStorage: vi.fn(() => 'https://storage/uploaded-logo.png'),
   downloadImageAsPdfFromUrl: vi.fn(async () => {}),
+  // L131: o serviço assina em lote na leitura e extrai o caminho na escrita.
+  extractMockupStoragePath: vi.fn((v: string | null) => {
+    if (!v) return null;
+    const m = /\/mockup-assets\/(.+)$/.exec(v.split('?')[0] ?? '');
+    return m?.[1] ?? (v.includes('/') && !/^[a-z]+:/i.test(v) ? v : null);
+  }),
+  signMockupAssetPaths: vi.fn(async () => new Map<string, string>()),
+  resolveMockupAssetUrl: vi.fn(async (v: string | null) => v),
+  MOCKUP_ASSETS_BUCKET: 'mockup-assets',
+  MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS: 604800,
 }));
 
 vi.mock('sonner', () => ({
