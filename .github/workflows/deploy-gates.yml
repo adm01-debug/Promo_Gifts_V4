@@ -601,6 +601,10 @@ jobs:
       # e so entao sonda com `SELECT 1`. Reativado aqui.
       - name: Validate device-trust contract on isolated PG17
         run: npm run test:device-trust:postgres
+      # De-para de categoria da importacao (20261208210000/230000/233000): extracao dos 4 formatos,
+      # destino mais fundo, codigos ignorados, nunca rebaixa, locked_fields, WARNING em erro e painel.
+      - name: Validate category de-para engine on isolated PG17
+        run: npm run test:depara-categoria:postgres
       - name: Block frontend promotion until canonical quote RPC contract is live
         run: npm run check:quote-rpc:canonical -- --require-live
         env:
