@@ -2,7 +2,6 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/lib/supabase-untyped';
-import { dbInvokeSingle } from '@/lib/db/postgrest';
 import { useAuditLog } from '@/hooks/admin';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
@@ -11,12 +10,11 @@ import { sanitizeError } from '@/lib/security/sanitize-error';
  *
  * Lista produtos ativos sem categoria ou parados em categoria-mãe (categoria
  * com subcategoria ativa) pela RPC `fn_produtos_categoria_a_revisar`
- * (migration 20261208220000, só admin). A gravação usa o mesmo caminho do
- * cadastro de produto (`AdminProductFormPage`): `dbInvokeSingle` com UPDATE
- * em `products.category_id` + registro em `audit_log`. O cadastro não grava
- * `main_category_id`, então aqui também não. No banco, `trg_sync_category_assignment`
- * e `trg_aa_capture_manual_edits` (trava `category_id` como edição de pessoa)
- * fazem o resto.
+ * (migration 20261208220000, só admin). A gravação usa a RPC `fn_definir_categoria_produto`
+ * (mesma migration, só admin): grava `products.category_id` e a categoria principal em
+ * `product_category_assignments` (o gatilho `trg_sync_category_assignment` não troca a principal
+ * de quem já tem uma), mais o registro em `audit_log`. `trg_aa_capture_manual_edits` trava
+ * `category_id` como edição de pessoa.
  */
 
 export const CATEGORY_REVIEW_PAGE_SIZE = 50;
@@ -196,12 +194,13 @@ export function useSaveProductCategory() {
 
   return useMutation({
     mutationFn: async ({ productId, oldCategoryId, newCategoryId }: SaveCategoryVars) => {
-      await dbInvokeSingle({
-        table: 'products',
-        operation: 'update',
-        id: productId,
-        data: { category_id: newCategoryId, updated_at: new Date().toISOString() },
+      // RPC só de admin: grava category_id e a categoria principal em product_category_assignments
+      // (o gatilho do banco não troca a principal quando o produto já tem uma).
+      const { error } = await untypedRpc('fn_definir_categoria_produto', {
+        p_product_id: productId,
+        p_category_id: newCategoryId,
       });
+      if (error) throw error;
       await logAction({
         action: 'UPDATE',
         entityType: 'products',
