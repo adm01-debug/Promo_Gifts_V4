@@ -8,7 +8,6 @@
  * pode ficar atrás do canônico, e também espelhadas em area_config para
  * backward-compat com linhas antigas. thumbnail_url guarda o mockupUrl.
  */
-import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
 import { toast } from 'sonner';
