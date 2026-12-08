@@ -101,7 +101,7 @@
     "src/hooks/products/useNovelties.helpers.ts": 686,
     "src/hooks/products/useSellerCarts.helpers.ts": 762,
     "src/hooks/products/useSellerCarts.ts": 650,
-    "src/hooks/quotes/useQuoteBuilderState.helpers.ts": 584,
+    "src/hooks/quotes/useQuoteBuilderState.helpers.ts": 585,
     "src/hooks/quotes/useQuoteBuilderState.ts": 1101,
     "src/hooks/simulation/useSimulation.ts": 606,
     "src/hooks/stock/stockFetcher.ts": 587,
