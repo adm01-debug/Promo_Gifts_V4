@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { DimensionQualityPanel } from '@/components/admin/DimensionQualityPanel';
 import { DeactivationRequestsPanel } from '@/components/admin/discontinued/DeactivationRequestsPanel';
 import { DiscontinuedTable } from '@/components/admin/discontinued/DiscontinuedTable';
 import {
@@ -216,6 +217,9 @@ export default function AdminDescontinuadosPage() {
             </div>
           </div>
         )}
+
+        {/* Qualidade de dimensoes e peso (v_products_dimensions_audit + v_dimensions_source_divergence) */}
+        <DimensionQualityPanel />
       </div>
     </>
   );
