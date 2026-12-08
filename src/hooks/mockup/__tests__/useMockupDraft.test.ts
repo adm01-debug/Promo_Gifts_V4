@@ -71,12 +71,24 @@ vi.mock('@/lib/mockup-storage', () => ({
     return m?.[1] ?? (v.includes('/') && !/^[a-z]+:/i.test(v) ? v : null);
   },
   signMockupAssetPaths: () => Promise.resolve(new Map<string, string>()),
-  // Caminho de volta para URL https: é o que a tela recebe ao reabrir o rascunho.
   resolveMockupAssetUrl: (v: string | null) =>
     Promise.resolve(v && !/^[a-z]+:/i.test(v) ? `https://storage.test/mockup-assets/${v}` : v),
   MOCKUP_ASSETS_BUCKET: 'mockup-assets',
   MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS: 604800,
 }));
+
+// Caminho de volta para URL https: é o que a tela recebe ao reabrir o rascunho.
+// Caminho de volta para URL https: é o que a tela recebe ao reabrir o rascunho.
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return {
+    ...actual,
+    refreshMockupLogoPreviews: (values: Array<string | null | undefined>) =>
+      Promise.resolve(
+        values.map((v) => (v && !/^[a-z]+:/i.test(v) ? `https://storage.test/mockup-assets/${v}` : v)),
+      ),
+  };
+});
 
 vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn() },

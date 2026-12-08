@@ -56,6 +56,10 @@ vi.mock('@/integrations/supabase/client', () => {
   };
 });
 
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
+});
 vi.mock('@/lib/mockup-storage', () => ({
   uploadLogoToStorage: vi.fn(() => 'https://storage/uploaded-logo.png'),
   downloadImageAsPdfFromUrl: vi.fn(async () => {}),

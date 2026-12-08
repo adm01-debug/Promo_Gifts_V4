@@ -3,17 +3,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { type PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 import type { MockupSelectionSnapshot } from '@/hooks/mockup/mockupSelectionSnapshot';
+import {
+  LOGO_PENDING_PREFIX,
+  refreshMockupLogoPreviews,
+  resolvePendingLogos,
+} from '@/lib/mockup-draft-logos';
 import type { Json } from '@/integrations/supabase/types';
 
 import { logger } from '@/lib/logger';
-import { uploadLogoToStorage, extractMockupStoragePath, resolveMockupAssetUrl } from '@/lib/mockup-storage';
+import { uploadLogoToStorage, extractMockupStoragePath } from '@/lib/mockup-storage';
 const LOCAL_STORAGE_KEY = 'mockup_draft_v1';
 const AUTO_SAVE_DELAY = 2000; // 2 segundos de debounce
-// Marca, no logoPreview do localStorage, uma logo data: URL que não cabe ali (quota).
-// O sufixo é a impressão digital da imagem, que também vai no nome do arquivo enviado
-// ao bucket: só a MESMA imagem, na MESMA área (id), é recuperada do backend.
-// null continua significando "sem logo" (inclusive removida pelo usuário) e nunca é preenchido.
-const LOGO_PENDING_PREFIX = 'draft-logo-pending:';
 const LOGO_UPLOAD_ERROR = 'Não foi possível salvar a logo no rascunho';
 
 /** FNV-1a 32 bits em hex — identifica a imagem sem guardar o base64. */
@@ -26,32 +26,6 @@ function logoFingerprint(dataUrl: string): string {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-/**
- * Troca os marcadores de logo pendente do rascunho local pela URL http do backend
- * quando a área de mesmo id guarda o upload da mesma imagem; senão a área fica sem logo.
- */
-function resolvePendingLogos(
-  local: MockupDraftData,
-  backend: MockupDraftData | null,
-): MockupDraftData {
-  return {
-    ...local,
-    personalizationAreas: local.personalizationAreas.map((a) => {
-      if (!a.logoPreview?.startsWith(LOGO_PENDING_PREFIX)) return a;
-      const fp = a.logoPreview.slice(LOGO_PENDING_PREFIX.length);
-      const uploaded = backend?.personalizationAreas.find((ba) => ba.id === a.id)?.logoPreview;
-      // L131: o backend guarda o CAMINHO (`…/-<fingerprint>.png`); URL assinada
-      // também contém o fingerprint, então o teste do nome serve para os dois.
-      const match = uploaded?.includes(`-${fp}.`) ? uploaded : null;
-      if (!match) {
-        logger.warn('[useMockupDraft] logo do rascunho local não chegou ao backend', {
-          areaId: a.id,
-        });
-      }
-      return { ...a, logoPreview: match };
-    }),
-  };
-}
 
 export interface MockupDraftData {
   productId: string | null;
@@ -343,18 +317,13 @@ export function useMockupDraft(options: UseMockupDraftOptions = {}) {
           areas[0].logoPreview = data.logo_data;
         }
 
-        // L131: bucket privado — logo gravada como caminho/URL legada precisa de
-        // URL assinada nova ao reabrir o rascunho (a antiga expirou).
-        await Promise.all(
-          areas.map(async (area, index) => {
-            const raw = area.logoPreview;
-            if (!raw) return;
-            const path = extractMockupStoragePath(raw);
-            if (!path) return;
-            const signed = await resolveMockupAssetUrl(raw);
-            if (signed) areas[index].logoPreview = signed;
-          }),
-        );
+        // L131: bucket privado — a logo gravada como caminho precisa de URL assinada
+        // nova ao reabrir o rascunho (a antiga expirou).
+        const refreshed = await refreshMockupLogoPreviews(areas.map((a) => a.logoPreview));
+        areas.forEach((area, index) => {
+          const preview = refreshed[index];
+          if (preview !== undefined) area.logoPreview = preview;
+        });
 
         return {
           productId: data.product_id,
