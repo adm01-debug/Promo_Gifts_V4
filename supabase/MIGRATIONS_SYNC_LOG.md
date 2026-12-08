@@ -1651,6 +1651,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261205160000` | `f58ee94675e996415ed762b00918f15d0fa5ffdab8aee7423f379389199723d5` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-06 18:01:45 UTC | job post-check da run 47682447773 confirmou a version no ledger | aplicada |
 | `20261130011644` | `70f28e8ca0abe8400ae6f0222d22b76ef02e1f90a449f431ae220c9f8a98257a` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-07 17:56:47 UTC | job post-check da run 47752155632 confirmou a version no ledger | aplicada |
 | `20261208120000` | `f88bcae227e2b5382161115344309c20c8645a199b6e6fe4543df91fc0ad2379` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por @adm01-debug) | E15 | 2026-12-08 17:47:19 UTC | job post-check da run 48122278013 confirmou a version no ledger | aplicada |
+| `20261209104000` | — | — | — | previsto | — | — | pendente — aplicar via db-apply-migration.yml (version=20261209104000) |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 O ledger canônico registra `20260426200011`, `20260426200348` e
