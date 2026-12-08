@@ -32,14 +32,25 @@
 -- reentregues. Marcar dispatched_at = created_at preserva o passado e limpa por
 -- retencao normalmente. is_read NAO e alterado no backfill.
 
-ALTER TABLE public.workspace_notifications
-  ADD COLUMN IF NOT EXISTS dispatched_at TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS dispatch_claim_expires_at TIMESTAMPTZ;
+-- Esta versao ja esta em producao desde 07/12/2026 (aplicada fora do fluxo pela PR #4571; o
+-- repositorio so passou a descreve-la na PR de alinhamento). O backfill so roda quando a coluna
+-- nasce aqui, para que reaplicar em producao nao marque como despachada notificacao lida e
+-- ainda nao enviada.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = 'public' AND table_name = 'workspace_notifications'
+                    AND column_name = 'dispatched_at') THEN
+    ALTER TABLE public.workspace_notifications ADD COLUMN dispatched_at TIMESTAMPTZ;
+    UPDATE public.workspace_notifications
+       SET dispatched_at = created_at
+     WHERE dispatched_at IS NULL
+       AND is_read = true;
+  END IF;
+END $$;
 
-UPDATE public.workspace_notifications
-   SET dispatched_at = created_at
- WHERE dispatched_at IS NULL
-   AND is_read = true;
+ALTER TABLE public.workspace_notifications
+  ADD COLUMN IF NOT EXISTS dispatch_claim_expires_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_workspace_notifications_undispatched
   ON public.workspace_notifications (created_at ASC)
