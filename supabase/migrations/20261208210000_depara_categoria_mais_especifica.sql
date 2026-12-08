@@ -192,7 +192,11 @@ BEGIN
   -- O de-para so aprofunda: com categoria atual, so aceita destino que fique EMBAIXO dela (mais
   -- especifico, mesmo ramo). Nunca tira produto de subcategoria final, nunca sobe de nivel e nunca
   -- troca de ramo sozinho; o que nao chega a uma subcategoria final fica para revisao humana.
+  -- "Outros" (c0000000-...0000, sem subcategorias) e categoria desativada contam como SEM categoria:
+  -- senao o produto que caiu ali nunca sai, mesmo depois de cadastrar o codigo do fornecedor.
   IF v_cat_id IS NOT NULL AND v_existing_cat IS NOT NULL AND v_cat_id <> v_existing_cat
+     AND v_existing_cat <> 'c0000000-0000-0000-0000-000000000000'::uuid
+     AND EXISTS (SELECT 1 FROM public.categories ce WHERE ce.id = v_existing_cat AND ce.is_active)
      AND NOT EXISTS (
        WITH RECURSIVE acima AS (
          SELECT k.id, k.parent_id, 1 AS n FROM public.categories k WHERE k.id = v_cat_id
