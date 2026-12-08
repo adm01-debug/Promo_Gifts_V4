@@ -59,8 +59,10 @@ describe('Utility Masks & Validation', () => {
       expect(normalizeCnpj('029316680001889999')).toBe('02931668000188');
     });
 
-    it('strips letters and whitespace', () => {
-      expect(normalizeCnpj('  02abc931.668/0001-88xyz')).toBe('02931668000188');
+    it('mantém letras (CNPJ alfanumérico) e normaliza para maiúsculas', () => {
+      // Letras ocupam posições: normaliza e trunca em 14 caracteres.
+      expect(normalizeCnpj('  02abc931.668/0001-88xyz')).toBe('02ABC931668000');
+      expect(normalizeCnpj('12.abc.345/01de-35')).toBe('12ABC34501DE35');
     });
 
     it('handles null/undefined/empty safely', () => {
@@ -85,10 +87,11 @@ describe('Utility Masks & Validation', () => {
   });
 
   describe('normalizeCnpj — edge cases (<14, >14, empty)', () => {
-    it('empty / whitespace / non-digit-only returns ""', () => {
+    it('empty / whitespace returns "" and preserva letras válidas', () => {
       expect(normalizeCnpj('')).toBe('');
       expect(normalizeCnpj('   ')).toBe('');
-      expect(normalizeCnpj('abc-xyz/---')).toBe('');
+      // Pontuação sai; letras viram maiúsculas e permanecem (alfanumérico).
+      expect(normalizeCnpj('abc-xyz/---')).toBe('ABCXYZ');
     });
 
     it('less than 14 digits preserves partial digits (no padding)', () => {

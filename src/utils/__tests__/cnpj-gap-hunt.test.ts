@@ -98,7 +98,7 @@ describe('G10 — assertPersistableCnpj: vazio/null/undefined todos viram null (
   }
   for (const v of ['   ', '\t']) {
     it(`espaços/tab ${JSON.stringify(v)} → lança erro "14 dígitos" (não é nulo)`, () => {
-      expect(() => assertPersistableCnpj(v)).toThrow(/14 d[ií]gitos/i);
+      expect(() => assertPersistableCnpj(v)).toThrow(/14 caracteres/i);
     });
   }
   it('14 dígitos válidos → dígitos-only', () => {
@@ -109,7 +109,7 @@ describe('G10 — assertPersistableCnpj: vazio/null/undefined todos viram null (
     expect(() => assertPersistableCnpj('02931668000100')).toThrow(/inv[aá]lido/i);
   });
   it('rejeita contagem !== 14', () => {
-    expect(() => assertPersistableCnpj('123')).toThrow(/14 d[ií]gitos/i);
+    expect(() => assertPersistableCnpj('123')).toThrow(/14 caracteres/i);
     expect(() => assertPersistableCnpj('0'.repeat(15))).toThrow();
   });
 });
