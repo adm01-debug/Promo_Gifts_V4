@@ -81,9 +81,9 @@ fi
 
 decision_request=$("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${seller}'; SELECT (request_discount_approval_transactional('${decision_quote}','decision-race')).id;" | tail -1)
 set +e
-("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${admin}'; SELECT (respond_discount_approval_transactional('${decision_request}',true,'approve-race')).status;" >"${race_dir}/approve" 2>"${race_dir}/approve.err") &
+("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${admin}'; SELECT (respond_discount_approval_transactional('${decision_request}',true,'approve-race',(SELECT version FROM discount_approval_requests WHERE id='${decision_request}'))).status;" >"${race_dir}/approve" 2>"${race_dir}/approve.err") &
 pid_approve=$!
-("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${admin}'; SELECT (respond_discount_approval_transactional('${decision_request}',false,'reject-race')).status;" >"${race_dir}/reject" 2>"${race_dir}/reject.err") &
+("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${admin}'; SELECT (respond_discount_approval_transactional('${decision_request}',false,'reject-race',(SELECT version FROM discount_approval_requests WHERE id='${decision_request}'))).status;" >"${race_dir}/reject" 2>"${race_dir}/reject.err") &
 pid_reject=$!
 wait "${pid_approve}"; rc_approve=$?
 wait "${pid_reject}"; rc_reject=$?
