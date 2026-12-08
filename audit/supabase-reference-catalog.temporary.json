@@ -378,6 +378,22 @@
   "exceptions": [
     {
       "kind": "rpc",
+      "name": "fn_depara_cobertura",
+      "file": "src/hooks/products/useDeparaCobertura.ts",
+      "occurrences": 1,
+      "stage": 108,
+      "reason": "RPC criada pela migration supabase/migrations/20261208233000_depara_cobertura.sql (RETURNS TABLE por fornecedor: novos em subcategoria final/categoria-mae/sem categoria, ativos em categoria-mae e codigos sem mapeamento; plpgsql STABLE, SECURITY INVOKER, search_path fixo; exige is_admin_or_above(auth.uid()) com 42501; REVOKE de PUBLIC/anon e GRANT EXECUTE para authenticated) e consumida pelo painel de cobertura do de-para da tela /admin/categoria-a-revisar. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_depara_codigos_sem_mapeamento",
+      "file": "src/hooks/products/useDeparaCobertura.ts",
+      "occurrences": 1,
+      "stage": 108,
+      "reason": "RPC criada pela migration supabase/migrations/20261208233000_depara_cobertura.sql (RETURNS TABLE(fornecedor_id, fornecedor, codigo, nome_codigo, motivo, produtos); plpgsql STABLE, SECURITY INVOKER, search_path fixo; exige is_admin_or_above(auth.uid()) com 42501; REVOKE de PUBLIC/anon e GRANT EXECUTE para authenticated) e consumida pelo painel de cobertura do de-para da tela /admin/categoria-a-revisar. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
       "name": "fn_variant_stock_freshness",
       "file": "src/hooks/products/useStockFreshness.ts",
       "occurrences": 1,
