@@ -1,8 +1,14 @@
 // quote-sync-promo-champions: proxy fino chamado pelo frontend.
-// - Valida JWT do vendedor
-// - Assina o payload com PROMO_CHAMPIONS_WEBHOOK_SECRET (HMAC-SHA256)
-// - POSTa direto em receive-quote-sync do Promo Champions
-//   (ref do projeto Champions: rapjswienfhkobhlamxb)
+// - Valida JWT do vendedor e a posse do orçamento
+// - Lê do banco o orçamento COMPLETO (cabeçalho + itens + gravações)
+// - POSTa em receive-quote-webhook do Promo Champions, a porta que cria
+//   cliente + orçamento + itens + venda numa transação (RPC
+//   sync_quote_from_webhook). A porta antiga (receive-quote-sync) só gravava o
+//   cabeçalho no espelho quotes_inbound, e sem itens o Champions recusa
+//   converter o orçamento em pedido ([EMPTY_ITEMS] em fn_convert_quote_to_sale).
+// - Autenticação: header x-api-key = QUOTE_SYNC_API_KEY (mesmo valor no Champions).
+// - Destino: PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL (cofre/env); sem ele, usa o
+//   endereço público do projeto atual do Champions (URL não é segredo).
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { z } from "npm:zod@3.23.8";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
@@ -12,8 +18,12 @@ import { resolveCredential } from "../_shared/credentials.ts";
 const cors = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 const baseLog = createStructuredLogger({ fn: "quote-sync-promo-champions", requestId: crypto.randomUUID() });
 
-const CHAMPIONS_URL =
-  "https://rapjswienfhkobhlamxb.supabase.co/functions/v1/receive-quote-sync";
+// Projeto atual do Promo Champions: usyxfpqlsspldubptrdl
+// (Promo_Champions_V2.1/supabase/config.toml:1). O antigo rapjswienfhkobhlamxb
+// não resolve mais no DNS.
+export const CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK =
+  "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook";
+const CHAMPIONS_ACTION = "create_or_update_quote";
 
 const Body = z.object({
   quote_id: z.string().uuid(),
@@ -29,7 +39,7 @@ const Body = z.object({
 // handler é uma function declaration (hoisted) — Deno.serve pode referenciá-la antes da definição.
 // resolveCredential() fica DENTRO do handler (por-request), nunca em module scope.
 Deno.serve(handler);
-export { hmacSha256Hex, normalizeTs };
+export { normalizeTs };
 
 export async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -58,16 +68,18 @@ export async function handler(req: Request): Promise<Response> {
   }
   const q = parsed.data;
 
-  const { value: secret } = await resolveCredential("PROMO_CHAMPIONS_WEBHOOK_SECRET");
-  if (!secret) {
+  const { value: apiKey } = await resolveCredential("QUOTE_SYNC_API_KEY");
+  if (!apiKey) {
     return json(
       {
         error: "service_misconfigured",
-        hint: "PROMO_CHAMPIONS_WEBHOOK_SECRET ausente — configure no cofre do projeto.",
+        hint: "QUOTE_SYNC_API_KEY ausente — configure no cofre do projeto (mesmo valor do Promo Champions).",
       },
       503,
     );
   }
+  const { value: configuredUrl } = await resolveCredential("PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL");
+  const championsUrl = configuredUrl?.trim() || CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK;
 
   // Ownership check: buscar o quote com service_role e validar seller_id.
   // JWT já foi validado acima (claims.claims.sub = auth.uid do vendedor).
@@ -84,7 +96,7 @@ export async function handler(req: Request): Promise<Response> {
   const { data: quote, error: quoteErr } = await supabaseAdmin
     .from("quotes")
     .select(
-      "id, quote_number, status, seller_id, client_id, client_name, client_email, total, updated_at, sent_at",
+      "id, quote_number, status, seller_id, client_id, client_name, client_email, client_phone, client_cnpj, client_company, subtotal, discount_percent, discount_amount, shipping_type, shipping_cost, notes, valid_until, created_at, total, updated_at, sent_at",
     )
     .eq("id", q.quote_id)
     .maybeSingle();
@@ -98,6 +110,35 @@ export async function handler(req: Request): Promise<Response> {
   }
   if (quote.seller_id !== sellerId) {
     return json({ error: "forbidden", hint: "Este orçamento não pertence a você" }, 403);
+  }
+
+  // Itens + gravações: sem eles o Champions não converte o orçamento em pedido.
+  const { data: itemRows, error: itemsErr } = await supabaseAdmin
+    .from("quote_items")
+    .select(
+      "id, product_id, product_name, product_sku, quantity, unit_price, subtotal, color_name, sort_order, quote_item_personalizations(technique_id, technique_name, location_name, colors_count, positions_count, personalized_quantity)",
+    )
+    .eq("quote_id", q.quote_id)
+    .order("sort_order", { ascending: true });
+  if (itemsErr) {
+    console.error("quote_items_fetch_failed", { quote_id: q.quote_id, error: itemsErr.message });
+    return json({ ok: false, error: "quote_items_fetch_failed", details: itemsErr.message }, 500);
+  }
+
+  const built = buildChampionsQuote(quote as QuoteRowForChampions, (itemRows ?? []) as QuoteItemRow[]);
+  if (!built.ok) {
+    // Recusa ANTES de marcar 'sent' e de gastar a cota do rate limit: o
+    // Champions rejeitaria (contrato quoteSync) e o vendedor precisa corrigir.
+    console.error("quote_incomplete", { quote_id: q.quote_id, missing: built.missing });
+    return json(
+      {
+        ok: false,
+        error: "quote_incomplete",
+        missing: built.missing,
+        hint: "O Promo Champions exige ao menos 1 item, nome do cliente e e-mail ou telefone do cliente.",
+      },
+      422,
+    );
   }
 
   // ─── Rate limiting: 10 syncs/h por (seller × quote) ─────────────────────
@@ -189,53 +230,40 @@ export async function handler(req: Request): Promise<Response> {
     }
   }
 
-  // correlation_key determinístico. Se o DB tem updated_at (sempre tem), usa ele;
-  // fallback derradeiro é o próprio quote_id (nunca timestamp gerado).
+  // Idempotência: o Champions deduplica por
+  // `gift_store:<action>:<quote.id>:<timestamp>` (receive-quote-webhook) e, além
+  // disso, faz upsert por external_quote_id (sync_quote_from_webhook). Por isso o
+  // `timestamp` enviado é o updated_at do orçamento (não o relógio): reenviar o
+  // mesmo orçamento sem mudança é ignorado lá, e reenviar depois de editar
+  // atualiza o mesmo orçamento — nunca duplica.
   //
-  // ⚠️ IMPORTANTE: `updated_at` vem do Postgres como `timestamptz` e pode ser
-  // serializado em variantes equivalentes ("Z", "+00:00", com/sem microsegundos).
-  // Cada variante geraria uma correlation_key distinta → dedup bypass no destino.
-  // Por isso normalizamos para o ISO canônico (`toISOString()` → sempre "Z" + ms).
+  // ⚠️ `updated_at` vem do Postgres como `timestamptz` e pode ser serializado em
+  // variantes equivalentes ("Z", "+00:00", com/sem microsegundos). Normalizamos
+  // para o ISO canônico para a mesma versão gerar sempre a mesma chave.
   const updatedAtSource = normalizeTs(quote.updated_at ?? q.updated_at);
-  const correlationKey = `quote:${q.quote_id}:sent:${updatedAtSource ?? q.quote_id}`;
+  const timestamp = updatedAtSource ?? q.quote_id;
+  const correlationKey = `gift_store:${CHAMPIONS_ACTION}:${q.quote_id}:${timestamp}`;
 
-  // Fonte da verdade: dados do DB (não do frontend), com fallback nos campos vindos do body.
+  // Fonte da verdade: dados do DB (não do frontend).
   const bodyObj = {
-    event: "quote.sent",
-    correlation_key: correlationKey,
-    payload: {
-      quote_id: quote.id,
-      quote_number: q.quote_number ?? quote.quote_number,
-      status: "sent",
-      client_id: q.client_id ?? (quote.client_id ? String(quote.client_id) : null),
-      client_name: q.client_name ?? quote.client_name,
-      total:
-        q.total ??
-        (quote.total !== null && quote.total !== undefined ? Number(quote.total) : null),
-      // Normalizado para casar com a correlation_key (mesma representação canônica).
-      updated_at: normalizeTs(quote.updated_at ?? q.updated_at),
-      seller_email: q.seller_email ?? null,
+    action: CHAMPIONS_ACTION,
+    source: "gifts-store",
+    timestamp,
+    quote: {
+      ...built.quote,
+      seller_email: q.seller_email ?? undefined,
     },
   };
   const bodyStr = JSON.stringify(bodyObj);
 
-  let signatureHex: string;
-  try {
-    signatureHex = await hmacSha256Hex(secret, bodyStr);
-  } catch (err) {
-    console.error("hmac_failed", { message: (err as Error).message });
-    return json({ error: "signature_failed" }, 500);
-  }
-
   const startedAt = Date.now();
   let resp: Response;
   try {
-    resp = await fetch(CHAMPIONS_URL, {
+    resp = await fetch(championsUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-webhook-event": "quote.sent",
-        "x-webhook-signature": `sha256=${signatureHex}`,
+        "x-api-key": apiKey,
         "x-correlation-key": correlationKey,
       },
       body: bodyStr,
@@ -314,22 +342,222 @@ function normalizeTs(ts: string | null | undefined): string | null {
   return d.toISOString();
 }
 
-async function hmacSha256Hex(secret: string, message: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
-  const bytes = new Uint8Array(sig);
-  let hex = "";
-  for (let i = 0; i < bytes.length; i++) {
-    hex += bytes[i].toString(16).padStart(2, "0");
+// ─── Montagem do orçamento no contrato do Champions ─────────────────────────
+// Contrato: WebhookContracts.quoteSync em
+// Promo_Champions_V2.1/supabase/functions/_shared/webhook-validator.ts. Campos
+// opcionais lá NÃO aceitam null (só os marcados .nullable()), por isso `omitNil`.
+
+export interface QuoteRowForChampions {
+  id: string;
+  quote_number: string | null;
+  client_id: string | null;
+  client_name: string | null;
+  client_email: string | null;
+  client_phone: string | null;
+  client_cnpj: string | null;
+  client_company: string | null;
+  seller_id: string | null;
+  subtotal: number | string | null;
+  discount_percent: number | string | null;
+  discount_amount: number | string | null;
+  shipping_type: string | null;
+  shipping_cost: number | string | null;
+  notes: string | null;
+  valid_until: string | null;
+  created_at: string | null;
+  total: number | string | null;
+}
+
+interface PersonalizationRow {
+  technique_id: string | null;
+  technique_name: string | null;
+  location_name: string | null;
+  colors_count: number | null;
+  positions_count: number | null;
+  personalized_quantity: number | null;
+}
+
+export interface QuoteItemRow {
+  id: string;
+  product_id: string | null;
+  product_name: string | null;
+  product_sku: string | null;
+  quantity: number | string | null;
+  unit_price: number | string | null;
+  subtotal: number | string | null;
+  color_name: string | null;
+  quote_item_personalizations?: PersonalizationRow[] | null;
+}
+
+export type BuildResult =
+  | { ok: true; quote: Record<string, unknown> }
+  | { ok: false; missing: string[] };
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function num(v: unknown): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function round2(n: number): number {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+function round4(n: number): number {
+  return Math.round((n + Number.EPSILON) * 10000) / 10000;
+}
+
+function text(v: unknown): string | null {
+  return typeof v === "string" && v.trim().length > 0 ? v.trim() : null;
+}
+
+function omitNil<T extends Record<string, unknown>>(obj: T): Partial<T> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== null && v !== undefined) out[k] = v;
   }
-  return hex;
+  return out as Partial<T>;
+}
+
+/**
+ * Monta `quote` no contrato `create_or_update_quote` do Champions.
+ *
+ * Rateio de valores: no Gifts o item guarda o preço REAL (sem a margem de
+ * negociação) e o total do orçamento = subtotal × (1 + margem) − desconto + frete
+ * FOB (quoteHelpers.calculateQuoteTotals). O Champions só converte o orçamento em
+ * pedido se a soma dos itens bater com o total (tolerância R$ 0,02,
+ * [TOTAL_MISMATCH] em fn_convert_quote_to_sale). Por isso:
+ *  - o frete cobrado no orçamento (shipping_type = 'fob_pre') vira um item "Frete";
+ *  - os itens recebem o valor que o cliente efetivamente paga: o total sem frete
+ *    é rateado proporcionalmente ao subtotal de cada item, e a sobra de
+ *    arredondamento vai para o maior item. A soma fecha no centavo;
+ *  - a margem de negociação nunca sai em separado (BUG-043): só o efeito dela no
+ *    preço, como já aparece para o cliente. Pelo mesmo motivo o custo real da
+ *    gravação não é enviado — só a técnica, o local e as quantidades.
+ */
+export function buildChampionsQuote(
+  quote: QuoteRowForChampions,
+  items: QuoteItemRow[],
+): BuildResult {
+  const missing: string[] = [];
+  const clientName = text(quote.client_name) ?? text(quote.client_company);
+  const emailRaw = text(quote.client_email);
+  const email = emailRaw && EMAIL_RE.test(emailRaw) ? emailRaw : null;
+  const phone = text(quote.client_phone);
+  if (!clientName) missing.push("client_name");
+  if (!email && !phone) missing.push("client_email_ou_client_phone");
+  if (items.length === 0) missing.push("items");
+
+  const gross = items.map((it) => {
+    const qty = num(it.quantity) ?? 0;
+    const unit = num(it.unit_price) ?? 0;
+    return { it, qty, value: round2(num(it.subtotal) ?? qty * unit) };
+  });
+  gross.forEach((g, i) => {
+    if (!text(g.it.product_name)) missing.push(`items[${i}].product_name`);
+    if (!(g.qty > 0)) missing.push(`items[${i}].quantity`);
+    if (g.value < 0) missing.push(`items[${i}].subtotal`);
+  });
+  if (missing.length > 0) return { ok: false, missing };
+
+  const sumGross = round2(gross.reduce((s, g) => s + g.value, 0));
+  const freteCobrado = quote.shipping_type === "fob_pre"
+    ? round2(Math.max(0, num(quote.shipping_cost) ?? 0))
+    : 0;
+  const totalInformado = num(quote.total);
+  const total = totalInformado !== null && totalInformado >= 0
+    ? round2(totalInformado)
+    : round2(sumGross + freteCobrado);
+  const frete = freteCobrado <= total ? freteCobrado : 0;
+  const alvoItens = round2(total - frete);
+
+  const net = sumGross > 0
+    ? gross.map((g) => round2((g.value * alvoItens) / sumGross))
+    : gross.map((g) => g.value);
+  if (sumGross > 0) {
+    const sobra = round2(alvoItens - net.reduce((s, v) => s + v, 0));
+    if (sobra !== 0) {
+      let maior = 0;
+      net.forEach((v, i) => { if (v > net[maior]) maior = i; });
+      net[maior] = round2(net[maior] + sobra);
+    }
+  }
+
+  const championsItems: Record<string, unknown>[] = gross.map((g, i) => {
+    const it = g.it;
+    const personalizations = (it.quote_item_personalizations ?? []).map((p) =>
+      omitNil({
+        gifts_tecnica_id: p.technique_id,
+        technique_id: p.technique_id,
+        technique_name: p.technique_name,
+        location_name: p.location_name,
+        colors_count: p.colors_count,
+        positions_count: p.positions_count,
+        personalized_quantity: p.personalized_quantity,
+      })
+    );
+    return omitNil({
+      product_id: text(it.product_id),
+      gifts_produto_id: text(it.product_id),
+      gifts_item_id: it.id,
+      product_name: text(it.product_name),
+      product_sku: text(it.product_sku),
+      quantity: g.qty,
+      unit_price: round4(net[i] / g.qty),
+      subtotal: net[i],
+      color_name: text(it.color_name),
+      personalizations,
+    });
+  });
+  if (frete > 0) {
+    championsItems.push({
+      product_name: "Frete",
+      quantity: 1,
+      unit_price: frete,
+      subtotal: frete,
+      gifts_tipo: "frete",
+      personalizations: [],
+    });
+  }
+
+  const discountPercent = num(quote.discount_percent);
+  const discountAmount = num(quote.discount_amount);
+  const subtotal = num(quote.subtotal);
+  const clientId = quote.client_id ? String(quote.client_id) : null;
+
+  return {
+    ok: true,
+    quote: {
+      id: quote.id,
+      quote_number: text(quote.quote_number) ?? quote.id,
+      // O vendedor clicou "enviar": no Champions vira orçamento enviado (etapa proposta).
+      status: "sent",
+      total,
+      ...omitNil({
+        subtotal: subtotal !== null && subtotal >= 0 ? round2(subtotal) : null,
+        discount_percent: discountPercent !== null && discountPercent >= 0 && discountPercent <= 100
+          ? discountPercent
+          : null,
+        discount_amount: discountAmount !== null && discountAmount >= 0 ? round2(discountAmount) : null,
+        created_at: quote.created_at,
+      }),
+      // client_id do Gifts = empresa do CRM (Singu) escolhida no ClientPicker.
+      client_id: clientId,
+      singu_empresa_id: clientId,
+      client_name: clientName,
+      client_email: email,
+      client_phone: phone,
+      client_cnpj: text(quote.client_cnpj),
+      client_company: text(quote.client_company),
+      seller_id: quote.seller_id,
+      notes: text(quote.notes),
+      valid_until: quote.valid_until,
+      frete: frete > 0 ? frete : undefined,
+      items: championsItems,
+    },
+  };
 }
 
 function json(body: unknown, status: number) {
