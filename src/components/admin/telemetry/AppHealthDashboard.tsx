@@ -16,6 +16,7 @@ import {
 } from '@/pages/admin/telemetry/useAppHealth';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { WebVitalsCard } from './WebVitalsCard';
 
 // ============================================================================
 // AppHealthDashboard — KPIs de saúde da plataforma
@@ -51,7 +52,7 @@ export function AppHealthDashboard() {
   const [requestIdQuery, setRequestIdQuery] = useState('');
   const [lookupResult, setLookupResult] = useState<RequestIdLookup | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
-  const { data, isLoading, isFetching, refetch } = useAppHealth(windowMinutes);
+  const { data, isLoading, isFetching, error, refetch } = useAppHealth(windowMinutes);
 
   const lookupCardRef = useRef<HTMLDivElement | null>(null);
 
@@ -442,6 +443,8 @@ export function AppHealthDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <WebVitalsCard rows={data?.web_vitals} isLoading={isLoading} error={error} />
     </section>
   );
 }

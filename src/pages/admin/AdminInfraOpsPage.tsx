@@ -9,6 +9,7 @@
  * Acesso: <DevRoute /> (papel dev) — a RPC também recusa com 42501.
  */
 import { useState, type ReactElement } from 'react';
+import { InfraOpsDiagnostics } from '@/components/admin/infra-ops/InfraOpsDiagnostics';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConnectionHealthCard } from '@/components/admin/ops/ConnectionHealthCard';
@@ -359,6 +360,8 @@ export default function AdminInfraOpsPage(): ReactElement {
           </Section>
         </>
       )}
+
+      <InfraOpsDiagnostics />
     </div>
   );
 }
