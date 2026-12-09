@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 372,
+ "total": 373,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 3,
   "integrations": 8,
-  "lib": 286,
+  "lib": 287,
   "python": 9,
   "services": 17,
   "stores": 9,
@@ -2813,7 +2813,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 79,
+   "usado_por": 80,
    "usado_por_modulos": [
     "components/admin",
     "components/expert",
@@ -2833,6 +2833,7 @@
     "hooks/tecnicas",
     "lib",
     "lib/external-db",
+    "lib/kit-builder",
     "lib/personalization",
     "pages/admin",
     "services"
@@ -5233,6 +5234,33 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/kit-builder/allowed-variants.ts",
+   "camada": "lib",
+   "exports": [
+    "AllowedVariantsByProduct",
+    "COMPONENT_PAGE_SIZE",
+    "fetchAllowedVariantsByProduct",
+    "mergeAllowedVariants",
+    "withAllowedVariants"
+   ],
+   "export_default": null,
+   "linhas": 92,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "hooks/kit-builder"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/kit-builder/box-recommendations.ts",
    "camada": "lib",
    "exports": [
@@ -5972,7 +6000,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 316,
+   "usado_por": 317,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -6030,6 +6058,7 @@
     "lib/external-db",
     "lib/freight",
     "lib/intelligence",
+    "lib/kit-builder",
     "lib/personalization",
     "lib/quotes",
     "lib/security",

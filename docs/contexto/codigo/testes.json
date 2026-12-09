@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2806,
+ "total": 2807,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2028
+  "unit": 2029
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 843
+   "arquivos": 844
   },
   {
    "padrao": "e2e/",
@@ -10998,6 +10998,15 @@
     "src/types/stock.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/lib/kit-builder/__tests__/allowed-variants.test.ts",
+   "tipo": "unit",
+   "linhas": 40,
+   "testa": [
+    "src/lib/kit-builder/allowed-variants.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/lib/kit-builder/__tests__/dead-code.test.ts",
@@ -24865,6 +24874,7 @@
   "src/lib/inventory/supplier-reliability/types.ts": 4,
   "src/lib/json-value.ts": 1,
   "src/lib/kit-builder/ai-composition.ts": 2,
+  "src/lib/kit-builder/allowed-variants.ts": 1,
   "src/lib/kit-builder/index.ts": 46,
   "src/lib/kit-builder/item-sort.ts": 1,
   "src/lib/kit-builder/money.ts": 1,

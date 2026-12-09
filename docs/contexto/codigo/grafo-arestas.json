@@ -11332,6 +11332,7 @@
    "src/hooks/kit-builder/useKitBuilderTransformers.ts",
    "src/hooks/kit-builder/useKitStockValidation.ts",
    "src/lib/db/postgrest.ts",
+   "src/lib/kit-builder/allowed-variants.ts",
    "src/lib/kit-builder/index.ts",
    "src/lib/logger.ts"
   ],
@@ -12974,6 +12975,10 @@
    "src/lib/kit-builder/box-recommendations.ts",
    "src/lib/kit-builder/pricing-availability.ts",
    "src/lib/kit-builder/types.ts"
+  ],
+  "src/lib/kit-builder/allowed-variants.ts": [
+   "src/lib/db/postgrest.ts",
+   "src/lib/logger.ts"
   ],
   "src/lib/kit-builder/box-recommendations.ts": [
    "src/lib/kit-builder/types.ts",

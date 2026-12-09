@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf42add40030006db684fde0f6471cc4252ed2c2",
+  "commit": "55f055666c0f4e77caf60d0fc4bc3e99e7a8d079",
   "branch": "main",
-  "data_commit": "2026-12-09T07:43:24Z",
+  "data_commit": "2026-12-09T09:27:29Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "55f0556",
+    "data": "2026-12-09",
+    "assunto": "fix(kit-builder): variantes permitidas vem da composicao, nao da coluna inexistente (#4715)"
+   },
    {
     "sha": "cf42add",
     "data": "2026-12-09",
@@ -126,14 +131,9 @@
     "sha": "54ab8c0",
     "data": "2026-12-06",
     "assunto": "docs(migrations-log): recibo E15 da 20261205151500 (aplicada em 05/12) (#4521)"
-   },
-   {
-    "sha": "130d945",
-    "data": "2026-12-06",
-    "assunto": "docs(ux): auditoria de UX e navegação com 142 melhorias priorizadas (#4518)"
    }
   ],
-  "arquivos_mudados_7d": 432,
+  "arquivos_mudados_7d": 436,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11696,
-  "arquivos_codigo": 5856,
-  "linhas_codigo": 1109069,
+  "arquivos_total": 11698,
+  "arquivos_codigo": 5858,
+  "linhas_codigo": 1109201,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 541,
   "migrations": 3202,
   "cron_jobs": 124,
-  "testes": 2806,
+  "testes": 2807,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1586
@@ -2011,8 +2011,8 @@
    "linhas": 66760
   },
   "src/lib": {
-   "arquivos": 456,
-   "linhas": 71718
+   "arquivos": 458,
+   "linhas": 71850
   },
   "src/logic": {
    "arquivos": 4,

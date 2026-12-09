@@ -10326,7 +10326,7 @@
     "useKitBuilderQueries",
     "useKitComponentPrintAreas"
    ],
-   "linhas": 411,
+   "linhas": 414,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],
@@ -10350,7 +10350,7 @@
   {
    "arquivo": "src/hooks/kit-builder/useKitBuilderTransformers.ts",
    "hooks_exportados": [],
-   "linhas": 167,
+   "linhas": 164,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],

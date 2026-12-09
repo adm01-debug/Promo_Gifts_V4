@@ -25672,6 +25672,7 @@
     "hooks/tecnicas",
     "lib",
     "lib/external-db",
+    "lib/kit-builder",
     "lib/personalization",
     "pages/admin",
     "pages/bi",
@@ -26480,9 +26481,9 @@
   },
   {
    "modulo": "lib/kit-builder",
-   "arquivos": 15,
-   "testes": 6,
-   "linhas": 2286,
+   "arquivos": 16,
+   "testes": 7,
+   "linhas": 2378,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -26548,6 +26549,7 @@
    "depende_de_modulos": [
     "integrations/supabase",
     "lib",
+    "lib/db",
     "lib/freight",
     "pages/kit-builder"
    ],
