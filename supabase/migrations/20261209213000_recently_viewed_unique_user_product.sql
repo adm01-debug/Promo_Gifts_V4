@@ -1,7 +1,7 @@
--- Migration: 20261209210000_recently_viewed_unique_user_product
+-- Migration: 20261209213000_recently_viewed_unique_user_product
 -- Histórico "vistos recentemente" sincronizado entre dispositivos (public.recently_viewed_products).
 --
--- Rollback: supabase/rollbacks/20261209210000_rollback.sql
+-- Rollback: supabase/rollbacks/20261209213000_rollback.sql
 -- (DROP INDEX do índice único; nenhum dado é tocado.)
 --
 -- Causa: a faixa "Vistos recentemente" só existia em localStorage
