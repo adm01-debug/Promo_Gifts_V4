@@ -74,7 +74,8 @@ export default function AdminFaqsPage() {
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Perguntas e respostas mostradas na página do produto (do produto, da categoria dele e as
-            sem alvo: geral, personalização, frete e pagamento). Também entram no dado estruturado do Google e na nota de SEO do produto.
+            sem alvo: geral, personalização, frete e pagamento). Também entram no dado estruturado
+            do Google e na nota de SEO do produto.
           </p>
         </div>
         <Button onClick={openNew} data-testid="new-faq-button">
@@ -94,7 +95,7 @@ export default function AdminFaqsPage() {
       {query.isError && (
         <Card data-testid="faqs-error">
           <CardContent className="p-6">
-            <p className="font-medium">Não foi possível carregar as FAQs.</p>
+            <p className="font-medium">Não foi possível carregar a lista de FAQs.</p>
             <Button className="mt-4" onClick={() => query.refetch()}>
               Tentar de novo
             </Button>
@@ -160,7 +161,9 @@ export default function AdminFaqsPage() {
                     {visible.map((f) => (
                       <TableRow key={f.id} data-testid="faq-row">
                         <TableCell className="tabular-nums">{f.display_order ?? 0}</TableCell>
-                        <TableCell className="max-w-xl truncate font-medium">{f.question}</TableCell>
+                        <TableCell className="max-w-xl truncate font-medium">
+                          {f.question}
+                        </TableCell>
                         <TableCell className="text-sm">
                           <Badge variant="outline">
                             {isFaqScope(f.faq_scope) ? FAQ_SCOPE_LABEL[f.faq_scope] : f.faq_scope}

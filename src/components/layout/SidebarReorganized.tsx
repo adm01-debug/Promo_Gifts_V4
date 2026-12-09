@@ -22,15 +22,11 @@ import {
   Activity,
   Gauge,
   Truck,
-  Palette,
-  ImageOff,
   Brain,
   Workflow,
   Layers,
   SlidersHorizontal,
-  ClipboardCheck,
   Boxes,
-  PackageX,
   ImagePlus,
   BarChart3,
   Crosshair,
@@ -61,6 +57,7 @@ import {
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
 import { useNavShortcuts } from './sidebar/useNavShortcuts';
+import { cadastrosNavItems } from './sidebar/cadastros-nav-items';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -394,6 +391,7 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
           },
         ],
+        children: cadastrosNavItems,
       },
       {
         icon: Truck,

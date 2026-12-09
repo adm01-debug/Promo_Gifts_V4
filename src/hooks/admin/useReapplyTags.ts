@@ -50,7 +50,7 @@ export async function reapplyAllProductTags(
       if ((error as { code?: string }).code === '42501') throw new ReapplyForbiddenError();
       throw error;
     }
-    const batch = (data ?? {}) as BatchResult;
+    const batch: BatchResult = data ?? {};
     total.processed += batch.processed ?? 0;
     total.tagsAdded += batch.tags_added ?? 0;
     total.errors += batch.errors ?? 0;
