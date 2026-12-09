@@ -70,5 +70,5 @@ export async function fetchSupplierNames(): Promise<Map<string, string>> {
     });
     throw new FreightReadinessError('Não foi possível carregar os fornecedores.', error);
   }
-  return new Map(data.map((s) => [s.id, s.name]));
+  return new Map(data.flatMap((s) => (s.id && s.name ? [[s.id, s.name] as const] : [])));
 }

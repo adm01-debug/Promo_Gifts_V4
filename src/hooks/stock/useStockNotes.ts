@@ -171,7 +171,7 @@ export function useStockNoteSuppliers() {
         .order('name')
         .limit(200);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).flatMap((r) => (r.id && r.name ? [{ id: r.id, name: r.name }] : []));
     },
   });
 }

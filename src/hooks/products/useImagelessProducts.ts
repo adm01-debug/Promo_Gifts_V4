@@ -77,7 +77,7 @@ async function fetchSupplierNames(ids: string[]): Promise<Map<string, string>> {
     .in('id', ids);
   if (error) throw error;
   for (const row of data ?? []) {
-    if (row.name) map.set(row.id, row.name);
+    if (row.id && row.name) map.set(row.id, row.name);
   }
   return map;
 }
