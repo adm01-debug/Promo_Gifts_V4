@@ -1,10 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import {
-  parseRoutingDecision,
-  type RoutingDecision,
-  type RoutingRow,
-} from '@/lib/ai/routing-decisions';
+import { parseRoutingDecision, type RoutingDecision } from '@/lib/ai/routing-decisions';
 
 export type AiRoutingPeriod = 'day' | 'month' | 'week';
 
@@ -36,7 +32,7 @@ export function useAiRoutingDecisions(period: AiRoutingPeriod) {
         .limit(AI_ROUTING_LIMIT);
       if (error) throw error;
 
-      const decisions = ((data ?? []) as RoutingRow[]).map(parseRoutingDecision);
+      const decisions = (data ?? []).map(parseRoutingDecision);
       const ids = [
         ...new Set(decisions.flatMap((d) => [d.finalModelId, ...d.attempts.map((a) => a.modelId)])),
       ].filter((id): id is string => !!id);

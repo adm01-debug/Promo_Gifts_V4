@@ -55,7 +55,7 @@ export function AiRoutingDecisionsPanel({ period }: { period: AiRoutingPeriod })
         ) : error ? (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Não foi possível carregar as decisões</AlertTitle>
+            <AlertTitle>Falha ao buscar decisões do roteador</AlertTitle>
             <AlertDescription className="flex items-center justify-between gap-3">
               <span>{error instanceof Error ? error.message : 'Erro desconhecido.'}</span>
               <Button size="sm" variant="outline" disabled={isFetching} onClick={() => refetch()}>
