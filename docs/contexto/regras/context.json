@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e2c6404e117afc0dd517183f0b4336eaf17e1ecd",
+  "sha": "dda6243c24f0b0141725ad36140c07433543b0f5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-08 20:24 UTC",
-  "files_total": 11618,
-  "code_files": 9506,
-  "code_lines": 1351005
+  "generated_at": "2026-12-09 00:34 UTC",
+  "files_total": 11620,
+  "code_files": 9508,
+  "code_lines": 1351227
  },
  "version": "1.3.2",
- "facts_hash": "4396433581c83da2",
+ "facts_hash": "1e04ab75770ae019",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3654,
+   ".sql": 3656,
    ".ts": 3271,
    ".tsx": 2090,
    ".mjs": 471,
@@ -93941,6 +93941,7 @@
    "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
    "supabase/migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql",
    "supabase/migrations/20261208120000_fn_products_by_technique.sql",
+   "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -94157,6 +94158,7 @@
    "supabase/rollbacks/20261205151500_rollback.sql",
    "supabase/rollbacks/20261205160000_rollback.sql",
    "supabase/rollbacks/20261208120000_rollback.sql",
+   "supabase/rollbacks/20261208210000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -164358,8 +164360,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3198,
-   "lines": 236431,
+   "files": 3199,
+   "lines": 236624,
    "tables": [
     "...",
     "admin_audit_log",
@@ -164457,8 +164459,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 217,
-   "lines": 8769,
+   "files": 218,
+   "lines": 8798,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -567867,6 +567869,10 @@
    "lines": 110,
    "uses_service_role": true
   },
+  "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql": {
+   "path": "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql",
+   "lines": 193
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -568769,6 +568775,10 @@
   "supabase/rollbacks/20261208120000_rollback.sql": {
    "path": "supabase/rollbacks/20261208120000_rollback.sql",
    "lines": 6
+  },
+  "supabase/rollbacks/20261208210000_rollback.sql": {
+   "path": "supabase/rollbacks/20261208210000_rollback.sql",
+   "lines": 29
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -595007,10 +595017,40 @@
   }
  },
  "git": {
-  "sha": "e2c6404e117afc0dd517183f0b4336eaf17e1ecd",
+  "sha": "dda6243c24f0b0141725ad36140c07433543b0f5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "dda6243",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql",
+     "supabase/rollbacks/20261208210000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "64f3f03",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)",
+    "files": [
+     ".github/CODEOWNERS",
+     "scripts/check-codeowners-coverage.mjs"
+    ]
+   },
+   {
+    "sha": "0bcfe9d",
+    "date": "2026-12-08",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "e2c6404",
     "date": "2026-12-08",
@@ -595347,82 +595387,23 @@
     "files": [
      ".file-size-baseline.json"
     ]
-   },
-   {
-    "sha": "e03340d",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(cadastros): aba Qualidade do catálogo com cobertura de campos (#4486)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/admin/products/CatalogQualityPanel.tsx",
-     "src/components/admin/products/__tests__/CatalogQualityPanel.test.tsx",
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/hooks/products/__tests__/useCatalogQuality.test.ts",
-     "src/hooks/products/useCatalogQuality.ts",
-     "src/pages/admin/AdminCadastrosPage.tsx"
-    ]
-   },
-   {
-    "sha": "7eb1216",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(estoque): /estoque passa a mostrar a saúde do inventário da base inteira (#4485)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/inventory/InventoryHealthPanel.tsx",
-     "src/components/inventory/__tests__/InventoryHealthPanel.test.tsx",
-     "src/hooks/stock/__tests__/useInventoryHealth.test.ts",
-     "src/hooks/stock/useInventoryHealth.ts",
-     "src/pages/admin/StockDashboardPage.tsx"
-    ]
-   },
-   {
-    "sha": "16eb605",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(embalagens): tela de cobertura de embalagem do catálogo (#4498)",
-    "files": [
-     ".file-size-baseline.json",
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
-     "src/hooks/products/usePackagingCoverage.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/pages/admin/AdminEmbalagensPage.tsx",
-     "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
-     "src/routes/admin-routes.tsx",
-     "src/routes/lazy-pages.ts"
-    ]
    }
   ],
   "hot_files": [
    [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    8
+   ],
+   [
     ".file-size-baseline.json",
-    9
+    8
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    7
-   ],
-   [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
-   ],
-   [
-    "src/components/layout/SidebarReorganized.tsx",
     4
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    3
-   ],
-   [
-    "src/routes/admin-routes.tsx",
-    3
-   ],
-   [
-    "src/routes/lazy-pages.ts",
     3
    ],
    [
@@ -595462,19 +595443,31 @@
     2
    ],
    [
-    "src/pages/admin/AdminCadastrosPage.tsx",
+    "src/components/layout/SidebarReorganized.tsx",
     2
    ],
    [
-    "src/pages/admin/AdminEmbalagensPage.tsx",
+    "src/routes/admin-routes.tsx",
     2
    ],
    [
-    "src/lib/quotes/__tests__/cart-product-availability.test.ts",
+    "src/routes/lazy-pages.ts",
+    2
+   ],
+   [
+    "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql",
     1
    ],
    [
-    "src/lib/quotes/cart-product-availability.ts",
+    "supabase/rollbacks/20261208210000_rollback.sql",
+    1
+   ],
+   [
+    ".github/CODEOWNERS",
+    1
+   ],
+   [
+    "scripts/check-codeowners-coverage.mjs",
     1
    ]
   ]

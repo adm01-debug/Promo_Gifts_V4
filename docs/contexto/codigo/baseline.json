@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e2c6404e117afc0dd517183f0b4336eaf17e1ecd",
+  "commit": "dda6243c24f0b0141725ad36140c07433543b0f5",
   "branch": "main",
-  "data_commit": "2026-12-08T20:22:09Z",
+  "data_commit": "2026-12-09T00:07:21Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "dda6243",
+    "data": "2026-12-09",
+    "assunto": "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)"
+   },
+   {
+    "sha": "64f3f03",
+    "data": "2026-12-08",
+    "assunto": "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)"
+   },
+   {
+    "sha": "0bcfe9d",
+    "data": "2026-12-08",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)"
+   },
    {
     "sha": "e2c6404",
     "data": "2026-12-08",
@@ -116,24 +131,9 @@
     "sha": "33d1010",
     "data": "2026-12-06",
     "assunto": "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)"
-   },
-   {
-    "sha": "8867432",
-    "data": "2026-12-06",
-    "assunto": "fix(intelligence): demanda reprimida separa falha de busca de ausência de produto (#4503)"
-   },
-   {
-    "sha": "9c3d08d",
-    "data": "2026-12-06",
-    "assunto": "fix(busca): grava a contagem real de resultados no catálogo (#4506)"
-   },
-   {
-    "sha": "0457510",
-    "data": "2026-12-06",
-    "assunto": "fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)"
    }
   ],
-  "arquivos_mudados_7d": 411,
+  "arquivos_mudados_7d": 415,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -223,15 +223,15 @@
    },
    {
     "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 233
+    "commits": 234
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 61
+    "commits": 60
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11686,
+  "arquivos_total": 11688,
   "arquivos_codigo": 5853,
   "linhas_codigo": 1108649,
   "rotas": 146,
@@ -326,7 +326,7 @@
   "hooks": 667,
   "edge_functions": 112,
   "tabelas": 539,
-  "migrations": 3199,
+  "migrations": 3200,
   "cron_jobs": 124,
   "testes": 2805,
   "workflows": 91,

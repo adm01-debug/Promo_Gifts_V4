@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)",
+   "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)",
+   "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)",
    "fix(carrinho): impede gerar orcamento com produto descontinuado (#4636)",
-   "fix(security): libera viacep.com.br no connect-src e remove cdn.gpteng.co do script-src (#4629)",
-   "chore(ci): baseline de tamanho aceita o crescimento das correcoes abertas (#4645)",
-   "chore(schema-snapshot): snapshot semanal 2026-W50 (run 48124304336) (#4654)",
-   "Filtro por técnica: migration vira 20261208120000 com pg_temp (destrava a aplicação da #4467) (#4625)"
+   "fix(security): libera viacep.com.br no connect-src e remove cdn.gpteng.co do script-src (#4629)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
