@@ -21,14 +21,18 @@ export function normalizeMinOccurrences(value: number): number {
 
 function isRecurringError(value: unknown): value is RecurringError {
   if (typeof value !== 'object' || value === null) return false;
-  const v = value as Record<string, unknown>;
   return (
-    (v.source === 'query_telemetry' || v.source === 'frontend_telemetry') &&
-    typeof v.message === 'string' &&
+    'source' in value &&
+    (value.source === 'query_telemetry' || value.source === 'frontend_telemetry') &&
+    'message' in value &&
+    typeof value.message === 'string' &&
     // bigint do Postgres chega como number (ou string, dependendo do driver)
-    Number.isFinite(Number(v.occurrences)) &&
-    typeof v.first_seen === 'string' &&
-    typeof v.last_seen === 'string'
+    'occurrences' in value &&
+    Number.isFinite(Number(value.occurrences)) &&
+    'first_seen' in value &&
+    typeof value.first_seen === 'string' &&
+    'last_seen' in value &&
+    typeof value.last_seen === 'string'
   );
 }
 

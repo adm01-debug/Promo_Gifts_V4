@@ -120,11 +120,6 @@ const BreakerStatusCard = lazy(() =>
     default: m.BreakerStatusCard,
   })),
 );
-const RecurringErrorsCard = lazy(() =>
-  import('@/components/admin/telemetry/RecurringErrorsCard').then((m) => ({
-    default: m.RecurringErrorsCard,
-  })),
-);
 const getSeverityBadge = (severity: string) => {
   switch (severity) {
     case 'very_slow':
@@ -333,13 +328,6 @@ export default function AdminTelemetriaPage() {
             );
           })}
         </div>
-
-        {/* Erros que se repetem na última hora (loop de erro / pico de tráfego indevido) */}
-        <SectionErrorBoundary section="telemetry.RecurringErrorsCard" label="erros recorrentes">
-          <Suspense fallback={<CardSkeleton height={120} label="Carregando erros recorrentes" />}>
-            <RecurringErrorsCard />
-          </Suspense>
-        </SectionErrorBoundary>
 
         {/* Cold vs Warm path do isolate atual do crm-db-bridge (poll ?op=diag) */}
         <SectionErrorBoundary
