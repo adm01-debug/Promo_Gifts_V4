@@ -95,8 +95,8 @@ export function AutoTagRulesManager() {
               <p>
                 {reapply.isRunning ? 'Aplicando… ' : 'Concluído. '}
                 {reapply.progress?.processed ?? 0} produtos processados /{' '}
-                {reapply.progress?.tagsAdded ?? 0} tags adicionadas /{' '}
-                {reapply.progress?.errors ?? 0} erros
+                {reapply.progress?.tagsAdded ?? 0} tags adicionadas / {reapply.progress?.errors ?? 0}{' '}
+                erros
               </p>
             )}
           </CardContent>
@@ -114,7 +114,7 @@ export function AutoTagRulesManager() {
       {rulesQuery.isError && (
         <Card data-testid="auto-tag-rules-error">
           <CardContent className="p-6">
-            <p className="font-medium">Não foi possível carregar a lista de regras.</p>
+            <p className="font-medium">Não foi possível carregar as regras.</p>
             <Button className="mt-4" onClick={() => rulesQuery.refetch()}>
               Tentar de novo
             </Button>
@@ -147,14 +147,14 @@ export function AutoTagRulesManager() {
               </TableHeader>
               <TableBody>
                 {rules.map((rule) => {
-                  const engineType = isEngineRuleType(rule.rule_type) ? rule.rule_type : null;
+                  const engine = isEngineRuleType(rule.rule_type);
                   return (
                     <TableRow key={rule.id} data-testid="auto-tag-rule-row">
                       <TableCell className="tabular-nums">{rule.priority ?? '—'}</TableCell>
                       <TableCell className="font-medium">{rule.rule_name}</TableCell>
                       <TableCell>
-                        {engineType ? (
-                          RULE_TYPE_LABEL[engineType]
+                        {engine ? (
+                          RULE_TYPE_LABEL[rule.rule_type as keyof typeof RULE_TYPE_LABEL]
                         ) : (
                           <Badge variant="destructive" className="gap-1">
                             <AlertTriangle className="h-3 w-3" aria-hidden />
@@ -176,7 +176,7 @@ export function AutoTagRulesManager() {
                         />
                       </TableCell>
                       <TableCell className="text-right">
-                        {engineType && (
+                        {engine && (
                           <Button
                             size="sm"
                             variant="ghost"

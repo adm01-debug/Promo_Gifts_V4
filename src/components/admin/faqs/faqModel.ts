@@ -25,7 +25,7 @@ export const FAQ_SCOPE_LABEL: Record<FaqScope, string> = {
 };
 
 export function isFaqScope(value: string): value is FaqScope {
-  return FAQ_SCOPES.some((scope) => scope === value);
+  return (FAQ_SCOPES as readonly string[]).includes(value);
 }
 
 export interface FaqForm {

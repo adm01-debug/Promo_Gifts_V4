@@ -56,7 +56,7 @@ export const CONDITION_FIELD_BY_TYPE: Record<EngineRuleType, string> = {
 };
 
 export function isEngineRuleType(value: string): value is EngineRuleType {
-  return ENGINE_RULE_TYPES.some((type) => type === value);
+  return (ENGINE_RULE_TYPES as readonly string[]).includes(value);
 }
 
 export interface AutoTagRuleForm {
@@ -107,8 +107,7 @@ export function validateAutoTagRule(
   }
 
   if (form.tag_slug === '') errors.tag_slug = 'Escolha a tag que a regra aplica.';
-  else if (!knownTagSlugs.has(form.tag_slug))
-    errors.tag_slug = 'Essa tag não existe ou está inativa.';
+  else if (!knownTagSlugs.has(form.tag_slug)) errors.tag_slug = 'Essa tag não existe ou está inativa.';
 
   const priority = parseNumber(form.priority);
   if (priority === null || !Number.isInteger(priority) || priority < 0) {

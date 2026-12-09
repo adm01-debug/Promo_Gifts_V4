@@ -27,7 +27,6 @@ import {
   RULE_TYPE_LABEL,
   ruleToForm,
   toRulePayload,
-  isEngineRuleType,
   validateAutoTagRule,
   type AutoTagRuleErrors,
   type AutoTagRuleForm,
@@ -113,12 +112,7 @@ export function AutoTagRuleDialog({ open, rule, tags, saving, onClose, onSave }:
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Tipo</Label>
-              <Select
-                value={form.rule_type}
-                onValueChange={(v) => {
-                  if (isEngineRuleType(v)) changeType(v);
-                }}
-              >
+              <Select value={form.rule_type} onValueChange={(v) => changeType(v as EngineRuleType)}>
                 <SelectTrigger data-testid="atr-type">
                   <SelectValue />
                 </SelectTrigger>

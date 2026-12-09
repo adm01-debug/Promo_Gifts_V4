@@ -26,12 +26,12 @@ import {
   FAQ_SCOPES,
   FAQ_SCOPE_LABEL,
   faqToForm,
-  isFaqScope,
   toFaqPayload,
   validateFaq,
   type FaqErrors,
   type FaqForm,
   type FaqPayload,
+  type FaqScope,
 } from './faqModel';
 import type { AdminFaq } from '@/hooks/products/useProductFaqs';
 
@@ -111,12 +111,7 @@ export function FaqFormDialog({ open, faq, saving, onClose, onSave }: Props) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Vale para</Label>
-              <Select
-                value={form.faq_scope}
-                onValueChange={(v) => {
-                  if (isFaqScope(v)) set('faq_scope', v);
-                }}
-              >
+              <Select value={form.faq_scope} onValueChange={(v) => set('faq_scope', v as FaqScope)}>
                 <SelectTrigger data-testid="faq-scope">
                   <SelectValue />
                 </SelectTrigger>

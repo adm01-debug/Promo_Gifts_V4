@@ -94,10 +94,7 @@ function MembersDialog({ group, onClose }: { group: SimilarityGroup; onClose: ()
           {(search.data ?? []).length > 0 && (
             <ul className="divide-y rounded-md border" data-testid="add-member-results">
               {(search.data ?? []).map((hit) => (
-                <li
-                  key={hit.id}
-                  className="flex items-center justify-between gap-2 px-3 py-2 text-sm"
-                >
+                <li key={hit.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
                   <span className="truncate">
                     <span className="font-mono text-xs text-muted-foreground">{hit.skuPromo}</span>{' '}
                     {hit.name}
@@ -221,8 +218,8 @@ export default function AdminGruposSimilaresPage() {
           Grupos de produtos similares
         </h1>
         <p className="text-sm text-muted-foreground">
-          Grupos de produtos equivalentes entre fornecedores. Eles alimentam a lista de alternativas
-          mostrada na página do produto. Desative um grupo errado ou ajuste os produtos dele.
+          Grupos de produtos equivalentes entre fornecedores. São eles que alimentam as alternativas
+          mostradas na página do produto. Desative um grupo errado ou ajuste os produtos dele.
         </p>
       </header>
 

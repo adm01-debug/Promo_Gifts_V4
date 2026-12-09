@@ -28,11 +28,7 @@ export function useProductFaqs(productId: string | undefined, categoryId: string
     enabled: Boolean(productId),
     staleTime: 10 * 60_000,
     queryFn: async (): Promise<FaqRow[]> => {
-      // Escopos sem alvo (geral, personalização, frete, pagamento) valem para qualquer produto.
-      const filters = [
-        `product_id.eq.${productId}`,
-        'faq_scope.in.(general,personalization,shipping,payment)',
-      ];
+      const filters = [`product_id.eq.${productId}`, 'faq_scope.eq.general'];
       if (categoryId) filters.push(`and(faq_scope.eq.category,category_id.eq.${categoryId})`);
       const { data, error } = await supabase
         .from('product_faqs')
