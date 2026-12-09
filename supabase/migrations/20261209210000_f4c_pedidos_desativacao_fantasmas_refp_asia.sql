@@ -23,6 +23,10 @@
 -- Ja inativo nao ganha pedido (so e contado). Nao duplica: pula produto com pedido pendente/aprovado e produto que
 -- uma pessoa ja recusou desativar. Rodar de novo nao cria nada.
 --
+-- Alem dos fantasmas, um pedido para o produto Asia 'CPNP' (decisao do dono, 09/12/2026; analise 20, classe (b)):
+-- ativo, mas a ref 'CPN' saiu da API da Asia (Bronze supplier_products_raw parado). Achado por fornecedor + ref, sem id
+-- fixo; mesmas regras de nao duplicar; nao e criado se a ref voltou a aparecer no Bronze nos ultimos 30 dias.
+--
 -- Marca dos pedidos desta migration (usada pelo rollback): requested_by_name = 'F4c fantasmas REFP Asia (20261209210000)'.
 
 DO $f4c$
@@ -36,6 +40,8 @@ DECLARE
   v_real_inat  int;
   v_ja_tem     int;
   v_criados    int;
+  v_cpnp       int;
+  v_cpnp_data  text;
 BEGIN
   CREATE TEMP TABLE _f4c_fantasmas ON COMMIT DROP AS
   SELECT g.id AS product_id, g.supplier_id, g.supplier_reference, g.name AS product_name, g.is_active,
@@ -95,11 +101,46 @@ BEGIN
 
   v_ja_tem := v_ativos - v_criados;
 
+  -- CPNP: ativo e fora da API (Bronze da ref 'CPN' parado ha mais de 30 dias).
+  SELECT to_char(max(b.updated_at), 'DD/MM/YYYY') INTO v_cpnp_data
+    FROM public.supplier_products_raw b
+   WHERE b.supplier_id = c_asia AND b.supplier_reference = 'CPN';
+
+  WITH novos AS (
+    INSERT INTO public.product_deactivation_requests
+      (product_id, supplier_id, supplier_reference, product_name, reason, reason_code, notes,
+       requested_by_name, status, organization_id)
+    SELECT p.id, p.supplier_id, p.supplier_reference, p.name,
+           'Produto Asia fora da API do fornecedor (ref CPN não vem mais desde '
+             || COALESCE(v_cpnp_data, 'data desconhecida') || ')',
+           'catalog_cleanup',
+           'Criado pela migration 20261209210000 (F4c), decisão do dono de 09/12/2026 (análise 20, classe b). O produto '
+             || p.supplier_reference || ' está ativo, mas a ref CPN deixou de vir da API oficial da Asia.'
+             || ' Só é desativado se uma pessoa aprovar em /admin/descontinuados.',
+           c_marca, 'pending',
+           COALESCE(p.organization_id, '5db5aee1-064b-4ef4-9193-345dcd8274ea'::uuid)
+      FROM public.products p
+     WHERE p.supplier_id = c_asia
+       AND p.supplier_reference = 'CPNP'
+       AND p.is_active
+       AND p.is_deleted IS NOT TRUE AND p.deleted_at IS NULL
+       AND NOT EXISTS (SELECT 1 FROM public.supplier_products_raw b
+                        WHERE b.supplier_id = c_asia AND b.supplier_reference = 'CPN'
+                          AND b.updated_at > now() - interval '30 days')
+       AND NOT EXISTS (SELECT 1 FROM public.product_deactivation_requests r
+                        WHERE r.product_id = p.id
+                          AND (r.status IN ('pending', 'approved')
+                               OR (r.status = 'rejected' AND r.rejected_by IS NOT NULL)))
+    RETURNING 1
+  )
+  SELECT count(*) INTO v_cpnp FROM novos;
+
   RAISE NOTICE '[20261209210000] fantasmas pela assinatura (ref terminada em P, 1 variante ASIA-<ref>): %', v_assin;
   RAISE NOTICE '[20261209210000] com produto real equivalente: % (real inativo, sem pedido: %)', v_com_real, v_real_inat;
   RAISE NOTICE '[20261209210000] fantasma ativo com real ativo: % | fantasma ja inativo (sem pedido): %', v_ativos, v_inativos;
   DROP TABLE _f4c_fantasmas;
 
   RAISE NOTICE '[20261209210000] pedidos pendentes criados: % | ja tinham pedido pendente/aprovado ou recusa de pessoa: %', v_criados, v_ja_tem;
+  RAISE NOTICE '[20261209210000] pedido pendente do CPNP criado: % (Bronze da ref CPN desde %)', v_cpnp, COALESCE(v_cpnp_data, 'sem registro');
 END
 $f4c$;
