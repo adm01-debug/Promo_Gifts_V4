@@ -1,4 +1,4 @@
--- Rollback: 20261209080000_infra_ops_tuplas_mortas_e_retencao
+-- Rollback: 20261209080004_infra_ops_tuplas_mortas_e_retencao
 -- Volta fn_dev_ops_infra_telemetry ao corpo anterior (sem dead_tuples/retention). Nenhum dado é tocado.
 -- Efeito no front: os cards "Tuplas mortas" e "Retenção" mostram estado vazio (o parse devolve listas vazias).
 

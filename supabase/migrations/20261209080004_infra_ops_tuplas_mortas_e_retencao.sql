@@ -1,5 +1,5 @@
--- Migration: 20261209080000_infra_ops_tuplas_mortas_e_retencao
--- Rollback: supabase/rollbacks/20261209080000_rollback.sql
+-- Migration: 20261209080004_infra_ops_tuplas_mortas_e_retencao
+-- Rollback: supabase/rollbacks/20261209080004_rollback.sql
 --
 -- Por que (órfãos fn_vacuum_high_dead_tuples, cleanup_old_telemetry, cleanup_rate_limits,
 --   purge_old_rate_limits, cleanup_expired_collection_trash):
