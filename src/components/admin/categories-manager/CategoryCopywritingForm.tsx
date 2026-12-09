@@ -7,7 +7,6 @@
  */
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { sanitizeError } from '@/lib/security/sanitize-error';
 import { Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -133,17 +132,14 @@ export function CategoryCopywritingForm({ categoryId }: { categoryId: string }) 
       await save.mutateAsync(form);
       toast.success('Configuração de copywriting salva');
     } catch (err) {
-      toast.error('Erro ao salvar a configuração', { description: sanitizeError(err) });
+      toast.error(err instanceof Error ? err.message : 'Erro ao salvar a configuração');
     }
   };
 
   return (
     <div className="space-y-4" data-testid="copywriting-form">
       {!hasOwn && (
-        <p
-          className="rounded-md border border-dashed p-3 text-sm text-muted-foreground"
-          data-testid="copywriting-inherit"
-        >
+        <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground" data-testid="copywriting-inherit">
           {resolved.isSuccess && resolved.data.inheritedFrom
             ? `Esta categoria ainda não tem configuração própria: a IA usa a de "${resolved.data.inheritedFrom}" (herdado do pai).`
             : resolved.isSuccess && resolved.data.isDefault
@@ -223,11 +219,7 @@ export function CategoryCopywritingForm({ categoryId }: { categoryId: string }) 
       </div>
 
       <div className="flex items-center gap-3">
-        <Button
-          onClick={submit}
-          disabled={save.isPending || invalid !== null}
-          data-testid="copywriting-save"
-        >
+        <Button onClick={submit} disabled={save.isPending || invalid !== null} data-testid="copywriting-save">
           {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Salvar
         </Button>

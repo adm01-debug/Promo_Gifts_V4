@@ -2,7 +2,7 @@
  * useReprocessCatalog — reprocessa o catálogo existente com as automações que hoje só rodam no INSERT.
  *
  * Liga as RPCs `reprocess_all_automations`, `reprocess_all_products` e `reprocess_product_materials`
- * (migration 20261209210100: só admin, lote máx 500, paginadas por id via `p_after_id`/`next_cursor`).
+ * (migration 20261209020001: só admin, lote máx 500, paginadas por id via `p_after_id`/`next_cursor`).
  * O laço roda lote a lote até a fila acabar (ou a pessoa parar) e soma os contadores de cada lote.
  */
 import { useCallback, useRef, useState } from 'react';
@@ -112,13 +112,10 @@ export function parseReprocessBatch(action: ReprocessAction, raw: unknown): Repr
   if (typeof row.products_with_materials === 'number') {
     counters.products_with_materials = row.products_with_materials;
   }
-  // `processed` do laço = produtos vistos no lote (sucessos + erros): um lote em que todos deram erro
-  // ainda tem cursor e não pode encerrar a fila como se estivesse vazia.
-  const failed = typeof row.errors === 'number' ? row.errors : 0;
   return {
     counters,
     nextCursor: typeof row.next_cursor === 'string' ? row.next_cursor : null,
-    processed: row.processed + failed,
+    processed: row.processed,
   };
 }
 

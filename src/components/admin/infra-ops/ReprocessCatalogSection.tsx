@@ -57,8 +57,6 @@ export function ReprocessCatalogSection(): ReactElement {
       const processed = integer.format(outcome.totals.processed ?? 0);
       if (outcome.reason === 'stopped') toast.info(`Parado: ${processed} produtos processados.`);
       else if (outcome.reason === 'max-batches') toast.warning(`Limite de lotes: ${processed} produtos.`);
-      else if ((outcome.totals.errors ?? 0) > 0 && (outcome.totals.processed ?? 0) === 0)
-        toast.error(`Nenhum produto processado: ${integer.format(outcome.totals.errors ?? 0)} deram erro.`);
       else if ((outcome.totals.processed ?? 0) === 0) toast.info('Nenhum produto pendente.');
       else toast.success(`Concluído: ${processed} produtos processados.`);
     } catch (err) {
@@ -195,7 +193,7 @@ export function ReprocessCatalogSection(): ReactElement {
 
         {(run.isPending || result) && (
           <div data-testid="reprocess-result" className="space-y-2">
-            {result && (result.totals.processed ?? 0) === 0 && (result.totals.errors ?? 0) === 0 && (
+            {result && (result.totals.processed ?? 0) === 0 && (
               <p className="text-sm text-gray-600" data-testid="reprocess-empty">
                 Nenhum produto pendente.
               </p>
