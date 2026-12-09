@@ -3,13 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Package,
-  Users,
   Heart,
   GitCompare,
   FolderOpen,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   Calculator,
   Sparkles,
   FileText,
@@ -19,24 +17,14 @@ import {
   RefreshCw,
   DollarSign,
   Plus,
-  Activity,
-  Gauge,
-  Truck,
-  Brain,
-  Workflow,
   Layers,
   SlidersHorizontal,
   Boxes,
   ImagePlus,
   BarChart3,
   Crosshair,
-  Settings,
-  Plug,
   ChevronsDownUp,
-  Cloud,
   BookOpen,
-  UserCheck,
-  Database,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -51,9 +39,10 @@ import {
   withPendingApprovalBadge,
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
-import { cadastrosNavItems } from './sidebar/cadastros-nav-items';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
+import { adminGroup } from './sidebar/adminGroup';
+import { intelligenceGroup } from './sidebar/intelligenceGroup';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -222,187 +211,8 @@ const navGroups: NavGroup[] = [
       },
     ],
   },
-  {
-    id: 'intelligence',
-    label: 'Insights',
-    icon: Brain,
-    defaultOpen: false,
-    items: [
-      {
-        icon: Brain,
-        label: 'Inteligência de Mercado',
-        href: '/inteligencia-comercial',
-        tooltip: 'Descubra os produtos mais procurados e venda o que está bombando agora.',
-      },
-      // NOTE: '/estoque' removido deste grupo -- duplicata com catalog/Estoque.
-      // href único por item evita que computeOpenGroups abra dois grupos simultaneamente
-      // (root cause do stack overflow em 25/05/2026).
-      {
-        icon: Activity,
-        label: 'Tendências',
-        href: '/tendencias',
-        tooltip: 'Acompanhe o que está em alta e antecipe a próxima campanha do seu cliente.',
-      },
-    ],
-  },
-  {
-    id: 'admin',
-    label: 'Admin',
-    icon: ShieldCheck,
-    adminOnly: true,
-    defaultOpen: false,
-    items: [
-      {
-        icon: Users,
-        label: 'Usuários',
-        href: '/admin/usuarios',
-        badgeKey: 'pending-discount-approvals',
-        adminOnly: true,
-        tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
-      },
-      {
-        icon: UserCheck,
-        label: 'Vínculos CRM',
-        href: '/admin/vinculos-vendedor-crm',
-        adminOnly: true,
-        tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
-      },
-      {
-        icon: Settings,
-        label: 'Configurações',
-        href: '/configuracoes',
-        adminOnly: true,
-        tooltip: 'Ajuste preferências da sua conta e do funcionamento do sistema.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Segurança',
-        href: '/admin/seguranca',
-        devOnly: true,
-        tooltip: 'Controle acessos e proteja os dados sensíveis dos seus clientes.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Acesso & Bots',
-        href: '/admin/seguranca-acesso',
-        devOnly: true,
-        tooltip: 'Bloqueie acessos indevidos e proteja o catálogo contra cópias automáticas.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Sessões',
-        href: '/admin/sessoes',
-        devOnly: true,
-        tooltip: 'Veja sessões de login ativas e revogue o acesso de um usuário.',
-      },
-      {
-        icon: Plug,
-        label: 'Conexões',
-        href: '/admin/conexoes',
-        devOnly: true,
-        tooltip: 'Conecte o sistema ao seu CRM e às ferramentas que a equipe já usa.',
-      },
-      {
-        icon: FolderOpen,
-        label: 'Cadastros',
-        href: '/admin/cadastros',
-        adminOnly: true,
-        tooltip: 'Mantenha produtos, fornecedores e gravações sempre atualizados.',
-        children: cadastrosNavItems,
-      },
-      {
-        icon: Truck,
-        label: 'Frete',
-        href: '/admin/frete',
-        adminOnly: true,
-        tooltip: 'Defina o CEP de origem e as regras usadas no cálculo de frete.',
-      },
-      {
-        icon: Sparkles,
-        label: 'Prompts IA',
-        href: '/admin/prompts-ia',
-        devOnly: true,
-        tooltip: 'Ajuste como a IA responde para deixar o atendimento com a sua cara.',
-      },
-      {
-        icon: Workflow,
-        label: 'Workflows IA',
-        href: '/admin/workflows',
-        devOnly: true,
-        tooltip: 'Automatize tarefas repetitivas e libere tempo para focar em vender.',
-      },
-      {
-        icon: Activity,
-        label: 'Telemetria',
-        href: '/admin/telemetria',
-        devOnly: true,
-        tooltip: 'Acompanhe a saúde do sistema para garantir que nada atrapalhe sua venda.',
-      },
-      {
-        icon: Gauge,
-        label: 'Performance UX',
-        href: '/admin/client-performance',
-        devOnly: true,
-        tooltip: 'Veja se o sistema está rápido para sua equipe atender sem travamentos.',
-      },
-      {
-        icon: DollarSign,
-        label: 'Validade de Preços',
-        href: '/admin/validade-precos',
-        devOnly: true,
-        tooltip: 'Garanta que os preços enviados ao cliente estejam sempre atualizados.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Auditoria RBAC',
-        href: '/admin/rbac-rotas',
-        devOnly: true,
-        tooltip: 'Confira quem pode acessar o quê e mantenha a operação organizada.',
-      },
-      {
-        icon: Activity,
-        label: 'Status do Sistema',
-        href: '/admin/status',
-        devOnly: true,
-        tooltip: 'Veja em tempo real se está tudo funcionando para vender sem surpresas.',
-      },
-      {
-        icon: SlidersHorizontal,
-        label: 'Observabilidade',
-        href: '/admin/observabilidade',
-        devOnly: true,
-        tooltip: 'Acompanhe métricas de uso e identifique oportunidades de melhoria.',
-      },
-      {
-        icon: Database,
-        label: 'Infra do Banco',
-        href: '/admin/infra-ops',
-        devOnly: true,
-        tooltip: 'Veja o banco por dentro: crescimento, consultas caras e risco de parada.',
-      },
-      {
-        icon: Cloud,
-        label: 'Cloudflare Images',
-        href: '/admin/cloudflare-images',
-        devOnly: true,
-        tooltip: 'Gerencie as imagens do catálogo para uma vitrine sempre rápida e bonita.',
-      },
-      {
-        icon: Boxes,
-        label: 'Embalagens',
-        href: '/admin/embalagens',
-        adminOnly: true,
-        tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Audit Suite',
-        href: '/admin/audit-suite',
-        devOnly: true,
-        tooltip: 'Visualize relatórios de auditoria e rastreamento de ações no sistema.',
-      },
-    ],
-  },
+  intelligenceGroup,
+  adminGroup,
 ];
 
 /**
