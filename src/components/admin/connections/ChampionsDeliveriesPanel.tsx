@@ -26,6 +26,7 @@ import {
   CHAMPIONS_PAGE_SIZE,
   CHAMPIONS_STATS_WINDOW_HOURS,
   useChampionsDeliveries,
+  isChampionsStatusFilter,
   type ChampionsStatusFilter,
 } from '@/hooks/admin/useChampionsDeliveries';
 
@@ -84,7 +85,8 @@ export function ChampionsDeliveriesPanel() {
             <Select
               value={status}
               onValueChange={(v) => {
-                setStatus(v as ChampionsStatusFilter);
+                if (!isChampionsStatusFilter(v)) return;
+                setStatus(v);
                 setPage(0);
               }}
             >
@@ -135,7 +137,7 @@ export function ChampionsDeliveriesPanel() {
           </div>
         ) : list.isError ? (
           <p className="py-6 text-center text-sm text-destructive">
-            Não foi possível carregar as entregas. Tente atualizar.
+            Não foi possível obter a lista de entregas. Tente atualizar.
           </p>
         ) : rows.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
