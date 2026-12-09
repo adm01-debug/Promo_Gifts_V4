@@ -33,7 +33,7 @@ export function useSpotCustomizationStatus() {
     queryFn: async () => {
       const { data, error } = await untypedRpc('fn_admin_spot_customization_status');
       if (error) throw error;
-      const s = (data ?? {}) as Partial<SpotCustomizationStatus>;
+      const s: Partial<SpotCustomizationStatus> = data && typeof data === 'object' ? data : {};
       return {
         raw_by_status: s.raw_by_status ?? {},
         raw_last_updated_at: s.raw_last_updated_at ?? null,
