@@ -569,7 +569,7 @@
     },
     {
       "fn": "public.fn_admin_discover_packagings(p_min_fit_rating text, p_config_type text, p_only_missing boolean)",
-      "reason": "2026-12-09: wrapper admin da tela /admin/embalagens/ferramentas. SECURITY DEFINER necessaria porque product_packaging_compatibility so tem policy de SELECT e a funcao original (fn_auto_discover_all_compatible_packagings) e INVOKER: sem isso nem admin consegue gravar. Guarda is_admin_or_above(auth.uid()) dentro da funcao (42501 sem sessao ou sem papel), parametros validados (22023); owner postgres; EXECUTE so authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209160000."
+      "reason": "2026-12-09: wrapper admin da tela /admin/embalagens/ferramentas. SECURITY DEFINER necessaria porque product_packaging_compatibility so tem policy de SELECT e a funcao original (fn_auto_discover_all_compatible_packagings) e INVOKER: sem isso nem admin consegue gravar. Guarda is_admin_or_above(auth.uid()) dentro da funcao (42501 sem sessao ou sem papel), parametros validados (22023); owner postgres; EXECUTE so authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209163000."
     }
   ]
 }
