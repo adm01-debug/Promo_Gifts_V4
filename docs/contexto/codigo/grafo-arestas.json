@@ -6817,6 +6817,11 @@
    "src/lib/edge/safeInvokeCall.ts",
    "src/lib/kit-builder/index.ts"
   ],
+  "src/components/kit-builder/KitBoxSwapConfirm.tsx": [
+   "src/components/ui/ConfirmDialog.tsx",
+   "src/lib/kit-builder/box-swap.ts",
+   "src/lib/kit-builder/types.ts"
+  ],
   "src/components/kit-builder/KitBuilderHeader.tsx": [
    "src/components/common/BackButton.tsx",
    "src/components/kit-builder/IdentitySuggestionButton.tsx",
@@ -6890,6 +6895,10 @@
    "src/components/ui/dialog.tsx",
    "src/lib/kit-builder/index.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/kit-builder/KitMakerGuideHost.tsx": [
+   "src/components/kit-builder/KitMakerGuideDialog.tsx",
+   "src/lib/kit-builder/index.ts"
   ],
   "src/components/kit-builder/KitMakerLanding.tsx": [
    "src/components/kit-builder/FavoriteToggleButton.tsx",
@@ -9294,6 +9303,7 @@
    "src/lib/customization/format-engraving-title.ts"
   ],
   "src/components/quotes/QuoteItemEditorSheet.tsx": [
+   "src/components/quotes/QuoteItemMockups.tsx",
    "src/components/quotes/QuoteItemsList.tsx",
    "src/components/quotes/QuoteProductCustomization.tsx",
    "src/components/ui/ConfirmDialog.tsx",
@@ -9301,6 +9311,13 @@
    "src/components/ui/sheet.tsx",
    "src/components/ui/tooltip.tsx",
    "src/hooks/quotes/quoteTypes.ts"
+  ],
+  "src/components/quotes/QuoteItemMockups.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/mockup/useClientMockups.ts"
   ],
   "src/components/quotes/QuoteItemsList.tsx": [
    "src/components/products/PriceFreshnessBadge.tsx",
@@ -13003,6 +13020,9 @@
    "src/lib/kit-builder/types.ts",
    "src/lib/kit-builder/volume-calculator.ts"
   ],
+  "src/lib/kit-builder/box-swap.ts": [
+   "src/lib/kit-builder/types.ts"
+  ],
   "src/lib/kit-builder/index.ts": [
    "src/lib/kit-builder/ai-composition.ts",
    "src/lib/kit-builder/box-recommendations.ts",
@@ -14544,10 +14564,11 @@
    "src/utils/image-utils.ts"
   ],
   "src/pages/kit-builder/KitBuilderPage.tsx": [
+   "src/components/kit-builder/KitBoxSwapConfirm.tsx",
    "src/components/kit-builder/KitBuilderHeader.tsx",
    "src/components/kit-builder/KitHeroPricingCard.tsx",
    "src/components/kit-builder/KitIsometricPreview.tsx",
-   "src/components/kit-builder/KitMakerGuideDialog.tsx",
+   "src/components/kit-builder/KitMakerGuideHost.tsx",
    "src/components/kit-builder/KitMobileSummaryBar.tsx",
    "src/components/kit-builder/KitOnboardingTour.tsx",
    "src/components/kit-builder/KitShortcutsDialog.tsx",
@@ -14559,7 +14580,6 @@
    "src/hooks/kit-builder/useKitItemReplaceTarget.ts",
    "src/hooks/kit-builder/useKitWizardShortcuts.ts",
    "src/lib/freight/index.ts",
-   "src/lib/kit-builder/index.ts",
    "src/lib/kit-builder/pricing-availability.ts",
    "src/utils/kitPdfGenerator.ts"
   ],
@@ -14633,6 +14653,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/contexts/AuthContext.tsx",
+   "src/lib/logger.ts",
    "src/lib/utils.ts",
    "src/pages/magazine/components/MagazineCardThumbnail.tsx",
    "src/pages/magazine/components/MagazineStatsCards.tsx",
@@ -16000,6 +16021,7 @@
    "src/lib/db/postgrest.ts",
    "src/lib/logger.ts",
    "src/lib/quote-status-config.ts",
+   "src/lib/quotes/status-transition.ts",
    "src/lib/security/sanitize-message.ts",
    "src/lib/telemetry/quoteStatusTelemetry.ts",
    "src/lib/telemetry/structuredLogger.ts",

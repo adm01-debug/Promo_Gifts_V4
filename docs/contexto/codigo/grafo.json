@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3057,
- "arestas": 12078,
+ "nos": 3061,
+ "arestas": 12092,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 686
+   "importado_por": 687
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 332
+   "importado_por": 333
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 208
+   "importado_por": 209
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -54,7 +54,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 150
+   "importado_por": 151
   },
   {
    "arquivo": "src/hooks/products/index.ts",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
-   "importado_por": 125
+   "importado_por": 126
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -141,12 +141,12 @@
    "importado_por": 53
   },
   {
-   "arquivo": "src/hooks/quotes/index.ts",
+   "arquivo": "src/components/ui/ConfirmDialog.tsx",
    "importado_por": 52
   },
   {
-   "arquivo": "src/components/ui/ConfirmDialog.tsx",
-   "importado_por": 51
+   "arquivo": "src/hooks/quotes/index.ts",
+   "importado_por": 52
   },
   {
    "arquivo": "src/hooks/admin/index.ts",
@@ -708,7 +708,7 @@
   },
   {
    "modulo": "components/quotes",
-   "depende_de": 24,
+   "depende_de": 25,
    "importado_por": 7
   },
   {
@@ -717,8 +717,8 @@
    "importado_por": 29
   },
   {
-   "modulo": "components/common",
-   "depende_de": 12,
+   "modulo": "services",
+   "depende_de": 13,
    "importado_por": 18
   }
  ],

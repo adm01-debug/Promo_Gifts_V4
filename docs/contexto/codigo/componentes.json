@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1322,
+ "total": 1323,
  "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -15427,12 +15427,28 @@
     "QuoteItemEditorSheet"
    ],
    "export_default": null,
-   "linhas": 190,
+   "linhas": 213,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/QuoteItemMockups.tsx",
+   "exports": [
+    "QuoteItemMockups"
+   ],
+   "export_default": null,
+   "linhas": 313,
+   "dominio": "components/quotes",
+   "hooks_locais": [
+    "useClientMockups"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -17087,7 +17103,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 681,
+   "usado_por": 682,
    "orfao": false
   },
   {
@@ -17187,7 +17203,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 24,
+   "usado_por": 25,
    "orfao": false
   },
   {
@@ -17239,7 +17255,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 48,
+   "usado_por": 49,
    "orfao": false
   },
   {
@@ -17311,7 +17327,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 148,
+   "usado_por": 149,
    "orfao": false
   },
   {
@@ -17778,7 +17794,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 208,
+   "usado_por": 209,
    "orfao": false
   },
   {
@@ -19769,11 +19785,13 @@
     "KitBuilderPage"
    ],
    "export_default": "KitBuilderPage",
-   "linhas": 500,
+   "linhas": 495,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
+    "useKitBoxSwapConfirm",
     "useKitBuilderPageState",
     "useKitItemReplaceTarget",
+    "useKitMakerGuide",
     "useKitWizardShortcuts"
    ],
    "tabelas": [],
@@ -20296,7 +20314,7 @@
     "MagazineListPage"
    ],
    "export_default": "MagazineListPage",
-   "linhas": 774,
+   "linhas": 809,
    "dominio": "pages/magazine",
    "hooks_locais": [
     "useAuth",
@@ -21011,7 +21029,7 @@
     "QuoteBuilderPage"
    ],
    "export_default": "QuoteBuilderPage",
-   "linhas": 834,
+   "linhas": 837,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useNextQuoteNumberPreview",

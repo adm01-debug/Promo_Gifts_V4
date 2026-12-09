@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 373,
+ "total": 374,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 3,
   "integrations": 8,
-  "lib": 287,
+  "lib": 288,
   "python": 9,
   "services": 17,
   "stores": 9,
@@ -5289,6 +5289,31 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/kit-builder/box-swap.ts",
+   "camada": "lib",
+   "exports": [
+    "BoxSwapLoss",
+    "boxSwapImpactItems",
+    "describeBoxSwapLoss"
+   ],
+   "export_default": null,
+   "linhas": 43,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/kit-builder"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/kit-builder/guide-content.ts",
    "camada": "lib",
    "exports": [
@@ -5374,7 +5399,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 46,
+   "coberto_por_testes": 47,
    "orfao": false
   },
   {
@@ -5611,14 +5636,14 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 21,
+   "usado_por": 23,
    "usado_por_modulos": [
     "components/kit-builder",
     "hooks/kit-builder",
     "lib/freight",
     "lib/kit-builder"
    ],
-   "coberto_por_testes": 8,
+   "coberto_por_testes": 9,
    "orfao": false
   },
   {
@@ -6002,7 +6027,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 317,
+   "usado_por": 318,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -6069,6 +6094,7 @@
     "pages/admin",
     "pages/auth",
     "pages/kit-builder",
+    "pages/magazine",
     "pages/products",
     "pages/quotes",
     "pages/tools",
@@ -7707,7 +7733,7 @@
     "updateQuoteStatusSafely"
    ],
    "export_default": null,
-   "linhas": 181,
+   "linhas": 205,
    "tabelas": [
     "quotes"
    ],
@@ -7718,11 +7744,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_modulos": [
     "hooks/quotes",
     "pages/admin",
-    "pages/quotes"
+    "pages/quotes",
+    "services"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -9071,7 +9098,7 @@
     "logInvalidStatusTransition"
    ],
    "export_default": null,
-   "linhas": 39,
+   "linhas": 43,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9878,7 +9905,7 @@
     "productToSnapshot"
    ],
    "export_default": null,
-   "linhas": 820,
+   "linhas": 872,
    "tabelas": [
     "magazine_items",
     "magazines"
@@ -9913,7 +9940,7 @@
    "usado_por_modulos": [
     "pages/magazine"
    ],
-   "coberto_por_testes": 10,
+   "coberto_por_testes": 11,
    "orfao": false
   },
   {
@@ -10110,7 +10137,7 @@
     "quoteService"
    ],
    "export_default": null,
-   "linhas": 553,
+   "linhas": 579,
    "tabelas": [
     "product_variants",
     "products",

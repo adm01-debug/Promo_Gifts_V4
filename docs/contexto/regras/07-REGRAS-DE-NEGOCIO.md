@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9d9245727e` · branch `main` · 2026-12-09 18:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c0202bb518` · branch `main` · 2026-12-09 22:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2117,7 +2117,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BridgeName | crm-db-bridge \| external-db-bridge | `src/lib/telemetry/bridgeCallMetrics.ts` |
 | BridgeOperation | batch \| delete \| handshake \| health \| insert \| invoke \| rpc \| search \| select \| update \| upsert | `src/lib/telemetry/bridgeCallMetrics.ts` |
 | QuoteHandoffSource | fromBiSuggestions \| fromCart \| fromCollection \| fromCompare \| fromSimulator \| fromUrlParams \| fromUrlParamsSingle | `src/lib/telemetry/quoteHandoffTelemetry.ts` |
-| InvalidTransitionReason | db_check_violation \| not_allowed_by_config \| out_of_enum | `src/lib/telemetry/quoteStatusTelemetry.ts` |
 | InvalidTransitionSource | db \| service \| ui | `src/lib/telemetry/quoteStatusTelemetry.ts` |
 | RestoreEventName | restore_failed \| restore_ok \| restore_skipped_empty_snapshot \| restore_start | `src/lib/telemetry/restoreEventSchema.ts` |
 | RestoreLogLevel | error \| info \| warn | `src/lib/telemetry/restoreLogger.ts` |
@@ -2167,7 +2166,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CnpjErrorCode | cnpj_duplicated \| cnpj_dv_invalid \| cnpj_length_invalid \| cnpj_unknown | `src/utils/cnpj-errors.ts` |
 | ImageTypeCode | ambient \| area \| box \| component \| detail \| gallery \| location \| logo \| main \| pouch \| product \| set | `src/utils/image-utils.ts` |
 | CdnVariant | card \| large \| medium \| public \| small \| thumbnail | `src/utils/image-utils.ts` |
-| … +31 linhas — lista completa em `context.json` | | |
+| ESTADOS_BR | 'AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO', | `src/utils/masks.ts` |
+| … +30 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -6826,7 +6826,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1435 linhas — lista completa em `context.json` | |
+| … +1437 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6952,7 +6952,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24799 testes em 2480 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24833 testes em 2485 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7256,7 +7256,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
-| … +2180 linhas — lista completa em `context.json` | | |
+| … +2185 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7727,4 +7727,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BUG-SF-12 FIX: limite era 30 sem indicador — aumentado para 50 e adicionado | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
-| … +1561 linhas — lista completa em `context.json` | |
+| … +1565 linhas — lista completa em `context.json` | |

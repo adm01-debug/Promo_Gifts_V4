@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 668,
+ "total": 670,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -5719,6 +5719,44 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/components/kit-builder/KitBoxSwapConfirm.tsx",
+   "hooks_exportados": [
+    "useKitBoxSwapConfirm"
+   ],
+   "linhas": 52,
+   "dominio": "components/kit-builder",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/kit-builder/KitBuilderPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/components/kit-builder/KitMakerGuideHost.tsx",
+   "hooks_exportados": [
+    "useKitMakerGuide"
+   ],
+   "linhas": 20,
+   "dominio": "components/kit-builder",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/kit-builder/KitBuilderPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/components/mockup/KeyboardShortcuts.tsx",
    "hooks_exportados": [
     "useKeyboardShortcuts"
@@ -6921,7 +6959,7 @@
    "hooks_exportados": [
     "useGeoBlocking"
    ],
-   "linhas": 262,
+   "linhas": 269,
    "dominio": "hooks/admin",
    "tabelas": [
     "security_settings"
@@ -6940,7 +6978,7 @@
    "usado_por_arquivos": [
     "src/hooks/admin/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/admin/useIntelligenceBadgeSettings.ts",
@@ -10292,7 +10330,7 @@
    "hooks_exportados": [
     "useKitBuilder"
    ],
-   "linhas": 711,
+   "linhas": 731,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],
@@ -10309,7 +10347,7 @@
    "usado_por_arquivos": [
     "src/hooks/kit-builder/index.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/kit-builder/useKitBuilderPageState.ts",
@@ -10741,8 +10779,9 @@
     "useAuth"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/quotes/QuoteItemMockups.tsx",
     "src/pages/mockups/mockup-generator/ClientMockupsMenu.tsx"
    ],
    "coberto_por_testes": 3
@@ -12845,7 +12884,7 @@
    "hooks_exportados": [
     "useQuoteBuilderState"
    ],
-   "linhas": 1102,
+   "linhas": 1104,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quotes"
@@ -12992,7 +13031,7 @@
    "hooks_exportados": [
     "useQuoteItems"
    ],
-   "linhas": 177,
+   "linhas": 186,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],

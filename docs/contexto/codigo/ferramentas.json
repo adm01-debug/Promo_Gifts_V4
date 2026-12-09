@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5382)",
+   "TypeScript (5391)",
    "SQL (3664)",
    "Markdown (1586)",
    "JavaScript (478)",
@@ -4895,6 +4895,10 @@
     "arquivos": 3
    },
    {
+    "host": "cdn.example",
+    "arquivos": 3
+   },
+   {
     "host": "cdn.example.test",
     "arquivos": 3
    },
@@ -4936,10 +4940,6 @@
    },
    {
     "host": "attacker.com",
-    "arquivos": 2
-   },
-   {
-    "host": "cdn.example",
     "arquivos": 2
    },
    {
@@ -5583,11 +5583,11 @@
   "papeis_no_codigo": [
    {
     "papel": "status",
-    "ocorrencias": 87
+    "ocorrencias": 88
    },
    {
     "papel": "alert",
-    "ocorrencias": 71
+    "ocorrencias": 72
    },
    {
     "papel": "dev",
