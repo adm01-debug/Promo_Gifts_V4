@@ -8,6 +8,7 @@ import { dbInvoke } from '@/lib/db/postgrest';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { findVideoTypeId, useVideoTypes } from '@/hooks/admin/useVideoTypes';
 import {
   ACCEPTED_VIDEO_TYPES,
   MAX_FILE_SIZE,
@@ -17,17 +18,22 @@ import {
   type VariantLink,
   type VideoVariant,
 } from './types';
+import { isRejected, latestValidationByVideo, type VideoValidation } from './videoValidation';
+
+const EMPTY_VALIDATION = new Map<string, VideoValidation>();
 
 export function useProductVideoGallery(productId?: string) {
   const queryClient = useQueryClient();
   const [previewVideo, setPreviewVideo] = useState<ExternalVideo | null>(null);
-  const [uploadVideoType, setUploadVideoType] = useState('product_video');
+  const [uploadVideoType, setUploadVideoType] = useState('demo');
   const [uploadVariant, setUploadVariant] = useState('none');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadCount, setUploadCount] = useState(0);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [filterVariant, setFilterVariant] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [onlyRejected, setOnlyRejected] = useState(false);
+  const { videoTypes } = useVideoTypes();
   const [linkingVideoId, setLinkingVideoId] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
@@ -106,6 +112,28 @@ export function useProductVideoGallery(productId?: string) {
     staleTime: 2 * 60 * 1000,
   });
 
+  // Validação técnica (video_validation_log): só o registro mais recente de cada vídeo.
+  // Falha é silenciosa (o selo some) para não travar a galeria.
+  const { data: validationMap = EMPTY_VALIDATION } = useQuery({
+    queryKey: ['product-video-validation', productId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('video_validation_log')
+        .select(
+          'video_id, validation_status, is_valid, issues, recommendations, width_px, height_px, validated_at',
+        )
+        .eq('product_id', productId || '')
+        .order('validated_at', { ascending: false });
+      if (error) {
+        logger.warn('[video-gallery] video_validation_log read failed:', error);
+        return new Map<string, VideoValidation>();
+      }
+      return latestValidationByVideo((data ?? []) as VideoValidation[]);
+    },
+    enabled: !!productId,
+    staleTime: 2 * 60 * 1000,
+  });
+
   // Lookup maps
   const videoLinksMap = useMemo(() => {
     const map = new Map<string, VariantLink[]>();
@@ -131,13 +159,14 @@ export function useProductVideoGallery(productId?: string) {
     return videos.filter((video) => {
       if (filterType !== 'all' && (video.video_type || 'product_video') !== filterType)
         return false;
+      if (onlyRejected && !isRejected(validationMap.get(video.id))) return false;
       if (filterVariant === 'all') return true;
       if (filterVariant === 'general')
         return !videoLinksMap.has(video.id) || (videoLinksMap.get(video.id)?.length ?? 0) === 0;
       const links = videoLinksMap.get(video.id) || [];
       return links.some((l) => l.variant_id === filterVariant || l.supplier_code === filterVariant);
     });
-  }, [videos, filterType, filterVariant, videoLinksMap]);
+  }, [videos, filterType, onlyRejected, validationMap, filterVariant, videoLinksMap]);
 
   // Stats
   const stats = useMemo(() => {
@@ -147,7 +176,7 @@ export function useProductVideoGallery(productId?: string) {
     return { total: videos.length, linked: linkedCount, unlinked: videos.length - linkedCount };
   }, [videos, videoLinksMap]);
 
-  const hasFilters = filterVariant !== 'all' || filterType !== 'all';
+  const hasFilters = filterVariant !== 'all' || filterType !== 'all' || onlyRejected;
 
   // Link/unlink
   const linkVideoToVariant = useCallback(
@@ -265,6 +294,9 @@ export function useProductVideoGallery(productId?: string) {
           url_thumbnail: thumbnailUrl,
           source_youtube_id: youtubeId || null,
           video_type: uploadVideoType,
+          ...(findVideoTypeId(videoTypes, uploadVideoType)
+            ? { video_type_id: findVideoTypeId(videoTypes, uploadVideoType) }
+            : {}),
           display_order: nextOrder,
           is_primary: videos.length === 0,
           is_active: true,
@@ -279,7 +311,7 @@ export function useProductVideoGallery(productId?: string) {
       }
       return (data as { id?: string }).id || null;
     },
-    [productId, uploadVideoType, videos],
+    [productId, uploadVideoType, videos, videoTypes],
   );
 
   const processUploadBatch = useCallback(
@@ -380,7 +412,8 @@ export function useProductVideoGallery(productId?: string) {
             supplier_code: variant.supplier_code || null,
             product_id: productId,
           });
-          if (ytLinkErr) logger.warn('[video-gallery] youtube variant link insert failed:', ytLinkErr);
+          if (ytLinkErr)
+            logger.warn('[video-gallery] youtube variant link insert failed:', ytLinkErr);
         }
       }
       queryClient.invalidateQueries({ queryKey: ['product-videos-ext', productId] });
@@ -425,7 +458,10 @@ export function useProductVideoGallery(productId?: string) {
       data: { title?: string; description?: string; video_type?: string },
     ) => {
       try {
-        const { error } = await untypedFrom('product_videos').update(data).eq('id', videoId);
+        const typeId = data.video_type ? findVideoTypeId(videoTypes, data.video_type) : undefined;
+        const { error } = await untypedFrom('product_videos')
+          .update(typeId ? { ...data, video_type_id: typeId } : data)
+          .eq('id', videoId);
         if (error) throw new Error(error.message || 'Erro ao atualizar metadados');
         queryClient.invalidateQueries({ queryKey: ['product-videos-ext', productId] });
         toast.success('Metadados do vídeo atualizados');
@@ -434,7 +470,7 @@ export function useProductVideoGallery(productId?: string) {
         toast.error('Erro ao atualizar metadados');
       }
     },
-    [productId, queryClient],
+    [productId, queryClient, videoTypes],
   );
 
   // Reorder
@@ -606,6 +642,10 @@ export function useProductVideoGallery(productId?: string) {
     setFilterVariant,
     filterType,
     setFilterType,
+    onlyRejected,
+    setOnlyRejected,
+    videoTypes,
+    validationMap,
     linkingVideoId,
     setLinkingVideoId,
     isDragOver,
