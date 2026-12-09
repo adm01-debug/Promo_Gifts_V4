@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { ParsedFreightPlan } from '@/lib/freight';
+import type { ProposalIssuer } from '@/lib/quotes/issuerCompany';
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   boleto: 'Boleto Bancário',
@@ -97,6 +98,8 @@ export interface ProposalTemplateData {
   freightPlan?: ParsedFreightPlan | null;
   /** true = o bloco de volumes aparece para o cliente na proposta. */
   showFreightPlanToClient?: boolean;
+  /** DD-133: empresa que vai faturar (rodapé). null/ausente = rodapé sem CNPJ e sem razão social. */
+  issuer?: ProposalIssuer | null;
 }
 
 export function formatPaymentMethod(value?: string): string {
