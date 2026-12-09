@@ -1109,6 +1109,7 @@ manualmente, no mesmo dia, com o método `emergência-MCP`.
 | 2026-12-01T14:54:32.219Z | `webhook-inbound` | 314 | `add4814062427767550eb07ca31c74e80fd63c06` | 46644261269 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-12-01T14:54:32.240Z | `word-magic` | 139 | `add4814062427767550eb07ca31c74e80fd63c06` | 46644261269 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-12-01T14:54:32.262Z | `xbz-image-uploader` | 14 | `add4814062427767550eb07ca31c74e80fd63c06` | 46644261269 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-08T23:24:40.297Z | `quote-sync-promo-champions` | 79 | `a2e582d3cb4bf4e07117f3d05bb7829d52c8b4c3` | 48116271223 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 
 ## Retro-registro (casos anteriores a este ledger, E67)
 
