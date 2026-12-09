@@ -12,6 +12,10 @@
       "reason": "2026-11-12: wrapper da tela /admin/seguranca/migracao-papeis — guarda has_role(auth.uid(), 'dev') + claim JWT aal=aal2 (espelha DevRoute + mfaAal2) e só então repassa para execute_role_migration_batch, que segue restrita a service_role (SEC P1-2) e grava a trilha em admin_audit_log com o auth.uid() real; owner postgres; EXECUTE revogado de PUBLIC/anon."
     },
     {
+      "fn": "public.admin_recurring_errors_last_hour(_min_occurrences integer)",
+      "reason": "20261209090002: wrapper do card de erros recorrentes em /admin/telemetria; SECURITY DEFINER para agregar frontend_telemetry (sem SELECT para authenticated); guarda interna public.is_admin() com 42501 para os demais, search_path fixo, só delega a fn_detect_recurring_errors_last_hour (que segue só service_role); EXECUTE revogado de PUBLIC e anon."
+    },
+    {
       "fn": "public.admin_revoke_user_sessions(_user_id uuid)",
       "reason": "E099 (2026-10-21): função admin para revogar sessões de usuário — SECURITY DEFINER necessário para manipular auth.sessions via service_role; parâmetro uuid previne injection; restrita a admins."
     },
@@ -106,6 +110,10 @@
     {
       "fn": "public.fn_dev_ops_infra_telemetry(_days integer, _top integer)",
       "reason": "E099 (2026-11-29): telemetria de infraestrutura para Dev Ops; SECURITY DEFINER para agregar logs/metricas sem SELECT direto. Guarda interna public.is_dev() e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_dev_public_contract()",
+      "reason": "20261209090000: contrato público Gold<->front para o PublicContractCard (/admin/status, DevRoute); SECURITY DEFINER de leitura que delega a fn_assert_public_contract (só service_role); exige is_dev(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.fn_ema_coverage_stats()",

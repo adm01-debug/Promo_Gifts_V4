@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { MedallionPipelineCard } from '@/components/system/MedallionPipelineCard';
+import { PublicContractCard } from '@/components/system/PublicContractCard';
 import { cn } from '@/lib/utils';
 
 interface StatusItem {
@@ -564,6 +565,9 @@ export default function SystemStatusPage() {
 
         {/* Pipeline Medallion (Bronze → Prata → Ouro) */}
         <MedallionPipelineCard />
+
+        {/* Contrato público Gold↔front (custo não vaza, paridade, órfãos) */}
+        <PublicContractCard />
 
         {/* CRM External Tables Health */}
         <Card>
