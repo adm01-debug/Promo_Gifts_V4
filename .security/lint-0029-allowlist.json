@@ -101,11 +101,11 @@
     },
     {
       "fn": "public.fn_dev_index_usage_report(_top integer, _only_review boolean)",
-      "reason": "20261209190001: relatório de uso de índices para /admin/infra-ops; SECURITY DEFINER só para encapsular fn_index_usage_report (leitura de catálogo estatístico). Guarda interna is_dev(auth.uid()) com 42501, search_path fixo; EXECUTE revogado de PUBLIC e anon. Somente leitura, nada é apagado."
+      "reason": "20261209210001: relatório de uso de índices para /admin/infra-ops; SECURITY DEFINER só para encapsular fn_index_usage_report (leitura de catálogo estatístico). Guarda interna is_dev(auth.uid()) com 42501, search_path fixo; EXECUTE revogado de PUBLIC e anon. Somente leitura, nada é apagado."
     },
     {
       "fn": "public.fn_dev_ingestion_health()",
-      "reason": "20261209190001: saúde da esteira de ingestão para /admin/infra-ops; SECURITY DEFINER porque fn_ingestion_health segue só service_role (lê ingestion_run_log sem grant a authenticated). Guarda interna is_dev(auth.uid()) com 42501, search_path fixo; EXECUTE revogado de PUBLIC e anon. Somente leitura."
+      "reason": "20261209210001: saúde da esteira de ingestão para /admin/infra-ops; SECURITY DEFINER porque fn_ingestion_health segue só service_role (lê ingestion_run_log sem grant a authenticated). Guarda interna is_dev(auth.uid()) com 42501, search_path fixo; EXECUTE revogado de PUBLIC e anon. Somente leitura."
     },
     {
       "fn": "public.fn_dev_medallion_health()",
