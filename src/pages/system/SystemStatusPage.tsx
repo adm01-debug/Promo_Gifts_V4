@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { MedallionPipelineCard } from '@/components/system/MedallionPipelineCard';
+import { SupplierPipelineCard } from '@/components/system/SupplierPipelineCard';
+import { AutomationStatsCard } from '@/components/system/AutomationStatsCard';
 import { cn } from '@/lib/utils';
 
 interface StatusItem {
@@ -564,6 +566,12 @@ export default function SystemStatusPage() {
 
         {/* Pipeline Medallion (Bronze → Prata → Ouro) */}
         <MedallionPipelineCard />
+
+        {/* Saúde da raspagem por fornecedor (XBZ e Só Marcas) */}
+        <SupplierPipelineCard />
+
+        {/* Automação do catálogo (categoria e preço) por fornecedor */}
+        <AutomationStatsCard />
 
         {/* CRM External Tables Health */}
         <Card>
