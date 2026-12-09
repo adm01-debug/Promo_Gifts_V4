@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "71c161a7fc4cb1cb9c4b1c87ffec43496e027345",
+  "sha": "9d9245727edd89b1c387f1d615dbfc98e8fef87b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-09 12:38 UTC",
+  "generated_at": "2026-12-09 18:47 UTC",
   "files_total": 11650,
   "code_files": 9537,
   "code_lines": 1354079
@@ -596201,10 +596201,19 @@
   }
  },
  "git": {
-  "sha": "71c161a7fc4cb1cb9c4b1c87ffec43496e027345",
+  "sha": "9d9245727edd89b1c387f1d615dbfc98e8fef87b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9d92457",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): recibo de 20261205140000 já presente no ledger de produção (#4763)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "71c161a",
     "date": "2026-12-09",
@@ -596599,22 +596608,12 @@
     "files": [
      "docs/ux/auditoria-ux-navegacao-2026-12-06.md"
     ]
-   },
-   {
-    "sha": "fbbbab5",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(seguranca): aba de auditoria de CORS das edge functions (#4511)",
-    "files": [
-     "src/components/admin/security/CorsAuditPanel.tsx",
-     "src/pages/admin/AdminSegurancaChavesPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
+    14
    ],
    [
     ".file-size-baseline.json",
