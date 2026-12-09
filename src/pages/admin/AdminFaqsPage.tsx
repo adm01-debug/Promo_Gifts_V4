@@ -74,7 +74,7 @@ export default function AdminFaqsPage() {
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Perguntas e respostas mostradas na página do produto (do produto, da categoria dele e as
-            gerais). Também entram no dado estruturado do Google e na nota de SEO do produto.
+            sem alvo: geral, personalização, frete e pagamento). Também entram no dado estruturado do Google e na nota de SEO do produto.
           </p>
         </div>
         <Button onClick={openNew} data-testid="new-faq-button">
