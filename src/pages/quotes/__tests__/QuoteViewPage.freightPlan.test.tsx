@@ -69,7 +69,10 @@ vi.mock('@/components/freight-plan/QuoteProductionLeadTimeSection', () => ({
 vi.mock('@/components/quotes/QuoteConvertToOrderButton', () => ({
   QuoteConvertToOrderButton: () => null,
 }));
-vi.mock('@/components/quotes/QuoteCancelDialog', () => ({ QuoteCancelDialog: () => null }));
+vi.mock('@/components/quotes/QuoteCancelDialog', () => ({
+  QuoteCancelDialog: () => null,
+  QuoteCancelMenuItem: () => null,
+}));
 vi.mock('@/components/quotes/QuoteMobileActionBar', () => ({ QuoteMobileActionBar: () => null }));
 vi.mock('@/components/quotes/QuoteVersionHistory', () => ({ QuoteVersionHistory: () => null }));
 vi.mock('@/components/quotes/QuoteHistoryPanel', () => ({ QuoteHistoryPanel: () => null }));

@@ -9,13 +9,14 @@ import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
 import { quoteLifecycleService } from '@/services/quoteLifecycleService';
 import { isValidQuoteTransition } from '@/lib/quote-status-config';
-import type { QuoteStatus } from '@/types/quote';
+import { isQuoteStatus } from '@/types/quote';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 
 export const QUOTE_ORDER_LINK_KEY = 'quote-order-link';
 
 /** O orçamento ainda aceita cancelamento? (espelha QUOTE_VALID_TRANSITIONS ⊆ banco) */
 export function canCancelQuoteStatus(status: string | null | undefined): boolean {
-  return !!status && isValidQuoteTransition(status as QuoteStatus, 'cancelled');
+  return isQuoteStatus(status) && isValidQuoteTransition(status, 'cancelled');
 }
 
 /**
@@ -55,7 +56,7 @@ export function useCancelQuote() {
     },
     onError: (err: unknown) => {
       toast.error('Não foi possível cancelar', {
-        description: err instanceof Error ? err.message : undefined,
+        description: sanitizeError(err),
       });
     },
   });
@@ -84,7 +85,7 @@ export function useConvertQuoteToOrder() {
     },
     onError: (err: unknown) => {
       toast.error('Não foi possível converter em pedido', {
-        description: err instanceof Error ? err.message : undefined,
+        description: sanitizeError(err),
       });
     },
   });
