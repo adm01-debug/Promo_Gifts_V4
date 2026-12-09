@@ -52,6 +52,7 @@ import {
   StorageTestPage,
   AdminCloudflareImagesPage,
   AdminEmbalagensPage,
+  AdminSaudeBancoPage,
   SystemStatusPage,
   TrendsPage,
   ObservabilityDashboardPage,
@@ -155,6 +156,7 @@ export const adminRoutes = (
       <Route path="/admin/observabilidade" element={<ObservabilityDashboardPage />} />
       <Route path="/admin/infra-ops" element={<AdminInfraOpsPage />} />
       <Route path="/admin/cloudflare-images" element={<AdminCloudflareImagesPage />} />
+      <Route path="/admin/saude-banco" element={<AdminSaudeBancoPage />} />
     </Route>
   </>
 );

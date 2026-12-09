@@ -647,6 +647,14 @@
       "occurrences": 1,
       "stage": 108,
       "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_system_health_overview",
+      "file": "src/hooks/admin/useSystemHealth.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261206094500_saude_banco_para_de_mentir.sql (RETURNS json; SECURITY DEFINER com search_path fixo; exige is_admin_or_above((SELECT auth.uid())) e levanta 42501 caso contrario; chama fn_system_health_summary() dentro de bloco EXCEPTION e devolve summary_error quando ela falha; REVOKE de PUBLIC e GRANT EXECUTE para authenticated) e consumida pela tela /admin/saude-banco. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [

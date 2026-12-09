@@ -62198,6 +62198,7 @@ export type Database = {
         Returns: Json
       }
       fn_sync_stock_bronze_to_gold_spot: { Args: never; Returns: Json }
+      fn_system_health_overview: { Args: never; Returns: Json }
       fn_system_health_summary: { Args: never; Returns: Json }
       fn_tag_product_complete: { Args: { p_product_id: string }; Returns: Json }
       fn_test_dimension_parsers: { Args: never; Returns: Json }
