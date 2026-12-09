@@ -99,6 +99,10 @@ export const adminRoutes = (
       <Route path="/admin/uso-do-catalogo" element={<AdminUsoCatalogoPage />} />
       <Route path="/admin/datas-comemorativas" element={<AdminDatasComemorativasPage />} />
       <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
+      <Route
+        path="/admin/aprovacoes-desconto"
+        element={<Navigate to="/admin/usuarios?tab=discounts" replace />}
+      />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
 
       <Route

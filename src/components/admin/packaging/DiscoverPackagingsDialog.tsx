@@ -49,6 +49,10 @@ export function discoverErrorMessage(error: unknown): string {
     typeof error === 'object' && error !== null && 'message' in error ? error.message : null;
   if (code === '42501') return 'Só administradores podem calcular compatibilidades.';
   return typeof message === 'string' ? message : 'Erro desconhecido.';
+export function discoverErrorMessage(error: unknown): string {
+  const e = error as { code?: string; message?: string } | null;
+  if (e?.code === '42501') return 'Só administradores podem calcular compatibilidades.';
+  return e?.message ?? 'Erro desconhecido.';
 }
 
 /** Botão + diálogo que roda fn_admin_discover_packagings (pode levar alguns segundos). */
@@ -92,6 +96,8 @@ export function DiscoverPackagingsDialog() {
           <DialogDescription>
             Cruza medidas de produtos ativos e de embalagens e grava caixas que servem. Pode levar
             alguns segundos.
+            Cruza as medidas dos produtos ativos com as das embalagens e grava as caixas que servem.
+            Pode levar alguns segundos.
           </DialogDescription>
         </DialogHeader>
 
@@ -99,6 +105,7 @@ export function DiscoverPackagingsDialog() {
           <div className="space-y-1.5">
             <Label htmlFor="disc-min-fit">Encaixe mínimo</Label>
             <Select value={minFit} onValueChange={(v) => isMinFit(v) && setMinFit(v)}>
+            <Select value={minFit} onValueChange={(v) => setMinFit(v as DiscoverMinFit)}>
               <SelectTrigger id="disc-min-fit">
                 <SelectValue />
               </SelectTrigger>
@@ -114,6 +121,7 @@ export function DiscoverPackagingsDialog() {
           <div className="space-y-1.5">
             <Label htmlFor="disc-profile">Perfil de folga</Label>
             <Select value={profile} onValueChange={(v) => isProfile(v) && setProfile(v)}>
+            <Select value={profile} onValueChange={(v) => setProfile(v as DiscoverProfile)}>
               <SelectTrigger id="disc-profile">
                 <SelectValue />
               </SelectTrigger>
