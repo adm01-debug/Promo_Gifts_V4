@@ -49,11 +49,9 @@ import {
   useQuotes,
 } from '@/hooks/quotes';
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
-
+import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
-
 import { QuoteVersionHistory } from '@/components/quotes/QuoteVersionHistory';
-
 import { QuoteClientInfo } from '@/components/quotes/QuoteClientInfo';
 import { QuoteItemsTable } from '@/components/quotes/QuoteItemsTable';
 import { QuoteTotalsSummary } from '@/components/quotes/QuoteTotalsSummary';
@@ -237,6 +235,8 @@ export default function QuoteViewPage() {
             clientResponseAt={quote.client_response_at}
             isSyncing={isSyncing}
           />
+          {/* Avisa expiração/expira em N dias (RN-05) */}
+          <QuoteValidityBanner validUntil={quote.valid_until ?? undefined} status={quote.status} />
         </div>
 
         {/* Header */}
