@@ -164414,6 +164414,36 @@
         "volatility": "immutable"
       },
       {
+        "args": "p_tecnicas text[]",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Filtro Técnicas do catálogo: IDs de produtos ativos com área de gravação ativa nas técnicas pedidas (id/code de personalization_techniques ou codigo de tecnicas_gravacao). SECURITY DEFINER porque a ponte personalization_technique_mappings é admin_only na RLS; EXECUTE só para authenticated e service_role.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "abee6a3d6f941daa",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_products_by_technique",
+        "owner": "postgres",
+        "returns": "TABLE(product_id uuid)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -242261,6 +242291,12 @@
         "statements": 3,
         "statements_sha": "fc99fbfc9f589a73",
         "version": "20261205160000"
+      },
+      {
+        "name": "fn_products_by_technique",
+        "statements": 4,
+        "statements_sha": "f903e5ebd8c4a7b7",
+        "version": "20261208120000"
       }
     ],
     "policies": [

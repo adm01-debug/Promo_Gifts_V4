@@ -3097,3 +3097,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261205130000 | [spot_stock_auto_collect_pg_net](migrations/20261205130000_spot_stock_auto_collect_pg_net.sql) | 15 |
 | 20261205151500 | [categoria_squeeze_canetas_metal](migrations/20261205151500_categoria_squeeze_canetas_metal.sql) | 14 |
 | 20261205160000 | [tecnica_jato_areia_e_uvdig_papel](migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql) | 3 |
+| 20261208120000 | [fn_products_by_technique](migrations/20261208120000_fn_products_by_technique.sql) | 4 |

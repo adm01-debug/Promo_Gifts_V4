@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-09 01:58 UTC
+
+- **functions** adicionado (1): `public.fn_products_by_technique(p_tecnicas text[])`
+- **migrations** adicionado (1): `20261208120000_fn_products_by_technique`
+
 ## 2026-12-07 19:11 UTC
 
 - **colunas** adicionado (2): `public.workspace_notifications.dispatch_claim_expires_at`, `public.workspace_notifications.dispatched_at`
