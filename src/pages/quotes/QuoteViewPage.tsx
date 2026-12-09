@@ -4,7 +4,6 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   ArrowLeft,
-  Ban,
   ChevronDown,
   Copy,
   CreditCard,
@@ -39,8 +38,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
-import { QuoteCancelDialog } from '@/components/quotes/QuoteCancelDialog';
-import { canCancelQuoteStatus } from '@/hooks/quotes/useQuoteLifecycle';
+import { QuoteCancelDialog, QuoteCancelMenuItem } from '@/components/quotes/QuoteCancelDialog';
 import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -65,12 +63,11 @@ import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
-import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
-import { parseStoredFreightPlan } from '@/lib/freight';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
+import { useFreightPlanView } from '@/pages/quotes/quote-view/useFreightPlanView';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 
@@ -126,20 +123,7 @@ export default function QuoteViewPage() {
     [quote],
   );
 
-  // Frete: o plano de volumes salvo pelo vendedor no builder. Em leitura não há
-  // switch — o que foi salvo na edição é o que aparece (etapa 66).
-  const freightPlanView = useMemo(() => {
-    if (!quote) return null;
-    const resultado = parseStoredFreightPlan(quote.freight_plan);
-    if (resultado.status !== 'ok') return null;
-    const products: FreightProductLabels = new Map(
-      (quote.items ?? []).map((item) => [
-        item.product_id,
-        { name: item.product_name, sku: item.product_sku ?? '' },
-      ]),
-    );
-    return { plan: resultado.plan, products };
-  }, [quote]);
+  const freightPlanView = useFreightPlanView(quote);
 
   useEffect(() => {
     if (id && quote?.status === 'pending_approval') {
@@ -376,18 +360,7 @@ export default function QuoteViewPage() {
                 >
                   <Copy className="mr-2 h-4 w-4" /> Duplicar
                 </DropdownMenuItem>
-                {canCancelQuoteStatus(quote.status) && (
-                  <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault();
-                      if (!quote?.id) return;
-                      setCancelOpen(true);
-                    }}
-                    data-testid="quote-actions-cancel"
-                  >
-                    <Ban className="mr-2 h-4 w-4" /> Cancelar orçamento
-                  </DropdownMenuItem>
-                )}
+                <QuoteCancelMenuItem status={quote.status} onRequest={() => setCancelOpen(true)} />
                 <DropdownMenuItem
                   onSelect={(e) => {
                     e.preventDefault();

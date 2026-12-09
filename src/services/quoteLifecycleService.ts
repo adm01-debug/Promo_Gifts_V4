@@ -12,6 +12,7 @@ import {
   parseConvertedOrder,
   type ConvertedOrderResult,
 } from '@/lib/quotes/quote-lifecycle-errors';
+import { RlsDeniedError } from '@/lib/security/sanitize-error';
 
 export interface QuoteOrderLink {
   id: string;
@@ -19,13 +20,13 @@ export interface QuoteOrderLink {
 }
 
 export const quoteLifecycleService = {
-  /** Cancela o orçamento (exclusão lógica). Lança Error com mensagem PT-BR. */
+  /** Cancela o orçamento (exclusão lógica). Lança erro com mensagem PT-BR segura para exibir (RlsDeniedError). */
   async cancelQuote(quoteId: string): Promise<void> {
     const { error } = await supabase.rpc('soft_delete_quote', { _quote_id: quoteId });
-    if (error) throw new Error(mapQuoteCancelError(error));
+    if (error) throw new RlsDeniedError(mapQuoteCancelError(error));
   },
 
-  /** Converte orçamento aprovado em pedido. Lança Error com mensagem PT-BR. */
+  /** Converte orçamento aprovado em pedido. Lança erro com mensagem PT-BR segura para exibir (RlsDeniedError). */
   async convertQuoteToOrder(params: {
     quoteId: string;
     sellerId: string;
@@ -36,7 +37,7 @@ export const quoteLifecycleService = {
       p_seller_id: params.sellerId,
       ...(params.organizationId ? { p_organization_id: params.organizationId } : {}),
     });
-    if (error) throw new Error(mapQuoteConvertError(error));
+    if (error) throw new RlsDeniedError(mapQuoteConvertError(error));
     return parseConvertedOrder(data);
   },
 

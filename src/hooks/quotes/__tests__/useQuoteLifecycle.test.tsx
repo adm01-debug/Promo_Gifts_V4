@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { RlsDeniedError } from '@/lib/security/sanitize-error';
 
 const cancelQuote = vi.fn();
 const convertQuoteToOrder = vi.fn();
@@ -91,7 +92,7 @@ describe('useCancelQuote', () => {
   });
 
   it('erro: mostra toast com a mensagem e não grava histórico', async () => {
-    cancelQuote.mockRejectedValue(new Error('Sem permissão: x'));
+    cancelQuote.mockRejectedValue(new RlsDeniedError('Sem permissão: x'));
     const { result } = renderHook(() => useCancelQuote(), { wrapper });
     await act(async () => {
       await result.current.mutateAsync('q1').catch(() => undefined);
@@ -113,7 +114,9 @@ describe('useConvertQuoteToOrder', () => {
   });
 
   it('erro: toast de falha', async () => {
-    convertQuoteToOrder.mockRejectedValue(new Error('Este orçamento já foi convertido em pedido.'));
+    convertQuoteToOrder.mockRejectedValue(
+      new RlsDeniedError('Este orçamento já foi convertido em pedido.'),
+    );
     const { result } = renderHook(() => useConvertQuoteToOrder(), { wrapper });
     await act(async () => {
       await result.current.mutateAsync({ quoteId: 'q1', sellerId: 's1' }).catch(() => undefined);

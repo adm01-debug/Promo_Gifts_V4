@@ -11,8 +11,15 @@ export interface RpcErrorLike {
   message?: string | null;
 }
 
-const asRpcError = (err: unknown): RpcErrorLike =>
-  typeof err === 'object' && err !== null ? (err as RpcErrorLike) : { message: String(err) };
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+const asRpcError = (err: unknown): RpcErrorLike => {
+  if (!isRecord(err)) return { message: String(err) };
+  return {
+    code: typeof err.code === 'string' ? err.code : null,
+    message: typeof err.message === 'string' ? err.message : null,
+  };
+};
 
 export function mapQuoteCancelError(err: unknown): string {
   const { code, message } = asRpcError(err);
@@ -48,7 +55,7 @@ export interface ConvertedOrderResult {
 }
 
 export function parseConvertedOrder(data: unknown): ConvertedOrderResult {
-  const row = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>;
+  const row: Record<string, unknown> = isRecord(data) ? data : {};
   if (typeof row.id !== 'string') throw new Error('Resposta inválida da conversão em pedido.');
   return {
     id: row.id,
