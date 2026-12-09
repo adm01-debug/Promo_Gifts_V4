@@ -135,11 +135,15 @@ function SortableItemBadge({
           onSelectVariant={onUpdateVariant}
         />
       )}
+      {/* Alvos de toque de 20px com espaçamento de 2px não comportam a expansão de
+          `before:inset-[-12px]`: as áreas ficavam maiores que o botão e se sobrepunham
+          (o clique em `-` acertava o `+`, que é renderizado depois). Mantém a área
+          limitada a metade do gap em cada lado. */}
       <div className="ml-1 flex items-center gap-0.5">
         <Button
           variant="ghost"
           size="icon"
-          className="relative h-5 w-5 before:absolute before:inset-[-12px] before:content-['']"
+          className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
           onClick={() =>
             item.quantity <= 1
               ? onRemoveItem(getKitItemLineId(item))
@@ -152,7 +156,7 @@ function SortableItemBadge({
         <Button
           variant="ghost"
           size="icon"
-          className="relative h-5 w-5 before:absolute before:inset-[-12px] before:content-['']"
+          className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
           onClick={() => onUpdateQuantity(getKitItemLineId(item), item.quantity + 1)}
           aria-label="Aumentar quantidade"
         >
@@ -163,7 +167,7 @@ function SortableItemBadge({
           size="icon"
           aria-label="Fechar"
           data-testid="remove-kit-item"
-          className="relative h-5 w-5 text-destructive before:absolute before:inset-[-12px] before:content-[''] hover:text-destructive"
+          className="relative h-5 w-5 text-destructive before:absolute before:inset-[-1px] before:content-[''] hover:text-destructive"
           onClick={() => onRemoveItem(getKitItemLineId(item))}
         >
           <X className="h-3 w-3" />
