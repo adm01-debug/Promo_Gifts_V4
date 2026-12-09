@@ -59,13 +59,17 @@ function toNumber(value: unknown): number | null {
   return null;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 /** numeric/bigint chegam como número ou string; linhas sem `metric` ou valor atual são descartadas. */
 export function parseCapacityForecast(raw: unknown): CapacityRow[] {
   if (!Array.isArray(raw)) return [];
   const rows: CapacityRow[] = [];
   for (const item of raw) {
-    if (typeof item !== 'object' || item === null) continue;
-    const record = item as Record<string, unknown>;
+    if (!isRecord(item)) continue;
+    const record = item;
     const current = toNumber(record.current_value);
     if (typeof record.metric !== 'string' || current === null) continue;
     rows.push({
