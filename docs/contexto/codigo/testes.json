@@ -10562,12 +10562,12 @@
   {
    "arquivo": "src/lib/external-db/rest-native.test.ts",
    "tipo": "unit",
-   "linhas": 244,
+   "linhas": 294,
    "testa": [
     "src/lib/external-db/bridge.ts",
     "src/lib/external-db/rest-native.ts"
    ],
-   "casos": 15
+   "casos": 18
   },
   {
    "arquivo": "src/lib/freight/__tests__/boxOrder.test.ts",

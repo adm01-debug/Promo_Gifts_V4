@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dda6243c24f0b0141725ad36140c07433543b0f5` (2026-12-09T00:07:21Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7c163d3fb8384419abc7019fd490a565a8163b95` (2026-12-09T01:26:23Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11688 |
 | arquivos_codigo | 5853 |
-| linhas_codigo | 1108649 |
+| linhas_codigo | 1108699 |
 | rotas | 146 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -606,13 +606,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 7 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53106 nós · 89897 arestas · 2934 comunidades · grafo do commit `dda6243c`
+- 53106 nós · 89898 arestas · 2932 comunidades · grafo do commit `7c163d3f`
 - comunidades maiores: vitest (923), ref_components (833), ref_integrations (703), react (686), ref_node_child_process (567), @tanstack/react-query (438), ref_hooks (408), ref_types (398), sonner (363), nav.ts (353), ref_node_fs (344), scripts (321)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (119)
+- supabase/MIGRATIONS_SYNC_LOG.md (118)
 - package.json (24)
 - audit/supabase-reference-catalog.temporary.json (19)
 - package-lock.json (18)
@@ -1217,6 +1217,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-09 `7c163d3` test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)
 - 2026-12-09 `dda6243` feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)
 - 2026-12-08 `64f3f03` chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)
 - 2026-12-08 `0bcfe9d` docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)
@@ -1231,7 +1232,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `6a104cb` docs(migrations-log): recibo E15 — aplicação de 20261130011644 (#4626)
 - 2026-12-08 `3431ceb` fix(ci): gate de quote RPC volta a aceitar o contrato que esta em producao (#4597)
 - 2026-12-08 `a9dd103` fix(ci): baseline de policies acompanha a correcao de isolamento por organizacao (#4599)
-- 2026-12-07 `8bc3210` Filtro por técnica volta a funcionar no catálogo (#4467)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

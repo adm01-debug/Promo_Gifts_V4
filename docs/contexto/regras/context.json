@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "dda6243c24f0b0141725ad36140c07433543b0f5",
+  "sha": "7c163d3fb8384419abc7019fd490a565a8163b95",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-09 00:34 UTC",
+  "generated_at": "2026-12-09 02:41 UTC",
   "files_total": 11620,
   "code_files": 9508,
-  "code_lines": 1351227
+  "code_lines": 1351277
  },
  "version": "1.3.2",
- "facts_hash": "1e04ab75770ae019",
+ "facts_hash": "ffda3dc4d0f66ab7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -163144,7 +163144,7 @@
   {
    "module": "src/lib",
    "files": 457,
-   "lines": 71675,
+   "lines": 71725,
    "tables": [
     "...",
     "categories",
@@ -271376,6 +271376,22 @@
    {
     "file": "src/lib/external-db/rest-native.test.ts",
     "name": "not.in: chama query.not(col, "
+   },
+   {
+    "file": "src/lib/external-db/rest-native.test.ts",
+    "name": "executeRestNativeWrite — escopo array vazio (issue #537)"
+   },
+   {
+    "file": "src/lib/external-db/rest-native.test.ts",
+    "name": "update com filtro array vazio falha cedo, sem ir à rede"
+   },
+   {
+    "file": "src/lib/external-db/rest-native.test.ts",
+    "name": "delete com filtro array vazio falha cedo, sem ir à rede"
+   },
+   {
+    "file": "src/lib/external-db/rest-native.test.ts",
+    "name": "update com filtro nao-vazio continua passando (so array vazio bloqueia)"
    },
    {
     "file": "src/lib/external-db/__tests__/ProductSelectFields.test.ts",
@@ -519064,7 +519080,7 @@
   },
   "src/lib/external-db/rest-native.test.ts": {
    "path": "src/lib/external-db/rest-native.test.ts",
-   "lines": 244,
+   "lines": 294,
    "is_test": true,
    "tests": [
     "isRestNativeEligible",
@@ -519085,7 +519101,11 @@
     "array NÃO-vazio continua virando filtro .in()",
     "executeRestNativeSelect — not.* filters (parsePostgrestString)",
     "not.eq: chama query.not(col, ",
-    "not.in: chama query.not(col, "
+    "not.in: chama query.not(col, ",
+    "executeRestNativeWrite — escopo array vazio (issue #537)",
+    "update com filtro array vazio falha cedo, sem ir à rede",
+    "delete com filtro array vazio falha cedo, sem ir à rede",
+    "update com filtro nao-vazio continua passando (so array vazio bloqueia)"
    ]
   },
   "src/lib/external-db/rest-native.ts": {
@@ -595017,10 +595037,19 @@
   }
  },
  "git": {
-  "sha": "dda6243c24f0b0141725ad36140c07433543b0f5",
+  "sha": "7c163d3fb8384419abc7019fd490a565a8163b95",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "7c163d3",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)",
+    "files": [
+     "src/lib/external-db/rest-native.test.ts"
+    ]
+   },
    {
     "sha": "dda6243",
     "date": "2026-12-08",
@@ -595378,15 +595407,6 @@
     "files": [
      "src/pages/admin/AdminEmbalagensPage.tsx"
     ]
-   },
-   {
-    "sha": "6f5a29a",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(baseline): SidebarReorganized 708 linhas apos merges cumulativos (#4500)",
-    "files": [
-     ".file-size-baseline.json"
-    ]
    }
   ],
   "hot_files": [
@@ -595396,7 +595416,7 @@
    ],
    [
     ".file-size-baseline.json",
-    8
+    7
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -595455,6 +595475,10 @@
     2
    ],
    [
+    "src/lib/external-db/rest-native.test.ts",
+    1
+   ],
+   [
     "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql",
     1
    ],
@@ -595464,10 +595488,6 @@
    ],
    [
     ".github/CODEOWNERS",
-    1
-   ],
-   [
-    "scripts/check-codeowners-coverage.mjs",
     1
    ]
   ]

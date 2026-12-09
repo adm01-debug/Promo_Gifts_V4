@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)",
    "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)",
    "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)",
    "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)",
-   "fix(carrinho): impede gerar orcamento com produto descontinuado (#4636)",
-   "fix(security): libera viacep.com.br no connect-src e remove cdn.gpteng.co do script-src (#4629)"
+   "fix(carrinho): impede gerar orcamento com produto descontinuado (#4636)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

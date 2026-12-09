@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dda6243c24f0b0141725ad36140c07433543b0f5",
+  "commit": "7c163d3fb8384419abc7019fd490a565a8163b95",
   "branch": "main",
-  "data_commit": "2026-12-09T00:07:21Z",
+  "data_commit": "2026-12-09T01:26:23Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "7c163d3",
+    "data": "2026-12-09",
+    "assunto": "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)"
+   },
    {
     "sha": "dda6243",
     "data": "2026-12-09",
@@ -126,14 +131,9 @@
     "sha": "d15da98",
     "data": "2026-12-06",
     "assunto": "feat(admin): tela de produtos descontinuados (#4489)"
-   },
-   {
-    "sha": "33d1010",
-    "data": "2026-12-06",
-    "assunto": "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)"
    }
   ],
-  "arquivos_mudados_7d": 415,
+  "arquivos_mudados_7d": 416,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 118
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 119
+    "mudancas": 118
    },
    {
     "arquivo": "package.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11688,
   "arquivos_codigo": 5853,
-  "linhas_codigo": 1108649,
+  "linhas_codigo": 1108699,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2012,7 +2012,7 @@
   },
   "src/lib": {
    "arquivos": 456,
-   "linhas": 71665
+   "linhas": 71715
   },
   "src/logic": {
    "arquivos": 4,
