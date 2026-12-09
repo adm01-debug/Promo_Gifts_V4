@@ -6,7 +6,7 @@
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 78,
-  "lazy": 187
+  "lazy": 188
  },
  "urls": [
   {
@@ -135,6 +135,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -472,6 +473,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -792,7 +794,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 556
+   "arquivos_puxados": 559
   },
   {
    "protegida": false,
@@ -1264,6 +1266,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -1555,6 +1558,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -1818,7 +1822,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 417
+   "arquivos_puxados": 419
   },
   {
    "protegida": false,
@@ -1975,6 +1979,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -2283,6 +2288,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -2573,7 +2579,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 506
   },
   {
    "protegida": false,
@@ -2677,7 +2683,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 4
+   "arquivos_puxados": 5
   },
   {
    "protegida": false,
@@ -2705,27 +2711,63 @@
   },
   {
    "protegida": false,
-   "wrappers": [
-    "Navigate"
-   ],
+   "wrappers": [],
    "pai": null,
    "indice": false,
-   "lazy": false,
-   "tipo": "redirect",
+   "lazy": true,
+   "tipo": "tela",
    "caminho": "/admin/aprovacoes-desconto",
-   "componente": null,
-   "arquivo": null,
+   "componente": "DiscountApprovalsPage",
+   "arquivo": "src/pages/admin/DiscountApprovalsPage.tsx",
    "definida_em": "src/routes/admin-routes.tsx",
-   "redireciona": "/admin/usuarios?tab=discounts",
-   "hooks": [],
-   "hooks_locais": [],
-   "tabelas": [],
-   "rpcs": [],
+   "redireciona": null,
+   "hooks": [
+    "useAuth",
+    "useAuthMFA",
+    "useCallback",
+    "useContext",
+    "useEffect",
+    "useId",
+    "useInfiniteQuery",
+    "useMemo",
+    "useMutation",
+    "useOverlayInteractivity",
+    "useProductsColorsBatch",
+    "useProfileRoles",
+    "useQuery",
+    "useQueryClient",
+    "useRef",
+    "useSearchParams",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useAuth",
+    "useAuthMFA",
+    "useOverlayInteractivity",
+    "useProductsColorsBatch",
+    "useProfileRoles"
+   ],
+   "tabelas": [
+    "discount_approval_audit",
+    "discount_approval_requests",
+    "profiles",
+    "quotes",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_profile_and_roles",
+    "log_user_logout"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 0
+   "papeis": [
+    "alertdialog",
+    "dialog",
+    "listbox",
+    "menu"
+   ],
+   "arquivos_puxados": 51
   },
   {
    "protegida": false,
@@ -2777,7 +2819,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 46
   },
   {
    "protegida": false,
@@ -2801,7 +2843,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 17
   },
   {
    "protegida": true,
@@ -2846,7 +2888,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 30
+   "arquivos_puxados": 31
   },
   {
    "protegida": false,
@@ -2880,7 +2922,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 17
   },
   {
    "protegida": true,
@@ -3017,6 +3059,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -3371,6 +3414,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -3701,7 +3745,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 611
+   "arquivos_puxados": 613
   },
   {
    "protegida": true,
@@ -3830,6 +3874,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -4156,6 +4201,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -4469,7 +4515,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 593
+   "arquivos_puxados": 595
   },
   {
    "protegida": true,
@@ -4497,7 +4543,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 15
   },
   {
    "protegida": true,
@@ -4539,7 +4585,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 24
+   "arquivos_puxados": 25
   },
   {
    "protegida": false,
@@ -4693,6 +4739,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -5022,6 +5069,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -5347,7 +5395,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 573
+   "arquivos_puxados": 575
   },
   {
    "protegida": true,
@@ -5379,7 +5427,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 18
   },
   {
    "protegida": true,
@@ -5498,6 +5546,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -5790,6 +5839,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -6055,7 +6105,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 428
+   "arquivos_puxados": 430
   },
   {
    "protegida": true,
@@ -6118,7 +6168,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 28
   },
   {
    "protegida": true,
@@ -6171,7 +6221,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 16
   },
   {
    "protegida": true,
@@ -6211,7 +6261,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 20
   },
   {
    "protegida": true,
@@ -6329,6 +6379,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -6620,6 +6671,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -6883,7 +6935,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 419
+   "arquivos_puxados": 421
   },
   {
    "protegida": true,
@@ -6973,7 +7025,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 92
+   "arquivos_puxados": 93
   },
   {
    "protegida": true,
@@ -7001,7 +7053,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 15
   },
   {
    "protegida": true,
@@ -7150,7 +7202,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 109
+   "arquivos_puxados": 110
   },
   {
    "protegida": false,
@@ -7188,7 +7240,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 33
+   "arquivos_puxados": 34
   },
   {
    "protegida": true,
@@ -7240,7 +7292,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 39
+   "arquivos_puxados": 40
   },
   {
    "protegida": true,
@@ -7315,7 +7367,7 @@
     "menu",
     "supervisor"
    ],
-   "arquivos_puxados": 51
+   "arquivos_puxados": 52
   },
   {
    "protegida": false,
@@ -7350,7 +7402,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 12
+   "arquivos_puxados": 13
   },
   {
    "protegida": false,
@@ -7514,7 +7566,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 70
+   "arquivos_puxados": 71
   },
   {
    "protegida": false,
@@ -7588,7 +7640,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 26
   },
   {
    "protegida": true,
@@ -7644,7 +7696,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 46
+   "arquivos_puxados": 47
   },
   {
    "protegida": false,
@@ -7739,7 +7791,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 73
+   "arquivos_puxados": 74
   },
   {
    "protegida": false,
@@ -7877,7 +7929,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 63
+   "arquivos_puxados": 64
   },
   {
    "protegida": true,
@@ -7938,7 +7990,7 @@
     "menu",
     "public"
    ],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 45
   },
   {
    "protegida": true,
@@ -7978,7 +8030,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 19
   },
   {
    "protegida": false,
@@ -8092,7 +8144,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 65
+   "arquivos_puxados": 66
   },
   {
    "protegida": false,
@@ -8208,7 +8260,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 69
+   "arquivos_puxados": 70
   },
   {
    "protegida": true,
@@ -8390,7 +8442,7 @@
     "separator",
     "supervisor"
    ],
-   "arquivos_puxados": 128
+   "arquivos_puxados": 129
   },
   {
    "protegida": true,
@@ -8525,7 +8577,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 91
+   "arquivos_puxados": 92
   },
   {
    "protegida": true,
@@ -8616,7 +8668,7 @@
     "menu",
     "supervisor"
    ],
-   "arquivos_puxados": 87
+   "arquivos_puxados": 88
   },
   {
    "protegida": false,
@@ -8693,7 +8745,7 @@
     "menu",
     "supervisor"
    ],
-   "arquivos_puxados": 55
+   "arquivos_puxados": 56
   },
   {
    "protegida": true,
@@ -8789,7 +8841,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 78
+   "arquivos_puxados": 79
   },
   {
    "protegida": true,
@@ -8852,7 +8904,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 43
+   "arquivos_puxados": 44
   },
   {
    "protegida": false,
@@ -8905,7 +8957,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 46
   },
   {
    "protegida": false,
@@ -9015,7 +9067,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 62
+   "arquivos_puxados": 63
   },
   {
    "protegida": true,
@@ -9111,7 +9163,7 @@
     "menu",
     "region"
    ],
-   "arquivos_puxados": 102
+   "arquivos_puxados": 103
   },
   {
    "protegida": true,
@@ -9278,6 +9330,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -9606,6 +9659,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -9922,7 +9976,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 553
+   "arquivos_puxados": 555
   },
   {
    "protegida": true,
@@ -9982,7 +10036,7 @@
     "menu",
     "vendedor"
    ],
-   "arquivos_puxados": 47
+   "arquivos_puxados": 48
   },
   {
    "protegida": true,
@@ -10033,7 +10087,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,
@@ -10152,6 +10206,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -10446,6 +10501,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -10711,7 +10767,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 422
+   "arquivos_puxados": 424
   },
   {
    "protegida": true,
@@ -10829,6 +10885,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -11120,6 +11177,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -11383,7 +11441,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 418
+   "arquivos_puxados": 420
   },
   {
    "protegida": true,
@@ -11432,7 +11490,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 26
   },
   {
    "protegida": true,
@@ -11620,7 +11678,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 59
+   "arquivos_puxados": 60
   },
   {
    "protegida": false,
@@ -11676,7 +11734,7 @@
    "papeis": [
     "status"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 43
   },
   {
    "protegida": false,
@@ -11795,6 +11853,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -12087,6 +12146,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -12350,7 +12410,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 421
+   "arquivos_puxados": 423
   },
   {
    "protegida": false,
@@ -12517,6 +12577,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -12812,6 +12873,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -13081,7 +13143,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 438
+   "arquivos_puxados": 440
   },
   {
    "protegida": false,
@@ -13200,6 +13262,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -13213,6 +13276,7 @@
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
     "useHasPrintAreas",
+    "useHorizontalScroll",
     "useId",
     "useInfiniteQuery",
     "useInfiniteScroll",
@@ -13499,6 +13563,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -13511,6 +13576,7 @@
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
     "useHasPrintAreas",
+    "useHorizontalScroll",
     "useInfiniteScroll",
     "useIntelligenceBadgeSettings",
     "useIntelligenceBadgeSettingsValue",
@@ -13765,9 +13831,11 @@
     "radio",
     "radiogroup",
     "status",
-    "supervisor"
+    "supervisor",
+    "tab",
+    "tablist"
    ],
-   "arquivos_puxados": 446
+   "arquivos_puxados": 451
   },
   {
    "protegida": false,
@@ -13886,6 +13954,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -14181,6 +14250,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -14448,7 +14518,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 436
+   "arquivos_puxados": 438
   },
   {
    "protegida": false,
@@ -14545,7 +14615,7 @@
     "alert",
     "region"
    ],
-   "arquivos_puxados": 57
+   "arquivos_puxados": 58
   },
   {
    "protegida": false,
@@ -14670,6 +14740,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -14968,6 +15039,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -15237,7 +15309,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 437
+   "arquivos_puxados": 439
   },
   {
    "protegida": false,
@@ -15365,6 +15437,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -15694,6 +15767,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -15996,7 +16070,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 514
   },
   {
    "protegida": false,
@@ -16144,6 +16218,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -16153,6 +16228,7 @@
     "useFilterPanelState",
     "useFilteredProductIds",
     "useFilteredTechniques",
+    "useFocusMode",
     "useFocusTrap",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -16442,6 +16518,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -16450,6 +16527,7 @@
     "useFavoritesStore",
     "useFilterPanelState",
     "useFilteredTechniques",
+    "useFocusMode",
     "useFocusTrap",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -16712,7 +16790,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 448
+   "arquivos_puxados": 455
   },
   {
    "protegida": false,
@@ -16856,6 +16934,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -17165,6 +17244,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -17457,7 +17537,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 521
+   "arquivos_puxados": 523
   },
   {
    "protegida": false,
@@ -17611,6 +17691,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -17916,6 +17997,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -18193,7 +18275,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 449
+   "arquivos_puxados": 451
   },
   {
    "protegida": false,
@@ -18325,6 +18407,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -18500,6 +18583,8 @@
     "useState",
     "useStockAlerts",
     "useStockDailySummary",
+    "useStockNoteSuppliers",
+    "useStockNotes",
     "useStockSelection",
     "useStockVelocity",
     "useStockVelocityPrefetch",
@@ -18667,6 +18752,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -18823,6 +18909,8 @@
     "useSpeechRecognition",
     "useStockAlerts",
     "useStockDailySummary",
+    "useStockNoteSuppliers",
+    "useStockNotes",
     "useStockSelection",
     "useStockVelocity",
     "useStockVelocityPrefetch",
@@ -18917,6 +19005,8 @@
     "search_analytics",
     "seller_cart_items",
     "seller_carts",
+    "stock_notes",
+    "suppliers",
     "system_kill_switches",
     "system_settings",
     "user_onboarding",
@@ -18950,6 +19040,7 @@
    "edges": [
     "ai-recommendations",
     "elevenlabs-tts",
+    "image-proxy",
     "materials-api",
     "voice-agent"
    ],
@@ -18987,7 +19078,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 538
+   "arquivos_puxados": 551
   },
   {
    "protegida": false,
@@ -19105,6 +19196,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -19396,6 +19488,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -19659,7 +19752,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 417
+   "arquivos_puxados": 419
   },
   {
    "protegida": false,
@@ -19787,6 +19880,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -20114,6 +20208,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -20419,7 +20514,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 520
+   "arquivos_puxados": 522
   },
   {
    "protegida": false,
@@ -20548,6 +20643,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -20854,6 +20950,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -21129,7 +21226,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 466
+   "arquivos_puxados": 468
   },
   {
    "protegida": false,
@@ -21254,6 +21351,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -21554,6 +21652,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -21824,7 +21923,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 429
+   "arquivos_puxados": 431
   },
   {
    "protegida": false,
@@ -21977,6 +22076,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -22314,6 +22414,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -22634,7 +22735,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 549
+   "arquivos_puxados": 551
   },
   {
    "protegida": false,
@@ -22812,6 +22913,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -23128,6 +23230,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -23415,7 +23518,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 469
+   "arquivos_puxados": 471
   },
   {
    "protegida": false,
@@ -23504,7 +23607,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 59
+   "arquivos_puxados": 60
   },
   {
    "protegida": false,
@@ -23645,7 +23748,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 96
+   "arquivos_puxados": 97
   },
   {
    "protegida": false,
@@ -23837,7 +23940,7 @@
     "spinbutton",
     "status"
    ],
-   "arquivos_puxados": 195
+   "arquivos_puxados": 196
   },
   {
    "protegida": false,
@@ -23888,7 +23991,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,
@@ -23939,7 +24042,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 37
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,
@@ -24025,7 +24128,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 73
+   "arquivos_puxados": 74
   },
   {
    "protegida": false,
@@ -24143,6 +24246,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -24434,6 +24538,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -24703,7 +24808,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 440
+   "arquivos_puxados": 442
   },
   {
    "protegida": false,
@@ -24821,6 +24926,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -25112,6 +25218,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -25375,7 +25482,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 423
+   "arquivos_puxados": 425
   },
   {
    "protegida": false,
@@ -25497,7 +25604,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 112
   },
   {
    "protegida": false,
@@ -25642,6 +25749,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -25945,6 +26053,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -26226,7 +26335,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 474
+   "arquivos_puxados": 476
   },
   {
    "protegida": false,
@@ -26344,6 +26453,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -26635,6 +26745,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -26898,7 +27009,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 420
+   "arquivos_puxados": 422
   },
   {
    "protegida": false,
@@ -27048,6 +27159,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -27373,6 +27485,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -27676,7 +27789,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 512
   },
   {
    "protegida": false,
@@ -27715,6 +27828,8 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useBulkSelection",
+    "useBusinessCalendarMutations",
+    "useBusinessCalendarYear",
     "useCallback",
     "useCartTemplates",
     "useCatalogFiltering",
@@ -27803,6 +27918,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -27831,6 +27947,7 @@
     "useIsProductNovelty",
     "useIsScrolled",
     "useKeyboardShortcut",
+    "useKitFreightPlan",
     "useLayoutEffect",
     "useLegacyFavoritesMigration",
     "useListUrlState",
@@ -27884,6 +28001,7 @@
     "usePrefetchOnHover",
     "usePrefetchProduct",
     "usePriceSimulator",
+    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -27907,6 +28025,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -28069,6 +28188,8 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useBulkSelection",
+    "useBusinessCalendarMutations",
+    "useBusinessCalendarYear",
     "useCartTemplates",
     "useCatalogFiltering",
     "useCatalogPreferences",
@@ -28154,6 +28275,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -28179,6 +28301,7 @@
     "useIsProductNovelty",
     "useIsScrolled",
     "useKeyboardShortcut",
+    "useKitFreightPlan",
     "useLegacyFavoritesMigration",
     "useListUrlState",
     "useLogoColorAnalysis",
@@ -28223,6 +28346,7 @@
     "usePrefetchOnHover",
     "usePrefetchProduct",
     "usePriceSimulator",
+    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -28246,6 +28370,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -28382,6 +28507,7 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
+    "business_calendar",
     "cart_templates",
     "catalog_analytics",
     "categories",
@@ -28404,6 +28530,7 @@
     "mv_stock_velocity",
     "order_items",
     "orders",
+    "print_area_techniques",
     "product_component_locations",
     "product_components",
     "product_price_freshness_overrides",
@@ -28425,8 +28552,10 @@
     "seller_carts",
     "seller_discount_limits",
     "shipping_boxes",
+    "supplier_settings",
     "system_kill_switches",
     "system_settings",
+    "tabela_preco_gravacao_oficial_faixa",
     "user_onboarding",
     "user_preferences",
     "user_roles",
@@ -28491,7 +28620,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 642
+   "arquivos_puxados": 655
   },
   {
    "protegida": false,
@@ -28613,6 +28742,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -28921,6 +29051,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -29213,7 +29344,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 541
+   "arquivos_puxados": 543
   },
   {
    "protegida": false,
@@ -29253,6 +29384,8 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useBusinessCalendarMutations",
+    "useBusinessCalendarYear",
     "useCallback",
     "useCartTemplates",
     "useCatalogFiltering",
@@ -29341,6 +29474,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -29368,6 +29502,7 @@
     "useIsProductNovelty",
     "useIsScrolled",
     "useKeyboardShortcut",
+    "useKitFreightPlan",
     "useLayoutEffect",
     "useLegacyFavoritesMigration",
     "useLocation",
@@ -29419,6 +29554,7 @@
     "usePrefersReducedMotion",
     "usePrefetchProduct",
     "usePriceSimulator",
+    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -29442,6 +29578,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -29598,6 +29735,8 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useBusinessCalendarMutations",
+    "useBusinessCalendarYear",
     "useCartTemplates",
     "useCatalogFiltering",
     "useCatalogPreferences",
@@ -29683,6 +29822,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -29707,6 +29847,7 @@
     "useIsProductNovelty",
     "useIsScrolled",
     "useKeyboardShortcut",
+    "useKitFreightPlan",
     "useLegacyFavoritesMigration",
     "useLogoColorAnalysis",
     "useLogoColorAnalysisByArea",
@@ -29749,6 +29890,7 @@
     "usePrecoCalculation",
     "usePrefetchProduct",
     "usePriceSimulator",
+    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -29772,6 +29914,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -29903,6 +30046,7 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
+    "business_calendar",
     "cart_templates",
     "catalog_analytics",
     "categories",
@@ -29925,6 +30069,7 @@
     "mv_stock_velocity",
     "order_items",
     "orders",
+    "print_area_techniques",
     "product_component_locations",
     "product_components",
     "product_price_freshness_overrides",
@@ -29945,8 +30090,10 @@
     "seller_carts",
     "seller_discount_limits",
     "shipping_boxes",
+    "supplier_settings",
     "system_kill_switches",
     "system_settings",
+    "tabela_preco_gravacao_oficial_faixa",
     "user_onboarding",
     "user_preferences",
     "user_roles",
@@ -30008,7 +30155,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 578
+   "arquivos_puxados": 591
   },
   {
    "protegida": false,
@@ -30129,6 +30276,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -30436,6 +30584,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -30724,7 +30873,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 497
+   "arquivos_puxados": 499
   },
   {
    "protegida": false,
@@ -30844,6 +30993,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -31153,6 +31303,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -31440,7 +31591,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 494
+   "arquivos_puxados": 496
   },
   {
    "protegida": false,
@@ -31479,6 +31630,8 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useBulkSelection",
+    "useBusinessCalendarMutations",
+    "useBusinessCalendarYear",
     "useCallback",
     "useCartTemplates",
     "useCatalogFiltering",
@@ -31567,6 +31720,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -31595,6 +31749,7 @@
     "useIsProductNovelty",
     "useIsScrolled",
     "useKeyboardShortcut",
+    "useKitFreightPlan",
     "useLayoutEffect",
     "useLegacyFavoritesMigration",
     "useListUrlState",
@@ -31648,6 +31803,7 @@
     "usePrefetchOnHover",
     "usePrefetchProduct",
     "usePriceSimulator",
+    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -31671,6 +31827,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -31833,6 +31990,8 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useBulkSelection",
+    "useBusinessCalendarMutations",
+    "useBusinessCalendarYear",
     "useCartTemplates",
     "useCatalogFiltering",
     "useCatalogPreferences",
@@ -31918,6 +32077,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -31943,6 +32103,7 @@
     "useIsProductNovelty",
     "useIsScrolled",
     "useKeyboardShortcut",
+    "useKitFreightPlan",
     "useLegacyFavoritesMigration",
     "useListUrlState",
     "useLogoColorAnalysis",
@@ -31987,6 +32148,7 @@
     "usePrefetchOnHover",
     "usePrefetchProduct",
     "usePriceSimulator",
+    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -32010,6 +32172,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -32146,6 +32309,7 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
+    "business_calendar",
     "cart_templates",
     "catalog_analytics",
     "categories",
@@ -32168,6 +32332,7 @@
     "mv_stock_velocity",
     "order_items",
     "orders",
+    "print_area_techniques",
     "product_component_locations",
     "product_components",
     "product_price_freshness_overrides",
@@ -32189,8 +32354,10 @@
     "seller_carts",
     "seller_discount_limits",
     "shipping_boxes",
+    "supplier_settings",
     "system_kill_switches",
     "system_settings",
+    "tabela_preco_gravacao_oficial_faixa",
     "user_onboarding",
     "user_preferences",
     "user_roles",
@@ -32255,7 +32422,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 642
+   "arquivos_puxados": 655
   },
   {
    "protegida": false,
@@ -32293,6 +32460,8 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useBusinessCalendarMutations",
+    "useBusinessCalendarYear",
     "useCallback",
     "useCartTemplates",
     "useCatalogFiltering",
@@ -32381,6 +32550,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -32408,6 +32578,7 @@
     "useIsProductNovelty",
     "useIsScrolled",
     "useKeyboardShortcut",
+    "useKitFreightPlan",
     "useLayoutEffect",
     "useLegacyFavoritesMigration",
     "useLocation",
@@ -32459,6 +32630,7 @@
     "usePrefersReducedMotion",
     "usePrefetchProduct",
     "usePriceSimulator",
+    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -32482,6 +32654,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -32638,6 +32811,8 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
+    "useBusinessCalendarMutations",
+    "useBusinessCalendarYear",
     "useCartTemplates",
     "useCatalogFiltering",
     "useCatalogPreferences",
@@ -32723,6 +32898,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -32747,6 +32923,7 @@
     "useIsProductNovelty",
     "useIsScrolled",
     "useKeyboardShortcut",
+    "useKitFreightPlan",
     "useLegacyFavoritesMigration",
     "useLogoColorAnalysis",
     "useLogoColorAnalysisByArea",
@@ -32789,6 +32966,7 @@
     "usePrecoCalculation",
     "usePrefetchProduct",
     "usePriceSimulator",
+    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -32812,6 +32990,7 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
+    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -32943,6 +33122,7 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
+    "business_calendar",
     "cart_templates",
     "catalog_analytics",
     "categories",
@@ -32965,6 +33145,7 @@
     "mv_stock_velocity",
     "order_items",
     "orders",
+    "print_area_techniques",
     "product_component_locations",
     "product_components",
     "product_price_freshness_overrides",
@@ -32985,8 +33166,10 @@
     "seller_carts",
     "seller_discount_limits",
     "shipping_boxes",
+    "supplier_settings",
     "system_kill_switches",
     "system_settings",
+    "tabela_preco_gravacao_oficial_faixa",
     "user_onboarding",
     "user_preferences",
     "user_roles",
@@ -33048,7 +33231,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 578
+   "arquivos_puxados": 591
   },
   {
    "protegida": false,
@@ -33166,7 +33349,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 88
+   "arquivos_puxados": 89
   },
   {
    "protegida": false,
@@ -33369,6 +33552,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -33698,6 +33882,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -34009,7 +34194,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 539
+   "arquivos_puxados": 544
   },
   {
    "protegida": false,
@@ -34137,6 +34322,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -34474,6 +34660,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -34794,7 +34981,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 549
+   "arquivos_puxados": 551
   },
   {
    "protegida": false,
@@ -34910,7 +35097,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 79
+   "arquivos_puxados": 80
   },
   {
    "protegida": false,
@@ -35028,6 +35215,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -35319,6 +35507,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -35584,7 +35773,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 418
+   "arquivos_puxados": 420
   },
   {
    "protegida": false,
@@ -35713,6 +35902,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -36041,6 +36231,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -36348,7 +36539,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 519
+   "arquivos_puxados": 521
   },
   {
    "protegida": false,
@@ -36396,7 +36587,7 @@
     "FEATURE_ITEMS"
    ],
    "papeis": [],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -36461,7 +36652,7 @@
     "progressbar",
     "slider"
    ],
-   "arquivos_puxados": 47
+   "arquivos_puxados": 48
   },
   {
    "protegida": false,
@@ -36487,7 +36678,7 @@
    "papeis": [
     "status"
    ],
-   "arquivos_puxados": 20
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -36652,7 +36843,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 170
+   "arquivos_puxados": 171
   },
   {
    "protegida": false,
@@ -36773,6 +36964,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -37086,6 +37278,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -37382,7 +37575,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 519
+   "arquivos_puxados": 521
   },
   {
    "protegida": false,
@@ -37500,6 +37693,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -37791,6 +37985,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -38054,7 +38249,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 441
+   "arquivos_puxados": 443
   },
   {
    "protegida": false,
@@ -38176,6 +38371,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -38488,6 +38684,7 @@
     "useFaixasPrecoOficial",
     "useFavoriteListItems",
     "useFavoriteLists",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoriteTrash",
     "useFavorites",
@@ -38775,7 +38972,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 456
+   "arquivos_puxados": 458
   },
   {
    "protegida": false,
@@ -39916,6 +40113,7 @@
   "CustomizableDashboard": "src/pages/CustomizableDashboard.tsx",
   "DegradedBlocksCard": "src/components/admin/telemetry/DegradedBlocksCard.tsx",
   "DevChallengeExamplesPage": "src/pages/admin/DevChallengeExamplesPage.tsx",
+  "DiscountApprovalsPage": "src/pages/admin/DiscountApprovalsPage.tsx",
   "DiscountRequestDetailPage": "src/pages/admin/DiscountRequestDetailPage.tsx",
   "DropboxBrowserPage": "src/pages/tools/DropboxBrowserPage.tsx",
   "EdgeInvokeLivePanel": "src/components/admin/telemetry/EdgeInvokeLivePanel.tsx",

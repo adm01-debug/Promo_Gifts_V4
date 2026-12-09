@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "55f055666c0f4e77caf60d0fc4bc3e99e7a8d079",
+  "commit": "dcb8cc1820fbe5c776db110bdb4dc4e8f3e3a12a",
   "branch": "main",
-  "data_commit": "2026-12-09T09:27:29Z",
+  "data_commit": "2026-12-09T09:57:38Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "dcb8cc1",
+    "data": "2026-12-09",
+    "assunto": "feat: trem de 15 PRs verdes (destrava a fila em BEHIND) (#4714)"
+   },
    {
     "sha": "55f0556",
     "data": "2026-12-09",
@@ -126,18 +131,13 @@
     "sha": "801aba1",
     "data": "2026-12-06",
     "assunto": "Técnica Jato de areia (desligada) e UV Digital plano aceita papel e couro sintético (#4465)"
-   },
-   {
-    "sha": "54ab8c0",
-    "data": "2026-12-06",
-    "assunto": "docs(migrations-log): recibo E15 da 20261205151500 (aplicada em 05/12) (#4521)"
    }
   ],
-  "arquivos_mudados_7d": 436,
+  "arquivos_mudados_7d": 474,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 406
+    "mudancas": 407
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -145,11 +145,11 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 167
+    "mudancas": 169
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 127
+    "mudancas": 128
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -161,23 +161,23 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 113
+    "mudancas": 114
    },
    {
     "pasta": "src/components/inventory",
-    "mudancas": 96
+    "mudancas": 100
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
     "mudancas": 95
    },
    {
-    "pasta": "src/pages/magazine",
-    "mudancas": 93
+    "pasta": "src/pages/admin",
+    "mudancas": 94
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 92
+    "pasta": "src/pages/magazine",
+    "mudancas": 93
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/dominios",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -263,11 +263,11 @@
    },
    {
     "arquivo": "src/routes/admin-routes.tsx",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "src/pages/admin/AdminCadastrosPage.tsx",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 234
+    "commits": 235
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 60
+    "commits": 59
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11698,
-  "arquivos_codigo": 5858,
-  "linhas_codigo": 1109201,
+  "arquivos_total": 11714,
+  "arquivos_codigo": 5874,
+  "linhas_codigo": 1110118,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 78,
   "modulos": 175,
-  "componentes": 1317,
-  "hooks": 667,
+  "componentes": 1322,
+  "hooks": 668,
   "edge_functions": 112,
   "tabelas": 541,
   "migrations": 3202,
   "cron_jobs": 124,
-  "testes": 2807,
+  "testes": 2817,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1586
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1534,
-   "linhas": 299385
+   "arquivos": 1541,
+   "linhas": 299829
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,16 +2003,16 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 551,
-   "linhas": 99063
+   "arquivos": 552,
+   "linhas": 99084
   },
   "src/integrations": {
    "arquivos": 11,
    "linhas": 66760
   },
   "src/lib": {
-   "arquivos": 458,
-   "linhas": 71850
+   "arquivos": 460,
+   "linhas": 71942
   },
   "src/logic": {
    "arquivos": 4,
@@ -2023,12 +2023,12 @@
    "linhas": 63
   },
   "src/pages": {
-   "arquivos": 392,
-   "linhas": 89848
+   "arquivos": 398,
+   "linhas": 90126
   },
   "src/routes": {
    "arquivos": 16,
-   "linhas": 1496
+   "linhas": 1497
   },
   "src/services": {
    "arquivos": 41,
@@ -2044,7 +2044,7 @@
   },
   "src/tests": {
    "arquivos": 35,
-   "linhas": 5283
+   "linhas": 5364
   },
   "src/types": {
    "arquivos": 26,
@@ -2414,7 +2414,7 @@
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "linhas": 1098
+   "linhas": 1102
   },
   {
    "arquivo": "supabase/functions/crm-db-bridge/index.ts",
@@ -3367,7 +3367,6 @@
    "recovery/src-legacy/src/pages/TrendsPage.tsx",
    "src/components/admin/connections/ConnectionErrorDetailsDialog.tsx",
    "src/components/admin/connections/ErrorDetailsDialog.tsx",
-   "src/components/admin/DiscountApprovalQueue.tsx",
    "src/components/admin/ProductPersonalizationManager.tsx",
    "src/components/admin/products/CategorySelect.tsx",
    "src/components/admin/SellerDiscountLimitsPanel.tsx",
@@ -3378,21 +3377,13 @@
    "src/components/common/LoadingOverlay.tsx",
    "src/components/common/StatusTimeline.tsx",
    "src/components/common/UrgencyBadge.tsx",
-   "src/components/compare/ComparisonShortcutsCheatsheet.tsx",
-   "src/components/compare/FocusModeToggle.tsx",
-   "src/components/compare/HistoricalPriceOverlay.tsx",
-   "src/components/compare/ImageZoomCell.tsx",
    "src/components/compare/SortableColumnWrapper.tsx",
    "src/components/dev/DevOnlyBridgeOverlay.tsx",
    "src/components/expert/ExpertChatButton.tsx",
-   "src/components/favorites/QuickListPicker.tsx",
    "src/components/filters/FilterSection.tsx",
    "src/components/inventory/HealthScoreInfoDialog.tsx",
    "src/components/inventory/StockCategoryTreeSelect.tsx",
-   "src/components/inventory/VariantStockRowActions.tsx",
-   "src/components/kit-builder/KitComparisonDialog.tsx",
    "src/components/kit-builder/KitTemplates.tsx",
-   "src/components/kit-builder/SimilarKitsWidget.tsx",
    "src/components/layout/PageHeader.tsx",
    "src/components/LoadingScreen.tsx",
    "src/components/mockup/TemplatePreview.tsx",
@@ -3400,14 +3391,12 @@
    "src/components/personalization/ThemeCustomization.tsx",
    "src/components/products/KitVisualComposition.tsx",
    "src/components/products/ProductHoverPreview.tsx",
-   "src/components/products/ProductIntelligence.tsx",
    "src/components/products/ProductSectionNav.tsx",
    "src/components/products/ProductVariations.tsx",
    "src/components/products/quick-view/QuickViewGallery.tsx",
    "src/components/products/RecentlyViewedBar.tsx",
    "src/components/products/ZoomableGallery.tsx",
    "src/components/quotes/ItemsListEditor.tsx",
-   "src/components/quotes/MarginInsightBadge.tsx",
    "src/components/quotes/QuoteApprovalCard.tsx",
    "src/components/quotes/QuoteBuilderNavigation.tsx",
    "src/components/quotes/QuoteCard.tsx",
@@ -3588,6 +3577,7 @@
    "scripts/ai-context/cenarios.mjs:102",
    "src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9",
    "src/integrations/supabase/client.ts:27",
+   "src/lib/auth/__tests__/token-audit.logger.test.ts:5",
    "tests/unit/sensitive-masking.test.ts:93",
    "tests/unit/sensitive-masking.test.ts:108",
    "tests/unit/sensitive-masking.test.ts:133",

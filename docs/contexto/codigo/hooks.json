@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 667,
+ "total": 668,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -5437,7 +5437,7 @@
    "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/compare/CompareTableView.tsx"
+    "src/components/compare/CompareRows.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -5457,8 +5457,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/products/ComparePage.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -6602,7 +6604,7 @@
     "useSellerCarts"
    ],
    "canais_realtime": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/pages/seller-carts/useSellerCartsPage.ts",
     "src/components/cart/CartCompanyPicker.tsx",
@@ -6617,6 +6619,7 @@
     "src/components/products/QuickAddToQuote.tsx",
     "src/components/products/table-view/TableRowActions.tsx",
     "src/pages/products/CartsListPage.tsx",
+    "src/pages/products/seller-carts/SellerCartTabsBar.tsx",
     "src/pages/products/seller-carts/useSellerCartsPage.ts"
    ],
    "coberto_por_testes": 9
@@ -8874,7 +8877,28 @@
     "src/components/catalog/useCatalogSelection.ts",
     "src/hooks/favorites/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/favorites/useFavoritePicker.ts",
+   "hooks_exportados": [
+    "useFavoritePicker"
+   ],
+   "linhas": 49,
+   "dominio": "hooks/favorites",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useMemo"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/products/useCatalogState.ts"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/favorites/useFavoriteQuickAdd.ts",
@@ -8897,9 +8921,10 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/hooks/favorites/index.ts"
+    "src/hooks/favorites/index.ts",
+    "src/hooks/favorites/useFavoritePicker.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -11059,7 +11084,7 @@
    "hooks_exportados": [
     "useCatalogState"
    ],
-   "linhas": 870,
+   "linhas": 864,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
@@ -11074,6 +11099,7 @@
     "useDebounce",
     "useEffect",
     "useExternalCategoriesQuery",
+    "useFavoritePicker",
     "useFavoriteQuickAdd",
     "useFavoritesStore",
     "useMemo",
@@ -11094,8 +11120,7 @@
     "useSearch",
     "useSearchParams",
     "useState",
-    "useSupplierSalesRanking",
-    "useToast"
+    "useSupplierSalesRanking"
    ],
    "canais_realtime": [],
    "usado_por": 6,
@@ -12797,7 +12822,7 @@
    "hooks_exportados": [
     "useQuoteBuilderSteps"
    ],
-   "linhas": 586,
+   "linhas": 590,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -12820,7 +12845,7 @@
    "hooks_exportados": [
     "useQuoteBuilderState"
    ],
-   "linhas": 1098,
+   "linhas": 1102,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quotes"
@@ -14159,7 +14184,7 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 12,
+   "usado_por": 11,
    "usado_por_arquivos": [
     "src/components/auth/ForgotPasswordForm.tsx",
     "src/components/auth/KnownDevicesManager.tsx",
@@ -14167,7 +14192,6 @@
     "src/components/layout/Header.tsx",
     "src/hooks/auth/usePasswordResetRequests.ts",
     "src/hooks/products/useCatalogPreferences.ts",
-    "src/hooks/products/useCatalogState.ts",
     "src/hooks/ui/index.ts",
     "src/pages/admin/StockDashboardPage.tsx",
     "src/pages/auth/Auth.tsx",

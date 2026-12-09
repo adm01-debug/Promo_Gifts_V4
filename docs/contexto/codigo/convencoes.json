@@ -3,17 +3,17 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (119)",
+   "src/pages (120)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1007)",
-   "src/pages (191)",
+   "src/components (1009)",
+   "src/pages (194)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (336)",
+   "src/hooks (337)",
    "recovery/src-legacy (196)",
    "src/components (78)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (844)",
+   "co-localizado (__tests__) (854)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1317)"
+  ".tsx (1322)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: trem de 15 PRs verdes (destrava a fila em BEHIND) (#4714)",
    "fix(kit-builder): variantes permitidas vem da composicao, nao da coluna inexistente (#4715)",
    "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)",
    "docs(resgates): triagem final do codigo morto e itens do backlog ja feitos (#4713)",
-   "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261205180000 (#4712)"
+   "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

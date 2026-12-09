@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `55f055666c` · branch `main` · 2026-12-09 09:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dcb8cc1820` · branch `main` · 2026-12-09 10:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2313,7 +2313,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **quoteDraftRecoverySchema** (`src/lib/quotes/quoteDraftRecovery.ts`, z.object):
   ```ts
-  { clientId: nullableString, contactId: nullableString, companyInfo: company.nullish(), contactInfo: contact.nullish(), validityDays: nullableString, validUntil: z .string() .refine((value) => value === '' || isCalendarDate(value)) .nullish(), discountType: z.enum(['amount', 'percent']).nullish(), discountValue: z.number().finite().nullish(), negotiationMarkup: z.number().finite().nullish(), notes: nullableString, internalNotes: nullableString, paymentMethod: nullableString, paymentTerms: nullableString, deliveryTime: z .string() .refine((value) => !value.startsWith('date:') || isCalendarDate(value.slice(5))) .nullish(), deliveryMode: z.enum(['data', 'prazo']).nullish(), deliveryDate: z.iso.datetime().nullish(), shippingMethod: nullableString, shippingType: nullableString, shippingCost: z.n …
+  { clientId: nullableString, contactId: nullableString, companyInfo: company.nullish(), contactInfo: contact.nullish(), validityDays: nullableString, validUntil: z .string() .refine((value) => value === '' || isCalendarDate(value)) .nullish(), discountType: z.enum(['amount', 'percent']).nullish(), discountValue: z.number().finite().nullish(), negotiationMarkup: z.number().finite().nullish(), notes: nullableString, internalNotes: nullableString, paymentMethod: nullableString, paymentTerms: nullableString, deliveryTime: z .string() .refine((value) => !value.startsWith('date:') || isCalendarDate(value.slice(5))) .nullish(), deliveryMode: z.enum(['data', 'prazo']).nullish(), deliveryDate: z.iso.datetime().nullish(), estimatedDeliveryDays: z.number().int().nonnegative().nullish(), shippingMethod …
   ```
   - Regras cruzadas (refine): “percent” · “prazo”
 - **safeString** (`src/lib/security/validation.ts`, z.string, encadeia transform):
@@ -4655,7 +4655,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **applyVoiceFilterPatch(previous: FilterState, filters: VoiceFilters)** — `src/lib/filters/voiceFilterPatch.ts`
   ```
-  const next = { ...previous }; if (filters.color) next.colors = append(previous.colors, filters.color); if (filters.category) next.categories = append(previous.categories, filters.category); if (filters.material) next.materiais = append(previous.materiais, filters.material); if (filters.gender) next.gender = append(previous.gender, filters.gender); if (filters.publicoAlvo) next.publicoAlvo = append(previous.publicoAlvo, filters.publicoAlvo); if (filters.minPrice !== undefined || filters.maxPrice …
+  const next = { ...previous }; if (filters.color) next.colors = append(previous.colors, filters.color); if (filters.category) next.categories = append(previous.categories, filters.category); if (filters.material) next.materiais = append(previous.materiais, filters.material); if (filters.gender) next.gender = append(previous.gender, filters.gender); if (filters.publicoAlvo) next.publicoAlvo = append(previous.publicoAlvo, filters.publicoAlvo); // Preço ditado por voz: min e max entram juntos; NaN/I …
   ```
 - **computeVolumeTotals(draft: VolumeDraft, settings: FreightSettings)** — `src/lib/freight/computeVolumeTotals.ts`
   ```
@@ -5044,6 +5044,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **applySearch()** — `src/pages/admin/AdminDescontinuadosPage.tsx`
   ```
   setSearch(searchInput); setPage(0);
+  ```
+- **DiscountApprovalsPage()** — `src/pages/admin/DiscountApprovalsPage.tsx`
+  ```
+  return ( <> <PageSEO title="Aprovações de desconto" description="Fila de solicitações de desconto." /> <div className="mx-auto w-full max-w-5xl space-y-4 p-4"> <div className="flex flex-wrap items-center justify-between gap-2"> <div> <h1 className="text-xl font-semibold">Aprovações de desconto</h1> <p className="text-sm text-muted-foreground"> Solicitações que excedem o limite do vendedor aguardando decisão. </p> </div> <Link to="/admin/limites-desconto" className="inline-flex items-center gap-1 …
   ```
 - **DiscountRequestDetailPage()** — `src/pages/admin/DiscountRequestDetailPage.tsx`
   ```
@@ -5857,6 +5861,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `ECONOMY_FREIGHT_LIMIT_G` | `5000` | `src/components/kit-builder/KitConflictAlerts.tsx` |
 | `NOTES_MAX_LENGTH` | `500` | `src/components/kit-builder/KitSummary.tsx` |
 | `VIRTUALIZED_KIT_ITEM_THRESHOLD` | `48` | `src/components/kit-builder/VirtualizedKitItemList.tsx` |
+| `MAX_KITS` | `3` | `src/components/kit-library/KitCompareBar.tsx` |
 | `WINDOW_MS` | `60` | `src/components/layout/DevRoute.tsx` |
 | `LOGO_MAX_BYTES` | `10` | `src/components/mockup/AreaCard.tsx` |
 | `LOGO_FORMAT_ERROR` | `'Formato não suportado. Use JPG, PNG ou WebP.'` | `src/components/mockup/AreaCard.tsx` |
@@ -6031,8 +6036,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `DEFAULT_CLIENT_MOCKUPS_LIMIT` | `200` | `src/hooks/mockup/useClientMockups.ts` |
 | `AUTO_SAVE_DELAY` | `2000` | `src/hooks/mockup/useMockupDraft.ts` |
 | `LOGO_UPLOAD_ERROR` | `'Não foi possível salvar a logo no rascunho'` | `src/hooks/mockup/useMockupDraft.ts` |
-| `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
-| … +480 linhas — lista completa em `context.json` | | |
+| … +482 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6400,7 +6404,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 500 | `src/components/admin/telemetry/QuoteBuilderHandoffCard.tsx` |
 | 200 | `src/components/admin/users/RoleAuditLogPanel.tsx` |
 | 500 | `src/components/collections/CollectionsTrashView.tsx` |
-| 1 | `src/components/compare/HistoricalPriceOverlay.tsx` |
+| 5 | `src/components/compare/HistoricalPriceOverlay.tsx` |
 | 60 | `src/components/compare/PriceSparkline.tsx` |
 | 5 | `src/components/dashboard/RecentKitsWidget.tsx` |
 | 2000 | `src/components/intelligence/HotSearchesCard.tsx` |
@@ -6822,7 +6826,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1434 linhas — lista completa em `context.json` | |
+| … +1435 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6948,7 +6952,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24744 testes em 2470 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24799 testes em 2480 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7252,7 +7256,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
-| … +2170 linhas — lista completa em `context.json` | | |
+| … +2180 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7689,6 +7693,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | permissão. Ações puramente locais (toggle de tema, abrir help) podem | `src/components/common/spotlight/SpotlightItems.ts` |
 | Admin (visível apenas a admin/dev — filtrado em runtime) | `src/components/common/spotlight/SpotlightItems.ts` |
 | Dev / Técnico (visível apenas a dev — filtrado em runtime) | `src/components/common/spotlight/SpotlightItems.ts` |
+| new_values pode registrar apenas `cost`; usa a entrada mais recente que tenha `price`. | `src/components/compare/HistoricalPriceOverlay.tsx` |
 | * MyDiscountRequestsWidget — solicitações de desconto do usuário com busca, | `src/components/dashboard/MyDiscountRequestsWidget.tsx` |
 | (Minhas Propostas, Meus Pedidos, Solicitações de Desconto). | `src/components/dashboard/widget-filters/WidgetFiltersBar.tsx` |
 | * Retorna um ref que deve ser anexado ao elemento sentinela no final da lista. | `src/components/dashboard/widget-filters/useInfiniteScroll.ts` |
@@ -7722,5 +7727,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BUG-SF-12 FIX: limite era 30 sem indicador — aumentado para 50 e adicionado | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
-| `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
-| … +1554 linhas — lista completa em `context.json` | |
+| … +1561 linhas — lista completa em `context.json` | |

@@ -5495,8 +5495,16 @@
    "src/lib/logger.ts",
    "src/stores/useComparisonStore.ts"
   ],
-  "src/components/compare/CompareTableView.tsx": [
+  "src/components/compare/CompareRows.tsx": [
    "src/components/compare/ComparisonHighlights.tsx",
+   "src/components/ui/table.tsx",
+   "src/lib/utils.ts",
+   "src/types/product-catalog.ts"
+  ],
+  "src/components/compare/CompareTableView.tsx": [
+   "src/components/compare/CompareRows.tsx",
+   "src/components/compare/HistoricalPriceOverlay.tsx",
+   "src/components/compare/ImageZoomCell.tsx",
    "src/components/compare/OtherSuppliersRow.tsx",
    "src/components/compare/PriceSparkline.tsx",
    "src/components/compare/StockRiskBadge.tsx",
@@ -6601,6 +6609,7 @@
   "src/components/inventory/VariantStockTable.tsx": [
    "src/components/inventory/BulkAddToCollectionModal.tsx",
    "src/components/inventory/StockBulkActionBar.tsx",
+   "src/components/inventory/VariantStockRowActions.tsx",
    "src/components/inventory/VariantStockVisuals.tsx",
    "src/components/inventory/risk/RuptureLevelBadge.tsx",
    "src/components/inventory/useSelectionShortcut.ts",
@@ -6967,6 +6976,7 @@
    "src/components/kit-builder/KitPresentablePreview.tsx",
    "src/components/kit-builder/KitStockForecastCard.tsx",
    "src/components/kit-builder/KitVisualPreview.tsx",
+   "src/components/kit-builder/SimilarKitsWidget.tsx",
    "src/components/kit-builder/kit-summary/KitActionsBar.tsx",
    "src/components/kit-builder/kit-summary/KitCompositionCard.tsx",
    "src/components/kit-builder/kit-summary/KitIdentificationCard.tsx",
@@ -7136,6 +7146,9 @@
   "src/components/kit-library/KitCategoryChips.tsx": [
    "src/components/ui/button.tsx",
    "src/lib/utils.ts"
+  ],
+  "src/components/kit-library/KitCompareBar.tsx": [
+   "src/components/ui/button.tsx"
   ],
   "src/components/kit-library/KitLibraryFilters.tsx": [
    "src/components/ui/badge.tsx",
@@ -8554,6 +8567,7 @@
   "src/components/products/ProductStickyHeader.tsx": [
    "src/components/catalog/BulkVariantWizard.tsx",
    "src/components/products/PriceFreshnessBadge.tsx",
+   "src/components/products/PriceFreshnessThresholdEditor.tsx",
    "src/components/products/QuickAddToQuote.tsx",
    "src/components/ui/button.tsx",
    "src/hooks/products/index.ts",
@@ -9214,6 +9228,7 @@
    "src/utils/undoToast.tsx"
   ],
   "src/components/quotes/QuoteBuilderSummaryPricing.tsx": [
+   "src/components/quotes/MarginInsightBadge.tsx",
    "src/components/quotes/NegotiationMarkupCard.tsx",
    "src/components/ui/currency-input.tsx",
    "src/components/ui/select.tsx",
@@ -10916,6 +10931,10 @@
    "src/lib/telemetry/restoreLogger.ts",
    "src/utils/undoToast.tsx"
   ],
+  "src/hooks/favorites/useFavoritePicker.ts": [
+   "src/hooks/favorites/useFavoriteQuickAdd.ts",
+   "src/types/product-catalog.ts"
+  ],
   "src/hooks/favorites/useFavoriteQuickAdd.ts": [
    "src/contexts/AuthContext.tsx",
    "src/hooks/favorites/index.ts",
@@ -11626,6 +11645,7 @@
    "src/hooks/common/useDebounce.ts",
    "src/hooks/common/useSearch.ts",
    "src/hooks/favorites/index.ts",
+   "src/hooks/favorites/useFavoritePicker.ts",
    "src/hooks/intelligence/usePromoSales90dByProduct.ts",
    "src/hooks/intelligence/usePromoSalesRanking.ts",
    "src/hooks/products/dailyCatalogDefaults.ts",
@@ -11645,7 +11665,6 @@
    "src/hooks/products/useProductsByTechnique.ts",
    "src/hooks/products/useProductsLightweight.ts",
    "src/hooks/products/useSupplierSalesRanking.ts",
-   "src/hooks/ui/use-toast.ts",
    "src/stores/useComparisonStore.ts",
    "src/stores/useFavoritesStore.ts",
    "src/types/product-catalog.ts"
@@ -13071,6 +13090,9 @@
   "src/lib/lead-time/supplierLeadTime.ts": [
    "src/lib/lead-time/types.ts"
   ],
+  "src/lib/logger.ts": [
+   "src/lib/auth/token-audit.ts"
+  ],
   "src/lib/magazine-status-config.ts": [
    "src/types/magazine.ts"
   ],
@@ -13388,6 +13410,7 @@
    "src/components/catalog/CatalogHeader.tsx",
    "src/components/catalog/CatalogToolbar.tsx",
    "src/components/compare/FloatingCompareBar.tsx",
+   "src/components/favorites/QuickListPicker.tsx",
    "src/components/filters/FilterPanel.tsx",
    "src/components/products/VariantPickerDialog.tsx",
    "src/components/products/share/SharePreviewDialog.tsx",
@@ -13885,6 +13908,10 @@
    "src/contexts/DevChallengeContext.tsx",
    "src/hooks/auth/index.ts",
    "src/lib/auth/invoke-full-scope.ts"
+  ],
+  "src/pages/admin/DiscountApprovalsPage.tsx": [
+   "src/components/admin/DiscountApprovalQueue.tsx",
+   "src/components/seo/PageSEO.tsx"
   ],
   "src/pages/admin/DiscountRequestDetailPage.tsx": [
    "src/components/admin/DiscountApprovalAuditTrail.tsx",
@@ -14537,9 +14564,11 @@
    "src/utils/kitPdfGenerator.ts"
   ],
   "src/pages/kit-builder/KitLibraryPage.tsx": [
+   "src/components/kit-builder/KitComparisonDialog.tsx",
    "src/components/kit-library/KitCard.tsx",
    "src/components/kit-library/KitCardSkeleton.tsx",
    "src/components/kit-library/KitCategoryChips.tsx",
+   "src/components/kit-library/KitCompareBar.tsx",
    "src/components/kit-library/KitLibraryFilters.tsx",
    "src/components/kit-library/KitLibraryStats.tsx",
    "src/components/kit-library/KitTemplatePreviewDialog.tsx",
@@ -15114,7 +15143,9 @@
    "src/components/compare/ComparisonPresentationLauncher.tsx",
    "src/components/compare/ComparisonRadarChart.tsx",
    "src/components/compare/ComparisonScoreCard.tsx",
+   "src/components/compare/ComparisonShortcutsCheatsheet.tsx",
    "src/components/compare/ExportComparisonButton.tsx",
+   "src/components/compare/FocusModeToggle.tsx",
    "src/components/compare/RecentComparisonsSidebar.tsx",
    "src/components/compare/SimilarProductsRail.tsx",
    "src/components/compare/SyncedZoomGallery.tsx",
@@ -15212,6 +15243,7 @@
    "src/components/products/FutureStockModal.tsx",
    "src/components/products/PackagingModal.tsx",
    "src/components/products/ProductEngravingSection.tsx",
+   "src/components/products/ProductIntelligence.tsx",
    "src/components/products/ProductStickyHeader.tsx",
    "src/components/products/SalesHistoryChart.tsx",
    "src/components/products/SimilarProducts.tsx",
@@ -15279,6 +15311,7 @@
    "src/lib/utils.ts",
    "src/pages/products/seller-carts/CartActionsMenu.tsx",
    "src/pages/products/seller-carts/CartSidebar.tsx",
+   "src/pages/products/seller-carts/SellerCartTabsBar.tsx",
    "src/pages/products/seller-carts/cartViewModePrefs.ts",
    "src/pages/products/seller-carts/cartViewModeTelemetry.ts",
    "src/pages/products/seller-carts/purgeOrphanCartPrefs.ts",
@@ -15363,6 +15396,10 @@
    "src/components/ui/card.tsx",
    "src/hooks/products/index.ts"
   ],
+  "src/pages/products/seller-carts/SellerCartTabsBar.tsx": [
+   "src/components/cart/CartTabsRich.tsx",
+   "src/contexts/SellerCartContext.tsx"
+  ],
   "src/pages/products/seller-carts/cartViewModeTelemetry.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts",
@@ -15416,6 +15453,7 @@
    "src/lib/utils.ts",
    "src/pages/quotes/components/DeliveryModeToggle.tsx",
    "src/pages/quotes/components/QuoteBuilderNotesCard.tsx",
+   "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx",
    "src/utils/quote-number.ts"
   ],
   "src/pages/quotes/QuoteTemplatesPage.tsx": [
@@ -15511,6 +15549,10 @@
    "src/components/ui/textarea.tsx",
    "src/hooks/quotes/quoteTypes.ts",
    "src/hooks/quotes/useQuoteTemplates.ts"
+  ],
+  "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx": [
+   "src/components/freight-plan/ProductionLeadTimeCard.tsx",
+   "src/hooks/quotes/quoteTypes.ts"
   ],
   "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx": [
    "src/components/ui/alert-dialog.tsx",
@@ -15796,6 +15838,7 @@
    "src/pages/admin/AdminVideoVariantsPage.tsx",
    "src/pages/admin/AdminWorkflowsPage.tsx",
    "src/pages/admin/DevChallengeExamplesPage.tsx",
+   "src/pages/admin/DiscountApprovalsPage.tsx",
    "src/pages/admin/DiscountRequestDetailPage.tsx",
    "src/pages/admin/EmaHealthPage.tsx",
    "src/pages/admin/IntelligenceBadgeSettingsPage.tsx",

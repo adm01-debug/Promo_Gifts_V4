@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "55f055666c0f4e77caf60d0fc4bc3e99e7a8d079",
+  "sha": "dcb8cc1820fbe5c776db110bdb4dc4e8f3e3a12a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-09 09:28 UTC",
-  "files_total": 11630,
-  "code_files": 9517,
-  "code_lines": 1352920
+  "generated_at": "2026-12-09 10:05 UTC",
+  "files_total": 11646,
+  "code_files": 9533,
+  "code_lines": 1353837
  },
  "version": "1.3.2",
- "facts_hash": "0d8aa20066334e85",
+ "facts_hash": "ce124f766f98d6db",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3660,
-   ".ts": 3273,
-   ".tsx": 2093,
+   ".ts": 3280,
+   ".tsx": 2102,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -150303,7 +150303,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 45
+    "deps_count": 46
    },
    {
     "path": "",
@@ -150323,7 +150323,7 @@
     "rpc_transitive": [
      "fn_my_rpc"
     ],
-    "deps_count": 101
+    "deps_count": 102
    },
    {
     "path": "",
@@ -150378,7 +150378,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 299
+    "deps_count": 301
    },
    {
     "path": "",
@@ -150407,7 +150407,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 98
+    "deps_count": 99
    },
    {
     "path": "",
@@ -150469,7 +150469,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 301
+    "deps_count": 303
    },
    {
     "path": "",
@@ -150524,7 +150524,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 253
+    "deps_count": 254
    },
    {
     "path": "",
@@ -150562,7 +150562,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 126
+    "deps_count": 127
    },
    {
     "path": "",
@@ -150574,7 +150574,7 @@
      "mcp-keys-issue"
     ],
     "rpc_transitive": [],
-    "deps_count": 19
+    "deps_count": 20
    },
    {
     "path": "",
@@ -150711,7 +150711,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 320
+    "deps_count": 322
    },
    {
     "path": "",
@@ -150959,7 +150959,7 @@
      "log_user_logout",
      "restore_favorite_from_trash"
     ],
-    "deps_count": 218
+    "deps_count": 219
    },
    {
     "path": "",
@@ -151021,7 +151021,7 @@
      "get_promo_sales_ranking",
      "log_user_logout"
     ],
-    "deps_count": 226
+    "deps_count": 227
    },
    {
     "path": "",
@@ -151085,7 +151085,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 94
+    "deps_count": 95
    },
    {
     "path": "",
@@ -151129,7 +151129,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 87
+    "deps_count": 88
    },
    {
     "path": "",
@@ -151170,7 +151170,7 @@
      "get_promo_sales_ranking",
      "restore_seller_cart"
     ],
-    "deps_count": 200
+    "deps_count": 201
    },
    {
     "path": "",
@@ -151223,7 +151223,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 183
+    "deps_count": 184
    },
    {
     "path": "",
@@ -151272,7 +151272,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 251
+    "deps_count": 258
    },
    {
     "path": "*",
@@ -151281,7 +151281,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 4
+    "deps_count": 5
    },
    {
     "path": "/",
@@ -151356,7 +151356,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 378
+    "deps_count": 381
    },
    {
     "path": "/admin/permissoes",
@@ -151403,7 +151403,7 @@
      "log_user_logout",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 57
+    "deps_count": 58
    },
    {
     "path": "/admin/qa/sidebar",
@@ -151461,7 +151461,7 @@
      "crm-db-bridge"
     ],
     "rpc_transitive": [],
-    "deps_count": 19
+    "deps_count": 20
    },
    {
     "path": "/auth, /login",
@@ -151482,7 +151482,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 46
+    "deps_count": 47
    },
    {
     "path": "/auth/callback",
@@ -151502,7 +151502,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 29
+    "deps_count": 30
    },
    {
     "path": "/busca-preco",
@@ -151540,7 +151540,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 127
+    "deps_count": 128
    },
    {
     "path": "/carrinhos/:cartId",
@@ -151585,7 +151585,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 214
+    "deps_count": 216
    },
    {
     "path": "/clientes",
@@ -151623,7 +151623,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 126
+    "deps_count": 127
    },
    {
     "path": "/clientes/:id",
@@ -151661,7 +151661,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 127
+    "deps_count": 128
    },
    {
     "path": "/colecoes",
@@ -151706,7 +151706,7 @@
      "get_top_collected_products",
      "log_user_logout"
     ],
-    "deps_count": 171
+    "deps_count": 172
    },
    {
     "path": "/colecoes/:id",
@@ -151775,7 +151775,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 334
+    "deps_count": 336
    },
    {
     "path": "/comparar",
@@ -151825,7 +151825,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 234
+    "deps_count": 239
    },
    {
     "path": "/dashboard",
@@ -151898,7 +151898,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 263
+    "deps_count": 264
    },
    {
     "path": "/dropbox",
@@ -151955,7 +151955,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 232
+    "deps_count": 238
    },
    {
     "path": "/external-db-test",
@@ -151993,7 +151993,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 123
+    "deps_count": 124
    },
    {
     "path": "/favoritos",
@@ -152066,7 +152066,7 @@
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
-    "deps_count": 342
+    "deps_count": 344
    },
    {
     "path": "/ferramentas/bi",
@@ -152112,7 +152112,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 228
+    "deps_count": 229
    },
    {
     "path": "/ferramentas/bi/comparar",
@@ -152155,7 +152155,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 183
+    "deps_count": 184
    },
    {
     "path": "/filtros, /produtos",
@@ -152233,7 +152233,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 407
+    "deps_count": 409
    },
    {
     "path": "/inteligencia-comercial",
@@ -152300,7 +152300,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 285
+    "deps_count": 287
    },
    {
     "path": "/magic-up",
@@ -152338,7 +152338,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 120
+    "deps_count": 121
    },
    {
     "path": "/match",
@@ -152376,7 +152376,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 132
+    "deps_count": 133
    },
    {
     "path": "/mockup-generator",
@@ -152417,7 +152417,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "/mockups/historico",
@@ -152437,7 +152437,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 37
+    "deps_count": 38
    },
    {
     "path": "/novidades",
@@ -152488,7 +152488,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 271
+    "deps_count": 273
    },
    {
     "path": "/orcamentos, /orcamentos/lista",
@@ -152540,7 +152540,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 220
+    "deps_count": 221
    },
    {
     "path": "/orcamentos/dashboard",
@@ -152578,7 +152578,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 135
+    "deps_count": 136
    },
    {
     "path": "/orcamentos/kanban",
@@ -152630,7 +152630,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 167
+    "deps_count": 168
    },
    {
     "path": "/orcamentos/novo",
@@ -152690,7 +152690,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 308
+    "deps_count": 311
    },
    {
     "path": "/orcamentos/templates",
@@ -152733,7 +152733,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 148
+    "deps_count": 149
    },
    {
     "path": "/promoflix-playground",
@@ -152745,7 +152745,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 40
+    "deps_count": 41
    },
    {
     "path": "/reposicao",
@@ -152797,7 +152797,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 253
+    "deps_count": 255
    },
    {
     "path": "/reset-password",
@@ -152808,7 +152808,7 @@
      "crm-db-bridge"
     ],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 16
    },
    {
     "path": "/simulador",
@@ -152847,7 +152847,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 184
+    "deps_count": 185
    },
    {
     "path": "/simulador-precos",
@@ -152887,7 +152887,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 198
+    "deps_count": 199
    },
    {
     "path": "/tendencias",
@@ -152931,7 +152931,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 155
+    "deps_count": 156
    }
   ],
   "edge_functions": [
@@ -156172,7 +156172,7 @@
    },
    {
     "path": "/admin/aprovacoes-desconto",
-    "component": "Navigate",
+    "component": "DiscountApprovalsPage",
     "guard": "",
     "roles": [],
     "file": "src/routes/admin-routes.tsx"
@@ -157806,7 +157806,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1813,
+  "components_count": 1821,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -159951,6 +159951,10 @@
    {
     "name": "useLegacyFavoritesMigration",
     "file": "src/hooks/favorites/useFavoriteLists.ts"
+   },
+   {
+    "name": "useFavoritePicker",
+    "file": "src/hooks/favorites/useFavoritePicker.ts"
    },
    {
     "name": "useFavoriteQuickAdd",
@@ -162675,8 +162679,8 @@
   },
   {
    "module": "src/components",
-   "files": 1534,
-   "lines": 299384,
+   "files": 1541,
+   "lines": 299828,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -163039,8 +163043,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 551,
-   "lines": 99063,
+   "files": 552,
+   "lines": 99084,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -163340,8 +163344,8 @@
   },
   {
    "module": "src/lib",
-   "files": 459,
-   "lines": 71860,
+   "files": 461,
+   "lines": 71952,
    "tables": [
     "...",
     "categories",
@@ -163550,8 +163554,8 @@
   },
   {
    "module": "src/pages",
-   "files": 392,
-   "lines": 89848,
+   "files": 398,
+   "lines": 90126,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -163625,10 +163629,10 @@
    "docs": [
     "Index.tsx: Catálogo de Produtos - Index Page (v3 - refactored)",
     "SidebarQAPage.tsx: QA visual do sidebar — dev-only. Renderiza réplicas estáticas dos estilos do sidebar (mesmas classes Tailwind usadas em `SidebarNavGroup.tsx`) em todos os estados visuais relevantes (default, hover, active, focus-visible, collapsed) e em múltiplas larguras representativas (320 / 768 / 1024 / 1502 px …",
+    "Index.favorite-picker.test.ts: Contrato: com mais de uma lista de favoritos o coracao no catalogo abre o QuickListPicker em vez de salvar silenciosamente na lista padrao. Resgatado da branch claude/feat-picker-lista-favoritos-261210-0120 (sem PR), que implementava o mesmo comportamento de outro jeito: o trem ja entrega a feature …",
     "SSOCallbackPage.race.test.tsx: Regressão da race de identidade de deps (BUG real encontrado na validação exaustiva): `refreshSession` e `checkDevice` são useCallback com `[user]` no AuthContext — quando a sessão OAuth propaga, as identidades mudam. Antes do fix, elas estavam nas deps do useEffect: o cleanup marcava `cancelled`, ` …",
     "CalendarHarness.tsx: Dev-only visual harness for the shared Calendar. Rota: `/__visual/calendar`. Query params: ?theme=dark ?month=YYYY-MM → mês exibido (default 2026-07) ?selected=none|first|last|day-DD → estado de seleção",
-    "DatePickerFieldHarness.tsx: Dev-only visual harness para o DatePickerField (compact + input). Rota: `/__visual/date-picker-field`. Query params: ?theme=dark ?variant=compact|input (default: compact) ?state=empty|selected|error|open (default: empty) ?value=YYYY-MM-DD (default: 2026-07-11 quando state=selected) Este harness mont …",
-    "NegotiationMarkupCardHarness.tsx: Dev-only harness para o trio de cards do `NegotiationMarkupCard` (Margem de Negociação + REAL + CLIENTE VÊ). Renderiza o card com valores fixos e o markup já ativo (10%), permitindo ao spec Playwright validar visualmente a ordem e o alinhamento horizontal do trio nos breakpoints sm/md/lg (a rota é p …"
+    "DatePickerFieldHarness.tsx: Dev-only visual harness para o DatePickerField (compact + input). Rota: `/__visual/date-picker-field`. Query params: ?theme=dark ?variant=compact|input (default: compact) ?state=empty|selected|error|open (default: empty) ?value=YYYY-MM-DD (default: 2026-07-11 quando state=selected) Este harness mont …"
    ],
    "deps": [
     "@dnd-kit/core",
@@ -163680,6 +163684,7 @@
     "src/pages/SidebarQAPage.tsx",
     "src/pages/Simulation.tsx",
     "src/pages/__tests__/FiltersPage.no-duplicate-sidebar.test.tsx",
+    "src/pages/__tests__/Index.favorite-picker.test.ts",
     "src/pages/__tests__/QuoteBuilderDeliveryTooltip.test.tsx",
     "src/pages/__tests__/SSOCallbackPage.race.test.tsx",
     "src/pages/__tests__/SSOCallbackPage.test.tsx",
@@ -163724,6 +163729,7 @@
     "src/pages/admin/AdminVideoVariantsPage.tsx",
     "src/pages/admin/AdminWorkflowsPage.tsx",
     "src/pages/admin/DevChallengeExamplesPage.tsx",
+    "src/pages/admin/DiscountApprovalsPage.tsx",
     "src/pages/admin/DiscountRequestDetailPage.tsx",
     "src/pages/admin/EmaHealthPage.tsx",
     "src/pages/admin/IntelligenceBadgeSettingsPage.tsx",
@@ -163746,18 +163752,16 @@
     "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
     "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
     "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
+    "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx",
     "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
     "src/pages/admin/__tests__/RolePermissionsPage.save.test.tsx",
-    "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
-    "src/pages/admin/ai-usage/AiCharts.tsx",
-    "src/pages/admin/ai-usage/AiQuotaManager.tsx",
-    "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx"
+    "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx"
    ]
   },
   {
    "module": "src/routes",
    "files": 16,
-   "lines": 1496,
+   "lines": 1497,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -163995,7 +163999,7 @@
   {
    "module": "src/tests",
    "files": 35,
-   "lines": 5283,
+   "lines": 5364,
    "tables": [
     "products",
     "v_products_public",
@@ -173229,7 +173233,7 @@
     "file": "src/lib/quotes/quoteDraftRecovery.ts",
     "name": "quoteDraftRecoverySchema",
     "kind": "object",
-    "body": "{ clientId: nullableString, contactId: nullableString, companyInfo: company.nullish(), contactInfo: contact.nullish(), validityDays: nullableString, validUntil: z .string() .refine((value) => value === '' || isCalendarDate(value)) .nullish(), discountType: z.enum(['amount', 'percent']).nullish(), discountValue: z.number().finite().nullish(), negotiationMarkup: z.number().finite().nullish(), notes: nullableString, internalNotes: nullableString, paymentMethod: nullableString, paymentTerms: nullableString, deliveryTime: z .string() .refine((value) => !value.startsWith('date:') || isCalendarDate(value.slice(5))) .nullish(), deliveryMode: z.enum(['data', 'prazo']).nullish(), deliveryDate: z.iso.datetime().nullish(), shippingMethod: nullableString, shippingType: nullableString, shippingCost: z.n …",
+    "body": "{ clientId: nullableString, contactId: nullableString, companyInfo: company.nullish(), contactInfo: contact.nullish(), validityDays: nullableString, validUntil: z .string() .refine((value) => value === '' || isCalendarDate(value)) .nullish(), discountType: z.enum(['amount', 'percent']).nullish(), discountValue: z.number().finite().nullish(), negotiationMarkup: z.number().finite().nullish(), notes: nullableString, internalNotes: nullableString, paymentMethod: nullableString, paymentTerms: nullableString, deliveryTime: z .string() .refine((value) => !value.startsWith('date:') || isCalendarDate(value.slice(5))) .nullish(), deliveryMode: z.enum(['data', 'prazo']).nullish(), deliveryDate: z.iso.datetime().nullish(), estimatedDeliveryDays: z.number().int().nonnegative().nullish(), shippingMethod …",
     "refines": [
      "percent",
      "prazo"
@@ -181306,6 +181310,10 @@
     "msg": "not-authenticated"
    },
    {
+    "file": "src/hooks/favorites/useFavoritePicker.ts",
+    "msg": "Nenhum produto selecionado"
+   },
+   {
     "file": "src/hooks/favorites/useFavoriteQuickAdd.ts",
     "msg": "Falha ao adicionar produto à nova lista"
    },
@@ -185558,6 +185566,10 @@
     "text": "Dev / Técnico (visível apenas a dev — filtrado em runtime)"
    },
    {
+    "file": "src/components/compare/HistoricalPriceOverlay.tsx",
+    "text": "new_values pode registrar apenas `cost`; usa a entrada mais recente que tenha `price`."
+   },
+   {
     "file": "src/components/dashboard/MyDiscountRequestsWidget.tsx",
     "text": "* MyDiscountRequestsWidget — solicitações de desconto do usuário com busca,"
    },
@@ -185703,10 +185715,6 @@
    },
    {
     "file": "src/components/freight-plan/ProductionLeadTimeCard.tsx",
-    "text": "deliveryMode={deliveryMode}            // 'data' | 'prazo' do orçamento"
-   },
-   {
-    "file": "src/components/freight-plan/ProductionLeadTimeCard.tsx",
     "text": "* Dia da aprovação (AAAA-MM-DD); null = o prazo começa hoje. */"
    },
    {
@@ -185820,6 +185828,10 @@
    {
     "file": "src/components/kit-builder/kitMockupDimensions.ts",
     "text": "* Aceita apenas número finito > 0 — mesma regra do `positiveOrNull` da edge. */"
+   },
+   {
+    "file": "src/components/kit-library/KitCompareBar.tsx",
+    "text": "* Mantém no máximo 3 kits, descartando o mais antigo ao estourar o limite. */"
    },
    {
     "file": "src/components/layout/AdminRoute.tsx",
@@ -187815,6 +187827,10 @@
    },
    {
     "file": "src/hooks/quotes/quoteTypes.ts",
+    "text": "* Prazo de produção em dias úteis: calculado pelo card \"Prazo de produção\" ou ajustado pelo vendedor. */"
+   },
+   {
+    "file": "src/hooks/quotes/quoteTypes.ts",
     "text": "* Margem de negociação interna 0–50% (default 0). Infla o subtotal apresentado para criar margem psicológica de desconto. NUNCA exposto ao cliente. */"
    },
    {
@@ -187868,6 +187884,10 @@
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
     "text": "BUG-003 FIX: log quando ambos os campos de desconto estão preenchidos"
+   },
+   {
+    "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
+    "text": "Prazo de produção calculado/ajustado no orçamento (dias úteis)."
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.ts",
@@ -189534,6 +189554,10 @@
     "text": "Gráficos segmentados por endpoint/timestamp/error_kind — escopo limit > 50 */}"
    },
    {
+    "file": "src/pages/admin/DiscountApprovalsPage.tsx",
+    "text": "Rota: `/admin/aprovacoes-desconto`."
+   },
+   {
     "file": "src/pages/admin/DiscountRequestDetailPage.tsx",
     "text": "de aprovação de desconto. Rota: `/admin/aprovacoes-desconto/:id`."
    },
@@ -190014,6 +190038,10 @@
     "text": "`ProductDetailHero` para manter o hero abaixo do limite de tamanho do repo e"
    },
    {
+    "file": "src/pages/products/seller-carts/SellerCartTabsBar.tsx",
+    "text": "baseline de tamanho (1195 linhas) e não pode crescer: ele lê o contexto de"
+   },
+   {
     "file": "src/pages/products/seller-carts/bulkRestoreSummary.ts",
     "text": "* Encapsula, como função pura, a regra de mensagem exibida ao usuário após um"
    },
@@ -190047,6 +190075,10 @@
    },
    {
     "file": "src/pages/quotes/QuoteBuilderPage.tsx",
+    "text": "O prazo de produção também entra na detecção de \"alterações não salvas\"."
+   },
+   {
+    "file": "src/pages/quotes/QuoteBuilderPage.tsx",
     "text": "Condições Comerciais (inclui Validade + Forma + Prazo de Pagamento na mesma linha) */}"
    },
    {
@@ -190072,6 +190104,10 @@
    {
     "file": "src/pages/quotes/components/DeliveryModeToggle.tsx",
     "text": "* Toggle \"Contar dias | Data fixa\" do bloco Prazo | Entrega no QuoteBuilder."
+   },
+   {
+    "file": "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx",
+    "text": "* QuoteProductionLeadTimeSection — liga o card \"Prazo de produção\" ao estado"
    },
    {
     "file": "src/pages/quotes/quote-view/useQuoteViewData.ts",
@@ -213339,6 +213375,11 @@
     "value": "48"
    },
    {
+    "file": "src/components/kit-library/KitCompareBar.tsx",
+    "name": "MAX_KITS",
+    "value": "3"
+   },
+   {
     "file": "src/components/layout/DevRoute.tsx",
     "name": "WINDOW_MS",
     "value": "60"
@@ -215172,6 +215213,11 @@
     "file": "src/lib/external-db/techniques.ts",
     "name": "TECHNIQUE_SELECT_FIELDS",
     "value": "'*'"
+   },
+   {
+    "file": "src/lib/filters/voiceFilterPatch.ts",
+    "name": "PRICE_SENTINEL",
+    "value": "9999"
    },
    {
     "file": "src/lib/freight/fitCount.ts",
@@ -232109,7 +232155,7 @@
     "file": "src/lib/filters/voiceFilterPatch.ts",
     "name": "applyVoiceFilterPatch",
     "params": "previous: FilterState, filters: VoiceFilters",
-    "body": "const next = { ...previous }; if (filters.color) next.colors = append(previous.colors, filters.color); if (filters.category) next.categories = append(previous.categories, filters.category); if (filters.material) next.materiais = append(previous.materiais, filters.material); if (filters.gender) next.gender = append(previous.gender, filters.gender); if (filters.publicoAlvo) next.publicoAlvo = append(previous.publicoAlvo, filters.publicoAlvo); if (filters.minPrice !== undefined || filters.maxPrice …"
+    "body": "const next = { ...previous }; if (filters.color) next.colors = append(previous.colors, filters.color); if (filters.category) next.categories = append(previous.categories, filters.category); if (filters.material) next.materiais = append(previous.materiais, filters.material); if (filters.gender) next.gender = append(previous.gender, filters.gender); if (filters.publicoAlvo) next.publicoAlvo = append(previous.publicoAlvo, filters.publicoAlvo); // Preço ditado por voz: min e max entram juntos; NaN/I …"
    },
    {
     "file": "src/lib/freight/computeVolumeTotals.ts",
@@ -232692,6 +232738,12 @@
     "name": "applySearch",
     "params": "",
     "body": "setSearch(searchInput); setPage(0);"
+   },
+   {
+    "file": "src/pages/admin/DiscountApprovalsPage.tsx",
+    "name": "DiscountApprovalsPage",
+    "params": "",
+    "body": "return ( <> <PageSEO title=\"Aprovações de desconto\" description=\"Fila de solicitações de desconto.\" /> <div className=\"mx-auto w-full max-w-5xl space-y-4 p-4\"> <div className=\"flex flex-wrap items-center justify-between gap-2\"> <div> <h1 className=\"text-xl font-semibold\">Aprovações de desconto</h1> <p className=\"text-sm text-muted-foreground\"> Solicitações que excedem o limite do vendedor aguardando decisão. </p> </div> <Link to=\"/admin/limites-desconto\" className=\"inline-flex items-center gap-1 …"
    },
    {
     "file": "src/pages/admin/DiscountRequestDetailPage.tsx",
@@ -250088,6 +250140,34 @@
     "name": "todo item tem título e categoria para a paleta agrupar"
    },
    {
+    "file": "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+    "name": "HistoricalPriceOverlay"
+   },
+   {
+    "file": "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+    "name": "consulta a variante exata quando variantId é informado"
+   },
+   {
+    "file": "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+    "name": "ignora entradas que só têm custo e usa a mais recente com price"
+   },
+   {
+    "file": "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+    "name": "não renderiza badge sem histórico"
+   },
+   {
+    "file": "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+    "name": "C6 — montagem na tabela de comparação"
+   },
+   {
+    "file": "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+    "name": "usa ImageZoomCell na miniatura do produto"
+   },
+   {
+    "file": "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+    "name": "usa HistoricalPriceOverlay na linha de preço unitário"
+   },
+   {
     "file": "src/components/compare/__tests__/SupplierComparisonModal.export.test.tsx",
     "name": "SupplierComparisonModal — exportar relatório"
    },
@@ -250282,6 +250362,18 @@
    {
     "file": "src/components/favorites/__tests__/ExportFavoritesButton.test.tsx",
     "name": "JSON preserva price_at_save e nota, e deixa null no que não existe"
+   },
+   {
+    "file": "src/components/favorites/__tests__/QuickListPicker.test.tsx",
+    "name": "QuickListPicker — seletor de lista ao favoritar"
+   },
+   {
+    "file": "src/components/favorites/__tests__/QuickListPicker.test.tsx",
+    "name": "lista as listas do vendedor e salva o produto na escolhida"
+   },
+   {
+    "file": "src/components/favorites/__tests__/QuickListPicker.test.tsx",
+    "name": "cria lista nova inline e salva o produto nela"
    },
    {
     "file": "src/components/filters/__tests__/PresetsBar.test.tsx",
@@ -252992,6 +253084,26 @@
     "name": "mostra travessão quando o kit não tem plano de volumes"
    },
    {
+    "file": "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts",
+    "name": "KitSummary monta SimilarKitsWidget"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts",
+    "name": "importa o widget"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts",
+    "name": "renderiza com os SKUs dos itens do kit"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts",
+    "name": "SimilarKitsWidget calcula sobreposição real"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts",
+    "name": "não renderiza quando o kit está vazio"
+   },
+   {
     "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
     "name": "KitValidationChecklist"
    },
@@ -253018,6 +253130,34 @@
    {
     "file": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
     "name": "sem onFixIssue não renderiza botão de correção (modo leitura)"
+   },
+   {
+    "file": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+    "name": "nextCompareSelection"
+   },
+   {
+    "file": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+    "name": "adiciona e remove o mesmo kit ao clicar de novo"
+   },
+   {
+    "file": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+    "name": "descarta o mais antigo quando passa de 3 kits"
+   },
+   {
+    "file": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+    "name": "KitCompareBar"
+   },
+   {
+    "file": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+    "name": "desabilita comparar com menos de 2 kits"
+   },
+   {
+    "file": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+    "name": "dispara a comparação com 2 kits e limpa a seleção"
+   },
+   {
+    "file": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+    "name": "explica como selecionar quando nada está marcado"
    },
    {
     "file": "src/components/kit-library/__tests__/KitLibraryStats.test.tsx",
@@ -256842,6 +256982,22 @@
    {
     "file": "src/components/products/__tests__/ProductStatusBadge.visibility.test.tsx",
     "name": "renderiza featured normalmente quando badges ligadas"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductStickyHeader.freshness-editor.test.ts",
+    "name": "editor de validade do preço no cabeçalho do produto"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductStickyHeader.freshness-editor.test.ts",
+    "name": "o cabeçalho monta o editor ao lado do badge de frescor"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductStickyHeader.freshness-editor.test.ts",
+    "name": "o editor recebe o limiar efetivo, que cai no padrão de 60 dias"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductStickyHeader.freshness-editor.test.ts",
+    "name": "o editor continua escondido para quem não é admin"
    },
    {
     "file": "src/components/products/__tests__/QuickAddToQuote.guard.test.ts",
@@ -270388,6 +270544,18 @@
     "name": "não revalida quando não há sessão local"
    },
    {
+    "file": "src/lib/auth/__tests__/token-audit.logger.test.ts",
+    "name": "logger não deixa token vazar"
+   },
+   {
+    "file": "src/lib/auth/__tests__/token-audit.logger.test.ts",
+    "name": "redige o Bearer token que veio dentro da mensagem"
+   },
+   {
+    "file": "src/lib/auth/__tests__/token-audit.logger.test.ts",
+    "name": "redige o JWT solto em um campo de texto livre"
+   },
+   {
     "file": "src/lib/carts/__tests__/shipping-deadline.edge.test.ts",
     "name": "shipping-deadline · edge cases"
    },
@@ -271794,6 +271962,26 @@
    {
     "file": "src/lib/external-db/__tests__/rest-native-write.test.ts",
     "name": "batch_insert envia array preservando colunas EN de personalization_techniques"
+   },
+   {
+    "file": "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts",
+    "name": "applyVoiceFilterPatch — preço ditado por voz"
+   },
+   {
+    "file": "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts",
+    "name": "ignora preço que o reconhecimento devolveu como NaN"
+   },
+   {
+    "file": "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts",
+    "name": "não deixa preço negativo entrar no filtro"
+   },
+   {
+    "file": "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts",
+    "name": "troca de ordem quando o valor mínimo ditado é maior que o máximo"
+   },
+   {
+    "file": "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts",
+    "name": "preserva o teto herdado quando só o mínimo é ditado"
    },
    {
     "file": "src/lib/freight/__tests__/boxOrder.test.ts",
@@ -278288,6 +278476,22 @@
     "name": "AppRoutes deve renderizar MainLayout exatamente uma vez (layout route)"
    },
    {
+    "file": "src/pages/__tests__/Index.favorite-picker.test.ts",
+    "name": "catalogo abre o seletor de lista"
+   },
+   {
+    "file": "src/pages/__tests__/Index.favorite-picker.test.ts",
+    "name": "useCatalogState delega ao picker em vez de salvar na lista padrao"
+   },
+   {
+    "file": "src/pages/__tests__/Index.favorite-picker.test.ts",
+    "name": "Index monta QuickListPicker controlado pelo hook do catalogo"
+   },
+   {
+    "file": "src/pages/__tests__/Index.favorite-picker.test.ts",
+    "name": "QuickListPicker permite criar lista nova sem sair do catalogo"
+   },
+   {
     "file": "src/pages/__tests__/QuoteBuilderDeliveryTooltip.test.tsx",
     "name": "QuoteBuilderPage Delivery Tooltip"
    },
@@ -278542,6 +278746,14 @@
    {
     "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
     "name": "mostra erro e esqueleto conforme o estado da consulta"
+   },
+   {
+    "file": "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx",
+    "name": "DiscountApprovalsPage"
+   },
+   {
+    "file": "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx",
+    "name": "monta a fila de aprovação e o atalho para limites"
    },
    {
     "file": "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
@@ -281022,6 +281234,26 @@
    {
     "file": "src/pages/products/__tests__/FiltersPage.error.test.tsx",
     "name": "clicar em "
+   },
+   {
+    "file": "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
+    "name": "ProductDetail monta ProductIntelligence"
+   },
+   {
+    "file": "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
+    "name": "importa o componente"
+   },
+   {
+    "file": "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
+    "name": "renderiza com id e SKU do produto carregado"
+   },
+   {
+    "file": "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
+    "name": "ProductIntelligence tolera produto sem dados"
+   },
+   {
+    "file": "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
+    "name": "só exibe métricas quando há views ou pedidos"
    },
    {
     "file": "src/pages/products/__tests__/applyVoiceFilters.test.ts",
@@ -285253,6 +285485,14 @@
    },
    {
     "file": "src/tests/orphan-mounts.test.ts",
+    "name": "o resumo de preço do orçamento mostra a margem aparente vs real"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "o comparador oferece modo foco e o painel de atalhos"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
     "name": "cross-sell do QuickView continua ligado"
    },
    {
@@ -285262,6 +285502,38 @@
    {
     "file": "src/tests/orphan-mounts.test.ts",
     "name": "o wrapper repassa o clique para o carrinho"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "tabs ricas dos carrinhos continuam ligadas"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "o workspace de carrinhos monta a barra de tabs"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "a barra usa CartTabsRich e navega pela rota do carrinho"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "a tabela de estoque monta a barra completa de ações da variação"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "a barra cobre as ações que o catálogo tem, incluindo as notas da variação"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "a seção "
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "o card recebe e devolve o prazo que o orçamento persiste"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "o prazo sobrevive ao salvar e ao reabrir o orçamento"
    },
    {
     "file": "src/tests/quotePersistence.test.ts",
@@ -372176,7 +372448,7 @@
    },
    {
     "file": "src/components/compare/HistoricalPriceOverlay.tsx",
-    "limit": "1"
+    "limit": "5"
    },
    {
     "file": "src/components/compare/PriceSparkline.tsx",
@@ -470455,7 +470727,7 @@
     }
    ],
    "navigates": [
-    "/admin/usuarios?tab=discounts"
+    "/admin/aprovacoes-desconto"
    ],
    "status_values": [
     {
@@ -480770,9 +481042,18 @@
    ],
    "doc": "CompareEmptyStateSmart — empty state inteligente: mostra top 6 mais comparados da semana. Usa RPC get_top_compared_products (criada na C1)."
   },
+  "src/components/compare/CompareRows.tsx": {
+   "path": "src/components/compare/CompareRows.tsx",
+   "lines": 94,
+   "exports": [
+    "function SimpleRow",
+    "function HighlightedNumberRow"
+   ],
+   "doc": "CompareRows — linhas reutilizáveis da tabela de comparação. Extraído de CompareTableView para o arquivo caber no ratchet de tamanho (`scripts/check-file-size-baseline.mjs`) ao receber o lote C6 (zoom na célula + preço histórico). Comportamento idêntico ao anterior."
+  },
   "src/components/compare/CompareTableView.tsx": {
    "path": "src/components/compare/CompareTableView.tsx",
-   "lines": 547,
+   "lines": 487,
    "exports": [
     "interface CompareEntry",
     "function CompareTableView"
@@ -480906,7 +481187,7 @@
   },
   "src/components/compare/HistoricalPriceOverlay.tsx": {
    "path": "src/components/compare/HistoricalPriceOverlay.tsx",
-   "lines": 71,
+   "lines": 78,
    "exports": [
     "function HistoricalPriceOverlay"
    ],
@@ -480923,14 +481204,17 @@
      "variant_id"
     ]
    },
+   "rule_comments": [
+    "new_values pode registrar apenas `cost`; usa a entrada mais recente que tenha `price`."
+   ],
    "doc": "HistoricalPriceOverlay (C6 #2) — Badge \"era R$X há 30d\" ao lado do preço atual. Busca em price_history (ou retorna null se tabela inexistente / sem dados).",
    "pagination": [
-    "1"
+    "5"
    ]
   },
   "src/components/compare/ImageZoomCell.tsx": {
    "path": "src/components/compare/ImageZoomCell.tsx",
-   "lines": 60,
+   "lines": 69,
    "exports": [
     "function ImageZoomCell"
    ],
@@ -481062,6 +481346,21 @@
    "lines": 306,
    "exports": [
     "function SyncedZoomGallery"
+   ]
+  },
+  "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx": {
+   "path": "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+   "lines": 97,
+   "is_test": true,
+   "doc": "HistoricalPriceOverlay — a badge só aparece com dado real de price_history e a consulta precisa mirar a variante (é nela que a tabela é gravada).",
+   "tests": [
+    "HistoricalPriceOverlay",
+    "consulta a variante exata quando variantId é informado",
+    "ignora entradas que só têm custo e usa a mais recente com price",
+    "não renderiza badge sem histórico",
+    "C6 — montagem na tabela de comparação",
+    "usa ImageZoomCell na miniatura do produto",
+    "usa HistoricalPriceOverlay na linha de preço unitário"
    ]
   },
   "src/components/compare/__tests__/SupplierComparisonModal.export.test.tsx": {
@@ -482227,6 +482526,16 @@
     "JSON preserva price_at_save e nota, e deixa null no que não existe"
    ]
   },
+  "src/components/favorites/__tests__/QuickListPicker.test.tsx": {
+   "path": "src/components/favorites/__tests__/QuickListPicker.test.tsx",
+   "lines": 57,
+   "is_test": true,
+   "tests": [
+    "QuickListPicker — seletor de lista ao favoritar",
+    "lista as listas do vendedor e salva o produto na escolhida",
+    "cria lista nova inline e salva o produto nela"
+   ]
+  },
   "src/components/filters/ColorGroupFilter.tsx": {
    "path": "src/components/filters/ColorGroupFilter.tsx",
    "lines": 471,
@@ -482601,7 +482910,7 @@
   },
   "src/components/freight-plan/ProductionLeadTimeCard.tsx": {
    "path": "src/components/freight-plan/ProductionLeadTimeCard.tsx",
-   "lines": 284,
+   "lines": 278,
    "exports": [
     "function ProductionLeadTimeCard"
    ],
@@ -482635,7 +482944,6 @@
    "rule_comments": [
     "* Card \"Prazo de produção\" do orçamento: em quantos dias úteis o pedido fica",
     "pronto para envio, qual item define esse prazo e de onde vem cada número.",
-    "deliveryMode={deliveryMode}            // 'data' | 'prazo' do orçamento",
     "* Dia da aprovação (AAAA-MM-DD); null = o prazo começa hoje. */"
    ]
   },
@@ -483734,7 +484042,7 @@
   },
   "src/components/inventory/VariantStockRowActions.tsx": {
    "path": "src/components/inventory/VariantStockRowActions.tsx",
-   "lines": 357,
+   "lines": 359,
    "exports": [
     "function safeCopyText",
     "function VariantStockRowActions"
@@ -483755,7 +484063,7 @@
   },
   "src/components/inventory/VariantStockTable.tsx": {
    "path": "src/components/inventory/VariantStockTable.tsx",
-   "lines": 817,
+   "lines": 797,
    "exports": [
     "function VariantStockTable"
    ],
@@ -484357,7 +484665,7 @@
   },
   "src/components/inventory/__tests__/VariantStockTable.flat-only.test.tsx": {
    "path": "src/components/inventory/__tests__/VariantStockTable.flat-only.test.tsx",
-   "lines": 142,
+   "lines": 159,
    "is_test": true,
    "rule_comments": [
     "O total agregado do pai (1000) NÃO deve vazar como número de estoque em uma linha SKU."
@@ -484397,7 +484705,7 @@
   },
   "src/components/inventory/__tests__/VariantStockTable.pagination-sku.test.tsx": {
    "path": "src/components/inventory/__tests__/VariantStockTable.pagination-sku.test.tsx",
-   "lines": 130,
+   "lines": 147,
    "is_test": true,
    "tests": [
     "VariantStockTable — scroll virtual SKU-first",
@@ -485248,8 +485556,10 @@
   },
   "src/components/kit-builder/KitComparisonDialog.tsx": {
    "path": "src/components/kit-builder/KitComparisonDialog.tsx",
-   "lines": 270,
+   "lines": 297,
    "exports": [
+    "interface KitForComparison",
+    "function toComparisonKit",
     "function KitComparisonDialog"
    ],
    "doc": "Kit Comparison Dialog Compare 2-3 kits side by side (composition, price, weight)"
@@ -485431,7 +485741,7 @@
   },
   "src/components/kit-builder/KitSummary.tsx": {
    "path": "src/components/kit-builder/KitSummary.tsx",
-   "lines": 342,
+   "lines": 344,
    "exports": [
     "function shouldRenderKitStockForecast",
     "function KitSummary"
@@ -485659,6 +485969,19 @@
     "mostra travessão quando o kit não tem plano de volumes"
    ]
   },
+  "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts": {
+   "path": "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts",
+   "lines": 31,
+   "is_test": true,
+   "doc": "Contrato de montagem: o resumo do kit exibe o widget de \"Kits semelhantes\" (inspiração por sobreposição de SKU). Sem guarda, o componente volta a ficar órfão sem que ninguém perceba.",
+   "tests": [
+    "KitSummary monta SimilarKitsWidget",
+    "importa o widget",
+    "renderiza com os SKUs dos itens do kit",
+    "SimilarKitsWidget calcula sobreposição real",
+    "não renderiza quando o kit está vazio"
+   ]
+  },
   "src/components/kit-builder/kit-summary/KitActionsBar.tsx": {
    "path": "src/components/kit-builder/kit-summary/KitActionsBar.tsx",
    "lines": 94,
@@ -485771,7 +486094,7 @@
   },
   "src/components/kit-library/KitCard.tsx": {
    "path": "src/components/kit-library/KitCard.tsx",
-   "lines": 288,
+   "lines": 311,
    "exports": [
     "interface KitCardData",
     "function KitCard"
@@ -485794,6 +486117,24 @@
     "function KitCategoryChips"
    ],
    "doc": "KitCategoryChips — Chips de categoria para a aba Sugeridos."
+  },
+  "src/components/kit-library/KitCompareBar.tsx": {
+   "path": "src/components/kit-library/KitCompareBar.tsx",
+   "lines": 55,
+   "exports": [
+    "function nextCompareSelection",
+    "function KitCompareBar"
+   ],
+   "params": [
+    {
+     "name": "MAX_KITS",
+     "value": "3"
+    }
+   ],
+   "rule_comments": [
+    "* Mantém no máximo 3 kits, descartando o mais antigo ao estourar o limite. */"
+   ],
+   "doc": "KitCompareBar — barra de seleção múltipla para comparar kits da biblioteca. O diálogo de comparação (`KitComparisonDialog`) já existia pronto e sem consumidor: aqui fica o gatilho que faltava."
   },
   "src/components/kit-library/KitLibraryFilters.tsx": {
    "path": "src/components/kit-library/KitLibraryFilters.tsx",
@@ -485854,6 +486195,21 @@
     "const KIT_TEMPLATE_ICONS",
     "const KIT_TEMPLATE_ICON_NAMES",
     "function getKitTemplateIcon"
+   ]
+  },
+  "src/components/kit-library/__tests__/KitCompareBar.test.tsx": {
+   "path": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+   "lines": 50,
+   "is_test": true,
+   "doc": "KitCompareBar — gatilho que faltava para o KitComparisonDialog. A seleção é limitada a 3 kits: o mais antigo sai quando entra o quarto.",
+   "tests": [
+    "nextCompareSelection",
+    "adiciona e remove o mesmo kit ao clicar de novo",
+    "descarta o mais antigo quando passa de 3 kits",
+    "KitCompareBar",
+    "desabilita comparar com menos de 2 kits",
+    "dispara a comparação com 2 kits e limpa a seleção",
+    "explica como selecionar quando nada está marcado"
    ]
   },
   "src/components/kit-library/__tests__/KitLibraryStats.test.tsx": {
@@ -491026,7 +491382,7 @@
   },
   "src/components/products/ProductStickyHeader.tsx": {
    "path": "src/components/products/ProductStickyHeader.tsx",
-   "lines": 174,
+   "lines": 180,
    "exports": [
     "function ProductStickyHeader"
    ],
@@ -491795,6 +492151,18 @@
     "OCULTA featured quando badges desligadas",
     "OCULTA packaging quando badges desligadas",
     "renderiza featured normalmente quando badges ligadas"
+   ]
+  },
+  "src/components/products/__tests__/ProductStickyHeader.freshness-editor.test.ts": {
+   "path": "src/components/products/__tests__/ProductStickyHeader.freshness-editor.test.ts",
+   "lines": 29,
+   "is_test": true,
+   "doc": "`PriceFreshnessThresholdEditor` existia sem consumidor: o admin não tinha como definir a janela de validade de preço de um produto pela interface, embora o override já fosse lido pelo badge de frescor.",
+   "tests": [
+    "editor de validade do preço no cabeçalho do produto",
+    "o cabeçalho monta o editor ao lado do badge de frescor",
+    "o editor recebe o limiar efetivo, que cai no padrão de 60 dias",
+    "o editor continua escondido para quem não é admin"
    ]
   },
   "src/components/products/__tests__/QuickAddToQuote.guard.test.ts": {
@@ -493180,7 +493548,7 @@
   },
   "src/components/quotes/QuoteBuilderSummaryPricing.tsx": {
    "path": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-   "lines": 297,
+   "lines": 304,
    "exports": [
     "function QuoteBuilderSummaryPricing"
    ],
@@ -502458,6 +502826,19 @@
     "useLegacyFavoritesMigration"
    ]
   },
+  "src/hooks/favorites/useFavoritePicker.ts": {
+   "path": "src/hooks/favorites/useFavoritePicker.ts",
+   "lines": 49,
+   "exports": [
+    "function useFavoritePicker"
+   ],
+   "errors": [
+    "Nenhum produto selecionado"
+   ],
+   "hooks": [
+    "useFavoritePicker"
+   ]
+  },
   "src/hooks/favorites/useFavoriteQuickAdd.ts": {
    "path": "src/hooks/favorites/useFavoriteQuickAdd.ts",
    "lines": 233,
@@ -506945,7 +507326,7 @@
   },
   "src/hooks/products/useCatalogState.ts": {
    "path": "src/hooks/products/useCatalogState.ts",
-   "lines": 870,
+   "lines": 864,
    "exports": [
     "function useCatalogState"
    ],
@@ -510205,7 +510586,7 @@
   },
   "src/hooks/quotes/quoteDraftApply.ts": {
    "path": "src/hooks/quotes/quoteDraftApply.ts",
-   "lines": 307,
+   "lines": 275,
    "exports": [
     "const QUOTE_DRAFT_KEY_PREFIX",
     "type QuoteDraftSnapshot",
@@ -510413,7 +510794,7 @@
   },
   "src/hooks/quotes/quoteTypes.ts": {
    "path": "src/hooks/quotes/quoteTypes.ts",
-   "lines": 142,
+   "lines": 144,
    "exports": [
     "interface QuoteItemPersonalization",
     "interface QuoteItem",
@@ -510421,6 +510802,7 @@
     "interface PersonalizationTechnique"
    ],
    "rule_comments": [
+    "* Prazo de produção em dias úteis: calculado pelo card \"Prazo de produção\" ou ajustado pelo vendedor. */",
     "* Margem de negociação interna 0–50% (default 0). Infla o subtotal apresentado para criar margem psicológica de desconto. NUNCA exposto ao cliente. */",
     "* Subtotal real (sem markup). Calculado pelo trigger; somente leitura. */",
     "* Desconto efetivo real vs real_subtotal (validado contra alçada). Somente leitura. */",
@@ -510689,7 +511071,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.helpers.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
-   "lines": 586,
+   "lines": 590,
    "exports": [
     "function syncValidityDaysFromDate",
     "interface Product",
@@ -510759,7 +511141,8 @@
     }
    ],
    "rule_comments": [
-    "BUG-003 FIX: log quando ambos os campos de desconto estão preenchidos"
+    "BUG-003 FIX: log quando ambos os campos de desconto estão preenchidos",
+    "Prazo de produção calculado/ajustado no orçamento (dias úteis)."
    ],
    "doc": "useQuoteBuilderState.helpers — helpers puros, mappers de pre-fill e o sub-hook do stepper, extraídos de useQuoteBuilderState.ts (refatoração pura, sem mudança de comportamento).",
    "hooks": [
@@ -510795,7 +511178,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "lines": 1098,
+   "lines": 1102,
    "exports": [
     "function useQuoteBuilderState"
    ],
@@ -515182,7 +515565,7 @@
   },
   "src/lib/logger.ts": {
    "path": "src/lib/logger.ts",
-   "lines": 111,
+   "lines": 115,
    "exports": [
     "const logger"
    ],
@@ -517964,6 +518347,23 @@
     "não revalida quando não há sessão local"
    ]
   },
+  "src/lib/auth/__tests__/token-audit.logger.test.ts": {
+   "path": "src/lib/auth/__tests__/token-audit.logger.test.ts",
+   "lines": 36,
+   "is_test": true,
+   "params": [
+    {
+     "name": "JWT",
+     "value": "'[REDACTED].abcdefghijklmnop'"
+    }
+   ],
+   "doc": "`stripTokens` existia sem consumidor: o logger redigia por NOME de chave (`token`, `password`), então um JWT embutido na mensagem de erro ou num campo de texto livre ia inteiro para o console e para o monitoramento.",
+   "tests": [
+    "logger não deixa token vazar",
+    "redige o Bearer token que veio dentro da mensagem",
+    "redige o JWT solto em um campo de texto livre"
+   ]
+  },
   "src/lib/bi/categoryResolver.ts": {
    "path": "src/lib/bi/categoryResolver.ts",
    "lines": 90,
@@ -519938,9 +520338,15 @@
   },
   "src/lib/filters/voiceFilterPatch.ts": {
    "path": "src/lib/filters/voiceFilterPatch.ts",
-   "lines": 45,
+   "lines": 52,
    "exports": [
     "function applyVoiceFilterPatch"
+   ],
+   "params": [
+    {
+     "name": "PRICE_SENTINEL",
+     "value": "9999"
+    }
    ],
    "rule_comments": [
     "consumidor os aplicava: useGlobalSearch.ts e AdvancedSearch.tsx jogavam apenas"
@@ -519949,8 +520355,20 @@
     {
      "name": "applyVoiceFilterPatch",
      "params": "previous: FilterState, filters: VoiceFilters",
-     "body": "const next = { ...previous }; if (filters.color) next.colors = append(previous.colors, filters.color); if (filters.category) next.categories = append(previous.categories, filters.category); if (filters.material) next.materiais = append(previous.materiais, filters.material); if (filters.gender) next.gender = append(previous.gender, filters.gender); if (filters.publicoAlvo) next.publicoAlvo = append(previous.publicoAlvo, filters.publicoAlvo); if (filters.minPrice !== undefined || filters.maxPrice …"
+     "body": "const next = { ...previous }; if (filters.color) next.colors = append(previous.colors, filters.color); if (filters.category) next.categories = append(previous.categories, filters.category); if (filters.material) next.materiais = append(previous.materiais, filters.material); if (filters.gender) next.gender = append(previous.gender, filters.gender); if (filters.publicoAlvo) next.publicoAlvo = append(previous.publicoAlvo, filters.publicoAlvo); // Preço ditado por voz: min e max entram juntos; NaN/I …"
     }
+   ]
+  },
+  "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts": {
+   "path": "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts",
+   "lines": 44,
+   "is_test": true,
+   "tests": [
+    "applyVoiceFilterPatch — preço ditado por voz",
+    "ignora preço que o reconhecimento devolveu como NaN",
+    "não deixa preço negativo entrar no filtro",
+    "troca de ordem quando o valor mínimo ditado é maior que o máximo",
+    "preserva o teto herdado quando só o mínimo é ditado"
    ]
   },
   "src/lib/freight/boxOrder.ts": {
@@ -524377,7 +524795,7 @@
   },
   "src/lib/quotes/quoteDraftRecovery.ts": {
    "path": "src/lib/quotes/quoteDraftRecovery.ts",
-   "lines": 136,
+   "lines": 137,
    "exports": [
     "const quoteDraftRecoverySchema",
     "function rascunhoRestauradoEValido"
@@ -524430,7 +524848,7 @@
     {
      "name": "quoteDraftRecoverySchema",
      "kind": "object",
-     "body": "{ clientId: nullableString, contactId: nullableString, companyInfo: company.nullish(), contactInfo: contact.nullish(), validityDays: nullableString, validUntil: z .string() .refine((value) => value === '' || isCalendarDate(value)) .nullish(), discountType: z.enum(['amount', 'percent']).nullish(), discountValue: z.number().finite().nullish(), negotiationMarkup: z.number().finite().nullish(), notes: nullableString, internalNotes: nullableString, paymentMethod: nullableString, paymentTerms: nullableString, deliveryTime: z .string() .refine((value) => !value.startsWith('date:') || isCalendarDate(value.slice(5))) .nullish(), deliveryMode: z.enum(['data', 'prazo']).nullish(), deliveryDate: z.iso.datetime().nullish(), shippingMethod: nullableString, shippingType: nullableString, shippingCost: z.n …",
+     "body": "{ clientId: nullableString, contactId: nullableString, companyInfo: company.nullish(), contactInfo: contact.nullish(), validityDays: nullableString, validUntil: z .string() .refine((value) => value === '' || isCalendarDate(value)) .nullish(), discountType: z.enum(['amount', 'percent']).nullish(), discountValue: z.number().finite().nullish(), negotiationMarkup: z.number().finite().nullish(), notes: nullableString, internalNotes: nullableString, paymentMethod: nullableString, paymentTerms: nullableString, deliveryTime: z .string() .refine((value) => !value.startsWith('date:') || isCalendarDate(value.slice(5))) .nullish(), deliveryMode: z.enum(['data', 'prazo']).nullish(), deliveryDate: z.iso.datetime().nullish(), estimatedDeliveryDays: z.number().int().nonnegative().nullish(), shippingMethod …",
      "refines": [
       "percent",
       "prazo"
@@ -527388,7 +527806,7 @@
   },
   "src/pages/Index.tsx": {
    "path": "src/pages/Index.tsx",
-   "lines": 229,
+   "lines": 245,
    "exports": [
     "function Index"
    ],
@@ -527503,6 +527921,18 @@
     "FiltersPage / Sidebar duplication guard",
     "FiltersPage não deve importar nem renderizar MainLayout",
     "AppRoutes deve renderizar MainLayout exatamente uma vez (layout route)"
+   ]
+  },
+  "src/pages/__tests__/Index.favorite-picker.test.ts": {
+   "path": "src/pages/__tests__/Index.favorite-picker.test.ts",
+   "lines": 37,
+   "is_test": true,
+   "doc": "Contrato: com mais de uma lista de favoritos o coracao no catalogo abre o QuickListPicker em vez de salvar silenciosamente na lista padrao. Resgatado da branch claude/feat-picker-lista-favoritos-261210-0120 (sem PR), que implementava o mesmo comportamento de outro jeito: o trem ja entrega a feature …",
+   "tests": [
+    "catalogo abre o seletor de lista",
+    "useCatalogState delega ao picker em vez de salvar na lista padrao",
+    "Index monta QuickListPicker controlado pelo hook do catalogo",
+    "QuickListPicker permite criar lista nova sem sair do catalogo"
    ]
   },
   "src/pages/__tests__/QuoteBuilderDeliveryTooltip.test.tsx": {
@@ -528390,6 +528820,24 @@
     "invoke("
    ]
   },
+  "src/pages/admin/DiscountApprovalsPage.tsx": {
+   "path": "src/pages/admin/DiscountApprovalsPage.tsx",
+   "lines": 38,
+   "exports": [
+    "function DiscountApprovalsPage"
+   ],
+   "rule_comments": [
+    "Rota: `/admin/aprovacoes-desconto`."
+   ],
+   "doc": "DiscountApprovalsPage — tela do gestor para a fila de aprovação de descontos. Rota: `/admin/aprovacoes-desconto`. Antes esta rota redirecionava para `/admin/usuarios?tab=discounts`; a fila dedicada (`DiscountApprovalQueue`, com filtros estruturados, paginação cursorada e trilha de auditoria inline) …",
+   "calc_fns": [
+    {
+     "name": "DiscountApprovalsPage",
+     "params": "",
+     "body": "return ( <> <PageSEO title=\"Aprovações de desconto\" description=\"Fila de solicitações de desconto.\" /> <div className=\"mx-auto w-full max-w-5xl space-y-4 p-4\"> <div className=\"flex flex-wrap items-center justify-between gap-2\"> <div> <h1 className=\"text-xl font-semibold\">Aprovações de desconto</h1> <p className=\"text-sm text-muted-foreground\"> Solicitações que excedem o limite do vendedor aguardando decisão. </p> </div> <Link to=\"/admin/limites-desconto\" className=\"inline-flex items-center gap-1 …"
+    }
+   ]
+  },
   "src/pages/admin/DiscountRequestDetailPage.tsx": {
    "path": "src/pages/admin/DiscountRequestDetailPage.tsx",
    "lines": 287,
@@ -528996,6 +529444,15 @@
     "exige justificativa de 5 caracteres para dispensar",
     "mostra estado vazio quando o filtro nao casa",
     "mostra erro e esqueleto conforme o estado da consulta"
+   ]
+  },
+  "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx": {
+   "path": "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx",
+   "lines": 26,
+   "is_test": true,
+   "tests": [
+    "DiscountApprovalsPage",
+    "monta a fila de aprovação e o atalho para limites"
    ]
   },
   "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx": {
@@ -530664,7 +531121,7 @@
   },
   "src/pages/kit-builder/KitLibraryPage.tsx": {
    "path": "src/pages/kit-builder/KitLibraryPage.tsx",
-   "lines": 716,
+   "lines": 744,
    "exports": [
     "function fetchOwnKits",
     "function deleteOwnKit",
@@ -533196,7 +533653,7 @@
   },
   "src/pages/products/ComparePage.tsx": {
    "path": "src/pages/products/ComparePage.tsx",
-   "lines": 439,
+   "lines": 443,
    "exports": [
     "function ComparePage"
    ],
@@ -533280,7 +533737,7 @@
   },
   "src/pages/products/ProductDetail.tsx": {
    "path": "src/pages/products/ProductDetail.tsx",
-   "lines": 499,
+   "lines": 501,
    "exports": [
     "function ProductDetail"
    ],
@@ -533558,6 +534015,19 @@
     "clicar em "
    ]
   },
+  "src/pages/products/__tests__/ProductDetail.intelligence.test.ts": {
+   "path": "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
+   "lines": 30,
+   "is_test": true,
+   "doc": "Contrato de montagem: a PDP exibe o ProductIntelligence (views, conversão e \"comprados juntos\"). Sem guarda o componente volta a ficar órfão.",
+   "tests": [
+    "ProductDetail monta ProductIntelligence",
+    "importa o componente",
+    "renderiza com id e SKU do produto carregado",
+    "ProductIntelligence tolera produto sem dados",
+    "só exibe métricas quando há views ou pedidos"
+   ]
+  },
   "src/pages/products/__tests__/applyVoiceFilters.test.ts": {
    "path": "src/pages/products/__tests__/applyVoiceFilters.test.ts",
    "lines": 284,
@@ -533732,6 +534202,19 @@
     "function CartSidebar"
    ],
    "doc": "CartSidebar — painel lateral com peso/volume do carrinho, a checklist de saúde do carrinho e os atalhos de template (\"Salvar como Template\" / \"Usar Template\"). A ação \"Gerar Orçamento\" vive no header do carrinho ativo (ver CartActionsMenu). Os antigos menus \"Gerenciar Carrinho\" e o atalho \"Ver Orçam …"
+  },
+  "src/pages/products/seller-carts/SellerCartTabsBar.tsx": {
+   "path": "src/pages/products/seller-carts/SellerCartTabsBar.tsx",
+   "lines": 34,
+   "exports": [
+    "function SellerCartTabsBar"
+   ],
+   "navigates": [
+    "/carrinhos/"
+   ],
+   "rule_comments": [
+    "baseline de tamanho (1195 linhas) e não pode crescer: ele lê o contexto de"
+   ]
   },
   "src/pages/products/seller-carts/bulkRestoreSummary.ts": {
    "path": "src/pages/products/seller-carts/bulkRestoreSummary.ts",
@@ -534485,11 +534968,12 @@
   },
   "src/pages/quotes/QuoteBuilderPage.tsx": {
    "path": "src/pages/quotes/QuoteBuilderPage.tsx",
-   "lines": 832,
+   "lines": 834,
    "exports": [
     "function QuoteBuilderPage"
    ],
    "rule_comments": [
+    "O prazo de produção também entra na detecção de \"alterações não salvas\".",
     "Condições Comerciais (inclui Validade + Forma + Prazo de Pagamento na mesma linha) */}",
     "Prazo | Pagamento */}"
    ],
@@ -535359,6 +535843,17 @@
     "function QuoteBuilderNotesCard"
    ]
   },
+  "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx": {
+   "path": "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx",
+   "lines": 61,
+   "exports": [
+    "function QuoteProductionLeadTimeSection"
+   ],
+   "rule_comments": [
+    "* QuoteProductionLeadTimeSection — liga o card \"Prazo de produção\" ao estado"
+   ],
+   "doc": "QuoteProductionLeadTimeSection — liga o card \"Prazo de produção\" ao estado do construtor de orçamento. O card é o ponto único de cálculo e persistência do `estimated_delivery_days`; aqui só traduzimos os itens do orçamento para o formato que o cálculo de lead time entende e repassamos o resultado."
+  },
   "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx": {
    "path": "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx",
    "lines": 201,
@@ -536221,7 +536716,7 @@
   },
   "src/routes/admin-routes.tsx": {
    "path": "src/routes/admin-routes.tsx",
-   "lines": 163,
+   "lines": 161,
    "exports": [
     "const adminRoutes"
    ],
@@ -536348,7 +536843,7 @@
     },
     {
      "path": "/admin/aprovacoes-desconto",
-     "component": "Navigate",
+     "component": "DiscountApprovalsPage",
      "guard": "",
      "roles": []
     },
@@ -536659,7 +537154,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 248,
+   "lines": 251,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -539275,7 +539770,7 @@
   },
   "src/tests/orphan-mounts.test.ts": {
    "path": "src/tests/orphan-mounts.test.ts",
-   "lines": 69,
+   "lines": 150,
    "is_test": true,
    "tests": [
     "componentes prontos continuam montados",
@@ -539283,9 +539778,19 @@
     "/estoque monta o painel preditivo de ruptura",
     "a flag que promete o painel de ruptura continua ligada",
     "o invalidateQueries de ruptura e o painel moram na mesma página",
+    "o resumo de preço do orçamento mostra a margem aparente vs real",
+    "o comparador oferece modo foco e o painel de atalhos",
     "cross-sell do QuickView continua ligado",
     "o detalhe do produto monta o card de ",
-    "o wrapper repassa o clique para o carrinho"
+    "o wrapper repassa o clique para o carrinho",
+    "tabs ricas dos carrinhos continuam ligadas",
+    "o workspace de carrinhos monta a barra de tabs",
+    "a barra usa CartTabsRich e navega pela rota do carrinho",
+    "a tabela de estoque monta a barra completa de ações da variação",
+    "a barra cobre as ações que o catálogo tem, incluindo as notas da variação",
+    "a seção ",
+    "o card recebe e devolve o prazo que o orçamento persiste",
+    "o prazo sobrevive ao salvar e ao reabrir o orçamento"
    ]
   },
   "src/tests/quotePersistence.test.ts": {
@@ -595656,10 +596161,66 @@
   }
  },
  "git": {
-  "sha": "55f055666c0f4e77caf60d0fc4bc3e99e7a8d079",
+  "sha": "dcb8cc1820fbe5c776db110bdb4dc4e8f3e3a12a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "dcb8cc1",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat: trem de 15 PRs verdes (destrava a fila em BEHIND) (#4714)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/admin/DiscountApprovalHeaderBadge.tsx",
+     "src/components/compare/CompareRows.tsx",
+     "src/components/compare/CompareTableView.tsx",
+     "src/components/compare/HistoricalPriceOverlay.tsx",
+     "src/components/compare/ImageZoomCell.tsx",
+     "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
+     "src/components/favorites/__tests__/QuickListPicker.test.tsx",
+     "src/components/freight-plan/ProductionLeadTimeCard.tsx",
+     "src/components/inventory/VariantStockRowActions.tsx",
+     "src/components/inventory/VariantStockTable.tsx",
+     "src/components/inventory/__tests__/VariantStockTable.flat-only.test.tsx",
+     "src/components/inventory/__tests__/VariantStockTable.pagination-sku.test.tsx",
+     "src/components/kit-builder/KitComparisonDialog.tsx",
+     "src/components/kit-builder/KitSummary.tsx",
+     "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts",
+     "src/components/kit-library/KitCard.tsx",
+     "src/components/kit-library/KitCompareBar.tsx",
+     "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
+     "src/components/products/ProductStickyHeader.tsx",
+     "src/components/products/__tests__/ProductStickyHeader.freshness-editor.test.ts",
+     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+     "src/hooks/favorites/useFavoritePicker.ts",
+     "src/hooks/products/useCatalogState.ts",
+     "src/hooks/quotes/quoteDraftApply.ts",
+     "src/hooks/quotes/quoteTypes.ts",
+     "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
+     "src/hooks/quotes/useQuoteBuilderState.ts",
+     "src/lib/auth/__tests__/token-audit.logger.test.ts",
+     "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts",
+     "src/lib/filters/voiceFilterPatch.ts",
+     "src/lib/logger.ts",
+     "src/lib/quotes/quoteDraftRecovery.ts",
+     "src/pages/Index.tsx",
+     "src/pages/__tests__/Index.favorite-picker.test.ts",
+     "src/pages/admin/DiscountApprovalsPage.tsx",
+     "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx",
+     "src/pages/kit-builder/KitLibraryPage.tsx",
+     "src/pages/products/ComparePage.tsx",
+     "src/pages/products/ProductDetail.tsx",
+     "src/pages/products/SellerCartsPage.tsx",
+     "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
+     "src/pages/products/seller-carts/SellerCartTabsBar.tsx",
+     "src/pages/quotes/QuoteBuilderPage.tsx",
+     "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx",
+     "src/routes/admin-routes.tsx",
+     "src/routes/lazy-pages.ts",
+     "src/tests/orphan-mounts.test.ts"
+    ]
+   },
    {
     "sha": "55f0556",
     "date": "2026-12-09",
@@ -596013,24 +596574,6 @@
      "src/lib/db/postgrest.ts",
      "src/pages/admin/PriceFreshnessSettings.tsx"
     ]
-   },
-   {
-    "sha": "2c03faf",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(admin): tela de produtos ativos sem foto (#4495)",
-    "files": [
-     ".file-size-baseline.json",
-     "audit/supabase-reference-catalog.temporary.json",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/hooks/products/__tests__/useImagelessProducts.test.ts",
-     "src/hooks/products/useImagelessProducts.ts",
-     "src/pages/admin/AdminProdutosSemFotoPage.tsx",
-     "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
-     "src/routes/admin-routes.tsx",
-     "src/routes/lazy-pages.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -596040,14 +596583,30 @@
    ],
    [
     ".file-size-baseline.json",
-    5
-   ],
-   [
-    ".security/policies-baseline.json",
-    2
+    4
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
+    2
+   ],
+   [
+    "src/hooks/products/useCatalogState.ts",
+    2
+   ],
+   [
+    "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
+    2
+   ],
+   [
+    "src/hooks/quotes/useQuoteBuilderState.ts",
+    2
+   ],
+   [
+    "src/tests/orphan-mounts.test.ts",
+    2
+   ],
+   [
+    ".security/policies-baseline.json",
     2
    ],
    [
@@ -596079,39 +596638,23 @@
     2
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
-    "src/hooks/kit-builder/useKitBuilderQueries.ts",
+    "src/components/admin/DiscountApprovalHeaderBadge.tsx",
     1
    ],
    [
-    "src/hooks/kit-builder/useKitBuilderTransformers.ts",
+    "src/components/compare/CompareRows.tsx",
     1
    ],
    [
-    "src/lib/kit-builder/__tests__/allowed-variants.test.ts",
+    "src/components/compare/CompareTableView.tsx",
     1
    ],
    [
-    "src/lib/kit-builder/allowed-variants.ts",
+    "src/components/compare/HistoricalPriceOverlay.tsx",
     1
    ],
    [
-    "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261205190000_rollback.sql",
-    1
-   ],
-   [
-    "docs/agentes/resgates/2026-12-09-triagem-final-codigo-morto.md",
-    1
-   ],
-   [
-    "src/components/products/ProductQuickView.tsx",
+    "src/components/compare/ImageZoomCell.tsx",
     1
    ]
   ]

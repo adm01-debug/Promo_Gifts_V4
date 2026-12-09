@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1317,
- "orfaos": 149,
+ "total": 1322,
+ "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -3913,8 +3913,8 @@
     "quotes"
    ],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/admin/DiscountManagementPanel.tsx",
@@ -7293,7 +7293,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -8148,17 +8148,32 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/compare/CompareRows.tsx",
+   "exports": [
+    "HighlightedNumberRow",
+    "SimpleRow"
+   ],
+   "export_default": null,
+   "linhas": 94,
+   "dominio": "components/compare",
+   "hooks_locais": [
+    "useComparisonHighlight"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/compare/CompareTableView.tsx",
    "exports": [
     "CompareEntry",
     "CompareTableView"
    ],
    "export_default": null,
-   "linhas": 547,
+   "linhas": 487,
    "dominio": "components/compare",
-   "hooks_locais": [
-    "useComparisonHighlight"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
@@ -8254,8 +8269,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/compare/ExportComparisonButton.tsx",
@@ -8302,8 +8317,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/compare/HistoricalPriceOverlay.tsx",
@@ -8311,15 +8326,15 @@
     "HistoricalPriceOverlay"
    ],
    "export_default": null,
-   "linhas": 71,
+   "linhas": 78,
    "dominio": "components/compare",
    "hooks_locais": [],
    "tabelas": [
     "price_history"
    ],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/compare/ImageZoomCell.tsx",
@@ -8327,13 +8342,13 @@
     "ImageZoomCell"
    ],
    "export_default": null,
-   "linhas": 60,
+   "linhas": 69,
    "dominio": "components/compare",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/compare/OtherSuppliersRow.tsx",
@@ -9142,8 +9157,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/filters/ColorGroupFilter.tsx",
@@ -9504,14 +9519,14 @@
     "ProductionLeadTimeCard"
    ],
    "export_default": null,
-   "linhas": 284,
+   "linhas": 278,
    "dominio": "components/freight-plan",
    "hooks_locais": [
     "useProductionLeadTime"
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -10564,7 +10579,7 @@
     "VariantStockRowActions"
    ],
    "export_default": null,
-   "linhas": 357,
+   "linhas": 359,
    "dominio": "components/inventory",
    "hooks_locais": [
     "useComparisonStore",
@@ -10572,8 +10587,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/inventory/VariantStockTable.tsx",
@@ -10581,7 +10596,7 @@
     "VariantStockTable"
    ],
    "export_default": "VariantStockTable",
-   "linhas": 817,
+   "linhas": 797,
    "dominio": "components/inventory",
    "hooks_locais": [
     "useRuptureAlerts",
@@ -10882,16 +10897,17 @@
   {
    "arquivo": "src/components/kit-builder/KitComparisonDialog.tsx",
    "exports": [
-    "KitComparisonDialog"
+    "KitComparisonDialog",
+    "KitForComparison"
    ],
    "export_default": null,
-   "linhas": 270,
+   "linhas": 297,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/kit-builder/KitConflictAlerts.tsx",
@@ -11122,7 +11138,7 @@
     "KitSummary"
    ],
    "export_default": null,
-   "linhas": 342,
+   "linhas": 344,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useKitFreightPlan",
@@ -11225,8 +11241,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/kit-builder/SwapItemBanner.tsx",
@@ -11307,7 +11323,7 @@
     "KitCardData"
    ],
    "export_default": null,
-   "linhas": 288,
+   "linhas": 311,
    "dominio": "components/kit-library",
    "hooks_locais": [],
    "tabelas": [],
@@ -11342,6 +11358,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/kit-library/KitCompareBar.tsx",
+   "exports": [
+    "KitCompareBar"
+   ],
+   "export_default": null,
+   "linhas": 55,
+   "dominio": "components/kit-library",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -13811,7 +13841,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -14057,8 +14087,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/products/ProductList.tsx",
@@ -14244,7 +14274,7 @@
     "ProductStickyHeader"
    ],
    "export_default": null,
-   "linhas": 174,
+   "linhas": 180,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [],
@@ -15033,8 +15063,8 @@
     "quotes"
    ],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/quotes/NegotiationMarkupCard.tsx",
@@ -15250,7 +15280,7 @@
     "QuoteBuilderSummaryPricing"
    ],
    "export_default": null,
-   "linhas": 297,
+   "linhas": 304,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -16402,7 +16432,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 139,
+   "usado_por": 140,
    "orfao": false
   },
   {
@@ -17057,7 +17087,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 680,
+   "usado_por": 681,
    "orfao": false
   },
   {
@@ -17844,7 +17874,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 66,
+   "usado_por": 67,
    "orfao": false
   },
   {
@@ -18173,7 +18203,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "orfao": false
   },
   {
@@ -18959,6 +18989,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/admin/DiscountApprovalsPage.tsx",
+   "exports": [
+    "DiscountApprovalsPage"
+   ],
+   "export_default": "DiscountApprovalsPage",
+   "linhas": 38,
+   "dominio": "pages/admin",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/admin/DiscountRequestDetailPage.tsx",
    "exports": [
     "DiscountRequestDetailPage"
@@ -19708,7 +19752,7 @@
     "Index"
    ],
    "export_default": "Index",
-   "linhas": 229,
+   "linhas": 245,
    "dominio": "pages",
    "hooks_locais": [
     "useCatalogState",
@@ -19743,7 +19787,7 @@
     "KitLibraryPage"
    ],
    "export_default": "KitLibraryPage",
-   "linhas": 716,
+   "linhas": 744,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useAuth",
@@ -20568,7 +20612,7 @@
     "ComparePage"
    ],
    "export_default": "ComparePage",
-   "linhas": 439,
+   "linhas": 443,
    "dominio": "pages/products",
    "hooks_locais": [
     "useComparisonShortcuts",
@@ -20745,7 +20789,7 @@
     "ProductDetail"
    ],
    "export_default": "ProductDetail",
-   "linhas": 499,
+   "linhas": 501,
    "dominio": "pages/products",
    "hooks_locais": [
     "useFavoritesStore",
@@ -20818,6 +20862,22 @@
    "linhas": 126,
    "dominio": "pages/products",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/products/seller-carts/SellerCartTabsBar.tsx",
+   "exports": [
+    "SellerCartTabsBar"
+   ],
+   "export_default": null,
+   "linhas": 34,
+   "dominio": "pages/products",
+   "hooks_locais": [
+    "useSellerCartContext"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -20904,6 +20964,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx",
+   "exports": [
+    "QuoteProductionLeadTimeSection"
+   ],
+   "export_default": null,
+   "linhas": 61,
+   "dominio": "pages/quotes",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/quotes/components/QuotesBulkDeleteDialog.tsx",
    "exports": [
     "QuotesBulkDeleteDialog"
@@ -20937,7 +21011,7 @@
     "QuoteBuilderPage"
    ],
    "export_default": "QuoteBuilderPage",
-   "linhas": 832,
+   "linhas": 834,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useNextQuoteNumberPreview",

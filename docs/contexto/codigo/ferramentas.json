@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5366)",
+   "TypeScript (5382)",
    "SQL (3660)",
    "Markdown (1586)",
    "JavaScript (478)",
@@ -5959,6 +5959,7 @@
    "/__visual/quote-items-list-mobile",
    "/__visual/quote-view-order",
    "/*",
+   "/admin/aprovacoes-desconto",
    "/admin/aprovacoes-desconto/:id",
    "/admin/audit-suite",
    "/admin/badges-inteligencia",
