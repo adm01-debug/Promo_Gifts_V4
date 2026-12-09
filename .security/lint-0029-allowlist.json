@@ -104,8 +104,16 @@
       "reason": "Saúde do pipeline medallion (UI dev) — 20261112120300: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; as tabelas subjacentes seguem sem grant para authenticated."
     },
     {
+      "fn": "public.fn_dev_ops_connection_health(_minutes integer)",
+      "reason": "20261209050001: uso de conexões do banco (db_connection_snapshots) para /admin/infra-ops; SECURITY DEFINER de leitura com guarda interna is_dev(auth.uid()) e 42501 para os demais, search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
       "fn": "public.fn_dev_ops_infra_telemetry(_days integer, _top integer)",
       "reason": "E099 (2026-11-29): telemetria de infraestrutura para Dev Ops; SECURITY DEFINER para agregar logs/metricas sem SELECT direto. Guarda interna public.is_dev() e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_dev_supplier_pipeline_health()",
+      "reason": "20261209050002: saúde da raspagem XBZ/Só Marcas para /system/status; SECURITY DEFINER é necessário porque fn_site_pipeline_health e fn_sm_pipeline_health (esta lê vault.decrypted_secrets) são service_role-only; guarda interna is_dev(auth.uid()) com 42501 para os demais, search_path fixo; só devolve presença de segredo, nunca o valor; EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.fn_ema_coverage_stats()",
