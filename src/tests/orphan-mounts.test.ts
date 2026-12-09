@@ -87,3 +87,21 @@ describe('cross-sell do QuickView continua ligado', () => {
     expect(wrapper).toContain('onAdd={onAddToCart');
   });
 });
+describe('tabs ricas dos carrinhos continuam ligadas', () => {
+  it('o workspace de carrinhos monta a barra de tabs', () => {
+    const pagina = ler('src/pages/products/SellerCartsPage.tsx');
+    expect(pagina).toContain("from './seller-carts/SellerCartTabsBar'");
+    expect(pagina).toContain('<SellerCartTabsBar');
+    // O docblock da página prometia "Tabs ricas" — este teste amarra promessa e tela.
+    expect(pagina).toContain('Tabs ricas');
+  });
+
+  it('a barra usa CartTabsRich e navega pela rota do carrinho', () => {
+    const barra = ler('src/pages/products/seller-carts/SellerCartTabsBar.tsx');
+    expect(barra).toContain("from '@/components/cart/CartTabsRich'");
+    expect(barra).toContain('<CartTabsRich');
+    expect(barra).toContain('/carrinhos/');
+    expect(barra).toContain('navigate(');
+  });
+});
+
