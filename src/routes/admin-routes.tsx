@@ -64,6 +64,7 @@ import {
   SystemStatusPage,
   TrendsPage,
   ObservabilityDashboardPage,
+  AdminAlertasPage,
 } from './lazy-pages';
 
 /**
