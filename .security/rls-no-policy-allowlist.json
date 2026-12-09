@@ -97,6 +97,12 @@
       "reason": "Deny-all por desenho: copia de seguranca do material das pecas de kit (ouro e prata) criada pela migration 20261205140100 antes de aplicar fn_kit_material_reconcile. So e lida pelo rollback supabase/rollbacks/20261205140100_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261217140000. So e lida pelo rollback supabase/rollbacks/20261217140000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
     }
   ]
 }
