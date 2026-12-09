@@ -1147,6 +1147,14 @@
       "occurrences": 1,
       "stage": 100,
       "reason": "Despacho dinâmico: `untypedFrom(resolveTable(table))` — resolveTable converte slug para nome de tabela; inventariado na etapa 100 do PLANO_WORKFLOWS_CI_V2."
+    },
+    {
+      "kind": "rpc",
+      "file": "src/hooks/admin/useBackendDiagnostic.ts",
+      "receiver": "untypedRpc",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "Painel /admin/diagnosticos: o nome da funcao nunca vem do usuario, so pode ser um dos 30 literais de src/lib/diagnostics/registry.ts. Todas conferidas em pg_proc em 07/12/2026: existem, nao tem argumento obrigatorio e tem EXECUTE para authenticated; nenhuma escreve (as STABLE por definicao do Postgres, as VOLATILE com o corpo lido, sem INSERT/UPDATE/DELETE/REFRESH) e todas foram executadas em producao com role authenticated sem erro. Nova ocorrencia neste arquivo exige revisao de contrato."
     }
   ]
 }

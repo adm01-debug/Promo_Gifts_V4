@@ -21,6 +21,7 @@ export const DEV_ONLY_ROUTE_PREFIXES = [
   '/admin/prompts-ia',
   '/admin/validade-precos',
   '/admin/rate-limit',
+  '/admin/diagnosticos',
   '/admin/login-attempts',
   '/admin/sessoes',
   '/admin/status',
