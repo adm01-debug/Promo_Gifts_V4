@@ -23,7 +23,7 @@ const num = (v: unknown): number => {
 
 /** Normaliza o JSON {total, success, failed} devolvido pela RPC. */
 export function parseVoiceCommandStats(raw: unknown): VoiceCommandStats {
-  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const r: Record<string, unknown> = raw && typeof raw === 'object' ? { ...raw } : {};
   return { total: num(r.total), success: num(r.success), failed: num(r.failed) };
 }
 

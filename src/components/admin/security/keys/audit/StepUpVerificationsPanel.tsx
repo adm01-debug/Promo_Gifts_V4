@@ -156,7 +156,7 @@ export function StepUpVerificationsPanel() {
           </div>
         ) : isError ? (
           <Alert variant="destructive">
-            <AlertTitle>Não foi possível carregar as verificações</AlertTitle>
+            <AlertTitle>Não foi possível carregar a lista de verificações</AlertTitle>
             <AlertDescription className="flex items-center justify-between gap-3">
               <span>Falha ao consultar o log de step-up.</span>
               <Button size="sm" variant="outline" onClick={() => refetch()}>

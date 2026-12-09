@@ -32,7 +32,10 @@ export function VoiceCommandStatsCard() {
           <ToggleGroup
             type="single"
             value={String(days)}
-            onValueChange={(v) => v && setDays(Number(v) as VoiceStatsWindow)}
+            onValueChange={(v) => {
+              const opt = WINDOW_OPTIONS.find((o) => String(o.value) === v);
+              if (opt) setDays(opt.value);
+            }}
             size="sm"
           >
             {WINDOW_OPTIONS.map((opt) => (

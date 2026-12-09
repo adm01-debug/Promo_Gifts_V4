@@ -107,7 +107,13 @@ export function useStepUpVerifications(
       if (error) throw error;
       const rows = parseStepUpAudit(data);
 
-      const userIds = Array.from(new Set(rows.map((r) => r.user_id).filter(Boolean))) as string[];
+      const userIds = Array.from(
+        new Set(
+          rows
+            .map((r) => r.user_id)
+            .filter((id): id is string => typeof id === 'string' && id !== ''),
+        ),
+      );
       if (userIds.length === 0) return rows;
 
       // Enriquecimento best-effort: sem perfil a linha ainda mostra o user_id.
