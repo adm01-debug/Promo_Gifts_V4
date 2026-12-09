@@ -411,6 +411,18 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
+    path: '/admin/promessas-fornecedor',
+    label: 'Promessas de reposicao do fornecedor',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      "policy 'auth read events' (SELECT para authenticated) em supplier_replenishment_events",
+    category: 'catalog',
+    notes:
+      'le supplier_replenishment_events, variant_supplier_sources, product_variants, products e v_suppliers_public — nenhuma RPC nova, nenhuma escrita.',
+  },
+  {
     path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',

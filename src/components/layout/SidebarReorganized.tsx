@@ -30,6 +30,7 @@ import {
   SlidersHorizontal,
   ClipboardCheck,
   Boxes,
+  CalendarClock,
   PackageX,
   ImagePlus,
   BarChart3,
@@ -439,6 +440,13 @@ const navGroups: NavGroup[] = [
         href: '/admin/embalagens',
         adminOnly: true,
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
+      },
+      {
+        icon: CalendarClock,
+        label: 'Promessas de Reposição',
+        href: '/admin/promessas-fornecedor',
+        adminOnly: true,
+        tooltip: 'Veja se a data de reposição que o fornecedor promete costuma mudar.',
       },
       {
         icon: ShieldCheck,
