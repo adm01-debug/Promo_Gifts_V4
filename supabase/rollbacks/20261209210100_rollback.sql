@@ -1,4 +1,4 @@
--- Rollback: 20261209020001_reprocess_catalogo_guarda_cursor
+-- Rollback: 20261209210100_reprocess_catalogo_guarda_cursor
 -- Volta reprocess_all_automations, reprocess_all_products e reprocess_product_materials às versões do
 -- baseline 20261208120000 (sem guarda, sem cursor, default de fornecedor cravado). Nenhum dado é tocado.
 DROP FUNCTION IF EXISTS public.reprocess_all_automations(integer, uuid, uuid);

@@ -62,6 +62,16 @@ describe('parseReprocessBatch', () => {
     expect(parsed.nextCursor).toBeNull();
   });
 
+  it('conta os erros como produtos vistos para o laço não encerrar lote só de erros', () => {
+    const parsed = parseReprocessBatch('products', [
+      { processed: 0, classified: 0, materials_linked: 0, prices_calculated: 0, errors: 100, next_cursor: 'c9' },
+    ]);
+    expect(parsed.processed).toBe(100);
+    expect(parsed.counters.processed).toBe(0);
+    expect(parsed.counters.errors).toBe(100);
+    expect(parsed.nextCursor).toBe('c9');
+  });
+
   it('recusa resposta fora da forma', () => {
     expect(() => parseReprocessBatch('products', [])).toThrow(/inesperada/);
     expect(() => parseReprocessBatch('products', { x: 1 })).toThrow(/inesperada/);

@@ -1,7 +1,7 @@
 /**
  * useBackfillAttributes — completa cor, capacidade e medidas VAZIAS dos produtos a partir do nome.
  *
- * Chama a RPC `fn_backfill_product_attributes_safe` (migration 20261209020000: só admin, só preenche
+ * Chama a RPC `fn_backfill_product_attributes_safe` (migration 20261209210000: só admin, só preenche
  * campo vazio, paginada por id). Simular (p_dry_run) olha o primeiro lote sem gravar; aplicar percorre
  * os lotes seguindo `next_cursor`, com progresso e botão parar, e ao fim invalida `['catalog-quality']`.
  */
