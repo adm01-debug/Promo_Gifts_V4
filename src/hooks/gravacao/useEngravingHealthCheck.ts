@@ -31,19 +31,21 @@ export interface EngravingHealthCheck {
 
 const STATUS: ReadonlyArray<EngravingHealthStatus> = ['SAUDAVEL', 'DEGRADADO', 'CRITICO'];
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+const isStatus = (v: unknown): v is EngravingHealthStatus => STATUS.some((s) => s === v);
+
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 /** Normaliza o jsonb da RPC (campos ausentes não quebram a tela). */
 export function parseEngravingHealth(raw: unknown): EngravingHealthCheck {
-  const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
-  const status = STATUS.includes(r.status_geral as EngravingHealthStatus)
-    ? (r.status_geral as EngravingHealthStatus)
-    : null;
+  const r: Record<string, unknown> = isRecord(raw) ? raw : {};
+  const status = isStatus(r.status_geral) ? r.status_geral : null;
   if (!status) throw new Error('Resposta inválida do check de saúde da gravação.');
 
   const alertas = Array.isArray(r.alertas)
     ? r.alertas.map((a) => {
-        const x = (typeof a === 'object' && a !== null ? a : {}) as Record<string, unknown>;
+        const x: Record<string, unknown> = isRecord(a) ? a : {};
         return {
           paradoxo: String(x.paradoxo ?? ''),
           severidade: String(x.severidade ?? ''),
@@ -54,12 +56,10 @@ export function parseEngravingHealth(raw: unknown): EngravingHealthCheck {
       })
     : [];
 
-  const rpc = (
-    typeof r.funcoes_rpc === 'object' && r.funcoes_rpc !== null ? r.funcoes_rpc : {}
-  ) as Record<string, unknown>;
+  const rpc: Record<string, unknown> = isRecord(r.funcoes_rpc) ? r.funcoes_rpc : {};
   const funcoes_rpc = Object.fromEntries(Object.entries(rpc).map(([k, v]) => [k, v === true]));
 
-  const c = r.cobertura as Record<string, unknown> | undefined;
+  const c = isRecord(r.cobertura) ? r.cobertura : null;
   return {
     status_geral: status,
     timestamp: typeof r.timestamp === 'string' ? r.timestamp : null,
@@ -87,16 +87,14 @@ export function useEngravingHealthCheck(enabled = true) {
     queryFn: async (): Promise<EngravingHealthCheck> => {
       const { data, error } = await untypedRpc('admin_health_check_gravacao');
       if (error) {
-        const e = new Error(error.message || 'Falha ao consultar a saúde da gravação') as Error & {
-          code?: string;
-        };
-        e.code = error.code;
-        throw e;
+        throw Object.assign(new Error(error.message || 'Falha ao consultar a saúde da gravação'), {
+          code: error.code,
+        });
       }
       return parseEngravingHealth(data);
     },
   });
 
-  const code = (query.error as (Error & { code?: string }) | null)?.code;
+  const code = isRecord(query.error) ? query.error.code : undefined;
   return { ...query, permissionDenied: code === '42501' };
 }

@@ -1,5 +1,29 @@
+import { Ban } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { useCancelQuote } from '@/hooks/quotes/useQuoteLifecycle';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { canCancelQuoteStatus, useCancelQuote } from '@/hooks/quotes/useQuoteLifecycle';
+
+/** Item "Cancelar orçamento" do menu de ações; some quando o status não permite. */
+export function QuoteCancelMenuItem({
+  status,
+  onRequest,
+}: {
+  status: string | null | undefined;
+  onRequest: () => void;
+}) {
+  if (!canCancelQuoteStatus(status)) return null;
+  return (
+    <DropdownMenuItem
+      onSelect={(e) => {
+        e.preventDefault();
+        onRequest();
+      }}
+      data-testid="quote-actions-cancel"
+    >
+      <Ban className="mr-2 h-4 w-4" /> Cancelar orçamento
+    </DropdownMenuItem>
+  );
+}
 
 interface QuoteCancelDialogProps {
   quoteId: string | undefined;
