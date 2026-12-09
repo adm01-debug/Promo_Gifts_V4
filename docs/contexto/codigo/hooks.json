@@ -13241,7 +13241,7 @@
     "useCustomizationPriceCalculator",
     "useCustomizationPriceReactive"
    ],
-   "linhas": 191,
+   "linhas": 202,
    "dominio": "hooks/simulation",
    "tabelas": [],
    "rpcs": [],
@@ -13292,7 +13292,7 @@
     "useCustomizationPriceV2",
     "useProductPrintAreasV2"
    ],
-   "linhas": 379,
+   "linhas": 381,
    "dominio": "hooks/simulation",
    "tabelas": [],
    "rpcs": [],

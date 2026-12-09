@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1315,
+ "total": 1316,
  "orfaos": 150,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -13401,7 +13401,7 @@
     "ConfigurationPanelV6"
    ],
    "export_default": null,
-   "linhas": 550,
+   "linhas": 539,
    "dominio": "components/products",
    "hooks_locais": [
     "useCustomizationCollapsePrefs",
@@ -13445,12 +13445,26 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/products/customization/PriceStatusNotices.tsx",
+   "exports": [
+    "PriceStatusNotices"
+   ],
+   "export_default": null,
+   "linhas": 75,
+   "dominio": "components/products",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/products/customization/TechniqueCard.tsx",
    "exports": [
     "TechniqueCard"
    ],
    "export_default": null,
-   "linhas": 100,
+   "linhas": 108,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [],

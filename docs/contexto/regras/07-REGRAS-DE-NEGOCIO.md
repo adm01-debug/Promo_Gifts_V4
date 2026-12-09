@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7c163d3fb8` · branch `main` · 2026-12-09 02:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `503ac0f2f2` · branch `main` · 2026-12-09 03:59 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4061,6 +4061,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   quickViewPriceFormatter.format(price);
   ```
+- **PriceStatusNotices({ loading, error, aConfirmar, hasPrice, faltaDimensao, }: PriceStatusNoticesProps)** — `src/components/products/customization/PriceStatusNotices.tsx`
+  ```
+  if (loading) { return ( <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-[12px] text-muted-foreground"> <Loader2 className="h-3.5 w-3.5 animate-spin" /> Calculando preço... </div> ); } if (aConfirmar) { return ( <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-[12px] text-foreground" data-testid="customization-a-confirmar" aria-live="polite" > <Info className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden /> {M …
+  ```
 - **PriceTiersTable({ tiers, isLoading, compact = false, formatPrice, }: PriceTiersTableProps)** — `src/components/products/inline-price/PriceTiersTable.tsx`
   ```
   if (isLoading) { return ( <div className="flex items-center justify-center py-8"> <Loader2 className={cn('animate-spin text-primary', compact ? 'h-5 w-5' : 'h-6 w-6')} /> <span className="ml-2 text-sm text-muted-foreground">Carregando preços...</span> </div> ); } if (tiers.length === 0) { return ( <div className={cn('text-center text-muted-foreground', compact ? 'py-8 text-sm' : 'py-8')}> Nenhuma tabela de preços disponível </div> ); } return ( <table className="w-full text-sm"> <thead className …
@@ -6028,7 +6032,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `AUTO_SAVE_DELAY` | `2000` | `src/hooks/mockup/useMockupDraft.ts` |
 | `LOGO_UPLOAD_ERROR` | `'Não foi possível salvar a logo no rascunho'` | `src/hooks/mockup/useMockupDraft.ts` |
 | `MS_PER_DAY` | `1000` | `src/hooks/products/novelty-core.ts` |
-| … +477 linhas — lista completa em `context.json` | | |
+| … +478 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6944,7 +6948,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24724 testes em 2468 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24736 testes em 2469 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7214,6 +7218,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useProducts.test.ts` | 21 | findKnownHex · finds exact match · is case insensitive · handles accents (NFD normalization) … |
 | `tests/hooks/useTechniquePricing.test.ts` | 21 | filterMatchingTables · filters by table_code match · filters by fullcode match · filters case-insensitively … |
 | `tests/hooks/freight/useShippingBoxes.test.ts` | 21 | useShippingBoxes · por padrão lê só as ativas e devolve linhas e caixas do motor · includeInactive traz as inativas nas linhas, mas o motor só recebe ativa e mapeável · caixa excluída que chegue na lista não vai para o motor … |
+| `tests/lib/personalization/adapters/price-response.adapter.test.ts` | 21 | detectPriceSchema · detecta v5.9 nested · detecta v6.x flat · detecta v7-new … |
 | `tests/pages/quote-view/root-quote-helpers.test.ts` | 21 | %s root quote synchronization · accepts the actual Edge success envelope using ok · retains both explicit success envelopes: %j · never treats failure/nonboolean envelopes as success: %j … |
 | `tests/scripts/check-anon-write-grants.test.mjs` | 21 | loadAllowlist · devolve grants=[] quando o arquivo não existe · lê grants de um arquivo válido · tolera arquivo sem campo grants (array vazio) … |
 | `tests/scripts/gates-hardening-regressions.test.mjs` | 21 | check-generated-files-protected · redução real ≥20% num arquivo gerado reprova (100 → 50 linhas) · redução pequena (<20%) passa · GITHUB_BASE_SHA com opção do git ( … |
@@ -7247,8 +7252,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
-| `tests/hooks/useLegacyLintMemoContracts.test.tsx` | 20 | ROOT search context, ranking and actual history · prefers explicit products and places exact SKU first without duplicate matches · uses context products for an empty explicit source and reacts to new context data · handles missing provider and short queries without leaking suggestions … |
-| … +2168 linhas — lista completa em `context.json` | | |
+| … +2169 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

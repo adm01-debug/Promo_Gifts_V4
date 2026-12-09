@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2805,
+ "total": 2806,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2027
+  "unit": 2028
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 842
+   "arquivos": 843
   },
   {
    "padrao": "e2e/",
@@ -7390,6 +7390,16 @@
    "casos": 6
   },
   {
+   "arquivo": "src/components/products/customization/__tests__/ConfigurationPanelV6.a-confirmar.test.tsx",
+   "tipo": "unit",
+   "linhas": 126,
+   "testa": [
+    "src/components/products/customization/ConfigurationPanelV6.tsx",
+    "src/types/customization.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/components/products/customization/__tests__/ConfigurationPanelV6.collapse.test.tsx",
    "tipo": "unit",
    "linhas": 267,
@@ -7431,12 +7441,12 @@
   {
    "arquivo": "src/components/products/customization/__tests__/LocationPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 431,
+   "linhas": 463,
    "testa": [
     "src/components/products/customization/LocationPanel.tsx",
     "src/types/customization.ts"
    ],
-   "casos": 13
+   "casos": 14
   },
   {
    "arquivo": "src/components/products/customization/__tests__/LocationPanelAdvanced.test.tsx",
@@ -19052,12 +19062,12 @@
   {
    "arquivo": "tests/hooks/useCustomizationPriceReactive.functional.test.ts",
    "tipo": "unit",
-   "linhas": 117,
+   "linhas": 148,
    "testa": [
     "src/hooks/simulation/useCustomizationPrice.ts",
     "src/lib/external-rpc.ts"
    ],
-   "casos": 5
+   "casos": 7
   },
   {
    "arquivo": "tests/hooks/useCustomKitPersistence.account.test.tsx",
@@ -20684,20 +20694,20 @@
   {
    "arquivo": "tests/lib/personalization/adapters/customization-options.adapter.test.ts",
    "tipo": "unit",
-   "linhas": 105,
+   "linhas": 131,
    "testa": [
     "src/lib/personalization/adapters/index.ts"
    ],
-   "casos": 4
+   "casos": 6
   },
   {
    "arquivo": "tests/lib/personalization/adapters/price-response.adapter.test.ts",
    "tipo": "unit",
-   "linhas": 223,
+   "linhas": 244,
    "testa": [
     "src/lib/personalization/adapters/index.ts"
    ],
-   "casos": 13
+   "casos": 15
   },
   {
    "arquivo": "tests/lib/personalization/adapters/raw-row.adapter.test.ts",
@@ -24440,7 +24450,7 @@
   "src/components/products/StockFreshnessBadge.tsx": 1,
   "src/components/products/StockHistoryChart.tsx": 1,
   "src/components/products/ZoomableGallery.tsx": 1,
-  "src/components/products/customization/ConfigurationPanelV6.tsx": 4,
+  "src/components/products/customization/ConfigurationPanelV6.tsx": 5,
   "src/components/products/customization/LocationPanel.tsx": 3,
   "src/components/products/gallery/PromoFlixPlayer.tsx": 1,
   "src/components/products/inline-price/QuantityCalculator.tsx": 1,
@@ -25092,7 +25102,7 @@
   "src/stores/voiceFilterBridge.ts": 3,
   "src/types/advancedFilters.ts": 1,
   "src/types/crm.ts": 2,
-  "src/types/customization.ts": 6,
+  "src/types/customization.ts": 7,
   "src/types/domain/simulator-wizard.ts": 2,
   "src/types/external-db.ts": 2,
   "src/types/gravacao.ts": 3,

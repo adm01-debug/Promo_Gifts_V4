@@ -8775,6 +8775,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/products/customization/ConfigurationPanelV6.tsx": [
+   "src/components/products/customization/PriceStatusNotices.tsx",
    "src/components/ui/ConfirmDialog.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
@@ -8802,6 +8803,9 @@
    "src/components/ui/button.tsx",
    "src/components/ui/skeleton.tsx",
    "src/lib/utils.ts",
+   "src/types/customization.ts"
+  ],
+  "src/components/products/customization/PriceStatusNotices.tsx": [
    "src/types/customization.ts"
   ],
   "src/components/products/customization/TechniqueCard.tsx": [

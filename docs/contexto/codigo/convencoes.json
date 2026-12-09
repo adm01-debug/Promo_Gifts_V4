@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1005)",
+   "src/components (1006)",
    "src/pages (191)",
    "recovery/src-legacy (100)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (842)",
+   "co-localizado (__tests__) (843)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1315)"
+  ".tsx (1316)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Técnica sem preço aparece como 'a confirmar com a produção' (#4470)",
    "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)",
    "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)",
    "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)",
-   "fix(carrinho): impede gerar orcamento com produto descontinuado (#4636)"
+   "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

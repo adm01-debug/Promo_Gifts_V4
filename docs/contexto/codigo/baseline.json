@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7c163d3fb8384419abc7019fd490a565a8163b95",
+  "commit": "503ac0f2f20113b053cccf286451b614f126fa9a",
   "branch": "main",
-  "data_commit": "2026-12-09T01:26:23Z",
+  "data_commit": "2026-12-09T03:35:14Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "503ac0f",
+    "data": "2026-12-09",
+    "assunto": "Técnica sem preço aparece como 'a confirmar com a produção' (#4470)"
+   },
    {
     "sha": "7c163d3",
     "data": "2026-12-09",
@@ -126,14 +131,9 @@
     "sha": "2c03faf",
     "data": "2026-12-06",
     "assunto": "feat(admin): tela de produtos ativos sem foto (#4495)"
-   },
-   {
-    "sha": "d15da98",
-    "data": "2026-12-06",
-    "assunto": "feat(admin): tela de produtos descontinuados (#4489)"
    }
   ],
-  "arquivos_mudados_7d": 416,
+  "arquivos_mudados_7d": 431,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 160
+    "mudancas": 165
    },
    {
     "pasta": "src/hooks/products",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11688,
-  "arquivos_codigo": 5853,
-  "linhas_codigo": 1108699,
+  "arquivos_total": 11692,
+  "arquivos_codigo": 5855,
+  "linhas_codigo": 1109031,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 78,
   "modulos": 175,
-  "componentes": 1315,
+  "componentes": 1316,
   "hooks": 667,
   "edge_functions": 112,
   "tabelas": 539,
-  "migrations": 3200,
+  "migrations": 3201,
   "cron_jobs": 124,
-  "testes": 2805,
+  "testes": 2806,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1585
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1531,
-   "linhas": 299133
+   "arquivos": 1533,
+   "linhas": 299363
   },
   "src/config": {
    "arquivos": 1,
@@ -2004,7 +2004,7 @@
   },
   "src/hooks": {
    "arquivos": 551,
-   "linhas": 99050
+   "linhas": 99063
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2012,7 +2012,7 @@
   },
   "src/lib": {
    "arquivos": 456,
-   "linhas": 71715
+   "linhas": 71718
   },
   "src/logic": {
    "arquivos": 4,
@@ -2048,7 +2048,7 @@
   },
   "src/types": {
    "arquivos": 26,
-   "linhas": 4467
+   "linhas": 4475
   },
   "src/utils": {
    "arquivos": 64,
@@ -2184,7 +2184,7 @@
   },
   "tests/hooks": {
    "arquivos": 172,
-   "linhas": 28151
+   "linhas": 28182
   },
   "tests/integration": {
    "arquivos": 11,
@@ -2196,7 +2196,7 @@
   },
   "tests/lib": {
    "arquivos": 69,
-   "linhas": 9910
+   "linhas": 9957
   },
   "tests/magazine": {
    "arquivos": 18,
