@@ -45,6 +45,11 @@ const ProductVisualSearchPanel = lazyWithRetry(() =>
     default: m.ProductVisualSearchPanel,
   })),
 );
+const SupplierPropertyMappingsCard = lazyWithRetry(() =>
+  import('@/components/admin/products/SupplierPropertyMappingsCard').then((m) => ({
+    default: m.SupplierPropertyMappingsCard,
+  })),
+);
 const CatalogQualityPanel = lazyWithRetry(() =>
   import('@/components/admin/products/CatalogQualityPanel').then((m) => ({
     default: m.CatalogQualityPanel,
@@ -231,7 +236,10 @@ export default function AdminCadastrosPage() {
 
           <TabsContent value="qualidade">
             <Suspense fallback={<TabFallback />}>
-              <CatalogQualityPanel />
+              <div className="space-y-4">
+                <CatalogQualityPanel />
+                <SupplierPropertyMappingsCard />
+              </div>
             </Suspense>
           </TabsContent>
 

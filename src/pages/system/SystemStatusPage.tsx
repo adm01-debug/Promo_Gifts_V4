@@ -24,7 +24,11 @@ import {
   Fingerprint,
 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { ImageCoverageTrendCard } from '@/components/system/ImageCoverageTrendCard';
+import { ImageQualityCard, VideoHealthCard } from '@/components/system/MediaHealthCard';
 import { MedallionPipelineCard } from '@/components/system/MedallionPipelineCard';
+import { PipelineHealthHistoryCard } from '@/components/system/PipelineHealthHistoryCard';
+import { PipelineKnownIssuesCard } from '@/components/system/PipelineKnownIssuesCard';
 import { cn } from '@/lib/utils';
 
 interface StatusItem {
@@ -564,6 +568,15 @@ export default function SystemStatusPage() {
 
         {/* Pipeline Medallion (Bronze → Prata → Ouro) */}
         <MedallionPipelineCard />
+        <PipelineHealthHistoryCard />
+        <PipelineKnownIssuesCard />
+
+        {/* Saúde da mídia do catálogo (imagens e vídeos) */}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ImageQualityCard />
+          <VideoHealthCard />
+        </div>
+        <ImageCoverageTrendCard />
 
         {/* CRM External Tables Health */}
         <Card>
