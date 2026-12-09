@@ -1,7 +1,6 @@
 import { Route } from 'react-router-dom';
 import {
   OrderViewPage,
-  FollowUpsPage,
   QuoteBuilderPage,
   QuoteTemplatesPage,
   QuoteViewPage,
@@ -25,7 +24,6 @@ export const quoteRoutes = (
     <Route path="/orcamentos/dashboard" element={<QuotesDashboardPage />} />
     <Route path="/orcamentos/lista" element={<QuotesListPage />} />
     <Route path="/orcamentos/kanban" element={<QuotesKanbanPage />} />
-    <Route path="/orcamentos/follow-ups" element={<FollowUpsPage />} />
     <Route path="/orcamentos/templates" element={<QuoteTemplatesPage />} />
 
     <Route path="/orcamentos/novo" element={<QuoteBuilderPage />} />

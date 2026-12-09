@@ -13,7 +13,6 @@ import { formatCurrency } from '@/lib/format';
 const ORDER_STATUS_LABEL: Record<string, string> = {
   pending: 'Pendente',
   confirmed: 'Confirmado',
-  processing: 'Em processamento',
   in_production: 'Em produção',
   shipped: 'Enviado',
   delivered: 'Entregue',

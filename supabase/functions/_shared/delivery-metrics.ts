@@ -39,11 +39,6 @@ export function endpointHost(url: string): string {
   }
 }
 
-/** Mensagens de erro do fetch trazem a URL inteira (path/query podem ter token): fica só o host. */
-export function redactUrls(text: string): string {
-  return text.replace(/https?:\/\/[^\s)"'<>]+/gi, (u) => endpointHost(u));
-}
-
 export async function recordDeliveryMetric(
   client: MetricsClient,
   metric: DeliveryMetric,
@@ -60,9 +55,7 @@ export async function recordDeliveryMetric(
       attempt: metric.attempt ?? 1,
       success: metric.success,
       error_class: metric.error_class ?? null,
-      error_message: metric.error_message
-        ? redactUrls(metric.error_message).slice(0, MAX_ERROR_MESSAGE)
-        : null,
+      error_message: metric.error_message ? metric.error_message.slice(0, MAX_ERROR_MESSAGE) : null,
       payload_bytes: metric.payload_bytes ?? null,
       metadata: {},
     });

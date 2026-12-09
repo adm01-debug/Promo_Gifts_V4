@@ -1,6 +1,6 @@
 // supabase/functions/_shared/delivery-metrics.test.ts
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { endpointHost, recordDeliveryMetric, redactUrls, type MetricsClient } from "./delivery-metrics.ts";
+import { endpointHost, recordDeliveryMetric, type MetricsClient } from "./delivery-metrics.ts";
 
 function fakeClient(result: { error: { message: string } | null } | Error) {
   const rows: Array<{ table: string; row: Record<string, unknown> }> = [];
@@ -58,21 +58,4 @@ Deno.test("engole exceção do cliente (nunca lança)", async () => {
 Deno.test("endpointHost devolve só o host (sem path/query com token)", () => {
   assertEquals(endpointHost("https://hooks.exemplo.com/T000/B000/segredo?token=abc"), "hooks.exemplo.com");
   assertEquals(endpointHost("não é url"), "invalid-url");
-});
-
-Deno.test("redactUrls troca a URL do erro de fetch pelo host (sem token no path/query)", () => {
-  assertEquals(
-    redactUrls("error sending request for url (https://hooks.exemplo.com/T0/B0/segredo?token=abc): dns error"),
-    "error sending request for url (hooks.exemplo.com): dns error",
-  );
-  assertEquals(redactUrls("HTTP 502"), "HTTP 502");
-});
-
-Deno.test("recordDeliveryMetric não grava URL com token em error_message", async () => {
-  const { client, rows } = fakeClient({ error: null });
-  await recordDeliveryMetric(client, {
-    request_id: "req-12345678", direction: "outbound", source: "webhook-dispatcher", success: false,
-    error_message: "error sending request for url (https://h.exemplo.com/p?token=abc)",
-  });
-  assertEquals(rows[0].row.error_message, "error sending request for url (h.exemplo.com)");
 });
