@@ -40,7 +40,7 @@ interface ConversionFunnelProps {
 }
 
 interface FunnelStage {
-  key: string;
+  key: FunnelStageKey;
   label: string;
   icon: typeof Search;
   count: number;
@@ -76,7 +76,8 @@ const STAGE_STYLES = {
 } as const;
 
 /** Texto da taxa de cada etapa: a base da conversão muda por etapa (ver a RPC). */
-const CONVERSION_LABEL: Record<Exclude<FunnelStageKey, 'searches'>, (pct: string) => string> = {
+const CONVERSION_LABEL: Record<FunnelStageKey, ((pct: string) => string) | null> = {
+  searches: null,
   views: (pct) => `${pct}% de visualizações por busca`,
   quotes: (pct) => `${pct}% de orçamentos por produto visto`,
   orders: (pct) => `${pct}% dos orçamentos viraram pedido`,
@@ -216,11 +217,10 @@ export function ConversionFunnel({ days }: ConversionFunnelProps) {
             {stages.map((stage, index) => {
               const widthPercent = maxCount > 0 ? Math.max((stage.count / maxCount) * 100, 8) : 8;
               const Icon = stage.icon;
+              const labelFor = CONVERSION_LABEL[stage.key];
               const conversionLabel =
-                index > 0 && stage.conversionFromPrev !== null
-                  ? CONVERSION_LABEL[stage.key as Exclude<FunnelStageKey, 'searches'>](
-                      formatPct(stage.conversionFromPrev),
-                    )
+                index > 0 && stage.conversionFromPrev !== null && labelFor
+                  ? labelFor(formatPct(stage.conversionFromPrev))
                   : '—';
 
               return (
