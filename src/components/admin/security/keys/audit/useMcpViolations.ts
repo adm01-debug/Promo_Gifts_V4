@@ -69,6 +69,10 @@ export function isValidUserId(value: string): boolean {
   return UUID_RE.test(value.trim());
 }
 
+export function isViolationPeriod(value: string): value is ViolationPeriod {
+  return value === 'all' || value in PERIOD_MS;
+}
+
 export function periodStart(period: ViolationPeriod, now: number = Date.now()): string | null {
   if (period === 'all') return null;
   return new Date(now - PERIOD_MS[period]).toISOString();
@@ -123,7 +127,7 @@ async function fetchViolationsPage(filters: ViolationFilters): Promise<Violation
   const { data, error, count } = await q;
   if (error) throw error;
 
-  const raw = (data ?? []) as unknown as RawViolation[];
+  const raw: RawViolation[] = data ?? [];
   const userIds = [...new Set(raw.map((r) => r.user_id).filter((v): v is string => !!v))];
   const keyIds = [...new Set(raw.map((r) => r.target_key_id).filter((v): v is string => !!v))];
 
@@ -140,18 +144,14 @@ async function fetchViolationsPage(filters: ViolationFilters): Promise<Violation
   if (profilesRes.error) {
     logger.warn('[useMcpViolations] e-mails dos usuários indisponíveis:', profilesRes.error);
   } else {
-    for (const p of (profilesRes.data ?? []) as Array<{ user_id: string; email: string | null }>) {
-      if (p.email) emails.set(p.user_id, p.email);
+    for (const p of profilesRes.data ?? []) {
+      if (p.user_id && p.email) emails.set(p.user_id, p.email);
     }
   }
   if (keysRes.error) {
     logger.warn('[useMcpViolations] nomes das chaves indisponíveis:', keysRes.error);
   } else {
-    for (const k of (keysRes.data ?? []) as Array<{
-      id: string;
-      name: string | null;
-      key_prefix: string | null;
-    }>) {
+    for (const k of keysRes.data ?? []) {
       keys.set(k.id, { name: k.name, prefix: k.key_prefix });
     }
   }
@@ -176,7 +176,7 @@ async function fetchViolationsSummary(): Promise<ViolationsSummary> {
     .order('created_at', { ascending: false })
     .limit(5000);
   if (error) throw error;
-  return summarizeViolations((data ?? []) as Array<{ reason: string; ip_address: string | null }>);
+  return summarizeViolations(data ?? []);
 }
 
 export function useMcpViolations(filters: ViolationFilters) {

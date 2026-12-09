@@ -29,11 +29,11 @@ export function parseFullScopeGrants(data: unknown): RawGrant[] {
   if (!Array.isArray(data)) return [];
   return data
     .filter(
-      (g): g is Record<string, unknown> =>
-        !!g && typeof g === 'object' && typeof (g as { user_id?: unknown }).user_id === 'string',
+      (g): g is Record<string, unknown> & { user_id: string } =>
+        !!g && typeof g === 'object' && 'user_id' in g && typeof g.user_id === 'string',
     )
     .map((g) => ({
-      user_id: g.user_id as string,
+      user_id: g.user_id,
       granted_by: typeof g.granted_by === 'string' ? g.granted_by : null,
       granted_at: typeof g.granted_at === 'string' ? g.granted_at : '',
       reason: typeof g.reason === 'string' ? g.reason : null,
@@ -65,8 +65,8 @@ export function useFullScopeGrants(enabled: boolean) {
         if (profErr) {
           logger.warn('[useFullScopeGrants] e-mails indisponíveis:', profErr);
         } else {
-          for (const p of (profiles ?? []) as Array<{ user_id: string; email: string | null }>) {
-            if (p.email) emails.set(p.user_id, p.email);
+          for (const p of profiles ?? []) {
+            if (p.user_id && p.email) emails.set(p.user_id, p.email);
           }
         }
       }
