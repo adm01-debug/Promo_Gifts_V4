@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { XbzStagingCard } from '@/components/admin/XbzStagingCard';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { cn } from '@/lib/utils';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
@@ -282,6 +283,8 @@ export default function AdminCloudflareImagesPage() {
             </Card>
           ))}
         </div>
+
+        <XbzStagingCard />
 
         {/* Progress bar */}
         {stats.total > 0 && (
