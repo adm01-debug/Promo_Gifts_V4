@@ -1,4 +1,4 @@
--- Rollback: 20261209160000_fn_admin_discover_packagings
+-- Rollback: 20261209163000_fn_admin_discover_packagings
 -- Remove o wrapper admin e devolve o EXECUTE de anon/PUBLIC nas funcoes de embalagem
 -- (estado anterior: anon em todas; PUBLIC em fn_auto_discover_all_compatible_packagings e
 -- fn_find_compatible_packagings). Nenhum dado e tocado.

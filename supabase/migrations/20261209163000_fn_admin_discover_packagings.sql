@@ -1,7 +1,7 @@
--- Migration: 20261209160000_fn_admin_discover_packagings
+-- Migration: 20261209163000_fn_admin_discover_packagings
 -- Ferramentas de embalagem do admin: recalcular compatibilidade produto x caixa pela tela.
 --
--- Rollback: supabase/rollbacks/20261209160000_rollback.sql
+-- Rollback: supabase/rollbacks/20261209163000_rollback.sql
 -- (DROP FUNCTION public.fn_admin_discover_packagings(text,text,boolean) e devolve o EXECUTE de
 -- anon/PUBLIC nas 4 funcoes de embalagem; nenhum dado e tocado.)
 --
