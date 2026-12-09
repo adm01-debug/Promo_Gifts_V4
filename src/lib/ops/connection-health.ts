@@ -25,7 +25,7 @@ export interface ConnectionHealth {
   snapshots: ConnectionSnapshot[];
 }
 
-/** Mesmos cortes de v_connection_health: < 50 ok, 50–75 atenção, >= 75 crítico. */
+/** Cortes do card: < 50 ok, 50–75 atenção, >= 75 crítico (a view v_connection_health usa 50/75/90). */
 export const CONN_WARN_PCT = 50;
 export const CONN_CRITICAL_PCT = 75;
 

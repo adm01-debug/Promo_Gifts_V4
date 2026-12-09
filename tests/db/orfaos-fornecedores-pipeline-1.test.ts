@@ -3,19 +3,19 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
- * Contrato das migrations 20261209050000..3 (órfãos fornecedores-pipeline-1):
+ * Contrato das migrations 20261209050001..4 (órfãos fornecedores-pipeline-1):
  * gatilhos religados, RPCs dev-gated e escrita admin do de-para de propriedades.
  * Lê o SQL do repo (não toca o banco).
  */
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const MIG = (nome: string) => readFileSync(path.join(ROOT, 'supabase/migrations', nome), 'utf8');
 
-const GATILHOS = '20261209050000_religa_gatilhos_conexoes.sql';
+const GATILHOS = '20261209050004_religa_gatilhos_conexoes.sql';
 const CONEXOES = '20261209050001_fn_dev_ops_connection_health.sql';
 const PIPELINE = '20261209050002_fn_dev_supplier_pipeline_health.sql';
 const MAPEAMENTO = '20261209050003_supplier_property_mappings_escrita_admin.sql';
 
-describe('gatilhos de conexões religados (20261209050000)', () => {
+describe('gatilhos de conexões religados (20261209050004)', () => {
   const sql = MIG(GATILHOS);
 
   it('cria o gatilho de sincronização em integration_credentials para INSERT/UPDATE/DELETE', () => {
@@ -87,7 +87,7 @@ describe('escrita admin do de-para de propriedades (20261209050003)', () => {
 });
 
 describe('todas as migrations do lote têm rollback', () => {
-  it.each(['050000', '050001', '050002', '050003'])('20261209%s', (sufixo) => {
+  it.each(['050001', '050002', '050003', '050004'])('20261209%s', (sufixo) => {
     const versao = `20261209${sufixo}`;
     expect(existsSync(path.join(ROOT, 'supabase/rollbacks', `${versao}_rollback.sql`))).toBe(true);
   });
