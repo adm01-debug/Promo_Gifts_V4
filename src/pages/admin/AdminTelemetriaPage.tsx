@@ -95,11 +95,6 @@ const AppHealthDashboard = lazy(() =>
     default: m.AppHealthDashboard,
   })),
 );
-const VoiceCommandStatsCard = lazy(() =>
-  import('@/components/admin/telemetry/VoiceCommandStatsCard').then((m) => ({
-    default: m.VoiceCommandStatsCard,
-  })),
-);
 const LiveSurfacesSection = lazy(() =>
   import('@/components/admin/telemetry/LiveSurfacesSection').then((m) => ({
     default: m.LiveSurfacesSection,
@@ -230,13 +225,6 @@ export default function AdminTelemetriaPage() {
         <SectionErrorBoundary section="telemetry.AppHealthDashboard" label="saúde da aplicação">
           <Suspense fallback={<CardSkeleton height={520} label="Carregando saúde da aplicação" />}>
             <AppHealthDashboard />
-          </Suspense>
-        </SectionErrorBoundary>
-
-        {/* Comandos de voz — agregado de voice_command_logs (get_voice_command_stats) */}
-        <SectionErrorBoundary section="telemetry.VoiceCommandStatsCard" label="comandos de voz">
-          <Suspense fallback={<CardSkeleton height={160} label="Carregando comandos de voz" />}>
-            <VoiceCommandStatsCard />
           </Suspense>
         </SectionErrorBoundary>
 
