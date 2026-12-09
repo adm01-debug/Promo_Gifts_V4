@@ -343,6 +343,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
+    path: '/admin/seo-catalogo',
+    label: 'SEO do catálogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_seo_*)',
+    notes:
+      'Le vw_seo_dashboard / vw_products_seo_status via RPC SECURITY DEFINER; as views nao tem SELECT para authenticated.',
+    category: 'catalog',
+  },
+  {
     path: '/admin/telemetria',
     label: 'Telemetria',
     guard: 'DevRoute',
