@@ -18,10 +18,6 @@
 --     com category_id/main_category_id, ou Prata com origem 'humano') NUNCA muda de categoria. O que exigir escolha humana
 --     (Outros sem destino no de-para, categoria inativa sem substituta final, trava de pessoa) NAO e decidido: vai para
 --     produtos_categoria_pendencias (so admin le).
---     Decisao do dono (09/12, caso SKU 53569): vinculo SECUNDARIO (is_primary = false) em categoria inativa e sem
---     substituta e arquivado (copiado para product_category_assignments_arquivo e so entao removido da PCA), MESMO
---     quando a categoria principal do produto esta travada por pessoa. A principal, o category_id e o locked_fields
---     nunca mudam. A pendencia desse caso fica registrada como resolvida (resolvido_em preenchido), nao apagada.
 -- Nada de produto e apagado: o que sai de um lugar vai para tabela de copia/arquivo; o rollback devolve tudo.
 
 -- ════════ (A) fallback de categoria por nome so devolve categoria ativa ════════
@@ -267,7 +263,7 @@ DECLARE
   v_dest   uuid;
   v_novo   uuid;
   v_dup    boolean;
-  n_cat int := 0; n_cat_dep int := 0; n_cat_sub int := 0; n_pca_mov int := 0; n_pca_arq int := 0; n_sec_sem_subst int := 0; n_prim int := 0; n_prim_novo int := 0;
+  n_cat int := 0; n_cat_dep int := 0; n_cat_sub int := 0; n_pca_mov int := 0; n_pca_arq int := 0; n_prim int := 0; n_prim_novo int := 0;
   n_pend int;
 BEGIN
   -- escrita automática: não cria trava de edição humana em locked_fields
@@ -409,31 +405,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- ── C2: vínculo SECUNDÁRIO em categoria inativa e sem substituta final ─────────────────────────────
-  -- Decisão do dono (09/12): vai para o arquivo (copia e só então sai da PCA), mesmo com a principal travada por pessoa.
-  -- Só is_primary = false: a principal, o category_id, o main_category_id e o locked_fields do produto não são tocados.
-  -- O caso fica registrado em produtos_categoria_pendencias já resolvido (resolvido_em), para ter o histórico.
-  FOR r IN
-    SELECT a.id, a.product_id, a.category_id, a.is_primary, a.display_order, a.created_at
-      FROM public.product_category_assignments a
-      JOIN public.products p ON p.id = a.product_id AND p.is_active AND NOT p.is_deleted
-     WHERE NOT a.is_primary
-       AND NOT EXISTS (SELECT 1 FROM _f4a_ok o WHERE o.id = a.category_id)
-       AND NOT EXISTS (SELECT 1 FROM _f4a_subst s WHERE s.origem = a.category_id)
-  LOOP
-    INSERT INTO public.product_category_assignments_arquivo (id, product_id, category_id, is_primary, display_order, created_at, motivo)
-    VALUES (r.id, r.product_id, r.category_id, r.is_primary, r.display_order, r.created_at,
-            'F4a: vinculo secundario em categoria inativa sem substituta (decisao do dono)');
-    DELETE FROM public.product_category_assignments a
-     WHERE a.id = r.id AND NOT a.is_primary
-       AND EXISTS (SELECT 1 FROM public.product_category_assignments_arquivo x WHERE x.id = r.id);
-    INSERT INTO public.produtos_categoria_pendencias (product_id, motivo, categoria_atual_id, categoria_sugerida_id, detalhe, resolvido_em)
-    VALUES (r.product_id, 'vinculo_em_categoria_inativa_travado', r.category_id, NULL,
-            'resolvida pela F4a: vinculo secundario em categoria inativa sem substituta arquivado em product_category_assignments_arquivo (decisao do dono, 09/12); a categoria principal nao mudou',
-            now());
-    n_sec_sem_subst := n_sec_sem_subst + 1;
-  END LOOP;
-
   -- ── E: o que sobrou exige pessoa: pendência (idempotente) ─────────────────────────────────────────
   INSERT INTO public.produtos_categoria_pendencias (product_id, motivo, categoria_atual_id, categoria_sugerida_id, detalhe)
   SELECT p.id,
@@ -479,7 +450,7 @@ BEGIN
   ON CONFLICT (product_id, motivo) WHERE resolvido_em IS NULL DO NOTHING;
 
   SELECT count(*) INTO n_pend FROM public.produtos_categoria_pendencias WHERE resolvido_em IS NULL;
-  RAISE NOTICE 'F4a categoria: % produtos com category_id corrigido (de-para %, substituta %); % vinculos movidos, % arquivados (+ % secundarios sem substituta); % principais alinhadas (% criadas); % pendencias abertas',
-    n_cat, n_cat_dep, n_cat_sub, n_pca_mov, n_pca_arq, n_sec_sem_subst, n_prim, n_prim_novo, n_pend;
+  RAISE NOTICE 'F4a categoria: % produtos com category_id corrigido (de-para %, substituta %); % vinculos movidos, % arquivados; % principais alinhadas (% criadas); % pendencias abertas',
+    n_cat, n_cat_dep, n_cat_sub, n_pca_mov, n_pca_arq, n_prim, n_prim_novo, n_pend;
 END
 $f4a$;
