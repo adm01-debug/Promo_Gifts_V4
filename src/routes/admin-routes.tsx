@@ -68,6 +68,7 @@ import {
   AdminExperienciaUsuarioPage,
   AdminSeoCatalogoPage,
   RupturePurchasePlanPage,
+  AdminNovidadesPipelinePage,
 } from './lazy-pages';
 
 /**
