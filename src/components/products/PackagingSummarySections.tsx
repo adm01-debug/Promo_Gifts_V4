@@ -99,7 +99,9 @@ export function PackagingSummarySections({ productId, enabled }: PackagingSummar
         </div>
       ) : isError ? (
         <div className="space-y-2" data-testid="packaging-summary-error">
-          <p className="text-sm text-destructive">Não foi possível carregar as embalagens.</p>
+          <p className="text-sm text-destructive">
+            Não foi possível carregar a lista de embalagens.
+          </p>
           <Button size="sm" variant="outline" onClick={() => refetch()}>
             Tentar de novo
           </Button>

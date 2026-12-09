@@ -35,11 +35,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function parsePackagingFit(raw: unknown): PackagingFit | null {
+  if (!isRecord(raw)) return null;
+  const fit: PackagingFit = {};
+  if (typeof raw.compatible === 'boolean') fit.compatible = raw.compatible;
+  if (typeof raw.fit_rating === 'string') fit.fit_rating = raw.fit_rating;
+  if (typeof raw.gap_min_mm === 'number' || raw.gap_min_mm === null)
+    fit.gap_min_mm = raw.gap_min_mm;
+  if (typeof raw.needs_padding === 'boolean') fit.needs_padding = raw.needs_padding;
+  return fit;
+}
+
 export function parseLinkResult(raw: unknown): LinkPackagingResult {
   if (!isRecord(raw)) {
     return { ok: false, reason: 'erro', fit: null, message: 'Resposta inesperada do servidor.' };
   }
-  const fit = isRecord(raw.fit) ? (raw.fit as PackagingFit) : null;
+  const fit = parsePackagingFit(raw.fit);
   if (raw.success === true) {
     return { ok: true, id: typeof raw.id === 'string' ? raw.id : null, fit };
   }

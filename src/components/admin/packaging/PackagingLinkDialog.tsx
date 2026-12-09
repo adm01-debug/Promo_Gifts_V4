@@ -97,7 +97,7 @@ export function PackagingLinkDialog({ produto, onOpenChange }: PackagingLinkDial
             );
             return;
           }
-          toast.error(resultado.message);
+          toast.error('Não foi possível vincular a caixa. Tente novamente.');
         },
         onError: (erro) => {
           const msg = erro instanceof Error ? erro.message : 'Erro desconhecido.';
@@ -150,7 +150,7 @@ export function PackagingLinkDialog({ produto, onOpenChange }: PackagingLinkDial
           <Skeleton className="h-24 w-full" data-testid="vinculo-loading" />
         ) : cobertura.isError ? (
           <div className="space-y-2" data-testid="vinculo-erro">
-            <p className="text-sm text-destructive">Não foi possível carregar as caixas.</p>
+            <p className="text-sm text-destructive">Não foi possível carregar a lista de caixas.</p>
             <Button size="sm" variant="outline" onClick={() => cobertura.refetch()}>
               Tentar de novo
             </Button>

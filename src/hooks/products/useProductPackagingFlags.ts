@@ -19,7 +19,7 @@ export interface ProductPackagingFlags {
 
 export function parsePackagingFlags(raw: unknown): ProductPackagingFlags | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
-  const r = raw as Record<string, unknown>;
+  const r: Record<string, unknown> = { ...raw };
   const count = typeof r.packaging_count === 'number' ? r.packaging_count : 0;
   return {
     has_included: r.has_included === true,
