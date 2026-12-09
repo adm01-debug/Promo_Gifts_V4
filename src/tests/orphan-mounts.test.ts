@@ -50,3 +50,28 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain('<RupturePanelEma focusedLevel={emaActiveLevel} />');
   });
 });
+
+describe('ações da linha de estoque continuam ligadas', () => {
+  it('a tabela de estoque monta a barra completa de ações da variação', () => {
+    const tabela = ler('src/components/inventory/VariantStockTable.tsx');
+    expect(tabela).toContain("from './VariantStockRowActions'");
+    expect(tabela).toContain('<VariantStockRowActions product={product} variant={variant} />');
+  });
+
+  it('a barra cobre as ações que o catálogo tem, incluindo as notas da variação', () => {
+    const barra = ler('src/components/inventory/VariantStockRowActions.tsx');
+    for (const acao of [
+      'stock-row-copy-sku',
+      'stock-row-cart',
+      'stock-row-quote',
+      'stock-row-collection',
+      'stock-row-favorite',
+      'stock-row-compare',
+      'stock-row-view',
+      'stock-row-notes',
+      'stock-row-share',
+    ]) {
+      expect(barra).toContain(acao);
+    }
+  });
+});
