@@ -20,6 +20,23 @@ import { VariantStockTable } from '@/components/inventory/VariantStockTable';
 vi.mock('@/hooks/stock/useRuptureAlerts', () => ({
   useRuptureAlerts: () => ({ alerts: [], byVariantId: new Map(), isLoading: false, error: null }),
 }));
+// A barra de ações da linha monta QuickAddToQuote, que exige SellerCartProvider
+// (presente em produção via MainLayout). Aqui só validamos linhas/contagem,
+// então o botão de carrinho é substituído por um stub.
+vi.mock('@/components/products/QuickAddToQuote', () => ({
+  QuickAddToQuote: () => <span data-testid="mock-quick-add-to-quote" />,
+}));
+vi.mock('@/components/collections/AddToCollectionModal', () => ({
+  AddToCollectionModal: () => null,
+}));
+vi.mock('@/components/inventory/VariantStockNotesDialog', () => ({
+  VariantStockNotesDialog: () => null,
+}));
+vi.mock('@/components/products/QuickViewThumb', () => ({
+  QuickViewThumb: ({ children, testId }: { children: React.ReactNode; testId?: string }) => (
+    <div data-testid={testId}>{children}</div>
+  ),
+}));
 import type { ProductStockSummary, VariantStock } from '@/types/stock';
 
 // Render all virtual items so the DOM reflects full row state (jsdom has height=0
