@@ -95,6 +95,7 @@
 | public.category_colors | fk_category_colors_category | category_id | CASCADE |
 | public.category_commemorative_dates | category_commemorative_dates_category_id_fkey | category_id | CASCADE |
 | public.category_copywriting_config | category_copywriting_config_category_id_fkey | category_id | CASCADE |
+| public.category_print_areas | category_print_areas_category_id_fkey | category_id | NO ACTION |
 | public.category_target_audiences | category_target_audiences_category_id_fkey | category_id | CASCADE |
 | public.category_variation_types | category_variation_types_category_id_fkey | category_id | CASCADE |
 | public.markup_configurations | markup_configurations_category_id_fkey | category_id | CASCADE |

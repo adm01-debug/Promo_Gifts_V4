@@ -10055,6 +10055,149 @@
         "type": "smallint"
       },
       {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "category_print_area_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tabela_preco_id",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "technique_order",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "max_width",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "numeric(6,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "max_height",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "numeric(6,2)"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ativo",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "notes",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "deleted_at",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Identificador UUID do atributo da categoria.",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -10729,6 +10872,188 @@
         "schema": "public",
         "table": "category_icons",
         "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "category_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "location_code",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "location_name",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "location_order",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "max_width",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "numeric(6,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "max_height",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "numeric(6,2)"
+      },
+      {
+        "comment": null,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "is_curved",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": "'rectangle'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "shape",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ativo",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "notes",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 12,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 13,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "deleted_at",
+        "nullable": true,
+        "position": 14,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "timestamp with time zone"
       },
       {
         "comment": null,
@@ -115115,6 +115440,113 @@
       },
       {
         "columns": [
+          "category_print_area_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (category_print_area_id) REFERENCES category_print_areas(id)",
+        "name": "category_area_techniques_category_print_area_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "category_print_areas",
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "max_height"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (max_height IS NULL OR max_height > 0::numeric)",
+        "name": "category_area_techniques_max_height_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "max_width"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (max_width IS NULL OR max_width > 0::numeric)",
+        "name": "category_area_techniques_max_width_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "category_area_techniques_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "tabela_preco_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (tabela_preco_id) REFERENCES tabela_preco_gravacao_oficial(id)",
+        "name": "category_area_techniques_tabela_preco_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "tabela_preco_gravacao_oficial",
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "category_print_area_id",
+          "tabela_preco_id"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (category_print_area_id, tabela_preco_id)",
+        "name": "uq_category_area_techniques",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_area_techniques",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
           "attribute_type"
         ],
         "deferrable": false,
@@ -115381,6 +115813,94 @@
         "schema": "public",
         "table": "category_copywriting_config",
         "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "category_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (category_id) REFERENCES categories(id)",
+        "name": "category_print_areas_category_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "categories",
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "max_height"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (max_height > 0::numeric)",
+        "name": "category_print_areas_max_height_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "max_width"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (max_width > 0::numeric)",
+        "name": "category_print_areas_max_width_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "category_print_areas_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "category_id",
+          "location_code"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (category_id, location_code)",
+        "name": "uq_category_print_areas",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "category_print_areas",
+        "type": "UNIQUE",
         "validated": true
       },
       {
@@ -148789,10 +149309,10 @@
         },
         "comment": "Fase 9: aplica areas de gravacao (print_area_techniques) por PERFIL MODAL da categoria. Gate: >=3 exemplares + dominancia >=60% (paridade simulada 91,8% em 1.848 cenarios). Fill-only, auditavel via notes, dry_run default true.",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "ef837c3a6a16fbaa",
+        "definition_sha": "145e670a0d018058",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -152228,6 +152748,43 @@
         "security_definer": false,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p_category_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.fn_apply_print_profiles"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "e8cfbbef7f96611f",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_category_print_template_category",
+        "owner": "postgres",
+        "returns": "uuid",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "p_start_page integer, p_end_page integer",
@@ -157488,9 +158045,13 @@
             {
               "file": "supabase/migrations/20260716000068_revoke_anon_all_remaining_catalog_functions.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_health_check_gravacao",
@@ -157501,10 +158062,10 @@
         },
         "comment": "Calcula preço de gravação personalizada v6.4 — Markup integrado à tabela de preço (sem organization_markup_customization)",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "9b333717c576a3d2",
+        "definition_sha": "7f8438073913fbe7",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -158002,10 +158563,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "6baaf72628050b4c",
+        "definition_sha": "64afcdf3af2432e3",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -160268,9 +160829,13 @@
             {
               "file": "supabase/migrations/20261205103100_kit_material_reconcile_aplicar.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -184033,7 +184598,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 107,
+          "code_total_files": 108,
           "cron": [],
           "db": [
             "public.enforce_user_id_owner",
@@ -194992,11 +195557,13 @@
               "hits": 1
             }
           ],
-          "code_total_files": 55,
+          "code_total_files": 56,
           "cron": [],
           "db": [],
           "triggers": [
             "public.art_file_attachments.update_art_files_updated_at",
+            "public.category_area_techniques.trg_category_area_techniques_updated_at",
+            "public.category_print_areas.trg_category_print_areas_updated_at",
             "public.conversation_delivery_status.update_delivery_status_updated_at",
             "public.freight_settings.set_freight_settings_updated_at",
             "public.magazine_reader_state.trg_reader_state_updated_at",
@@ -198164,6 +198731,18 @@
           "grantee": "authenticated",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
           "schema": "public",
+          "table": "category_area_techniques"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "category_area_techniques"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "schema": "public",
           "table": "category_attributes"
         },
         {
@@ -198219,6 +198798,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "category_icons"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "schema": "public",
+          "table": "category_print_areas"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "category_print_areas"
         },
         {
           "grantee": "authenticated",
@@ -207091,6 +207682,49 @@
       },
       {
         "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX category_area_techniques_pkey ON public.category_area_techniques USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "category_area_techniques_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "category_area_techniques"
+      },
+      {
+        "columns": [
+          "tabela_preco_id"
+        ],
+        "definition": "CREATE INDEX idx_fk_category_area_techniques_tabela_preco_id ON public.category_area_techniques USING btree (tabela_preco_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_fk_category_area_techniques_tabela_preco_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "category_area_techniques"
+      },
+      {
+        "columns": [
+          "category_print_area_id",
+          "tabela_preco_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX uq_category_area_techniques ON public.category_area_techniques USING btree (category_print_area_id, tabela_preco_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "uq_category_area_techniques",
+        "predicate": null,
+        "schema": "public",
+        "table": "category_area_techniques"
+      },
+      {
+        "columns": [
           "category_id",
           "attribute_key"
         ],
@@ -207245,6 +207879,35 @@
         "predicate": null,
         "schema": "public",
         "table": "category_copywriting_config"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX category_print_areas_pkey ON public.category_print_areas USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "category_print_areas_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "category_print_areas"
+      },
+      {
+        "columns": [
+          "category_id",
+          "location_code"
+        ],
+        "definition": "CREATE UNIQUE INDEX uq_category_print_areas ON public.category_print_areas USING btree (category_id, location_code)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "uq_category_print_areas",
+        "predicate": null,
+        "schema": "public",
+        "table": "category_print_areas"
       },
       {
         "columns": [
@@ -242281,6 +242944,12 @@
         "version": "20261205130000"
       },
       {
+        "name": "dicionario_material_pecas_kit",
+        "statements": 4,
+        "statements_sha": "94d33a533e7ac808",
+        "version": "20261205140000"
+      },
+      {
         "name": "categoria_squeeze_canetas_metal",
         "statements": 14,
         "statements_sha": "6e3ff62680852c88",
@@ -242291,6 +242960,18 @@
         "statements": 3,
         "statements_sha": "fc99fbfc9f589a73",
         "version": "20261205160000"
+      },
+      {
+        "name": "tecnica_a_confirmar_producao",
+        "statements": 6,
+        "statements_sha": "d7c94393ebe62422",
+        "version": "20261205180000"
+      },
+      {
+        "name": "modelo_gravacao_por_categoria_canetas_metal",
+        "statements": 27,
+        "statements_sha": "34e5dd1e4cad519c",
+        "version": "20261205190000"
       },
       {
         "name": "fn_products_by_technique",
@@ -243360,6 +244041,54 @@
         "with_check": "true"
       },
       {
+        "cmd": "INSERT",
+        "name": "cat_admin_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "category_area_techniques",
+        "using": null,
+        "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "cat_admin_update",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "category_area_techniques",
+        "using": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+        "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+      },
+      {
+        "cmd": "ALL",
+        "name": "cat_all_service",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "service_role"
+        ],
+        "schema": "public",
+        "table": "category_area_techniques",
+        "using": "true",
+        "with_check": "true"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "cat_select_auth",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "category_area_techniques",
+        "using": "(deleted_at IS NULL)",
+        "with_check": null
+      },
+      {
         "cmd": "ALL",
         "name": "category_attributes_follows_category",
         "permissive": "PERMISSIVE",
@@ -243513,6 +244242,54 @@
         "schema": "public",
         "table": "category_copywriting_config",
         "using": "is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "cpa_admin_insert",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "category_print_areas",
+        "using": null,
+        "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "cpa_admin_update",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "category_print_areas",
+        "using": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+        "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+      },
+      {
+        "cmd": "ALL",
+        "name": "cpa_all_service",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "service_role"
+        ],
+        "schema": "public",
+        "table": "category_print_areas",
+        "using": "true",
+        "with_check": "true"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "cpa_select_auth",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "category_print_areas",
+        "using": "(deleted_at IS NULL)",
         "with_check": null
       },
       {
@@ -256838,6 +257615,21 @@
         "schema": "public"
       },
       {
+        "comment": "Técnicas permitidas em cada local do modelo da categoria. max_width/max_height só quando a técnica tem limite próprio.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "category_area_techniques",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": "Atributos customizados por categoria (ex: material_permitido, tamanho_minimo)",
         "from_extension": false,
         "is_partition": false,
@@ -256888,6 +257680,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "category_copywriting_config",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Modelo de gravação da categoria (R9.1): locais e medida máxima padrão. Categoria-filha sem modelo usa o da mãe (R9.2).",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "category_print_areas",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -262997,6 +263804,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_category_area_techniques_updated_at BEFORE UPDATE ON category_area_techniques FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_category_area_techniques_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "category_area_techniques",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER set_updated_at_trigger BEFORE UPDATE ON category_attributes FOR EACH ROW EXECUTE FUNCTION set_updated_at()",
         "events": "UPDATE",
         "function": "public.set_updated_at",
@@ -263038,6 +263856,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "category_copywriting_config",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_category_print_areas_updated_at BEFORE UPDATE ON category_print_areas FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "trg_category_print_areas_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "category_print_areas",
         "timing": "BEFORE"
       },
       {

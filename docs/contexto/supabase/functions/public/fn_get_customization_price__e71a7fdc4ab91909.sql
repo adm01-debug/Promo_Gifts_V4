@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_get_customization_price(p_area_id uuid, p_q
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_tabela_id          UUID;
@@ -106,6 +106,14 @@ BEGIN
     v_opcoes
   FROM tabela_preco_gravacao_oficial t
   WHERE t.id = v_tabela_id;
+
+  -- Passo 3b: Tabela de preço desligada → sem preço; a produção confirma.
+  IF EXISTS (SELECT 1 FROM tabela_preco_gravacao_oficial t
+             WHERE t.id = v_tabela_id AND t.ativo = false) THEN
+    RETURN jsonb_build_object('success',false,'a_confirmar',true,
+      'error','Gravação a confirmar com a produção',
+      'codigo_tabela',v_codigo_tabela,'tecnica_nome',v_nome_tabela);
+  END IF;
 
   -- Passo 4: Validar dimensões obrigatórias
   IF v_usa_faixa_dimensional AND (p_largura_cm IS NULL OR p_altura_cm IS NULL) THEN

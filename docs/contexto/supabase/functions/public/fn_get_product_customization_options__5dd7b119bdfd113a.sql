@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_get_product_customization_options(p_product
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE v_result JSONB;
 BEGIN
@@ -55,7 +55,10 @@ BEGIN
               ),
               -- NOVO: markup e preço mínimo para estimativa frontend
               'markup_percent',        COALESCE(t.markup_percent, 115),
-              'preco_minimo_unitario', COALESCE(t.preco_minimo_unitario, 0)
+              'preco_minimo_unitario', COALESCE(t.preco_minimo_unitario, 0),
+              -- Tabela de preço desligada: a técnica aparece, mas sem preço
+              -- ("Gravação a confirmar com a produção").
+              'a_confirmar',           NOT t.ativo
             )
           ORDER BY t.grupo_tecnica, t.codigo_tabela), '[]'::jsonb)
           FROM print_area_techniques p2
@@ -63,7 +66,7 @@ BEGIN
           WHERE p2.product_id = p_product_id
             AND p2.location_code = pat.location_code
             AND p2.is_active = true
-            AND t.ativo = true
+            AND t.ativo IS NOT NULL
         )
       ) AS loc_data
     FROM (

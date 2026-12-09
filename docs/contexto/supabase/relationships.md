@@ -37,12 +37,15 @@
 | public.category_accessory_categories | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_ancestors | ancestor_id | public.categories | id | CASCADE | CASCADE |
 | public.category_ancestors | descendant_id | public.categories | id | CASCADE | CASCADE |
+| public.category_area_techniques | category_print_area_id | public.category_print_areas | id | NO ACTION | NO ACTION |
+| public.category_area_techniques | tabela_preco_id | public.tabela_preco_gravacao_oficial | id | NO ACTION | NO ACTION |
 | public.category_attributes | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_colors | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_colors | color_group_id | public.color_groups | id | CASCADE | NO ACTION |
 | public.category_commemorative_dates | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_commemorative_dates | commemorative_date_id | public.commemorative_dates | id | CASCADE | NO ACTION |
 | public.category_copywriting_config | category_id | public.categories | id | CASCADE | NO ACTION |
+| public.category_print_areas | category_id | public.categories | id | NO ACTION | NO ACTION |
 | public.category_target_audiences | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_target_audiences | target_audience_id | public.target_audiences | id | CASCADE | NO ACTION |
 | public.category_variation_types | category_id | public.categories | id | CASCADE | NO ACTION |

@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_apply_print_profiles(p_limit integer DEFAUL
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_applied  integer := 0;
@@ -12,6 +12,8 @@ DECLARE
   v_template uuid;
   v_conf     numeric;
   v_n        integer;
+  v_model_cat uuid;
+  v_por_modelo integer := 0;
 BEGIN
   IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN
     RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior';
@@ -26,6 +28,29 @@ BEGIN
     ORDER BY p.created_at DESC
     LIMIT p_limit
   LOOP
+    -- R9.1/R9.2: categoria (ou categoria-mãe) com modelo aprovado usa o modelo;
+    -- a inferência pelo produto mais comum fica só para quem ainda não tem modelo.
+    v_model_cat := public.fn_category_print_template_category(v_prod.category_id);
+    IF v_model_cat IS NOT NULL THEN
+      IF NOT p_dry_run THEN
+        INSERT INTO public.print_area_techniques
+          (product_id, tabela_preco_id, location_code, location_name, location_order,
+           max_width, max_height, is_curved, shape, technique_order, is_active, notes)
+        SELECT v_prod.id, cat.tabela_preco_id, cpa.location_code, cpa.location_name, cpa.location_order,
+               COALESCE(cat.max_width, cpa.max_width), COALESCE(cat.max_height, cpa.max_height),
+               cpa.is_curved, cpa.shape, cat.technique_order, true,
+               'modelo_categoria v1 (cat='||v_model_cat||')'
+        FROM public.category_print_areas cpa
+        JOIN public.category_area_techniques cat ON cat.category_print_area_id = cpa.id
+        WHERE cpa.category_id = v_model_cat
+          AND cpa.ativo AND cpa.deleted_at IS NULL
+          AND cat.ativo AND cat.deleted_at IS NULL;
+      END IF;
+      v_applied := v_applied + 1;
+      v_por_modelo := v_por_modelo + 1;
+      CONTINUE;
+    END IF;
+
     -- perfil da categoria: fingerprint modal + produto exemplar (template) + confiança
     WITH fp AS (
       SELECT pat.product_id,
@@ -70,6 +95,7 @@ BEGIN
 
   RETURN jsonb_build_object('success', true, 'dry_run', p_dry_run,
     'produtos_processados', v_applied + v_skipped,
-    'produtos_aplicados', v_applied, 'produtos_sem_perfil_confiavel', v_skipped);
+    'produtos_aplicados', v_applied, 'produtos_pelo_modelo_da_categoria', v_por_modelo,
+    'produtos_sem_perfil_confiavel', v_skipped);
 END;
 $function$

@@ -3095,6 +3095,9 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261205103000 | [kit_material_pelo_dicionario](migrations/20261205103000_kit_material_pelo_dicionario.sql) | 8 |
 | 20261205103100 | [kit_material_reconcile_aplicar](migrations/20261205103100_kit_material_reconcile_aplicar.sql) | 6 |
 | 20261205130000 | [spot_stock_auto_collect_pg_net](migrations/20261205130000_spot_stock_auto_collect_pg_net.sql) | 15 |
+| 20261205140000 | [dicionario_material_pecas_kit](migrations/20261205140000_dicionario_material_pecas_kit.sql) | 4 |
 | 20261205151500 | [categoria_squeeze_canetas_metal](migrations/20261205151500_categoria_squeeze_canetas_metal.sql) | 14 |
 | 20261205160000 | [tecnica_jato_areia_e_uvdig_papel](migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql) | 3 |
+| 20261205180000 | [tecnica_a_confirmar_producao](migrations/20261205180000_tecnica_a_confirmar_producao.sql) | 6 |
+| 20261205190000 | [modelo_gravacao_por_categoria_canetas_metal](migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql) | 27 |
 | 20261208120000 | [fn_products_by_technique](migrations/20261208120000_fn_products_by_technique.sql) | 4 |

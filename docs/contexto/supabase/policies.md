@@ -93,6 +93,10 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.category_accessory_categories | cat_dev_delete | DELETE | PERMISSIVE | authenticated | `is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
 | public.category_ancestors | category_ancestors_select_public | SELECT | PERMISSIVE | public | `true` |  |
 | public.category_ancestors | category_ancestors_write_service_only | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.category_area_techniques | cat_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| public.category_area_techniques | cat_admin_update | UPDATE | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT auth.uid() AS uid))` | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| public.category_area_techniques | cat_all_service | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.category_area_techniques | cat_select_auth | SELECT | PERMISSIVE | authenticated | `(deleted_at IS NULL)` |  |
 | public.category_attributes | category_attributes_follows_category | ALL | PERMISSIVE | public | `(category_id IN ( SELECT categories.id    FROM categories   WHERE (categories.organization_id IN ( SELECT user_organizations.organization_id            FROM user_organizations           WHERE (user_organizations.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))` |  |
 | public.category_colors | auth_read_category_colors | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.category_colors | cat_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
@@ -106,6 +110,10 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.category_copywriting_config | cat_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.category_copywriting_config | cat_admin_update | UPDATE | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | public.category_copywriting_config | cat_dev_delete | DELETE | PERMISSIVE | authenticated | `is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |  |
+| public.category_print_areas | cpa_admin_insert | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| public.category_print_areas | cpa_admin_update | UPDATE | PERMISSIVE | authenticated | `is_admin_or_above(( SELECT auth.uid() AS uid))` | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| public.category_print_areas | cpa_all_service | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.category_print_areas | cpa_select_auth | SELECT | PERMISSIVE | authenticated | `(deleted_at IS NULL)` |  |
 | public.category_relationships | category_relationships_oa_del | DELETE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` |  |
 | public.category_relationships | category_relationships_oa_ins | INSERT | PERMISSIVE | authenticated |  | `is_org_owner_or_admin(organization_id)` |
 | public.category_relationships | category_relationships_oa_upd | UPDATE | PERMISSIVE | authenticated | `is_org_owner_or_admin(organization_id)` | `is_org_owner_or_admin(organization_id)` |

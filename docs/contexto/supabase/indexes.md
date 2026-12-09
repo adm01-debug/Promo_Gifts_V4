@@ -160,6 +160,9 @@ Uso e tamanho em `stats.md`.
 | public.category_accessory_categories | uq_category_accessory | btree | category_id, accessory_category_id, relationship_type | sim | sim |  |
 | public.category_ancestors | cat_ancestors_anc_idx | btree | ancestor_id | não | sim |  |
 | public.category_ancestors | category_ancestors_pkey | btree | descendant_id, ancestor_id | sim | sim |  |
+| public.category_area_techniques | category_area_techniques_pkey | btree | id | sim | sim |  |
+| public.category_area_techniques | idx_fk_category_area_techniques_tabela_preco_id | btree | tabela_preco_id | não | sim |  |
+| public.category_area_techniques | uq_category_area_techniques | btree | category_print_area_id, tabela_preco_id | sim | sim |  |
 | public.category_attributes | category_attributes_category_id_attribute_key_key | btree | category_id, attribute_key | sim | sim |  |
 | public.category_attributes | category_attributes_pkey | btree | id | sim | sim |  |
 | public.category_colors | category_colors_pkey | btree | id | sim | sim |  |
@@ -171,6 +174,8 @@ Uso e tamanho em `stats.md`.
 | public.category_commemorative_dates | uq_category_commemorative | btree | category_id, commemorative_date_id | sim | sim |  |
 | public.category_copywriting_config | category_copywriting_config_pkey | btree | id | sim | sim |  |
 | public.category_copywriting_config | idx_category_copywriting_unique | btree | category_id | sim | sim |  |
+| public.category_print_areas | category_print_areas_pkey | btree | id | sim | sim |  |
+| public.category_print_areas | uq_category_print_areas | btree | category_id, location_code | sim | sim |  |
 | public.category_relationships | category_relationships_parent_id_child_id_depth_key | btree | parent_id, child_id, depth | sim | sim |  |
 | public.category_relationships | category_relationships_pkey | btree | id | sim | sim |  |
 | public.category_target_audiences | category_target_audiences_pkey | btree | id | sim | sim |  |
