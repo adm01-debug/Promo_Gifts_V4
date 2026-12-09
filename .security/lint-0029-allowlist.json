@@ -100,6 +100,14 @@
       "reason": "E18 (2026-09-17): RAISE EXCEPTION se auth.uid() IS NULL; UPDATE restrito via EXISTS (seller_carts.seller_id = auth.uid()) — só atualiza itens do próprio carrinho do chamador."
     },
     {
+      "fn": "public.fn_dev_index_usage_report(_top integer, _only_review boolean)",
+      "reason": "20261209190001: relatório de uso de índices para /admin/infra-ops; SECURITY DEFINER só para encapsular fn_index_usage_report (leitura de catálogo estatístico). Guarda interna is_dev(auth.uid()) com 42501, search_path fixo; EXECUTE revogado de PUBLIC e anon. Somente leitura, nada é apagado."
+    },
+    {
+      "fn": "public.fn_dev_ingestion_health()",
+      "reason": "20261209190001: saúde da esteira de ingestão para /admin/infra-ops; SECURITY DEFINER porque fn_ingestion_health segue só service_role (lê ingestion_run_log sem grant a authenticated). Guarda interna is_dev(auth.uid()) com 42501, search_path fixo; EXECUTE revogado de PUBLIC e anon. Somente leitura."
+    },
+    {
       "fn": "public.fn_dev_medallion_health()",
       "reason": "Saúde do pipeline medallion (UI dev) — 20261112120300: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; as tabelas subjacentes seguem sem grant para authenticated."
     },

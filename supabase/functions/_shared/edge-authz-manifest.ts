@@ -163,6 +163,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "test-inventory-orchestrator": { category: "dev", rationale: "Teste de inventario — authorize(dev), oráculo fechado (E027)" },
   "load-test": { category: "dev", rationale: "Load testing utility — sem auth no caller; uso dev/CI only", enforcedBy: "custom" },
 
+  "app-vitals-ingest": { category: "authenticated", rationale: "Coletor de Web Vitals — JWT Bearer obrigatório (verify_jwt: true); user_id vem do JWT", enforcedBy: "jwt" },
   "verify-2fa-token": { category: "authenticated", rationale: "Verificação TOTP server-side — JWT Bearer obrigatório (verify_jwt: true)", enforcedBy: "jwt" },
 
   // ---------------- Scoped (auth custom) ----------------
