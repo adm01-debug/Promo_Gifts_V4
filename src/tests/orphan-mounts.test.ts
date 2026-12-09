@@ -49,6 +49,17 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain("queryKey: ['rupture-alerts']");
     expect(pagina).toContain('<RupturePanelEma focusedLevel={emaActiveLevel} />');
   });
+
+  it('o resumo de preço do orçamento mostra a margem aparente vs real', () => {
+    // O vendedor fechava o preço sem ver a margem: o badge existia e nunca
+    // era montado. Fica junto do NegotiationMarkupCard, que é o que altera a
+    // margem real.
+    const pricing = ler('src/components/quotes/QuoteBuilderSummaryPricing.tsx');
+    expect(pricing).toContain("from '@/components/quotes/MarginInsightBadge'");
+    expect(pricing).toContain('<MarginInsightBadge');
+    expect(pricing).toContain('realMarginPercent={realDiscountPercent}');
+    expect(pricing).toContain('markupPercent={negotiationMarkup ?? 0}');
+  });
 });
 
 describe('cross-sell do QuickView continua ligado', () => {
