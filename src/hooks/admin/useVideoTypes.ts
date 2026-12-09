@@ -132,7 +132,7 @@ export async function fetchVideoTypes(): Promise<VideoTypeOption[]> {
     logger.warn('[video-types] falha ao ler video_types; usando lista local:', error);
     throw error;
   }
-  return mapVideoTypeRows(data ?? []);
+  return mapVideoTypeRows((data ?? []) as VideoTypeRow[]);
 }
 
 export function useVideoTypes() {
