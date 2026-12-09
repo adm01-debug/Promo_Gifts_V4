@@ -7,6 +7,7 @@
  */
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,14 +47,17 @@ function KindSection({ kind, categoryId }: { kind: CategoryMarketingKind; catego
   const run = (action: () => Promise<unknown>, success: string): void => {
     action()
       .then(() => toast.success(success))
-      .catch((err: unknown) => toast.error(err instanceof Error ? err.message : 'Erro ao salvar'));
+      .catch((err: unknown) => toast.error('Erro ao salvar', { description: sanitizeError(err) }));
   };
 
-  if (links.isLoading) return <Skeleton className="h-24 w-full" data-testid={`mkt-loading-${kind}`} />;
+  if (links.isLoading)
+    return <Skeleton className="h-24 w-full" data-testid={`mkt-loading-${kind}`} />;
   if (links.isError) {
     return (
       <div className="flex items-center gap-3 text-sm" data-testid={`mkt-error-${kind}`}>
-        <span className="text-destructive">Não foi possível carregar {text.title.toLowerCase()}.</span>
+        <span className="text-destructive">
+          Não foi possível carregar {text.title.toLowerCase()}.
+        </span>
         <Button size="sm" variant="outline" onClick={() => links.refetch()}>
           Tentar novamente
         </Button>
@@ -111,7 +115,11 @@ function KindSection({ kind, categoryId }: { kind: CategoryMarketingKind; catego
                 disabled={busy}
                 onCheckedChange={(checked) =>
                   run(
-                    () => update.mutateAsync({ linkId: row.id, patch: { isPrimary: checked === true } }),
+                    () =>
+                      update.mutateAsync({
+                        linkId: row.id,
+                        patch: { isPrimary: checked === true },
+                      }),
                     'Principal atualizado',
                   )
                 }
@@ -162,7 +170,9 @@ function KindSection({ kind, categoryId }: { kind: CategoryMarketingKind; catego
           Adicionar
         </Button>
         {options.isError && (
-          <span className="text-xs text-destructive">Não foi possível carregar as opções.</span>
+          <span className="text-xs text-destructive">
+            Não foi possível carregar a lista de opções.
+          </span>
         )}
       </div>
     </section>

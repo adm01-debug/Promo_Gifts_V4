@@ -7,6 +7,7 @@
  */
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,7 +47,7 @@ export function CategoryVariationTypesPanel({ categoryId, parentOf, nameOf }: Pr
   const run = (action: () => Promise<unknown>, success: string): void => {
     action()
       .then(() => toast.success(success))
-      .catch((err: unknown) => toast.error(err instanceof Error ? err.message : 'Erro ao salvar'));
+      .catch((err: unknown) => toast.error('Erro ao salvar', { description: sanitizeError(err) }));
   };
 
   if (all.isLoading) return <Skeleton className="h-32 w-full" data-testid="vt-loading" />;
@@ -119,7 +120,8 @@ export function CategoryVariationTypesPanel({ categoryId, parentOf, nameOf }: Pr
                     const next = Math.max(0, Math.trunc(Number(e.target.value)) || 0);
                     if (next !== link.displayOrder) {
                       run(
-                        () => update.mutateAsync({ linkId: link.id, patch: { displayOrder: next } }),
+                        () =>
+                          update.mutateAsync({ linkId: link.id, patch: { displayOrder: next } }),
                         'Ordem atualizada',
                       );
                     }
@@ -158,7 +160,7 @@ export function CategoryVariationTypesPanel({ categoryId, parentOf, nameOf }: Pr
                     )
                   }
                 />
-                Vale também para as subcategorias
+                Vale também para subcategorias
               </label>
               <Button
                 size="sm"

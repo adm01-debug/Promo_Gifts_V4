@@ -33,7 +33,12 @@ interface Props {
 
 export function CategoryMarketingSuggestions({ productId, data, onApplied }: Props) {
   const [applying, setApplying] = useState(false);
-  const { data: suggestions, isLoading, isError, refetch } = useQuery({
+  const {
+    data: suggestions,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['category-marketing', 'suggestions', productId] as const,
     staleTime: 60_000,
     retry: 1,
@@ -43,8 +48,11 @@ export function CategoryMarketingSuggestions({ productId, data, onApplied }: Pro
   if (isLoading) return null;
   if (isError) {
     return (
-      <div className="flex items-center gap-2 text-xs text-muted-foreground" data-testid="cat-suggest-error">
-        Não foi possível carregar as sugestões da categoria.
+      <div
+        className="flex items-center gap-2 text-xs text-muted-foreground"
+        data-testid="cat-suggest-error"
+      >
+        Não foi possível carregar a lista de sugestões da categoria.
         <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => refetch()}>
           Tentar novamente
         </Button>
@@ -59,7 +67,10 @@ export function CategoryMarketingSuggestions({ productId, data, onApplied }: Pro
   };
   const pending = {
     publicoAlvo: pendingSuggestions(suggestions.publicoAlvo, links.publicoAlvo),
-    datasComemorativas: pendingSuggestions(suggestions.datasComemorativas, links.datasComemorativas),
+    datasComemorativas: pendingSuggestions(
+      suggestions.datasComemorativas,
+      links.datasComemorativas,
+    ),
   };
   const total = pending.publicoAlvo.length + pending.datasComemorativas.length;
   if (total === 0) return null;
@@ -75,7 +86,8 @@ export function CategoryMarketingSuggestions({ productId, data, onApplied }: Pro
         // a releitura falhou: o toast abaixo já informa o resultado da gravação
       }
       if (result.failed > 0) {
-        const reason = result.firstError instanceof Error ? result.firstError.message : 'Erro ao salvar';
+        const reason =
+          result.firstError instanceof Error ? result.firstError.message : 'Erro ao salvar';
         toast.error(`${result.applied} aplicadas, ${result.failed} falharam: ${reason}`);
       } else {
         toast.success(`${result.applied} sugestões da categoria aplicadas`);
@@ -92,8 +104,8 @@ export function CategoryMarketingSuggestions({ productId, data, onApplied }: Pro
     >
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-medium text-primary">
-          <Sparkles className="h-3 w-3" />
-          A categoria sugere {total} {total === 1 ? 'classificação' : 'classificações'}
+          <Sparkles className="h-3 w-3" />A categoria sugere {total}{' '}
+          {total === 1 ? 'classificação' : 'classificações'}
         </span>
         <Button size="sm" className="h-7 text-xs" onClick={apply} disabled={applying}>
           {applying && <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />}
