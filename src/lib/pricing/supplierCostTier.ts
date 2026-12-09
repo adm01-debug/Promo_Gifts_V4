@@ -49,10 +49,15 @@ const isPositive = (n: unknown): n is number =>
 
 /** Lê as faixas completas (quantidade e custo > 0) de uma linha de `variant_supplier_sources`. */
 export function buildSupplierCostTiers(source: SupplierTierSource): SupplierCostTier[] {
+  const pairs: ReadonlyArray<readonly [unknown, unknown]> = [
+    [source.cost_price_1, source.min_qty_1],
+    [source.cost_price_2, source.min_qty_2],
+    [source.cost_price_3, source.min_qty_3],
+    [source.cost_price_4, source.min_qty_4],
+    [source.cost_price_5, source.min_qty_5],
+  ];
   const tiers: SupplierCostTier[] = [];
-  for (let i = 1; i <= SUPPLIER_COST_TIER_COUNT; i++) {
-    const cost = source[`cost_price_${i}` as keyof SupplierTierSource];
-    const minQty = source[`min_qty_${i}` as keyof SupplierTierSource];
+  for (const [cost, minQty] of pairs.slice(0, SUPPLIER_COST_TIER_COUNT)) {
     if (isPositive(cost) && isPositive(minQty)) tiers.push({ minQty, cost });
   }
   return tiers.sort((a, b) => a.minQty - b.minQty);
