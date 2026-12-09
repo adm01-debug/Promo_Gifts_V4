@@ -43,7 +43,7 @@ export function parseRecurringErrors(data: unknown): RecurringError[] {
 
 /**
  * Erros que se repetem na última hora (query_telemetry + frontend_telemetry), via RPC admin-only
- * `admin_recurring_errors_last_hour` (migration 20261209090002). Auto-refresh a cada 60s, mesmo
+ * `admin_recurring_errors_last_hour` (migration 20261209190002). Auto-refresh a cada 60s, mesmo
  * guard `rolesLoaded && isAdmin` de useErrorCounters.
  */
 export function useRecurringErrors(minOccurrences: number = DEFAULT_MIN_OCCURRENCES) {

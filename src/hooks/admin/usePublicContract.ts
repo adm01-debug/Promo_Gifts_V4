@@ -1,6 +1,6 @@
 /**
  * usePublicContract — smoke test do contrato público Gold↔front (somente leitura), lido via RPC
- * `fn_dev_public_contract` (SECURITY DEFINER, só papel dev; migration 20261209090000). A função
+ * `fn_dev_public_contract` (SECURITY DEFINER, só papel dev; migration 20261209190000). A função
  * original `fn_assert_public_contract` segue só com EXECUTE para service_role.
  *
  * Checks (check_name): custo/preço sugerido não vazam em v_products_public, anon sem grant de custo,

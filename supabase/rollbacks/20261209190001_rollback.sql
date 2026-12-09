@@ -1,4 +1,4 @@
--- Rollback: 20261209090001_smoke_tests_persistem_categorizacao
+-- Rollback: 20261209190001_smoke_tests_persistem_categorizacao
 -- Restaura o corpo anterior de fn_run_and_persist_smoke_tests() (sem as linhas de categorização).
 -- Linhas 'categorization_%' já gravadas em smoke_test_runs ficam como histórico (não apagadas).
 

@@ -10,7 +10,7 @@
 --   outras PRs); a execução roda como owner (SECURITY DEFINER), então não precisa de GRANT novo.
 --   O resto do corpo é idêntico ao de produção (conferido via pg_get_functiondef em 2026-12-09).
 -- Rollback: restaurar o corpo anterior de fn_run_and_persist_smoke_tests()
---   (arquivo supabase/rollbacks/20261209090001_rollback.sql)
+--   (arquivo supabase/rollbacks/20261209190001_rollback.sql)
 --
 -- GUARD: EXECUTE de fn_run_and_persist_smoke_tests() e de fn_smoke_tests_categorization() continua só
 --        para service_role (CREATE OR REPLACE preserva a ACL). Front só via fn_admin_run_smoke_tests().
@@ -45,11 +45,11 @@ BEGIN
   SELECT v_ran_at,
          'categorization_' || c.test_id || '_' || c.test_name,
          'categorizacao',
-         CASE WHEN c.passed
+         CASE WHEN COALESCE(c.passed, false)
               THEN '✅ PASS'
-              ELSE '❌ FAIL: esperado ' || c.expected || ' obtido ' || c.actual
+              ELSE '❌ FAIL: esperado ' || COALESCE(c.expected, 'NULL') || ' obtido ' || COALESCE(c.actual, 'NULL')
          END,
-         'esperado ' || c.expected || ' | obtido ' || c.actual
+         'esperado ' || COALESCE(c.expected, 'NULL') || ' | obtido ' || COALESCE(c.actual, 'NULL')
   FROM public.fn_smoke_tests_categorization() AS c;
 END
 $function$;

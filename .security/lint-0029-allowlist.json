@@ -13,7 +13,7 @@
     },
     {
       "fn": "public.admin_recurring_errors_last_hour(_min_occurrences integer)",
-      "reason": "20261209090002: wrapper do card de erros recorrentes em /admin/telemetria; SECURITY DEFINER para agregar frontend_telemetry (sem SELECT para authenticated); guarda interna public.is_admin() com 42501 para os demais, search_path fixo, só delega a fn_detect_recurring_errors_last_hour (que segue só service_role); EXECUTE revogado de PUBLIC e anon."
+      "reason": "20261209190002: wrapper do card de erros recorrentes em /admin/telemetria; SECURITY DEFINER para agregar frontend_telemetry (sem SELECT para authenticated); guarda interna public.is_admin() com 42501 para os demais, search_path fixo, só delega a fn_detect_recurring_errors_last_hour (que segue só service_role); EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.admin_revoke_user_sessions(_user_id uuid)",
@@ -113,7 +113,7 @@
     },
     {
       "fn": "public.fn_dev_public_contract()",
-      "reason": "20261209090000: contrato público Gold<->front para o PublicContractCard (/admin/status, DevRoute); SECURITY DEFINER de leitura que delega a fn_assert_public_contract (só service_role); exige is_dev(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon."
+      "reason": "20261209190000: contrato público Gold<->front para o PublicContractCard (/admin/status, DevRoute); SECURITY DEFINER de leitura que delega a fn_assert_public_contract (só service_role); exige is_dev(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.fn_ema_coverage_stats()",
