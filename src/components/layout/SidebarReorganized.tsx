@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  AlarmClock,
   Package,
   Users,
   Heart,
@@ -85,6 +86,12 @@ const navGroups: NavGroup[] = [
         exact: true,
         shortcut: 'Alt+O',
         tooltip: 'Acompanhe todas as suas propostas: abertas, aprovadas e em negociação.',
+      },
+      {
+        icon: AlarmClock,
+        label: 'Follow-ups',
+        href: '/orcamentos/follow-ups',
+        tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
       },
       {
         icon: ShoppingCart,
