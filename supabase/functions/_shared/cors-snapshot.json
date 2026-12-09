@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-08T03:21:44.263Z",
-  "total": 110,
+  "generated_at": "2026-12-09T09:20:24.541Z",
+  "total": 112,
   "counts": {
-    "shared": 105,
+    "shared": 107,
     "inline": 0,
     "none": 5
   },
@@ -25,6 +25,14 @@
     },
     {
       "name": "anonymize-user",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "app-vitals-ingest",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -561,6 +569,14 @@
     },
     {
       "name": "migrate-helper",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "mockup-assistant",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

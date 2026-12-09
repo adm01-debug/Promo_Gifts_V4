@@ -82,6 +82,9 @@ verify_jwt = false
 [functions.sync-external-db]
 verify_jwt = false
 
+[functions.app-vitals-ingest]
+verify_jwt = true
+
 [functions.log-login-attempt]
 verify_jwt = false
 
