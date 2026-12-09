@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3201,
+ "migrations": 3202,
  "seeds": [],
  "avisos": [
   "328 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -547,6 +547,7 @@
   "fn_categories_default_organization",
   "fn_categories_health_check",
   "fn_category_copywriting_updated",
+  "fn_category_print_template_category",
   "fn_cf_recon_collect",
   "fn_cf_recon_dispatch",
   "fn_check_coverage_regression",
@@ -1619,10 +1620,24 @@
    "funcao": "fn_sync_category_image_url_on_slug_change"
   },
   {
+   "nome": "trg_category_area_techniques_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "category_area_techniques",
+   "funcao": "update_updated_at_column"
+  },
+  {
    "nome": "update_category_icons_updated_at",
    "quando": "before",
    "evento": "update",
    "tabela": "category_icons",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_category_print_areas_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "category_print_areas",
    "funcao": "update_updated_at_column"
   },
   {
@@ -10300,6 +10315,133 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "category_area_techniques": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "category_print_area_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "category_print_areas"
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "deleted_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "max_height": {
+     "tipo": "numeric(6,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "max_width": {
+     "tipo": "numeric(6,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tabela_preco_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tabela_preco_gravacao_oficial"
+    },
+    "technique_order": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "cat_admin_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "cat_admin_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "cat_all_service",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "cat_select_auth",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_fk_category_area_techniques_tabela_preco_id",
+     "colunas": "tabela_preco_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "category_print_area_id->category_print_areas",
+    "tabela_preco_id->tabela_preco_gravacao_oficial"
+   ],
+   "criada_em": "20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_category_area_techniques_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "category_colors": {
    "colunas": {},
    "rls": false,
@@ -10465,6 +10607,147 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "category_print_areas": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "category_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "categories"
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "deleted_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "is_curved": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "location_code": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "location_name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "location_order": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "max_height": {
+     "tipo": "numeric(6,2)",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "max_width": {
+     "tipo": "numeric(6,2)",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "shape": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'rectangle'",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "cpa_admin_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "cpa_admin_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "cpa_all_service",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "cpa_select_auth",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "category_id->categories"
+   ],
+   "criada_em": "20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_category_print_areas_updated_at"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },

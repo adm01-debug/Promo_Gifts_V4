@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "334291522f6ba86322ec464202a9048fe0bfad0b",
+  "commit": "cf42add40030006db684fde0f6471cc4252ed2c2",
   "branch": "main",
-  "data_commit": "2026-12-09T06:09:19Z",
+  "data_commit": "2026-12-09T07:43:24Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cf42add",
+    "data": "2026-12-09",
+    "assunto": "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)"
+   },
+   {
+    "sha": "224ed11",
+    "data": "2026-12-09",
+    "assunto": "docs(resgates): triagem final do codigo morto e itens do backlog ja feitos (#4713)"
+   },
    {
     "sha": "3342915",
     "data": "2026-12-09",
@@ -121,19 +131,9 @@
     "sha": "130d945",
     "data": "2026-12-06",
     "assunto": "docs(ux): auditoria de UX e navegação com 142 melhorias priorizadas (#4518)"
-   },
-   {
-    "sha": "fbbbab5",
-    "data": "2026-12-06",
-    "assunto": "feat(seguranca): aba de auditoria de CORS das edge functions (#4511)"
-   },
-   {
-    "sha": "b99e8be",
-    "data": "2026-12-06",
-    "assunto": "feat(cadastros): aba de busca de produto por foto (#4510)"
    }
   ],
-  "arquivos_mudados_7d": 429,
+  "arquivos_mudados_7d": 432,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11693,
+  "arquivos_total": 11696,
   "arquivos_codigo": 5856,
   "linhas_codigo": 1109069,
   "rotas": 146,
@@ -325,13 +325,13 @@
   "componentes": 1317,
   "hooks": 667,
   "edge_functions": 112,
-  "tabelas": 539,
-  "migrations": 3201,
+  "tabelas": 541,
+  "migrations": 3202,
   "cron_jobs": 124,
   "testes": 2806,
   "workflows": 91,
   "scripts": 293,
-  "docs_md": 1585
+  "docs_md": 1586
  },
  "por_pasta": {
   ".github/scripts": {

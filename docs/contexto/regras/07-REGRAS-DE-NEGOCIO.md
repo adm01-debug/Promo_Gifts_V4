@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `334291522f` · branch `main` · 2026-12-09 06:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf42add400` · branch `main` · 2026-12-09 07:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -503,7 +503,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_filter_presets` | user_filter_presets_select | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
 | `user_filter_presets` | user_filter_presets_update | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
 | `user_favorites` | users_delete_own_favorites | DELETE | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
-| … +542 linhas — lista completa em `context.json` | | | | | | |
+| … +550 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -1115,7 +1115,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | update_seller_discount_limits_updated_at | BEFORE UPDATE | `seller_discount_limits` | `update_updated_at_column` |  |
 | update_discount_approval_requests_updated_at | BEFORE UPDATE | `discount_approval_requests` | `update_updated_at_column` |  |
 | validate_discount_approval_status_trigger | BEFORE INSERT OR UPDATE | `discount_approval_requests` | `validate_discount_approval_status` |  |
-| … +179 linhas — lista completa em `context.json` | | | | |
+| … +181 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1259,7 +1259,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_standardize_supplier` | pai_falhou:% | `supabase/migrations/20260610121713_p0_quarentena_01_promote_failures_marcam_bronze.sql` |
 | `fn_ingest_supplier_raw` | fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios | `supabase/migrations/20260610123510_p1_ingest_01_fn_ingest_supplier_raw_reset_condicional.sql` |
 | `fn_ingest_supplier_raw` | fn_ingest_supplier_raw: raw deve ser um objeto jsonb | `supabase/migrations/20260610123510_p1_ingest_01_fn_ingest_supplier_raw_reset_condicional.sql` |
-| `fn_apply_print_profiles` | Acesso negado: requer perfil admin ou superior | `supabase/migrations/20260611012351_fase9_03_fn_apply_print_profiles.sql` |
 | `fn_promote_supplier` | pai_falhou:% | `supabase/migrations/20260611121000_fn_promote_supplier_sweep_orphan_variants.sql` |
 | `fn_promote_supplier` | variantes_falharam:% | `supabase/migrations/20260611121000_fn_promote_supplier_sweep_orphan_variants.sql` |
 | `fn_promote_supplier` | sweep_falhou:% | `supabase/migrations/20260611121000_fn_promote_supplier_sweep_orphan_variants.sql` |
@@ -1421,6 +1420,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_item_limit_exceeded | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_remove_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | … +173 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
@@ -7723,4 +7723,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
 | `div`, não `p`: a regra global `.dark p/span/li` pinta de branco e esconderia a cor do erro. | `src/components/freight-plan/FreightPlanPanel.tsx` |
-| … +1551 linhas — lista completa em `context.json` | |
+| … +1553 linhas — lista completa em `context.json` | |

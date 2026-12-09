@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "334291522f6ba86322ec464202a9048fe0bfad0b",
+  "sha": "cf42add40030006db684fde0f6471cc4252ed2c2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-09 06:37 UTC",
-  "files_total": 11625,
-  "code_files": 9513,
-  "code_lines": 1352441
+  "generated_at": "2026-12-09 07:57 UTC",
+  "files_total": 11628,
+  "code_files": 9515,
+  "code_lines": 1352788
  },
  "version": "1.3.2",
- "facts_hash": "aef9032640fad1b1",
+ "facts_hash": "fedf765040de5901",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3658,
+   ".sql": 3660,
    ".ts": 3271,
    ".tsx": 2093,
    ".mjs": 471,
@@ -49864,6 +49864,86 @@
     "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
    },
    {
+    "name": "cpa_select_auth",
+    "table": "category_print_areas",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "deleted_at IS NULL",
+    "check": "",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cpa_admin_insert",
+    "table": "category_print_areas",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin_or_above((SELECT auth.uid()))",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cpa_admin_update",
+    "table": "category_print_areas",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_above((SELECT auth.uid()))",
+    "check": "public.is_admin_or_above((SELECT auth.uid()))",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cpa_all_service",
+    "table": "category_print_areas",
+    "cmd": "ALL",
+    "roles": "service_role",
+    "mode": "permissive",
+    "using": "true",
+    "check": "true",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cat_select_auth",
+    "table": "category_area_techniques",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "deleted_at IS NULL",
+    "check": "",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cat_admin_insert",
+    "table": "category_area_techniques",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin_or_above((SELECT auth.uid()))",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cat_admin_update",
+    "table": "category_area_techniques",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_above((SELECT auth.uid()))",
+    "check": "public.is_admin_or_above((SELECT auth.uid()))",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cat_all_service",
+    "table": "category_area_techniques",
+    "cmd": "ALL",
+    "roles": "service_role",
+    "mode": "permissive",
+    "using": "true",
+    "check": "true",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
     "name": "product_ai_anon_select",
     "table": "product_ai_content",
     "cmd": "SELECT",
@@ -55289,6 +55369,24 @@
     "src": "supabase/migrations/20261126130000_create_saved_stock_views.sql"
    },
    {
+    "name": "trg_category_print_areas_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "category_print_areas",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "trg_category_area_techniques_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "category_area_techniques",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
     "name": "trg_log_price_change",
     "when": "AFTER UPDATE",
     "table": "product_variants",
@@ -58353,7 +58451,7 @@
     "args": "p_limit integer DEFAULT 200, p_dry_run boolean DEFAULT true",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260611012351_fase9_03_fn_apply_print_profiles.sql",
+    "src": "supabase/rollbacks/20261205190000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_applied integer := 0; v_areas integer := 0; v_skipped integer := 0; v_prod RECORD; v_template uuid; v_conf numeric; v_n integer; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior'; END IF; FOR v_prod IN SELECT p.id, p.category_id FROM public.products p WHERE p.is_active AND p.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.print_area_techniques pat WHERE pat.product_id = p.id) ORDER BY p.created_at DESC LIMIT p_limit LOOP WITH fp AS ( SELECT pat.product_id, string_agg(DISTINCT pat.location_code||'|'||pat.tabela_preco_id::text, ';' ORDER BY pat.location_code||'|'||pa …",
@@ -88280,6 +88378,14 @@
     "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
    },
    {
+    "name": "idx_fk_category_area_techniques_tabela_preco_id",
+    "table": "category_area_techniques",
+    "columns": "tabela_preco_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
     "name": "idx_user_organizations_user",
     "table": "user_organizations",
     "columns": "user_id",
@@ -93941,6 +94047,7 @@
    "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
    "supabase/migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql",
    "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
+   "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
    "supabase/migrations/20261208120000_fn_products_by_technique.sql",
    "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
@@ -94159,6 +94266,7 @@
    "supabase/rollbacks/20261205151500_rollback.sql",
    "supabase/rollbacks/20261205160000_rollback.sql",
    "supabase/rollbacks/20261205180000_rollback.sql",
+   "supabase/rollbacks/20261205190000_rollback.sql",
    "supabase/rollbacks/20261208120000_rollback.sql",
    "supabase/rollbacks/20261208210000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -94766,7 +94874,9 @@
    "eco_date_reconcile_log_20260626": "enabled",
    "material_reconcile_log_20260626": "enabled",
    "_archive_supplier_price_tiers_20260626": "enabled",
-   "cnpj_backfill_audit": "enabled"
+   "cnpj_backfill_audit": "enabled",
+   "category_print_areas": "enabled",
+   "category_area_techniques": "enabled"
   },
   "grants": [
    {
@@ -143940,6 +144050,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_category_print_template_category",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_category_print_template_category",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_products_by_technique",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -146550,11 +146676,6 @@
     "src": "supabase/migrations/20260610123510_p1_ingest_01_fn_ingest_supplier_raw_reset_condicional.sql"
    },
    {
-    "function": "fn_apply_print_profiles",
-    "msg": "Acesso negado: requer perfil admin ou superior",
-    "src": "supabase/migrations/20260611012351_fase9_03_fn_apply_print_profiles.sql"
-   },
-   {
     "function": "fn_promote_supplier",
     "msg": "pai_falhou:%",
     "src": "supabase/migrations/20260611121000_fn_promote_supplier_sweep_orphan_variants.sql"
@@ -148208,6 +148329,11 @@
     "function": "update_quote_transactional",
     "msg": "Version must advance exactly once per transaction",
     "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "fn_apply_print_profiles",
+    "msg": "Acesso negado: requer perfil admin ou superior",
+    "src": "supabase/rollbacks/20261205190000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -150149,7 +150275,9 @@
    "function:fn_pipeline_health_monitor": "Monitor de saúde do pipeline de imagens CF. Detecta orphans, inconsistências,\n imagens stuck, swatches duplicados e tokens expirados. Criado em 2026-07-10.",
    "function:fn_super_filtro": "Catálogo principal do storefront (SECURITY DEFINER). fix_version 20260717: ",
    "function:fn_global_search": "Busca global. anon EXECUTE OK (quotes gated por auth.uid() IS NOT NULL). fix_version 20260717_grant_anon_catalog_rpcs_v1. ANTI-REGRESSAO: nao revogar anon.",
-   "function:fn_backfill_queue_reap_stuck": "Rede de segurança de idempotência: reclama linhas de image_backfill_queue travadas em processing, incrementa attempts e desiste (failed) após N tentativas em vez de tentar para sempre. Agendada via pg_cron (incidente 2026-10-13)."
+   "function:fn_backfill_queue_reap_stuck": "Rede de segurança de idempotência: reclama linhas de image_backfill_queue travadas em processing, incrementa attempts e desiste (failed) após N tentativas em vez de tentar para sempre. Agendada via pg_cron (incidente 2026-10-13).",
+   "table:category_print_areas": "Modelo de gravação da categoria (R9.1): locais e medida máxima padrão. Categoria-filha sem modelo usa o da mãe (R9.2).",
+   "table:category_area_techniques": "Técnicas permitidas em cada local do modelo da categoria. max_width/max_height só quando a técnica tem limite próprio."
   },
   "types_file": ""
  },
@@ -164429,8 +164557,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3200,
-   "lines": 237038,
+   "files": 3201,
+   "lines": 237303,
    "tables": [
     "...",
     "admin_audit_log",
@@ -164528,8 +164656,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 219,
-   "lines": 9178,
+   "files": 220,
+   "lines": 9260,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -191572,6 +191700,14 @@
    {
     "file": "supabase/migrations/20261202160200_revoke_anon_execute_submit_quote_response.sql",
     "text": "nao mexe no whitelist de `fn_auto_revoke_secdef_public_execute` — o event trigger apenas"
+   },
+   {
+    "file": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
+    "text": ") DESC LIMIT 1"
+   },
+   {
+    "file": "supabase/rollbacks/20261205190000_rollback.sql",
+    "text": ") DESC LIMIT 1"
    },
    {
     "file": "tests/setup-ref-warning-capture.ts",
@@ -343916,6 +344052,86 @@
     "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
    },
    {
+    "name": "cpa_select_auth",
+    "table": "category_print_areas",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "deleted_at IS NULL",
+    "check": "",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cpa_admin_insert",
+    "table": "category_print_areas",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin_or_above((SELECT auth.uid()))",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cpa_admin_update",
+    "table": "category_print_areas",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_above((SELECT auth.uid()))",
+    "check": "public.is_admin_or_above((SELECT auth.uid()))",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cpa_all_service",
+    "table": "category_print_areas",
+    "cmd": "ALL",
+    "roles": "service_role",
+    "mode": "permissive",
+    "using": "true",
+    "check": "true",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cat_select_auth",
+    "table": "category_area_techniques",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "deleted_at IS NULL",
+    "check": "",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cat_admin_insert",
+    "table": "category_area_techniques",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.is_admin_or_above((SELECT auth.uid()))",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cat_admin_update",
+    "table": "category_area_techniques",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_admin_or_above((SELECT auth.uid()))",
+    "check": "public.is_admin_or_above((SELECT auth.uid()))",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "cat_all_service",
+    "table": "category_area_techniques",
+    "cmd": "ALL",
+    "roles": "service_role",
+    "mode": "permissive",
+    "using": "true",
+    "check": "true",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
     "name": "product_ai_anon_select",
     "table": "product_ai_content",
     "cmd": "SELECT",
@@ -349341,6 +349557,24 @@
     "src": "supabase/migrations/20261126130000_create_saved_stock_views.sql"
    },
    {
+    "name": "trg_category_print_areas_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "category_print_areas",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "name": "trg_category_area_techniques_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "category_area_techniques",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
     "name": "trg_log_price_change",
     "when": "AFTER UPDATE",
     "table": "product_variants",
@@ -352405,7 +352639,7 @@
     "args": "p_limit integer DEFAULT 200, p_dry_run boolean DEFAULT true",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260611012351_fase9_03_fn_apply_print_profiles.sql",
+    "src": "supabase/rollbacks/20261205190000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_applied integer := 0; v_areas integer := 0; v_skipped integer := 0; v_prod RECORD; v_template uuid; v_conf numeric; v_n integer; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior'; END IF; FOR v_prod IN SELECT p.id, p.category_id FROM public.products p WHERE p.is_active AND p.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.print_area_techniques pat WHERE pat.product_id = p.id) ORDER BY p.created_at DESC LIMIT p_limit LOOP WITH fp AS ( SELECT pat.product_id, string_agg(DISTINCT pat.location_code||'|'||pat.tabela_preco_id::text, ';' ORDER BY pat.location_code||'|'||pa …",
@@ -369006,11 +369240,6 @@
     "src": "supabase/migrations/20260610123510_p1_ingest_01_fn_ingest_supplier_raw_reset_condicional.sql"
    },
    {
-    "function": "fn_apply_print_profiles",
-    "msg": "Acesso negado: requer perfil admin ou superior",
-    "src": "supabase/migrations/20260611012351_fase9_03_fn_apply_print_profiles.sql"
-   },
-   {
     "function": "fn_promote_supplier",
     "msg": "pai_falhou:%",
     "src": "supabase/migrations/20260611121000_fn_promote_supplier_sweep_orphan_variants.sql"
@@ -370664,6 +370893,11 @@
     "function": "update_quote_transactional",
     "msg": "Version must advance exactly once per transaction",
     "src": "supabase/rollbacks/20261202134500_rollback.sql"
+   },
+   {
+    "function": "fn_apply_print_profiles",
+    "msg": "Acesso negado: requer perfil admin ou superior",
+    "src": "supabase/rollbacks/20261205190000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -382468,6 +382702,7 @@
    "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
    "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
    "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
+   "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
    "supabase/migrations/20261208120000_fn_products_by_technique.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -432339,6 +432574,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_category_print_template_category",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_category_print_template_category",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql"
    },
    {
     "kind": "revoke",
@@ -568147,6 +568398,14 @@
    "lines": 414,
    "uses_service_role": true
   },
+  "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql": {
+   "path": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
+   "lines": 265,
+   "rule_comments": [
+    ") DESC LIMIT 1"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261208120000_fn_products_by_technique.sql": {
    "path": "supabase/migrations/20261208120000_fn_products_by_technique.sql",
    "lines": 110,
@@ -569059,6 +569318,13 @@
    "path": "supabase/rollbacks/20261205180000_rollback.sql",
    "lines": 380,
    "uses_service_role": true
+  },
+  "supabase/rollbacks/20261205190000_rollback.sql": {
+   "path": "supabase/rollbacks/20261205190000_rollback.sql",
+   "lines": 82,
+   "rule_comments": [
+    ") DESC LIMIT 1"
+   ]
   },
   "supabase/rollbacks/20261208120000_rollback.sql": {
    "path": "supabase/rollbacks/20261208120000_rollback.sql",
@@ -595312,10 +595578,30 @@
   }
  },
  "git": {
-  "sha": "334291522f6ba86322ec464202a9048fe0bfad0b",
+  "sha": "cf42add40030006db684fde0f6471cc4252ed2c2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cf42add",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
+     "supabase/rollbacks/20261205190000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "224ed11",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs(resgates): triagem final do codigo morto e itens do backlog ja feitos (#4713)",
+    "files": [
+     "docs/agentes/resgates/2026-12-09-triagem-final-codigo-morto.md"
+    ]
+   },
    {
     "sha": "3342915",
     "date": "2026-12-09",
@@ -595674,46 +595960,23 @@
      "src/routes/admin-routes.tsx",
      "src/routes/lazy-pages.ts"
     ]
-   },
-   {
-    "sha": "33d1010",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(kit-builder): rascunho com personalização de kit volta a abrir (#4504)",
-    "files": [
-     "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
-     "src/components/inventory/__tests__/VariantStockRowActions.test.tsx",
-     "src/lib/kit-builder/price-calculator.ts",
-     "tests/pages/legacy-KitBuilder.partial-preservation.test.tsx"
-    ]
-   },
-   {
-    "sha": "8867432",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(intelligence): demanda reprimida separa falha de busca de ausência de produto (#4503)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/intelligence/UnmetDemandCard.tsx",
-     "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    11
    ],
    [
     ".file-size-baseline.json",
     6
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    4
+    "docs/coordenacao/conflitos-semanticos.md",
+    3
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
+    "audit/supabase-reference-catalog.temporary.json",
     3
    ],
    [
@@ -595745,10 +596008,6 @@
     2
    ],
    [
-    "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
-    2
-   ],
-   [
     "src/components/layout/SidebarReorganized.tsx",
     2
    ],
@@ -595761,6 +596020,18 @@
     2
    ],
    [
+    "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261205190000_rollback.sql",
+    1
+   ],
+   [
+    "docs/agentes/resgates/2026-12-09-triagem-final-codigo-morto.md",
+    1
+   ],
+   [
     "src/components/products/ProductQuickView.tsx",
     1
    ],
@@ -595770,14 +596041,6 @@
    ],
    [
     "src/tests/orphan-mounts.test.ts",
-    1
-   ],
-   [
-    "src/components/products/customization/ConfigurationPanelV6.tsx",
-    1
-   ],
-   [
-    "src/components/products/customization/PriceStatusNotices.tsx",
     1
    ]
   ]

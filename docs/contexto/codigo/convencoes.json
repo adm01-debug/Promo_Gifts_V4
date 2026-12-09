@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)",
+   "docs(resgates): triagem final do codigo morto e itens do backlog ja feitos (#4713)",
    "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)",
    "docs(migrations-log): recibo E15 — aplicação de 20261205180000 (#4712)",
-   "Técnica sem preço aparece como 'a confirmar com a produção' (#4470)",
-   "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)",
-   "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)"
+   "Técnica sem preço aparece como 'a confirmar com a produção' (#4470)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
