@@ -32,7 +32,9 @@ interface QueuedVital {
 export const VITALS_BATCH_MAX = 20;
 export const VITALS_FLUSH_DELAY_MS = 10_000;
 
-const SENT_METRICS: ReadonlySet<string> = new Set(['cls', 'inp_approx', 'lcp', 'ttfb']);
+function isVitalMetric(metric: string): metric is VitalMetric {
+  return metric === 'cls' || metric === 'inp_approx' || metric === 'lcp' || metric === 'ttfb';
+}
 
 let buffer: QueuedVital[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -94,13 +96,14 @@ function scheduleFlush(): void {
 /** Enfileira uma amostra de Web Vital. No-op para métricas fora da lista ou com instrumentação pausada. */
 export function queueWebVital(sample: VitalSample): void {
   try {
-    if (!SENT_METRICS.has(sample.metric)) return;
+    const name = sample.metric;
+    if (!isVitalMetric(name)) return;
     if (!Number.isFinite(sample.value) || sample.value < 0) return;
     if (isInstrumentationPaused()) return;
 
     ensureListeners();
     buffer.push({
-      name: sample.metric as VitalMetric,
+      name,
       value: Math.round(sample.value * 1000) / 1000,
       rating: sample.rating,
       route: sample.route,

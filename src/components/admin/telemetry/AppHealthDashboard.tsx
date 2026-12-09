@@ -17,6 +17,7 @@ import {
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { WebVitalsCard } from './WebVitalsCard';
+import { fmtMs, statusTone } from './appHealthFormat';
 
 // ============================================================================
 // AppHealthDashboard — KPIs de saúde da plataforma
@@ -34,18 +35,6 @@ const WINDOW_OPTIONS: { value: HealthWindow; label: string }[] = [
   { value: 360, label: '6h' },
   { value: 1440, label: '24h' },
 ];
-
-function fmtMs(n: number | null | undefined) {
-  if (n === null || n === undefined) return '—';
-  if (n >= 1000) return `${(n / 1000).toFixed(2)}s`;
-  return `${n}ms`;
-}
-
-function statusTone(rate: number, warn = 1, danger = 5) {
-  if (rate >= danger) return 'destructive';
-  if (rate >= warn) return 'warning';
-  return 'muted';
-}
 
 export function AppHealthDashboard() {
   const [windowMinutes, setWindowMinutes] = useState<HealthWindow>(60);
