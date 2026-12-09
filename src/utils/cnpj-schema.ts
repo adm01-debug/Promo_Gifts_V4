@@ -3,10 +3,10 @@ import { normalizeCnpj, isNormalizedCnpj, validateCnpj } from './masks';
 
 /**
  * Schema Zod que garante: qualquer CNPJ enviado a persistência é `null`
- * OU exatamente 14 dígitos (sem máscara/espaços/símbolos).
+ * OU exatamente 14 caracteres (A-Z e 0-9, sem máscara/espaços/símbolos).
  *
  * Aceita input com máscara para conveniência: normaliza antes de validar.
- * Rejeita se, após normalizar, restarem menos ou mais de 14 dígitos.
+ * Rejeita se, após normalizar, restarem menos ou mais de 14 caracteres.
  * DVs são validados por `validateCnpj`.
  *
  * SSOT — usar em toda chamada de create/update de fornecedor e produto.
@@ -20,7 +20,8 @@ export const cnpjOptionalSchema = z
     return normalizeCnpj(v);
   })
   .refine((v) => v === null || isNormalizedCnpj(v), {
-    message: 'CNPJ deve conter exatamente 14 dígitos (sem máscara).',
+    message:
+      'CNPJ deve conter exatamente 14 caracteres (sem máscara), com as 2 últimas posições numéricas.',
   })
   .refine((v) => v === null || validateCnpj(v), {
     message: 'CNPJ inválido (dígitos verificadores não conferem).',
@@ -30,9 +31,7 @@ export const cnpjOptionalSchema = z
  * Helper imperativo para code paths que ainda não usam Zod diretamente.
  * Lança erro (mensagem PT-BR) se o valor não puder ser persistido.
  */
-export function assertPersistableCnpj(
-  value: string | null | undefined,
-): string | null {
+export function assertPersistableCnpj(value: string | null | undefined): string | null {
   const parsed = cnpjOptionalSchema.safeParse(value);
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? 'CNPJ inválido');

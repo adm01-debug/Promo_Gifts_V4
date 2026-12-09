@@ -42,8 +42,8 @@ describe('assertPersistableCnpj', () => {
   });
 
   it('throws for whitespace-only input', () => {
-    expect(() => assertPersistableCnpj('   ')).toThrow(/14 d[ií]gitos/i);
-    expect(() => assertPersistableCnpj('\t')).toThrow(/14 d[ií]gitos/i);
+    expect(() => assertPersistableCnpj('   ')).toThrow(/14 caracteres/i);
+    expect(() => assertPersistableCnpj('\t')).toThrow(/14 caracteres/i);
   });
 
   it('returns digits-only for masked input', () => {
@@ -95,7 +95,7 @@ describe('assertPersistableCnpj — contrato create/editar (fornecedor & produto
   );
 
   it('rejeita quantidade de dígitos < 14', () => {
-    expect(() => assertPersistableCnpj('0293166800018')).toThrow(/14 d[ií]gitos/i);
+    expect(() => assertPersistableCnpj('0293166800018')).toThrow(/14 caracteres/i);
   });
 
   it('rejeita quantidade de dígitos > 14 apenas se DVs não baterem', () => {
@@ -119,4 +119,3 @@ describe('assertPersistableCnpj — contrato create/editar (fornecedor & produto
     expect(assertPersistableCnpj('11222333000181')).toBe('11222333000181');
   });
 });
-

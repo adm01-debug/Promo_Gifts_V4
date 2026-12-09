@@ -5,9 +5,15 @@
 import { describe, it, expect } from 'vitest';
 import { normalizeCnpj, maskCnpj, isNormalizedCnpj, validateCnpj } from '../masks';
 import { cnpjOptionalSchema, assertPersistableCnpj } from '../cnpj-schema';
-import { generateValidCnpj, mulberry32, mutate, randomMask, type MutationKind } from './cnpj-fuzz-helpers';
+import {
+  generateValidCnpj,
+  mulberry32,
+  mutate,
+  randomMask,
+  type MutationKind,
+} from './cnpj-fuzz-helpers';
 
-const SEED = 0xC0FFEE;
+const SEED = 0xc0ffee;
 
 describe('CNPJ — B1 idempotência massiva (1.000 casos)', () => {
   it('normalize(normalize(x)) === normalize(x)', () => {
@@ -37,17 +43,24 @@ describe('CNPJ — B3 fuzz de mutações (2.000 casos)', () => {
   it('mutações inválidas rejeitam; válidas passam', () => {
     const rand = mulberry32(SEED + 1);
     const kinds: MutationKind[] = [
-      'inject-letter', 'break-dv', 'truncate', 'zero-width',
-      'nbsp', 'rtl', 'emoji', 'whitespace', 'noop',
+      'inject-letter',
+      'break-dv',
+      'truncate',
+      'zero-width',
+      'nbsp',
+      'rtl',
+      'emoji',
+      'whitespace',
+      'noop',
     ];
     for (let i = 0; i < 2000; i++) {
       const cnpj = generateValidCnpj(i + 100);
       const kind = kinds[i % kinds.length];
-      const { value, expectValid } = mutate(cnpj, kind, rand);
+      const { value, expectValid, expected } = mutate(cnpj, kind, rand);
       const result = cnpjOptionalSchema.safeParse(value);
       if (expectValid) {
         expect(result.success, `kind=${kind} value=${JSON.stringify(value)}`).toBe(true);
-        if (result.success) expect(result.data).toBe(cnpj);
+        if (result.success) expect(result.data).toBe(expected ?? cnpj);
       } else {
         expect(result.success, `kind=${kind} deveria falhar`).toBe(false);
       }
