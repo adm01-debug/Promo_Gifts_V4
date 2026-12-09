@@ -1,4 +1,3 @@
-import { useSearchParams } from 'react-router-dom';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
@@ -34,8 +33,6 @@ import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useCollectionsPageState } from '@/pages/collections/useCollectionsPageState';
-import { B2bCollectionsTab } from '@/components/collections/B2bCollectionsTab';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 function relativeTime(dateStr: string | undefined) {
   if (!dateStr) return null;
@@ -46,35 +43,7 @@ function relativeTime(dateStr: string | undefined) {
   }
 }
 
-/** /colecoes: "Minhas coleções" (pessoais) e "Coleções Promo" (b2b_collections), via ?aba=promo. */
 export default function CollectionsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get('aba') === 'promo' ? 'promo' : 'minhas';
-  return (
-    <>
-      <div className="mx-auto w-full max-w-[1920px] px-3 pt-3 sm:px-4 lg:px-6 xl:px-8">
-        <Tabs
-          value={tab}
-          onValueChange={(v) => setSearchParams(v === 'promo' ? { aba: 'promo' } : {})}
-        >
-          <TabsList aria-label="Tipo de coleção">
-            <TabsTrigger value="minhas">Minhas coleções</TabsTrigger>
-            <TabsTrigger value="promo">Coleções Promo</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-      {tab === 'promo' ? (
-        <div className="mx-auto w-full max-w-[1920px] px-3 py-3 pb-24 sm:px-4 lg:px-6 xl:px-8">
-          <B2bCollectionsTab />
-        </div>
-      ) : (
-        <MyCollectionsContent />
-      )}
-    </>
-  );
-}
-
-function MyCollectionsContent() {
   useCollectionsGlobalShortcuts();
   const state = useCollectionsPageState();
 
@@ -430,9 +399,7 @@ function MyCollectionsContent() {
             <EmptyState
               variant="error"
               title="Não foi possível carregar suas coleções"
-              description={
-                state.loadError || 'Ocorreu um erro ao buscar suas coleções. Tente novamente.'
-              }
+              description={state.loadError || 'Ocorreu um erro ao buscar suas coleções. Tente novamente.'}
               action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
             />
           ) : (

@@ -28,7 +28,7 @@ export function CategoryCatalogDetails({ categoryId, categorySlug }: CategoryCat
         {colors.isLoading ? (
           <Skeleton className="h-6 w-full" />
         ) : colors.isError ? (
-          <p className="text-xs text-destructive">Não foi possível carregar as cores.</p>
+          <p className="text-xs text-destructive">Não foi possível carregar a paleta de cores.</p>
         ) : colorList.length === 0 ? (
           <p className="text-xs text-muted-foreground">Sem cores vinculadas.</p>
         ) : (

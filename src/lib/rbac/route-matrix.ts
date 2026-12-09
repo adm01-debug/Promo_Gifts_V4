@@ -12,29 +12,9 @@
  *  - notes:    observações operacionais (histórico, escopo).
  */
 
-export type RouteRole = 'admin' | 'authenticated' | 'dev' | 'public';
-export type RouteGuard = 'AdminRoute' | 'DevRoute' | 'ProtectedRoute' | 'public';
+import type { RbacRouteEntry, RouteRole } from './route-matrix-types';
 
-export interface RbacRouteEntry {
-  path: string;
-  label: string;
-  guard: RouteGuard;
-  role: RouteRole;
-  mfaAal2: boolean;
-  rlsHelper?: string;
-  notes?: string;
-  category:
-    | 'admin'
-    | 'ai'
-    | 'audit'
-    | 'catalog'
-    | 'connections'
-    | 'ops'
-    | 'public'
-    | 'secrets'
-    | 'telemetry'
-    | 'user';
-}
+export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix-types';
 
 /** Lista canônica e ordenada das rotas do app. */
 export const RBAC_ROUTES: RbacRouteEntry[] = [

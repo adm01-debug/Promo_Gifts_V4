@@ -43,7 +43,9 @@ export const FavoritesPage = lazyWithRetry(() => import('@/pages/products/Favori
 export const SellerCartsPage = lazyWithRetry(() => import('@/pages/products/SellerCartsPage'));
 export const CartsListPage = lazyWithRetry(() => import('@/pages/products/CartsListPage'));
 export const ComparePage = lazyWithRetry(() => import('@/pages/products/ComparePage'));
-export const CollectionsPage = lazyWithRetry(() => import('@/pages/collections/CollectionsPage'));
+export const CollectionsPage = lazyWithRetry(
+  () => import('@/pages/collections/CollectionsHubPage'),
+);
 export const CollectionDetailPage = lazyWithRetry(
   () => import('@/pages/collections/CollectionDetailPage'),
 );

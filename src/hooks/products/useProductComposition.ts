@@ -47,7 +47,7 @@ export function useProductComposition(productId: string | null | undefined) {
         p_product_id: productId ?? '',
       });
       if (error) throw error;
-      return groupComposition((data ?? []) as CompositionRow[]);
+      return groupComposition(data ?? []);
     },
     enabled: !!productId,
     staleTime: 10 * 60 * 1000,

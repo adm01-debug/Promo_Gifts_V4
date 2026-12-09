@@ -51,7 +51,7 @@ export function ProductSearchPicker({
         .order('name', { ascending: true })
         .limit(20);
       if (error) throw error;
-      return (rows ?? []) as PickedProduct[];
+      return rows ?? [];
     },
     enabled,
     staleTime: 60 * 1000,

@@ -26,7 +26,7 @@ export function useProductAccessories(productId: string | null | undefined) {
         p_product_id: productId ?? '',
       });
       if (error) throw error;
-      return (data ?? []) as ProductAccessory[];
+      return data ?? [];
     },
     enabled: !!productId,
     staleTime: 30 * 60 * 1000,

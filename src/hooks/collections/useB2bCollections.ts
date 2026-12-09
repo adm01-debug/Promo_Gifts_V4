@@ -107,7 +107,7 @@ export function useB2bCollections(includeHidden: boolean) {
         .order('display_order', { ascending: true })
         .order('name', { ascending: true });
       if (error) throw error;
-      return ((data ?? []) as unknown as CollectionRow[]).map(mapB2bCollection);
+      return (data ?? []).map(mapB2bCollection);
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -123,23 +123,11 @@ export function useB2bCollectionBySlug(slug: string | undefined) {
         .eq('slug', slug ?? '')
         .maybeSingle();
       if (error) throw error;
-      return data ? mapB2bCollection(data as unknown as CollectionRow) : null;
+      return data ? mapB2bCollection(data) : null;
     },
     enabled: !!slug,
     staleTime: 5 * 60 * 1000,
   });
-}
-
-interface ProductLinkRow {
-  id: string;
-  product_id: string;
-  display_order: number | null;
-  products: {
-    id: string;
-    name: string;
-    sku: string;
-    primary_image_url: string | null;
-  } | null;
 }
 
 /** Produtos ativos de uma coleção, ordenados por display_order e paginados. */
@@ -163,7 +151,7 @@ export function useB2bCollectionProducts(collectionId: string | undefined, page:
         .order('id', { ascending: true })
         .range(from, to);
       if (error) throw error;
-      const items = ((data ?? []) as unknown as ProductLinkRow[])
+      const items = (data ?? [])
         .filter((r) => r.products)
         .map((r) => ({
           linkId: r.id,
@@ -227,7 +215,7 @@ export function useB2bCollectionMutations(organizationId: string | null | undefi
       if (slugError) throw slugError;
       const slug = pickUniqueSlug(
         baseSlug,
-        ((existing ?? []) as Array<{ slug?: string | null }>).map((r) => r.slug),
+        (existing ?? []).map((r) => r.slug),
       );
       const { data, error } = await supabase
         .from('b2b_collections')

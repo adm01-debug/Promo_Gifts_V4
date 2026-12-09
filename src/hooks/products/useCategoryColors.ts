@@ -18,7 +18,7 @@ export function useCategoryColors(categorySlug: string | null | undefined) {
         p_category_slug: categorySlug ?? '',
       });
       if (error) throw error;
-      return (data ?? []) as CategoryColor[];
+      return data ?? [];
     },
     enabled: !!categorySlug,
     staleTime: 30 * 60 * 1000,

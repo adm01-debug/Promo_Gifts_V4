@@ -90,7 +90,7 @@ export function useCurationColorGroups() {
         .order('sort_order', { ascending: true })
         .order('name', { ascending: true });
       if (error) throw error;
-      return (data ?? []) as CurationColorGroup[];
+      return data ?? [];
     },
     staleTime: 30 * 60 * 1000,
   });

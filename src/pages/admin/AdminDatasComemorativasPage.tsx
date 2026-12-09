@@ -322,7 +322,7 @@ export default function AdminDatasComemorativasPage() {
           Datas comemorativas
         </h1>
         <p className="text-sm text-muted-foreground">
-          Defina as cores de cada campanha e tire produtos que não combinam com a data.
+          Defina a paleta de cada campanha e tire produtos que não combinam com a data.
         </p>
       </header>
 
