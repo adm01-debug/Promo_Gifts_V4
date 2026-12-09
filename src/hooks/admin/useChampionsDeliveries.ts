@@ -16,17 +16,6 @@ const STATS_ROW_CAP = 2000;
 
 export type ChampionsStatusFilter = 'all' | 'delivered' | 'failed' | 'pending' | 'timeout';
 
-const CHAMPIONS_STATUS_FILTERS: ReadonlyArray<string> = [
-  'all',
-  'delivered',
-  'failed',
-  'pending',
-  'timeout',
-];
-
-export const isChampionsStatusFilter = (v: string): v is ChampionsStatusFilter =>
-  CHAMPIONS_STATUS_FILTERS.includes(v);
-
 export interface ChampionsDeliveryRow {
   id: string;
   trigger_event: string;
@@ -101,7 +90,7 @@ export function useChampionsDeliveries(page: number, status: ChampionsStatusFilt
       if (status !== 'all') q = q.eq('delivery_status', status);
       const { data, count, error } = await q;
       if (error) throw error;
-      return { rows: data ?? [], count: count ?? 0 };
+      return { rows: (data ?? []) as ChampionsDeliveryRow[], count: count ?? 0 };
     },
   });
 
@@ -117,7 +106,7 @@ export function useChampionsDeliveries(page: number, status: ChampionsStatusFilt
         .gte('fired_at', since)
         .limit(STATS_ROW_CAP);
       if (error) throw error;
-      return summarizeChampionsDeliveries(data ?? []);
+      return summarizeChampionsDeliveries((data ?? []) as StatsRow[]);
     },
   });
 

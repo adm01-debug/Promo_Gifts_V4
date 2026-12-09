@@ -88,7 +88,7 @@ export function useProductPrintPositions(productId: string | undefined) {
         logger.warn('[useProductPrintPositions] Falha ao buscar posições do fornecedor:', error);
         return [];
       }
-      return parsePrintPositions(data ?? []);
+      return parsePrintPositions((data ?? []) as PrintPositionRow[]);
     },
     enabled: !!productId,
     staleTime: 10 * 60 * 1000,

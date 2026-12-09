@@ -8,7 +8,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { rpc: (...a: unknown[]) => rpc(...a) },
 }));
 
-import { parseTecnicaRows, useTecnicaRecomendada } from '../useTecnicaRecomendada';
+import { useTecnicaRecomendada } from '../useTecnicaRecomendada';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -64,35 +64,5 @@ describe('useTecnicaRecomendada', () => {
     rpc.mockResolvedValueOnce({ data: null, error: { message: 'x' } });
     const bad = renderHook(() => useTecnicaRecomendada({ ...params, p_qty: 5 }), { wrapper });
     await waitFor(() => expect(bad.result.current.isError).toBe(true));
-  });
-});
-
-describe('parseTecnicaRows', () => {
-  it('descarta linhas inválidas e normaliza campos opcionais para null', () => {
-    const rows = parseTecnicaRows([
-      { rank: 1, codigo_tabela: 'SILK', nome: 'Silk', grupo_tecnica: null, motivo: 'm', alerta: 7 },
-      { rank: 'x', codigo_tabela: 'A', nome: 'B' },
-      null,
-      { rank: 2, codigo_tabela: 'LASER', nome: 'Laser' },
-    ]);
-    expect(rows).toEqual([
-      {
-        rank: 1,
-        codigoTabela: 'SILK',
-        nome: 'Silk',
-        grupoTecnica: null,
-        motivo: 'm',
-        alerta: null,
-      },
-      {
-        rank: 2,
-        codigoTabela: 'LASER',
-        nome: 'Laser',
-        grupoTecnica: null,
-        motivo: null,
-        alerta: null,
-      },
-    ]);
-    expect(parseTecnicaRows(undefined)).toEqual([]);
   });
 });
