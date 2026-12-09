@@ -393,8 +393,7 @@ export default function KitBuilderPage() {
                         canProceed={state.wizardState.canProceed}
                         replaceTarget={replaceTarget}
                         onReplaceItem={(oldItemId, newItem) => {
-                          actions.removeItem(oldItemId);
-                          const result = actions.addItem(newItem);
+                          const result = actions.replaceItem(oldItemId, newItem);
                           setReplaceItemTarget(null);
                           actions.goToStep('personalization');
                           return result;
