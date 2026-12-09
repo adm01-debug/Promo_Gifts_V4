@@ -3,7 +3,7 @@
  *
  * Chama a RPC `fn_capacity_forecast(p_days_ahead)`, que já existia em produção sem nenhuma tela:
  * projeta products, product_variants, product_images e stock_snapshots e devolve o tamanho do banco.
- * Consumido pelo card "Capacidade do banco" em /admin/observabilidade (AdminRoute).
+ * Consumido pelo card "Capacidade do banco" em /admin/observabilidade (DevRoute).
  * EXECUTE só para authenticated (migration 20261209080002 revoga anon).
  */
 import { useQuery } from '@tanstack/react-query';

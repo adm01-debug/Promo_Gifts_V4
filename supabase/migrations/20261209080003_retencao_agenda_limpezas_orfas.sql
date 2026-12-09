@@ -32,7 +32,7 @@
 -- Não altera: fn_cleanup_log_tables (apaga 10 tabelas com janelas de 7 a 180 dias; agendá-la é decisão
 --   do dono), nem corpo de nenhuma função.
 -- Telas: /admin/infra-ops mostra o acúmulo e a última limpeza dos 3 jobs (fn_dev_ops_infra_telemetry,
---   chave retention, migration 20261209080000).
+--   chave retention, migration 20261209080004).
 
 DO $sched$
 BEGIN
