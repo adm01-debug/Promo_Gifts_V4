@@ -63415,6 +63415,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_quote_public_portal: { Args: { _token: string }; Returns: Json }
       get_quote_token_public: { Args: { _token: string }; Returns: Json }
       get_root_categories: {
         Args: never
@@ -63855,6 +63856,7 @@ export type Database = {
       }
       lookup_request_id: { Args: { _request_id: string }; Returns: Json }
       m_to_cm: { Args: { p_m: number }; Returns: number }
+      mark_quote_token_viewed: { Args: { _token: string }; Returns: undefined }
       magazine_add_items_atomic: {
         Args: {
           p_expected_updated_at: string
@@ -64736,6 +64738,17 @@ export type Database = {
         Returns: undefined
       }
       strip_html: { Args: { input_text: string }; Returns: string }
+      sign_quote_response: {
+        Args: {
+          _response: string
+          _response_notes?: string
+          _signature_hash?: string
+          _signer_document?: string
+          _signer_name?: string
+          _token: string
+        }
+        Returns: boolean
+      }
       submit_quote_response: {
         Args: { _response: string; _response_notes?: string; _token: string }
         Returns: boolean
