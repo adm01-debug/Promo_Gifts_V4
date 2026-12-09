@@ -113,8 +113,9 @@ export const AdminVideoVariantsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminVideoVariantsPage'),
 );
 export const AdminAiUsagePage = lazyWithRetry(() => import('@/pages/admin/AdminAiUsagePage'));
-export const AdminEmbalagensPage = lazyWithRetry(
-  () => import('@/pages/admin/AdminEmbalagensPage'),
+export const AdminEmbalagensPage = lazyWithRetry(() => import('@/pages/admin/AdminEmbalagensPage'));
+export const AdminEmbalagensFerramentasPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminEmbalagensFerramentasPage'),
 );
 export const KitTemplatesAdminPage = lazyWithRetry(
   () => import('@/pages/admin/KitTemplatesAdminPage'),
