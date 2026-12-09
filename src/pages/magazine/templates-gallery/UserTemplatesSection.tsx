@@ -25,17 +25,18 @@ import {
   USER_TEMPLATE_NAME_MAX,
   type MagazineUserTemplate,
 } from '@/services/magazineUserTemplatesService';
-import type {
-  MagazineClientBranding,
-  MagazineContentSettings,
-  MagazineTemplateId,
-} from '@/types/magazine';
+import { magazineContentSettingsSchema } from '@/types/magazine';
 import { cn } from '@/lib/utils';
 import { useMagazineUserTemplates } from '../hooks/useMagazineUserTemplates';
-import { getTemplate } from '../components/templates/TemplateRegistry';
+import { getTemplate, listTemplates } from '../components/templates/TemplateRegistry';
 import { PG_BTN_OUTLINE, PG_PANEL, PG_SECTION_TITLE, pgPill } from '../pg';
 
 type Tab = 'mine' | 'org';
+
+/** Mesmo fallback visual de `getTemplate` para ids que o catálogo não conhece mais. */
+function resolveTemplate(templateId: string) {
+  return listTemplates().find((entry) => entry.id === templateId) ?? getTemplate('editorial-vogue');
+}
 
 function errMsg(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -59,14 +60,16 @@ export function UserTemplatesSection({ userId }: { userId: string | undefined })
     if (!userId || usingId) return;
     setUsingId(template.id);
     try {
+      const content = magazineContentSettingsSchema.safeParse(template.content);
+      if (!content.success) throw new Error('As opções de conteúdo do template são inválidas.');
       const magazine = await magazineService.create({
         ownerId: userId,
         organizationId: template.organizationId,
-        templateId: template.templateId as MagazineTemplateId,
+        templateId: resolveTemplate(template.templateId).id,
       });
-      const brandingPatch: Partial<MagazineClientBranding> = {};
+      const brandingPatch: Parameters<typeof magazineService.updateBranding>[1] = {};
       if (template.branding.colors) {
-        brandingPatch.colors = template.branding.colors as MagazineClientBranding['colors'];
+        brandingPatch.colors = template.branding.colors;
       }
       if (template.branding.category !== undefined)
         brandingPatch.category = template.branding.category;
@@ -74,10 +77,7 @@ export function UserTemplatesSection({ userId }: { userId: string | undefined })
         await magazineService.updateBranding(magazine.id, brandingPatch);
       }
       if (Object.keys(template.content).length > 0) {
-        await magazineService.updateContent(
-          magazine.id,
-          template.content as Partial<MagazineContentSettings>,
-        );
+        await magazineService.updateContent(magazine.id, content.data);
       }
       navigate(`/magazine/${magazine.id}`);
     } catch (error) {
@@ -164,7 +164,7 @@ export function UserTemplatesSection({ userId }: { userId: string | undefined })
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((t) => {
             const isOwner = t.ownerId === userId;
-            const base = getTemplate(t.templateId as MagazineTemplateId);
+            const base = resolveTemplate(t.templateId);
             return (
               <li
                 key={t.id}

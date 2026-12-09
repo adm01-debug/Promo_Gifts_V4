@@ -11,12 +11,7 @@
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
-import {
-  MAGAZINE_CATEGORIES,
-  type Magazine,
-  type MagazineCategory,
-  type MagazineTemplateId,
-} from '@/types/magazine';
+import { MAGAZINE_CATEGORIES, type Magazine, type MagazineCategory } from '@/types/magazine';
 
 export const USER_TEMPLATE_NAME_MAX = 120;
 
@@ -31,7 +26,7 @@ export interface MagazineUserTemplate {
     colors?: Partial<Record<'primary' | 'secondary' | 'text', string>>;
     category?: MagazineCategory | null;
   };
-  content: Record<string, unknown>;
+  content: Record<string, boolean | number | string>;
   createdAt: string;
   updatedAt: string;
 }
@@ -90,19 +85,17 @@ export function pickTemplateBranding(branding: unknown): MagazineUserTemplate['b
   }
   const category = branding.category;
   if (category === null) out.category = null;
-  else if (
-    typeof category === 'string' &&
-    (MAGAZINE_CATEGORIES as readonly string[]).includes(category)
-  ) {
-    out.category = category as MagazineCategory;
+  else {
+    const known = MAGAZINE_CATEGORIES.find((c) => c === category);
+    if (known) out.category = known;
   }
   return out;
 }
 
 /** Descarta chaves internas (`__magazine_import_v2` etc.) e valores não serializáveis. */
-export function pickTemplateContent(content: unknown): Record<string, unknown> {
+export function pickTemplateContent(content: unknown): MagazineUserTemplate['content'] {
   if (!isRecord(content)) return {};
-  const out: Record<string, unknown> = {};
+  const out: MagazineUserTemplate['content'] = {};
   for (const [key, value] of Object.entries(content)) {
     if (key.startsWith('__')) continue;
     if (typeof value === 'boolean' || typeof value === 'string' || typeof value === 'number') {
@@ -136,7 +129,7 @@ export const magazineUserTemplatesService = {
       .order('updated_at', { ascending: false })
       .limit(200);
     if (error) throw new MagazineUserTemplateError('carregar os templates', error.message);
-    return ((data ?? []) as Row[]).map(rowToTemplate);
+    return (data ?? []).map(rowToTemplate);
   },
 
   /** Salva a configuração de uma revista como template pessoal. */
@@ -166,15 +159,15 @@ export const magazineUserTemplatesService = {
         owner_id: input.ownerId,
         organization_id: input.magazine.organizationId ?? null,
         name: parsed.data,
-        template_id: input.magazine.templateId as MagazineTemplateId,
-        branding: pickTemplateBranding(input.magazine.branding) as Json,
-        content_settings: pickTemplateContent(input.magazine.content) as Json,
+        template_id: input.magazine.templateId,
+        branding: pickTemplateBranding(input.magazine.branding),
+        content_settings: pickTemplateContent(input.magazine.content),
         shared_in_org: shared,
       })
       .select(SELECT_COLUMNS)
       .single();
     if (error) throw new MagazineUserTemplateError('salvar o template', error.message);
-    return rowToTemplate(data as Row);
+    return rowToTemplate(data);
   },
 
   async rename(id: string, name: string): Promise<void> {

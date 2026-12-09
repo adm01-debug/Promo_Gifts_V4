@@ -592,7 +592,9 @@ export const magazineService = {
 
   async updateBranding(
     id: string,
-    patch: Partial<MagazineClientBranding>,
+    patch: Partial<Omit<MagazineClientBranding, 'colors'>> & {
+      colors?: Partial<MagazineClientBranding['colors']>;
+    },
   ): Promise<Magazine | null> {
     const current = await this.get(id);
     if (!current) return null;

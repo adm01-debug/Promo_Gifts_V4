@@ -25,6 +25,7 @@ import {
 } from '@/services/magazineUserTemplatesService';
 import type { Magazine } from '@/types/magazine';
 import { cn } from '@/lib/utils';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { PG_BTN_OUTLINE } from '../pg';
 
 interface Props {
@@ -54,7 +55,7 @@ export function SaveAsTemplateDialog({ magazine, disabled = false }: Props) {
       setName('');
       setShared(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Não foi possível salvar o template.');
+      toast.error('Não foi possível salvar o template.', { description: sanitizeError(error) });
     } finally {
       setSaving(false);
     }
@@ -78,8 +79,8 @@ export function SaveAsTemplateDialog({ magazine, disabled = false }: Props) {
         <DialogHeader>
           <DialogTitle>Salvar como meu template</DialogTitle>
           <DialogDescription>
-            Guarda o template base, as cores e as opções de conteúdo desta revista para reutilizar
-            em revistas novas. Produtos e dados do cliente não são copiados.
+            Guarda o template base, cores e opções de conteúdo desta revista para reutilizar em
+            revistas novas. Produtos e dados do cliente não são copiados.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
