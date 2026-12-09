@@ -129,9 +129,10 @@ export function useProductIncludedPackagings(
         .eq('product_id', productId!)
         .eq('active', true)
         .order('is_default', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: true });
+        .order('created_at', { ascending: true })
+        .overrideTypes<RawPackaging[], { merge: false }>();
       if (error) throw error;
-      return mapIncludedPackagings((data ?? []) as unknown as RawPackaging[]);
+      return mapIncludedPackagings(data ?? []);
     },
   });
 }
