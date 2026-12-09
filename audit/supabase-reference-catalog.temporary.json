@@ -266,6 +266,7 @@
     "fn_reject_product_deactivation",
     "fn_request_product_deactivation",
     "fn_run_and_persist_smoke_tests",
+    "fn_rupture_by_level",
     "fn_rupture_health_check",
     "fn_rupture_quick_stats",
     "fn_save_ai_enrichment_results",
@@ -647,6 +648,22 @@
       "occurrences": 1,
       "stage": 108,
       "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_rupture_gap_purchase",
+      "file": "src/hooks/stock/useRupturePurchasePlan.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC que expoe public.vw_rupture_gap_purchase (compra estimada por fornecedor x nivel) a tela /admin/plano-compra-ruptura, criada pela migration supabase/migrations/20261216094516_fn_rupture_plano_compra.sql (STABLE SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin() no corpo) porque a view e security_invoker e le public.mv_stock_rupture_alert, onde authenticated nao tem SELECT (42501, REVOKE deliberado em 20260716000029/20261013171045). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_rupture_confidence_audit",
+      "file": "src/hooks/stock/useRupturePurchasePlan.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC que expoe public.vw_rupture_confidence_audit (qualidade do sinal de demanda por fornecedor) a tela /admin/plano-compra-ruptura, criada pela migration supabase/migrations/20261216094516_fn_rupture_plano_compra.sql (STABLE SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin() no corpo) porque a view e security_invoker e le public.mv_stock_rupture_alert, onde authenticated nao tem SELECT (42501, REVOKE deliberado em 20260716000029/20261013171045). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
