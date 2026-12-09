@@ -8514,6 +8514,7 @@
   "src/components/products/ProductQuickView.tsx": [
    "src/components/cart/CartSelectorDialog.tsx",
    "src/components/products/ProductColorSelector.tsx",
+   "src/components/products/quick-view/QuickViewBundleSuggestions.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
@@ -8914,6 +8915,9 @@
   ],
   "src/components/products/product-card-styles.ts": [
    "src/lib/utils.ts"
+  ],
+  "src/components/products/quick-view/QuickViewBundleSuggestions.tsx": [
+   "src/components/cart/BundleSuggestionCard.tsx"
   ],
   "src/components/products/quick-view/QuickViewGallery.tsx": [
    "src/components/ui/OptimizedImage.tsx",

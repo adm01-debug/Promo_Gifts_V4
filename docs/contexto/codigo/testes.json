@@ -13408,11 +13408,11 @@
   {
    "arquivo": "src/tests/orphan-mounts.test.ts",
    "tipo": "unit",
-   "linhas": 53,
+   "linhas": 69,
    "testa": [
     "src/components/inventory/risk/RupturePanelEma.tsx"
    ],
-   "casos": 4
+   "casos": 6
   },
   {
    "arquivo": "src/tests/PR1318.exhaustive.test.ts",

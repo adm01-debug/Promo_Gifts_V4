@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "503ac0f2f20113b053cccf286451b614f126fa9a",
+  "commit": "334291522f6ba86322ec464202a9048fe0bfad0b",
   "branch": "main",
-  "data_commit": "2026-12-09T03:35:14Z",
+  "data_commit": "2026-12-09T06:09:19Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "3342915",
+    "data": "2026-12-09",
+    "assunto": "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)"
+   },
+   {
+    "sha": "fd709d8",
+    "data": "2026-12-09",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261205180000 (#4712)"
+   },
    {
     "sha": "503ac0f",
     "data": "2026-12-09",
@@ -121,19 +131,9 @@
     "sha": "b99e8be",
     "data": "2026-12-06",
     "assunto": "feat(cadastros): aba de busca de produto por foto (#4510)"
-   },
-   {
-    "sha": "083f792",
-    "data": "2026-12-06",
-    "assunto": "Painel de custos de compra fora da validade em /admin/validade-precos (#4508)"
-   },
-   {
-    "sha": "2c03faf",
-    "data": "2026-12-06",
-    "assunto": "feat(admin): tela de produtos ativos sem foto (#4495)"
    }
   ],
-  "arquivos_mudados_7d": 431,
+  "arquivos_mudados_7d": 429,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 165
+    "mudancas": 167
    },
    {
     "pasta": "src/hooks/products",
@@ -238,19 +238,19 @@
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/drift-baseline.mjs",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "tests/scripts/drift-baseline.test.mjs",
-    "mudancas": 9
-   },
-   {
     "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     "mudancas": 8
    },
    {
     "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "scripts/drift-baseline.mjs",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 8
    },
    {
@@ -314,15 +314,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11692,
-  "arquivos_codigo": 5855,
-  "linhas_codigo": 1109031,
+  "arquivos_total": 11693,
+  "arquivos_codigo": 5856,
+  "linhas_codigo": 1109069,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 78,
   "modulos": 175,
-  "componentes": 1316,
+  "componentes": 1317,
   "hooks": 667,
   "edge_functions": 112,
   "tabelas": 539,
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1533,
-   "linhas": 299363
+   "arquivos": 1534,
+   "linhas": 299385
   },
   "src/config": {
    "arquivos": 1,
@@ -2044,7 +2044,7 @@
   },
   "src/tests": {
    "arquivos": 35,
-   "linhas": 5267
+   "linhas": 5283
   },
   "src/types": {
    "arquivos": 26,
@@ -3372,7 +3372,6 @@
    "src/components/admin/products/CategorySelect.tsx",
    "src/components/admin/SellerDiscountLimitsPanel.tsx",
    "src/components/BridgeStatusBanner.tsx",
-   "src/components/cart/BundleSuggestionCard.tsx",
    "src/components/common/BulkActionsBar.tsx",
    "src/components/common/GlassElements.tsx",
    "src/components/common/ImageWithFallback.tsx",

@@ -741,6 +741,7 @@
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
     "get_profile_and_roles",
@@ -791,7 +792,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 554
+   "arquivos_puxados": 556
   },
   {
    "protegida": false,
@@ -15947,6 +15948,7 @@
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
     "get_profile_and_roles",
@@ -15994,7 +15996,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 512
   },
   {
    "protegida": false,
@@ -18933,6 +18935,7 @@
     "fn_rupture_quick_stats",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
     "get_inventory_health",
@@ -18984,7 +18987,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 536
+   "arquivos_puxados": 538
   },
   {
    "protegida": false,
@@ -20366,6 +20369,7 @@
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
     "get_favorites_weekly_count",
@@ -20415,7 +20419,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 518
+   "arquivos_puxados": 520
   },
   {
    "protegida": false,
@@ -22580,6 +22584,7 @@
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
     "get_profile_and_roles",
@@ -22629,7 +22634,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 547
+   "arquivos_puxados": 549
   },
   {
    "protegida": false,
@@ -27621,6 +27626,7 @@
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
     "get_profile_and_roles",
@@ -27670,7 +27676,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 510
   },
   {
    "protegida": false,
@@ -34738,6 +34744,7 @@
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
     "get_profile_and_roles",
@@ -34787,7 +34794,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 547
+   "arquivos_puxados": 549
   },
   {
    "protegida": false,
@@ -36289,6 +36296,7 @@
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
+    "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
     "get_profile_and_roles",
@@ -36340,7 +36348,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 517
+   "arquivos_puxados": 519
   },
   {
    "protegida": false,

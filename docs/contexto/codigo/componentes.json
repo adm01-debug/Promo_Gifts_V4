@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1316,
- "orfaos": 150,
+ "total": 1317,
+ "orfaos": 149,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -7125,8 +7125,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/cart/cart-utils/CartDialogs.tsx",
@@ -14285,6 +14285,20 @@
    "edges": [],
    "usado_por": 0,
    "orfao": true
+  },
+  {
+   "arquivo": "src/components/products/quick-view/QuickViewBundleSuggestions.tsx",
+   "exports": [
+    "QuickViewBundleSuggestions"
+   ],
+   "export_default": null,
+   "linhas": 22,
+   "dominio": "components/products",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/products/quick-view/QuickViewGallery.tsx",

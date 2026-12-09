@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1006)",
+   "src/components (1007)",
    "src/pages (191)",
    "recovery/src-legacy (100)"
   ],
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1316)"
+  ".tsx (1317)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)",
+   "docs(migrations-log): recibo E15 — aplicação de 20261205180000 (#4712)",
    "Técnica sem preço aparece como 'a confirmar com a produção' (#4470)",
    "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)",
-   "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)",
-   "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)"
+   "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

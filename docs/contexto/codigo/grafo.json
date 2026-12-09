@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3049,
- "arestas": 12044,
+ "nos": 3050,
+ "arestas": 12046,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -594,7 +594,6 @@
   "src/components/admin/products/CategorySelect.tsx",
   "src/components/admin/products/kit-components/index.ts",
   "src/components/audit/index.ts",
-  "src/components/cart/BundleSuggestionCard.tsx",
   "src/components/categories/index.ts",
   "src/components/common/BulkActionsBar.tsx",
   "src/components/common/GlassElements.tsx",
@@ -618,7 +617,8 @@
   "src/components/inventory/HealthScoreInfoDialog.tsx",
   "src/components/inventory/StockCategoryTreeSelect.tsx",
   "src/components/inventory/VariantStockRowActions.tsx",
-  "src/components/kit-builder/KitComparisonDialog.tsx"
+  "src/components/kit-builder/KitComparisonDialog.tsx",
+  "src/components/kit-builder/KitTemplates.tsx"
  ],
  "modulos_mais_acoplados": [
   {

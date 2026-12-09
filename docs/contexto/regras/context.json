@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "503ac0f2f20113b053cccf286451b614f126fa9a",
+  "sha": "334291522f6ba86322ec464202a9048fe0bfad0b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-09 03:59 UTC",
-  "files_total": 11624,
-  "code_files": 9512,
-  "code_lines": 1352403
+  "generated_at": "2026-12-09 06:37 UTC",
+  "files_total": 11625,
+  "code_files": 9513,
+  "code_lines": 1352441
  },
  "version": "1.3.2",
- "facts_hash": "a3d389c3fa28a1e9",
+ "facts_hash": "aef9032640fad1b1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1158,7 +1158,7 @@
   "languages": {
    ".sql": 3658,
    ".ts": 3271,
-   ".tsx": 2092,
+   ".tsx": 2093,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -150583,7 +150583,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 319
+    "deps_count": 320
    },
    {
     "path": "",
@@ -150831,7 +150831,7 @@
      "log_user_logout",
      "restore_favorite_from_trash"
     ],
-    "deps_count": 217
+    "deps_count": 218
    },
    {
     "path": "",
@@ -151228,7 +151228,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 377
+    "deps_count": 378
    },
    {
     "path": "/admin/permissoes",
@@ -151639,6 +151639,7 @@
      "fn_my_rpc",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "get_bundle_suggestions",
      "get_catalog_bestseller_page",
      "get_profile_and_roles",
      "get_promo_sales_90d_by_product",
@@ -151646,7 +151647,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 332
+    "deps_count": 334
    },
    {
     "path": "/comparar",
@@ -151925,6 +151926,7 @@
      "fn_get_similar_products",
      "fn_my_rpc",
      "fn_super_filtro_product_ids",
+     "get_bundle_suggestions",
      "get_catalog_bestseller_page",
      "get_favorite_list_counts",
      "get_favorites_weekly_count",
@@ -151936,7 +151938,7 @@
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
-    "deps_count": 340
+    "deps_count": 342
    },
    {
     "path": "/ferramentas/bi",
@@ -152094,6 +152096,7 @@
      "fn_my_rpc",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "get_bundle_suggestions",
      "get_catalog_bestseller_page",
      "get_profile_and_roles",
      "get_promo_sales_90d_by_product",
@@ -152102,7 +152105,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 405
+    "deps_count": 407
    },
    {
     "path": "/inteligencia-comercial",
@@ -152357,7 +152360,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 270
+    "deps_count": 271
    },
    {
     "path": "/orcamentos, /orcamentos/lista",
@@ -157675,7 +157678,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1812,
+  "components_count": 1813,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -162544,8 +162547,8 @@
   },
   {
    "module": "src/components",
-   "files": 1533,
-   "lines": 299362,
+   "files": 1534,
+   "lines": 299384,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -163864,7 +163867,7 @@
   {
    "module": "src/tests",
    "files": 35,
-   "lines": 5267,
+   "lines": 5283,
    "tables": [
     "products",
     "v_products_public",
@@ -186197,6 +186200,10 @@
    {
     "file": "src/components/products/gallery/GalleryVideoPlayer.tsx",
     "text": "Header (apenas para multi-video info + close) */}"
+   },
+   {
+    "file": "src/components/products/quick-view/QuickViewBundleSuggestions.tsx",
+    "text": "de tamanho (745 linhas) e não pode crescer."
    },
    {
     "file": "src/components/products/table-view/ProductTableRow.tsx",
@@ -285069,6 +285076,18 @@
    {
     "file": "src/tests/orphan-mounts.test.ts",
     "name": "o invalidateQueries de ruptura e o painel moram na mesma página"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "cross-sell do QuickView continua ligado"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "o detalhe do produto monta o card de "
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "o wrapper repassa o clique para o carrinho"
    },
    {
     "file": "src/tests/quotePersistence.test.ts",
@@ -492061,6 +492080,16 @@
    ],
    "doc": "Action buttons bar for ProductListItem — desktop & mobile"
   },
+  "src/components/products/quick-view/QuickViewBundleSuggestions.tsx": {
+   "path": "src/components/products/quick-view/QuickViewBundleSuggestions.tsx",
+   "lines": 22,
+   "exports": [
+    "function QuickViewBundleSuggestions"
+   ],
+   "rule_comments": [
+    "de tamanho (745 linhas) e não pode crescer."
+   ]
+  },
   "src/components/products/quick-view/QuickViewGallery.tsx": {
    "path": "src/components/products/quick-view/QuickViewGallery.tsx",
    "lines": 151,
@@ -538917,14 +538946,17 @@
   },
   "src/tests/orphan-mounts.test.ts": {
    "path": "src/tests/orphan-mounts.test.ts",
-   "lines": 53,
+   "lines": 69,
    "is_test": true,
    "tests": [
     "componentes prontos continuam montados",
     "a página de BI monta o botão de dossiê em PDF ao lado do resumo executivo",
     "/estoque monta o painel preditivo de ruptura",
     "a flag que promete o painel de ruptura continua ligada",
-    "o invalidateQueries de ruptura e o painel moram na mesma página"
+    "o invalidateQueries de ruptura e o painel moram na mesma página",
+    "cross-sell do QuickView continua ligado",
+    "o detalhe do produto monta o card de ",
+    "o wrapper repassa o clique para o carrinho"
    ]
   },
   "src/tests/quotePersistence.test.ts": {
@@ -595280,10 +595312,30 @@
   }
  },
  "git": {
-  "sha": "503ac0f2f20113b053cccf286451b614f126fa9a",
+  "sha": "334291522f6ba86322ec464202a9048fe0bfad0b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3342915",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)",
+    "files": [
+     "src/components/products/ProductQuickView.tsx",
+     "src/components/products/quick-view/QuickViewBundleSuggestions.tsx",
+     "src/tests/orphan-mounts.test.ts"
+    ]
+   },
+   {
+    "sha": "fd709d8",
+    "date": "2026-12-09",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261205180000 (#4712)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "503ac0f",
     "date": "2026-12-09",
@@ -595645,36 +595697,16 @@
      "src/components/intelligence/UnmetDemandCard.tsx",
      "src/components/intelligence/__tests__/UnmetDemandCard.test.tsx"
     ]
-   },
-   {
-    "sha": "9c3d08d",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(busca): grava a contagem real de resultados no catálogo (#4506)",
-    "files": [
-     ".file-size-baseline.json",
-     "src/hooks/products/useCatalogState.ts",
-     "tests/hooks/useCatalogState.trackSearch.test.ts"
-    ]
-   },
-   {
-    "sha": "0457510",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(tests): mock do SELECT de status do orçamento no detalhe de aprovação de desconto (#4507)",
-    "files": [
-     "tests/pages/DiscountRequestDetailPage.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    10
    ],
    [
     ".file-size-baseline.json",
-    7
+    6
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -595713,10 +595745,6 @@
     2
    ],
    [
-    "src/hooks/products/useCatalogState.ts",
-    2
-   ],
-   [
     "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
     2
    ],
@@ -595733,19 +595761,23 @@
     2
    ],
    [
+    "src/components/products/ProductQuickView.tsx",
+    1
+   ],
+   [
+    "src/components/products/quick-view/QuickViewBundleSuggestions.tsx",
+    1
+   ],
+   [
+    "src/tests/orphan-mounts.test.ts",
+    1
+   ],
+   [
     "src/components/products/customization/ConfigurationPanelV6.tsx",
     1
    ],
    [
     "src/components/products/customization/PriceStatusNotices.tsx",
-    1
-   ],
-   [
-    "src/components/products/customization/TechniqueCard.tsx",
-    1
-   ],
-   [
-    "src/components/products/customization/__tests__/ConfigurationPanelV6.a-confirmar.test.tsx",
     1
    ]
   ]
