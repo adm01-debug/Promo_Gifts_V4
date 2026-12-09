@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Archive,
   ArchiveRestore,
+  Scale,
 } from 'lucide-react';
 import { TruncatedTooltip } from '@/components/ui/truncated-tooltip';
 import { Card, CardContent } from '@/components/ui/card';
@@ -61,6 +62,11 @@ interface Props {
   onToggleArchive?: () => void;
   onUseTemplate?: () => void;
   isBusy?: boolean;
+
+  /** Seleção múltipla para comparar kits lado a lado. */
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }
 
 export function KitCard({
@@ -74,6 +80,9 @@ export function KitCard({
   onToggleArchive,
   onUseTemplate,
   isBusy,
+  selectable,
+  selected,
+  onToggleSelect,
 }: Props) {
   const Icon = getKitTemplateIcon(data.icon);
   const displayName = data.name || 'Nome não informado';
@@ -158,6 +167,20 @@ export function KitCard({
           </div>
 
           <div className="flex shrink-0 items-center gap-0.5">
+            {selectable && onToggleSelect && (
+              <Button
+                variant={selected ? 'default' : 'outline'}
+                size="icon"
+                className="h-8 w-8"
+                onClick={onToggleSelect}
+                aria-label={
+                  selected ? `Remover ${displayName} da comparação` : `Comparar ${displayName}`
+                }
+                aria-pressed={selected}
+              >
+                <Scale className="h-4 w-4" />
+              </Button>
+            )}
             {variant === 'mine' && onTogglePin && (
               <TooltipProvider>
                 <Tooltip>
