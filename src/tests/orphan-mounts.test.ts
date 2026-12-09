@@ -103,5 +103,47 @@ describe('tabs ricas dos carrinhos continuam ligadas', () => {
     expect(barra).toContain('/carrinhos/');
     expect(barra).toContain('navigate(');
   });
+  it('a tabela de estoque monta a barra completa de ações da variação', () => {
+    const tabela = ler('src/components/inventory/VariantStockTable.tsx');
+    expect(tabela).toContain("from './VariantStockRowActions'");
+    expect(tabela).toContain('<VariantStockRowActions product={product} variant={variant} />');
+  });
+  it('a barra cobre as ações que o catálogo tem, incluindo as notas da variação', () => {
+    const barra = ler('src/components/inventory/VariantStockRowActions.tsx');
+    for (const acao of [
+      'stock-row-copy-sku',
+      'stock-row-cart',
+      'stock-row-quote',
+      'stock-row-collection',
+      'stock-row-favorite',
+      'stock-row-compare',
+      'stock-row-view',
+      'stock-row-notes',
+      'stock-row-share',
+    ]) {
+      expect(barra).toContain(acao);
+    }
+  });
+  it('a seção "Entrega" do construtor monta o card de prazo de produção', () => {
+    const pagina = ler('src/pages/quotes/QuoteBuilderPage.tsx');
+    expect(pagina).toContain("from '@/pages/quotes/components/QuoteProductionLeadTimeSection'");
+    expect(pagina).toContain('<QuoteProductionLeadTimeSection\n');
+    expect(pagina).toContain('s={s}');
+  });
+  it('o card recebe e devolve o prazo que o orçamento persiste', () => {
+    const secao = ler('src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx');
+    expect(secao).toContain('estimatedDeliveryDays={s.estimatedDeliveryDays}');
+    expect(secao).toContain('onEstimatedDeliveryDaysChange={s.setEstimatedDeliveryDays}');
+    // As personalizações reais alimentam o cálculo; sem elas o card diria "sem dados".
+    expect(secao).toContain('techniqueId: pz.technique_id');
+    expect(secao).toContain('locationCode: pz.location_code');
+  });
+  it('o prazo sobrevive ao salvar e ao reabrir o orçamento', () => {
+    const estado = ler('src/hooks/quotes/useQuoteBuilderState.ts');
+    expect(estado).toContain('estimated_delivery_days: estimatedDeliveryDays ?? null');
+    const helpers = ler('src/hooks/quotes/useQuoteBuilderState.helpers.ts');
+    expect(helpers).toContain('s.setEstimatedDeliveryDays(prazo)');
+    const tipos = ler('src/hooks/quotes/quoteTypes.ts');
+    expect(tipos).toContain('estimated_delivery_days?: number | null;');
+  });
 });
-
