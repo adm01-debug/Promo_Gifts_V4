@@ -18,7 +18,7 @@
 --   - Sem PII: page_url guarda só a rota normalizada (sem query string); user_agent é opcional.
 --   - Retenção: 30 dias, cron semanal no mesmo padrão de kill_switch_hits_purge_weekly.
 
-CREATE TABLE IF NOT EXISTS public.app_vitals (
+CREATE TABLE IF NOT EXISTS public.app_vitals ( -- soft-delete-exempt: append-only de telemetria, retenção de 30 dias por cron
   id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   metric_name  text NOT NULL CHECK (char_length(metric_name) BETWEEN 1 AND 32),
   metric_value double precision NOT NULL CHECK (metric_value >= 0),
