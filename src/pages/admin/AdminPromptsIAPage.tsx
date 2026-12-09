@@ -1,4 +1,5 @@
 import { MockupPromptManager } from '@/components/admin/MockupPromptManager';
+import { MockupCreditosPanel } from '@/components/admin/mockup-creditos/MockupCreditosPanel';
 import { Brain } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 
@@ -30,6 +31,8 @@ export default function AdminPromptsIAPage() {
         </div>
 
         <MockupPromptManager />
+
+        <MockupCreditosPanel />
       </div>
     </>
   );
