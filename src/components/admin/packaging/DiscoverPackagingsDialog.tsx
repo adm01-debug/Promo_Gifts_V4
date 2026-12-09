@@ -50,9 +50,11 @@ export function discoverErrorMessage(error: unknown): string {
   if (code === '42501') return 'Só administradores podem calcular compatibilidades.';
   return typeof message === 'string' ? message : 'Erro desconhecido.';
 export function discoverErrorMessage(error: unknown): string {
-  const e = error as { code?: string; message?: string } | null;
-  if (e?.code === '42501') return 'Só administradores podem calcular compatibilidades.';
-  return e?.message ?? 'Erro desconhecido.';
+  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
+  const message =
+    typeof error === 'object' && error !== null && 'message' in error ? error.message : null;
+  if (code === '42501') return 'Só administradores podem calcular compatibilidades.';
+  return typeof message === 'string' ? message : 'Erro desconhecido.';
 }
 
 /** Botão + diálogo que roda fn_admin_discover_packagings (pode levar alguns segundos). */

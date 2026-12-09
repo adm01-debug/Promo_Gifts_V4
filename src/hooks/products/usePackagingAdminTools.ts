@@ -103,8 +103,8 @@ export function parseDiscoverResult(raw: unknown): DiscoverPackagingsResult {
   const obj = isRecord(raw) ? raw : {};
   const limits = isRecord(obj.limits_mm) ? obj.limits_mm : null;
 export function parseDiscoverResult(raw: unknown): DiscoverPackagingsResult {
-  const obj = (raw ?? {}) as Record<string, unknown>;
-  const limits = obj.limits_mm as Record<string, unknown> | null | undefined;
+  const obj = isRecord(raw) ? raw : {};
+  const limits = isRecord(obj.limits_mm) ? obj.limits_mm : null;
   return {
     inserted: Number(obj.inserted ?? 0),
     ranked: Number(obj.ranked ?? 0),

@@ -31,7 +31,7 @@ const isFitRating = (rating: string): rating is FitRating => rating in FIT_RATIN
 export function fitLabel(rating: string | null): string | null {
   return rating && isFitRating(rating) ? FIT_RATING_LABEL[rating] : null;
 export function fitLabel(rating: string | null): string | null {
-  return rating && rating in FIT_RATING_LABEL ? FIT_RATING_LABEL[rating as FitRating] : null;
+  return rating && isFitRating(rating) ? FIT_RATING_LABEL[rating] : null;
 }
 
 function Row({ item }: { item: CompatiblePackaging }) {

@@ -135,7 +135,7 @@ export function useProductIncludedPackagings(
       return mapIncludedPackagings(data ?? []);
         .order('created_at', { ascending: true });
       if (error) throw error;
-      return mapIncludedPackagings((data ?? []) as unknown as RawPackaging[]);
+      return mapIncludedPackagings(data ?? []);
     },
   });
 }
