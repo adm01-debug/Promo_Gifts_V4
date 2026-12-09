@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db/postgrest', () => ({ dbInvoke: mocks.dbInvoke }));
+// A configuração por categoria tem teste próprio (CategoryConfigManager.test.tsx) e lê o Supabase direto.
+vi.mock('../CategoryConfigManager', () => ({ CategoryConfigManager: () => null }));
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
 
 const CATEGORIES = [

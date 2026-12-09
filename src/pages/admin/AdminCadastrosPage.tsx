@@ -67,6 +67,18 @@ const ClassificationAuditManager = lazyWithRetry(() =>
   })),
 );
 
+const CatalogAttributeBackfill = lazyWithRetry(() =>
+  import('@/components/admin/products/CatalogAttributeBackfill').then((m) => ({
+    default: m.CatalogAttributeBackfill,
+  })),
+);
+
+const CategoryConfigManager = lazyWithRetry(() =>
+  import('@/components/admin/categories-manager').then((m) => ({
+    default: m.CategoryConfigManager,
+  })),
+);
+
 function TabFallback() {
   return (
     <div className="space-y-4 p-4">
@@ -201,7 +213,10 @@ export default function AdminCadastrosPage() {
 
           <TabsContent value="categorias">
             <Suspense fallback={<TabFallback />}>
-              <CategoriesManager />
+              <div className="space-y-6">
+                <CategoriesManager />
+                <CategoryConfigManager />
+              </div>
             </Suspense>
           </TabsContent>
 
@@ -231,7 +246,10 @@ export default function AdminCadastrosPage() {
 
           <TabsContent value="qualidade">
             <Suspense fallback={<TabFallback />}>
-              <CatalogQualityPanel />
+              <div className="space-y-4">
+                <CatalogQualityPanel />
+                <CatalogAttributeBackfill />
+              </div>
             </Suspense>
           </TabsContent>
 

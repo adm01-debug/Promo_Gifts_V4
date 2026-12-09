@@ -15,6 +15,7 @@ import { Loader2, Package, Layers, Info, Wand2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SectionCard, type FormSectionProps } from './ProductFormHelpers';
 import { CategoryCascadeSelector } from './CategoryCascadeSelector';
+import { CategorySuggestionChip } from './CategorySuggestionChip';
 import { ProductSupplierSection } from './sections/ProductSupplierSection';
 import { ProductInfoSection } from './sections/ProductInfoSection';
 import { ProductDimensionsSection } from './sections/ProductDimensionsSection';
@@ -150,6 +151,11 @@ export function ProductFormStepContent({
               value={formValues.category_id || ''}
               onChange={(id) => setValue('category_id', id)}
               error={errors.category_id?.message}
+            />
+            <CategorySuggestionChip
+              productName={formValues.name || ''}
+              currentCategoryId={formValues.category_id || ''}
+              onApply={(id) => setValue('category_id', id)}
             />
           </SectionCard>
           <ProductFlagsSection setValue={setValue} flags={flags} expirations={expirations} />
