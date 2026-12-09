@@ -227,7 +227,7 @@ export function AttributeDefinitionDialog({
             />
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
-            {FLAGS.map((f) => (
+            {FLAGS.filter((f) => !(definition && f.key === 'is_active')).map((f) => (
               <div
                 key={f.key}
                 className="flex items-center justify-between rounded-md border px-3 py-2"
