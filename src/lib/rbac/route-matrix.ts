@@ -411,6 +411,18 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
+    path: '/admin/saude-fiscal',
+    label: 'Saude fiscal do catalogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      'product_fiscal_authenticated_select e auth_read_ncm_codes (SELECT para authenticated)',
+    category: 'catalog',
+    notes:
+      'le product_fiscal, ncm_codes, products e suppliers — nenhuma RPC nova, nenhuma escrita.',
+  },
+  {
     path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',
