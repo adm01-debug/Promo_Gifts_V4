@@ -1,4 +1,4 @@
--- Rollback: 20261209020000_fn_backfill_atributos_nome_cursor_guarda
+-- Rollback: 20261209210000_fn_backfill_atributos_nome_cursor_guarda
 -- Volta a fn_backfill_product_attributes_safe(integer, boolean) do baseline 20261208120000
 -- (sem guarda, sem cursor, com EXECUTE para anon). Nenhum dado é tocado.
 DROP FUNCTION IF EXISTS public.fn_backfill_product_attributes_safe(integer, boolean, uuid);
