@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedFrom } from '@/lib/supabase-untyped';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -65,9 +65,10 @@ export default function MockupHistoryPage() {
     queryKey: ['mockup-history', userId, page, debouncedSearch],
     queryFn: async () => {
       if (!userId) return { mockups: [], totalCount: 0 };
-      let query = supabase
-        .from('generated_mockups')
+      // `deleted_at` ainda não está nos types gerados: untypedFrom permite filtrar a lixeira (L1164).
+      let query = untypedFrom('generated_mockups')
         .select('*', { count: 'exact' })
+        .is('deleted_at', null)
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .range((page - 1) * pageSize, page * pageSize - 1);

@@ -17,7 +17,7 @@ let tableResults: Record<
   string,
   { data: unknown; error: unknown }[] | { data: unknown; error: unknown }
 > = {};
-const captured: { insert?: Record<string, unknown> } = {};
+const captured: { insert?: Record<string, unknown>; update?: Record<string, unknown> } = {};
 
 vi.mock('@/integrations/supabase/client', () => {
   const makeBuilder = (table: string) => {
@@ -35,9 +35,21 @@ vi.mock('@/integrations/supabase/client', () => {
       vi.fn((...args: unknown[]) => {
         calls.push({ table, method, args });
         if (method === 'insert') captured.insert = args[0] as Record<string, unknown>;
+        if (method === 'update') captured.update = args[0] as Record<string, unknown>;
         return q;
       });
-    for (const m of ['select', 'insert', 'update', 'delete', 'upsert', 'eq', 'order', 'limit']) {
+    for (const m of [
+      'select',
+      'insert',
+      'update',
+      'delete',
+      'upsert',
+      'eq',
+      'order',
+      'limit',
+      'contains',
+      'is',
+    ]) {
       q[m] = chain(m);
     }
     q.maybeSingle = vi.fn(() => Promise.resolve(result()));
@@ -73,6 +85,7 @@ import {
   saveMockupToDb,
   fetchMockupHistory,
   deleteMockupFromDb,
+  isMockupInUseError,
   generateMockupApi,
   validateSvgLogo,
   buildTechniqueList,
@@ -116,6 +129,7 @@ beforeEach(() => {
   calls.length = 0;
   tableResults = {};
   captured.insert = undefined;
+  captured.update = undefined;
   invoke.mockReset();
   (uploadLogoToStorage as unknown as ReturnType<typeof vi.fn>).mockClear();
   (toast.warning as ReturnType<typeof vi.fn>).mockClear();
@@ -293,9 +307,98 @@ describe('deleteMockupFromDb', () => {
     expect(calls.some((c) => c.method === 'eq' && c.args[0] === 'user_id')).toBe(false);
   });
 
+  it('grava deleted_at (lixeira) em vez de apagar a linha — L1164', async () => {
+    tableResults.generated_mockups = {
+      data: [{ logo_url: 'https://cdn/l.png', mockup_url: 'https://cdn/x/mockup.png' }],
+      error: null,
+    };
+    tableResults.quote_items = { data: [], error: null };
+    tableResults.art_file_attachments = { data: [], error: null };
+    await deleteMockupFromDb('m7', 'user-1');
+
+    expect(captured.update).toEqual({ deleted_at: expect.any(String) });
+    expect(new Date(String(captured.update?.deleted_at)).toISOString()).toBe(
+      String(captured.update?.deleted_at),
+    );
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'delete')).toBe(false);
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'update')).toBe(true);
+  });
+
   it('throws on delete error', async () => {
     tableResults.generated_mockups = { data: null, error: new Error('delete boom') };
     await expect(deleteMockupFromDb('m3', 'user-1')).rejects.toThrow('delete boom');
+  });
+
+  it('bloqueia exclusão quando o mockup está em quote_items.mockup_urls (L1137)', async () => {
+    tableResults.generated_mockups = {
+      data: [{ logo_url: null, mockup_url: 'https://cdn/x/mockup.png' }],
+      error: null,
+    };
+    tableResults.quote_items = {
+      data: [{ quote_id: 'q1', quotes: { quote_number: 'ORC-1001' } }],
+      error: null,
+    };
+    tableResults.art_file_attachments = { data: [], error: null };
+
+    const failure = await deleteMockupFromDb('m4', 'user-1').catch((e: unknown) => e);
+    expect(isMockupInUseError(failure)).toBe(true);
+    expect((failure as Error).message).toContain('ORC-1001');
+    expect(calls.some((c) => c.table === 'quote_items' && c.method === 'contains')).toBe(true);
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'update')).toBe(false);
+  });
+
+  it('bloqueia exclusão também pelo caminho do bucket gravado em quote_items (L1137)', async () => {
+    tableResults.generated_mockups = {
+      data: [
+        {
+          logo_url: null,
+          mockup_url:
+            'https://x.supabase.co/storage/v1/object/public/mockup-assets/u1/mockups/a.png',
+        },
+      ],
+      error: null,
+    };
+    tableResults.quote_items = {
+      data: [{ quote_id: 'q2', quotes: { quote_number: 'ORC-2002' } }],
+      error: null,
+    };
+    tableResults.art_file_attachments = { data: [], error: null };
+
+    const failure = await deleteMockupFromDb('m7', 'user-1').catch((e: unknown) => e);
+    expect(isMockupInUseError(failure)).toBe(true);
+    const containsArgs = calls
+      .filter((c) => c.table === 'quote_items' && c.method === 'contains')
+      .map((c) => c.args[1]);
+    expect(containsArgs).toContainEqual(['u1/mockups/a.png']);
+  });
+
+  it('bloqueia exclusão quando há arquivo de arte com mockup_id (L1137)', async () => {
+    tableResults.generated_mockups = { data: [{ logo_url: null, mockup_url: null }], error: null };
+    tableResults.art_file_attachments = { data: [{ id: 'a1' }], error: null };
+
+    const failure = await deleteMockupFromDb('m5').catch((e: unknown) => e);
+    expect(isMockupInUseError(failure)).toBe(true);
+    expect((failure as Error).message).toContain('arquivo de arte');
+  });
+
+  it('segue com a exclusão quando não há referência (L1137)', async () => {
+    tableResults.generated_mockups = {
+      data: [{ logo_url: null, mockup_url: 'https://cdn/x/mockup.png' }],
+      error: null,
+    };
+    tableResults.quote_items = { data: [], error: null };
+    tableResults.art_file_attachments = { data: [], error: null };
+
+    await expect(deleteMockupFromDb('m6')).resolves.toBeUndefined();
+    expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'update')).toBe(true);
+  });
+
+  it('histórico do gerador ignora itens na lixeira — L1164', async () => {
+    tableResults.generated_mockups = { data: [], error: null };
+    await fetchMockupHistory();
+
+    const isCall = calls.find((c) => c.table === 'generated_mockups' && c.method === 'is');
+    expect(isCall?.args).toEqual(['deleted_at', null]);
   });
 });
 
