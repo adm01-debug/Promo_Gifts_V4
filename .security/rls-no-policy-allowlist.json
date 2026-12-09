@@ -247,6 +247,30 @@
       "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_products_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria dos produtos (category_id, main_category_id, category_name, locked_fields) que a migration 20261209190000 corrige. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_20261209190000",
+      "reason": "Deny-all por desenho: copia dos vinculos de product_category_assignments que a migration 20261209190000 move ou arquiva. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pad_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria decidida na Prata (produtos_padronizacao) que a migration 20261209190000 pode atualizar. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_criadas_20261209190000",
+      "reason": "Deny-all por desenho: lista dos vinculos de product_category_assignments criados pela migration 20261209190000 (o rollback os remove). So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
     }
   ]
 }
