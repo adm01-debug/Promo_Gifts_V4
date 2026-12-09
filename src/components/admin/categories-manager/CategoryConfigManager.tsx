@@ -76,7 +76,9 @@ export function CategoryConfigManager() {
         {isLoading && <Skeleton className="h-10 w-full" />}
         {isError && (
           <div className="flex items-center gap-3 text-sm" data-testid="category-config-error">
-            <span className="text-destructive">Não foi possível carregar as categorias.</span>
+            <span className="text-destructive">
+              Não foi possível carregar a lista de categorias.
+            </span>
             <Button size="sm" variant="outline" onClick={() => refetch()}>
               Tentar novamente
             </Button>

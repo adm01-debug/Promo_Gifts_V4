@@ -14,7 +14,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/lib/supabase-untyped';
 
 export type SpecificClassifier =
-  'kit_executivo' | 'porta_caneta' | 'porta_copo' | 'porta_garrafa' | 'porta_retrato' | 'porta_whisky';
+  | 'kit_executivo'
+  | 'porta_caneta'
+  | 'porta_copo'
+  | 'porta_garrafa'
+  | 'porta_retrato'
+  | 'porta_whisky';
 
 interface Gate {
   kind: SpecificClassifier;
@@ -193,9 +198,11 @@ export async function fetchCategorySuggestion(name: string): Promise<CategorySug
   const category = await fetchCategoryLabel(categoryId);
   if (!category.active || !category.label) return null;
 
-  const described = gate
-    ? describeClassification(gate.kind, data, name)
-    : { details: [], confidence: 'alta' as SuggestionConfidence };
+  const generic: { details: string[]; confidence: SuggestionConfidence } = {
+    details: [],
+    confidence: 'alta',
+  };
+  const described = gate ? describeClassification(gate.kind, data, name) : generic;
   return {
     categoryId,
     slug: text(data.category_slug),
