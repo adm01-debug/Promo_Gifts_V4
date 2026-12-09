@@ -14,7 +14,7 @@ describe('connectionUsageStatus', () => {
     [74.9, 'warn'],
     [75, 'critical'],
     [100, 'critical'],
-  ])('uso %s%% -> %s (mesmos cortes de v_connection_health)', (pct, status) => {
+  ])('uso %s%% -> %s (cortes 50 e 75 do card)', (pct, status) => {
     expect(connectionUsageStatus(pct)).toBe(status);
   });
 

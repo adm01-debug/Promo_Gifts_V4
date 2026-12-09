@@ -1,4 +1,4 @@
--- Rollback: supabase/rollbacks/20261209050000_rollback.sql
+-- Rollback: supabase/rollbacks/20261209050004_rollback.sql
 -- Religa dois gatilhos de conexões que existem no repo mas sumiram do banco vivo (drift).
 --
 -- Medido em 2026-12-09 (doufsxqlfjyuvxuezpln, só leitura):
