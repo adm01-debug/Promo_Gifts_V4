@@ -137,7 +137,7 @@ export function SupplierPropertyMappingsCard() {
             >
               <span className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4" />
-                Falha ao ler as regras: {mappings.error.message}
+                Falha ao ler a lista de regras: {mappings.error.message}
               </span>
               <Button variant="outline" size="sm" onClick={() => mappings.refetch()}>
                 Tentar de novo
