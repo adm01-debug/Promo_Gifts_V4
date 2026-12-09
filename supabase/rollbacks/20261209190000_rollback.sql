@@ -5,7 +5,7 @@
 
 -- ── dados: categoria, PCA e Prata como estavam ───────────────────────────────────────────────────
 DO $rb$
-DECLARE n_p int; n_a int; n_c int; n_r int; n_s int;
+DECLARE n_p int; n_a int; n_c int; n_r int;
 BEGIN
   IF to_regclass('public._bkp_f4a_products_cat_20261209190000') IS NULL THEN
     RAISE EXCEPTION 'rollback 20261209190000: copia de seguranca da categoria nao existe; abortado';
@@ -25,16 +25,6 @@ BEGIN
    WHERE NOT EXISTS (SELECT 1 FROM public.product_category_assignments a WHERE a.id = b.id)
      AND NOT EXISTS (SELECT 1 FROM public.product_category_assignments a WHERE a.product_id = b.product_id AND a.category_id = b.category_id);
   GET DIAGNOSTICS n_r = ROW_COUNT;
-
-  -- conferencia: os vinculos secundarios em categoria inativa sem substituta (decisao do dono, 09/12; ex.: SKU 53569)
-  -- arquivados pela migration estao de volta na PCA. As pendencias desse caso (nascidas resolvidas) ficam na tabela
-  -- produtos_categoria_pendencias, que mais abaixo vira copia (renomeada), nada se apaga.
-  SELECT count(*) INTO n_s FROM public.product_category_assignments_arquivo x
-   WHERE x.motivo LIKE 'F4a: vinculo secundario em categoria inativa sem substituta%'
-     AND NOT EXISTS (SELECT 1 FROM public.product_category_assignments a WHERE a.id = x.id);
-  IF n_s > 0 THEN
-    RAISE WARNING 'rollback 20261209190000: % vinculo(s) secundario(s) arquivado(s) nao voltaram para a PCA (conferir a tabela _bkp_product_category_assignments_arquivo_20261209190000_revert*, nome truncado em 63 caracteres)', n_s;
-  END IF;
 
   -- principal solta antes de recolocar (indice unico parcial); categoria e principal de cada vinculo como estavam
   UPDATE public.product_category_assignments a SET is_primary = false
