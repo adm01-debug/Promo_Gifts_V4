@@ -236,6 +236,10 @@
       "reason": "E18 (2026-09-17): agregado de dashboard de qualidade de catálogo (contagens por fornecedor), sem PII."
     },
     {
+      "fn": "public.fn_products_by_technique(p_tecnicas text[])",
+      "reason": "2026-12-09 (gate 0029 vermelho na main): RPC de vitrine usada pelo filtro por tecnica (FilterPanel/useProductsByTechnique) para devolver os produtos ativos de uma lista de tecnicas em uma consulta. SECURITY DEFINER para ler public.products sem abrir SELECT amplo; search_path fixo (public, pg_temp), guarda is_active/is_deleted dentro da funcao, EXECUTE revogado de PUBLIC e anon (authenticated mantido). Nao expoe custo nem PII: devolve apenas colunas publicas do catalogo."
+    },
+    {
       "fn": "public.fn_qa_check_image_coverage()",
       "reason": "E18 (2026-09-17): leitura de dashboard de QA (cobertura de imagens via view vw_qa_products_missing_images), sem PII."
     },
@@ -246,6 +250,10 @@
     {
       "fn": "public.fn_quote_assert_server_price(_items jsonb)",
       "reason": "E099/P0 #61 (2026-12-02): valida no servidor o unit_price dos itens de orcamento normal (nao-kit) contra products.sale_price; SECURITY DEFINER para ler public.products (preco ja publico no catalogo) sem SELECT amplo, mesmo padrao de fn_kit_quote_assert_server_price. Nao devolve dado: so levanta 23514 quando o payload divergir do catalogo. EXECUTE revogado de PUBLIC e anon; authenticated e service_role mantidos."
+    },
+    {
+      "fn": "public.fn_quote_assert_personalization_price(_items jsonb)",
+      "reason": "2026-12-09 (gate 0029 vermelho na main): valida no servidor o preco de personalizacao dos itens de orcamento contra spot_precos_gravacao/catalogo antes de gravar, espelhando fn_quote_assert_server_price. SECURITY DEFINER para ler as tabelas de preco sem SELECT amplo; search_path fixo (pg_catalog, public, pg_temp), nao devolve dado (so levanta 23514 quando o payload divergir), EXECUTE revogado de PUBLIC e anon (authenticated mantido)."
     },
     {
       "fn": "public.fn_reject_product_deactivation(p_request_id uuid, p_rejection_reason text)",
@@ -380,10 +388,6 @@
       "reason": "E050 (2026-10-18): migrado de supabase-linter-baseline.json (2026-07-13). Revisão individual pendente — SECURITY DEFINER precisa de audit antes de decidir REVOKE EXECUTE."
     },
     {
-      "fn": "public.magazine_add_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_items jsonb)",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, revista draft, CAS de updated_at, validação do payload e search_path fixo; anon/PUBLIC revogados."
-    },
-    {
       "fn": "public.magazine_add_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_items jsonb)",
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, revista draft, lock + CAS monotônico, validação/deduplicação de itens e search_path fixo; anon/PUBLIC revogados."
     },
@@ -396,20 +400,12 @@
       "reason": "RPC Magazine v2: auth.uid obrigatório, organização validada, campos limitados e nova revista atribuída ao ator como draft; anon/PUBLIC revogados."
     },
     {
-      "fn": "public.magazine_duplicate_atomic(p_source_magazine_id uuid, p_title text)",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, cópia sempre atribuída ao ator como draft e search_path fixo; anon/PUBLIC revogados."
-    },
-    {
       "fn": "public.magazine_duplicate_v2(p_source_magazine_id uuid, p_expected_edit_version bigint, p_idempotency_key text, p_title text)",
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, CAS, chave idempotente vinculada ao payload/ator e cópia atribuída ao ator como draft; anon/PUBLIC revogados."
     },
     {
       "fn": "public.magazine_import_local_v2(p_idempotency_key text, p_payload jsonb)",
       "reason": "Importação Magazine v2: auth.uid obrigatório, payload validado/limitado, idempotência por ator e gravação somente de revistas pertencentes ao ator; anon/PUBLIC revogados."
-    },
-    {
-      "fn": "public.magazine_publish_atomic(p_magazine_id uuid)",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, lock, validação de título/itens e confirmação do token emitido pelo trigger na mesma transação; anon/PUBLIC revogados."
     },
     {
       "fn": "public.magazine_publish_v2(p_magazine_id uuid, p_expected_edit_version bigint)",
@@ -420,16 +416,8 @@
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, lock + CAS e reativação controlada para draft; anon/PUBLIC revogados."
     },
     {
-      "fn": "public.magazine_remove_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_item_ids uuid[])",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, revista draft, CAS de updated_at, escopo por magazine_id e search_path fixo; anon/PUBLIC revogados."
-    },
-    {
       "fn": "public.magazine_remove_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_item_ids uuid[])",
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, revista draft, lock + CAS e remoção restrita aos IDs da revista; anon/PUBLIC revogados."
-    },
-    {
-      "fn": "public.magazine_reorder_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_ordered_item_ids uuid[])",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, revista draft, CAS, conjunto completo sem duplicatas e search_path fixo; anon/PUBLIC revogados."
     },
     {
       "fn": "public.magazine_reorder_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_ordered_item_ids uuid[])",
@@ -450,10 +438,6 @@
     {
       "fn": "public.magazine_update_item_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_item_id uuid, p_patch jsonb)",
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, revista draft, lock + CAS, whitelist de patch e item limitado à revista; anon/PUBLIC revogados."
-    },
-    {
-      "fn": "public.magazine_update_metadata_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_patch jsonb)",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, revista draft, CAS, whitelist/validação null-safe do patch e search_path fixo; anon/PUBLIC revogados."
     },
     {
       "fn": "public.magazine_update_metadata_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_patch jsonb)",
@@ -498,10 +482,6 @@
     {
       "fn": "public.verify_step_up_password(_challenge_id uuid, _password_attempt text)",
       "reason": "E18 (2026-09-17): UPDATE restrito a id=_challenge_id AND user_id=auth.uid() AND consumed=false AND expires_at>now() — só o dono do challenge, ainda válido, pode confirmá-lo."
-    },
-    {
-      "fn": "public.zapp_catalog_stats()",
-      "reason": "Achado E07 (já rastreado): EXECUTE concedido a authenticated sem necessidade (migration de correção nunca chegou a rodar — divergência ledger/schema documentada em E12/POLITICA_DDL). REVOKE preparado no Pacote de Aprovação #1, aguardando aprovação do PO."
     },
     {
       "fn": "public.fn_variant_stock_freshness(p_variant_ids uuid[])",
