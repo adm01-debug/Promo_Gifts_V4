@@ -49,4 +49,14 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain("queryKey: ['rupture-alerts']");
     expect(pagina).toContain('<RupturePanelEma focusedLevel={emaActiveLevel} />');
   });
+  it('o comparador oferece modo foco e o painel de atalhos', () => {
+    // O CSS `body.compare-focus-mode` estava pronto no index.css e o hook
+    // useComparisonShortcuts ja respondia a D/R, mas nenhum dos dois botoes
+    // era montado: as teclas nao existiam para o usuario.
+    const pagina = ler('src/pages/products/ComparePage.tsx');
+    expect(pagina).toContain('<FocusModeToggle />');
+    expect(pagina).toContain('<ComparisonShortcutsCheatsheet />');
+    const css = ler('src/index.css');
+    expect(css).toContain('body.compare-focus-mode');
+  });
 });
