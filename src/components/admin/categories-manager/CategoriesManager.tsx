@@ -29,6 +29,7 @@ import {
   getDescendantIds,
   updateCategory,
 } from './categoryMutations';
+import { CategoryCatalogDetails } from './CategoryCatalogDetails';
 
 const ROOT = '__none__';
 
@@ -236,6 +237,9 @@ export function CategoriesManager() {
                 </SelectContent>
               </Select>
             </div>
+            {editing && (
+              <CategoryCatalogDetails categoryId={editing.id} categorySlug={editing.slug} />
+            )}
             <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"

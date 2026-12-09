@@ -41,6 +41,7 @@ import {
   BookOpen,
   UserCheck,
   Database,
+  CalendarHeart,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -439,6 +440,13 @@ const navGroups: NavGroup[] = [
         href: '/admin/embalagens',
         adminOnly: true,
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
+      },
+      {
+        icon: CalendarHeart,
+        label: 'Datas comemorativas',
+        href: '/admin/datas-comemorativas',
+        adminOnly: true,
+        tooltip: 'Defina as cores de cada campanha e tire produtos que não combinam com a data.',
       },
       {
         icon: ShieldCheck,

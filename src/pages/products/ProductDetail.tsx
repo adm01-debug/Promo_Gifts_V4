@@ -60,6 +60,7 @@ import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
+import { ProductCatalogInfoBlock } from '@/components/products/ProductCatalogInfoBlock';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -378,6 +379,12 @@ export default function ProductDetail() {
             categoryName={product.category?.name}
           />
         </Suspense>
+
+        <ProductCatalogInfoBlock
+          productId={product.id}
+          categoryId={product.category_id}
+          categoryName={product.category?.name}
+        />
 
         <div className="border-t border-border/60 pt-6 xl:pt-8">
           <Suspense
