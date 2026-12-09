@@ -34,7 +34,14 @@ export async function fetchXbzStagingCounts(): Promise<XbzStagingCounts> {
       return [status, count ?? 0] as const;
     }),
   );
-  return buildXbzStagingCounts(Object.fromEntries(results) as Record<XbzStagingStatus, number>);
+  const byStatus: Record<XbzStagingStatus, number> = {
+    pending: 0,
+    uploading: 0,
+    uploaded: 0,
+    error: 0,
+  };
+  for (const [status, count] of results) byStatus[status] = count;
+  return buildXbzStagingCounts(byStatus);
 }
 
 export function useXbzImageStaging() {
