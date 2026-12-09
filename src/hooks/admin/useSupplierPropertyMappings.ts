@@ -48,7 +48,7 @@ export function usePropertyDefinitionOptions() {
         .eq('active', true)
         .order('name_pt', { ascending: true });
       if (error) throw new Error(error.message);
-      return data ?? [];
+      return (data ?? []) as PropertyDefinitionOption[];
     },
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,

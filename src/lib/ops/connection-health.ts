@@ -25,7 +25,7 @@ export interface ConnectionHealth {
   snapshots: ConnectionSnapshot[];
 }
 
-/** Cortes do card: < 50 ok, 50–75 atenção, >= 75 crítico (a view v_connection_health usa 50/75/90). */
+/** Mesmos cortes de v_connection_health: < 50 ok, 50–75 atenção, >= 75 crítico. */
 export const CONN_WARN_PCT = 50;
 export const CONN_CRITICAL_PCT = 75;
 
@@ -69,21 +69,19 @@ export function parseConnectionHealth(raw: unknown): ConnectionHealth {
   const payload = isRecord(raw) ? raw : {};
   const rows = Array.isArray(payload.snapshots) ? payload.snapshots : [];
   const snapshots = rows
-    .flatMap((row): ConnectionSnapshot[] => {
-      if (!isRecord(row) || typeof row.captured_at !== 'string') return [];
-      return [
-        {
-          captured_at: row.captured_at,
-          total_conns: toNumber(row.total_conns),
-          active_conns: toNumber(row.active_conns),
-          idle_in_tx_conns: toNumber(row.idle_in_tx_conns),
-          max_conns: toNumber(row.max_conns),
-          usage_pct: toNumber(row.usage_pct),
-          top_users: row.top_users ?? null,
-          alert_sent: typeof row.alert_sent === 'boolean' ? row.alert_sent : null,
-        },
-      ];
-    })
+    .filter(
+      (row): row is Record<string, unknown> => isRecord(row) && typeof row.captured_at === 'string',
+    )
+    .map((row): ConnectionSnapshot => ({
+      captured_at: row.captured_at as string,
+      total_conns: toNumber(row.total_conns),
+      active_conns: toNumber(row.active_conns),
+      idle_in_tx_conns: toNumber(row.idle_in_tx_conns),
+      max_conns: toNumber(row.max_conns),
+      usage_pct: toNumber(row.usage_pct),
+      top_users: row.top_users ?? null,
+      alert_sent: typeof row.alert_sent === 'boolean' ? row.alert_sent : null,
+    }))
     .sort((a, b) => new Date(a.captured_at).getTime() - new Date(b.captured_at).getTime());
 
   return {

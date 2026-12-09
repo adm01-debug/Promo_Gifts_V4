@@ -62,20 +62,21 @@ export function toMappingSupplierCode(supplierCode: string | null | undefined): 
 /** Normaliza o retorno de fn_get_supplier_mappings. */
 export function parseSupplierMappings(raw: unknown): SupplierPropertyMapping[] {
   if (!Array.isArray(raw)) return [];
-  return raw.flatMap((row: Record<string, unknown> | null): SupplierPropertyMapping[] => {
-    if (typeof row !== 'object' || row === null) return [];
-    const { id, raw_pattern } = row;
-    if (typeof id !== 'string' || typeof raw_pattern !== 'string') return [];
-    return [
-      {
-        id,
-        raw_pattern,
-        property_code: typeof row.property_code === 'string' ? row.property_code : '',
-        property_name: typeof row.property_name === 'string' ? row.property_name : null,
-        category: typeof row.category === 'string' ? row.category : null,
-        priority: typeof row.priority === 'number' ? row.priority : 0,
-        is_thermal: row.is_thermal === true,
-      },
-    ];
-  });
+  return raw
+    .filter(
+      (row): row is Record<string, unknown> =>
+        typeof row === 'object' &&
+        row !== null &&
+        typeof (row as Record<string, unknown>).id === 'string' &&
+        typeof (row as Record<string, unknown>).raw_pattern === 'string',
+    )
+    .map((row) => ({
+      id: row.id as string,
+      raw_pattern: row.raw_pattern as string,
+      property_code: typeof row.property_code === 'string' ? row.property_code : '',
+      property_name: typeof row.property_name === 'string' ? row.property_name : null,
+      category: typeof row.category === 'string' ? row.category : null,
+      priority: typeof row.priority === 'number' ? row.priority : 0,
+      is_thermal: row.is_thermal === true,
+    }));
 }
