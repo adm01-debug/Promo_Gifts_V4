@@ -647,6 +647,14 @@
       "occurrences": 1,
       "stage": 108,
       "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_stock_cost_history",
+      "file": "src/hooks/intelligence/useStockCostHistory.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261207012000_fecha_custo_fornecedor_para_vendedor.sql (RETURNS TABLE(summary_date date, custo_medio_ponderado numeric, estoque_total bigint); STABLE, SECURITY DEFINER com search_path=public, owner postgres, corpo condicionado a public.is_supervisor_or_above((SELECT auth.uid())) de modo que papeis sem permissao recebem zero linha; REVOKE ALL de PUBLIC e anon, GRANT EXECUTE para authenticated e service_role) e consumida pelo botao de custo do grafico de estoque no detalhe do produto, depois que a mesma migration retira o SELECT de tabela de authenticated em stock_daily_summary e stock_snapshots. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
