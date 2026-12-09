@@ -392,6 +392,8 @@ Variantes comercializaveis (cor/tamanho/SKU) nunca sao carregadas nem exigidas a
 
 Abrir um kit salvo depende da lista ja carregada, da um unico erro para 'nao existe' e 'sem acesso', e nao revalida preco/estoque
 
+- **Parcial (revalidacao de preco/estoque feita):** `useKitOpenRevalidation` avisa, sem bloquear a edicao, quando preco ou estoque mudou ao abrir o kit. Resta a busca direta por id e as mensagens separadas para 404/403.
+
 - **Risco se ficar como está:** Kit reaberto semanas depois mostra precos antigos como se fossem atuais; e quando o kit nao abre, o vendedor nao sabe se foi apagado ou se perdeu acesso.
 
 - **Evidência:** src/hooks/kit-builder/useKitBuilderPageState.ts:222 const row = savedKits.find((kit) => kit.id === kitIdParam) e :224-230 um unico texto 'Nao foi possivel abrir este kit salvo.'. src/hooks/kit-builder/useKitCatalogPriceRefresh.ts (cabecalho) so substitui preco nas linhas SEM preco conhecido.
