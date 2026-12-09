@@ -62,6 +62,7 @@ import { ProductIntelligence } from '@/components/products/ProductIntelligence';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
 import { ProductCatalogInfoBlock } from '@/components/products/ProductCatalogInfoBlock';
 import { buildProductJsonLd } from '@/pages/products/product-detail/buildProductJsonLd';
+import { ProductDetailExtras } from '@/pages/products/product-detail/ProductDetailExtras';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -389,6 +390,8 @@ export default function ProductDetail() {
 
         <ProductIntelligence productId={product.id} productSku={product.sku} />
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
+
+        <ProductDetailExtras productId={product.id} categoryId={product.category_id ?? null} />
 
         <Suspense fallback={<ModalSkeleton />}>
           <SupplierComparisonModal

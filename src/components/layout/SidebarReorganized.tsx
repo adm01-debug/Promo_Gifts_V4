@@ -44,6 +44,8 @@ import {
   Database,
   CalendarHeart,
   Percent,
+  Tags,
+  HelpCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -366,6 +368,24 @@ const navGroups: NavGroup[] = [
             label: 'Qualidade',
             href: '/admin/cadastros?tab=qualidade',
             tooltip: 'Veja quanto do catálogo está com foto, medida, peso e NCM preenchidos.',
+          },
+          {
+            icon: Tags,
+            label: 'Tags automáticas',
+            href: '/admin/tags-automaticas',
+            tooltip: 'Edite as regras que colocam tags nos produtos sozinhas e reaplique ao catálogo.',
+          },
+          {
+            icon: Layers,
+            label: 'Grupos de similares',
+            href: '/admin/grupos-similares',
+            tooltip: 'Ajuste os grupos de produtos equivalentes que viram alternativas no produto.',
+          },
+          {
+            icon: HelpCircle,
+            label: 'FAQ dos produtos',
+            href: '/admin/faqs',
+            tooltip: 'Cadastre as perguntas frequentes mostradas na página do produto.',
           },
           {
             icon: PackageX,
