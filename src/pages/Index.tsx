@@ -5,6 +5,8 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { FloatingCompareBar } from '@/components/compare/FloatingCompareBar';
 import { SharePreviewDialog } from '@/components/products/share/SharePreviewDialog';
 import { VariantPickerDialog } from '@/components/products/VariantPickerDialog';
+import { QuickListPicker } from '@/components/favorites/QuickListPicker';
+import { useFavoriteQuickAdd } from '@/hooks/favorites';
 import { CatalogHeader } from '@/components/catalog/CatalogHeader';
 import { CatalogToolbar } from '@/components/catalog/CatalogToolbar';
 import { CatalogActiveFilters } from '@/components/catalog/CatalogActiveFilters';
@@ -16,6 +18,7 @@ import type { ExternalVariantStock } from '@/hooks/products/useExternalVariantSt
 
 export default function Index() {
   const catalog = useCatalogState();
+  const favQuickAdd = useFavoriteQuickAdd();
   const [variantForShare, setVariantForShare] = useState<ExternalVariantStock | null | undefined>(
     undefined,
   );
@@ -222,6 +225,31 @@ export default function Index() {
               : null
           }
         />
+      )}
+      {/* Múltiplas listas de favoritos: o coração abre a escolha da lista */}
+      {catalog.favoritePickerProduct && (
+        <QuickListPicker
+          open
+          onOpenChange={(open) => {
+            if (!open) catalog.closeFavoritePicker();
+          }}
+          lists={favQuickAdd.lists}
+          existingListIds={
+            favQuickAdd.membership.get(catalog.favoritePickerProduct.id) ?? new Set()
+          }
+          onPick={(listId) => {
+            void favQuickAdd.addToList(listId, catalog.favoritePickerProduct!);
+            catalog.closeFavoritePicker();
+          }}
+          onCreateAndPick={async (name) => {
+            const id = await favQuickAdd.createAndAdd(name, catalog.favoritePickerProduct!);
+            catalog.closeFavoritePicker();
+            return id;
+          }}
+          productName={catalog.favoritePickerProduct.name}
+        >
+          <span aria-hidden />
+        </QuickListPicker>
       )}
     </>
   );
