@@ -1,5 +1,5 @@
--- Migration: 20261209150000_extract_product_material_stable
--- Rollback: supabase/rollbacks/20261209150000_rollback.sql
+-- Migration: 20261209150500_extract_product_material_stable
+-- Rollback: supabase/rollbacks/20261209150500_rollback.sql
 --
 -- Causa (medida em producao, 2026-12-09, pg_get_functiondef):
 --   public.extract_product_material(text, text) esta marcada IMMUTABLE, mas faz

@@ -48,14 +48,16 @@ export function parseAiGenerationStats(raw: unknown): AiGenerationStats {
     .filter((v) => Number.isFinite(v.version))
     .sort((a, b) => a.version - b.version);
 
+  // Tabela vazia: a RPC devolve o objeto com total_versions 0 e SUM/AVG nulos, não null.
   const h = raw.history_stats;
-  const history = isRecord(h)
-    ? {
-        totalVersions: num(h.total_versions),
-        totalTokens: num(h.total_tokens_used),
-        avgGenerationMs: num(h.avg_generation_time_ms),
-      }
-    : null;
+  const history =
+    isRecord(h) && num(h.total_versions) > 0
+      ? {
+          totalVersions: num(h.total_versions),
+          totalTokens: num(h.total_tokens_used),
+          avgGenerationMs: num(h.avg_generation_time_ms),
+        }
+      : null;
 
   return {
     totalProducts: num(raw.total_products),

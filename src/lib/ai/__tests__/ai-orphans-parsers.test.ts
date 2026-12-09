@@ -28,6 +28,13 @@ describe('parseAiGenerationStats', () => {
     expect(s.history?.totalTokens).toBe(14823785);
   });
 
+  it('history_stats de tabela vazia (total_versions 0, SUM/AVG nulos) vira history null', () => {
+    const s = parseAiGenerationStats({
+      history_stats: { total_versions: 0, total_tokens_used: null, avg_generation_time_ms: null },
+    });
+    expect(s.history).toBeNull();
+  });
+
   it('history_stats nulo vira history null; ausentes viram 0', () => {
     const s = parseAiGenerationStats({ history_stats: null });
     expect(s.history).toBeNull();
