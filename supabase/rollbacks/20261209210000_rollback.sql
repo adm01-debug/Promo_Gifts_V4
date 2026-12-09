@@ -1,4 +1,4 @@
--- Rollback: 20261209070000_fornecedores_pipeline_3_fecha_leituras
+-- Rollback: 20261209210000_fornecedores_pipeline_3_fecha_leituras
 -- Devolve o estado anterior: EXECUTE de fn_video_queue_stats para anon e a policy de leitura
 -- aberta a qualquer usuário logado em xbz_upload_mapping. Nenhum dado é tocado.
 BEGIN;
