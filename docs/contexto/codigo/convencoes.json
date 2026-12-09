@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(material): dicionario de material completo das pecas de kit (#4462)",
+   "fix(security): alinha allowlist 0029 com o banco (2 novas + 7 obsoletas) (#4692)",
    "feat: trem de 15 PRs verdes (destrava a fila em BEHIND) (#4714)",
    "fix(kit-builder): variantes permitidas vem da composicao, nao da coluna inexistente (#4715)",
-   "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)",
-   "docs(resgates): triagem final do codigo morto e itens do backlog ja feitos (#4713)",
-   "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)"
+   "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dcb8cc1820fbe5c776db110bdb4dc4e8f3e3a12a",
+  "commit": "71c161a7fc4cb1cb9c4b1c87ffec43496e027345",
   "branch": "main",
-  "data_commit": "2026-12-09T09:57:38Z",
+  "data_commit": "2026-12-09T12:07:01Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "71c161a",
+    "data": "2026-12-09",
+    "assunto": "feat(material): dicionario de material completo das pecas de kit (#4462)"
+   },
+   {
+    "sha": "4ea6e69",
+    "data": "2026-12-09",
+    "assunto": "fix(security): alinha allowlist 0029 com o banco (2 novas + 7 obsoletas) (#4692)"
+   },
    {
     "sha": "dcb8cc1",
     "data": "2026-12-09",
@@ -121,19 +131,9 @@
     "sha": "8bc3210",
     "data": "2026-12-07",
     "assunto": "Filtro por técnica volta a funcionar no catálogo (#4467)"
-   },
-   {
-    "sha": "4ef0cc8",
-    "data": "2026-12-06",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261205160000 (#4522)"
-   },
-   {
-    "sha": "801aba1",
-    "data": "2026-12-06",
-    "assunto": "Técnica Jato de areia (desligada) e UV Digital plano aceita papel e couro sintético (#4465)"
    }
   ],
-  "arquivos_mudados_7d": 474,
+  "arquivos_mudados_7d": 478,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 235
+    "commits": 236
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 59
+    "commits": 58
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11714,
+  "arquivos_total": 11718,
   "arquivos_codigo": 5874,
   "linhas_codigo": 1110118,
   "rotas": 146,
@@ -325,8 +325,8 @@
   "componentes": 1322,
   "hooks": 668,
   "edge_functions": 112,
-  "tabelas": 541,
-  "migrations": 3202,
+  "tabelas": 542,
+  "migrations": 3204,
   "cron_jobs": 124,
   "testes": 2817,
   "workflows": 91,

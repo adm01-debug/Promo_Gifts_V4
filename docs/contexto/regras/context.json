@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "dcb8cc1820fbe5c776db110bdb4dc4e8f3e3a12a",
+  "sha": "71c161a7fc4cb1cb9c4b1c87ffec43496e027345",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-09 10:05 UTC",
-  "files_total": 11646,
-  "code_files": 9533,
-  "code_lines": 1353837
+  "generated_at": "2026-12-09 12:38 UTC",
+  "files_total": 11650,
+  "code_files": 9537,
+  "code_lines": 1354079
  },
  "version": "1.3.2",
- "facts_hash": "ce124f766f98d6db",
+ "facts_hash": "f50a55a45ca1ff2b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3660,
+   ".sql": 3664,
    ".ts": 3280,
    ".tsx": 2102,
    ".mjs": 471,
@@ -94043,6 +94043,8 @@
    "supabase/migrations/20261205103000_kit_material_pelo_dicionario.sql",
    "supabase/migrations/20261205103100_kit_material_reconcile_aplicar.sql",
    "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+   "supabase/migrations/20261205140000_dicionario_material_pecas_kit.sql",
+   "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
    "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
    "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
    "supabase/migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql",
@@ -94262,6 +94264,8 @@
    "supabase/rollbacks/20261205103000_rollback.sql",
    "supabase/rollbacks/20261205103100_rollback.sql",
    "supabase/rollbacks/20261205130000_rollback.sql",
+   "supabase/rollbacks/20261205140000_rollback.sql",
+   "supabase/rollbacks/20261205140100_rollback.sql",
    "supabase/rollbacks/20261205150000_rollback.sql",
    "supabase/rollbacks/20261205151500_rollback.sql",
    "supabase/rollbacks/20261205160000_rollback.sql",
@@ -94875,6 +94879,7 @@
    "material_reconcile_log_20260626": "enabled",
    "_archive_supplier_price_tiers_20260626": "enabled",
    "cnpj_backfill_audit": "enabled",
+   "_bkp_kit_material_20261205b": "enabled",
    "category_print_areas": "enabled",
    "category_area_techniques": "enabled"
   },
@@ -144010,6 +144015,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "_bkp_kit_material_20261205b",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "_bkp_categoria_20261205",
     "objkind": "table",
     "roles": "PUBLIC",
@@ -150276,6 +150289,7 @@
    "function:fn_super_filtro": "Catálogo principal do storefront (SECURITY DEFINER). fix_version 20260717: ",
    "function:fn_global_search": "Busca global. anon EXECUTE OK (quotes gated por auth.uid() IS NOT NULL). fix_version 20260717_grant_anon_catalog_rpcs_v1. ANTI-REGRESSAO: nao revogar anon.",
    "function:fn_backfill_queue_reap_stuck": "Rede de segurança de idempotência: reclama linhas de image_backfill_queue travadas em processing, incrementa attempts e desiste (failed) após N tentativas em vez de tentar para sempre. Agendada via pg_cron (incidente 2026-10-13).",
+   "table:_bkp_kit_material_20261205b": "Copia do material das pecas de kit antes da 20261205140100 (rollback). Sem acesso pelo app.",
    "table:category_print_areas": "Modelo de gravação da categoria (R9.1): locais e medida máxima padrão. Categoria-filha sem modelo usa o da mãe (R9.2).",
    "table:category_area_techniques": "Técnicas permitidas em cada local do modelo da categoria. max_width/max_height só quando a técnica tem limite próprio."
   },
@@ -164561,8 +164575,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3201,
-   "lines": 237303,
+   "files": 3203,
+   "lines": 237514,
    "tables": [
     "...",
     "admin_audit_log",
@@ -164660,8 +164674,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 220,
-   "lines": 9260,
+   "files": 222,
+   "lines": 9291,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -383010,6 +383024,7 @@
    "supabase/migrations/20261205103000_kit_material_pelo_dicionario.sql",
    "supabase/migrations/20261205103100_kit_material_reconcile_aplicar.sql",
    "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
+   "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
    "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
    "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
    "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
@@ -432844,6 +432859,14 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_kit_material_20261205b",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql"
    },
    {
     "kind": "revoke",
@@ -568963,6 +568986,15 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261205140000_dicionario_material_pecas_kit.sql": {
+   "path": "supabase/migrations/20261205140000_dicionario_material_pecas_kit.sql",
+   "lines": 119
+  },
+  "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql": {
+   "path": "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
+   "lines": 92,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql": {
    "path": "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
    "lines": 119
@@ -569884,6 +569916,14 @@
   "supabase/rollbacks/20261205130000_rollback.sql": {
    "path": "supabase/rollbacks/20261205130000_rollback.sql",
    "lines": 13
+  },
+  "supabase/rollbacks/20261205140000_rollback.sql": {
+   "path": "supabase/rollbacks/20261205140000_rollback.sql",
+   "lines": 15
+  },
+  "supabase/rollbacks/20261205140100_rollback.sql": {
+   "path": "supabase/rollbacks/20261205140100_rollback.sql",
+   "lines": 16
   },
   "supabase/rollbacks/20261205150000_rollback.sql": {
    "path": "supabase/rollbacks/20261205150000_rollback.sql",
@@ -596161,10 +596201,33 @@
   }
  },
  "git": {
-  "sha": "dcb8cc1820fbe5c776db110bdb4dc4e8f3e3a12a",
+  "sha": "71c161a7fc4cb1cb9c4b1c87ffec43496e027345",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "71c161a",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat(material): dicionario de material completo das pecas de kit (#4462)",
+    "files": [
+     ".security/rls-no-policy-allowlist.json",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261205140000_dicionario_material_pecas_kit.sql",
+     "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
+     "supabase/rollbacks/20261205140000_rollback.sql",
+     "supabase/rollbacks/20261205140100_rollback.sql"
+    ]
+   },
+   {
+    "sha": "4ea6e69",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix(security): alinha allowlist 0029 com o banco (2 novas + 7 obsoletas) (#4692)",
+    "files": [
+     ".security/lint-0029-allowlist.json"
+    ]
+   },
    {
     "sha": "dcb8cc1",
     "date": "2026-12-09",
@@ -596546,44 +596609,16 @@
      "src/components/admin/security/CorsAuditPanel.tsx",
      "src/pages/admin/AdminSegurancaChavesPage.tsx"
     ]
-   },
-   {
-    "sha": "b99e8be",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(cadastros): aba de busca de produto por foto (#4510)",
-    "files": [
-     "src/components/admin/ProductVisualSearchPanel.tsx",
-     "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
-     "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
-     "src/hooks/admin/useProductVisualSearch.ts",
-     "src/pages/admin/AdminCadastrosPage.tsx"
-    ]
-   },
-   {
-    "sha": "083f792",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "Painel de custos de compra fora da validade em /admin/validade-precos (#4508)",
-    "files": [
-     ".file-size-baseline.json",
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/admin/CostPriceFreshnessPanel.tsx",
-     "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
-     "src/hooks/admin/useCostPriceFreshness.ts",
-     "src/lib/db/postgrest.ts",
-     "src/pages/admin/PriceFreshnessSettings.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    13
    ],
    [
     ".file-size-baseline.json",
-    4
+    3
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -596638,23 +596673,23 @@
     2
    ],
    [
-    "src/components/admin/DiscountApprovalHeaderBadge.tsx",
+    ".security/rls-no-policy-allowlist.json",
     1
    ],
    [
-    "src/components/compare/CompareRows.tsx",
+    "supabase/migrations/20261205140000_dicionario_material_pecas_kit.sql",
     1
    ],
    [
-    "src/components/compare/CompareTableView.tsx",
+    "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
     1
    ],
    [
-    "src/components/compare/HistoricalPriceOverlay.tsx",
+    "supabase/rollbacks/20261205140000_rollback.sql",
     1
    ],
    [
-    "src/components/compare/ImageZoomCell.tsx",
+    "supabase/rollbacks/20261205140100_rollback.sql",
     1
    ]
   ]
