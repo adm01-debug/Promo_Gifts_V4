@@ -25,11 +25,11 @@ import type { AttributeGroup } from '@/hooks/catalog/useAttributeGroups';
 import {
   ATTRIBUTE_DATA_TYPES,
   ATTRIBUTE_DATA_TYPE_LABELS,
+  isAttributeDataType,
   isListType,
   parsePossibleValues,
   slugifyAttribute,
   validateDefinition,
-  type AttributeDataType,
   type DefinitionFormValues,
   type FormErrors,
 } from './attributeUtils';
@@ -45,7 +45,10 @@ interface Props {
   onSave: (values: DefinitionFormValues) => void;
 }
 
-const FLAGS: Array<{ key: keyof DefinitionFormValues; label: string }> = [
+type FlagKey =
+  'is_active' | 'is_comparable' | 'is_filterable' | 'is_required' | 'is_searchable' | 'is_visible';
+
+const FLAGS: Array<{ key: FlagKey; label: string }> = [
   { key: 'is_filterable', label: 'Filtrável no catálogo' },
   { key: 'is_comparable', label: 'Entra na comparação' },
   { key: 'is_visible', label: 'Visível na ficha' },
@@ -55,13 +58,13 @@ const FLAGS: Array<{ key: keyof DefinitionFormValues; label: string }> = [
 ];
 
 function initial(def: AttributeDefinition | null, defaultGroupId?: string): DefinitionFormValues {
-  const type = (def?.data_type as AttributeDataType | null) ?? 'text';
+  const type = isAttributeDataType(def?.data_type) ? def.data_type : 'text';
   return {
     name: def?.name ?? '',
     display_name: def?.display_name ?? '',
     description: def?.description ?? '',
     group_id: def?.group_id ?? defaultGroupId ?? '',
-    data_type: ATTRIBUTE_DATA_TYPES.includes(type) ? type : 'text',
+    data_type: type,
     unit: def?.unit ?? '',
     possible_values_text: parsePossibleValues(def?.possible_values).join('\n'),
     is_filterable: def?.is_filterable ?? true,
@@ -168,7 +171,9 @@ export function AttributeDefinitionDialog({
               <Label>Tipo de valor</Label>
               <Select
                 value={values.data_type}
-                onValueChange={(v) => set('data_type', v as AttributeDataType)}
+                onValueChange={(v) => {
+                  if (isAttributeDataType(v)) set('data_type', v);
+                }}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -235,8 +240,8 @@ export function AttributeDefinitionDialog({
                 <Label htmlFor={`attr-def-${f.key}`}>{f.label}</Label>
                 <Switch
                   id={`attr-def-${f.key}`}
-                  checked={values[f.key] as boolean}
-                  onCheckedChange={(checked) => set(f.key, checked as never)}
+                  checked={values[f.key]}
+                  onCheckedChange={(checked) => set(f.key, checked)}
                 />
               </div>
             ))}

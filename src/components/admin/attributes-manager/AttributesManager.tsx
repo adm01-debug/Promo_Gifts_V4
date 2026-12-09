@@ -21,11 +21,11 @@ import { AttributeGroupDialog } from './AttributeGroupDialog';
 import {
   ATTRIBUTE_DATA_TYPE_LABELS,
   activeDefinitionsInGroup,
+  isAttributeDataType,
   isListType,
   normalizePossibleValues,
   reorderPairs,
   slugifyAttribute,
-  type AttributeDataType,
   type DefinitionFormValues,
   type GroupFormValues,
 } from './attributeUtils';
@@ -294,8 +294,9 @@ export function AttributesManager() {
                           <div className="font-mono text-xs text-muted-foreground">{def.slug}</div>
                         </div>
                         <Badge variant="outline">
-                          {ATTRIBUTE_DATA_TYPE_LABELS[def.data_type as AttributeDataType] ??
-                            def.data_type}
+                          {isAttributeDataType(def.data_type)
+                            ? ATTRIBUTE_DATA_TYPE_LABELS[def.data_type]
+                            : def.data_type}
                         </Badge>
                         {def.is_filterable && <Badge variant="secondary">Filtro</Badge>}
                         {def.is_comparable && <Badge variant="secondary">Comparação</Badge>}

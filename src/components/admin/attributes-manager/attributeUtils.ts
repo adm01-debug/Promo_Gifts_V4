@@ -17,6 +17,10 @@ export const ATTRIBUTE_DATA_TYPE_LABELS: Record<AttributeDataType, string> = {
   multiselect: 'Lista (várias opções)',
 };
 
+export function isAttributeDataType(value: unknown): value is AttributeDataType {
+  return ATTRIBUTE_DATA_TYPES.some((t) => t === value);
+}
+
 export function isListType(dataType: string | null | undefined): boolean {
   return dataType === 'select' || dataType === 'multiselect';
 }
@@ -46,7 +50,7 @@ export function parsePossibleValues(raw: Json | null | undefined): string[] {
     if (typeof item === 'string' || typeof item === 'number') {
       out.push(String(item));
     } else if (item && typeof item === 'object' && !Array.isArray(item)) {
-      const v = (item as Record<string, Json>).value ?? (item as Record<string, Json>).label;
+      const v = item.value ?? item.label;
       if (typeof v === 'string' || typeof v === 'number') out.push(String(v));
     }
   }
@@ -162,6 +166,7 @@ export function reorderPairs<T extends { id: string; display_order: number | nul
   const sorted = items.map((it, i) => ({ id: it.id, order: i + 1 }));
   const a = sorted[index];
   const b = sorted[target];
+  if (!a || !b) return [];
   return [
     { id: a.id, display_order: b.order },
     { id: b.id, display_order: a.order },
