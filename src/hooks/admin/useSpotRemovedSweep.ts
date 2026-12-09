@@ -59,14 +59,29 @@ export function sweepAbortMessage(
 
 const LIST_KEY = ['spot-removed-list'] as const;
 
+function isSpotSweepResult(v: unknown): v is SpotSweepResult {
+  return (
+    !!v &&
+    typeof v === 'object' &&
+    'aborted' in v &&
+    typeof v.aborted === 'boolean' &&
+    'dry_run' in v &&
+    typeof v.dry_run === 'boolean'
+  );
+}
+
 export function useSpotRemovedList() {
   return useQuery({
     queryKey: LIST_KEY,
     queryFn: async (): Promise<SpotRemovedList> => {
       const { data, error } = await untypedRpc('fn_admin_spot_removed_list', { p_limit: 200 });
       if (error) throw new Error(error.message);
-      const payload = (data ?? {}) as Partial<SpotRemovedList>;
-      return { total: payload.total ?? 0, items: payload.items ?? [] };
+      const payload: { total?: number; items?: SpotRemovedItem[] } =
+        data && typeof data === 'object' ? data : {};
+      return {
+        total: typeof payload.total === 'number' ? payload.total : 0,
+        items: Array.isArray(payload.items) ? payload.items : [],
+      };
     },
     staleTime: 60_000,
     refetchOnWindowFocus: false,
@@ -86,7 +101,8 @@ export function useSpotRemovedSweep() {
         p_window_hours: vars.windowHours ?? 72,
       });
       if (error) throw new Error(error.message);
-      return data as SpotSweepResult;
+      if (!isSpotSweepResult(data)) throw new Error('Resposta inesperada da varredura da SPOT.');
+      return data;
     },
     onSuccess: (result) => {
       if (!result.dry_run) {
