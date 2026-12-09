@@ -597,10 +597,9 @@ URL de mockup/arte e guardada crua no orcamento e nao existe bucket privado de o
 
 Prazo de producao nao aparece no orcamento: ProductionLeadTimeCard/useProductionLeadTime nunca foram montados.
 
-- **Risco se ficar como está:** A proposta sai sem prazo de entrega/producao; o cliente pergunta e o vendedor responde por fora do sistema.
-
-- **Evidência:** git grep -lw ProductionLeadTimeCard em origin/main (sem testes) -> so src/components/freight-plan/ProductionLeadTimeCard.tsx e src/components/freight-plan/index.ts; o proprio arquivo :10 diz 'PONTO UNICO DE MONTAGEM (ainda nao montado em QuoteBuilderPage.tsx)'.
-- **Correção proposta:** Montar <ProductionLeadTimeCard> em src/pages/quotes/QuoteBuilderPage.tsx ao lado do FreightPlanCard (:672), passando items/deliveryMode/estimatedDeliveryDays, e persistir o prazo na quote se o dono quiser mostra-lo na proposta.
+- **Atualização (2026-12-09):** o card ja esta montado (`QuoteProductionLeadTimeSection` em `QuoteBuilderPage.tsx`), o prazo e estado do construtor, vai no payload (`estimated_delivery_days`), volta ao reabrir o orcamento (`applyLoadedQuote`, `fetchQuote` seleciona a coluna) e ao restaurar rascunho do localStorage (`applyRestoredDraft`; teste `src/lib/quotes/__tests__/estimatedDeliveryDays.test.ts`).
+- **Ainda pendente:** `create_quote_transactional`/`update_quote_transactional` nao gravam `estimated_delivery_days` (lista explicita de colunas), entao o valor enviado e ignorado no banco. Exige migration das duas RPCs (so via `db-apply-migration.yml`) e atualizar o `md5(prosrc)` fixado em `scripts/check-quote-rpc-canonical-readiness.mjs` (Gate 2.5) na mesma PR; decisao do dono.
+- **Risco se ficar como está:** o vendedor ve e ajusta o prazo, mas ele nao fica gravado no orcamento.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
