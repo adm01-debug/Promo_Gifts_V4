@@ -31,6 +31,7 @@ import {
   SlidersHorizontal,
   ClipboardCheck,
   Boxes,
+  Receipt,
   PackageX,
   ImagePlus,
   BarChart3,
@@ -461,6 +462,13 @@ const navGroups: NavGroup[] = [
         href: '/admin/embalagens',
         adminOnly: true,
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
+      },
+      {
+        icon: Receipt,
+        label: 'Saúde Fiscal',
+        href: '/admin/saude-fiscal',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos não podem ser faturados por falta de código fiscal.',
       },
       {
         icon: ShieldCheck,
