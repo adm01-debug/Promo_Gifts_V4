@@ -210,7 +210,7 @@ export interface B2bCollectionInput {
 /** Mutações de gestão (owner/admin). Cada uma invalida o cache `b2b-collections`. */
 export function useB2bCollectionMutations(organizationId: string | null | undefined) {
   const queryClient = useQueryClient();
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: B2B_COLLECTIONS_KEY });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: [...B2B_COLLECTIONS_KEY] });
   const onError = (error: unknown) =>
     toast.error('Operação não pôde ser concluída', { description: sanitizeError(error) });
 
