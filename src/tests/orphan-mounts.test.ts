@@ -49,7 +49,6 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain("queryKey: ['rupture-alerts']");
     expect(pagina).toContain('<RupturePanelEma focusedLevel={emaActiveLevel} />');
   });
-
   it('o resumo de preço do orçamento mostra a margem aparente vs real', () => {
     // O vendedor fechava o preço sem ver a margem: o badge existia e nunca
     // era montado. Fica junto do NegotiationMarkupCard, que é o que altera a
@@ -59,6 +58,17 @@ describe('componentes prontos continuam montados', () => {
     expect(pricing).toContain('<MarginInsightBadge');
     expect(pricing).toContain('realMarginPercent={realDiscountPercent}');
     expect(pricing).toContain('markupPercent={negotiationMarkup ?? 0}');
+  });
+
+  it('o comparador oferece modo foco e o painel de atalhos', () => {
+    // O CSS `body.compare-focus-mode` estava pronto no index.css e o hook
+    // useComparisonShortcuts ja respondia a D/R, mas nenhum dos dois botoes
+    // era montado: as teclas nao existiam para o usuario.
+    const pagina = ler('src/pages/products/ComparePage.tsx');
+    expect(pagina).toContain('<FocusModeToggle />');
+    expect(pagina).toContain('<ComparisonShortcutsCheatsheet />');
+    const css = ler('src/index.css');
+    expect(css).toContain('body.compare-focus-mode');
   });
 });
 
