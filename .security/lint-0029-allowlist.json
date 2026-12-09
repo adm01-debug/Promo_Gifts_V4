@@ -12,6 +12,10 @@
       "reason": "2026-11-12: wrapper da tela /admin/seguranca/migracao-papeis — guarda has_role(auth.uid(), 'dev') + claim JWT aal=aal2 (espelha DevRoute + mfaAal2) e só então repassa para execute_role_migration_batch, que segue restrita a service_role (SEC P1-2) e grava a trilha em admin_audit_log com o auth.uid() real; owner postgres; EXECUTE revogado de PUBLIC/anon."
     },
     {
+      "fn": "public.admin_health_check_gravacao()",
+      "reason": "2026-12-09: wrapper admin de fn_health_check_gravacao (que só tem EXECUTE para service_role); SECURITY DEFINER necessario para a original executar como dono. Guarda interna is_admin_or_above(auth.uid()) com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon. Migration 20261209100000."
+    },
+    {
       "fn": "public.admin_revoke_user_sessions(_user_id uuid)",
       "reason": "E099 (2026-10-21): função admin para revogar sessões de usuário — SECURITY DEFINER necessário para manipular auth.sessions via service_role; parâmetro uuid previne injection; restrita a admins."
     },

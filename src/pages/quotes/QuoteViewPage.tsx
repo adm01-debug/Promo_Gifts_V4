@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   ArrowLeft,
+  Ban,
   ChevronDown,
   Copy,
   CreditCard,
@@ -37,6 +38,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
+import { QuoteCancelDialog } from '@/components/quotes/QuoteCancelDialog';
+import { canCancelQuoteStatus } from '@/hooks/quotes/useQuoteLifecycle';
 import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -88,6 +92,7 @@ export default function QuoteViewPage() {
   const { getApprovalStatus } = useDiscountApproval();
   const [approvalRequest, setApprovalRequest] = useState<DiscountApprovalRequest | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -229,6 +234,7 @@ export default function QuoteViewPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <QuoteConvertToOrderButton quote={quote} />
             {quote.status !== 'pending_approval' && (
               <PdfGenerationDialog
                 proposalData={proposalData}
@@ -380,6 +386,18 @@ export default function QuoteViewPage() {
                 >
                   <Copy className="mr-2 h-4 w-4" /> Duplicar
                 </DropdownMenuItem>
+                {canCancelQuoteStatus(quote.status) && (
+                  <DropdownMenuItem
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      if (!quote?.id) return;
+                      setCancelOpen(true);
+                    }}
+                    data-testid="quote-actions-cancel"
+                  >
+                    <Ban className="mr-2 h-4 w-4" /> Cancelar orçamento
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   onSelect={(e) => {
                     e.preventDefault();
@@ -530,10 +548,7 @@ export default function QuoteViewPage() {
             {freightPlanView && (
               <>
                 <Separator />
-                <FreightPlanPanel
-                  plan={freightPlanView.plan}
-                  products={freightPlanView.products}
-                />
+                <FreightPlanPanel plan={freightPlanView.plan} products={freightPlanView.products} />
               </>
             )}
 
@@ -582,6 +597,13 @@ export default function QuoteViewPage() {
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
+      />
+
+      <QuoteCancelDialog
+        quoteId={quote.id}
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        onCancelled={() => setQuote((prev) => (prev ? { ...prev, status: 'cancelled' } : prev))}
       />
 
       <ConfirmDialog
