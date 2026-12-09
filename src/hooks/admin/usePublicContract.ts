@@ -27,11 +27,13 @@ export const PUBLIC_CONTRACT_COST_CHECKS = [
 
 export function isPublicContractCheck(value: unknown): value is PublicContractCheck {
   if (typeof value !== 'object' || value === null) return false;
-  const v = value as Record<string, unknown>;
   return (
-    typeof v.check_name === 'string' &&
-    typeof v.detail === 'string' &&
-    (v.status === 'PASS' || v.status === 'WARN' || v.status === 'FAIL')
+    'check_name' in value &&
+    typeof value.check_name === 'string' &&
+    'detail' in value &&
+    typeof value.detail === 'string' &&
+    'status' in value &&
+    (value.status === 'PASS' || value.status === 'WARN' || value.status === 'FAIL')
   );
 }
 
@@ -47,9 +49,7 @@ export function parsePublicContract(data: unknown): PublicContractCheck[] {
 /** Checks de custo que estão em FAIL (vazamento de custo ao público). */
 export function costLeakFailures(checks: PublicContractCheck[]): PublicContractCheck[] {
   return checks.filter(
-    (c) =>
-      c.status === 'FAIL' &&
-      (PUBLIC_CONTRACT_COST_CHECKS as readonly string[]).includes(c.check_name),
+    (c) => c.status === 'FAIL' && PUBLIC_CONTRACT_COST_CHECKS.some((name) => name === c.check_name),
   );
 }
 
