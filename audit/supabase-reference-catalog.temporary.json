@@ -33,6 +33,7 @@
     "anon_catalog_grant_audit_log",
     "art_file_attachments",
     "audit_log",
+    "audit_log_gravacao",
     "bot_detection_log",
     "business_calendar",
     "cart_templates",
