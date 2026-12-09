@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
-  TrendingUp,
   Calculator,
   Sparkles,
   FileText,
@@ -31,7 +30,6 @@ import {
   SlidersHorizontal,
   ClipboardCheck,
   Boxes,
-  Receipt,
   PackageX,
   ImagePlus,
   BarChart3,
@@ -43,7 +41,6 @@ import {
   BookOpen,
   UserCheck,
   Database,
-  Star,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -309,13 +306,6 @@ const navGroups: NavGroup[] = [
         tooltip: 'Conecte o sistema ao seu CRM e às ferramentas que a equipe já usa.',
       },
       {
-        icon: ShoppingCart,
-        label: 'Plano de Compra (Ruptura)',
-        href: '/admin/plano-compra-ruptura',
-        adminOnly: true,
-        tooltip: 'Veja quanto investir em cada fornecedor para fechar a falta de estoque.',
-      },
-      {
         icon: FolderOpen,
         label: 'Cadastros',
         href: '/admin/cadastros',
@@ -347,12 +337,6 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
           },
           {
-            icon: TrendingUp,
-            label: 'SEO do catálogo',
-            href: '/admin/seo-catalogo',
-            tooltip: 'Veja a nota de SEO de cada produto e o que falta para ele aparecer na busca.',
-          },
-          {
             icon: Boxes,
             label: 'Caixas de transporte',
             href: '/admin/cadastros?tab=caixas',
@@ -371,13 +355,6 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
           },
         ],
-      },
-      {
-        icon: Star,
-        label: 'Esteira de Novidades',
-        href: '/admin/novidades-pipeline',
-        adminOnly: true,
-        tooltip: 'Escolha quais lançamentos dos fornecedores aparecem como novidade na loja.',
       },
       {
         icon: Truck,
@@ -464,11 +441,12 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
       },
       {
-        icon: Receipt,
-        label: 'Saúde Fiscal',
-        href: '/admin/saude-fiscal',
+        icon: BarChart3,
+        label: 'Uso do Catálogo',
+        href: '/admin/uso-do-catalogo',
         adminOnly: true,
-        tooltip: 'Veja quais produtos não podem ser faturados por falta de código fiscal.',
+        tooltip:
+          'Veja por qual critério a vitrine é reordenada e abra o catálogo do jeito que vende.',
       },
       {
         icon: ShieldCheck,
