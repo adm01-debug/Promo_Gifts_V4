@@ -135,16 +135,18 @@ function parseSomarcas(raw: Record<string, unknown>): SomarcasPipelineHealth {
       coveragePct: numOrNull(urlMap.coverage_pct),
     },
     gold: { totalProducts: num(gold.total_products), withSiteUrl: num(gold.with_site_url) },
-    cronJobs: jobs
-      .filter(
-        (job): job is Record<string, unknown> => isRecord(job) && typeof job.name === 'string',
-      )
-      .map((job) => ({
-        name: job.name as string,
-        active: job.active === true,
-        lastRun: str(job.last_run),
-        lastStatus: str(job.last_status),
-      })),
+    cronJobs: jobs.flatMap((job) =>
+      isRecord(job) && typeof job.name === 'string'
+        ? [
+            {
+              name: job.name,
+              active: job.active === true,
+              lastRun: str(job.last_run),
+              lastStatus: str(job.last_status),
+            },
+          ]
+        : [],
+    ),
   };
 }
 

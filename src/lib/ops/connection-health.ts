@@ -69,19 +69,21 @@ export function parseConnectionHealth(raw: unknown): ConnectionHealth {
   const payload = isRecord(raw) ? raw : {};
   const rows = Array.isArray(payload.snapshots) ? payload.snapshots : [];
   const snapshots = rows
-    .filter(
-      (row): row is Record<string, unknown> => isRecord(row) && typeof row.captured_at === 'string',
-    )
-    .map((row): ConnectionSnapshot => ({
-      captured_at: row.captured_at as string,
-      total_conns: toNumber(row.total_conns),
-      active_conns: toNumber(row.active_conns),
-      idle_in_tx_conns: toNumber(row.idle_in_tx_conns),
-      max_conns: toNumber(row.max_conns),
-      usage_pct: toNumber(row.usage_pct),
-      top_users: row.top_users ?? null,
-      alert_sent: typeof row.alert_sent === 'boolean' ? row.alert_sent : null,
-    }))
+    .flatMap((row): ConnectionSnapshot[] => {
+      if (!isRecord(row) || typeof row.captured_at !== 'string') return [];
+      return [
+        {
+          captured_at: row.captured_at,
+          total_conns: toNumber(row.total_conns),
+          active_conns: toNumber(row.active_conns),
+          idle_in_tx_conns: toNumber(row.idle_in_tx_conns),
+          max_conns: toNumber(row.max_conns),
+          usage_pct: toNumber(row.usage_pct),
+          top_users: row.top_users ?? null,
+          alert_sent: typeof row.alert_sent === 'boolean' ? row.alert_sent : null,
+        },
+      ];
+    })
     .sort((a, b) => new Date(a.captured_at).getTime() - new Date(b.captured_at).getTime());
 
   return {

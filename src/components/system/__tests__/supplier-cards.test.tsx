@@ -104,7 +104,7 @@ describe('AutomationStatsCard', () => {
 
     statsMock.mockReturnValue({ ...base, isError: true, error: new Error('x'), data: undefined });
     const second = render(<AutomationStatsCard />);
-    expect(screen.getByText(/Falha ao ler as métricas de automação/)).toBeTruthy();
+    expect(screen.getByText(/Falha na leitura das métricas de automação/)).toBeTruthy();
     second.unmount();
 
     statsMock.mockReturnValue({ ...base, data: { ...stats, totalProducts: 0 } });
