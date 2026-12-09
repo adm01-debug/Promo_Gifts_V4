@@ -76,7 +76,7 @@ export function AutomationStatsCard() {
         {isError && (
           <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            Falha ao ler as métricas de automação:{' '}
+            Falha na leitura das métricas de automação:{' '}
             {error instanceof Error ? error.message : 'erro desconhecido'}
           </div>
         )}
