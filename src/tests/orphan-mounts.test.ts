@@ -50,3 +50,19 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain('<RupturePanelEma focusedLevel={emaActiveLevel} />');
   });
 });
+
+describe('cross-sell do QuickView continua ligado', () => {
+  it('o detalhe do produto monta o card de "frequentemente orçado em conjunto"', () => {
+    const quickView = ler('src/components/products/ProductQuickView.tsx');
+    expect(quickView).toContain("from './quick-view/QuickViewBundleSuggestions'");
+    expect(quickView).toContain('<QuickViewBundleSuggestions productId={product.id}');
+    // O card só mostra o botão "+" quando recebe onAdd: sem isso vira painel inerte.
+    expect(quickView).toContain('onAddToCart={onAddToCart}');
+  });
+
+  it('o wrapper repassa o clique para o carrinho', () => {
+    const wrapper = ler('src/components/products/quick-view/QuickViewBundleSuggestions.tsx');
+    expect(wrapper).toContain("from '@/components/cart/BundleSuggestionCard'");
+    expect(wrapper).toContain('onAdd={onAddToCart');
+  });
+});
