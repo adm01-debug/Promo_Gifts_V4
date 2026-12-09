@@ -159,8 +159,5 @@ export function transformToKitItem(
     isReplaceable: product.is_replaceable === true,
     // Missing catalog metadata must not be interpreted as permission to print.
     allowsPersonalization: product.allows_personalization === true,
-    allowedVariantIds: Array.isArray(product.allowed_variant_ids)
-      ? product.allowed_variant_ids.filter((id): id is string => typeof id === 'string')
-      : undefined,
   };
 }
