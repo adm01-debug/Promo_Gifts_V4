@@ -37,19 +37,6 @@ export interface PipelineHealthRun {
 
 export const ALL = 'all';
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return !!v && typeof v === 'object';
-}
-
-/** Guarda de runtime do jsonb devolvido pela RPC de bugs conhecidos. */
-export function isPipelineKnownIssue(v: unknown): v is PipelineKnownIssue {
-  return isRecord(v) && typeof v.id === 'string' && typeof v.bug_id === 'string';
-}
-
-function isPipelineHealthCheck(v: unknown): v is PipelineHealthCheck {
-  return isRecord(v) && typeof v.check === 'string' && typeof v.status === 'string';
-}
-
 export function filterKnownIssues(
   issues: readonly PipelineKnownIssue[],
   status: string,
@@ -82,7 +69,7 @@ export function normalizeHealthRuns(raw: unknown): PipelineHealthRun[] {
       critical_count: Number(r.critical_count ?? 0),
       warning_count: Number(r.warning_count ?? 0),
       ok_count: Number(r.ok_count ?? 0),
-      results: Array.isArray(r.results) ? r.results.filter(isPipelineHealthCheck) : [],
+      results: Array.isArray(r.results) ? (r.results as PipelineHealthCheck[]) : [],
     }));
 }
 
@@ -93,15 +80,15 @@ export function timelineLastHours(
 ): PipelineHealthRun[] {
   if (runs.length === 0) return [];
   const sorted = [...runs].sort((a, b) => a.checked_at.localeCompare(b.checked_at));
-  const newest = new Date(sorted[sorted.length - 1]?.checked_at ?? 0).getTime();
+  const newest = new Date(sorted[sorted.length - 1].checked_at).getTime();
   const from = newest - hours * 3_600_000;
   return sorted.filter((r) => new Date(r.checked_at).getTime() >= from);
 }
 
 /** Checks da execução mais recente que não estão OK (CRITICAL antes de WARNING). */
 export function failingChecksOfLatest(runs: readonly PipelineHealthRun[]): PipelineHealthCheck[] {
+  if (runs.length === 0) return [];
   const latest = [...runs].sort((a, b) => b.checked_at.localeCompare(a.checked_at))[0];
-  if (!latest) return [];
   const rank = (s: string) => (s === 'CRITICAL' ? 0 : s === 'WARNING' ? 1 : 2);
   return latest.results
     .filter((c) => c.status === 'CRITICAL' || c.status === 'WARNING')

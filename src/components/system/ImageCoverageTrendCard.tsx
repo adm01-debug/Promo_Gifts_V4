@@ -36,7 +36,7 @@ function Variation({
   return (
     <div className="rounded-lg border p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-2xl font-bold tabular-nums">{(last?.[field] ?? 0).toLocaleString('pt-BR')}</p>
+      <p className="text-2xl font-bold tabular-nums">{last[field].toLocaleString('pt-BR')}</p>
       {v ? (
         <p
           className={cn(

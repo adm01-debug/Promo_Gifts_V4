@@ -107,9 +107,8 @@ export function variationVsDaysAgo(
 ): CoverageVariation | null {
   if (points.length < 2) return null;
   const last = points[points.length - 1];
-  let ref = points[0];
-  if (!last || !ref) return null;
   const target = new Date(`${last.day}T00:00:00Z`).getTime() - daysAgo * 86_400_000;
+  let ref = points[0];
   for (const p of points) {
     if (new Date(`${p.day}T00:00:00Z`).getTime() <= target) ref = p;
   }

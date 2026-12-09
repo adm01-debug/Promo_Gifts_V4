@@ -5,12 +5,12 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { untypedRpc } from '@/lib/supabase-untyped';
-import { isPipelineKnownIssue, type PipelineKnownIssue } from '@/lib/system/pipeline-observability';
+import type { PipelineKnownIssue } from '@/lib/system/pipeline-observability';
 
 async function fetchPipelineKnownIssues(): Promise<PipelineKnownIssue[]> {
   const { data, error } = await untypedRpc('fn_dev_pipeline_known_issues');
   if (error) throw new Error(error.message);
-  return Array.isArray(data) ? data.filter(isPipelineKnownIssue) : [];
+  return Array.isArray(data) ? (data as PipelineKnownIssue[]) : [];
 }
 
 export function usePipelineKnownIssues() {

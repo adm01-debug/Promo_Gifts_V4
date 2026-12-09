@@ -73,7 +73,7 @@ export function PipelineKnownIssuesCard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Qualquer severidade</SelectItem>
+              <SelectItem value={ALL}>Todas as severidades</SelectItem>
               <SelectItem value="high">Alta</SelectItem>
               <SelectItem value="medium">Média</SelectItem>
               <SelectItem value="low">Baixa</SelectItem>
