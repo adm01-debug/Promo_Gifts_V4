@@ -19,6 +19,17 @@
  * .security/sensitive-tables-rls.json com o motivo — declaracao que nao
  * corresponde a policy existente tambem falha (nada de allowlist morta).
  *
+ * FONTE CANONICA: `pg_policies` + `pg_class.relrowsecurity` do banco canonico
+ * (mesmo caminho de scripts/check-ddl-out-of-band.mjs). A reconstrucao por
+ * arquivo de migration continua existindo como fonte de fallback (ambientes
+ * sem credencial, forks e PRs de fork) e como checagem secundaria de
+ * divergencia repo x banco.
+ *
+ * Por que a fonte viva importa: uma tabela pode existir so nas migrations
+ * (fantasma — ex.: public.company_contacts nao existe no banco) ou uma policy
+ * declarada no JSON pode nao existir mais no banco. Com a reducao por arquivo
+ * os dois casos passavam verdes.
+ *
  * Uso:
  *   node scripts/check-sensitive-tables-rls.mjs           # gate
  *   node scripts/check-sensitive-tables-rls.mjs --json    # saida maquina
@@ -28,6 +39,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hasLiveSupabaseConfig, querySupabaseReadOnly } from './supabase-read-only-query.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -131,6 +143,7 @@ export function loadMigrations(dir = MIGRATIONS_DIR) {
 export function checkTable(
   state,
   { table, anon_token_select_policies: anonTokenSelect = [], anon_write_policies: anonWrite = [] },
+  { strictDeclarations = true } = {},
 ) {
   const entry = state.get(table.toLowerCase());
   if (!entry) {
@@ -171,6 +184,9 @@ export function checkTable(
   }
   for (const key of [...tokenSet, ...writeSet]) {
     if (!entry.policies.has(key)) {
+      // Com fonte viva, declaracao sem policy significa divergencia repo x banco
+      // (reportada como drift) e nao violacao — o banco e a verdade.
+      if (!strictDeclarations) continue;
       violations.push(
         `public.${table}: "${key}" declarada em sensitive-tables-rls.json nao existe mais como policy final — remova a declaracao`,
       );
@@ -179,16 +195,114 @@ export function checkTable(
   return { table, rlsOn: entry.rlsOn, policyCount: entry.policies.size, anonReachable, violations };
 }
 
-export function runGate({ files, config }) {
+export function runGate({ files, config, state: providedState, strictDeclarations = true }) {
   const tables = config.sensitiveTables ?? [];
   if (tables.length === 0) return { ok: false, results: [], violations: ['sensitiveTables vazio'] };
-  const state = reduceSchema(files);
-  const results = tables.map((t) => checkTable(state, t));
+  const state = providedState ?? reduceSchema(files);
+  const results = tables.map((t) => checkTable(state, t, { strictDeclarations }));
   const violations = results.flatMap((r) => r.violations);
   return { ok: violations.length === 0, results, violations };
 }
 
-function main() {
+// ─── Fonte viva: pg_policies + pg_class do banco canonico ───────────────────
+
+const LIVE_RLS_SQL = `
+  SELECT c.relname AS table_name, c.relrowsecurity AS rls_on
+  FROM pg_class c
+  WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r'
+`.trim();
+
+const LIVE_POLICIES_SQL = `
+  SELECT tablename, policyname, permissive, roles::text AS roles, cmd
+  FROM pg_policies
+  WHERE schemaname = 'public'
+  ORDER BY tablename, policyname
+`.trim();
+
+/**
+ * Traduz a lista de roles do `pg_policies` para a mesma classificacao de
+ * parsePolicyRole: `authenticated` = restrita a papeis autenticados;
+ * `anon` = alcanca anonimo/PUBLIC.
+ */
+export function classifyLiveRoles(rolesText) {
+  const roles = String(rolesText ?? '')
+    .replace(/[{}"]/g, '')
+    .split(',')
+    .map((r) => r.trim().toLowerCase())
+    .filter(Boolean);
+  if (roles.length === 0) return 'public';
+  if (roles.every((r) => r === 'authenticated' || r === 'service_role')) return 'authenticated';
+  return roles.some((r) => r === 'anon' || r === 'public' || r === 'all') ? 'anon' : 'authenticated';
+}
+
+/** Monta o mesmo `state` de reduceSchema a partir das linhas vivas. */
+export function stateFromLive({ relations = [], policies = [] }) {
+  const state = new Map();
+  const get = (table) => {
+    const key = String(table).toLowerCase();
+    if (!state.has(key)) state.set(key, { rlsOn: false, policies: new Map() });
+    return state.get(key);
+  };
+  for (const rel of relations) {
+    const entry = get(rel.table_name ?? rel.relname);
+    entry.rlsOn = rel.rls_on === true || rel.rls_on === 't' || rel.rls_on === 'true';
+  }
+  for (const p of policies) {
+    const name = String(p.policyname);
+    get(p.tablename).policies.set(name.toLowerCase(), {
+      name,
+      role: classifyLiveRoles(p.roles),
+      ops: String(p.cmd ?? '').toUpperCase() || 'ALL',
+      file: 'pg_policies',
+    });
+  }
+  return state;
+}
+
+async function loadLiveState() {
+  const relations = await querySupabaseReadOnly(LIVE_RLS_SQL);
+  if (relations.kind !== 'live') return { kind: relations.kind };
+  const policies = await querySupabaseReadOnly(LIVE_POLICIES_SQL);
+  if (policies.kind !== 'live') return { kind: policies.kind };
+  return { kind: 'live', state: stateFromLive({ relations: relations.rows, policies: policies.rows }) };
+}
+
+/**
+ * Divergencias entre o que o repo declara e o que o banco tem. Nao bloqueia
+ * por si so (o gate E076 compara o hash global), mas aparece no relatorio para
+ * nao esconder tabela fantasma nem policy morta em sensitive-tables-rls.json.
+ */
+export function compareStates(repoState, liveState, tables) {
+  const diffs = [];
+  for (const { table } of tables) {
+    const repo = repoState.get(table.toLowerCase());
+    const live = liveState.get(table.toLowerCase());
+    if (!live) {
+      diffs.push(`public.${table}: existe nas migrations mas NAO existe no banco canonico (tabela fantasma)`);
+      continue;
+    }
+    if (!repo) {
+      diffs.push(`public.${table}: existe no banco mas nao aparece nas migrations`);
+      continue;
+    }
+    if (repo.rlsOn !== live.rlsOn) {
+      diffs.push(`public.${table}: RLS ${live.rlsOn ? 'ligado' : 'DESLIGADO'} no banco e ${repo.rlsOn ? 'ligado' : 'desligado'} nas migrations`);
+    }
+    for (const [key, rp] of repo.policies) {
+      const lp = live.policies.get(key);
+      if (!lp) diffs.push(`public.${table}: policy "${rp.name}" existe nas migrations e nao no banco`);
+      else if (lp.role !== rp.role || lp.ops !== rp.ops) {
+        diffs.push(`public.${table}: policy "${rp.name}" difere (repo ${rp.ops}/${rp.role} x banco ${lp.ops}/${lp.role})`);
+      }
+    }
+    for (const [key, lp] of live.policies) {
+      if (!repo.policies.has(key)) diffs.push(`public.${table}: policy "${lp.name}" existe no banco e nao nas migrations`);
+    }
+  }
+  return diffs;
+}
+
+async function main() {
   const json = process.argv.includes('--json');
   let config;
   try {
@@ -202,22 +316,44 @@ function main() {
     process.exit(2);
   }
 
-  let snapshot;
-  try {
-    snapshot = runGate({ files: loadMigrations(), config });
-  } catch (error) {
-    console.error(`[FAIL] leitura de supabase/migrations falhou: ${error.message}`);
-    process.exit(2);
-  }
+  const files = (() => {
+    try {
+      return loadMigrations();
+    } catch (error) {
+      console.error(`[FAIL] leitura de supabase/migrations falhou: ${error.message}`);
+      process.exit(2);
+    }
+  })();
+
+  const live = hasLiveSupabaseConfig() ? await loadLiveState() : { kind: 'missing-config' };
+  const evidence =
+    live.kind === 'live'
+      ? 'pg_policies + pg_class.relrowsecurity (banco canonico)'
+      : `migrations (fonte viva indisponivel: ${live.kind})`;
+
+  const snapshot = runGate({
+    files,
+    config,
+    state: live.kind === 'live' ? live.state : undefined,
+    strictDeclarations: live.kind !== 'live',
+  });
+  const drift =
+    live.kind === 'live' ? compareStates(reduceSchema(files), live.state, config.sensitiveTables) : [];
 
   if (json) {
-    console.log(JSON.stringify(snapshot, null, 2));
+    console.log(JSON.stringify({ ...snapshot, evidence, drift }, null, 2));
   } else {
+    console.log(`[fonte] ${evidence}`);
     for (const r of snapshot.results) {
       console.log(
         `[${r.violations.length === 0 ? 'OK  ' : 'FAIL'}] public.${r.table} — rls=${r.rlsOn} policies=${r.policyCount}` +
           (r.anonReachable.length ? ` anon_alcancavel=${r.anonReachable.join(',')}` : ''),
       );
+    }
+    if (drift.length) {
+      console.log(`\n[drift] ${drift.length} divergencia(s) entre migrations e banco (nao bloqueante — E076 cobre o hash global):`);
+      for (const d of drift.slice(0, 15)) console.log(`  - ${d}`);
+      if (drift.length > 15) console.log(`  ... (+${drift.length - 15} no --json)`);
     }
     if (!snapshot.ok) {
       console.error(`\n[FAIL] ${snapshot.violations.length} violacao(oes) de RLS em tabelas sensiveis:`);
@@ -231,5 +367,8 @@ function main() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  main();
+  main().catch((error) => {
+    console.error(`[FAIL] execucao do gate falhou: ${error.message}`);
+    process.exit(2);
+  });
 }
