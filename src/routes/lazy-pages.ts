@@ -131,8 +131,7 @@ export const AdminEmbalagensFerramentasPage = lazyWithRetry(
 );
 export const AdminDatasComemorativasPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDatasComemorativasPage'),
-);
-export const KitTemplatesAdminPage = lazyWithRetry(
+);export const KitTemplatesAdminPage = lazyWithRetry(
 export const KitTemplatesAdminPage = lazyWithRetry(  () => import('@/pages/admin/KitTemplatesAdminPage'),
 );
 export const KitTemplatesMetricsPage = lazyWithRetry(
@@ -262,6 +261,9 @@ export const RolePermissionsPage = lazyWithRetry(() => import('@/pages/admin/Rol
 // ─────────────────────────────────────────────────────────────────
 // QA / Internal
 // ─────────────────────────────────────────────────────────────────
+export const CommemorativeCalendarPage = lazyWithRetry(
+  () => import('@/pages/CommemorativeCalendarPage'),
+);
 export const QAPage = lazyWithRetry(() => import('@/pages/QAPage'));
 export const SidebarQAPage = lazyWithRetry(() => import('@/pages/SidebarQAPage'));
 export const AuditSuitePage = lazyWithRetry(() => import('@/components/audit/AuditReport'));
