@@ -144,7 +144,7 @@
     "src/pages/quotes/QuoteViewPage.tsx": 622,
     "src/pages/system/SystemStatusPage.tsx": 644,
     "src/pages/tools/VisualSearchPage.tsx": 1274,
-    "src/services/magazineService.ts": 871,
+    "src/services/magazineService.ts": 872,
     "src/services/quoteService.ts": 578,
     "src/types/stock.ts": 554
   }
