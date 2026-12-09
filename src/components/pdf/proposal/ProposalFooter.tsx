@@ -1,5 +1,6 @@
 import { PDF_TOKENS } from '../ProposalStyles';
 import type { ProposalTemplateData } from '../ProposalHtmlTemplate';
+import { ProposalIssuerLine } from './ProposalIssuerLine';
 
 interface Props {
   data: ProposalTemplateData;
@@ -8,12 +9,7 @@ interface Props {
   totalPages: number;
 }
 
-export function ProposalFooter({
-  data: _data,
-  isLastPage: _isLastPage,
-  pageNumber,
-  totalPages,
-}: Props) {
+export function ProposalFooter({ data, isLastPage: _isLastPage, pageNumber, totalPages }: Props) {
   const printDate = new Date().toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: '2-digit',
@@ -39,6 +35,7 @@ export function ProposalFooter({
         <span>
           Página {pageNumber} de {totalPages}
         </span>
+        <ProposalIssuerLine data={data} />
         <span>Impresso em: {printDate}</span>
       </div>
 
