@@ -22,6 +22,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { CartCompanyPickerDialog } from '@/components/cart/CartCompanyPickerDialog';
 import { CartEmptyStateSmart } from '@/components/cart/CartEmptyStateSmart';
 import { SortableCartItem } from '@/components/cart/SortableCartItem';
+import { SellerCartTabsBar } from './seller-carts/SellerCartTabsBar';
 import {
   getStatusCfg,
   STATUS_CONFIG,
@@ -608,8 +609,7 @@ function SellerCartsContent() {
       {/* Header removido por solicitação do PO (2026-07-09). */}
       {/* Botão "Novo Carrinho" acessível via Ctrl+K / picker; título via <title>. */}
 
-      {/* Picker em Dialog */}
-      {/* BUG-4 FIX: navega para /carrinhos/:id após criar, sincronizando a URL */}
+      {/* Picker em Dialog — BUG-4 FIX: navega para /carrinhos/:id após criar */}
       <CartCompanyPickerDialog
         open={s.showNewCart}
         onOpenChange={s.setShowNewCart}
@@ -619,7 +619,7 @@ function SellerCartsContent() {
         }}
       />
 
-      {/* Conteúdo */}
+      <SellerCartTabsBar onNew={() => s.setShowNewCart(true)} />
       {s.isLoading ? (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_340px]">
           <div className="space-y-4">
