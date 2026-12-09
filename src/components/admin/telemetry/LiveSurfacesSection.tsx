@@ -48,6 +48,12 @@ const PlatformFailureCards = lazy(() =>
   })),
 );
 
+const RecurringErrorsCard = lazy(() =>
+  import('@/components/admin/telemetry/RecurringErrorsCard').then((m) => ({
+    default: m.RecurringErrorsCard,
+  })),
+);
+
 export function LiveSurfacesSection() {
   return (
     <>
@@ -86,6 +92,13 @@ export function LiveSurfacesSection() {
       <SectionErrorBoundary section="telemetry.PlatformFailureCards" label="falhas de plataforma">
         <Suspense fallback={<CardSkeleton height={140} label="Carregando falhas de plataforma" />}>
           <PlatformFailureCards />
+        </Suspense>
+      </SectionErrorBoundary>
+
+      {/* Erros que se repetem na última hora (loop de erro / pico de tráfego indevido) */}
+      <SectionErrorBoundary section="telemetry.RecurringErrorsCard" label="erros recorrentes">
+        <Suspense fallback={<CardSkeleton height={120} label="Carregando erros recorrentes" />}>
+          <RecurringErrorsCard />
         </Suspense>
       </SectionErrorBoundary>
     </>

@@ -73,15 +73,21 @@ const OPTIMIZATION_STATUS_CONFIG: Record<
   skipped: { label: 'Ignorado', cls: 'bg-muted text-muted-foreground', Icon: Clock },
 };
 
-function StatusBadge({ status }: { status: OptimizationItem['status'] }) {
+function isOptimizationStatus(status: string): status is OptimizationItem['status'] {
+  return Object.hasOwn(OPTIMIZATION_STATUS_CONFIG, status);
+}
+
+function StatusBadge({ status }: { status: string }) {
   // Fallback defensivo para status fora do union (pode acontecer com dados
   // legados, hooks mockados parcialmente em testes, ou novos status no DB
   // antes do client ser atualizado).
-  const entry = OPTIMIZATION_STATUS_CONFIG[status] ?? {
-    label: String(status ?? '—'),
-    cls: 'bg-muted text-muted-foreground',
-    Icon: Clock,
-  };
+  const entry = isOptimizationStatus(status)
+    ? OPTIMIZATION_STATUS_CONFIG[status]
+    : {
+        label: String(status ?? '—'),
+        cls: 'bg-muted text-muted-foreground',
+        Icon: Clock,
+      };
   const { label, cls, Icon } = entry;
   return (
     <Badge variant="outline" className={cn('gap-1 text-[10px]', cls)}>
@@ -163,7 +169,7 @@ function OptimizationRunsHistory({ titles }: { titles: Map<string, string> }) {
                       {titles.get(run.queue_id) ?? 'Item removido da fila'}
                     </td>
                     <td className="p-2">
-                      <StatusBadge status={run.status as OptimizationItem['status']} />
+                      <StatusBadge status={run.status} />
                     </td>
                     <td className="p-2 text-xs text-muted-foreground">
                       {run.guardrail_status ?? '—'}
