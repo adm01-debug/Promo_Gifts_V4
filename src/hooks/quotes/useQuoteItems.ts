@@ -151,6 +151,14 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
     [],
   );
 
+  const handleMockupUrlsChange = useCallback((index: number, mockupUrls: string[]) => {
+    setItems((prev) =>
+      prev.map((item, idx) =>
+        idx === index ? { ...item, mockup_urls: Array.from(new Set(mockupUrls.filter(Boolean))) } : item,
+      ),
+    );
+  }, []);
+
   const confirmItemPrice = useCallback((index: number) => {
     const ts = new Date().toISOString();
     setItems((prev) =>
@@ -171,6 +179,7 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
     updateItemPrice,
     removeItem,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     confirmItemPrice,
   };
 }
