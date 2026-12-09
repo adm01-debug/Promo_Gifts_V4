@@ -102,6 +102,7 @@ export function useChampionsDeliveries(page: number, status: ChampionsStatusFilt
       const { data, count, error } = await q;
       if (error) throw error;
       return { rows: data ?? [], count: count ?? 0 };
+      return { rows: (data ?? []) as ChampionsDeliveryRow[], count: count ?? 0 };
     },
   });
 
@@ -118,6 +119,7 @@ export function useChampionsDeliveries(page: number, status: ChampionsStatusFilt
         .limit(STATS_ROW_CAP);
       if (error) throw error;
       return summarizeChampionsDeliveries(data ?? []);
+      return summarizeChampionsDeliveries((data ?? []) as StatsRow[]);
     },
   });
 

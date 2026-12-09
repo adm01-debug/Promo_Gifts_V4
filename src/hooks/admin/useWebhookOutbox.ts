@@ -55,6 +55,7 @@ export function useWebhookOutbox(status: OutboxStatus | 'all') {
       });
       if (error) throw error;
       const o: Partial<OutboxOverview> = data && typeof data === 'object' ? data : {};
+      const o = (data ?? {}) as Partial<OutboxOverview>;
       return {
         counts: o.counts ?? {},
         oldest_pending_at: o.oldest_pending_at ?? null,

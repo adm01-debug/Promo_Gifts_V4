@@ -9,6 +9,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 import { parseTecnicaRows, useTecnicaRecomendada } from '../useTecnicaRecomendada';
+import { useTecnicaRecomendada } from '../useTecnicaRecomendada';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
