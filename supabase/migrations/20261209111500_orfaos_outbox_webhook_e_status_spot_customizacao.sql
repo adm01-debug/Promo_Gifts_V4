@@ -1,5 +1,5 @@
--- Migration: 20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao
--- Rollback: supabase/rollbacks/20261209110000_rollback.sql
+-- Migration: 20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao
+-- Rollback: supabase/rollbacks/20261209111500_rollback.sql
 --
 -- Por que (meta do dono: nenhuma tabela/funcao orfa descartada, cada uma ganha UI e regra):
 --

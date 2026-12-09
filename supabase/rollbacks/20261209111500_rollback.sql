@@ -1,4 +1,4 @@
--- Rollback: 20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao
+-- Rollback: 20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao
 -- Remove as 3 RPCs de admin e restaura o corpo anterior (v2_20260623) do worker da fila.
 -- Nenhum dado e tocado. Efeito no front: as abas "Fila de saida" e o card Spot de
 -- /admin/conexoes passam a mostrar o estado de erro (degradacao, sem quebrar a pagina).
