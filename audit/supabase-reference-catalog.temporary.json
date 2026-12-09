@@ -647,6 +647,46 @@
       "occurrences": 1,
       "stage": 108,
       "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_novelties_pipeline_list",
+      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC de listagem da esteira de novidades (status vigentes|inativas|destaques|expirando|todas, paginada por COUNT(*) OVER ()), criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql (STABLE SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) e consumida pela tela /admin/novidades-pipeline. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_novelties_pipeline_stats",
+      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC com os contadores reais da esteira — get_novelties_stats e SECURITY INVOKER e devolve o total filtrado pela RLS (267 em vez de 2338), criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql (STABLE SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) e consumida pela tela /admin/novidades-pipeline. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_novelties_by_source",
+      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC com a ultima deteccao e os dias parados por fonte de novidade, criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql (STABLE SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) e consumida pela tela /admin/novidades-pipeline. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_novelty_health",
+      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC que encapsula public.vw_novelty_health, onde authenticated nao tem SELECT (has_table_privilege = false), criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql (STABLE SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) e consumida pela tela /admin/novidades-pipeline. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_novelty_set_flags",
+      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC de curadoria (destaque/vigencia) — unica via de escrita, porque product_novelties tem GRANT UPDATE para authenticated e nenhuma policy de UPDATE; nao e STABLE, criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql (SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) e consumida pela tela /admin/novidades-pipeline. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [

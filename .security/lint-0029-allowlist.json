@@ -482,6 +482,26 @@
     {
       "fn": "public.fn_variant_stock_freshness(p_variant_ids uuid[])",
       "reason": "2026-12-05: SECURITY DEFINER necessaria para o badge de frescor de estoque (P0 #44) ler o bronze de fornecedor (supplier_products_raw) e o catalogo de variantes numa unica ida ao banco, sem expor linhas brutas ao cliente. Filtra por p_variant_ids recebidos e devolve apenas agregado (ultima sincronizacao / idade do dado); owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261204150000."
+    },
+    {
+      "fn": "public.fn_novelties_by_source()",
+      "reason": "2026-12-09: tela admin /admin/novidades-esteira (esteira de novidades): SECURITY DEFINER necessário porque product_novelties tem RLS por escopo e não tem policy de UPDATE (leitura agregada e curadoria passam só por aqui). Primeira instrução: is_admin_or_above((SELECT auth.uid())) com RAISE 42501; owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261206190000."
+    },
+    {
+      "fn": "public.fn_novelties_pipeline_list(p_source text, p_supplier text, p_status text, p_search text, p_limit integer, p_offset integer)",
+      "reason": "2026-12-09: tela admin /admin/novidades-esteira (esteira de novidades): SECURITY DEFINER necessário porque product_novelties tem RLS por escopo e não tem policy de UPDATE (leitura agregada e curadoria passam só por aqui). Primeira instrução: is_admin_or_above((SELECT auth.uid())) com RAISE 42501; owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261206190000."
+    },
+    {
+      "fn": "public.fn_novelties_pipeline_stats()",
+      "reason": "2026-12-09: tela admin /admin/novidades-esteira (esteira de novidades): SECURITY DEFINER necessário porque product_novelties tem RLS por escopo e não tem policy de UPDATE (leitura agregada e curadoria passam só por aqui). Primeira instrução: is_admin_or_above((SELECT auth.uid())) com RAISE 42501; owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261206190000."
+    },
+    {
+      "fn": "public.fn_novelty_health()",
+      "reason": "2026-12-09: tela admin /admin/novidades-esteira (esteira de novidades): SECURITY DEFINER necessário porque product_novelties tem RLS por escopo e não tem policy de UPDATE (leitura agregada e curadoria passam só por aqui). Primeira instrução: is_admin_or_above((SELECT auth.uid())) com RAISE 42501; owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261206190000."
+    },
+    {
+      "fn": "public.fn_novelty_set_flags(p_novelty_id uuid, p_is_highlighted boolean, p_is_active boolean, p_notes text)",
+      "reason": "2026-12-09: tela admin /admin/novidades-esteira (esteira de novidades): SECURITY DEFINER necessário porque product_novelties tem RLS por escopo e não tem policy de UPDATE (leitura agregada e curadoria passam só por aqui). Primeira instrução: is_admin_or_above((SELECT auth.uid())) com RAISE 42501; owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261206190000."
     }
   ]
 }
