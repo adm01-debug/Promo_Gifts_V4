@@ -1,8 +1,8 @@
--- Migration: 20261209020000_fn_backfill_atributos_nome_cursor_guarda
+-- Migration: 20261209210000_fn_backfill_atributos_nome_cursor_guarda
 -- Liga ao painel "Qualidade" (/admin/cadastros) a função órfã fn_backfill_product_attributes_safe,
 -- que completa cor, capacidade e medidas a partir do nome do produto. Antes de ligar, corrige 3 defeitos.
 --
--- Rollback: supabase/rollbacks/20261209020000_rollback.sql
+-- Rollback: supabase/rollbacks/20261209210000_rollback.sql
 -- (recria a versão anterior, igual ao baseline 20261208120000; nenhum dado é tocado.)
 --
 -- Defeitos da versão anterior (baseline 20261208120000, linhas 18300-18376):

@@ -1,8 +1,8 @@
--- Migration: 20261209020001_reprocess_catalogo_guarda_cursor
+-- Migration: 20261209210100_reprocess_catalogo_guarda_cursor
 -- Liga ao painel "Reprocessar catálogo" (/admin/infra-ops) as 3 funções de backfill do catálogo que
 -- ninguém chamava: reprocess_all_automations, reprocess_all_products e reprocess_product_materials.
 --
--- Rollback: supabase/rollbacks/20261209020001_rollback.sql
+-- Rollback: supabase/rollbacks/20261209210100_rollback.sql
 -- (recria as 3 versões anteriores, iguais ao baseline 20261208120000; nenhum dado é tocado.)
 --
 -- Defeitos das versões anteriores (baseline 20261208120000, linhas 70370-70550):
