@@ -5,17 +5,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Heart,
-  Clock,
-  Tag,
-  Layers,
-  Sparkles,
-  FileText,
-  Eye,
-  Gift,
-  BookOpen,
-} from 'lucide-react';
+import { Heart, Clock, Tag, Layers, Sparkles, FileText, Eye, Gift, BookOpen } from 'lucide-react';
 import { ProductGallery } from '@/components/products/ProductGallery';
 import { KitComposition } from '@/components/products/KitComposition';
 import { ProductCategoryBadges } from '@/components/products/ProductCategoryBadges';
@@ -25,6 +15,7 @@ import { ProductQuickActions } from '@/components/products/ProductQuickActions';
 import { ProductInfoBar } from '@/components/products/ProductInfoBar';
 import { PackagingBadge } from '@/components/products/PackagingBadge';
 import { ProductDimensions } from '@/components/products/ProductDimensions';
+import { ProductPropertiesChips } from '@/components/products/ProductPropertiesChips';
 import { QuickAddToQuote } from '@/components/products/QuickAddToQuote';
 import { BulkVariantWizard } from '@/components/catalog/BulkVariantWizard';
 import { DynamicTrustBadges, type SupplierTrustData } from '@/components/common/SocialProof';
@@ -490,6 +481,7 @@ export function ProductDetailHero({
                 </div>
               )}
               <ProductDimensions dimensions={product.dimensions} compact />
+              <ProductPropertiesChips productId={product.id} />
             </div>
           </div>
 
