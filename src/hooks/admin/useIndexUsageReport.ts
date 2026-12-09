@@ -1,6 +1,6 @@
 /**
  * useIndexUsageReport — uso de índices do schema public via RPC dev-gated
- * `fn_dev_index_usage_report` (SECURITY DEFINER, só papel dev; migration 20261209190001).
+ * `fn_dev_index_usage_report` (SECURITY DEFINER, só papel dev; migration 20261209210001).
  * Somente leitura: nada é apagado. Consumido por /admin/infra-ops (DevRoute).
  */
 import { useQuery } from '@tanstack/react-query';

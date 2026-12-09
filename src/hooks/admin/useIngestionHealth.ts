@@ -1,7 +1,7 @@
 /**
  * useIngestionHealth — saúde da esteira de ingestão (último run por fornecedor/feed)
  * via RPC dev-gated `fn_dev_ingestion_health` (SECURITY DEFINER, só papel dev;
- * migration 20261209190001). Consumido por /admin/infra-ops (DevRoute).
+ * migration 20261209210001). Consumido por /admin/infra-ops (DevRoute).
  */
 import { useQuery } from '@tanstack/react-query';
 import { untypedRpc } from '@/lib/supabase-untyped';

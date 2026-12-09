@@ -1,8 +1,8 @@
--- Migration: 20261209190002_app_vitals_tabela_web_vitals
+-- Migration: 20261209210002_app_vitals_tabela_web_vitals
 -- Cria public.app_vitals (Web Vitals reais dos usuários) que record_app_vital() e
 -- get_app_health_summary() já esperam e que nunca existiu em produção.
 --
--- Rollback: supabase/rollbacks/20261209190002_rollback.sql
+-- Rollback: supabase/rollbacks/20261209210002_rollback.sql
 -- (remove o cron de retenção e a tabela; as duas funções ficam, só voltam a falhar como hoje.)
 --
 -- Causa (medida ao vivo em doufsxqlfjyuvxuezpln, 2026-12-09): to_regclass('public.app_vitals') = NULL.

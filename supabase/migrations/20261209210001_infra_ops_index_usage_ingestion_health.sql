@@ -1,7 +1,7 @@
--- Migration: 20261209190001_infra_ops_index_usage_ingestion_health
+-- Migration: 20261209210001_infra_ops_index_usage_ingestion_health
 -- Liga duas funções de diagnóstico à tela /admin/infra-ops (DevRoute) por wrappers dev-gated.
 --
--- Rollback: supabase/rollbacks/20261209190001_rollback.sql
+-- Rollback: supabase/rollbacks/20261209210001_rollback.sql
 -- (DROP dos dois wrappers e devolve o EXECUTE de anon em fn_index_usage_report; nenhum dado é tocado.)
 --
 -- Por quê: fn_index_usage_report() (relatório de uso de índices, só leitura, SECURITY INVOKER) e

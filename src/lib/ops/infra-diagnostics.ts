@@ -4,7 +4,7 @@
  *   - `fn_dev_index_usage_report(_top, _only_review)` -> uso de índices (pg_stat_user_indexes)
  *   - `fn_dev_ingestion_health()` -> último run de ingestão por fornecedor/feed
  *
- * Ambas são RPCs dev-gated (migration 20261209190001). Módulo puro (sem React nem Supabase)
+ * Ambas são RPCs dev-gated (migration 20261209210001). Módulo puro (sem React nem Supabase)
  * para ser testável direto; reaproveita `InfraStatus` de infra-telemetry.
  */
 import type { InfraStatus } from '@/lib/ops/infra-telemetry';
