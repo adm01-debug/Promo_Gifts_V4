@@ -12,7 +12,7 @@
 --   arquivada, 20260611150000 M3); os outros 9 checks ficam idênticos. Medido: 907 produtos ativos sem
 --   preço de venda -> WARN; custo não vaza (0/0); anon sem grant de custo; matviews populadas.
 -- Rollback: DROP FUNCTION IF EXISTS public.fn_dev_public_contract();
---   (arquivo supabase/rollbacks/20261209090000_rollback.sql; o corpo antigo de fn_assert_public_contract
+--   (arquivo supabase/rollbacks/20261209190000_rollback.sql; o corpo antigo de fn_assert_public_contract
 --   não é restaurado porque só falhava)
 --
 -- GUARD: fn_assert_public_contract() continua com EXECUTE só para service_role (CREATE OR REPLACE

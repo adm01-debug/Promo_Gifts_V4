@@ -7,7 +7,7 @@
 --   (mesmo predicado da policy query_telemetry_select_admin) que delega à função original.
 --   _min_occurrences é limitado a >= 1 (padrão 100). Quem não é admin recebe 42501.
 -- Rollback: DROP FUNCTION IF EXISTS public.admin_recurring_errors_last_hour(integer);
---   (arquivo supabase/rollbacks/20261209090002_rollback.sql)
+--   (arquivo supabase/rollbacks/20261209190002_rollback.sql)
 --
 -- GUARD: fn_detect_recurring_errors_last_hour(integer) continua só com EXECUTE para service_role.
 
