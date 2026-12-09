@@ -7,6 +7,7 @@ import {
   DYNAMIC_B2B_COLLECTION_IDS,
   isDynamicB2bCollection,
   mapB2bCollection,
+  pickUniqueSlug,
   slugifyCollectionName,
   useB2bCollectionMutations,
   useB2bCollectionProducts,
@@ -30,6 +31,7 @@ const h = vi.hoisted(() => {
       'delete',
       'upsert',
       'eq',
+      'like',
       'order',
       'range',
       'limit',
@@ -232,6 +234,21 @@ describe('useB2bCollectionMutations', () => {
       slug: 'dia-dos-pais',
       organization_id: 'org-1',
     });
+  });
+
+  it('slug repetido ganha sufixo numérico', async () => {
+    h.setResult({ data: [{ slug: 'natal' }, { slug: 'natal-2' }], error: null });
+    const { result } = renderHook(() => useB2bCollectionMutations('org-1'), {
+      wrapper: wrapper(),
+    });
+    await result.current.createCollection.mutateAsync({
+      name: 'Natal',
+      is_public: true,
+      is_featured: false,
+    });
+    const insert = h.calls.find((c) => c.method === 'insert');
+    expect(insert?.args[0]).toMatchObject({ slug: 'natal-3' });
+    expect(pickUniqueSlug('eco', [])).toBe('eco');
   });
 
   it('sem organização não cria', async () => {

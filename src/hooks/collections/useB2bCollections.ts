@@ -191,6 +191,15 @@ export function slugifyCollectionName(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/** Primeiro slug livre: `base`, depois `base-2`, `base-3`... (b2b_collections.slug não tem UNIQUE). */
+export function pickUniqueSlug(base: string, taken: Iterable<string | null | undefined>): string {
+  const used = new Set(taken);
+  if (!used.has(base)) return base;
+  let n = 2;
+  while (used.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
+
 export interface B2bCollectionInput {
   name: string;
   description?: string | null;
@@ -208,8 +217,18 @@ export function useB2bCollectionMutations(organizationId: string | null | undefi
   const createCollection = useMutation({
     mutationFn: async (input: B2bCollectionInput) => {
       if (!organizationId) throw new Error('Organização não identificada.');
-      const slug = slugifyCollectionName(input.name);
-      if (!slug) throw new Error('Informe um nome válido.');
+      const baseSlug = slugifyCollectionName(input.name);
+      if (!baseSlug) throw new Error('Informe um nome válido.');
+      // Sem UNIQUE no banco: slug repetido faria a página de detalhe (maybeSingle) falhar.
+      const { data: existing, error: slugError } = await supabase
+        .from('b2b_collections')
+        .select('slug')
+        .like('slug', `${baseSlug}%`);
+      if (slugError) throw slugError;
+      const slug = pickUniqueSlug(
+        baseSlug,
+        ((existing ?? []) as Array<{ slug?: string | null }>).map((r) => r.slug),
+      );
       const { data, error } = await supabase
         .from('b2b_collections')
         .insert({
