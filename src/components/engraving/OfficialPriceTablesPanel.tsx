@@ -132,7 +132,7 @@ export function OfficialPriceTablesPanel() {
           )}
         </CardTitle>
         <p className="text-xs text-muted-foreground">
-          Cadastro das tabelas que o cálculo de gravação usa. Só aparecem as tabelas ativas — as
+          Cadastro das tabelas que o cálculo de gravação usa. Aparecem somente tabelas ativas — as
           desativadas não são visíveis para nenhum usuário logado.
         </p>
       </CardHeader>
@@ -142,7 +142,7 @@ export function OfficialPriceTablesPanel() {
           <div className="space-y-2">
             <p className="flex items-center gap-2 text-xs text-destructive">
               <AlertTriangle className="h-3.5 w-3.5" />
-              Não foi possível carregar as tabelas: {error.message}
+              Falha ao carregar tabelas de preço: {error.message}
             </p>
             <Button size="sm" variant="outline" onClick={refetch} data-testid="tabelas-retry">
               <RefreshCw className="mr-1 h-3.5 w-3.5" />
