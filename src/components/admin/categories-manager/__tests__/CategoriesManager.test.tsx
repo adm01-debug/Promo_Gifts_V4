@@ -16,6 +16,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/db/postgrest', () => ({ dbInvoke: mocks.dbInvoke }));
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
 
+// O manager passou a montar o CategoryHealthPanel, que chama duas RPCs via
+// React Query. Aqui interessa so a gestao de categorias; o filho tem teste proprio.
+vi.mock('../CategoryHealthPanel', () => ({
+  CategoryHealthPanel: () => null,
+}));
+
 const CATEGORIES = [
   { id: 'root', name: 'Bebidas', parent_id: null, products_count: 3 },
   { id: 'child', name: 'Canecas', parent_id: 'root', products_count: 5 },
