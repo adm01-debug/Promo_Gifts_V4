@@ -56,6 +56,7 @@ export function StockHistoryChart({ productId }: StockHistoryChartProps) {
     setPeriod,
     showCost,
     setShowCost,
+    podeVerCusto,
     selectedSupplier,
     setSelectedSupplier,
     days,
@@ -425,15 +426,20 @@ export function StockHistoryChart({ productId }: StockHistoryChartProps) {
               </span>
             </div>
           )}
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-5 gap-1 px-2 text-[10px] text-muted-foreground"
-            onClick={() => setShowCost(!showCost)}
-          >
-            {showCost ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-            {showCost ? 'Ocultar custo' : 'Ver custo'}
-          </Button>
+          {/* Custo de compra é dado restrito: o botão só existe para quem a RPC
+              fn_stock_cost_history atende (supervisor ou acima). */}
+          {podeVerCusto && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-5 gap-1 px-2 text-[10px] text-muted-foreground"
+              onClick={() => setShowCost(!showCost)}
+              data-testid="stock-chart-toggle-custo"
+            >
+              {showCost ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+              {showCost ? 'Ocultar custo' : 'Ver custo'}
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
