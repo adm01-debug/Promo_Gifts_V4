@@ -75,7 +75,7 @@ function VersionDiff({
         data-testid="ai-diff-error"
       >
         <span className="flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" /> Não foi possível comparar as versões.
+          <AlertCircle className="h-4 w-4" /> Não foi possível comparar essas versões.
         </span>
         <Button type="button" variant="outline" size="sm" onClick={() => diff.refetch()}>
           Tentar de novo
