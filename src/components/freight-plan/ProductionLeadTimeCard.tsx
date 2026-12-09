@@ -7,16 +7,10 @@
  * vendedor não o altera; digitando outro número, aparece "ajustado manualmente"
  * (valor diferente do calculado) e o botão "Usar o calculado" desfaz.
  *
- * PONTO ÚNICO DE MONTAGEM (ainda não montado em `QuoteBuilderPage.tsx`):
- *   <ProductionLeadTimeCard
- *     items={quoteItems.map(...)}            // productId, quantity, personalizations
- *     approvedOn={null}                      // dia da aprovação AAAA-MM-DD, ou null (= hoje)
- *     productNames={Map<productId, nome>}
- *     deliveryMode={deliveryMode}            // 'data' | 'prazo' do orçamento
- *     requestedDate={dataPedidaAAAAMMDD}     // só vale com deliveryMode === 'data'
- *     estimatedDeliveryDays={estimatedDeliveryDays}
- *     onEstimatedDeliveryDaysChange={setEstimatedDeliveryDays}
- *   />
+ * Montado na seção "Entrega" do construtor de orçamento via
+ * `QuoteProductionLeadTimeSection` (que traduz os itens do orçamento para
+ * `LeadTimeQuoteItemInput`). As props acima continuam sendo o contrato; o
+ * valor calculado/ajustado é gravado em `quotes.estimated_delivery_days`.
  */
 import { useEffect, useRef, type ChangeEvent } from 'react';
 import { AlertTriangle, Clock, Loader2 } from 'lucide-react';

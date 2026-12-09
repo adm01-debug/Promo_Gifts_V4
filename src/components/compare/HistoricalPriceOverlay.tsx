@@ -9,6 +9,8 @@ import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
 
 interface Props {
   productId: string;
+  /** Quando informado, consulta a variante exata (é nela que price_history é gravada). */
+  variantId?: string | null;
   currentPrice: number;
   enabled?: boolean;
   formatCurrency: (v: number) => string;
@@ -16,6 +18,7 @@ interface Props {
 
 export function HistoricalPriceOverlay({
   productId,
+  variantId,
   currentPrice,
   enabled = true,
   formatCurrency,
@@ -31,16 +34,20 @@ export function HistoricalPriceOverlay({
     (async () => {
       try {
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+        const target = variantId ?? productId;
         const { data, error } = await supabase
           .from('price_history')
           .select('new_values, changed_at')
-          .eq('variant_id', productId)
+          .eq('variant_id', target)
           .lte('changed_at', thirtyDaysAgo)
           .order('changed_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (!active || error || !data) return;
-        setOldPrice(Number((data.new_values as Record<string, unknown>)?.price) || null);
+          .limit(5);
+        if (!active || error || !data?.length) return;
+        // new_values pode registrar apenas `cost`; usa a entrada mais recente que tenha `price`.
+        const found = data
+          .map((row) => Number((row.new_values as Record<string, unknown> | null)?.price))
+          .find((v) => Number.isFinite(v) && v > 0);
+        setOldPrice(found ?? null);
       } catch {
         /* tabela inexistente — silencioso */
       }
@@ -48,7 +55,7 @@ export function HistoricalPriceOverlay({
     return () => {
       active = false;
     };
-  }, [productId, enabled]);
+  }, [productId, variantId, enabled]);
 
   if (!enabled || oldPrice === null || oldPrice === currentPrice) return null;
   const diff = currentPrice - oldPrice;
