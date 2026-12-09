@@ -1,316 +1,104 @@
--- Rollback de 20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest
--- Restaura: fn_spr_before_write como na 20261209040000 (PR #4667, que continua
--- aplicada); fn_ingest_supplier_raw e fn_ingest_asia_api_batch como em produção em
--- 08/12/2026 (md5 de prosrc 35afabb38c52d86e76dda3cf43859c1b e
--- e931bd46dac17631322dd686001e6865, conferido em produção e na cópia de 02/12).
--- NÃO usar em condições normais: volta o cache de excluídos a tratar '' como
--- "sem campos excluídos" (estoque XBZ no hash depois de um ROLLBACK da sessão) e
--- a ingestão volta a não gravar lote nem "visto em".
+-- Rollback: 20261209080000_infra_ops_tuplas_mortas_e_retencao
+-- Volta fn_dev_ops_infra_telemetry ao corpo anterior (sem dead_tuples/retention). Nenhum dado é tocado.
+-- Efeito no front: os cards "Tuplas mortas" e "Retenção" mostram estado vazio (o parse devolve listas vazias).
 
-CREATE OR REPLACE FUNCTION public.fn_spr_before_write()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'public'
-AS $function$
+CREATE OR REPLACE FUNCTION public.fn_dev_ops_infra_telemetry(_days integer DEFAULT 30, _top integer DEFAULT 15)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_catalog, pg_temp
+AS $$
 DECLARE
-  v_clean    jsonb;
-  v_hashbase jsonb;
-  v_excl     text[];
-  v_k        text;
-  v_cached   text;
-  v_cfg_key  text;
-  v_seen_only boolean := false;
+  v_uid uuid := (SELECT auth.uid());
+  v_days integer := GREATEST(LEAST(COALESCE(_days, 30), 365), 1);
+  v_top integer := GREATEST(LEAST(COALESCE(_top, 15), 50), 1);
+  v_since timestamptz := now() - make_interval(days => v_days);
+  v_size_at timestamptz;
+  v_pgss_at timestamptz;
+  v_wrap_at timestamptz;
 BEGIN
-  -- ── Normalizar source_channel e imported_at ────────────────────────────
-  IF NEW.raw_data ? '_source' AND COALESCE(NEW.source_channel,'') IN ('','n8n','legacy') THEN
-    NEW.source_channel := NEW.raw_data->>'_source';
-  END IF;
-  IF NEW.raw_data ? '_imported_at' AND NEW.imported_at IS NULL THEN
-    BEGIN NEW.imported_at := (NEW.raw_data->>'_imported_at')::timestamptz;
-    EXCEPTION WHEN others THEN NULL; END;
+  IF v_uid IS NULL OR NOT public.is_dev(v_uid) THEN
+    RAISE EXCEPTION 'forbidden: requer papel dev' USING ERRCODE = '42501';
   END IF;
 
-  -- ── Limpar chaves internas (_*) do raw_data ───────────────────────────
-  v_clean := NEW.raw_data;
-  FOR v_k IN SELECT k FROM jsonb_object_keys(NEW.raw_data) k WHERE left(k,1) = '_' LOOP
-    v_clean := v_clean - v_k;
-  END LOOP;
-  NEW.raw_data := v_clean;
-
-  -- ── Session-level cache para supplier_settings ────────────────────────
-  IF NEW.supplier_id IS NOT NULL THEN
-    v_cfg_key := 'app.spr_excl_' || replace(NEW.supplier_id::text, '-', '_');
-    BEGIN
-      v_cached := current_setting(v_cfg_key);
-    EXCEPTION WHEN undefined_object THEN
-      v_cached := NULL;
-    END;
-
-    IF v_cached IS NULL THEN
-      SELECT COALESCE(array_to_string(ss.hash_excluded_fields, ','), '')
-      INTO v_cached
-      FROM public.supplier_settings ss
-      WHERE ss.supplier_id = NEW.supplier_id;
-      PERFORM set_config(v_cfg_key, COALESCE(v_cached, ''), false);
-    END IF;
-
-    IF v_cached IS NOT NULL AND v_cached <> '' THEN
-      v_excl := string_to_array(v_cached, ',');
-    ELSE
-      v_excl := NULL;
-    END IF;
-  END IF;
-
-  -- ── Calcular content_hash ─────────────────────────────────────────────
-  v_hashbase := CASE WHEN v_excl IS NOT NULL AND array_length(v_excl,1) > 0
-                     THEN v_clean - v_excl ELSE v_clean END;
-  NEW.content_hash := encode(extensions.digest(v_hashbase::text, 'sha256'), 'hex');
-
-  -- ── Short-circuit UPDATE sem mudança real ─────────────────────────────
-  IF TG_OP = 'UPDATE'
-     AND NEW.content_hash         IS NOT DISTINCT FROM OLD.content_hash
-     AND NEW.source_channel       IS NOT DISTINCT FROM OLD.source_channel
-     AND NEW.process_errors       IS NOT DISTINCT FROM OLD.process_errors
-     AND NEW.status               IS NOT DISTINCT FROM OLD.status
-     AND NEW.product_id           IS NOT DISTINCT FROM OLD.product_id
-     AND NEW.supplier_id          IS NOT DISTINCT FROM OLD.supplier_id
-     -- GUARD (fix_version=2026-12-01_spr_stock_site_changes): UPDATE só de estoque/site
-     -- (fora do content_hash) NÃO pode ser descartado. ANTI-REGRESSÃO: NÃO REMOVER.
-     AND NEW.stock_data           IS NOT DISTINCT FROM OLD.stock_data
-     AND NEW.stock_hash           IS NOT DISTINCT FROM OLD.stock_hash
-     AND NEW.stock_status         IS NOT DISTINCT FROM OLD.stock_status
-     AND NEW.stock_synced_at      IS NOT DISTINCT FROM OLD.stock_synced_at
-     AND NEW.stock_processed_at   IS NOT DISTINCT FROM OLD.stock_processed_at
-     AND NEW.site_data            IS NOT DISTINCT FROM OLD.site_data
-     AND NEW.site_hash            IS NOT DISTINCT FROM OLD.site_hash
-     AND NEW.site_status          IS NOT DISTINCT FROM OLD.site_status
-     AND NEW.site_source_url      IS NOT DISTINCT FROM OLD.site_source_url
-     AND NEW.site_scraped_at      IS NOT DISTINCT FROM OLD.site_scraped_at
-     AND NEW.site_processed_at    IS NOT DISTINCT FROM OLD.site_processed_at
-     AND NEW.site_fetch_req_id    IS NOT DISTINCT FROM OLD.site_fetch_req_id
-     AND NEW.site_attempts        IS NOT DISTINCT FROM OLD.site_attempts
-     AND NEW.site_last_error      IS NOT DISTINCT FROM OLD.site_last_error
-     AND NEW.site_enqueued_at     IS NOT DISTINCT FROM OLD.site_enqueued_at
-     AND NEW.site_promoted_at     IS NOT DISTINCT FROM OLD.site_promoted_at
-     -- GUARD (fix_version=2026-12-09_spr_seen_and_excluded_fields): campo fora do
-     -- content_hash (hash_excluded_fields, ex.: estoque XBZ em raw_data) e
-     -- supplier_sku também são dado. ANTI-REGRESSÃO: NÃO REMOVER.
-     AND NEW.raw_data             IS NOT DISTINCT FROM OLD.raw_data
-     AND btrim(NEW.supplier_sku)  IS NOT DISTINCT FROM OLD.supplier_sku
-     AND NOT (NEW.product_id IS NOT NULL AND NEW.status = 'pending'::supplier_raw_status)
-  THEN
-    -- GUARD (fix_version=2026-12-09_spr_seen_and_excluded_fields): reenvio sem
-    -- mudança grava o "visto agora" (import_batch_id = lote/execução,
-    -- imported_at = visto em), que fn_bronze_mark_absent usa. Não é dado novo:
-    -- updated_at fica como estava e não há versão no histórico (content_hash
-    -- igual). Só descarta se nem o lote nem o visto-em mudaram.
-    -- ANTI-REGRESSÃO: NÃO REMOVER.
-    IF NEW.import_batch_id IS NOT DISTINCT FROM OLD.import_batch_id
-       AND NEW.imported_at IS NOT DISTINCT FROM OLD.imported_at THEN
-      RETURN NULL;
-    END IF;
-    v_seen_only := true;
-    NEW.raw_data := OLD.raw_data;  -- mesmo valor; reaproveita o TOAST antigo
-  END IF;
-
-  -- ── Lógica de INSERT ──────────────────────────────────────────────────
-  IF TG_OP = 'INSERT' THEN
-    NEW.imported_at := COALESCE(NEW.imported_at, now());
-    IF NEW.process_errors IS NOT NULL AND NEW.last_error IS NULL THEN
-      NEW.last_error := NEW.process_errors;
-    END IF;
-  ELSE
-    -- ── Lógica de UPDATE ──────────────────────────────────────────────
-    -- updated_at = "mudou dado"; o "visto em" é imported_at (ver GUARD acima).
-    NEW.updated_at := CASE WHEN v_seen_only THEN OLD.updated_at ELSE now() END;
-
-    IF NEW.process_errors IS DISTINCT FROM OLD.process_errors
-       AND NEW.process_errors IS NOT NULL THEN
-      NEW.last_error := NEW.process_errors;
-      NEW.attempts   := COALESCE(OLD.attempts, 0) + 1;
-      IF NEW.status <> 'processed'::supplier_raw_status THEN
-        NEW.status := CASE WHEN NEW.attempts >= 5
-                           THEN 'quarantined'::supplier_raw_status
-                           ELSE 'failed'::supplier_raw_status END;
-      END IF;
-    END IF;
-
-    -- INVARIANTE 1ª VINCULAÇÃO (fix_version=2026-06-26_status_on_link) — ANTI-REGRESSÃO: NÃO REMOVER.
-    IF NEW.product_id IS NOT NULL AND OLD.product_id IS NULL
-       AND NEW.status IN ('pending'::supplier_raw_status,'processing'::supplier_raw_status)
-       AND NEW.process_errors IS NULL THEN
-      NEW.status := 'processed'::supplier_raw_status;
-    END IF;
-
-    -- RE-LAND GUARD (fix_version=2026-06-26_status_reland_guard) — ANTI-REGRESSÃO: NÃO REMOVER.
-    IF NEW.product_id IS NOT NULL
-       AND NEW.status = 'pending'::supplier_raw_status
-       AND NEW.content_hash IS NOT DISTINCT FROM OLD.content_hash
-       AND NEW.process_errors IS NULL THEN
-      NEW.status := 'processed'::supplier_raw_status;
-    END IF;
-
-    IF NEW.status = 'processed'::supplier_raw_status
-       AND NEW.status IS DISTINCT FROM OLD.status THEN
-      NEW.processed_at := COALESCE(NEW.processed_at, now());
-    END IF;
-  END IF;
-
-  RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.fn_ingest_supplier_raw(p_supplier_id uuid, p_reference text, p_raw jsonb, p_sku text DEFAULT NULL::text, p_source text DEFAULT 'n8n'::text)
- RETURNS TABLE(acao text, raw_id uuid, content_hash text)
- LANGUAGE plpgsql
- SET search_path TO 'public'
-AS $function$
-declare
-  v_ref     text := btrim(p_reference);
-  v_existed boolean;
-  v_id      uuid;
-  v_hash    text;
-begin
-  if p_supplier_id is null or v_ref is null or v_ref = '' then
-    raise exception 'fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios';
-  end if;
-  if p_raw is null or jsonb_typeof(p_raw) <> 'object' then
-    raise exception 'fn_ingest_supplier_raw: raw deve ser um objeto jsonb';
-  end if;
-
-  v_existed := exists (
-    select 1 from public.supplier_products_raw
-     where supplier_id = p_supplier_id and supplier_reference = v_ref
-  );
-
-  insert into public.supplier_products_raw
-    (supplier_id, supplier_reference, supplier_sku, raw_data, source_channel)
-  values
-    (p_supplier_id, v_ref, coalesce(nullif(btrim(p_sku), ''), v_ref), p_raw, coalesce(p_source, 'n8n'))
-  on conflict (supplier_id, supplier_reference) do update
-     set raw_data       = excluded.raw_data,
-         supplier_sku   = excluded.supplier_sku,
-         source_channel = excluded.source_channel,
-         status         = case
-                            when supplier_products_raw.content_hash is distinct from excluded.content_hash
-                            then 'pending'::supplier_raw_status
-                            else supplier_products_raw.status
-                          end,
-         updated_at     = now()
-  returning id, supplier_products_raw.content_hash into v_id, v_hash;
-
-  return query select case when v_existed then 'updated' else 'inserted' end, v_id, v_hash;
-end;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.fn_ingest_asia_api_batch(p_produtos jsonb)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'extensions'
-AS $function$
-DECLARE
-  v_supplier_id  uuid    := 'd2734e23-d633-4819-bb15-e51aa44e2118';
-  v_batch_id     uuid    := gen_random_uuid();
-  v_inseridos    int     := 0;
-  v_atualizados  int     := 0;
-  v_sem_mudanca  int     := 0;
-  v_erros        int     := 0;
-  v_produto      jsonb;
-  v_referencia   text;
-  v_hash         text;
-  v_hash_atual   text;
-BEGIN
-  -- Cria batch de importação
-  INSERT INTO supplier_import_batches (id, supplier_id, status, started_at, notes)
-  VALUES (v_batch_id, v_supplier_id, 'running', now(), 'API oficial api.asiaimport.com.br — listarProdutos2');
-
-  -- Itera sobre cada produto-pai
-  FOR v_produto IN SELECT * FROM jsonb_array_elements(p_produtos)
-  LOOP
-    BEGIN
-      v_referencia := v_produto->>'referencia';
-
-      -- Valida referência
-      IF v_referencia IS NULL OR v_referencia = '' THEN
-        v_erros := v_erros + 1;
-        CONTINUE;
-      END IF;
-
-      -- Calcula hash usando SHA-256 (igual à coluna GENERATED)
-      v_hash := encode(extensions.digest(v_produto::text, 'sha256'), 'hex');
-
-      -- Verifica se existe e qual o hash atual (gerado pela coluna GENERATED)
-      SELECT content_hash INTO v_hash_atual
-      FROM supplier_products_raw
-      WHERE supplier_id = v_supplier_id
-        AND supplier_sku = v_referencia;
-
-      IF NOT FOUND THEN
-        -- Novo produto — content_hash é GENERATED (não incluir na INSERT)
-        INSERT INTO supplier_products_raw (
-          supplier_id,
-          supplier_sku,
-          supplier_reference,
-          raw_data,
-          status,
-          source_channel,
-          import_batch_id,
-          imported_at,
-          updated_at
-        ) VALUES (
-          v_supplier_id,
-          v_referencia,
-          v_referencia,
-          v_produto,
-          'pending',
-          'api_oficial',
-          v_batch_id,
-          now(),
-          now()
-        );
-        v_inseridos := v_inseridos + 1;
-
-      ELSIF v_hash_atual IS DISTINCT FROM v_hash THEN
-        -- Produto mudou — content_hash é GENERATED (não incluir no UPDATE)
-        UPDATE supplier_products_raw SET
-          raw_data        = v_produto,
-          status          = 'pending',
-          source_channel  = 'api_oficial',
-          import_batch_id = v_batch_id,
-          updated_at      = now()
-        WHERE supplier_id = v_supplier_id
-          AND supplier_sku = v_referencia;
-        v_atualizados := v_atualizados + 1;
-
-      ELSE
-        -- Produto idêntico — sem alteração
-        v_sem_mudanca := v_sem_mudanca + 1;
-      END IF;
-
-    EXCEPTION WHEN OTHERS THEN
-      v_erros := v_erros + 1;
-      -- Continua processando os demais
-    END;
-  END LOOP;
-
-  -- Finaliza batch
-  UPDATE supplier_import_batches SET
-    status            = CASE WHEN v_erros = 0 THEN 'ok' ELSE 'ok_com_erros' END,
-    finished_at       = now(),
-    products_imported = v_inseridos,
-    products_updated  = v_atualizados,
-    notes             = notes || format(' | inseridos=%s atualizados=%s sem_mudanca=%s erros=%s',
-                          v_inseridos, v_atualizados, v_sem_mudanca, v_erros)
-  WHERE id = v_batch_id;
+  SELECT max(captured_at) INTO v_size_at FROM ops.table_size_history;
+  SELECT max(captured_at) INTO v_pgss_at FROM ops.pgss_history;
+  SELECT max(captured_at) INTO v_wrap_at FROM ops.wraparound_monitor_log;
 
   RETURN jsonb_build_object(
-    'batch_id',     v_batch_id,
-    'inseridos',    v_inseridos,
-    'atualizados',  v_atualizados,
-    'sem_mudanca',  v_sem_mudanca,
-    'erros',        v_erros,
-    'total',        v_inseridos + v_atualizados + v_sem_mudanca + v_erros
+    'window_days', v_days,
+    'captured_at', jsonb_build_object(
+      'table_size', to_jsonb(v_size_at),
+      'pgss', to_jsonb(v_pgss_at),
+      'wraparound', to_jsonb(v_wrap_at)
+    ),
+    'table_growth', COALESCE((
+      SELECT jsonb_agg(to_jsonb(g) ORDER BY g.delta_bytes DESC)
+      FROM (
+        SELECT l.schema_name, l.table_name,
+               f.total_bytes AS first_bytes,
+               l.total_bytes AS last_bytes,
+               (l.total_bytes - f.total_bytes) AS delta_bytes,
+               l.live_tup,
+               f.captured_at AS first_captured_at,
+               l.captured_at AS last_captured_at
+        FROM (
+          SELECT DISTINCT ON (h.schema_name, h.table_name)
+                 h.schema_name, h.table_name, h.total_bytes, h.captured_at
+          FROM ops.table_size_history h
+          WHERE h.captured_at >= v_since
+          ORDER BY h.schema_name, h.table_name, h.captured_at ASC
+        ) f
+        JOIN (
+          SELECT DISTINCT ON (h.schema_name, h.table_name)
+                 h.schema_name, h.table_name, h.total_bytes, h.live_tup, h.captured_at
+          FROM ops.table_size_history h
+          WHERE h.captured_at >= v_since
+          ORDER BY h.schema_name, h.table_name, h.captured_at DESC
+        ) l USING (schema_name, table_name)
+        ORDER BY (l.total_bytes - f.total_bytes) DESC
+        LIMIT v_top
+      ) g
+    ), '[]'::jsonb),
+    'pgss_summary', COALESCE((
+      SELECT jsonb_build_object(
+        'labels', count(DISTINCT COALESCE(p.fn_name, 'queryid ' || p.queryid::text)),
+        'calls', COALESCE(sum(p.calls), 0),
+        'total_exec_time', COALESCE(sum(p.total_exec_time), 0)
+      )
+      FROM ops.pgss_history p
+      WHERE p.captured_at = v_pgss_at
+    ), '{}'::jsonb),
+    'pgss_top', COALESCE((
+      SELECT jsonb_agg(to_jsonb(p) ORDER BY p.total_exec_time DESC)
+      FROM (
+        SELECT COALESCE(p.fn_name, 'queryid ' || p.queryid::text) AS label,
+               p.fn_name, p.queryid, p.calls, p.total_exec_time,
+               p.mean_exec_time, p.max_exec_time
+        FROM ops.pgss_history p
+        WHERE p.captured_at = v_pgss_at
+        ORDER BY p.total_exec_time DESC
+        LIMIT v_top
+      ) p
+    ), '[]'::jsonb),
+    'wraparound', COALESCE((
+      SELECT jsonb_agg(to_jsonb(w) ORDER BY w.metric, w.value_pct DESC NULLS LAST, w.object_name)
+      FROM (
+        SELECT DISTINCT ON (w.metric, w.object_name)
+               w.metric, w.object_name, w.value_numeric, w.value_pct, w.unit
+        FROM ops.wraparound_monitor_log w
+        WHERE w.captured_at = v_wrap_at
+        ORDER BY w.metric, w.object_name, w.captured_at DESC
+      ) w
+    ), '[]'::jsonb)
   );
 END;
-$function$;
+$$;
+
+COMMENT ON FUNCTION public.fn_dev_ops_infra_telemetry(integer, integer) IS
+  'Telemetria operacional interna (schema ops: E30 table_size_history, E40 pgss_history, E33 wraparound_monitor_log) '
+  'para a tela /admin/infra-ops. Só papel dev (42501 para os demais). O schema ops segue deny-all e sem GRANT a '
+  'anon/authenticated; esta RPC devolve apenas agregados (top _top itens na janela de _days dias).';
+
+COMMENT ON FUNCTION public.fn_vacuum_high_dead_tuples() IS NULL;
