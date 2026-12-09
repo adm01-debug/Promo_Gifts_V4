@@ -12,9 +12,29 @@
  *  - notes:    observações operacionais (histórico, escopo).
  */
 
-import type { RbacRouteEntry, RouteRole } from './route-matrix.types';
+export type RouteRole = 'admin' | 'authenticated' | 'dev' | 'public';
+export type RouteGuard = 'AdminRoute' | 'DevRoute' | 'ProtectedRoute' | 'public';
 
-export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types';
+export interface RbacRouteEntry {
+  path: string;
+  label: string;
+  guard: RouteGuard;
+  role: RouteRole;
+  mfaAal2: boolean;
+  rlsHelper?: string;
+  notes?: string;
+  category:
+    | 'admin'
+    | 'ai'
+    | 'audit'
+    | 'catalog'
+    | 'connections'
+    | 'ops'
+    | 'public'
+    | 'secrets'
+    | 'telemetry'
+    | 'user';
+}
 
 /** Lista canônica e ordenada das rotas do app. */
 export const RBAC_ROUTES: RbacRouteEntry[] = [
@@ -323,15 +343,15 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
-    path: '/admin/seo-catalogo',
-    label: 'SEO do catálogo',
+    path: '/admin/plano-compra-ruptura',
+    label: 'Plano de Compra (Ruptura)',
     guard: 'AdminRoute',
     role: 'admin',
     mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_seo_*)',
+    rlsHelper: 'is_admin (trava dentro das RPCs fn_rupture_*)',
     notes:
-      'Le vw_seo_dashboard / vw_products_seo_status via RPC SECURITY DEFINER; as views nao tem SELECT para authenticated.',
-    category: 'catalog',
+      'As views vw_rupture_* leem mv_stock_rupture_alert, sem SELECT para authenticated; leitura so por RPC SECURITY DEFINER.',
+    category: 'ops',
   },
   {
     path: '/admin/telemetria',
@@ -413,18 +433,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
   },
   {
-    path: '/admin/embalagens/ferramentas',
-    label: 'Ferramentas de embalagem',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper:
-      'fn_admin_discover_packagings (is_admin_or_above); fn_best_packaging_price e fn_count_products_by_packing (INVOKER, SELECT authenticated)',
-    category: 'catalog',
-    notes:
-      'recorte por tipo de embalagem, recalculo de compatibilidades (RPC admin) e preco de fornecedor por embalagem.',
-  },
-  {
     path: '/admin/workflows',
     label: 'Workflows IA',
     guard: 'DevRoute',
@@ -481,17 +489,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: true,
     category: 'audit',
     notes: 'Esta página.',
-  },
-  {
-    path: '/admin/experiencia-usuario',
-    label: 'Experiência do usuário',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above',
-    category: 'admin',
-    notes:
-      'frontend_telemetry: policy frontend_telemetry_admin_read (SELECT) e RPC fn_frontend_telemetry_overview (SECURITY INVOKER).',
   },
 ];
 

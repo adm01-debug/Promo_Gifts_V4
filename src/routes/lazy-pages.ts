@@ -295,3 +295,7 @@ export const AdminExperienciaUsuarioPage = lazyWithRetry(
 export const AdminSeoCatalogoPage = lazyWithRetry(
   () => import('@/pages/admin/AdminSeoCatalogoPage'),
 );
+
+export const RupturePurchasePlanPage = lazyWithRetry(
+  () => import('@/pages/admin/RupturePurchasePlanPage'),
+);
