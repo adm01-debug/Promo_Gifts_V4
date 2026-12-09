@@ -411,6 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
+    path: '/admin/uso-do-catalogo',
+    label: 'Uso do catálogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_manager_or_admin (SELECT em catalog_analytics e voice_command_logs)',
+    category: 'catalog',
+    notes: 'le catalog_analytics (event_type sort) e voice_command_logs direto — nenhuma RPC nova.',
+  },
+  {
     path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',
