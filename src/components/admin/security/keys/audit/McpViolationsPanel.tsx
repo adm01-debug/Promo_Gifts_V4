@@ -28,7 +28,6 @@ import {
   NOISE_REASON,
   VIOLATIONS_PAGE_SIZE,
   isValidUserId,
-  isViolationPeriod,
   useMcpViolations,
   useMcpViolationsSummary,
   type McpViolationRow,
@@ -198,7 +197,7 @@ export function McpViolationsPanel() {
           <Select
             value={period}
             onValueChange={(v) => {
-              if (isViolationPeriod(v)) setPeriod(v);
+              setPeriod(v as ViolationPeriod);
               setPage(0);
             }}
           >
@@ -237,7 +236,7 @@ export function McpViolationsPanel() {
         {error ? (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Não foi possível carregar a lista de violações</AlertTitle>
+            <AlertTitle>Não foi possível carregar as violações</AlertTitle>
             <AlertDescription className="flex items-center gap-3">
               {error instanceof Error ? error.message : 'Erro desconhecido.'}
               <Button size="sm" variant="outline" onClick={() => refetch()}>
