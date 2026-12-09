@@ -10,7 +10,13 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/lib/supabase-untyped';
-import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
+import {
+  uploadLogoToStorage,
+  downloadImageAsPdfFromUrl,
+  extractMockupStoragePath,
+  resolveMockupAssetUrl,
+  signMockupAssetPaths,
+} from '@/lib/mockup-storage';
 import { toast } from 'sonner';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 
@@ -109,6 +115,7 @@ interface MockupHistoryRow {
   technique_name: string;
   mockup_url: string;
   layout_url: string | null;
+  thumbnail_url?: string | null;
   logo_url: string | null;
   position_x: number | null;
   position_y: number | null;
@@ -146,6 +153,25 @@ export async function fetchMockupHistory(userId?: string, limit = 200): Promise<
   const rows: MockupHistoryRow[] = Array.isArray(data)
     ? (data as unknown as MockupHistoryRow[])
     : [];
+
+  // L131: `mockup-assets` é privado — o banco guarda caminho, a leitura assina.
+  // Assina em lote (uma chamada) para não fazer N requisições por página.
+  const pathsToSign: string[] = [];
+  for (const row of rows) {
+    for (const value of [row.mockup_url, row.thumbnail_url, row.layout_url, row.logo_url]) {
+      const path = extractMockupStoragePath(value);
+      if (path) pathsToSign.push(path);
+    }
+  }
+  const signedPaths = await signMockupAssetPaths(pathsToSign);
+
+  /** Caminho/URL legada → URL assinada; falha de assinatura mantém o valor original. */
+  const resolve = (value: string | null): string | null => {
+    if (!value) return null;
+    const path = extractMockupStoragePath(value);
+    return (path && signedPaths.get(path)) || value;
+  };
+
   return rows.map((row) => {
     const cfg = row.area_config ?? {};
     return {
@@ -155,9 +181,9 @@ export async function fetchMockupHistory(userId?: string, limit = 200): Promise<
       product_sku: row.product_sku,
       technique_id: row.technique_id,
       technique_name: row.technique_name,
-      mockup_url: row.mockup_url,
-      layout_url: row.layout_url,
-      logo_url: row.logo_url ?? cfg.logoUrl ?? null,
+      mockup_url: resolve(row.mockup_url) ?? row.mockup_url,
+      layout_url: resolve(row.layout_url),
+      logo_url: resolve(row.logo_url ?? cfg.logoUrl ?? null),
       position_x: row.position_x ?? cfg.positionX ?? null,
       position_y: row.position_y ?? cfg.positionY ?? null,
       logo_width_cm: row.logo_width_cm ?? cfg.logoWidth ?? null,
@@ -230,10 +256,11 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
       product_sku: product.sku || null,
       technique_id: safeTechniqueId,
       technique_name: technique.name,
-      mockup_url: mockupUrl,
-      thumbnail_url: mockupUrl,
-      logo_url: logoUrl,
-      layout_url: extra?.layoutUrl || null,
+      // L131: persiste o CAMINHO no bucket, nunca a URL assinada (expira em 7 dias).
+      mockup_url: extractMockupStoragePath(mockupUrl) ?? mockupUrl,
+      thumbnail_url: extractMockupStoragePath(mockupUrl) ?? mockupUrl,
+      logo_url: extractMockupStoragePath(logoUrl) ?? logoUrl,
+      layout_url: extractMockupStoragePath(extra?.layoutUrl) ?? (extra?.layoutUrl || null),
       position_x: area.positionX,
       position_y: area.positionY,
       logo_width_cm: area.logoWidth,
@@ -459,7 +486,7 @@ export async function generateMockupApi(
   return { singleUrl: batchResults[0].url, batchResults };
 }
 
-export function downloadMockupAsPdf(
+export async function downloadMockupAsPdf(
   mockupUrl: string,
   product?: { sku?: string | null } | null,
   technique?: Pick<Technique, 'code' | 'name'> | null,
@@ -468,7 +495,10 @@ export function downloadMockupAsPdf(
   const label = technique?.code || technique?.name || 'personalizacao';
   const safeTechnique = label.replace(/[^a-zA-Z0-9]/g, '-');
   const fileName = `mockup-${safeSku}-${safeTechnique}.pdf`;
-  return downloadImageAsPdfFromUrl(mockupUrl, fileName);
+  // L131: item do histórico recém-carregado pode estar com URL assinada vencida —
+  // reemite antes de baixar (caminho/URL pública passam direto).
+  const resolved = await resolveMockupAssetUrl(mockupUrl);
+  return downloadImageAsPdfFromUrl(resolved ?? mockupUrl, fileName);
 }
 
 export async function deleteMockupFromDb(id: string, userId?: string): Promise<void> {
@@ -492,16 +522,12 @@ export async function deleteMockupFromDb(id: string, userId?: string): Promise<v
 
   // Remove both logo and composite mockup PNG from storage after successful DB
   // delete (best-effort — storage failures must not surface to the caller).
-  // Extract the storage path directly from the URL — avoids an extra getPublicUrl('')
-  // round-trip and is robust to base-URL format variations (trailing slash, etc.).
-  // Supabase storage public URLs follow the pattern:
-  //   .../storage/v1/object/public/mockup-assets/<path>
-  const STORAGE_PATH_RE = /\/storage\/v1\/object\/public\/mockup-assets\/(.+)$/;
+  // L131: aceita URL pública legada E URL assinada (`/object/sign/…?token`) — o
+  // `?` corta a query antes do regex, então o caminho sai inteiro.
   const pathsToRemove: string[] = [];
   for (const url of [logoUrl, mockupUrl]) {
-    if (!url) continue;
-    const match = STORAGE_PATH_RE.exec(url);
-    if (match?.[1]) pathsToRemove.push(match[1]);
+    const path = extractMockupStoragePath(url);
+    if (path) pathsToRemove.push(path);
   }
 
   if (pathsToRemove.length > 0) {
