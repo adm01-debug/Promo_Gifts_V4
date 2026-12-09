@@ -26,8 +26,10 @@ interface Props {
 
 const BRL = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+const isFitRating = (rating: string): rating is FitRating => rating in FIT_RATING_LABEL;
+
 export function fitLabel(rating: string | null): string | null {
-  return rating && rating in FIT_RATING_LABEL ? FIT_RATING_LABEL[rating as FitRating] : null;
+  return rating && isFitRating(rating) ? FIT_RATING_LABEL[rating] : null;
 }
 
 function Row({ item }: { item: CompatiblePackaging }) {
@@ -94,7 +96,7 @@ export function CompatiblePackagingsList({ productId, limit = 10, enabled = true
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">
-              Não foi possível carregar as embalagens compatíveis.
+              Não foi possível carregar a lista de embalagens compatíveis.
             </p>
             <Button size="sm" variant="outline" onClick={() => query.refetch()}>
               Tentar de novo

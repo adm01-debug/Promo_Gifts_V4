@@ -441,14 +441,6 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
       },
       {
-        icon: Boxes,
-        label: 'Ferramentas de embalagem',
-        href: '/admin/embalagens/ferramentas',
-        adminOnly: true,
-        tooltip:
-          'Recalcule as caixas compatíveis e consulte o preço dos fornecedores de embalagem.',
-      },
-      {
         icon: ShieldCheck,
         label: 'Audit Suite',
         href: '/admin/audit-suite',

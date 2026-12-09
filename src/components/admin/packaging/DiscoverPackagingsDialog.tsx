@@ -40,10 +40,15 @@ const PROFILES: { value: DiscoverProfile; label: string }[] = [
   { value: 'bottles', label: 'Garrafas' },
 ];
 
+const isMinFit = (v: string): v is DiscoverMinFit => MIN_FIT.some((o) => o.value === v);
+const isProfile = (v: string): v is DiscoverProfile => PROFILES.some((o) => o.value === v);
+
 export function discoverErrorMessage(error: unknown): string {
-  const e = error as { code?: string; message?: string } | null;
-  if (e?.code === '42501') return 'Só administradores podem calcular compatibilidades.';
-  return e?.message ?? 'Erro desconhecido.';
+  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
+  const message =
+    typeof error === 'object' && error !== null && 'message' in error ? error.message : null;
+  if (code === '42501') return 'Só administradores podem calcular compatibilidades.';
+  return typeof message === 'string' ? message : 'Erro desconhecido.';
 }
 
 /** Botão + diálogo que roda fn_admin_discover_packagings (pode levar alguns segundos). */
@@ -85,15 +90,15 @@ export function DiscoverPackagingsDialog() {
         <DialogHeader>
           <DialogTitle>Calcular compatibilidades</DialogTitle>
           <DialogDescription>
-            Cruza as medidas dos produtos ativos com as das embalagens e grava as caixas que servem.
-            Pode levar alguns segundos.
+            Cruza medidas de produtos ativos e de embalagens e grava caixas que servem. Pode levar
+            alguns segundos.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="disc-min-fit">Encaixe mínimo</Label>
-            <Select value={minFit} onValueChange={(v) => setMinFit(v as DiscoverMinFit)}>
+            <Select value={minFit} onValueChange={(v) => isMinFit(v) && setMinFit(v)}>
               <SelectTrigger id="disc-min-fit">
                 <SelectValue />
               </SelectTrigger>
@@ -108,7 +113,7 @@ export function DiscoverPackagingsDialog() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="disc-profile">Perfil de folga</Label>
-            <Select value={profile} onValueChange={(v) => setProfile(v as DiscoverProfile)}>
+            <Select value={profile} onValueChange={(v) => isProfile(v) && setProfile(v)}>
               <SelectTrigger id="disc-profile">
                 <SelectValue />
               </SelectTrigger>
