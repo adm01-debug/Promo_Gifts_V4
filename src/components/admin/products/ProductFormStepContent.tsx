@@ -223,6 +223,7 @@ export function ProductFormStepContent({
             productId={productId}
             isEdit={isEdit}
             productName={formValues.name}
+            productDescription={formValues.description}
             productSku={formValues.sku}
             gender={formValues.gender || ''}
             onGenderChange={(v) => setValue('gender', v)}
