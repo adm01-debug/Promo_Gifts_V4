@@ -29,6 +29,7 @@ import { m as motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/format';
 import type { UseSimulatorWizardReturn } from '@/hooks/simulator/useSimulatorWizard';
+import { TecnicaRecomendadaCard } from './TecnicaRecomendadaCard';
 
 interface StepSpecsProps {
   wizard: UseSimulatorWizardReturn;
@@ -387,6 +388,16 @@ export function StepSpecs({ wizard }: StepSpecsProps) {
             </div>
           </motion.div>
         )}
+      </div>
+
+      {/* Técnica recomendada (fn_recomendar_tecnica) — só aconselha */}
+      <div className="max-w-3xl">
+        <TecnicaRecomendadaCard
+          productName={wizard.selectedProduct?.name}
+          categoryName={wizard.selectedProduct?.categoryName}
+          nCores={anyCobraPorCor ? engravingSpecs.colors : 1}
+          quantity={wizard.quantity}
+        />
       </div>
 
       {/* Compatibility info */}
