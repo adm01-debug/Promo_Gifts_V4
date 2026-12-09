@@ -16,7 +16,9 @@ async function fetchSpotHealthLog(): Promise<SpotHealthRow[]> {
     .order('check_at', { ascending: false })
     .limit(30);
   if (error) throw new Error(error.message);
-  return (data ?? []) as SpotHealthRow[];
+  return (data ?? []).flatMap((row) =>
+    row.check_at === null ? [] : [{ ...row, check_at: row.check_at }],
+  );
 }
 
 export function useSpotHealthLog() {
