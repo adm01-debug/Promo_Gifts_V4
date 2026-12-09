@@ -33,12 +33,11 @@ vi.mock('@/lib/external-db', () => ({
 }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 
+import { type AdminProduct, useProductsManager } from '../useProductsManager';
 import {
-  type AdminProduct,
   DELETE_BUTTON_DEACTIVATION_REASON,
   deactivationRequestErrorMessage,
-  useProductsManager,
-} from '../useProductsManager';
+} from '../useProductDeactivationRequest';
 
 const PRODUCT = { id: 'p-1', sku: '95108', name: 'Caneca Teste', price: 10 } as AdminProduct;
 
