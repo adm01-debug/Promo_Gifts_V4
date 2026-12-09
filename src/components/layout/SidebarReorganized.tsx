@@ -22,15 +22,11 @@ import {
   Activity,
   Gauge,
   Truck,
-  Palette,
-  ImageOff,
   Brain,
   Workflow,
   Layers,
   SlidersHorizontal,
-  ClipboardCheck,
   Boxes,
-  PackageX,
   ImagePlus,
   BarChart3,
   Crosshair,
@@ -41,8 +37,6 @@ import {
   BookOpen,
   UserCheck,
   Database,
-  Tags,
-  HelpCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -57,6 +51,7 @@ import {
   withPendingApprovalBadge,
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
+import { cadastrosNavItems } from './sidebar/cadastros-nav-items';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -313,68 +308,7 @@ const navGroups: NavGroup[] = [
         href: '/admin/cadastros',
         adminOnly: true,
         tooltip: 'Mantenha produtos, fornecedores e gravações sempre atualizados.',
-        children: [
-          {
-            icon: Package,
-            label: 'Produtos',
-            href: '/admin/cadastros?tab=products',
-            tooltip: 'Cadastre e edite os produtos que aparecem no catálogo de vendas.',
-          },
-          {
-            icon: Truck,
-            label: 'Fornecedores',
-            href: '/admin/cadastros?tab=suppliers',
-            tooltip: 'Gerencie seus parceiros e prazos para prometer entregas com confiança.',
-          },
-          {
-            icon: Palette,
-            label: 'Gravação',
-            href: '/admin/cadastros?tab=personalizacao',
-            tooltip: 'Configure técnicas e cores de gravação para precificar a personalização.',
-          },
-          {
-            icon: ImageOff,
-            label: 'Produtos sem foto',
-            href: '/admin/produtos-sem-foto',
-            tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
-          },
-          {
-            icon: Boxes,
-            label: 'Caixas de transporte',
-            href: '/admin/cadastros?tab=caixas',
-            tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
-          },
-          {
-            icon: ClipboardCheck,
-            label: 'Qualidade',
-            href: '/admin/cadastros?tab=qualidade',
-            tooltip: 'Veja quanto do catálogo está com foto, medida, peso e NCM preenchidos.',
-          },
-          {
-            icon: Tags,
-            label: 'Tags automáticas',
-            href: '/admin/tags-automaticas',
-            tooltip: 'Edite as regras que colocam tags nos produtos sozinhas e reaplique ao catálogo.',
-          },
-          {
-            icon: Layers,
-            label: 'Grupos de similares',
-            href: '/admin/grupos-similares',
-            tooltip: 'Ajuste os grupos de produtos equivalentes que viram alternativas no produto.',
-          },
-          {
-            icon: HelpCircle,
-            label: 'FAQ dos produtos',
-            href: '/admin/faqs',
-            tooltip: 'Cadastre as perguntas frequentes mostradas na página do produto.',
-          },
-          {
-            icon: PackageX,
-            label: 'Descontinuados',
-            href: '/admin/descontinuados',
-            tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
-          },
-        ],
+        children: cadastrosNavItems,
       },
       {
         icon: Truck,
