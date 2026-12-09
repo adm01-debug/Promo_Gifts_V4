@@ -9,7 +9,8 @@ import { Separator } from '@/components/ui/separator';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PackagingSummarySections } from '@/components/products/PackagingSummarySections';
+import { IncludedPackagingsSection } from './IncludedPackagingsSection';
+import { CompatiblePackagingsList } from './CompatiblePackagingsList';
 
 type PackagingContext = 'always' | 'with_customization' | 'without_customization' | null;
 
@@ -190,10 +191,13 @@ export function PackagingModal({
             </>
           )}
 
-          {/* PackagingSummarySections traz embalagem inclusa e compatíveis numa consulta só.
-              IncludedPackagingsSection e CompatiblePackagingsList cobrem o mesmo no admin
-              (ProductPackagingSection), por isso não são montados aqui também. */}
-          {productId && <PackagingSummarySections productId={productId} enabled={isOpen} />}
+          {productId && (
+            <>
+              <IncludedPackagingsSection productId={productId} enabled={isOpen} />
+              <Separator className="bg-border/50" />
+              <CompatiblePackagingsList productId={productId} enabled={isOpen} />
+            </>
+          )}
 
           {/* Observação */}
           <Separator className="bg-border/50" />

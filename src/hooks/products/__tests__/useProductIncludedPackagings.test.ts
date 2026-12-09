@@ -26,7 +26,6 @@ vi.mock('@/integrations/supabase/client', () => ({
             return api;
           };
         }
-        api.overrideTypes = () => api;
         return api;
       },
     }),

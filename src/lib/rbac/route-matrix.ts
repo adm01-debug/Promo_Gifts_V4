@@ -12,14 +12,90 @@
  *  - notes:    observações operacionais (histórico, escopo).
  */
 
-import type { RbacRouteEntry, RouteRole } from './route-matrix.types';
-import { RBAC_PUBLIC_ROUTES } from './route-matrix.public';
+export type RouteRole = 'admin' | 'authenticated' | 'dev' | 'public';
+export type RouteGuard = 'AdminRoute' | 'DevRoute' | 'ProtectedRoute' | 'public';
 
-export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types';
+export interface RbacRouteEntry {
+  path: string;
+  label: string;
+  guard: RouteGuard;
+  role: RouteRole;
+  mfaAal2: boolean;
+  rlsHelper?: string;
+  notes?: string;
+  category:
+    | 'admin'
+    | 'ai'
+    | 'audit'
+    | 'catalog'
+    | 'connections'
+    | 'ops'
+    | 'public'
+    | 'secrets'
+    | 'telemetry'
+    | 'user';
+}
 
 /** Lista canônica e ordenada das rotas do app. */
 export const RBAC_ROUTES: RbacRouteEntry[] = [
-  ...RBAC_PUBLIC_ROUTES,
+  // ─── Públicas ─────────────────────────────────────────────────────────
+  {
+    path: '/login',
+    label: 'Login',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
+    path: '/reset-password',
+    label: 'Redefinir senha',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
+    path: '/approve/:token',
+    label: 'Aprovação pública de orçamento',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
+    path: '/proposta/:token',
+    label: 'Proposta pública',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
+    path: '/kit/:token',
+    label: 'Kit público',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
+    path: '/dossie/:token',
+    label: 'Dossiê público',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
+    path: '/auth/callback',
+    label: 'Callback SSO',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+
   // ─── Autenticadas (qualquer papel logado) ────────────────────────────
   {
     path: '/',
@@ -48,14 +124,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   {
     path: '/orcamentos',
     label: 'Orçamentos',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    category: 'user',
-  },
-  {
-    path: '/orcamentos/follow-ups',
-    label: 'Follow-ups',
     guard: 'ProtectedRoute',
     role: 'authenticated',
     mfaAal2: false,
@@ -155,17 +223,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     rlsHelper: 'is_admin',
     category: 'admin',
     notes: 'Step-up de segurança aplicado no diálogo.',
-  },
-  {
-    path: '/admin/limites-desconto',
-    label: 'Limites de desconto',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin / has_role(_, \'admin\')',
-    category: 'admin',
-    notes:
-      'tabela seller_discount_limits: teto (max_discount_percent) e alçada (approval_required_above) por vendedor.',
   },
   {
     path: '/admin/cadastros',
@@ -286,16 +343,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
-    path: '/calendario-comemorativo',
-    label: 'Calendário de Datas',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    notes:
-      'Le v_commemorative_dates_calendar e product_commemorative_dates direto por PostgREST (nao pela edge function commemorative-dates, que aponta para banco externo).',
-    category: 'catalog',
-  },
-  {
     path: '/admin/telemetria',
     label: 'Telemetria',
     guard: 'DevRoute',
@@ -364,40 +411,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
-    path: '/admin/uso-do-catalogo',
-    label: 'Uso do catálogo',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_manager_or_admin (SELECT em catalog_analytics e voice_command_logs)',
-    category: 'catalog',
-    notes: 'le catalog_analytics (event_type sort) e voice_command_logs direto — nenhuma RPC nova.',
-  },
-  {
-    path: '/admin/diagnosticos',
-    label: 'Diagnósticos do sistema',
-    guard: 'DevRoute',
-    role: 'dev',
-    mfaAal2: true,
-    rlsHelper:
-      'RPCs STABLE sem argumento obrigatório; cada uma aplica o próprio guard (is_dev/is_admin_or_above) ou lê só catálogo',
-    category: 'ops',
-    notes:
-      'relatórios que o banco já calculava sem tela (src/lib/diagnostics/registry.ts); somente leitura, nenhuma RPC nova.',
-  },
-  {
-    path: '/admin/dados-backend',
-    label: 'Dados do backend',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper:
-      'RLS de cada tabela decide as linhas; leitura apenas, colunas sensíveis filtradas no cliente',
-    category: 'admin',
-    notes:
-      'viewer somente leitura de tabelas de apoio sem tela própria (src/lib/backend-data/groups); nenhuma RPC nova.',
-  },
-  {
     path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',
@@ -419,26 +432,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'recorte por tipo de embalagem, recalculo de compatibilidades (RPC admin) e preco de fornecedor por embalagem.',
-  },
-  {
-    path: '/admin/saude-banco',
-    label: 'Saúde do banco',
-    guard: 'DevRoute',
-    role: 'dev',
-    mfaAal2: true,
-    rlsHelper: 'fn_system_health_overview (RPC SECURITY DEFINER, admin+)',
-    category: 'audit',
-    notes: 'checks estruturais apurados no banco; expõe summary_error quando o resumo falha.',
-  },
-  {
-    path: '/admin/datas-comemorativas',
-    label: 'Datas comemorativas (curadoria)',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (policies cdc_admin_* e cde_admin_*)',
-    category: 'catalog',
-    notes: 'edita commemorative_date_colors e commemorative_date_exclusions; SELECT público.',
   },
   {
     path: '/admin/workflows',
@@ -464,15 +457,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: true,
     rlsHelper: 'can_view_telemetry',
     category: 'ai',
-  },
-  {
-    path: '/admin/alertas',
-    label: 'Alertas do Sistema',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above',
-    category: 'ops',
   },
   {
     path: '/admin/validade-precos',
