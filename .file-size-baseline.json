@@ -44,7 +44,7 @@
     "src/components/inventory/StockAlertsIndicator.tsx": 531,
     "src/components/inventory/StockDashboard.tsx": 768,
     "src/components/inventory/StockFilterToolbar.tsx": 813,
-    "src/components/inventory/VariantStockTable.tsx": 796,
+    "src/components/inventory/VariantStockTable.tsx": 797,
     "src/components/kit-builder/BoxSelector.tsx": 1259,
     "src/components/kit-builder/ItemSelector.tsx": 579,
     "src/components/kit-builder/KitAIPromptDialog.tsx": 584,
