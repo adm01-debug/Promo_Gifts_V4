@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { AlertTriangle } from 'lucide-react';
 import { KitMarginSimulator } from './KitMarginSimulator';
 import { KitVisualPreview } from './KitVisualPreview';
+import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { DiscontinuedItemsAlert } from './DiscontinuedItemsAlert';
 import { useKitStockValidation, type KitStockStatus } from '@/hooks/kit-builder';
 import {
@@ -239,6 +240,7 @@ export function KitSummary({
             onFixIssue={onFixIssue}
           />
           <KitVisualPreview kitState={kitState} />
+          <SimilarKitsWidget currentSkus={items.map((i) => i.sku)} />
           <KitPresentablePreview
             kitState={kitState}
             kitQuantity={kitQuantity}
