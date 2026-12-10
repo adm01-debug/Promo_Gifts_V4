@@ -1,0 +1,597 @@
+{
+  "onda": "1c",
+  "gerado_em": "2026-12-10",
+  "range_atribuido": "4750-4854 (98 PRs existentes na lista de 100 numeros; 4763,4770,4771,4774,4851,4852,4853,4855,4856 nao existem no range exato ou ja foram fechadas/mergeadas por outras sessoes antes/durante esta analise)",
+  "achado_principal": "Quase todas as 98 PRs do range mostraram statusCheckRollup=FAILURE no ultimo SHA. Investigacao do job 'Gate Final - Deploy Ready' da PR #4752 (run 48297215732) mostrou a causa raiz comum: Gate 1.13.3 'Migration receipts (E055)' falhando porque a migration 20261205140000 estava aplicada em producao ha >24h sem recibo em supabase/MIGRATIONS_SYNC_LOG.md, e Gate E40 'Migrations x Canonical schema' (drift). Essa falha bloqueava Gate Final em qualquer PR sob strict mode, independente do diff proprio da PR. O commit 00e5788b0 'chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular (#4860)' ja foi mergeado em main durante esta sessao e resolve o deadlock. Varias PRs do range (#4798, #4803, #4828, #4829, #4836, #4842) propunham a MESMA correcao (saneamento do ledger) de formas distintas - ficaram JA_IMPLEMENTADA_OU_SUPERSEDIDA.",
+  "anomalia_observada": "Durante a sessao, 'git log origin/main' no worktree mostrou main em 01d84c4f6 (com #4852,#4856,#4855,#4857,#4858,#4860 aplicados), mas uma leitura subsequente via GitHub REST API (get_branch) e 'git ls-remote' mostrou refs/heads/main apontando para 6e69ee397 (commit #4542), varios commits ATRAS do que fora visto antes. Isso e incompativel com um merge normal (main nao deveria retroceder) e sugere um force-push em main por outra sessao paralela, violando AGENTS.md regra Git #1 ('nunca force-push em main'), ou uma inconsistencia grave de cache entre o protocolo git e a REST API do GitHub. NAO tomei nenhuma acao destrutiva por causa disso; reportando para o dono decidir. Recomendo verificar o historico de refs de main (https://github.com/adm01-debug/Promo_Gifts_V4/commits/main) antes de confiar em qualquer merge feito por outra sessao nas ultimas horas.",
+  "resultado": [
+    {
+      "numero": 4750,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4751,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=SUCCESS no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4752,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4753,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4754,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4755,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4756,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4757,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4758,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4759,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4760,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4761,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4762,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4764,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4765,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4766,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4767,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4768,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4769,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4772,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4773,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4775,
+      "veredito": "AGUARDA_PR_BASE",
+      "evidencia": "base e claude/fix-pacote-f4a-estoque-asia-categorias-261209-1900 (nao main) - aguarda merge da PR-base | check=SUCCESS (verde, mas base nao e main)",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4776,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4777,
+      "veredito": "AGUARDA_PR_BASE",
+      "evidencia": "base e claude/fix-pacote-f4a-estoque-asia-categorias-261209-1900 (nao main) - aguarda merge da PR-base | check=SUCCESS (verde, mas base nao e main)",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4778,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4779,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4780,
+      "veredito": "AGUARDANDO_HUMANO",
+      "evidencia": "toca supabase/migrations/20260710113150_fn_notify_champions_on_quote_status.sql + migrations-snapshot/ALL_IN_ONE.sql",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4781,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4782,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4783,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4784,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4785,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=SUCCESS no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4786,
+      "veredito": "AGUARDANDO_HUMANO",
+      "evidencia": "toca supabase/migrations/20261203190000_quotes_status_transitions_guard.sql",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4787,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4788,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4789,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4790,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4791,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4792,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4793,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4794,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4795,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4796,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4797,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4798,
+      "veredito": "JA_IMPLEMENTADA_OU_SUPERSEDIDA",
+      "evidencia": "so edita supabase/MIGRATIONS_SYNC_LOG.md (recibo 20261205140000/160000) - main ja tem o ledger saneado (linhas 3291-3292 do arquivo em origin/main citam recibo confirmado em 09-10/12/2026) e o deadlock do Gate 1 foi consolidado pelo commit 00e5788b0 (#4860) ja em main | mergeable_state=CONFLICTING check=FAILURE",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4799,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4800,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4801,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4802,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4803,
+      "veredito": "JA_IMPLEMENTADA_OU_SUPERSEDIDA",
+      "evidencia": "so edita supabase/MIGRATIONS_SYNC_LOG.md (recibos 140000/140100) - mesmo caso de #4798, superado por #4860 | mergeable_state=CONFLICTING check=FAILURE",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4804,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4805,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4806,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4807,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4808,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4809,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4810,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4811,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4812,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4813,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4814,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4815,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4816,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4817,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4818,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4819,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4820,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4821,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4822,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4823,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4824,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4825,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4826,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4827,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4828,
+      "veredito": "JA_IMPLEMENTADA_OU_SUPERSEDIDA",
+      "evidencia": "docs: recibo automatico (github-actions bot) de 20261205140100 - mesmo ledger ja saneado por #4860 | mergeable_state=MERGEABLE check=FAILURE",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4829,
+      "veredito": "AGUARDANDO_HUMANO",
+      "evidencia": "toca .github/workflows/db-apply-migration.yml",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4830,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4831,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4832,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4833,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4834,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4835,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4836,
+      "veredito": "JA_IMPLEMENTADA_OU_SUPERSEDIDA",
+      "evidencia": "destrava Gate 1 (recibos 140000/140100 + baseline de tamanho do QuoteBuilder) - objetivo especifico ja cumprido por #4860 (consolida os 3 fixes de Gate 1 presos em deadlock circular), mergeado em main; NAO VERIFICADO se o diff e byte-a-byte identico, mas o problema que motivou a PR nao existe mais | mergeable_state=CONFLICTING check=FAILURE",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4837,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4838,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4839,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4840,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4841,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=CONFLICTING, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4842,
+      "veredito": "JA_IMPLEMENTADA_OU_SUPERSEDIDA",
+      "evidencia": "remove recibo duplicado de 20261205140000 - ledger ja consolidado em main por #4860 | mergeable_state=MERGEABLE check=FAILURE",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4843,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4844,
+      "veredito": "AGUARDANDO_HUMANO",
+      "evidencia": "toca .github/workflows/schema-snapshot-export.yml",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4845,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4846,
+      "veredito": "AGUARDANDO_HUMANO",
+      "evidencia": "toca supabase/migrations/20261210001000_avatars_bucket_private.sql - draft",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4847,
+      "veredito": "AGUARDANDO_HUMANO",
+      "evidencia": "toca .github/workflows/db-data-backup.yml (infra backup) - draft",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4848,
+      "veredito": "AGUARDANDO_HUMANO",
+      "evidencia": "toca supabase/migrations/20261210002000_mockup_assets_bucket_private.sql - draft",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4849,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4850,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=FAILURE no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    },
+    {
+      "numero": 4854,
+      "veredito": "NAO_PROCESSADO",
+      "evidencia": "mergeable_state=MERGEABLE, check_rollup=SUCCESS no ultimo SHA (lido via GraphQL em 2026-12-10). Causa-raiz comum da maioria dos FAILURE: Gate 1.13.3 (E055, recibo de migration ausente no ledger) + Gate E40 (schema drift), que bloqueavam toda PR sob strict até o merge de #4860 ('consolida os 3 fixes de Gate 1 presos em deadlock circular') em main. Esse FAILURE e anterior ao fix e pode estar obsoleto, mas a branch e de outra sessao (regra 2.2) - exige supersede (branch claude/fix-pr<n>-... a partir da branch da PR, rebase em main atual, nova PR) antes de poder mergear; nao foi possivel concluir esse fluxo para todas dentro do turno desta sessao. mergeable_state=CONFLICTING requer resolucao manual de conflito real (main avancou muito desde a criacao em 261209-1900).",
+      "pr_nova_se_houver": null
+    }
+  ]
+}
