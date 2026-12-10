@@ -7,7 +7,7 @@
 --        (f) data malformada e Quantity ilegivel nao derrubam o lote; (g) ACL das funcoes internas.
 -- Autossuficiente: cria a propria fixture (fornecedor SPOT, 2 produtos, 3 variantes + 1 SKU so no Bronze) dentro de
 -- BEGIN ... ROLLBACK. Saida no formato da bateria: STATUS|fornecedor|cenario|detalhe.
--- Pre-requisito: a migration 20261210130000 aplicada (ou passada em APLICAR do run.sh).
+-- Pre-requisito: a migration 20261220130000 aplicada (ou passada em APLICAR do run.sh).
 BEGIN;
 SET LOCAL client_min_messages = warning;
 
@@ -96,7 +96,7 @@ BEGIN
   SELECT v::uuid INTO v_vc FROM _fx WHERE k = 'vc';
 
   IF to_regprocedure('public.fn_spot_ingest_stocks_to_bronze(jsonb)') IS NULL THEN
-    PERFORM pg_temp.rpt('9.0 migration 20261210130000 aplicada', false, 'fn_spot_ingest_stocks_to_bronze nao existe: aplique a migration (APLICAR=...)');
+    PERFORM pg_temp.rpt('9.0 migration 20261220130000 aplicada', false, 'fn_spot_ingest_stocks_to_bronze nao existe: aplique a migration (APLICAR=...)');
     RETURN;
   END IF;
 
@@ -213,6 +213,33 @@ BEGIN
       COALESCE(v_r.error_message, ''));
   EXCEPTION WHEN insufficient_privilege OR undefined_table THEN
     PERFORM pg_temp.skip('9.12 harvest de ponta a ponta', 'sem acesso a net._http_response neste ambiente: ' || SQLERRM);
+  END;
+
+  -- 9.12b causa raiz do estoque parado: resposta do pedido emitido no harvest anterior tem ~60 min (started_at = agora - 60min05s)
+  -- e tem de ser processada, nao marcada como 'sem resposta do pg_net (timeout)'.
+  BEGIN
+    INSERT INTO net._http_response(id, status_code, content)
+    VALUES (987654322, 200, jsonb_build_object('Stocks', jsonb_build_array(
+        jsonb_build_object('Sku','ZZM-B','Quantity',77)))::text);
+    INSERT INTO public.spot_stock_collect_log(phase, status, net_request_id, started_at)
+    VALUES ('stocks', 'pending', 987654322, now() - interval '60 minutes 5 seconds');
+    -- auth pendente com a mesma idade continua sendo marcado como timeout (Fase 1 nao mudou)
+    INSERT INTO public.spot_stock_collect_log(phase, status, net_request_id, started_at)
+    VALUES ('auth', 'pending', 987654323, now() - interval '60 minutes 5 seconds');
+    PERFORM public.fn_spot_stock_collect_harvest();
+    SELECT status, error_message INTO v_r FROM public.spot_stock_collect_log WHERE net_request_id = 987654322;
+    PERFORM pg_temp.rpt('9.12b resposta de ~60 min (60min05s) e processada, nao marcada timeout',
+      v_r.status = 'ok' AND (SELECT stock_quantity FROM public.product_variants WHERE sku = 'ZZM-B') = 77,
+      COALESCE(v_r.status, '') || ' ' || COALESCE(v_r.error_message, ''));
+    PERFORM pg_temp.rpt('9.12c pendente de stocks com mais de 150 min vira timeout; auth com mais de 60 min tambem',
+      (SELECT status FROM public.spot_stock_collect_log WHERE net_request_id = 987654323) = 'error', '');
+    INSERT INTO public.spot_stock_collect_log(phase, status, net_request_id, started_at)
+    VALUES ('stocks', 'pending', 987654324, now() - interval '151 minutes');
+    PERFORM public.fn_spot_stock_collect_harvest();
+    PERFORM pg_temp.rpt('9.12d stocks pendente ha 151 min (sem resposta) e marcado timeout',
+      (SELECT status || ':' || COALESCE(error_message, '') FROM public.spot_stock_collect_log WHERE net_request_id = 987654324) LIKE 'error:sem resposta do pg_net (timeout)%', '');
+  EXCEPTION WHEN insufficient_privilege OR undefined_table THEN
+    PERFORM pg_temp.skip('9.12b janela de 150 min do harvest', 'sem acesso a net._http_response neste ambiente: ' || SQLERRM);
   END;
 
   -- 9.13 nada de linha nova no historico do Bronze, nenhuma trava falsa, nenhuma auditoria de edicao humana

@@ -1,4 +1,4 @@
--- Rollback: 20261210130000_medallion_0_1_estoque_spot_bronze_prata_ouro
+-- Rollback: 20261220130000_medallion_0_1_estoque_spot_bronze_prata_ouro
 -- Devolve as 3 funcoes a definicao VIVA de producao lida em 10/12/2026 (md5 de pg_get_functiondef:
 --   fn_import_stock_from_spot(jsonb) b05d74ceac6b7a291fba134caffa8f82
 --   fn_spot_stock_fast_sync()        298d558edf65f78c2f73ad1c356af141
