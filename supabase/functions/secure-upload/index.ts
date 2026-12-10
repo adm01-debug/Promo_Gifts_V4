@@ -371,19 +371,20 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { data: { publicUrl } } = supabaseAdmin.storage
-      .from(targetBucket)
-      .getPublicUrl(uploadData.path);
-
     log.info("upload_ok", {
       bucket: targetBucket,
       path: uploadData.path,
       user_id: auth.userId,
     });
 
+    // ACH-PERSONALIZATION-IMAGES-DEADLINK-001: "personalization-images" é
+    // privado desde sempre — getPublicUrl() nunca funcionou aqui (o endpoint
+    // /object/public/ só serve bucket public=true, 404 incondicional pra
+    // qualquer chamador). `url` devolve o storage path puro; quem renderiza
+    // assina sob demanda via useSignedPersonalizationImageUrl.
     return log.respond(
       new Response(
-        JSON.stringify({ url: publicUrl, path: uploadData.path, request_id: requestId }),
+        JSON.stringify({ url: uploadData.path, path: uploadData.path, request_id: requestId }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 },
       ),
     );
