@@ -58,7 +58,7 @@ export function DiscountApprovalHeaderBadge() {
           variant="ghost"
           size="icon"
           className="relative h-9 w-9 rounded-full"
-          onClick={() => navigate('/admin/usuarios?tab=discounts')}
+          onClick={() => navigate('/admin/aprovacoes-desconto')}
           aria-label={`${count} aprovações de desconto pendentes`}
         >
           <CircleDollarSign className="h-4 w-4 text-amber-500" />

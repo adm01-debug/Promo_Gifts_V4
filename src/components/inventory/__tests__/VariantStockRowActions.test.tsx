@@ -8,6 +8,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { VariantStockRowActions } from '../VariantStockRowActions';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
@@ -94,22 +96,28 @@ const variant: VariantStock = {
 // ── Helpers de render ───────────────────────────────────────────────────────
 function renderActions(overrides?: { variant?: Partial<VariantStock> }) {
   const v = { ...variant, ...overrides?.variant };
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <TooltipProvider>
-      <MemoryRouter
-        initialEntries={['/estoque']}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
-        <Routes>
-          <Route
-            path="/estoque"
-            element={<VariantStockRowActions product={product} variant={v} />}
-          />
-          <Route path="/orcamentos/novo" element={<div data-testid="quote-page">Orçamento</div>} />
-          <Route path="/produto/:id" element={<div data-testid="product-page">Produto</div>} />
-        </Routes>
-      </MemoryRouter>
-    </TooltipProvider>,
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <MemoryRouter
+          initialEntries={['/estoque']}
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
+          <Routes>
+            <Route
+              path="/estoque"
+              element={<VariantStockRowActions product={product} variant={v} />}
+            />
+            <Route
+              path="/orcamentos/novo"
+              element={<div data-testid="quote-page">Orçamento</div>}
+            />
+            <Route path="/produto/:id" element={<div data-testid="product-page">Produto</div>} />
+          </Routes>
+        </MemoryRouter>
+      </TooltipProvider>
+    </QueryClientProvider>,
   );
 }
 

@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { CostPriceFreshnessPanel } from '@/components/admin/CostPriceFreshnessPanel';
 import {
   useAllFreshnessOverrides,
   useDeleteFreshnessOverride,
@@ -208,6 +209,8 @@ export default function PriceFreshnessSettings() {
             </CardContent>
           </Card>
         </div>
+
+        <CostPriceFreshnessPanel thresholdDias={Number(globalDefault) || 60} />
       </div>
     </>
   );
