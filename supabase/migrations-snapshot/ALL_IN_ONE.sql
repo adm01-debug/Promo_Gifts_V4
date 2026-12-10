@@ -1,7 +1,7 @@
 -- ==============================================================
 -- ALL_IN_ONE.sql — snapshot concatenado de supabase/migrations/
--- Gerado em: 2026-12-08T18:03:52.470Z
--- Total de arquivos: 3199
+-- Gerado em: 2026-12-10T21:12:55.130Z
+-- Total de arquivos: 3204
 -- Ordem: alfabética (mesmo critério do Supabase CLI)
 -- Uso: APENAS auditoria/leitura. NÃO aplicar direto no banco.
 -- SSOT continua sendo os arquivos individuais em supabase/migrations/.
@@ -273972,6 +273972,223 @@ END $sched$;
 
 -- <<< END 20261205130000_spot_stock_auto_collect_pg_net.sql <<<
 
+-- >>> BEGIN 20261205140000_dicionario_material_pecas_kit.sql >>>
+-- Migration: 20261205140000_dicionario_material_pecas_kit
+-- Rollback: supabase/rollbacks/20261205140000_rollback.sql
+--
+-- Completa o dicionario de material do fornecedor (supplier_materials ->
+-- material_equivalences) com as partes de texto que aparecem nas pecas de kit e
+-- que o dicionario nao conhecia. Lista aprovada pelo dono em 05/12/2026
+-- (_docs/Promo_Gifts_V4/analise-padronizacao-2026-12-03/09-DICIONARIO-MATERIAL-A-COMPLETAR.md).
+--
+-- - Uma entrada por (fornecedor, parte do texto); "Madeira/Inox" ja e separado
+--   por fn_split_materials, entao o dicionario guarda "Madeira" e "Inox".
+-- - Fibras de bambu, cafe e trigo = "Plasticos Ecologicos" (plastico composto,
+--   nao aceita laser de madeira). "Reciclado" nao e material: vira o material base.
+-- - Cria o 11o grupo de material, "Pedras" (decisao do dono em 06/12/2026: pedra nao e
+--   ceramica; grava como madeira, com laser e UV), com os tipos Pedra, Pedra-sabao,
+--   Marmore, Ardosia e Granito. Lixa de pedra = Pedra; pedra de gelo = Pedra-sabao.
+-- - Ficam de fora (a conferir): Cera, Fibra de carbono, Natural, Tecido, Variado.
+-- - Nao toca pecas: a aplicacao nas pecas e a migration 20261205140100.
+
+INSERT INTO public.material_groups (organization_id, name, slug, description, sort_order, is_active)
+SELECT g.organization_id, 'Pedras', 'pedras',
+       'Pedras naturais (marmore, ardosia, granito, pedra-sabao). Criado na 20261205140000.', 1000, true
+  FROM public.material_groups g
+ WHERE g.name = 'Cerâmicas e Porcelanas'
+ON CONFLICT (organization_id, slug) DO NOTHING;
+
+INSERT INTO public.material_types (organization_id, group_id, name, slug, description)
+SELECT g.organization_id, g.id, t.name, t.slug, t.description || ' Criado na 20261205140000.'
+  FROM public.material_groups g
+ CROSS JOIN (VALUES
+   ('Pedra', 'pedra', 'Pedra natural sem tipo informado (ex.: lixa de pedra).'),
+   ('Pedra-sabão', 'pedra-sabao', 'Pedra-sabao (ex.: pedra de gelo para whisky).'),
+   ('Mármore', 'marmore', 'Marmore (ex.: porta-copos, tabua).'),
+   ('Ardósia', 'ardosia', 'Ardosia (ex.: quadro de giz, porta-copos).'),
+   ('Granito', 'granito', 'Granito.')
+ ) AS t(name, slug, description)
+ WHERE g.slug = 'pedras'
+ON CONFLICT (organization_id, slug) DO NOTHING;
+
+WITH novos(supplier_id, api_material_key, api_material_name, promo_slug, nota) AS (VALUES
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-ABS-RECICLAVEL', 'ABS reciclável', 'abs-acrilonitrila-butadieno-estireno', 'correcao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-ACO-CARBONO', 'Aço Carbono', 'metal|generico', 'correcao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-ACO-INOX', 'Aço inox', 'aco-inox', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-ACO-INOX', 'Aço Inox', 'aco-inox', 'sugestao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-ACO-INOX', 'Aço Inox', 'aco-inox', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-ACO-INOX-2CR13', 'Aço Inox 2CR13', 'aco-inox', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-ALUMINIO-ESMALTADO', 'Alumínio Esmaltado', 'aluminio', 'correcao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-BRIM', 'Brim', 'brim', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-CORVIM', 'Corvim', 'couro|sintetico|ecologico', 'correcao aprovada lista 09'),
+    ('bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'PROMO-KIT-FIBRA-BAMBU', 'Fibra bambu', 'plasticos|ecologicos', 'correcao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-FIBRA-CAFE', 'Fibra café', 'plasticos|ecologicos', 'correcao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-FIBRA-DE-BAMBU', 'Fibra de Bambu', 'plasticos|ecologicos', 'correcao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-FIBRA-DE-CAFE', 'Fibra de Café', 'plasticos|ecologicos', 'correcao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-FIBRA-DE-TRIGO', 'Fibra de Trigo', 'plasticos|ecologicos', 'sugestao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-FIBRA-DE-TRIGO', 'Fibra de Trigo', 'plasticos|ecologicos', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-INOX', 'Inox', 'aco-inox', 'sugestao aprovada lista 09'),
+    ('bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'PROMO-KIT-INOX', 'Inox', 'aco-inox', 'sugestao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-INOX', 'Inox', 'aco-inox', 'sugestao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-LIGA-METALICA', 'Liga metálica', 'metal|generico', 'correcao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-LINHO', 'Linho', 'fibras|naturais', 'sugestao aprovada lista 09'),
+    ('bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'PROMO-KIT-MADEIRA-EUCALIPTO', 'Madeira eucalipto', 'madeira', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-METAL-CROMADO', 'Metal Cromado', 'metal|generico', 'correcao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-NYLON-190T', 'Nylon 190T', 'nylon', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-PALHA', 'Palha', 'fibras|naturais', 'sugestao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-PALHA-DE-TRIGO', 'Palha de Trigo', 'plasticos|ecologicos', 'decisao do dono 06/12'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-PAPEL-RECICLADO', 'Papel reciclado', 'papel|generico', 'correcao aprovada lista 09'),
+    ('bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'PROMO-KIT-PAPEL-RECICLADO', 'Papel reciclado', 'papel|generico', 'correcao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-PAPELAO-RECICLADO', 'Papelão reciclado', 'papelao', 'correcao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-PAPELAO-RECICLADO', 'Papelão Reciclado', 'papelao', 'correcao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-PEDRA', 'Pedra', 'pedra', 'correcao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-PEDRA-SABAO', 'Pedra-sabão', 'pedra-sabao', 'correcao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-PEDRA-SABAO', 'Pedra-sabão', 'pedra-sabao', 'correcao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-PET-RECICLADO', 'PET reciclado', 'plastico-rpet', 'correcao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-PLA', 'PLA', 'plastico|generico', 'correcao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-PLASTICO-PALHA-DE-TRIGO', 'Plástico Palha de Trigo', 'plasticos|ecologicos', 'decisao do dono 06/12'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-PLASTICO-PP', 'Plástico PP', 'polipropileno-pp', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-PLASTICO-PS', 'Plástico PS', 'poliestireno-ps', 'correcao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-PLASTICO-RECICLADO', 'Plástico reciclado', 'plastico|generico', 'correcao aprovada lista 09'),
+    ('bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, 'PROMO-KIT-POLIAMIDA', 'Poliamida', 'poliamida', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-POLIESTIRENO', 'Poliestireno', 'poliestireno-ps', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-POLIPROPILENO', 'Polipropileno', 'polipropileno-pp', 'sugestao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-PP', 'PP', 'polipropileno-pp', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-PP', 'PP', 'polipropileno-pp', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-PTFE', 'PTFE', 'plastico|generico', 'correcao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-PU', 'PU', 'couro|sintetico|ecologico', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-PU', 'PU', 'couro|sintetico|ecologico', 'sugestao aprovada lista 09'),
+    ('d6718a29-e954-4c1b-bd84-03ea24884900'::uuid, 'PROMO-KIT-RPET', 'rPET', 'plastico-rpet', 'sugestao aprovada lista 09'),
+    ('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, 'PROMO-KIT-RPET', 'RPET', 'plastico-rpet', 'sugestao aprovada lista 09'),
+    ('841cd690-210a-422a-908c-7676828db272'::uuid, 'PROMO-KIT-SINTETICO', 'Sintético', 'couro|sintetico|ecologico', 'sugestao aprovada lista 09')
+), alvo AS (
+  SELECT n.*, mt.id AS promo_type_id, mt.group_id AS promo_group_id, upper(mg.name) AS grupo
+    FROM novos n
+    JOIN public.material_types mt ON mt.slug = n.promo_slug
+    JOIN public.material_groups mg ON mg.id = mt.group_id
+), sm AS (
+  INSERT INTO public.supplier_materials (supplier_id, api_material_key, api_material_name, api_material_group, raw_data)
+  SELECT supplier_id, api_material_key, api_material_name, grupo,
+         jsonb_build_object('origem', '20261205140000_dicionario_material_pecas_kit')
+    FROM alvo
+  ON CONFLICT (supplier_id, api_material_key) DO NOTHING
+  RETURNING id, supplier_id, api_material_key
+)
+INSERT INTO public.material_equivalences
+  (supplier_material_id, promo_type_id, promo_group_id, match_level, match_quality, confidence_score, notes)
+SELECT sm.id, a.promo_type_id, a.promo_group_id, 'type', 'manual', 1.0,
+       'Kit: ' || a.api_material_name || ' -> ' || a.promo_slug || ' (' || a.nota || ', 05/12/2026)'
+  FROM sm JOIN alvo a ON a.supplier_id = sm.supplier_id AND a.api_material_key = sm.api_material_key
+ON CONFLICT (supplier_material_id) DO NOTHING;
+
+DO $$
+DECLARE v_n integer;
+BEGIN
+  SELECT count(*) INTO v_n FROM public.supplier_materials
+   WHERE raw_data->>'origem' = '20261205140000_dicionario_material_pecas_kit';
+  -- So confere onde ha catalogo de material: o replay do E40 roda sobre um banco so com schema.
+  IF v_n <> 49 AND EXISTS (SELECT 1 FROM public.material_types) THEN
+    RAISE EXCEPTION 'Dicionario: esperava 49 entradas novas, achou %', v_n;
+  END IF;
+END $$;
+
+-- <<< END 20261205140000_dicionario_material_pecas_kit.sql <<<
+
+-- >>> BEGIN 20261205140100_kit_material_reconcile_dicionario_novo.sql >>>
+-- Migration: 20261205140100_kit_material_reconcile_dicionario_novo
+-- Rollback: supabase/rollbacks/20261205140100_rollback.sql
+--
+-- Depois do dicionario completado (20261205140000), aplica a correcao de material
+-- nas pecas de kit que ficaram de fora da 20261205103100 (textos que dependiam de
+-- entrada nova). Mesma regra: so pecas com material = padrao do tipo; guarda ouro
+-- e prata em public._bkp_kit_material_20261205b para o rollback.
+-- Ficam de fora os textos marcados "conferir" na lista 09 (Natural, Cera, Variado,
+-- fibra de carbono, tecido sem tipo): a busca por nome daria material errado.
+-- Depende de 20261205103000 (fn_kit_material_reconcile).
+
+-- soft-delete-exempt: copia de seguranca so para o rollback (append-only, sem uso pelo app)
+CREATE TABLE public._bkp_kit_material_20261205b AS
+WITH alvo AS (SELECT r.kit_component_id FROM public.fn_kit_material_reconcile(false, ARRAY['Natural', 'Cera', 'Variado', 'Madeira/Fibra de Carbono', 'Tecido/Metal/Madeira']::text[]) r)
+SELECT 'ouro'::text AS camada, c.id AS row_id, c.id AS kit_component_id,
+       c.material_type_id, c.secondary_material_type_id, now() AS saved_at
+  FROM public.product_kit_components c WHERE c.id IN (SELECT kit_component_id FROM alvo)
+UNION ALL
+SELECT 'prata', s.id, s.kit_component_id, s.material_type_id, s.secondary_material_type_id, now()
+  FROM public.kit_component_padronizacao s WHERE s.kit_component_id IN (SELECT kit_component_id FROM alvo);
+
+ALTER TABLE public._bkp_kit_material_20261205b ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public._bkp_kit_material_20261205b FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON TABLE public._bkp_kit_material_20261205b FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON TABLE public._bkp_kit_material_20261205b FROM authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT SELECT ON TABLE public._bkp_kit_material_20261205b TO service_role;
+  END IF;
+END $$;
+-- Sem policy de proposito: copia de seguranca so para o rollback (service_role/postgres).
+COMMENT ON TABLE public._bkp_kit_material_20261205b IS
+  'Copia do material das pecas de kit antes da 20261205140100 (rollback). Sem acesso pelo app.';
+
+DO $$
+DECLARE v_n integer; v_bkp integer;
+BEGIN
+  SELECT count(*) INTO v_bkp FROM public._bkp_kit_material_20261205b WHERE camada = 'ouro';
+  SELECT count(*) INTO v_n FROM public.fn_kit_material_reconcile(true, ARRAY['Natural', 'Cera', 'Variado', 'Madeira/Fibra de Carbono', 'Tecido/Metal/Madeira']::text[]);
+  IF v_n <> v_bkp THEN
+    RAISE EXCEPTION 'Correcao aplicou % pecas, mas a copia tem %', v_n, v_bkp;
+  END IF;
+  RAISE NOTICE 'Material corrigido em % pecas de kit', v_n;
+END $$;
+
+-- Palha de trigo = Plasticos Ecologicos (decisao do dono em 06/12/2026). A 20261205103100
+-- ja tinha gravado Fibras Naturais em pecas com "trigo" no texto, e a correcao acima so mexe
+-- em pecas que ainda estao com o padrao do tipo; por isso estas sao trocadas aqui, com copia
+-- na mesma tabela do rollback. Embalagens ficam de fora, como no resto da correcao.
+DO $$
+DECLARE v_fn uuid; v_pe uuid; v_n integer;
+BEGIN
+  SELECT id INTO v_fn FROM public.material_types WHERE slug = 'fibras|naturais';
+  SELECT id INTO v_pe FROM public.material_types WHERE slug = 'plasticos|ecologicos';
+  IF v_fn IS NULL OR v_pe IS NULL THEN
+    RAISE NOTICE 'Palha de trigo: tipo de material nao encontrado, nada a trocar';
+    RETURN;
+  END IF;
+
+  INSERT INTO public._bkp_kit_material_20261205b
+  SELECT 'ouro', c.id, c.id, c.material_type_id, c.secondary_material_type_id, now()
+    FROM public.product_kit_components c
+   WHERE NOT c.is_packaging AND c.material ILIKE '%trigo%'
+     AND v_fn IN (c.material_type_id, c.secondary_material_type_id);
+  INSERT INTO public._bkp_kit_material_20261205b
+  SELECT 'prata', s.id, s.kit_component_id, s.material_type_id, s.secondary_material_type_id, now()
+    FROM public.kit_component_padronizacao s JOIN public.product_kit_components c ON c.id = s.kit_component_id
+   WHERE NOT c.is_packaging AND c.material ILIKE '%trigo%'
+     AND v_fn IN (c.material_type_id, c.secondary_material_type_id);
+
+  UPDATE public.kit_component_padronizacao s
+     SET material_type_id = CASE WHEN c.material_type_id = v_fn THEN v_pe ELSE c.material_type_id END,
+         secondary_material_type_id = CASE WHEN c.secondary_material_type_id = v_fn THEN v_pe ELSE c.secondary_material_type_id END,
+         updated_at = now()
+    FROM public.product_kit_components c
+   WHERE c.id = s.kit_component_id AND NOT c.is_packaging AND c.material ILIKE '%trigo%'
+     AND v_fn IN (c.material_type_id, c.secondary_material_type_id);
+  UPDATE public.product_kit_components c
+     SET material_type_id = CASE WHEN c.material_type_id = v_fn THEN v_pe ELSE c.material_type_id END,
+         secondary_material_type_id = CASE WHEN c.secondary_material_type_id = v_fn THEN v_pe ELSE c.secondary_material_type_id END,
+         updated_at = now()
+   WHERE NOT c.is_packaging AND c.material ILIKE '%trigo%'
+     AND v_fn IN (c.material_type_id, c.secondary_material_type_id);
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RAISE NOTICE 'Palha de trigo: % pecas trocadas de Fibras Naturais para Plasticos Ecologicos', v_n;
+END $$;
+
+-- <<< END 20261205140100_kit_material_reconcile_dicionario_novo.sql <<<
+
 -- >>> BEGIN 20261205150000_xbz_stock_fast_sync_quantity_field.sql >>>
 -- Migration: 20261205150000_xbz_stock_fast_sync_quantity_field
 -- Rollback: supabase/rollbacks/20261205150000_rollback.sql
@@ -274536,6 +274753,691 @@ END $$;
 
 -- <<< END 20261205160000_tecnica_jato_areia_e_uvdig_papel.sql <<<
 
+-- >>> BEGIN 20261205180000_tecnica_a_confirmar_producao.sql >>>
+-- Migration: 20261205180000_tecnica_a_confirmar_producao
+-- Rollback: supabase/rollbacks/20261205180000_rollback.sql
+--
+-- Regra de negócio (aprovada pelo dono em 2026-12-05):
+--   Técnica de gravação cuja tabela de preço está desligada
+--   (`tabela_preco_gravacao_oficial.ativo = false`) aparece para o vendedor
+--   como "Gravação a confirmar com a produção", sem preço — em vez de sumir
+--   da tela ou mostrar preço errado.
+--
+-- Causa:
+--   - `fn_get_product_customization_options` filtrava `AND t.ativo = true`:
+--     a técnica sumia da tela do produto.
+--   - `fn_get_customization_price` não olhava `ativo`: chamada direta com uma
+--     área de tabela desligada devolvia preço de uma tabela sem preço real.
+--
+-- Correção (mudança mínima; o resto das duas funções fica idêntico):
+--   1. `fn_get_product_customization_options`: devolve também as técnicas de
+--      tabela desligada, com o campo novo `a_confirmar` (= NOT t.ativo).
+--      `ativo IS NULL` continua fora, como antes (hoje 0 linhas).
+--   2. `fn_get_customization_price`: depois de carregar a técnica, se a tabela
+--      estiver desligada, devolve `success:false, a_confirmar:true` com a
+--      mensagem "Gravação a confirmar com a produção".
+--
+-- Efeito imediato: zero. Conferido em produção em 2026-12-05 — nenhuma
+-- técnica ativa de produto aponta para tabela desligada. Passa a valer quando
+-- os modelos de categoria usarem Decalque, Laser UV etc. (tabelas ainda sem
+-- preço real).
+--
+-- SECURITY DEFINER e GRANTs atuais preservados; `SET search_path` ganha `pg_temp` (preflight E066).
+
+CREATE OR REPLACE FUNCTION public.fn_get_product_customization_options(p_product_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE v_result JSONB;
+BEGIN
+  SELECT jsonb_build_object(
+    'product_id', p_product_id,
+    'locations', COALESCE(jsonb_agg(loc_data ORDER BY loc_order), '[]'::jsonb)
+  )
+  INTO v_result
+  FROM (
+    SELECT
+      pat.location_code,
+      pat.location_name,
+      pat.location_order AS loc_order,
+      jsonb_build_object(
+        'location_code',  pat.location_code,
+        'location_name',  pat.location_name,
+        'location_order', pat.location_order,
+        'options', (
+          SELECT COALESCE(jsonb_agg(
+            jsonb_build_object(
+              'technique_id',       p2.id,
+              'grupo_tecnica',      t.grupo_tecnica,
+              'tecnica_nome',       t.nome,
+              'variacao_label',     t.nome,
+              'codigo_tabela',      t.codigo_tabela,
+              'cobra_por_cor',      t.cobra_por_cor,
+              'max_cores',          COALESCE(t.max_cores, 1),
+              'custo_setup',        COALESCE(t.custo_setup, 0),
+              'max_width',          p2.max_width,
+              'max_height',         p2.max_height,
+              'gravacao_largura_max', p2.max_width,
+              'gravacao_altura_max',  p2.max_height,
+              'is_curved',          p2.is_curved,
+              'shape',              p2.shape,
+              'usa_dimensao',       COALESCE(t.usa_faixa_dimensional, false),
+              'efetiva_largura_max', p2.max_width,
+              'efetiva_altura_max',  p2.max_height,
+              -- NOVO: dimensões mínimas das faixas (crítico para validação frontend)
+              'min_width', (
+                SELECT MIN(f.largura_min)
+                FROM tabela_preco_gravacao_oficial_faixa f
+                WHERE f.tabela_preco_gravacao_id = t.id
+                  AND f.largura_min IS NOT NULL
+              ),
+              'min_height', (
+                SELECT MIN(f.altura_min)
+                FROM tabela_preco_gravacao_oficial_faixa f
+                WHERE f.tabela_preco_gravacao_id = t.id
+                  AND f.altura_min IS NOT NULL
+              ),
+              -- NOVO: markup e preço mínimo para estimativa frontend
+              'markup_percent',        COALESCE(t.markup_percent, 115),
+              'preco_minimo_unitario', COALESCE(t.preco_minimo_unitario, 0),
+              -- Tabela de preço desligada: a técnica aparece, mas sem preço
+              -- ("Gravação a confirmar com a produção").
+              'a_confirmar',           NOT t.ativo
+            )
+          ORDER BY t.grupo_tecnica, t.codigo_tabela), '[]'::jsonb)
+          FROM print_area_techniques p2
+          JOIN tabela_preco_gravacao_oficial t ON t.id = p2.tabela_preco_id
+          WHERE p2.product_id = p_product_id
+            AND p2.location_code = pat.location_code
+            AND p2.is_active = true
+            AND t.ativo IS NOT NULL
+        )
+      ) AS loc_data
+    FROM (
+      SELECT DISTINCT location_code, location_name, location_order
+      FROM print_area_techniques
+      WHERE product_id = p_product_id AND is_active = true
+    ) pat
+    ORDER BY pat.location_order
+  ) sub;
+
+  RETURN v_result;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_get_customization_price(p_area_id uuid, p_quantidade integer, p_num_cores integer DEFAULT 1, p_largura_cm numeric DEFAULT NULL::numeric, p_altura_cm numeric DEFAULT NULL::numeric, p_num_pontos integer DEFAULT 0)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_tabela_id          UUID;
+  v_codigo_tabela      TEXT;
+  v_nome_tabela        TEXT;
+  v_grupo_tecnica      TEXT;
+  v_cobra_por_cor      BOOLEAN;
+  v_max_cores          INT;
+  v_custo_setup        NUMERIC;
+  v_custo_setup_por_cor BOOLEAN;
+  v_custo_aplicacao    NUMERIC;
+  v_desconto_2cor      NUMERIC;
+  v_desconto_3cor      NUMERIC;
+  v_desconto_4cor      NUMERIC;
+  v_is_curved          BOOLEAN;
+  v_usa_faixa_dimensional BOOLEAN;
+  v_max_width          NUMERIC;
+  v_max_height         NUMERIC;
+  v_preco_base         NUMERIC;
+  v_preco_venda        NUMERIC;
+  v_setup_total        NUMERIC;
+  v_setup_total_markup NUMERIC;
+  v_valor_gravacao     NUMERIC;
+  v_total_cobrado      NUMERIC;
+  v_faixa_id           UUID;
+  v_faixa_info         JSONB;
+  v_markup_pct         NUMERIC;
+  v_preco_min_unit     NUMERIC;
+  v_faturamento_min    NUMERIC;
+  v_custo_manuseio     NUMERIC;
+  v_custo_manuseio_por_peca BOOLEAN;
+  v_cobra_aplicacao    BOOLEAN;
+  v_cobra_queima       BOOLEAN;
+  v_cobra_termo        BOOLEAN;
+  v_opcoes             JSONB;
+  v_mult_cor           NUMERIC;
+  v_regra_ativada      TEXT;
+  v_pico_anterior      NUMERIC;
+BEGIN
+  -- Validação 1: Quantidade
+  IF p_quantidade IS NULL OR p_quantidade <= 0 THEN
+    RETURN jsonb_build_object('success',false,'error','Quantidade deve ser maior que zero','quantidade',p_quantidade);
+  END IF;
+
+  -- Validação 2: Dimensões
+  IF (p_largura_cm IS NOT NULL AND p_largura_cm <= 0)
+  OR (p_altura_cm  IS NOT NULL AND p_altura_cm  <= 0) THEN
+    RETURN jsonb_build_object('success',false,'error','Dimensões devem ser maiores que zero','largura',p_largura_cm,'altura',p_altura_cm);
+  END IF;
+
+  -- Passo 1: Resolver área
+  SELECT pat.tabela_preco_id, pat.is_curved, pat.max_width, pat.max_height
+  INTO   v_tabela_id, v_is_curved, v_max_width, v_max_height
+  FROM   print_area_techniques pat
+  WHERE  pat.id = p_area_id AND pat.is_active = true;
+
+  IF v_tabela_id IS NULL THEN
+    RETURN jsonb_build_object('success',false,'error','Technique não encontrada','technique_id',p_area_id);
+  END IF;
+
+  -- Passo 2: Validar dimensões vs limites da área
+  IF p_largura_cm IS NOT NULL AND v_max_width IS NOT NULL AND p_largura_cm > v_max_width THEN
+    RETURN jsonb_build_object('success',false,'error',
+      format('Largura %s cm excede limite máximo de %s cm', p_largura_cm, v_max_width));
+  END IF;
+  IF p_altura_cm IS NOT NULL AND v_max_height IS NOT NULL AND p_altura_cm > v_max_height THEN
+    RETURN jsonb_build_object('success',false,'error',
+      format('Altura %s cm excede limite máximo de %s cm', p_altura_cm, v_max_height));
+  END IF;
+
+  -- Passo 3: Carregar config da técnica
+  SELECT
+    t.codigo_tabela, t.nome, t.grupo_tecnica,
+    t.cobra_por_cor, COALESCE(t.max_cores, 1),
+    COALESCE(t.custo_setup, 0), COALESCE(t.custo_setup_por_cor, false),
+    COALESCE(t.custo_aplicacao, 0),
+    COALESCE(t.desconto_segunda_cor, 10),
+    COALESCE(t.desconto_terceira_cor, 15),
+    COALESCE(t.desconto_quarta_cor_mais, 20),  -- NOVO campo
+    COALESCE(t.usa_faixa_dimensional, false),
+    COALESCE(t.markup_percent, 0),
+    COALESCE(t.preco_minimo_unitario, 0),
+    t.faturamento_minimo,                       -- NOVO campo
+    COALESCE(t.custo_manuseio, 0),
+    COALESCE(t.custo_manuseio_por_peca, false), -- NOVO campo
+    COALESCE(t.cobra_aplicacao, false),          -- NOVO campo
+    COALESCE(t.cobra_queima_forno, false),       -- NOVO campo
+    COALESCE(t.cobra_termo_transferencia, false),-- NOVO campo
+    t.opcoes_modificadores
+  INTO
+    v_codigo_tabela, v_nome_tabela, v_grupo_tecnica,
+    v_cobra_por_cor, v_max_cores,
+    v_custo_setup, v_custo_setup_por_cor,
+    v_custo_aplicacao,
+    v_desconto_2cor, v_desconto_3cor, v_desconto_4cor,
+    v_usa_faixa_dimensional,
+    v_markup_pct, v_preco_min_unit,
+    v_faturamento_min,
+    v_custo_manuseio, v_custo_manuseio_por_peca,
+    v_cobra_aplicacao, v_cobra_queima, v_cobra_termo,
+    v_opcoes
+  FROM tabela_preco_gravacao_oficial t
+  WHERE t.id = v_tabela_id;
+
+  -- Passo 3b: Tabela de preço desligada → sem preço; a produção confirma.
+  IF EXISTS (SELECT 1 FROM tabela_preco_gravacao_oficial t
+             WHERE t.id = v_tabela_id AND t.ativo = false) THEN
+    RETURN jsonb_build_object('success',false,'a_confirmar',true,
+      'error','Gravação a confirmar com a produção',
+      'codigo_tabela',v_codigo_tabela,'tecnica_nome',v_nome_tabela);
+  END IF;
+
+  -- Passo 4: Validar dimensões obrigatórias
+  IF v_usa_faixa_dimensional AND (p_largura_cm IS NULL OR p_altura_cm IS NULL) THEN
+    RETURN jsonb_build_object('success',false,'error',
+      format('Dimensões obrigatórias para técnica %s (usa faixa dimensional)', v_codigo_tabela));
+  END IF;
+
+  -- Validar num_cores
+  p_num_cores := GREATEST(1, LEAST(p_num_cores, v_max_cores));
+
+  -- Passo 5: Buscar faixa de preço
+  IF v_usa_faixa_dimensional THEN
+    SELECT f.id, f.preco_unitario, f.prazo_dias,
+           f.largura_min, f.largura_max, f.altura_min, f.altura_max,
+           f.quantidade_minima, f.quantidade_maxima
+    INTO   v_faixa_id, v_preco_base,
+           v_faixa_info
+    FROM tabela_preco_gravacao_oficial_faixa f
+    WHERE f.tabela_preco_gravacao_id = v_tabela_id
+      AND p_quantidade BETWEEN f.quantidade_minima AND COALESCE(f.quantidade_maxima, 999999)
+      AND (f.largura_min IS NULL OR p_largura_cm >= f.largura_min)
+      AND (f.largura_max IS NULL OR p_largura_cm <= f.largura_max)
+      AND (f.altura_min  IS NULL OR p_altura_cm  >= f.altura_min)
+      AND (f.altura_max  IS NULL OR p_altura_cm  <= f.altura_max)
+    ORDER BY f.quantidade_minima DESC, f.largura_min DESC NULLS LAST
+    LIMIT 1;
+
+    SELECT INTO v_preco_base, v_faixa_info
+      f2.preco_unitario,
+      jsonb_build_object(
+        'faixa_id', f2.id, 'preco', f2.preco_unitario, 'prazo_dias', f2.prazo_dias,
+        'qtd_min', f2.quantidade_minima, 'qtd_max', f2.quantidade_maxima,
+        'larg_min', f2.largura_min, 'larg_max', f2.largura_max,
+        'alt_min', f2.altura_min, 'alt_max', f2.altura_max
+      )
+    FROM tabela_preco_gravacao_oficial_faixa f2
+    WHERE f2.tabela_preco_gravacao_id = v_tabela_id
+      AND p_quantidade BETWEEN f2.quantidade_minima AND COALESCE(f2.quantidade_maxima, 999999)
+      AND (f2.largura_min IS NULL OR p_largura_cm >= f2.largura_min)
+      AND (f2.largura_max IS NULL OR p_largura_cm <= f2.largura_max)
+      AND (f2.altura_min  IS NULL OR p_altura_cm  >= f2.altura_min)
+      AND (f2.altura_max  IS NULL OR p_altura_cm  <= f2.altura_max)
+    ORDER BY f2.quantidade_minima DESC, f2.largura_min DESC NULLS LAST
+    LIMIT 1;
+  ELSE
+    SELECT INTO v_preco_base, v_faixa_info
+      f.preco_unitario,
+      jsonb_build_object(
+        'faixa_id', f.id, 'preco', f.preco_unitario, 'prazo_dias', f.prazo_dias,
+        'qtd_min', f.quantidade_minima, 'qtd_max', f.quantidade_maxima
+      )
+    FROM tabela_preco_gravacao_oficial_faixa f
+    WHERE f.tabela_preco_gravacao_id = v_tabela_id
+      AND p_quantidade BETWEEN f.quantidade_minima AND COALESCE(f.quantidade_maxima, 999999)
+      AND f.largura_min IS NULL
+    ORDER BY f.quantidade_minima DESC
+    LIMIT 1;
+
+    -- Fallback: usar faixa máxima se quantidade excede todas
+    IF v_preco_base IS NULL THEN
+      SELECT INTO v_preco_base, v_faixa_info
+        f.preco_unitario,
+        jsonb_build_object(
+          'faixa_id', f.id, 'preco', f.preco_unitario, 'prazo_dias', f.prazo_dias,
+          'qtd_min', f.quantidade_minima, 'qtd_max', f.quantidade_maxima
+        )
+      FROM tabela_preco_gravacao_oficial_faixa f
+      WHERE f.tabela_preco_gravacao_id = v_tabela_id AND f.largura_min IS NULL
+      ORDER BY f.quantidade_minima DESC LIMIT 1;
+    END IF;
+  END IF;
+
+  IF v_preco_base IS NULL THEN
+    RETURN jsonb_build_object('success',false,'error',
+      'Nenhuma faixa de preço encontrada para os parâmetros informados',
+      'codigo_tabela', v_codigo_tabela, 'quantidade', p_quantidade);
+  END IF;
+
+  -- Passo 6: Multiplicador de cor
+  v_mult_cor := 1.0;
+  IF v_cobra_por_cor AND p_num_cores > 1 THEN
+    IF    p_num_cores = 2 THEN v_mult_cor := 1.0 + (1.0 - v_desconto_2cor/100.0);
+    ELSIF p_num_cores = 3 THEN v_mult_cor := 1.0 + (1.0 - v_desconto_2cor/100.0) + (1.0 - v_desconto_3cor/100.0);
+    ELSE                        v_mult_cor := 1.0 + (p_num_cores-1) * (1.0 - v_desconto_4cor/100.0);
+    END IF;
+  END IF;
+
+  -- Passo 7: Custo unitário com cor
+  v_preco_base := v_preco_base * v_mult_cor;
+
+  -- Passo 8: Setup
+  v_setup_total := CASE
+    WHEN v_custo_setup_por_cor THEN v_custo_setup * p_num_cores
+    ELSE v_custo_setup
+  END;
+
+  -- Passo 9: Manuseio (NOVO: por peça ou fixo)
+  DECLARE v_custo_manuseio_total NUMERIC;
+  BEGIN
+    v_custo_manuseio_total := CASE
+      WHEN v_custo_manuseio_por_peca THEN v_custo_manuseio * p_quantidade
+      ELSE v_custo_manuseio
+    END;
+  END;
+
+  -- Passo 10: Markup
+  v_markup_pct := COALESCE(v_markup_pct, 115);
+  DECLARE v_mult_markup NUMERIC := 1.0 + v_markup_pct / 100.0;
+  BEGIN
+    v_setup_total_markup := v_setup_total * v_mult_markup;
+    v_valor_gravacao      := v_preco_base * p_quantidade;
+    v_preco_venda         := GREATEST(v_preco_base * v_mult_markup, v_preco_min_unit);
+    v_total_cobrado       := v_preco_venda * p_quantidade;
+  END;
+
+  -- Passo 11: Aplicar faturamento mínimo (NOVO — usa faturamento_minimo se definido)
+  DECLARE v_fat_min NUMERIC;
+  BEGIN
+    v_fat_min := COALESCE(v_faturamento_min, v_setup_total_markup, 0);
+    v_regra_ativada := 'natural';
+
+    IF v_total_cobrado < v_fat_min AND v_fat_min > 0 THEN
+      -- Pico anterior para referência
+      SELECT INTO v_pico_anterior
+        GREATEST(
+          (SELECT COALESCE(MAX((fn_get_customization_price(
+            p_area_id, f.quantidade_maxima, p_num_cores,
+            p_largura_cm, p_altura_cm, p_num_pontos
+          ))->>'preco_unitario')::numeric, 0)
+          FROM tabela_preco_gravacao_oficial_faixa f
+          WHERE f.tabela_preco_gravacao_id = v_tabela_id
+            AND f.quantidade_maxima < p_quantidade
+            AND f.largura_min IS NULL
+          LIMIT 1), 0);
+      v_total_cobrado := v_fat_min;
+      v_regra_ativada := 'faturamento_minimo';
+    END IF;
+  END;
+
+  -- Retorno final
+  RETURN jsonb_build_object(
+    'success',          true,
+    'tabela',           v_codigo_tabela,
+    'nome_tabela',      v_nome_tabela,
+    'grupo_tecnica',    v_grupo_tecnica,
+    'quantidade',       p_quantidade,
+    'num_cores',        p_num_cores,
+    'preco_unitario',   ROUND(v_preco_venda, 4),
+    'preco_por_unidade',ROUND(v_preco_venda, 4),
+    'valor_gravacao',   ROUND(v_total_cobrado, 2),
+    'setup_total',      ROUND(v_setup_total_markup, 2),
+    'total_cobrado',    ROUND(v_total_cobrado, 2),
+    'faixa',            v_faixa_info,
+    'regra_ativada',    v_regra_ativada,
+    'pico_anterior',    ROUND(COALESCE(v_pico_anterior, 0), 2),
+    'bugfix_version',   '2026-06-23-v2',
+    'detalhes', jsonb_build_object(
+      'is_curved',          v_is_curved,
+      'cobra_por_cor',      v_cobra_por_cor,
+      'max_cores',          v_max_cores,
+      'desconto_2cor',      v_desconto_2cor,
+      'desconto_3cor',      v_desconto_3cor,
+      'desconto_4cor',      v_desconto_4cor,
+      'mult_cor',           v_mult_cor,
+      'cobra_aplicacao',    v_cobra_aplicacao,
+      'cobra_queima_forno', v_cobra_queima,
+      'cobra_termo',        v_cobra_termo
+    ),
+    'markup', jsonb_build_object(
+      'markup_pct',        v_markup_pct,
+      'preco_min_unit',    v_preco_min_unit,
+      'custo_unitario',    ROUND(v_preco_base, 4),
+      'custo_setup_tabela',v_setup_total
+    )
+  );
+END;
+$function$;
+
+-- ACL atual preservada (medida em 2026-12-05): postgres, authenticated e
+-- service_role com EXECUTE; sem PUBLIC e sem anon.
+REVOKE ALL ON FUNCTION public.fn_get_product_customization_options(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fn_get_product_customization_options(uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.fn_get_customization_price(uuid, integer, integer, numeric, numeric, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fn_get_customization_price(uuid, integer, integer, numeric, numeric, integer) TO authenticated, service_role;
+
+-- <<< END 20261205180000_tecnica_a_confirmar_producao.sql <<<
+
+-- >>> BEGIN 20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql >>>
+-- Modelo de gravação por categoria (regras R9.1 e R9.2) + modelo aprovado de Canetas | Metal (item 7 do plano).
+-- Rollback: supabase/rollbacks/20261205190000_rollback.sql
+--
+-- Antes: produto novo sem técnica recebia a cópia das técnicas do produto mais comum da mesma
+-- categoria (fn_apply_print_profiles, cron pipeline-print-profiles). Agora, se a categoria (ou a
+-- categoria-mãe mais próxima) tem modelo aprovado, o produto recebe o modelo; sem modelo, segue a
+-- inferência de antes. Produto que já tem técnica não é tocado.
+-- Primeiro modelo: Canetas | Metal (vale também para Canetas | Metal | Roller, que não tem modelo
+-- próprio): corpo Lado A e Lado B, 5 x 0,7 cm, com Laser Fiber, UV Digital, Tampografia e
+-- Serigrafia (esta até 5 x 1,2 cm). É exatamente o que os 415 produtos ativos já têm hoje
+-- (3.320 linhas em produção, 8 por produto, medido em 05/12/2026). Não muda nenhum produto.
+-- Aprovado pelo dono em 04/12/2026 (02-MODELOS-DE-GRAVACAO.md §2) e no plano em 05/12/2026.
+
+CREATE TABLE public.category_print_areas (
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  category_id    uuid NOT NULL REFERENCES public.categories(id),
+  location_code  text NOT NULL,
+  location_name  text NOT NULL,
+  location_order integer NOT NULL DEFAULT 1,
+  max_width      numeric(6,2) NOT NULL CHECK (max_width > 0),
+  max_height     numeric(6,2) NOT NULL CHECK (max_height > 0),
+  is_curved      boolean NOT NULL DEFAULT false,
+  shape          text NOT NULL DEFAULT 'rectangle',
+  ativo          boolean NOT NULL DEFAULT true,
+  notes          text,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  updated_at     timestamptz NOT NULL DEFAULT now(),
+  deleted_at     timestamptz,
+  CONSTRAINT uq_category_print_areas UNIQUE (category_id, location_code)
+);
+COMMENT ON TABLE public.category_print_areas IS
+  'Modelo de gravação da categoria (R9.1): locais e medida máxima padrão. Categoria-filha sem modelo usa o da mãe (R9.2).';
+
+CREATE TABLE public.category_area_techniques (
+  id                     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  category_print_area_id uuid NOT NULL REFERENCES public.category_print_areas(id),
+  tabela_preco_id        uuid NOT NULL REFERENCES public.tabela_preco_gravacao_oficial(id),
+  technique_order        integer NOT NULL DEFAULT 1,
+  max_width              numeric(6,2) CHECK (max_width IS NULL OR max_width > 0),
+  max_height             numeric(6,2) CHECK (max_height IS NULL OR max_height > 0),
+  ativo                  boolean NOT NULL DEFAULT true,
+  notes                  text,
+  created_at             timestamptz NOT NULL DEFAULT now(),
+  updated_at             timestamptz NOT NULL DEFAULT now(),
+  deleted_at             timestamptz,
+  CONSTRAINT uq_category_area_techniques UNIQUE (category_print_area_id, tabela_preco_id)
+);
+COMMENT ON TABLE public.category_area_techniques IS
+  'Técnicas permitidas em cada local do modelo da categoria. max_width/max_height só quando a técnica tem limite próprio.';
+
+CREATE INDEX idx_fk_category_area_techniques_tabela_preco_id ON public.category_area_techniques (tabela_preco_id);
+
+CREATE TRIGGER trg_category_print_areas_updated_at BEFORE UPDATE ON public.category_print_areas
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+CREATE TRIGGER trg_category_area_techniques_updated_at BEFORE UPDATE ON public.category_area_techniques
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+ALTER TABLE public.category_print_areas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.category_area_techniques ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.category_print_areas, public.category_area_techniques FROM PUBLIC, anon;
+GRANT SELECT, INSERT, UPDATE ON public.category_print_areas, public.category_area_techniques TO authenticated;
+GRANT ALL ON public.category_print_areas, public.category_area_techniques TO service_role;
+
+CREATE POLICY cpa_select_auth ON public.category_print_areas FOR SELECT TO authenticated
+  USING (deleted_at IS NULL);
+CREATE POLICY cpa_admin_insert ON public.category_print_areas FOR INSERT TO authenticated
+  WITH CHECK (public.is_admin_or_above((SELECT auth.uid())));
+CREATE POLICY cpa_admin_update ON public.category_print_areas FOR UPDATE TO authenticated
+  USING (public.is_admin_or_above((SELECT auth.uid())))
+  WITH CHECK (public.is_admin_or_above((SELECT auth.uid())));
+CREATE POLICY cpa_all_service ON public.category_print_areas TO service_role USING (true) WITH CHECK (true);
+
+CREATE POLICY cat_select_auth ON public.category_area_techniques FOR SELECT TO authenticated
+  USING (deleted_at IS NULL);
+CREATE POLICY cat_admin_insert ON public.category_area_techniques FOR INSERT TO authenticated
+  WITH CHECK (public.is_admin_or_above((SELECT auth.uid())));
+CREATE POLICY cat_admin_update ON public.category_area_techniques FOR UPDATE TO authenticated
+  USING (public.is_admin_or_above((SELECT auth.uid())))
+  WITH CHECK (public.is_admin_or_above((SELECT auth.uid())));
+CREATE POLICY cat_all_service ON public.category_area_techniques TO service_role USING (true) WITH CHECK (true);
+
+-- R9.2: a própria categoria ou a mãe mais próxima que tenha modelo ativo.
+CREATE OR REPLACE FUNCTION public.fn_category_print_template_category(p_category_id uuid)
+ RETURNS uuid
+ LANGUAGE sql
+ STABLE
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  WITH RECURSIVE sobe AS (
+    SELECT c.id, c.parent_id, 0 AS nivel FROM public.categories c WHERE c.id = p_category_id
+    UNION ALL
+    SELECT c.id, c.parent_id, s.nivel + 1
+    FROM public.categories c JOIN sobe s ON c.id = s.parent_id
+    WHERE s.nivel < 10
+  )
+  SELECT s.id FROM sobe s
+  WHERE EXISTS (
+    SELECT 1 FROM public.category_print_areas cpa
+    JOIN public.category_area_techniques cat ON cat.category_print_area_id = cpa.id
+    WHERE cpa.category_id = s.id AND cpa.ativo AND cpa.deleted_at IS NULL
+      AND cat.ativo AND cat.deleted_at IS NULL)
+  ORDER BY s.nivel
+  LIMIT 1;
+$function$;
+REVOKE ALL ON FUNCTION public.fn_category_print_template_category(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.fn_category_print_template_category(uuid) TO authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.fn_apply_print_profiles(p_limit integer DEFAULT 200, p_dry_run boolean DEFAULT true)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_applied  integer := 0;
+  v_areas    integer := 0;
+  v_skipped  integer := 0;
+  v_prod     RECORD;
+  v_template uuid;
+  v_conf     numeric;
+  v_n        integer;
+  v_model_cat uuid;
+  v_por_modelo integer := 0;
+BEGIN
+  IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN
+    RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior';
+  END IF;
+
+  FOR v_prod IN
+    SELECT p.id, p.category_id
+    FROM public.products p
+    WHERE p.is_active
+      AND p.category_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM public.print_area_techniques pat WHERE pat.product_id = p.id)
+    ORDER BY p.created_at DESC
+    LIMIT p_limit
+  LOOP
+    -- R9.1/R9.2: categoria (ou categoria-mãe) com modelo aprovado usa o modelo;
+    -- a inferência pelo produto mais comum fica só para quem ainda não tem modelo.
+    v_model_cat := public.fn_category_print_template_category(v_prod.category_id);
+    IF v_model_cat IS NOT NULL THEN
+      IF NOT p_dry_run THEN
+        INSERT INTO public.print_area_techniques
+          (product_id, tabela_preco_id, location_code, location_name, location_order,
+           max_width, max_height, is_curved, shape, technique_order, is_active, notes)
+        SELECT v_prod.id, cat.tabela_preco_id, cpa.location_code, cpa.location_name, cpa.location_order,
+               COALESCE(cat.max_width, cpa.max_width), COALESCE(cat.max_height, cpa.max_height),
+               cpa.is_curved, cpa.shape, cat.technique_order, true,
+               'modelo_categoria v1 (cat='||v_model_cat||')'
+        FROM public.category_print_areas cpa
+        JOIN public.category_area_techniques cat ON cat.category_print_area_id = cpa.id
+        WHERE cpa.category_id = v_model_cat
+          AND cpa.ativo AND cpa.deleted_at IS NULL
+          AND cat.ativo AND cat.deleted_at IS NULL;
+      END IF;
+      v_applied := v_applied + 1;
+      v_por_modelo := v_por_modelo + 1;
+      CONTINUE;
+    END IF;
+
+    -- perfil da categoria: fingerprint modal + produto exemplar (template) + confiança
+    WITH fp AS (
+      SELECT pat.product_id,
+             string_agg(DISTINCT pat.location_code||'|'||pat.tabela_preco_id::text, ';'
+                        ORDER BY pat.location_code||'|'||pat.tabela_preco_id::text) AS f
+      FROM public.print_area_techniques pat
+      JOIN public.products px ON px.id = pat.product_id
+      WHERE px.category_id = v_prod.category_id AND pat.is_active
+      GROUP BY pat.product_id
+    ),
+    modal AS (
+      SELECT f, count(*) AS n_modal, sum(count(*)) OVER () AS n_total
+      FROM fp GROUP BY f ORDER BY count(*) DESC LIMIT 1
+    )
+    SELECT (SELECT fp.product_id FROM fp JOIN modal m ON fp.f = m.f LIMIT 1),
+           m.n_modal::numeric / NULLIF(m.n_total,0), m.n_total::integer
+      INTO v_template, v_conf, v_n
+    FROM modal m;
+
+    IF v_template IS NULL OR v_n IS NULL OR v_n < 3 OR v_conf IS NULL OR v_conf < 0.60 THEN
+      v_skipped := v_skipped + 1;
+      CONTINUE;
+    END IF;
+
+    IF NOT p_dry_run THEN
+      INSERT INTO public.print_area_techniques
+        (product_id, tabela_preco_id, location_code, location_name, location_order,
+         max_width, max_height, is_curved, shape, technique_order, is_active, notes)
+      SELECT v_prod.id, t.tabela_preco_id, t.location_code, t.location_name, t.location_order,
+             t.max_width, t.max_height, t.is_curved, t.shape, t.technique_order, true,
+             'profile_inference v1 (cat='||v_prod.category_id||', conf='||round(v_conf*100)||'%, n='||v_n||')'
+      FROM public.print_area_techniques t
+      WHERE t.product_id = v_template AND t.is_active;
+      GET DIAGNOSTICS v_areas = ROW_COUNT;
+    ELSE
+      SELECT count(*) INTO v_areas FROM public.print_area_techniques t
+      WHERE t.product_id = v_template AND t.is_active;
+    END IF;
+
+    v_applied := v_applied + 1;
+  END LOOP;
+
+  RETURN jsonb_build_object('success', true, 'dry_run', p_dry_run,
+    'produtos_processados', v_applied + v_skipped,
+    'produtos_aplicados', v_applied, 'produtos_pelo_modelo_da_categoria', v_por_modelo,
+    'produtos_sem_perfil_confiavel', v_skipped);
+END;
+$function$;
+
+-- Modelo aprovado de Canetas | Metal. Só semeia onde a categoria existe: o replay do E40
+-- aplica esta migration sobre um banco só com schema, sem categorias.
+INSERT INTO public.category_print_areas (category_id, location_code, location_name, location_order, max_width, max_height, is_curved, shape, notes)
+SELECT v.* FROM (VALUES
+  ('cad28bda-dc4b-4938-b88b-8653ee4e6c1f'::uuid, 'LADO-A', 'Lado A', 1, 5.00, 0.70, false, 'rectangle', 'Modelo aprovado pelo dono em 04/12/2026'),
+  ('cad28bda-dc4b-4938-b88b-8653ee4e6c1f'::uuid, 'LADO-B', 'Lado B', 2, 5.00, 0.70, false, 'rectangle', 'Modelo aprovado pelo dono em 04/12/2026')
+) AS v(category_id, location_code, location_name, location_order, max_width, max_height, is_curved, shape, notes)
+WHERE EXISTS (SELECT 1 FROM public.categories c WHERE c.id = v.category_id);
+
+INSERT INTO public.category_area_techniques (category_print_area_id, tabela_preco_id, technique_order, max_width, max_height)
+SELECT cpa.id, t.id, v.ordem, v.larg, v.alt
+FROM public.category_print_areas cpa
+CROSS JOIN (VALUES ('FIBER-MCN-01', 1, NULL::numeric, NULL::numeric),
+                   ('UVDIG-MCN-01', 2, NULL, NULL),
+                   ('TAMPO-MCN-01', 3, NULL, NULL),
+                   ('SERIUV-MCN-01', 4, 5.00, 1.20)) AS v(codigo, ordem, larg, alt)
+JOIN public.tabela_preco_gravacao_oficial t ON t.codigo_tabela = v.codigo
+WHERE cpa.category_id = 'cad28bda-dc4b-4938-b88b-8653ee4e6c1f';
+
+DO $$
+DECLARE v_n integer; v_div integer;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.categories WHERE id = 'cad28bda-dc4b-4938-b88b-8653ee4e6c1f') THEN
+    RAISE NOTICE 'Sem a categoria Canetas | Metal (banco só com schema): modelo não semeado';
+    RETURN;
+  END IF;
+  SELECT count(*) INTO v_n FROM public.category_area_techniques cat
+  JOIN public.category_print_areas cpa ON cpa.id = cat.category_print_area_id
+  WHERE cpa.category_id = 'cad28bda-dc4b-4938-b88b-8653ee4e6c1f';
+  IF v_n <> 8 THEN
+    RAISE EXCEPTION 'Modelo de Canetas | Metal esperava 8 técnicas (2 locais x 4), achou %', v_n;
+  END IF;
+  IF public.fn_category_print_template_category('e1f58712-64f2-4574-af58-50595b0d258b')
+     IS DISTINCT FROM 'cad28bda-dc4b-4938-b88b-8653ee4e6c1f'::uuid THEN
+    RAISE EXCEPTION 'Canetas | Metal | Roller deveria herdar o modelo de Canetas | Metal';
+  END IF;
+  -- Só informa: produtos ativos cuja gravação difere do modelo (esperado 0 em 05/12/2026).
+  SELECT count(*) INTO v_div FROM (
+    SELECT p.id FROM public.products p
+    WHERE p.is_active AND p.category_id IN ('cad28bda-dc4b-4938-b88b-8653ee4e6c1f','e1f58712-64f2-4574-af58-50595b0d258b')
+      AND (SELECT string_agg(x.k, ';' ORDER BY x.k) FROM (
+             SELECT pat.location_code||'|'||t.codigo_tabela||'|'||pat.max_width||'x'||pat.max_height AS k
+             FROM public.print_area_techniques pat JOIN public.tabela_preco_gravacao_oficial t ON t.id = pat.tabela_preco_id
+            WHERE pat.product_id = p.id AND pat.is_active) x)
+          IS DISTINCT FROM
+          (SELECT string_agg(y.k, ';' ORDER BY y.k) FROM (
+             SELECT cpa.location_code||'|'||t.codigo_tabela||'|'||COALESCE(cat.max_width, cpa.max_width)||'x'||COALESCE(cat.max_height, cpa.max_height) AS k
+             FROM public.category_print_areas cpa JOIN public.category_area_techniques cat ON cat.category_print_area_id = cpa.id
+             JOIN public.tabela_preco_gravacao_oficial t ON t.id = cat.tabela_preco_id
+            WHERE cpa.category_id = 'cad28bda-dc4b-4938-b88b-8653ee4e6c1f') y)
+  ) d;
+  RAISE NOTICE 'Canetas | Metal: % produto(s) ativo(s) com gravação diferente do modelo', v_div;
+END $$;
+
+-- <<< END 20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql <<<
+
 -- >>> BEGIN 20261208120000_fn_products_by_technique.sql >>>
 -- Migration: 20261208120000_fn_products_by_technique
 -- Filtro "Técnicas" do catálogo: IDs de produtos que aceitam as técnicas escolhidas.
@@ -274648,3 +275550,199 @@ END
 $$;
 
 -- <<< END 20261208120000_fn_products_by_technique.sql <<<
+
+-- >>> BEGIN 20261208210000_seed_personalizacao_vision360_grupos_locais.sql >>>
+-- Seed da personalização por grupo de produto — dados reais do Vision360
+-- Fonte: `\\192.168.1.200\Gestão\40 - SISTEMAS\Promo Gifts\04 - Dados\Cadastro de Personalização - Vision360`
+--   · `Cadastro - Local - Personalização.xlsx` (13 categorias, 44 locais)
+-- Medido ao vivo em 2026-12-08 (`doufsxqlfjyuvxuezpln`): `product_groups` 0,
+-- `product_group_components` 0, `product_group_locations` 0,
+-- `product_group_location_techniques` 0, `product_group_members` 0 — a herança de
+-- personalização por grupo (`GroupInheritance.tsx`, `useGroupPersonalization.ts`,
+-- `ProductPersonalizationRules.tsx`) existe inteira no código e não tinha um único dado.
+--
+-- O que esta migration faz (somente INSERT, idempotente, nenhuma linha existente é tocada):
+--   1. 13 grupos = as 13 categorias de produto do cadastro Vision360;
+--   2. um componente "PRODUTO" por grupo (é nele que os locais penduram);
+--   3. 44 locais exatamente como no cadastro (nome e ordem originais);
+--   4. todas as técnicas ativas de `personalization_techniques` em cada local
+--      (o admin desativa o que não se aplica — não existe no Vision360 uma matriz
+--      local × técnica preenchida; a planilha `Técnicas - Produtos` só tem a linha
+--      da camiseta 3017MM e não serve como fonte);
+--   5. membros: todo produto cujo `category_id`/`main_category_id` desça da
+--      categoria-raiz do grupo, com `use_group_rules = true`.
+--
+-- Reversível por `supabase/rollbacks/20261208210000_rollback.sql`.
+
+BEGIN;
+
+INSERT INTO public.product_groups (group_code, group_name, description)
+SELECT v.group_code, v.group_name, v.description
+FROM (VALUES
+  ('camiseta', 'Camiseta', 'Camisetas', 'Camisetas'),
+  ('sacochila', 'Sacochila', 'Sacochila (Mochila Saco)', 'Sacochila (Mochila Saco)'),
+  ('mochila', 'Mochila', 'Mochilas', 'Mochilas'),
+  ('bolsa_termica', 'Bolsa Térmica', 'Bolsas Térmicas', 'Bolsa Térmica'),
+  ('caneca', 'Caneca', 'Canecas', 'Canecas'),
+  ('guarda_chuva', 'Guarda Chuva', 'Guarda Chuva', 'Guarda Chuva'),
+  ('guarda_sol', 'Guarda Sol', 'Guarda Sol', 'Guarda Sol'),
+  ('caderno', 'Caderno', 'Cadernos', 'Caderno'),
+  ('caderneta', 'Caderneta', 'Cadernetas', 'Caderneta'),
+  ('faca', 'Faca', 'Facas', 'Faca'),
+  ('sacola', 'Sacola', 'Sacola | Ecobag', 'Sacola'),
+  ('copo', 'Copo', 'Copos', 'Copo'),
+  ('cordao_cracha', 'Cordão de Crachá', 'Cordão de Crachá', 'Cordão de Crachá')
+) AS v(group_code, group_name, description)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.product_groups g WHERE g.group_code = v.group_code
+);
+
+INSERT INTO public.product_group_components
+  (product_group_id, component_code, component_name, sort_order, is_personalizable)
+SELECT g.id, 'PRODUTO', 'Produto', 0, true
+FROM (VALUES
+  ('camiseta', '65ebab67-60fc-40e3-ad28-360fa9694618'),
+  ('sacochila', '7694a42b-8373-4228-8a65-6e0026b27df4'),
+  ('mochila', 'f285c7c7-f143-4ed8-b33d-6b899d517ee3'),
+  ('bolsa_termica', '0c81e762-50da-44b9-bfb8-93ab0e7c2e92'),
+  ('caneca', '05bfe651-78c7-4a26-8a62-aba0d72ca2af'),
+  ('guarda_chuva', 'b91053cd-c7f9-4e6a-b8ed-ee226071b4d6'),
+  ('guarda_sol', '0a331b2e-2c85-457e-8789-cfe4c2f26b76'),
+  ('caderno', '6cb31750-9fb9-45ab-9b0e-61a613c2cc6b'),
+  ('caderneta', '78467eb5-6bdb-4b2c-ab17-d4b54a422bf1'),
+  ('faca', '3b9ed754-5ec2-4c00-b144-6a28387f5faa'),
+  ('sacola', 'e0000000-0000-0000-0000-000000000000'),
+  ('copo', 'c1f4d633-7fd7-40f5-8fdc-fbc35daac8a2'),
+  ('cordao_cracha', 'b7c5b005-d492-4c58-adbb-7f9c37b0404c')
+) AS v(group_code, category_id)
+JOIN public.product_groups g ON g.group_code = v.group_code
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.product_group_components c
+  WHERE c.product_group_id = g.id AND c.component_code = 'PRODUTO'
+);
+
+INSERT INTO public.product_group_locations
+  (group_component_id, location_code, location_name, sort_order)
+SELECT c.id, v.location_code, v.location_name, v.sort_order
+FROM (VALUES
+  ('camiseta', 'frente', 'Frente', 0),
+  ('camiseta', 'costas', 'Costas', 1),
+  ('camiseta', 'manga_direita', 'Manga Direita', 2),
+  ('camiseta', 'manga_esquerda', 'Manga Esquerda', 3),
+  ('sacochila', 'frente', 'Frente', 0),
+  ('sacochila', 'verso', 'Verso', 1),
+  ('mochila', 'frente', 'Frente', 0),
+  ('mochila', 'bolso', 'Bolso', 1),
+  ('mochila', 'alca_direita', 'Alça Direita', 2),
+  ('mochila', 'alca_esquerda', 'Alça Esquerda', 3),
+  ('mochila', 'topo', 'Topo', 4),
+  ('bolsa_termica', 'frente', 'Frente', 0),
+  ('bolsa_termica', 'verso', 'Verso', 1),
+  ('bolsa_termica', 'topo', 'Topo', 2),
+  ('bolsa_termica', 'lateral_direita', 'Lateral Direita', 3),
+  ('bolsa_termica', 'lateral_esquerda', 'Lateral Esquerda', 4),
+  ('caneca', 'frente', 'Frente', 0),
+  ('caneca', 'verso', 'Verso', 1),
+  ('caneca', '360', '360º', 2),
+  ('guarda_chuva', 'gomo_1', 'Gomo 1', 0),
+  ('guarda_chuva', 'gomo_2', 'Gomo 2', 1),
+  ('guarda_chuva', 'gomo_3', 'Gomo 3', 2),
+  ('guarda_chuva', 'gomo_4', 'Gomo 4', 3),
+  ('guarda_chuva', 'fita', 'Fita', 4),
+  ('guarda_sol', 'gomo_1', 'Gomo 1', 0),
+  ('guarda_sol', 'gomo_2', 'Gomo 2', 1),
+  ('guarda_sol', 'gomo_3', 'Gomo 3', 2),
+  ('guarda_sol', 'gomo_4', 'Gomo 4', 3),
+  ('guarda_sol', 'fita', 'Fita', 4),
+  ('caderno', 'frente', 'Frente', 0),
+  ('caderno', 'verso', 'Verso', 1),
+  ('caderneta', 'frente', 'Frente', 0),
+  ('caderneta', 'verso', 'Verso', 1),
+  ('faca', 'lamina_frente', 'Lâmina - Frente', 0),
+  ('faca', 'lamina_verso', 'Lâmina - Verso', 1),
+  ('faca', 'cabo_frente', 'Cabo - Frente', 2),
+  ('faca', 'cabo_verso', 'Cabo - Verso', 3),
+  ('sacola', 'lado_a', 'Lado A', 0),
+  ('sacola', 'lado_b', 'Lado B', 1),
+  ('copo', 'lado_a', 'Lado A', 0),
+  ('copo', 'lado_b', 'Lado B', 1),
+  ('copo', '360', '360º', 2),
+  ('cordao_cracha', 'frente', 'Frente', 0),
+  ('cordao_cracha', 'verso', 'Verso', 1)
+) AS v(group_code, location_code, location_name, sort_order)
+JOIN public.product_groups g ON g.group_code = v.group_code
+JOIN public.product_group_components c
+  ON c.product_group_id = g.id AND c.component_code = 'PRODUTO'
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.product_group_locations l
+  WHERE l.group_component_id = c.id AND l.location_code = v.location_code
+);
+
+INSERT INTO public.product_group_location_techniques
+  (group_location_id, technique_id, is_active, is_default)
+SELECT l.id, t.id, true, false
+FROM public.product_group_locations l
+JOIN public.product_group_components c ON c.id = l.group_component_id
+JOIN public.product_groups g ON g.id = c.product_group_id
+CROSS JOIN public.personalization_techniques t
+WHERE g.group_code IN (
+  SELECT v.group_code FROM (VALUES
+  ('camiseta', '65ebab67-60fc-40e3-ad28-360fa9694618'),
+  ('sacochila', '7694a42b-8373-4228-8a65-6e0026b27df4'),
+  ('mochila', 'f285c7c7-f143-4ed8-b33d-6b899d517ee3'),
+  ('bolsa_termica', '0c81e762-50da-44b9-bfb8-93ab0e7c2e92'),
+  ('caneca', '05bfe651-78c7-4a26-8a62-aba0d72ca2af'),
+  ('guarda_chuva', 'b91053cd-c7f9-4e6a-b8ed-ee226071b4d6'),
+  ('guarda_sol', '0a331b2e-2c85-457e-8789-cfe4c2f26b76'),
+  ('caderno', '6cb31750-9fb9-45ab-9b0e-61a613c2cc6b'),
+  ('caderneta', '78467eb5-6bdb-4b2c-ab17-d4b54a422bf1'),
+  ('faca', '3b9ed754-5ec2-4c00-b144-6a28387f5faa'),
+  ('sacola', 'e0000000-0000-0000-0000-000000000000'),
+  ('copo', 'c1f4d633-7fd7-40f5-8fdc-fbc35daac8a2'),
+  ('cordao_cracha', 'b7c5b005-d492-4c58-adbb-7f9c37b0404c')
+) AS v(group_code, category_id)
+)
+  AND t.is_active
+  AND NOT EXISTS (
+    SELECT 1 FROM public.product_group_location_techniques lt
+    WHERE lt.group_location_id = l.id AND lt.technique_id = t.id
+  );
+
+WITH RECURSIVE raizes(group_code, category_id) AS (
+  SELECT v.group_code, v.category_id::uuid
+  FROM (VALUES
+  ('camiseta', '65ebab67-60fc-40e3-ad28-360fa9694618'),
+  ('sacochila', '7694a42b-8373-4228-8a65-6e0026b27df4'),
+  ('mochila', 'f285c7c7-f143-4ed8-b33d-6b899d517ee3'),
+  ('bolsa_termica', '0c81e762-50da-44b9-bfb8-93ab0e7c2e92'),
+  ('caneca', '05bfe651-78c7-4a26-8a62-aba0d72ca2af'),
+  ('guarda_chuva', 'b91053cd-c7f9-4e6a-b8ed-ee226071b4d6'),
+  ('guarda_sol', '0a331b2e-2c85-457e-8789-cfe4c2f26b76'),
+  ('caderno', '6cb31750-9fb9-45ab-9b0e-61a613c2cc6b'),
+  ('caderneta', '78467eb5-6bdb-4b2c-ab17-d4b54a422bf1'),
+  ('faca', '3b9ed754-5ec2-4c00-b144-6a28387f5faa'),
+  ('sacola', 'e0000000-0000-0000-0000-000000000000'),
+  ('copo', 'c1f4d633-7fd7-40f5-8fdc-fbc35daac8a2'),
+  ('cordao_cracha', 'b7c5b005-d492-4c58-adbb-7f9c37b0404c')
+) AS v(group_code, category_id)
+),
+arvore(group_code, category_id) AS (
+  SELECT group_code, category_id FROM raizes
+  UNION
+  SELECT a.group_code, c.id
+  FROM arvore a
+  JOIN public.categories c ON c.parent_id = a.category_id
+)
+INSERT INTO public.product_group_members (product_group_id, product_id, use_group_rules)
+SELECT DISTINCT g.id, p.id::text, true
+FROM arvore a
+JOIN public.product_groups g ON g.group_code = a.group_code
+JOIN public.products p ON p.category_id = a.category_id OR p.main_category_id = a.category_id
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.product_group_members m
+  WHERE m.product_group_id = g.id AND m.product_id = p.id::text
+);
+
+COMMIT;
+
+-- <<< END 20261208210000_seed_personalizacao_vision360_grupos_locais.sql <<<
