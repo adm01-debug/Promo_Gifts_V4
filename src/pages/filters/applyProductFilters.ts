@@ -52,6 +52,16 @@ export interface ProductFilterContext {
   metadataFilteredProductIds?: Set<string>;
   isLoadingMetadataFilter?: boolean;
   metadataFilterError?: unknown;
+  /**
+   * Técnicas server-side (useProductsByTechnique → fn_products_by_technique).
+   * Quando `hasTechniqueFilter` é true, usa o Set de product IDs em vez do bloco
+   * legado por `metadata.techniques` (nunca preenchido no catálogo leve).
+   * Opcional para retrocompatibilidade: sem ele, cai no comportamento legado.
+   */
+  hasTechniqueFilter?: boolean;
+  techniqueFilteredProductIds?: Set<string>;
+  isLoadingTechniqueFilter?: boolean;
+  techniqueFilterError?: unknown;
   promoSalesMap?: Map<string, number>;
   supplierSalesMap?: Map<string, SupplierSalesEntry>;
   promoSales90dMap?: Map<string, number>;
@@ -87,6 +97,10 @@ export function applyProductFilters(
     metadataFilteredProductIds,
     isLoadingMetadataFilter,
     metadataFilterError,
+    hasTechniqueFilter,
+    techniqueFilteredProductIds,
+    isLoadingTechniqueFilter,
+    techniqueFilterError,
     promoSalesMap,
     supplierSalesMap,
     promoSales90dMap,
@@ -313,8 +327,17 @@ export function applyProductFilters(
       );
     });
   }
-  // BUG-SF-01 / FIX-20: techniques só filtra quando há dados de técnica no produto.
-  if (techniquesDataAvailable && filters.techniques?.length) {
+  // Técnicas server-side: Set de fn_products_by_technique. Erro da RPC preserva a
+  // grade (mesmo guard FIX-21/22 de cor/material).
+  if (filters.techniques?.length && hasTechniqueFilter && techniqueFilteredProductIds) {
+    if (techniqueFilteredProductIds.size > 0) {
+      result = result.filter((p) => techniqueFilteredProductIds.has(p.id));
+    } else if (!isLoadingTechniqueFilter && !techniqueFilterError) {
+      result = [];
+    }
+  } else if (techniquesDataAvailable && filters.techniques?.length) {
+    // BUG-SF-01 / FIX-20 (legado, sem o Set server-side): techniques só filtra
+    // quando há dados de técnica no produto.
     const techSet = new Set(filters.techniques.map((t) => t.toLowerCase()));
     result = result.filter((product) => {
       const metaTechs: string[] = (product.metadata?.techniques as string[]) ?? [];

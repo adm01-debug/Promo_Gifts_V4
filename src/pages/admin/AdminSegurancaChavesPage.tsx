@@ -9,6 +9,7 @@ import { StepUpAttemptsPanel } from '@/components/admin/security/keys/audit/Step
 import { AutoRevocationsPanel } from '@/components/admin/security/keys/audit/AutoRevocationsPanel';
 import { FullOpDiagnosticsPanel } from '@/components/admin/security/keys/diagnostics/FullOpDiagnosticsPanel';
 import { RlsAuditPanel } from '@/components/admin/security/RlsAuditPanel';
+import { CorsAuditPanel } from '@/components/admin/security/CorsAuditPanel';
 
 export default function AdminSegurancaChavesPage() {
   return (
@@ -52,6 +53,7 @@ export default function AdminSegurancaChavesPage() {
             <TabsTrigger value="auto-revoke">Auto-revogações</TabsTrigger>
             <TabsTrigger value="diagnostics">Diagnóstico</TabsTrigger>
             <TabsTrigger value="rls-audit">Auditoria RLS</TabsTrigger>
+            <TabsTrigger value="cors-audit">Auditoria CORS</TabsTrigger>
           </TabsList>
           <TabsContent value="keys" className="m-0">
             <McpKeysList />
@@ -70,6 +72,9 @@ export default function AdminSegurancaChavesPage() {
           </TabsContent>
           <TabsContent value="rls-audit" className="m-0">
             <RlsAuditPanel />
+          </TabsContent>
+          <TabsContent value="cors-audit" className="m-0">
+            <CorsAuditPanel />
           </TabsContent>
         </Tabs>
       </div>

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { StockDashboard } from '@/components/inventory/StockDashboard';
 import { StockHeroRiskBanner } from '@/components/inventory/StockHeroRiskBanner';
+import { InventoryHealthPanel } from '@/components/inventory/InventoryHealthPanel';
 import { StockSavedViewsMenu } from '@/components/inventory/StockSavedViewsMenu';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -79,6 +80,9 @@ export default function StockDashboardPage() {
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
         {/* Onda 1+3: Hero + forecast strip */}
         <StockHeroRiskBanner activeLevel={emaActiveLevel} onLevelClick={handleLevelClick} />
+
+        {/* Saude do inventario (RPC get_inventory_health, base inteira) */}
+        <InventoryHealthPanel />
 
         {/* Dashboard existente */}
         <StockDashboard />

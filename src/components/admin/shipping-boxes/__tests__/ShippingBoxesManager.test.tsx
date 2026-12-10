@@ -451,8 +451,11 @@ describe('aba Caixas de transporte em /admin/cadastros', () => {
       'Caixas de transporte',
       'Categorias',
       'Ramos de atividade',
+      'Classificação',
       'Personalização',
       'Badges',
+      'Qualidade',
+      'Busca por foto',
     ]);
     expect(await screen.findByTestId('admin-row-box-p')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Caixas de transporte' })).toBeInTheDocument();
