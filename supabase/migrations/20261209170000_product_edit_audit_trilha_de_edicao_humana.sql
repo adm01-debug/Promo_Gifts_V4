@@ -101,7 +101,10 @@ CREATE OR REPLACE FUNCTION public.fn_products_capture_manual_edits()
  SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
-  v_src text := NULLIF(btrim(current_setting('app.write_source', true)), '');
+  -- GUARD (fix_version=2026-12-10_write_source_pela_pilha): origem = app.write_source ou, se vazio, a função automática
+  -- mapeada na pilha de chamadas (public.fn_write_source_efetiva, da 20261209160000). Sem isso as rotinas automáticas
+  -- (estoque, imagem, derivados), que não chamam set_config, voltariam a travar campo. ANTI-REGRESSÃO: NÃO REMOVER.
+  v_src text := public.fn_write_source_efetiva();
   v_uid uuid := auth.uid();
   -- GUARD (fix_version=2026-12-09_write_source_origens): origens automáticas conhecidas. Mesma lista da 20261209160000.
   -- ANTI-REGRESSÃO: NÃO REMOVER.
