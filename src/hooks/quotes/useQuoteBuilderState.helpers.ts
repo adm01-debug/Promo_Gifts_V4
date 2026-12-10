@@ -535,6 +535,7 @@ export interface LoadedQuoteSetters {
   setDeliveryMode: (v: 'data' | 'prazo') => void;
   setDeliveryDate: (v: Date) => void;
   setDeliveryTime: (v: string) => void;
+  setEstimatedDeliveryDays: (v: number | null) => void;
   setItems: (v: QuoteItem[]) => void;
   baselineUpdatedAtRef: MutableRefObject<string | null>;
   quoteVersionRef: MutableRefObject<number | null>;
@@ -606,6 +607,9 @@ export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
     }
     s.setDeliveryTime(quote.delivery_time);
   }
+  // Prazo de produção calculado/ajustado no orçamento (dias úteis).
+  const prazo = quote.estimated_delivery_days;
+  if (prazo !== null && prazo !== undefined) s.setEstimatedDeliveryDays(prazo);
   if (quote.items) s.setItems(quote.items);
   // Salva baseline para detecção de conflito
   s.baselineUpdatedAtRef.current = quote.updated_at ?? null;

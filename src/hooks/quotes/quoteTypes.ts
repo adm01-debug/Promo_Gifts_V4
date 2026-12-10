@@ -102,6 +102,8 @@ export interface Quote {
   freight_mix_mode?: string | null;
   /** true = o bloco de volumes aparece para o cliente no PDF/proposta. */
   show_freight_plan_to_client?: boolean;
+  /** Prazo de produção em dias úteis: calculado pelo card "Prazo de produção" ou ajustado pelo vendedor. */
+  estimated_delivery_days?: number | null;
   /** Margem de negociação interna 0–50% (default 0). Infla o subtotal apresentado para criar margem psicológica de desconto. NUNCA exposto ao cliente. */
   negotiation_markup_percent?: number;
   /** Subtotal real (sem markup). Calculado pelo trigger; somente leitura. */

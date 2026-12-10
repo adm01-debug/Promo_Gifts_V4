@@ -105,6 +105,7 @@ export function useQuoteBuilderState() {
     updateItemPrice,
     removeItem,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     confirmItemPrice,
   } = useQuoteItems();
 
@@ -116,6 +117,7 @@ export function useQuoteBuilderState() {
   const [deliveryTime, setDeliveryTime] = useState('');
   const [deliveryMode, setDeliveryMode] = useState<'data' | 'prazo'>('prazo');
   const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
+  const [estimatedDeliveryDays, setEstimatedDeliveryDays] = useState<number | null>(null);
   const [shippingType, setShippingType] = useState('');
   const [shippingCost, setShippingCost] = useState(0);
   const freightPlan = useFreightPlanOptions();
@@ -359,6 +361,7 @@ export function useQuoteBuilderState() {
             setDeliveryMode,
             setDeliveryDate,
             setDeliveryTime,
+            setEstimatedDeliveryDays,
             setItems,
             baselineUpdatedAtRef,
             quoteVersionRef,
@@ -734,9 +737,7 @@ export function useQuoteBuilderState() {
 
         // BUG-Q FIX: require validUntil for non-draft saves (empty was silently ignored)
         // BUG-015 FIX: Block sending with past validity date
-        // FIX-C04: usar T23:59:59 (hora local) para não bloquear no mesmo dia da validade.
-        // new Date('yyyy-MM-dd') = midnight UTC = 21h BRT do dia anterior — causava
-        // bloqueio indevido quando o usuário tentava enviar no próprio dia da validade.
+        // FIX-C04: T23:59:59 local — new Date('yyyy-MM-dd') é midnight UTC (21h BRT do dia anterior) e bloqueava o envio no próprio dia.
         if (status !== 'draft') {
           if (!validUntil) {
             toast.error('Informe a data de validade da proposta antes de finalizar.');
@@ -791,6 +792,7 @@ export function useQuoteBuilderState() {
           payment_method: paymentMethod || undefined,
           payment_terms: paymentTerms || undefined,
           delivery_time: deliveryTime || undefined,
+          estimated_delivery_days: estimatedDeliveryDays ?? null,
           shipping_type: shippingType || undefined,
           shipping_cost: shippingType === 'fob_pre' ? shippingCost || 0 : 0,
           freight_plan: freightPlanValue ? toStoredFreightPlan(freightPlanValue) : null,
@@ -873,6 +875,7 @@ export function useQuoteBuilderState() {
       isDraftValid,
       isFormValid,
       validationErrors,
+      estimatedDeliveryDays,
       clientId,
       contactId,
       contactInfo,
@@ -1006,6 +1009,8 @@ export function useQuoteBuilderState() {
     setDeliveryTime,
     deliveryMode,
     handleDeliveryModeChange,
+    estimatedDeliveryDays,
+    setEstimatedDeliveryDays,
     deliveryDate,
     handleDeliveryDateChange,
     shippingType,
@@ -1050,6 +1055,7 @@ export function useQuoteBuilderState() {
     calculateItemTotal,
     toggleExpanded,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     handleProductClick,
     addProductWithColor,
     updateItemQuantity,
