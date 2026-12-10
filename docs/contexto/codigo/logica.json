@@ -720,7 +720,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 430,
+   "usado_por": 431,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -766,6 +766,7 @@
     "hooks/simulation",
     "hooks/simulator",
     "hooks/stock",
+    "hooks/storage",
     "hooks/ui",
     "hooks/voice",
     "integrations/lovable",
@@ -6027,7 +6028,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 318,
+   "usado_por": 319,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -6075,6 +6076,7 @@
     "hooks/simulation",
     "hooks/simulator",
     "hooks/stock",
+    "hooks/storage",
     "hooks/tecnicas",
     "hooks/ui",
     "hooks/voice",
@@ -9465,7 +9467,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 665,
+   "usado_por": 666,
    "usado_por_modulos": [
     "components",
     "components/admin",

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `25cde39148` · branch `main` · 2026-12-10 11:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01d84c4f6e` · branch `main` · 2026-12-10 11:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -648,7 +648,7 @@
 | rls | `product_commemorative_dates`: RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts` |
 | rls | `product_materials`: RLS ligado sem nenhuma política → só service_role acessa |  |
 | rls | `product_price_freshness_overrides`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useProductFreshnessOverride.ts`<br>`src/hooks/products/useProductFreshnessOverride.ts` |
-| … +169 linhas — lista completa em `context.json` | | |
+| … +170 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

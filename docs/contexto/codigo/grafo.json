@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3061,
- "arestas": 12093,
+ "nos": 3064,
+ "arestas": 12102,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 671
+   "importado_por": 672
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 483
+   "importado_por": 484
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 333
+   "importado_por": 334
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
@@ -624,7 +624,7 @@
   {
    "modulo": "lib",
    "depende_de": 21,
-   "importado_por": 111
+   "importado_por": 112
   },
   {
    "modulo": "contexts",
@@ -639,7 +639,7 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 3,
-   "importado_por": 73
+   "importado_por": 74
   },
   {
    "modulo": "hooks/products",
@@ -658,12 +658,12 @@
   },
   {
    "modulo": "components/products",
-   "depende_de": 32,
+   "depende_de": 33,
    "importado_por": 17
   },
   {
    "modulo": "components/admin",
-   "depende_de": 38,
+   "depende_de": 39,
    "importado_por": 8
   },
   {

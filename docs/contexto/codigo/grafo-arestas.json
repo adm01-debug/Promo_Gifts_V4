@@ -2200,6 +2200,7 @@
   "src/components/admin/ImageUploadButton.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/tooltip.tsx",
+   "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/edge/safeInvokeCall.ts",
    "src/lib/logger.ts",
@@ -7027,6 +7028,7 @@
   ],
   "src/components/kit-builder/PersonalizationConfig.tsx": [
    "src/components/admin/ImageUploadButton.tsx",
+   "src/components/kit-builder/SavedArtworkThumbnail.tsx",
    "src/components/kit-builder/SwapItemBanner.tsx",
    "src/components/kit-builder/kitMockupDimensions.ts",
    "src/components/mockup/MockupSwitchNotice.tsx",
@@ -7043,10 +7045,15 @@
    "src/hooks/mockup/mockupGenerationService.ts",
    "src/hooks/products/index.ts",
    "src/hooks/simulation/index.ts",
+   "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
    "src/lib/kit-builder/index.ts",
    "src/lib/security/sanitize-error.ts",
    "src/lib/utils.ts",
    "src/types/customization.ts"
+  ],
+  "src/components/kit-builder/SavedArtworkThumbnail.tsx": [
+   "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
+   "src/lib/utils.ts"
   ],
   "src/components/kit-builder/SelectedItemsBadges.tsx": [
    "src/components/kit-builder/VariantSelector.tsx",
@@ -8266,6 +8273,9 @@
    "src/components/ui/tooltip.tsx",
    "src/lib/utils.ts"
   ],
+  "src/components/products/LocationAreaImage.tsx": [
+   "src/hooks/storage/useSignedPersonalizationImageUrl.ts"
+  ],
   "src/components/products/NoveltyBadge.tsx": [
    "src/components/products/ProductStatusBadge.tsx"
   ],
@@ -8498,6 +8508,7 @@
    "src/utils/undoToast.tsx"
   ],
   "src/components/products/ProductPersonalizationRules.tsx": [
+   "src/components/products/LocationAreaImage.tsx",
    "src/components/ui/accordion.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12394,6 +12405,10 @@
   ],
   "src/hooks/stock/useWhatIfScenario.ts": [
    "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/storage/useSignedPersonalizationImageUrl.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/system/useKillSwitchNotice.ts": [
    "src/lib/external-db/kill-switch-client.ts",

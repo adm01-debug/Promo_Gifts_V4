@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1323,
+ "total": 1325,
  "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -4033,9 +4033,11 @@
     "ImageUploadButton"
    ],
    "export_default": null,
-   "linhas": 199,
+   "linhas": 205,
    "dominio": "components/admin",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useSignedPersonalizationImageUrl"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 4,
@@ -11201,13 +11203,30 @@
     "PersonalizationConfig"
    ],
    "export_default": null,
-   "linhas": 1400,
+   "linhas": 1395,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useCustomizationPriceReactive",
     "useKitComponentPrintAreas",
     "useMockupKillSwitch",
-    "useProductCustomizationOptions"
+    "useProductCustomizationOptions",
+    "useSignedPersonalizationImageUrl"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/kit-builder/SavedArtworkThumbnail.tsx",
+   "exports": [
+    "SavedArtworkThumbnail"
+   ],
+   "export_default": null,
+   "linhas": 31,
+   "dominio": "components/kit-builder",
+   "hooks_locais": [
+    "useSignedPersonalizationImageUrl"
    ],
    "tabelas": [],
    "edges": [],
@@ -13768,6 +13787,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/products/LocationAreaImage.tsx",
+   "exports": [
+    "LocationAreaImage"
+   ],
+   "export_default": null,
+   "linhas": 21,
+   "dominio": "components/products",
+   "hooks_locais": [
+    "useSignedPersonalizationImageUrl"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/products/NoveltyBadge.tsx",
    "exports": [
     "NoveltyBadge",
@@ -14135,7 +14170,7 @@
     "ProductPersonalizationRules"
    ],
    "export_default": null,
-   "linhas": 510,
+   "linhas": 501,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [

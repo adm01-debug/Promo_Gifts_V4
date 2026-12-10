@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2822,
+ "total": 2823,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2044
+  "unit": 2045
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 859
+   "arquivos": 860
   },
   {
    "padrao": "e2e/",
@@ -9971,6 +9971,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+   "tipo": "unit",
+   "linhas": 23,
+   "testa": [
+    "src/hooks/storage/useSignedPersonalizationImageUrl.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/system/__tests__/useKillSwitchNotice.test.tsx",
    "tipo": "unit",
    "linhas": 84,
@@ -15540,7 +15549,7 @@
   {
    "arquivo": "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx",
    "tipo": "unit",
-   "linhas": 312,
+   "linhas": 322,
    "testa": [
     "src/components/kit-builder/PersonalizationConfig.tsx",
     "src/lib/kit-builder/index.ts"
@@ -24886,6 +24895,7 @@
   "src/hooks/stock/useEmaRiskSummary.ts": 1,
   "src/hooks/stock/useInventoryHealth.ts": 2,
   "src/hooks/stock/useRuptureAlerts.ts": 3,
+  "src/hooks/storage/useSignedPersonalizationImageUrl.ts": 1,
   "src/hooks/system/useKillSwitchNotice.ts": 1,
   "src/hooks/tecnicas/useTecnicasList.ts": 2,
   "src/hooks/ui/index.ts": 1,

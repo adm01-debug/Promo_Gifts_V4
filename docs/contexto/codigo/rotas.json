@@ -3239,6 +3239,7 @@
     "useSensors",
     "useShippingBoxMutations",
     "useShippingBoxes",
+    "useSignedPersonalizationImageUrl",
     "useSimilarProducts",
     "useSimulation",
     "useSimulatorPreferences",
@@ -3575,6 +3576,7 @@
     "useSellerCarts",
     "useShippingBoxMutations",
     "useShippingBoxes",
+    "useSignedPersonalizationImageUrl",
     "useSimilarProducts",
     "useSimulation",
     "useSimulatorPreferences",
@@ -3747,7 +3749,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 613
+   "arquivos_puxados": 614
   },
   {
    "protegida": true,
@@ -33728,6 +33730,7 @@
     "useSellerCartContext",
     "useSellerCartContextSafe",
     "useSellerCarts",
+    "useSignedPersonalizationImageUrl",
     "useSimilarProducts",
     "useSimulation",
     "useSimulatorPreferences",
@@ -34040,6 +34043,7 @@
     "useSellerCartContext",
     "useSellerCartContextSafe",
     "useSellerCarts",
+    "useSignedPersonalizationImageUrl",
     "useSimilarProducts",
     "useSimulation",
     "useSimulatorPreferences",
@@ -34204,7 +34208,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 544
+   "arquivos_puxados": 546
   },
   {
    "protegida": false,

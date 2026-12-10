@@ -3102,7 +3102,7 @@
    "nome": "secure-upload",
    "entrada": "supabase/functions/secure-upload/index.ts",
    "arquivos": 1,
-   "linhas": 405,
+   "linhas": 406,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

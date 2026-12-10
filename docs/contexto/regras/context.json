@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "25cde3914860e807dd61e1dabe438540fb88bd12",
+  "sha": "01d84c4f6ea3149c1d6ee70c55ed3e3f825b05bc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-10 11:35 UTC",
-  "files_total": 11668,
-  "code_files": 9555,
-  "code_lines": 1355818
+  "generated_at": "2026-12-10 11:38 UTC",
+  "files_total": 11672,
+  "code_files": 9559,
+  "code_lines": 1355941
  },
  "version": "1.3.2",
- "facts_hash": "722e03494b015575",
+ "facts_hash": "b2aa89561100f393",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3673,
-   ".ts": 3284,
-   ".tsx": 2107,
+   ".ts": 3286,
+   ".tsx": 2109,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -150401,7 +150401,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 301
+    "deps_count": 303
    },
    {
     "path": "",
@@ -150492,7 +150492,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 303
+    "deps_count": 304
    },
    {
     "path": "",
@@ -151193,7 +151193,7 @@
      "get_promo_sales_ranking",
      "restore_seller_cart"
     ],
-    "deps_count": 201
+    "deps_count": 202
    },
    {
     "path": "",
@@ -151246,7 +151246,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 188
+    "deps_count": 190
    },
    {
     "path": "",
@@ -157829,7 +157829,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1825,
+  "components_count": 1827,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -161196,6 +161196,10 @@
     "file": "src/hooks/stock/useWhatIfScenario.ts"
    },
    {
+    "name": "useSignedPersonalizationImageUrl",
+    "file": "src/hooks/storage/useSignedPersonalizationImageUrl.ts"
+   },
+   {
     "name": "useKillSwitchNotice",
     "file": "src/hooks/system/useKillSwitchNotice.ts"
    },
@@ -162710,8 +162714,8 @@
   },
   {
    "module": "src/components",
-   "files": 1545,
-   "lines": 300394,
+   "files": 1547,
+   "lines": 300438,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -163074,8 +163078,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 554,
-   "lines": 99346,
+   "files": 556,
+   "lines": 99414,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -164348,7 +164352,7 @@
   {
    "module": "supabase/functions",
    "files": 283,
-   "lines": 53360,
+   "lines": 53361,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -164869,7 +164873,7 @@
   {
    "module": "tests",
    "files": 1132,
-   "lines": 182191,
+   "lines": 182201,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -171519,6 +171523,10 @@
     "count": 5
    },
    {
+    "file": "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
+    "count": 1
+   },
+   {
     "file": "src/integrations/supabase/gold.ts",
     "count": 1
    },
@@ -171568,7 +171576,7 @@
    },
    {
     "file": "supabase/functions/secure-upload/index.ts",
-    "count": 2
+    "count": 1
    },
    {
     "file": "supabase/functions/sync-external-db/index.ts",
@@ -214655,6 +214663,11 @@
     "file": "src/hooks/stock/useStockVelocity.ts",
     "name": "STOCK_VELOCITY_LIMIT",
     "value": "500"
+   },
+   {
+    "file": "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
+    "name": "BUCKET",
+    "value": "'personalization-images'"
    },
    {
     "file": "src/hooks/ui/use-mobile.tsx",
@@ -268354,6 +268367,22 @@
    {
     "file": "src/hooks/stock/__tests__/useRuptureAlerts.test.tsx",
     "name": "lista vazia em caso de erro, sem crash"
+   },
+   {
+    "file": "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+    "name": "extractPersonalizationImagePath"
+   },
+   {
+    "file": "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+    "name": "extrai o path de uma URL pública legada (formato morto, bucket é privado)"
+   },
+   {
+    "file": "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+    "name": "devolve o valor como está quando já é um path puro (uploads pós-fix)"
+   },
+   {
+    "file": "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+    "name": "não confunde outra URL pública (bucket diferente) com o path desta"
    },
    {
     "file": "src/hooks/system/__tests__/useKillSwitchNotice.test.tsx",
@@ -440539,6 +440568,13 @@
     "kind": "dinâmico",
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
+     "src/hooks/storage/useSignedPersonalizationImageUrl.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
      "src/integrations/supabase/gold.ts"
     ]
    },
@@ -440621,7 +440657,7 @@
    },
    {
     "kind": "dinâmico",
-    "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/secure-upload/index.ts"
     ]
@@ -471278,7 +471314,7 @@
   },
   "src/components/admin/ImageUploadButton.tsx": {
    "path": "src/components/admin/ImageUploadButton.tsx",
-   "lines": 199,
+   "lines": 205,
    "exports": [
     "function ImageUploadButton"
    ],
@@ -486099,7 +486135,7 @@
   },
   "src/components/kit-builder/PersonalizationConfig.tsx": {
    "path": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "lines": 1400,
+   "lines": 1395,
    "exports": [
     "function reconcilePersonalizationForArea",
     "interface FlatTechnique",
@@ -486135,6 +486171,13 @@
     "Dimensões — somente se técnica usa dimensão */}"
    ],
    "doc": "Personalization Config Configuração de personalização para caixa e itens Integrado com técnicas reais do banco externo via useProductCustomizationOptions"
+  },
+  "src/components/kit-builder/SavedArtworkThumbnail.tsx": {
+   "path": "src/components/kit-builder/SavedArtworkThumbnail.tsx",
+   "lines": 31,
+   "exports": [
+    "function SavedArtworkThumbnail"
+   ]
   },
   "src/components/kit-builder/SelectedItemsBadges.tsx": {
    "path": "src/components/kit-builder/SelectedItemsBadges.tsx",
@@ -490928,6 +490971,13 @@
     "const LayoutPopover"
    ]
   },
+  "src/components/products/LocationAreaImage.tsx": {
+   "path": "src/components/products/LocationAreaImage.tsx",
+   "lines": 21,
+   "exports": [
+    "function LocationAreaImage"
+   ]
+  },
   "src/components/products/NoveltyBadge.tsx": {
    "path": "src/components/products/NoveltyBadge.tsx",
    "lines": 62,
@@ -491415,7 +491465,7 @@
   },
   "src/components/products/ProductPersonalizationRules.tsx": {
    "path": "src/components/products/ProductPersonalizationRules.tsx",
-   "lines": 510,
+   "lines": 501,
    "exports": [
     "function ProductPersonalizationRules"
    ],
@@ -514209,6 +514259,35 @@
     "não dispara query quando feature flag está desligada",
     "dedupe por variant_id mantendo a menor cobertura (cenário 2 preferidos)",
     "lista vazia em caso de erro, sem crash"
+   ]
+  },
+  "src/hooks/storage/useSignedPersonalizationImageUrl.ts": {
+   "path": "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
+   "lines": 45,
+   "exports": [
+    "function extractPersonalizationImagePath",
+    "function useSignedPersonalizationImageUrl"
+   ],
+   "dyn_from": 1,
+   "params": [
+    {
+     "name": "BUCKET",
+     "value": "'personalization-images'"
+    }
+   ],
+   "hooks": [
+    "useSignedPersonalizationImageUrl"
+   ]
+  },
+  "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts": {
+   "path": "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+   "lines": 23,
+   "is_test": true,
+   "tests": [
+    "extractPersonalizationImagePath",
+    "extrai o path de uma URL pública legada (formato morto, bucket é privado)",
+    "devolve o valor como está quando já é um path puro (uploads pós-fix)",
+    "não confunde outra URL pública (bucket diferente) com o path desta"
    ]
   },
   "src/hooks/system/useKillSwitchNotice.ts": {
@@ -552949,14 +553028,14 @@
   },
   "supabase/functions/secure-upload/index.ts": {
    "path": "supabase/functions/secure-upload/index.ts",
-   "lines": 405,
+   "lines": 406,
    "tables": [
     {
      "table": "file_scan_logs",
      "op": "insert"
     }
    ],
-   "dyn_from": 2,
+   "dyn_from": 1,
    "external_urls": [
     "https://www.virustotal.com/api/v3/files/…"
    ],
@@ -574861,7 +574940,7 @@
   },
   "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx": {
    "path": "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx",
-   "lines": 312,
+   "lines": 322,
    "is_test": true,
    "rule_comments": [
     "com locations presentes, o hook deve ser chamado com productId=null (query"
@@ -596634,10 +596713,27 @@
   }
  },
  "git": {
-  "sha": "25cde3914860e807dd61e1dabe438540fb88bd12",
+  "sha": "01d84c4f6ea3149c1d6ee70c55ed3e3f825b05bc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "01d84c4",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)",
+    "files": [
+     "src/components/admin/ImageUploadButton.tsx",
+     "src/components/kit-builder/PersonalizationConfig.tsx",
+     "src/components/kit-builder/SavedArtworkThumbnail.tsx",
+     "src/components/products/LocationAreaImage.tsx",
+     "src/components/products/ProductPersonalizationRules.tsx",
+     "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+     "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
+     "supabase/functions/secure-upload/index.ts",
+     "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx"
+    ]
+   },
    {
     "sha": "25cde39",
     "date": "2026-12-10",
@@ -597009,21 +597105,12 @@
      ".github/CODEOWNERS",
      "scripts/check-codeowners-coverage.mjs"
     ]
-   },
-   {
-    "sha": "0bcfe9d",
-    "date": "2026-12-08",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    8
    ],
    [
     ".file-size-baseline.json",
@@ -597040,6 +597127,42 @@
    [
     "src/tests/orphan-mounts.test.ts",
     2
+   ],
+   [
+    "src/components/admin/ImageUploadButton.tsx",
+    1
+   ],
+   [
+    "src/components/kit-builder/PersonalizationConfig.tsx",
+    1
+   ],
+   [
+    "src/components/kit-builder/SavedArtworkThumbnail.tsx",
+    1
+   ],
+   [
+    "src/components/products/LocationAreaImage.tsx",
+    1
+   ],
+   [
+    "src/components/products/ProductPersonalizationRules.tsx",
+    1
+   ],
+   [
+    "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+    1
+   ],
+   [
+    "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
+    1
+   ],
+   [
+    "supabase/functions/secure-upload/index.ts",
+    1
+   ],
+   [
+    "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx",
+    1
    ],
    [
     "src/components/layout/SidebarReorganized.tsx",
@@ -597063,42 +597186,6 @@
    ],
    [
     "supabase/rollbacks/20260620160500_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620170000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620190000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620190002_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620190500_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620191000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620191500_rollback.sql",
-    1
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "src/pages/magazine/MagazineListPage.tsx",
-    1
-   ],
-   [
-    "src/services/__tests__/magazineService.listOverview.test.ts",
     1
    ]
   ]

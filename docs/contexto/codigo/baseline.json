@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "25cde3914860e807dd61e1dabe438540fb88bd12",
+  "commit": "01d84c4f6ea3149c1d6ee70c55ed3e3f825b05bc",
   "branch": "main",
-  "data_commit": "2026-12-10T08:34:21-03:00",
+  "data_commit": "2026-12-10T08:34:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "01d84c4",
+    "data": "2026-12-10",
+    "assunto": "fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)"
+   },
    {
     "sha": "25cde39",
     "data": "2026-12-10",
@@ -126,18 +131,13 @@
     "sha": "3342915",
     "data": "2026-12-09",
     "assunto": "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)"
-   },
-   {
-    "sha": "fd709d8",
-    "data": "2026-12-09",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261205180000 (#4712)"
    }
   ],
-  "arquivos_mudados_7d": 514,
+  "arquivos_mudados_7d": 522,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 407
+    "mudancas": 408
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 169
+    "mudancas": 171
    },
    {
     "pasta": "src/hooks/products",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 110
+    "mudancas": 109
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 110
+    "mudancas": 109
    },
    {
     "arquivo": "package.json",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11736,
-  "arquivos_codigo": 5883,
-  "linhas_codigo": 1111571,
+  "arquivos_total": 11740,
+  "arquivos_codigo": 5887,
+  "linhas_codigo": 1111694,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 80,
-  "modulos": 175,
-  "componentes": 1323,
-  "hooks": 670,
+  "modulos": 176,
+  "componentes": 1325,
+  "hooks": 671,
   "edge_functions": 112,
   "tabelas": 542,
   "migrations": 3204,
   "cron_jobs": 124,
-  "testes": 2822,
+  "testes": 2823,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1586
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1545,
-   "linhas": 300395
+   "arquivos": 1547,
+   "linhas": 300439
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 554,
-   "linhas": 99346
+   "arquivos": 556,
+   "linhas": 99414
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2056,7 +2056,7 @@
   },
   "supabase/functions": {
    "arquivos": 283,
-   "linhas": 53360
+   "linhas": 53361
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2132,7 +2132,7 @@
   },
   "tests/components": {
    "arquivos": 169,
-   "linhas": 36661
+   "linhas": 36671
   },
   "tests/config": {
    "arquivos": 8,
@@ -2390,7 +2390,7 @@
   },
   {
    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "linhas": 1400
+   "linhas": 1395
   },
   {
    "arquivo": "src/pages/tools/VisualSearchPage.tsx",

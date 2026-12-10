@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5391)",
+   "TypeScript (5395)",
    "SQL (3673)",
    "Markdown (1586)",
    "JavaScript (478)",
@@ -4792,7 +4792,7 @@
   "hosts_externos": [
    {
     "host": "doufsxqlfjyuvxuezpln.supabase.co",
-    "arquivos": 62
+    "arquivos": 63
    },
    {
     "host": "wa.me",

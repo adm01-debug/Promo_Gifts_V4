@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 670,
+ "total": 671,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -14070,6 +14070,29 @@
     "src/components/inventory/risk/WhatIfPanel.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
+   "hooks_exportados": [
+    "useSignedPersonalizationImageUrl"
+   ],
+   "linhas": 45,
+   "dominio": "hooks/storage",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 4,
+   "usado_por_arquivos": [
+    "src/components/admin/ImageUploadButton.tsx",
+    "src/components/kit-builder/PersonalizationConfig.tsx",
+    "src/components/kit-builder/SavedArtworkThumbnail.tsx",
+    "src/components/products/LocationAreaImage.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/system/useKillSwitchNotice.ts",
