@@ -14,6 +14,8 @@
 --   2. fn_standardize_variant, bloco XBZ: CorWebPrincipal vazio e CorWebPrincipalId '0' viram NULL; sem nome, busca
 --      CorPredominante.NomeCor, e usa SiglaCor / sufixo do CodigoComposto como código (casa com supplier_colors por
 --      código); se mesmo assim não houver nome, usa CorWebSecundaria / CorDetalhes.NomeCor e casa de novo.
+--      Cor vinda desses campos alternativos usa antes o de-para supplier_colors.color_variation_id do mesmo fornecedor
+--      (nome/hex da color_variation), ex.: BEGE -> Bege Nude; supplier_colors não é alterada.
 --   3. ON CONFLICT (todos os fornecedores): color_name/color_code/color_hex vazios não apagam o valor gravado;
 --      color_id só existe com nome (resolve o CHECK na origem).
 --   4. Requeue dos raws travados por ESTE erro: guarda o estado anterior em public._bkp_spr_cor_requeue_20261220 e volta status='pending',
@@ -31,7 +33,7 @@ DECLARE
   v_md5 text;
 BEGIN
   SELECT md5(pg_get_functiondef('public.fn_standardize_variant(uuid)'::regprocedure)) INTO v_md5;
-  IF v_md5 NOT IN ('739f3540a84ae2bf924c421f77b4d2d4', 'e2c2051da4c2abe31cdb00dc6b4afed1') THEN
+  IF v_md5 NOT IN ('739f3540a84ae2bf924c421f77b4d2d4', '38c0436e21741c108157e644893a3c8f') THEN
     RAISE EXCEPTION 'deriva: fn_standardize_variant em producao difere da base usada (esperado 739f3540a84ae2bf924c421f77b4d2d4 = versao pos-Bloco 0.2, veio %). Aplique antes a migration 20261220100000.', v_md5;
   END IF;
 END
@@ -49,6 +51,7 @@ DECLARE
   v_col         RECORD;
   v_sku         text; v_supplier_sku text; v_stock integer; v_cost numeric; v_var_id uuid;
   v_fname       text; v_fcode text; v_fhex text; v_canonical_id uuid;
+  v_fb          boolean := false; v_cv_id uuid; v_cv_name text; v_cv_hex text;
   v_cp1 numeric; v_cp2 numeric; v_cp3 numeric; v_cp4 numeric; v_cp5 numeric;
   v_mq1 int;    v_mq2 int;    v_mq3 int;    v_mq4 int;    v_mq5 int;
   v_nq1 int;    v_nq2 int;    v_nq3 int;
@@ -151,6 +154,7 @@ BEGIN
     v_cname        := NULLIF(TRIM(r.raw_data->>'CorWebPrincipal'),'');
     IF v_cname IS NULL THEN
       v_cname := NULLIF(TRIM(r.raw_data->'CorPredominante'->>'NomeCor'),'');
+      v_fb    := v_cname IS NOT NULL;
       -- código da cor: sigla da API, senão o sufixo do CodigoComposto (antes de '/', depois do último '-')
       v_code  := COALESCE(NULLIF(TRIM(r.raw_data->'CorPredominante'->>'SiglaCor'),''),
                           upper(substring(split_part(r.raw_data->>'CodigoComposto','/',1) from '-([A-Za-z0-9]{1,10})$')));
@@ -250,8 +254,20 @@ BEGIN
     v_cname := COALESCE(NULLIF(TRIM(r.raw_data->>'CorWebSecundaria'),''),
                         NULLIF(TRIM(r.raw_data->'CorDetalhes'->>'NomeCor'),''));
     IF v_cname IS NOT NULL THEN
+      v_fb := true;
       SELECT * INTO v_col FROM public.fn_match_supplier_color(r.supplier_id,v_code,v_apiid,v_cname,v_chex);
     END IF;
+  END IF;
+  -- Cor vinda dos campos alternativos: antes de casar por nome em color_variations, usa o de-para do MESMO fornecedor
+  -- (supplier_colors.color_variation_id, ex.: BEGE -> Bege Nude). Linhas que já resolvem pelo caminho atual não passam aqui.
+  IF v_fb AND NULLIF(TRIM(v_cname),'') IS NOT NULL THEN
+    SELECT cv.id, cv.name::text, cv.hex_code::text INTO v_cv_id, v_cv_name, v_cv_hex
+      FROM public.supplier_colors sc
+      JOIN public.color_variations cv ON cv.id = sc.color_variation_id AND cv.is_active = TRUE
+     WHERE sc.supplier_id = r.supplier_id AND sc.is_active = TRUE
+       AND UPPER(TRIM(sc.name)) = UPPER(TRIM(v_cname))
+     ORDER BY sc.updated_at DESC NULLS LAST, sc.id
+     LIMIT 1;
   END IF;
   v_fname:=public.fn_normalize_product_name(COALESCE(v_col.color_name,v_cname));
   v_fcode:=COALESCE(v_col.color_code,v_code);
@@ -264,6 +280,11 @@ BEGIN
     v_fcode := v_code;
   END IF;
   v_canonical_id:=public.fn_match_canonical_color(v_fname,v_fhex);
+  IF v_cv_id IS NOT NULL THEN
+    v_canonical_id := v_cv_id;
+    v_fname := public.fn_normalize_product_name(v_cv_name);
+    v_fhex  := COALESCE(NULLIF(TRIM(v_cv_hex),''), v_fhex);
+  END IF;
 
   INSERT INTO public.produtos_padronizacao_variantes AS pv (
     raw_id,supplier_id,parent_reference,variant_reference,sku,supplier_sku,color_name,color_code,color_hex,color_id,
