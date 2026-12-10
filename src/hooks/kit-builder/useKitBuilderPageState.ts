@@ -1,15 +1,12 @@
 import { toSavedKitSnapshot } from '@/lib/kit-builder/snapshot/read-draft';
 export { toSavedKitSnapshot } from '@/lib/kit-builder/snapshot/read-draft';
 import { useAuth } from '@/contexts/AuthContext';
-import { dbInvoke } from '@/lib/db/postgrest';
 import { supabase } from '@/integrations/supabase/client';
 import type { CustomKitRow } from '@/hooks/kit-builder/useCustomKitPersistence';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import confetti from 'canvas-confetti';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
-  transformToKitItem,
   useCustomKitPersistence,
   useCustomKitsRealtime,
   useDuplicateKitDetector,
@@ -22,13 +19,13 @@ import {
 import { useKitBuilderQuote, type KitQuoteClient } from '@/pages/kit-builder/useKitBuilderQuote';
 import {
   calculateTotalKitPrice,
-  type ExternalProductForKit,
   type KitAISuggestionBrief,
   type KitAIComposition,
 } from '@/lib/kit-builder';
 import type { KitOrigin } from '@/lib/kit-builder/types';
 import { useKitCatalogPriceRefresh } from '@/hooks/kit-builder/useKitCatalogPriceRefresh';
 import { logger } from '@/lib/logger';
+import { useKitProductParam, useKitValidConfetti } from '@/hooks/kit-builder/useKitPageSideEffects';
 import { OCCASIONS, type Occasion } from '@/components/kit-builder/KitOccasionSelector';
 
 export function isKitMakerLandingRoute(
@@ -284,7 +281,9 @@ export function useKitBuilderPageState() {
         if (cancelled) return;
         if (error) {
           logger.warn('[kit-builder] Saved kit lookup failed:', kitIdParam, error.message);
-          setHydrationError('Não foi possível carregar este kit agora. Verifique sua conexão e tente novamente.');
+          setHydrationError(
+            'Não foi possível carregar este kit agora. Verifique sua conexão e tente novamente.',
+          );
           toast.error('Não foi possível carregar o kit. Tente novamente.');
           hydratedKitIdRef.current = null;
           setIsHydrating(false);
@@ -299,48 +298,20 @@ export function useKitBuilderPageState() {
     return () => {
       cancelled = true;
     };
-  }, [isLoadingKits, kitIdParam, user?.id, loadKit, originParam, savedKits, setKitOrigin, setAIBriefing, setQuoteClient]);
+  }, [
+    isLoadingKits,
+    kitIdParam,
+    user?.id,
+    loadKit,
+    originParam,
+    savedKits,
+    setKitOrigin,
+    setAIBriefing,
+    setQuoteClient,
+  ]);
 
-  useEffect(() => {
-    if (productIdParam && !kitIdParam) {
-      (async () => {
-        try {
-          const result = await dbInvoke<ExternalProductForKit>({
-            table: 'products',
-            operation: 'select',
-            filters: { id: productIdParam },
-            limit: 1,
-          });
-          if (result.records?.length > 0) {
-            const kitItem = transformToKitItem(result.records[0]);
-            if (!kitItem) {
-              toast.error('Este produto não possui preço comercial disponível para o kit.');
-              return;
-            }
-            addItem(kitItem);
-            setKitName(result.records[0].name || '');
-          }
-        } catch (err) {
-          logger.warn('[kit-builder] Failed to load product:', err);
-        }
-      })();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productIdParam, kitIdParam]);
-
-  const kitBecameValidRef = useRef(false);
-  useEffect(() => {
-    const isNewlyValid = kitState.isValid && !kitBecameValidRef.current;
-    kitBecameValidRef.current = kitState.isValid;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!isNewlyValid || kitState.items.length === 0 || reducedMotion) return;
-    confetti({
-      particleCount: 60,
-      spread: 70,
-      origin: { y: 0.85, x: 0.5 },
-      colors: [kitState.identity?.color || '#3B82F6'],
-    });
-  }, [kitState.identity?.color, kitState.isValid, kitState.items.length]);
+  useKitProductParam(productIdParam, kitIdParam, addItem, setKitName);
+  useKitValidConfetti(kitState.isValid, kitState.items.length, kitState.identity?.color);
 
   const pricing = calculateTotalKitPrice(
     kitState.box,
@@ -355,16 +326,18 @@ export function useKitBuilderPageState() {
     { kitState, kitQuantity, flow: wizardState.flow, step: wizardState.currentStep },
   );
 
+  const isHydrationBlocked = Boolean(
+    isHydrating ||
+    hydrationError ||
+    (kitIdParam && hydratedScope !== `${user?.id ?? 'anonymous'}:${kitIdParam}`),
+  );
+
   const handleSaveKit = useCallback(async () => {
     if (quantityNeedsConfirmation) {
       toast.error('Defina a quantidade do rascunho antes de salvar ou criar um orçamento.');
       return;
     }
-    if (
-      isHydrating ||
-      hydrationError ||
-      (kitIdParam && hydratedScope !== `${user?.id ?? 'anonymous'}:${kitIdParam}`)
-    ) {
+    if (isHydrationBlocked) {
       toast.error(hydrationError ?? 'Aguarde o carregamento do kit salvo.');
       return;
     }
@@ -399,11 +372,8 @@ export function useKitBuilderPageState() {
   }, [
     autoSavedKitId,
     quantityNeedsConfirmation,
-    isHydrating,
+    isHydrationBlocked,
     hydrationError,
-    kitIdParam,
-    hydratedScope,
-    user?.id,
     acknowledgeManualSave,
     cancelPendingSave,
     currentKitId,
@@ -424,25 +394,13 @@ export function useKitBuilderPageState() {
         toast.error('Defina a quantidade do rascunho antes de salvar ou criar um orçamento.');
         return;
       }
-      if (
-        isHydrating ||
-        hydrationError ||
-        (kitIdParam && hydratedScope !== `${user?.id ?? 'anonymous'}:${kitIdParam}`)
-      ) {
+      if (isHydrationBlocked) {
         toast.error(hydrationError ?? 'Aguarde o carregamento do kit salvo.');
         return;
       }
       return createQuote(...args);
     },
-    [
-      createQuote,
-      quantityNeedsConfirmation,
-      isHydrating,
-      hydrationError,
-      kitIdParam,
-      hydratedScope,
-      user?.id,
-    ],
+    [createQuote, quantityNeedsConfirmation, isHydrationBlocked, hydrationError],
   );
 
   const applyAISuggestion = useCallback(
