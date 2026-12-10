@@ -1,0 +1,695 @@
+[
+  {
+    "numero": 4424,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "release-please — gera release/tag; nunca mergear (regra AGENTS.md Git 7 e tarefa)",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(main): release gifts-store 1.27.0"
+  },
+  {
+    "numero": 4474,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge (sem toque em migrations/.github/release-please na amostra de arquivos). mergeable_state no cache desta sessao (coletado ~11:42 do dia): behind/dirty (nenhuma PR do lote estava clean). Nao executado fluxo de supersede (rebase+fix+PR nova) por limite de tempo desta onda - arquivos tocados: src/components/inventory/__tests__/product-risk-detail.test.tsx, src/components/inventory/risk/ProductRiskDetail.tsx, src/components/products/StockHistoryChart.tsx, src/components/products/useStockChartData.ts, src/data/mock-match-products.ts, src/lib/stock-chart-utils.ts, src/pages/products/ProductMatchPage.tsx, tests/unit/stock-chart-utils.test.ts",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(estoque): remove dados ficticios do grafico de mercado e do risco"
+  },
+  {
+    "numero": 4480,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207180000_spot_harvest_grava_bronze.sql — dispara db-apply-migration.yml em produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Coleta SPOT passa a gravar o estoque no bronze (harvest nao estoura no TABLE)"
+  },
+  {
+    "numero": 4484,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206030000_alcada_maxima_desconto_no_servidor.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(db): alcada maxima de desconto passa a valer no servidor"
+  },
+  {
+    "numero": 4487,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge (sem toque em migrations/.github/release-please na amostra de arquivos). mergeable_state no cache desta sessao (coletado ~11:42 do dia): behind/dirty (nenhuma PR do lote estava clean). Nao executado fluxo de supersede (rebase+fix+PR nova) por limite de tempo desta onda - arquivos tocados: src/components/layout/SidebarReorganized.tsx, src/lib/rbac/route-matrix.ts, src/pages/admin/AdminUsuariosPage.tsx. Checks observados ao vivo: Gate 1 (Lint+TypeScript) e Gate E40 (Schema Drift) em failure no SHA de 3 dias atras (branch behind) — provavel resultado estar obsoleto; auto_merge esta HABILITADO pelo dono nesta PR (squash).",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(admin): liga a tela de limites de desconto no menu e na matriz RBAC"
+  },
+  {
+    "numero": 4488,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge (sem toque em migrations/.github/release-please na amostra de arquivos). mergeable_state no cache desta sessao (coletado ~11:42 do dia): behind/dirty (nenhuma PR do lote estava clean). Nao executado fluxo de supersede (rebase+fix+PR nova) por limite de tempo desta onda - arquivos tocados: src/lib/personalization/adapters/price-response.adapter.ts, tests/lib/personalization/adapters/price-response.adapter.test.ts",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(preco): adapter nested le custo e markup do payload real da RPC"
+  },
+  {
+    "numero": 4490,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206040000_fix_get_abc_curve_price_source.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(bi): corrige get_abc_curve (coluna inexistente) e expõe a Curva ABC na UI"
+  },
+  {
+    "numero": 4491,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206060000_create_ai_workflows.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(workflows): persiste e executa workflows de /admin (fim do mock)"
+  },
+  {
+    "numero": 4492,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge (sem toque em migrations/.github/release-please na amostra de arquivos). mergeable_state no cache desta sessao (coletado ~11:42 do dia): behind/dirty (nenhuma PR do lote estava clean). Nao executado fluxo de supersede (rebase+fix+PR nova) por limite de tempo desta onda - arquivos tocados: .as-assertions-baseline.json, audit/supabase-reference-catalog.temporary.json, src/components/freight-plan/QuoteProductionLeadTimeSection.tsx, src/components/quotes/QuoteBuilderSummaryColumn.tsx, src/components/quotes/QuoteBuilderSummaryPricing.tsx, src/components/workflows/WorkflowCanvas.tsx (31 arquivos no total — checar lista completa antes de agir)",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(orcamentos): liga validade, prazo de produção e margem real"
+  },
+  {
+    "numero": 4493,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge (sem toque em migrations/.github/release-please na amostra de arquivos, mas sao so 15 de 64 arquivos — titulo tem [regra 8] indicando DDL/infra sensivel, checar lista completa antes de agir). mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo.",
+    "pr_nova_se_houver": null,
+    "titulo": "infra(storage): fecha buckets de mockup e avatar e passa a assinar URL [regra 8 — DDL]"
+  },
+  {
+    "numero": 4496,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge (sem toque em migrations/.github/release-please na amostra de 15 de 17 arquivos — 2 arquivos nao amostrados, checar antes de agir). mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo. Arquivos: .file-size-baseline.json, audit/supabase-reference-catalog.temporary.json, docs/coordenacao/conflitos-semanticos.md, SidebarReorganized.tsx, types.ts, route-matrix.ts, AdminExperienciaUsuarioPage.tsx, admin-routes.tsx, lazy-pages.ts, MIGRATIONS_SYNC_LOG.md",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(telemetria): destrava a leitura de frontend_telemetry e expõe a tela de experiência do usuário"
+  },
+  {
+    "numero": 4497,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206092000_fila_imagens_asia_destrava_e_expoe.sql — DDL produção (título já marca [regra 8])",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(fila-asia): destrava a fila de imagens Asia e cria a tela de controle [regra 8 — DDL]"
+  },
+  {
+    "numero": 4499,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206094500_saude_banco_para_de_mentir.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: painel de saúde do banco para de reportar PASS com o resumo quebrado + tela /admin/saude-banco"
+  },
+  {
+    "numero": 4501,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206094800_vw_packaging_health_leitura_admin.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(embalagens): libera leitura de vw_packaging_health e expõe o painel de saúde"
+  },
+  {
+    "numero": 4505,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206111500_fix_rls_tautologia_organization.sql — DDL+backfill produção (título [regra 8])",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(rls): escopo por organização volta a valer em 5 tabelas de catálogo [regra 8 — DDL + backfill]"
+  },
+  {
+    "numero": 4512,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge (sem toque em migrations/.github/release-please na amostra de arquivos). mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos tocados: .file-size-baseline.json, SidebarReorganized.tsx, useFollowUpReminders.ts, route-matrix.ts, FollowUpsPage.tsx, lazy-pages.ts, quote-routes.tsx",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(orcamentos): tela de follow-ups mostra os lembretes que o cron já gerava"
+  },
+  {
+    "numero": 4513,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206150000_fn_system_alerts_list.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(admin): tela /admin/alertas mostra os 7 problemas que o banco já detectava"
+  },
+  {
+    "numero": 4514,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(seo): nota de SEO volta a ser calculada e ganha tela em /admin/seo-catalogo"
+  },
+  {
+    "numero": 4515,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206170000_calendario_product_count.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(catalog): calendário de datas comemorativas com os produtos de cada data"
+  },
+  {
+    "numero": 4516,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206180000_fn_rupture_plano_compra.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(stock): plano de compra da ruptura mostra quanto investir por fornecedor"
+  },
+  {
+    "numero": 4517,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206190000_fn_novidades_pipeline.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(catalog): tela de gestão da esteira de novidades"
+  },
+  {
+    "numero": 4519,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: QuoteValidityBanner.test.tsx, QuoteViewPage.tsx. Nota: PR #4547 do mesmo lote depende deste teste ('preserva o teste do banner de validade da #4519') — processar #4519 antes de #4547 quando possivel.",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(orcamentos): avisa vencimento da proposta na tela do orçamento"
+  },
+  {
+    "numero": 4520,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge (amostra de 15 de 42 arquivos, sem migrations na amostra — checar lista completa antes de agir). mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo.",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(carrinhos): tabs ricas e sugestao de kit no produto"
+  },
+  {
+    "numero": 4524,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206220000_abridores_para_subcategoria.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Abridores: 7 produtos vão para Bar | Cozinha > Abridores"
+  },
+  {
+    "numero": 4525,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206170000_tabelas_a_confirmar_squeeze.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Gravação: 7 tabelas a confirmar para o modelo de Squeeze | Garrafas"
+  },
+  {
+    "numero": 4526,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql (já em main via commit cf42add40/#4469 — verificar sobreposição) + 20261206233000_modelo_squeeze_garrafas.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Gravação: modelo de Squeeze | Garrafas por material do corpo"
+  },
+  {
+    "numero": 4527,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: .file-size-baseline.json, SidebarReorganized.tsx, useCatalogUsageAnalytics.ts, route-matrix.ts, AdminUsoCatalogoPage.tsx, admin-routes.tsx, lazy-pages.ts",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(admin): tela /admin/uso-do-catalogo mostra como a vitrine é usada"
+  },
+  {
+    "numero": 4528,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: .file-size-baseline.json, SidebarReorganized.tsx, useFiscalHealth.ts, AdminSaudeFiscalPage.tsx, admin-routes.tsx",
+    "pr_nova_se_houver": null,
+    "titulo": "Tela de saúde fiscal: 76 produtos que não podem ser faturados ganham fila de correção"
+  },
+  {
+    "numero": 4530,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: .file-size-baseline.json, SidebarReorganized.tsx, useSupplierPromises.ts, AdminPromessasFornecedorPage.tsx",
+    "pr_nova_se_houver": null,
+    "titulo": "Promessas de reposição: as 49 datas em aberto já foram remarcadas, 13 vezes em média"
+  },
+  {
+    "numero": 4531,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206175000_material_borossilicato_pelo_texto.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Produto que diz borossilicato ganha o material Vidro Borossilicado (28 produtos)"
+  },
+  {
+    "numero": 4532,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206175900_material_desfaz_auto_2802_contradiz_nome.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Desfaz o material Auto de 28/02 onde o nome do produto contradiz (31 produtos)"
+  },
+  {
+    "numero": 4533,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206185000_biblioteca_pecas_kit.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Biblioteca de peças de kit: técnica por tipo de peça + material (888 peças)"
+  },
+  {
+    "numero": 4534,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261205190000 (já em main via #4469 — verificar sobreposição) + 20261206233000 + 20261206233500 — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Tela das marcas de gravação no produto: corpo cilíndrico, sublimação e parede"
+  },
+  {
+    "numero": 4535,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206210000_sublimacao_so_branco_com_texto_fornecedor.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Sublimação só em produto branco com texto do fornecedor (desliga em 238 de 240)"
+  },
+  {
+    "numero": 4538,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261206175950_material_auto_2802_incertos_pesquisados.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Material dos casos incertos do Auto de 28/02 (59 produtos; cria Juta e Percalux)"
+  },
+  {
+    "numero": 4539,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: HomeHighlights.tsx, useHomeHighlights.ts, Index.tsx",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(home): liga a faixa de Destaques na vitrine"
+  },
+  {
+    "numero": 4541,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207120000_public_quote_portal.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(orcamentos): portal público de aprovação com assinatura eletrônica"
+  },
+  {
+    "numero": 4543,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql — DDL produção (cron)",
+    "pr_nova_se_houver": null,
+    "titulo": "db: versiona os 81 crons que existem em produção sem migration (#4263)"
+  },
+  {
+    "numero": 4544,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207023000_fn_spot_direct_prices_gold_setbased.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: fn_spot_direct_prices_gold set-based + índice em supplier_sku (#4274)"
+  },
+  {
+    "numero": 4545,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations (3 arquivos) — recibos/migrations já tratadas — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "chore: recupera 2 migrations já na main e nunca aplicadas + recibos da #4520"
+  },
+  {
+    "numero": 4546,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207012000_fecha_custo_fornecedor_para_vendedor.sql — DDL produção (título [regra 8])",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(estoque): fecha custo de compra do fornecedor para vendedor [regra 8 — migration em produção]"
+  },
+  {
+    "numero": 4547,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - 1 arquivo: QuoteValidityBanner.test.tsx. Depende/segue #4519 (mesmo arquivo de teste) — avaliar na mesma leva.",
+    "pr_nova_se_houver": null,
+    "titulo": "test: preserva o teste do banner de validade da #4519"
+  },
+  {
+    "numero": 4548,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo: 1 arquivo (supabase/MIGRATIONS_SYNC_LOG.md), remove linha de recibo duplicado, sem SQL/DDL. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar na proxima onda (diff minimo, 0 risco de negocio).",
+    "pr_nova_se_houver": null,
+    "titulo": "chore: remove recibo pendente duplicado de 20261205160000"
+  },
+  {
+    "numero": 4549,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: BackendDataTableView.tsx, BackendRowSheet.tsx, useBackendTable.ts (24 arquivos no total, 15 amostrados sem migration)",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(admin): tela para as 128 tabelas do banco que não tinham UI"
+  },
+  {
+    "numero": 4550,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: e2e/routes/_factories.ts, FutureStockDialog.tsx, AdminCloudflareImagesPage.tsx (e mais 12)",
+    "pr_nova_se_houver": null,
+    "titulo": "E2E do estoque: 21 campos ganham rótulo acessível e o teste de 401 aceita a mensagem real"
+  },
+  {
+    "numero": 4551,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: BackendDiagnosticCard.tsx, useBackendDiagnostic.ts, AdminDiagnosticosPage.tsx",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(admin): tela para os 26 relatórios que o banco já calculava sem UI"
+  },
+  {
+    "numero": 4552,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207024500_escopo_funil_navegacao_por_vendedor.sql — DDL produção (título [regra 8])",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(db): funil e navegação param de somar a equipe para quem não é gestor [regra 8 — migration]"
+  },
+  {
+    "numero": 4554,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: useGlobalSearch.ts, useProductAnalytics.ts",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(busca): histórico pessoal de busca passa a ser preenchido"
+  },
+  {
+    "numero": 4555,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207120000_backfill_supplier_external_id_recorrente.sql — DDL produção (título [regra 8])",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(pim): backfill de supplier_external_id vira recorrente [regra 8 -- migration]"
+  },
+  {
+    "numero": 4556,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "altera supabase/migrations/20260710113150 (migration histórica) + supabase/migrations-snapshot/ALL_IN_ONE.sql + .gitleaks.toml — toca migration e allowlist de segurança, precisa decisão humana",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(security): remove segredo real do repo e zera findings do gitleaks (#4242)"
+  },
+  {
+    "numero": 4558,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207040500_corrige_view_badge_produto.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(db): v_product_active_badge para de estourar permission denied"
+  },
+  {
+    "numero": 4559,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, mas amplia .gitleaks.toml (allowlist) — regra 3 da tarefa proibe ampliar allowlist/baseline; mesmo visando apenas falsos positivos de HISTORICO (nao afrouxa deteccao de segredo real), precisa revisao humana antes de merge. Nao executado por limite de tempo.",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(seguranca): zera 171 falsos positivos do scan de historico do gitleaks"
+  },
+  {
+    "numero": 4560,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207042000_corrige_views_sem_leitura_logada.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(db): 5 views voltam a ser legíveis por usuário logado"
+  },
+  {
+    "numero": 4561,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Analisado a fundo via diff (github_get_pr_diff): NAO e duplicata - adiciona classe EmptyWriteScopeError tipada substituindo 'throw new Error' generico no guard da issue #537 (rest-native.ts, ja em main sem tipo). PR #4690 (ja mergeada) so adicionou teste do guard existente, nao o tipo — portanto #4561 ainda agrega valor real. Candidato solido a MERGEAR; nao executado por falta de tempo nesta onda - mergeable_state=behind/dirty no cache desta sessao, precisa fluxo de supersede (branch nova a partir desta branch, rebase em main, nova PR com 'supersede #4561'). Prioridade alta na proxima onda.",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(rest-native): erro tipado para escrita com escopo array-vazio (#537)"
+  },
+  {
+    "numero": 4562,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(notificacoes): cron deixa de marcar tudo como lido e restaura claim/confirm"
+  },
+  {
+    "numero": 4563,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207160000_reforca_alcada_desconto_no_servidor.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(orcamentos): cobra a alçada de desconto no banco (P0 #56)"
+  },
+  {
+    "numero": 4564,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: useDeviceDetection.ts, deviceInfo.ts, postLoginGuards.ts",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(auth): registra dispositivo também no login por senha"
+  },
+  {
+    "numero": 4565,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca .github/workflows/nightly-full.yml e .github/workflows/p0-suites.yml — governança CI só por decisão humana",
+    "pr_nova_se_houver": null,
+    "titulo": "ci: executa as suítes P0 (vitest + Playwright) em PR e no nightly"
+  },
+  {
+    "numero": 4566,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache desta sessao: behind/dirty. Nao executado por limite de tempo - arquivos: AIMockupAssistant.tsx, AIMockupAssistant.test.tsx",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(mockup): assistente de IA responde pela edge em produção"
+  },
+  {
+    "numero": 4567,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261203190000 (migration existente) — alteração de migration em produção",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(migrations): documenta quarentena da 20261203190000"
+  },
+  {
+    "numero": 4568,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207180000_custom_kits_price_integrity.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: banco passa a cobrar a soma de precos do Kit Maker"
+  },
+  {
+    "numero": 4569,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261130011644 + 20261207190000 — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: valida preco de personalizacao do orcamento no servidor"
+  },
+  {
+    "numero": 4570,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261130011644_fix_select_self_reference_catalog_policies.sql — DDL produção (RLS cross-tenant). Mesma migration-base tocada por #4569 — grafo de dependencia: avaliar juntas.",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: fecha leitura irrestrita do catalogo entre organizacoes"
+  },
+  {
+    "numero": 4571,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207200000_notification_queue_lease_state.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: process-queue deixa de marcar notificacoes como lidas"
+  },
+  {
+    "numero": 4573,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(kit): valida custo de personalização do Kit Maker no servidor"
+  },
+  {
+    "numero": 4574,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (2 arquivos, UI/teste, sem migration). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar.",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(kit): alvos de toque de − / + / × do Kit Maker não se sobrepõem mais"
+  },
+  {
+    "numero": 4575,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: duplicateCustomKit.ts, KitLibraryPage.tsx, duplicateCustomKit.test.ts",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(kit): duplicar kit pela RPC que valida preço no servidor"
+  },
+  {
+    "numero": 4577,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: .pr.md, useKitBuilder.ts, replace-item.ts (e mais 3)",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: trocar item do kit preserva quantidade e personalização"
+  },
+  {
+    "numero": 4578,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: .pr.md, KitAIPromptDialog.tsx, merge-ai-composition.ts (e mais 5)",
+    "pr_nova_se_houver": null,
+    "titulo": "feat: sugestão da IA pode ser adicionada ao kit atual"
+  },
+  {
+    "numero": 4579,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (2 arquivos + .pr.md). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar.",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: ranking de caixas considera o peso do kit"
+  },
+  {
+    "numero": 4580,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (1 arquivo). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar.",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(kit-builder): abrir kit salvo fora da lista e distinguir falta de acesso"
+  },
+  {
+    "numero": 4581,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (2 arquivos). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar.",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(simulador): avisar quando a simulação é retomada de um rascunho"
+  },
+  {
+    "numero": 4583,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: StorageImage.tsx, PersonalizationConfig.tsx, signed-url.ts (e mais 1)",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(kit-builder): arte do cliente volta a aparecer na prévia"
+  },
+  {
+    "numero": 4585,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: _p1-revalidado-2026-12-02.md, useKitBuilderPageState.ts, useKitOpenRevalidation.ts (e mais 2)",
+    "pr_nova_se_houver": null,
+    "titulo": "Avisa quando preço ou estoque do kit mudou ao abrir"
+  },
+  {
+    "numero": 4586,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (2 arquivos). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar.",
+    "pr_nova_se_houver": null,
+    "titulo": "Orçamento reabre no primeiro passo pendente"
+  },
+  {
+    "numero": 4587,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (1 arquivo + 2 testes/utils). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo. Nota: nao e duplicata de #4628 (ja mergeada, 'lista de revistas espera itens') — topicos diferentes (reabertura no passo pendente vs espera de itens).",
+    "pr_nova_se_houver": null,
+    "titulo": "Revista reabre onde falta trabalho"
+  },
+  {
+    "numero": 4588,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (UI, 5 arquivos). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo.",
+    "pr_nova_se_houver": null,
+    "titulo": "Etapas do MagicUp viram botões que rolam até o painel"
+  },
+  {
+    "numero": 4589,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (3 arquivos, fix de permissao 42501). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar.",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(ui): 3 telas param de estourar 42501 lendo suppliers direto"
+  },
+  {
+    "numero": 4590,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "Dependabot — bump de 9 pacotes no grupo production-minor-patch; grupo agregado precisa checagem humana de changelog por política da tarefa",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(deps)(deps): bump the production-minor-patch group with 9 updates"
+  },
+  {
+    "numero": 4591,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "Dependabot — bump de 6 pacotes dev no grupo development-all; idem, grupo agregado precisa checagem humana",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(deps)(deps-dev): bump the development-all group with 6 updates"
+  },
+  {
+    "numero": 4592,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "Dependabot — bump actions/setup-node em 43 arquivos .github/workflows/* — toca .github/workflows (exclusão explícita)",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0"
+  },
+  {
+    "numero": 4593,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: ProductionLeadTimeCard.tsx, useQuoteBuilderState.ts (e mais 6). Grafo: mesmo arquivo tocado por #4601.",
+    "pr_nova_se_houver": null,
+    "titulo": "Prazo de producao calculado dentro do orcamento"
+  },
+  {
+    "numero": 4594,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql — DDL produção",
+    "pr_nova_se_houver": null,
+    "titulo": "Tela Status da sincronização volta a carregar: metadado de credenciais por view"
+  },
+  {
+    "numero": 4595,
+    "veredito": "JA_IMPLEMENTADA",
+    "evidencia": "JA_IMPLEMENTADA — confirmado via diff: commit 25cde3914 (PR #4852, mergeada em main 2026-12-10) adiciona os mesmos 2 itens (Kit Templates, Metricas de Kits) ao grupo Admin de SidebarReorganized.tsx, mesma motivacao e mesma linha de docs/pendencias/_p1-revalidado-2026-12-02.md. NAO mergear #4595 - duplicaria o item de menu. Recomendacao: dono fecha #4595 como duplicada.",
+    "pr_nova_se_houver": null,
+    "titulo": "Kits prontos e Metricas de kits passam a aparecer no menu Admin"
+  },
+  {
+    "numero": 4596,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "PROVAVEL JA_IMPLEMENTADA - confirmado via diff: commit e2c6404e1 (PR #4636, mergeada em main 2026-12-08) resolve o mesmo problema de negocio (carrinho permite gerar orcamento com produto descontinuado/desativado) via src/lib/quotes/cart-product-availability.ts; #4596 implementa via src/lib/products/cart-availability.ts (caminho de codigo DIFERENTE, possivel duplicacao de guarda ou cobertura de um fluxo que o outro nao cobre). Precisa diff completo linha a linha antes de decidir - nao mergear sem revisao humana.",
+    "pr_nova_se_houver": null,
+    "titulo": "Carrinho deixa de gerar orcamento com produto desativado"
+  },
+  {
+    "numero": 4598,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: PersonalizationConfig.tsx, dimension-input.ts (e mais 9). Grafo: PersonalizationConfig.tsx tambem tocado por #4583.",
+    "pr_nova_se_houver": null,
+    "titulo": "Medida de gravacao acima do limite avisa e bloqueia o orcamento"
+  },
+  {
+    "numero": 4600,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (1 arquivo + 3 testes). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar.",
+    "pr_nova_se_houver": null,
+    "titulo": "Tabela de estoque ganha as acoes da variacao, incluindo notas"
+  },
+  {
+    "numero": 4601,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: ProductionLeadTimeCard.tsx, KitSummary.tsx (e mais 6). Grafo: mesmo arquivo tocado por #4593.",
+    "pr_nova_se_houver": null,
+    "titulo": "feat: prazo de producao nas telas de leitura do orcamento e do kit"
+  },
+  {
+    "numero": 4602,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, risco minimo (1 arquivo + teste). mergeable_state no cache: behind/dirty. Nao executado por limite de tempo. Grafo: mesma area/arquivo-irmao de #4603 (cleanup_webhook_logs), que esta AGUARDANDO_HUMANO por tocar migration — avaliar juntas.",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: contagem da limpeza de logs usa created_at e propaga erro"
+  },
+  {
+    "numero": 4603,
+    "veredito": "AGUARDANDO_HUMANO",
+    "evidencia": "toca supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql — DDL produção + cron",
+    "pr_nova_se_houver": null,
+    "titulo": "fix(db): cleanup_webhook_logs usa created_at e entra no pg_cron"
+  },
+  {
+    "numero": 4604,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: BoxSelector.tsx, BoxSelector.types.ts (e mais 5)",
+    "pr_nova_se_houver": null,
+    "titulo": "feat: falar com o comercial leva a composição do kit"
+  },
+  {
+    "numero": 4605,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: useQuoteBuilderState.ts, quoteSchema.ts (e mais 8)",
+    "pr_nova_se_houver": null,
+    "titulo": "fix: bloqueia orçamento com quantidade abaixo do MOQ do fornecedor"
+  },
+  {
+    "numero": 4606,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge, docs-only (2 arquivos .md, sem codigo/migration) — baixo risco, deveria ter sido priorizado. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo — bom candidato a priorizar.",
+    "pr_nova_se_houver": null,
+    "titulo": "chore(docs): fecha a pendência do placeholder Cliente a definir"
+  },
+  {
+    "numero": 4607,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: NotebookSpecsPanel.tsx, useNotebookSpecs.ts (e mais 2)",
+    "pr_nova_se_houver": null,
+    "titulo": "Tela de especificação de caderno (papel, capa, encadernação) na aba Cadernos"
+  },
+  {
+    "numero": 4608,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: CatalogQualityPanel.tsx, ProductPropertiesGapPanel.tsx (e mais 3)",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(cadastros): painel de produtos sem propriedade na aba Qualidade"
+  },
+  {
+    "numero": 4611,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: OfficialPriceTablesPanel.tsx, useTabelasPrecoOficiais.ts (e mais 2)",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(gravacao): aba Preços mostra as tabelas de preço oficiais em vigor"
+  },
+  {
+    "numero": 4612,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: CatalogTagsAuditPanel.tsx, ClassificationAuditManager.tsx (e mais 4)",
+    "pr_nova_se_houver": null,
+    "titulo": "feat(cadastros): auditoria de classificação mostra as tags do catálogo"
+  },
+  {
+    "numero": 4614,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: RestockForecastPanel.tsx, useRestockForecast.ts (e mais 2)",
+    "pr_nova_se_houver": null,
+    "titulo": "Estoque mostra o que está zerado sem previsão de volta — e o que volta, com data"
+  },
+  {
+    "numero": 4615,
+    "veredito": "NAO_PROCESSADO",
+    "evidencia": "Classificado como candidato a merge. mergeable_state no cache: behind/dirty. Nao executado por limite de tempo - arquivos: AuditReport.tsx, ProductCompositionAuditPanel.tsx (e mais 2)",
+    "pr_nova_se_houver": null,
+    "titulo": "907 produtos têm composição de material que não fecha 100% — agora dá para ver quais"
+  }
+]
