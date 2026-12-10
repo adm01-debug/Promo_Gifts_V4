@@ -1,0 +1,46 @@
+{
+  "versao": "9.0",
+  "data": "2026-12-10",
+  "sha_main": "6e69ee3971a94c34dd32ebb40b980f3f33f3e2bb",
+  "sessao": "agent-af3017f7fb6fb03b2",
+  "tarefa": "reconfirmar as 9 branches TOP + 44 A/B/F do inventario/top30.txt contra o estado vivo do GitHub em 2026-12-10, quase 1 mes depois do handoff de 2026-11-16",
+  "metodo": "para cada branch, git ls-remote origin refs/heads/<branch> ao vivo; se ausente, o veredito do dossie de 2026-11-01 (claude/chore-analise-branches-revalida-261101-2200) fica reconfirmado sem necessidade de reler diff (main só avancou, nao pode ter perdido conteudo que já estava absorvido/superado); se presente, reaplicar a metodologia completa da skill analise-branches",
+  "branches_top_9": {
+    "total": 9,
+    "ausentes_do_remoto_hoje": 9,
+    "presentes_do_remoto_hoje": 0,
+    "detalhe": [
+      {"branch": "claude/fix-contract-mag-reader-261019-2110", "veredito_2611": "FECHAR (superseded)", "estado_hoje": "ausente do remoto", "veredito_hoje": "FECHAR (reconfirmado)"},
+      {"branch": "claude/fix-sync-log-ci-261019-1730", "veredito_2611": "FECHAR (regressão)", "estado_hoje": "ausente do remoto", "veredito_hoje": "FECHAR (reconfirmado)"},
+      {"branch": "claude/fix-rollback-261019-1637", "veredito_2611": "FECHAR (superseded)", "estado_hoje": "ausente do remoto", "veredito_hoje": "FECHAR (reconfirmado)"},
+      {"branch": "claude/fix-gitleaks-gate-261019-1800", "veredito_2611": "FECHAR (regressão)", "estado_hoje": "ausente do remoto", "veredito_hoje": "FECHAR (reconfirmado)"},
+      {"branch": "claude/chore-migrations-sync-log-261019-1600", "veredito_2611": "FECHAR (superseded)", "estado_hoje": "ausente do remoto", "veredito_hoje": "FECHAR (reconfirmado)"},
+      {"branch": "claude/fix-audit-acl-regrole-261024-1635", "veredito_2611": "FECHAR (superseded)", "estado_hoje": "ausente do remoto", "veredito_hoje": "FECHAR (reconfirmado)"},
+      {"branch": "claude/security-brechas-e30-e40-e18-2026-10-22", "veredito_2611": "JÁ MERGEADA (PR #2416)", "estado_hoje": "ausente do remoto; PR #2416 state=MERGED reconfirmado via github_graphql", "veredito_hoje": "JÁ MERGEADA (reconfirmado)"},
+      {"branch": "claude/gifted-dijkstra-uojt52", "veredito_2611": "FECHAR (G-cat orphan)", "estado_hoje": "ausente do remoto", "veredito_hoje": "FECHAR (reconfirmado)"},
+      {"branch": "devin/probe-e184-legacy-refs", "veredito_2611": "FECHAR (G-cat probe)", "estado_hoje": "ausente do remoto; PR #2891 state=MERGED reconfirmado via github_graphql", "veredito_hoje": "FECHAR (reconfirmado)"}
+    ]
+  },
+  "branches_abf_44": {
+    "total": 44,
+    "categorias": {"A": 2, "B": 3, "F": 39},
+    "ausentes_do_remoto_hoje": 43,
+    "presentes_do_remoto_hoje": 1,
+    "excecao": {
+      "branch": "gh-pages",
+      "motivo": "branch de infraestrutura viva (publish do GitHub Pages, 3073 commits de deploy automatico via github-actions[bot], NO_MERGE_BASE com main). Categoria B no inventario significava 'sem trabalho de app a resgatar', não 'para apagar'. Confirmado hoje: git ls-remote origin refs/heads/gh-pages retorna 2c27030e0360809db9ae86423f7c4c7485b8d880. Não é candidata a descarte."
+    },
+    "fonte_confirmacao_2611": "analise-branches/confirmacao_ABF.md (sessão 2026-11-01), 1 linha de prova por branch já registrada"
+  },
+  "prs_hoje": {
+    "abertas_total": 295,
+    "nota": "volume de 295 PRs abertas e muito acima do escopo desta tarefa (9 TOP + 44 ABF do inventario antigo); nao sao branches do inventario/top30.txt nem do confirmacao_ABF.md — sao trabalho corrente de outras sessoes/agentes, fora do escopo pedido. Nao auditadas aqui."
+  },
+  "merges_feitos_nesta_sessao": [],
+  "aguardando_aprovacao": [],
+  "nao_verificado": [
+    "As 379 pontas do PC do dono em salvo/261116-pc-tips (ou equivalente atual) continuam não analisadas — fora do escopo desta tarefa.",
+    "Os refs de preservação salvo/* citados no handoff de 16/11 não foram encontrados em refs/heads/salvo/* hoje (git ls-remote vazio); aparecem reorganizados sob refs/arquivo/bundles/... e refs/autosave/branches/salvo-local/... — não investigado a fundo, fora do escopo desta tarefa, mas registrado para quem for restaurar algo."
+  ],
+  "escrita_github_nesta_sessao": "nenhuma (apenas leitura via git ls-remote/github_graphql); commit e PR desta sessão tocam só documentação em analise-branches/"
+}
