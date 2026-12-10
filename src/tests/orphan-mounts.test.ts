@@ -49,6 +49,103 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain("queryKey: ['rupture-alerts']");
     expect(pagina).toContain('<RupturePanelEma focusedLevel={emaActiveLevel} />');
   });
+  it('o resumo de preço do orçamento mostra a margem aparente vs real', () => {
+    // O vendedor fechava o preço sem ver a margem: o badge existia e nunca
+    // era montado. Fica junto do NegotiationMarkupCard, que é o que altera a
+    // margem real.
+    const pricing = ler('src/components/quotes/QuoteBuilderSummaryPricing.tsx');
+    expect(pricing).toContain("from '@/components/quotes/MarginInsightBadge'");
+    expect(pricing).toContain('<MarginInsightBadge');
+    expect(pricing).toContain('realMarginPercent={realDiscountPercent}');
+    expect(pricing).toContain('markupPercent={negotiationMarkup ?? 0}');
+  });
+
+  it('o comparador oferece modo foco e o painel de atalhos', () => {
+    // O CSS `body.compare-focus-mode` estava pronto no index.css e o hook
+    // useComparisonShortcuts ja respondia a D/R, mas nenhum dos dois botoes
+    // era montado: as teclas nao existiam para o usuario.
+    const pagina = ler('src/pages/products/ComparePage.tsx');
+    expect(pagina).toContain('<FocusModeToggle />');
+    expect(pagina).toContain('<ComparisonShortcutsCheatsheet />');
+    const css = ler('src/index.css');
+    expect(css).toContain('body.compare-focus-mode');
+  });
+});
+
+describe('cross-sell do QuickView continua ligado', () => {
+  it('o detalhe do produto monta o card de "frequentemente orçado em conjunto"', () => {
+    const quickView = ler('src/components/products/ProductQuickView.tsx');
+    expect(quickView).toContain("from './quick-view/QuickViewBundleSuggestions'");
+    expect(quickView).toContain('<QuickViewBundleSuggestions productId={product.id}');
+    // O card só mostra o botão "+" quando recebe onAdd: sem isso vira painel inerte.
+    expect(quickView).toContain('onAddToCart={onAddToCart}');
+  });
+
+  it('o wrapper repassa o clique para o carrinho', () => {
+    const wrapper = ler('src/components/products/quick-view/QuickViewBundleSuggestions.tsx');
+    expect(wrapper).toContain("from '@/components/cart/BundleSuggestionCard'");
+    expect(wrapper).toContain('onAdd={onAddToCart');
+  });
+});
+describe('tabs ricas dos carrinhos continuam ligadas', () => {
+  it('o workspace de carrinhos monta a barra de tabs', () => {
+    const pagina = ler('src/pages/products/SellerCartsPage.tsx');
+    expect(pagina).toContain("from './seller-carts/SellerCartTabsBar'");
+    expect(pagina).toContain('<SellerCartTabsBar');
+    // O docblock da página prometia "Tabs ricas" — este teste amarra promessa e tela.
+    expect(pagina).toContain('Tabs ricas');
+  });
+
+  it('a barra usa CartTabsRich e navega pela rota do carrinho', () => {
+    const barra = ler('src/pages/products/seller-carts/SellerCartTabsBar.tsx');
+    expect(barra).toContain("from '@/components/cart/CartTabsRich'");
+    expect(barra).toContain('<CartTabsRich');
+    expect(barra).toContain('/carrinhos/');
+    expect(barra).toContain('navigate(');
+  });
+  it('a tabela de estoque monta a barra completa de ações da variação', () => {
+    const tabela = ler('src/components/inventory/VariantStockTable.tsx');
+    expect(tabela).toContain("from './VariantStockRowActions'");
+    expect(tabela).toContain('<VariantStockRowActions product={product} variant={variant} />');
+  });
+  it('a barra cobre as ações que o catálogo tem, incluindo as notas da variação', () => {
+    const barra = ler('src/components/inventory/VariantStockRowActions.tsx');
+    for (const acao of [
+      'stock-row-copy-sku',
+      'stock-row-cart',
+      'stock-row-quote',
+      'stock-row-collection',
+      'stock-row-favorite',
+      'stock-row-compare',
+      'stock-row-view',
+      'stock-row-notes',
+      'stock-row-share',
+    ]) {
+      expect(barra).toContain(acao);
+    }
+  });
+  it('a seção "Entrega" do construtor monta o card de prazo de produção', () => {
+    const pagina = ler('src/pages/quotes/QuoteBuilderPage.tsx');
+    expect(pagina).toContain("from '@/pages/quotes/components/QuoteProductionLeadTimeSection'");
+    expect(pagina).toContain('<QuoteProductionLeadTimeSection\n');
+    expect(pagina).toContain('s={s}');
+  });
+  it('o card recebe e devolve o prazo que o orçamento persiste', () => {
+    const secao = ler('src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx');
+    expect(secao).toContain('estimatedDeliveryDays={s.estimatedDeliveryDays}');
+    expect(secao).toContain('onEstimatedDeliveryDaysChange={s.setEstimatedDeliveryDays}');
+    // As personalizações reais alimentam o cálculo; sem elas o card diria "sem dados".
+    expect(secao).toContain('techniqueId: pz.technique_id');
+    expect(secao).toContain('locationCode: pz.location_code');
+  });
+  it('o prazo sobrevive ao salvar e ao reabrir o orçamento', () => {
+    const estado = ler('src/hooks/quotes/useQuoteBuilderState.ts');
+    expect(estado).toContain('estimated_delivery_days: estimatedDeliveryDays ?? null');
+    const helpers = ler('src/hooks/quotes/useQuoteBuilderState.helpers.ts');
+    expect(helpers).toContain('s.setEstimatedDeliveryDays(prazo)');
+    const tipos = ler('src/hooks/quotes/quoteTypes.ts');
+    expect(tipos).toContain('estimated_delivery_days?: number | null;');
+  });
 });
 
 describe('ações da linha de estoque continuam ligadas', () => {
