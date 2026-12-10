@@ -15,6 +15,9 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: auth.user }) }));
 vi.mock('@/hooks/mockup/mockupGenerationService', () => ({
   deleteMockupFromDb: (...a: unknown[]) => deleteMock(...a),
+  // P0 #5: a página re-assina mockup_url na leitura; o teste não cobre o bucket
+  // privado, então devolve o valor como veio (equivalente a "assinatura ok").
+  resolveMockupFieldUrl: (v: string | null | undefined) => Promise.resolve(v ?? null),
 }));
 vi.mock('@/hooks/common', () => ({ useDebounce: (v: string) => v }));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
