@@ -60,6 +60,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { cn } from '@/lib/utils';
+import { logger } from '@/lib/logger';
 import { Clickable } from '@/components/shared/Clickable';
 import { MagazineCardThumbnail } from './components/MagazineCardThumbnail';
 // FIX C12 (auditoria BD, 2026-07-12): migração one-shot do localStorage
@@ -166,7 +167,11 @@ export default function MagazineListPage() {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const list = await magazineService.list(user.id);
+      // Capas + contagem de produtos em duas etapas: a lista aparece assim que
+      // as capas chegam e a contagem (só a coluna magazine_id) é enriquecida
+      // depois. Antes, `list()` baixava todos os itens de todas as revistas e
+      // uma conta com 2.500 revistas passava minutos em "Carregando revistas…".
+      const list = await magazineService.listOverview(user.id);
       if (sequence === loadSequence.current) setMagazines(list);
     } catch {
       if (sequence === loadSequence.current) setLoadError('Não foi possível carregar as revistas.');
@@ -222,6 +227,36 @@ export default function MagazineListPage() {
     });
   }, [magazines, query, status, sortField, sortDir]);
   const visibleMagazines = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+
+  // Contagem de produtos por card, buscada só para as revistas na tela.
+  const [itemCounts, setItemCounts] = useState<Record<string, number>>({});
+  const pendingCountIds = useMemo(
+    () => visibleMagazines.map((m) => m.id).filter((id) => itemCounts[id] === undefined),
+    [visibleMagazines, itemCounts],
+  );
+
+  useEffect(() => {
+    if (pendingCountIds.length === 0) return;
+    let cancelled = false;
+    void magazineService
+      .countItemsByMagazine(pendingCountIds)
+      .then((resolvedCounts) => {
+        if (cancelled) return;
+        setItemCounts((prev) => {
+          const next = { ...prev };
+          for (const [id, count] of resolvedCounts) next[id] = count;
+          for (const id of pendingCountIds) next[id] ??= 0;
+          return next;
+        });
+      })
+      .catch(() => {
+        // Contagem é enriquecimento do card: a lista já está na tela.
+        logger.warn('[MagazineListPage] falha ao contar produtos das revistas visíveis');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingCountIds]);
 
   useEffect(() => {
     setVisibleCount(MAGAZINES_RENDER_BATCH);
@@ -529,7 +564,7 @@ export default function MagazineListPage() {
                     </div>
                     <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted-foreground">
                       <Package className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                      {m.items?.length ?? 0} produtos · {getTemplate(m.templateId).name}
+                      {itemCounts[m.id] ?? m.items?.length ?? 0} produtos · {getTemplate(m.templateId).name}
                     </p>
                     <div className="mt-2 flex items-center gap-3">
                       <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
