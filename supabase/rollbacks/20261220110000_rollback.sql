@@ -9,6 +9,8 @@
 -- 3) devolve color_name/color_code/color_hex/color_id da Prata (produtos_padronizacao_variantes) para o que estava em
 --    public._bkp_ppv_cor_requeue_20261220 (snapshot tirado antes da repadronização). As demais colunas da Prata
 --    (preços, estoque, imagens) ficam como a repadronização gravou a partir do Bronze, que é o dado vigente.
+-- 4) devolve o de-para supplier_colors XBZ 'CREME' para o valor guardado em public._bkp_supplier_colors_cor_20261220
+--    (Branco Off White, 125eeab7-...), só se ainda estiver em Natural (0ee9d87f-...).
 -- As tabelas public._bkp_spr_cor_requeue_20261220 e public._bkp_ppv_cor_requeue_20261220 NÃO são apagadas (nada de DROP de dado): fica como registro.
 -- ATENCAO: sem a nova função, esses raws voltam a falhar em chk_padvar_color_id_requer_nome na próxima padronização.
 
@@ -315,3 +317,20 @@ BEGIN
   RAISE NOTICE 'rollback requeue cor: % linha(s) da Prata com a cor restaurada', v_n;
 END
 $restaura_prata$;
+
+DO $restaura_creme$
+DECLARE
+  v_n int := 0;
+BEGIN
+  IF to_regclass('public._bkp_supplier_colors_cor_20261220') IS NULL THEN
+    RAISE NOTICE 'rollback: tabela _bkp_supplier_colors_cor_20261220 nao existe; de-para CREME nao restaurado';
+    RETURN;
+  END IF;
+  UPDATE public.supplier_colors sc
+     SET color_variation_id = b.color_variation_id
+    FROM public._bkp_supplier_colors_cor_20261220 b
+   WHERE sc.id = b.id AND sc.color_variation_id = '0ee9d87f-9a1f-4d8f-b54a-a66ea06bab86'::uuid;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RAISE NOTICE 'rollback creme: % linha(s) de supplier_colors devolvida(s) a Branco Off White', v_n;
+END
+$restaura_creme$;

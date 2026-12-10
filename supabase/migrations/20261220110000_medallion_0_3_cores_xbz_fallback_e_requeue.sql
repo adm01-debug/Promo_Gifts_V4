@@ -15,7 +15,9 @@
 --      CorPredominante.NomeCor, e usa SiglaCor / sufixo do CodigoComposto como código (casa com supplier_colors por
 --      código); se mesmo assim não houver nome, usa CorWebSecundaria / CorDetalhes.NomeCor e casa de novo.
 --      Cor vinda desses campos alternativos usa antes o de-para supplier_colors.color_variation_id do mesmo fornecedor
---      (nome/hex da color_variation), ex.: BEGE -> Bege Nude; supplier_colors não é alterada.
+--      (nome/hex da color_variation), ex.: BEGE -> Bege Nude.
+--   5. Decisão do dono (10/12): supplier_colors XBZ 'CREME' passa de Branco Off White (125eeab7-...) para Natural
+--      (0ee9d87f-...), com backup em public._bkp_supplier_colors_cor_20261220, antes do requeue (esperado 1 linha).
 --   3. ON CONFLICT (todos os fornecedores): color_name/color_code/color_hex vazios não apagam o valor gravado;
 --      color_id só existe com nome (resolve o CHECK na origem).
 --   4. Requeue dos raws travados por ESTE erro: guarda o estado anterior em public._bkp_spr_cor_requeue_20261220 e volta status='pending',
@@ -398,6 +400,61 @@ BEGIN
   END IF;
 END
 $$;
+
+-- ── decisão do dono (10/12): CREME da XBZ passa a ser a cor padronizada "Natural" ────────────────
+-- supplier_colors XBZ 'CREME' apontava para 'Branco Off White' (125eeab7-...); passa a 'Natural' (0ee9d87f-...).
+-- Antes de trocar guarda o estado anterior; só troca se ainda estiver no valor antigo; não apaga nada.
+-- soft-delete-exempt: cópia de segurança do de-para de cor antes da troca, só para o rollback (append-only, sem uso do app)
+CREATE TABLE IF NOT EXISTS public._bkp_supplier_colors_cor_20261220 (
+  id                  uuid PRIMARY KEY,
+  supplier_id         uuid NOT NULL,
+  name                text NOT NULL,
+  color_variation_id  uuid,
+  saved_at            timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public._bkp_supplier_colors_cor_20261220 ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public._bkp_supplier_colors_cor_20261220 FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON TABLE public._bkp_supplier_colors_cor_20261220 FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON TABLE public._bkp_supplier_colors_cor_20261220 FROM authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT SELECT ON TABLE public._bkp_supplier_colors_cor_20261220 TO service_role;
+    DROP POLICY IF EXISTS _bkp_supplier_colors_cor_20261220_service_select ON public._bkp_supplier_colors_cor_20261220;
+    CREATE POLICY _bkp_supplier_colors_cor_20261220_service_select ON public._bkp_supplier_colors_cor_20261220 FOR SELECT TO service_role USING (true);
+  END IF;
+END
+$$;
+
+DO $creme$
+DECLARE
+  v_xbz constant uuid := 'd6718a29-e954-4c1b-bd84-03ea24884900';
+  v_antigo constant uuid := '125eeab7-0a7c-49e6-b9e5-73cacc34e330';  -- Branco Off White
+  v_novo constant uuid := '0ee9d87f-9a1f-4d8f-b54a-a66ea06bab86';    -- Natural
+  v_salvos int := 0;
+  v_trocados int := 0;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.color_variations WHERE id = v_novo) THEN
+    RAISE WARNING 'creme->natural: color_variations % (Natural) nao existe; de-para NAO alterado', v_novo;
+    RETURN;
+  END IF;
+  INSERT INTO public._bkp_supplier_colors_cor_20261220 (id, supplier_id, name, color_variation_id)
+  SELECT sc.id, sc.supplier_id, sc.name, sc.color_variation_id
+    FROM public.supplier_colors sc
+   WHERE sc.supplier_id = v_xbz AND upper(trim(sc.name)) = 'CREME' AND sc.color_variation_id = v_antigo
+  ON CONFLICT (id) DO NOTHING;
+  GET DIAGNOSTICS v_salvos = ROW_COUNT;
+  UPDATE public.supplier_colors sc
+     SET color_variation_id = v_novo
+   WHERE sc.supplier_id = v_xbz AND upper(trim(sc.name)) = 'CREME' AND sc.color_variation_id = v_antigo;
+  GET DIAGNOSTICS v_trocados = ROW_COUNT;
+  RAISE NOTICE 'creme->natural: % estado(s) salvo(s) em _bkp_supplier_colors_cor_20261220, % linha(s) de supplier_colors trocada(s) (esperado 1)', v_salvos, v_trocados;
+END
+$creme$;
 
 -- ── requeue + repadronização dos raws travados por chk_padvar_color_id_requer_nome ──
 -- Só o requeue não basta: raw com product_id preenchido e content_hash igual que volta a pending é promovido a
