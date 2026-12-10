@@ -1,5 +1,5 @@
--- Migration: 20261209200000_dd133_empresa_emissora_proposta
--- Rollback: supabase/rollbacks/20261209200000_rollback.sql
+-- Migration: 20261220090000_dd133_empresa_emissora_proposta
+-- Rollback: supabase/rollbacks/20261220090000_rollback.sql
 --
 -- DD-133 (decisao do dono, 08/12/2026): a proposta mostra no rodape a empresa
 -- (razao social + CNPJ) que vai faturar, escolhida no orcamento. A Promo tem 3
