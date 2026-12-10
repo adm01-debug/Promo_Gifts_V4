@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "01d84c4f6ea3149c1d6ee70c55ed3e3f825b05bc",
+  "sha": "2d9a706717f838097577347e0aec4db7e7d2be4f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-10 11:38 UTC",
+  "generated_at": "2026-12-10 11:44 UTC",
   "files_total": 11672,
   "code_files": 9559,
-  "code_lines": 1355941
+  "code_lines": 1355974
  },
  "version": "1.3.2",
- "facts_hash": "b2aa89561100f393",
+ "facts_hash": "28f1f4d827c6fe87",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -163590,7 +163590,7 @@
   {
    "module": "src/pages",
    "files": 398,
-   "lines": 90159,
+   "lines": 90192,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -283707,6 +283707,26 @@
    {
     "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
     "name": "nao sincroniza quando status e draft (regra de negocio)"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+    "name": "buildWhatsAppUrl"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+    "name": "usa o rótulo "
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+    "name": "não promete aprovação: /orcamentos/:id é rota protegida"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+    "name": "sem link, monta mensagem sem a seção de link"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+    "name": "sem telefone cai no seletor de contato do wa.me"
    },
    {
     "file": "src/routes/AppRoutes.transition.test.tsx",
@@ -536374,7 +536394,7 @@
   },
   "src/pages/quotes/quote-view/QuoteActionHandlers.ts": {
    "path": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-   "lines": 230,
+   "lines": 238,
    "exports": [
     "function formatCurrency",
     "function calcPersTotal",
@@ -536523,7 +536543,7 @@
   },
   "src/pages/quotes/quote-view/useQuoteViewData.ts": {
    "path": "src/pages/quotes/quote-view/useQuoteViewData.ts",
-   "lines": 392,
+   "lines": 377,
    "exports": [
     "const QUOTE_VIEW_LOAD_TIMEOUT_MS",
     "function useQuoteViewData"
@@ -536583,13 +536603,13 @@
   },
   "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts": {
    "path": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-   "lines": 323,
+   "lines": 363,
    "is_test": true,
    "rule_comments": [
     "Quote with one item that HAS a bitrix_product_id (required for itensSincronizaveis check)",
     "Warning must be logged so the failure is diagnosable"
    ],
-   "doc": "Testes — QuoteActionHandlers Invariantes testadas: - formatCurrency: formata valor em BRL - calcPersTotal: retorna total_cost diretamente (sem recalcular por qty) - formatCNPJ: formata 14 dígitos corretamente - handleSyncBitrix: lança quando Bitrix invoke falha - handleSyncBitrix: chama setQuote apó …",
+   "doc": "Testes — QuoteActionHandlers Invariantes testadas: - formatCurrency: formata valor em BRL - calcPersTotal: retorna total_cost diretamente (sem recalcular por qty) - formatCNPJ: formata 14 dígitos corretamente - buildWhatsAppUrl: link de proposta não promete aprovação pública (FT-022) - handleSyncBit …",
    "tests": [
     "formatCurrency",
     "formata valor em BRL",
@@ -536603,7 +536623,12 @@
     "chama setQuote apos sync bem-sucedido",
     "envia ao sync-quote-bitrix o link ASSINADO do PDF (7 dias), nunca a URL pública",
     "BUG-SYNC-STATUS-SILENT-FAIL: loga warning e nao lanca quando CRM status update falha pos-sync",
-    "nao sincroniza quando status e draft (regra de negocio)"
+    "nao sincroniza quando status e draft (regra de negocio)",
+    "buildWhatsAppUrl",
+    "usa o rótulo ",
+    "não promete aprovação: /orcamentos/:id é rota protegida",
+    "sem link, monta mensagem sem a seção de link",
+    "sem telefone cai no seletor de contato do wa.me"
    ]
   },
   "src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts": {
@@ -596713,10 +596738,21 @@
   }
  },
  "git": {
-  "sha": "01d84c4f6ea3149c1d6ee70c55ed3e3f825b05bc",
+  "sha": "2d9a706717f838097577347e0aec4db7e7d2be4f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "2d9a706",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)",
+    "files": [
+     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+     "src/pages/quotes/quote-view/useQuoteViewData.ts"
+    ]
+   },
    {
     "sha": "01d84c4",
     "date": "2026-12-10",
@@ -597095,16 +597131,6 @@
      "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql",
      "supabase/rollbacks/20261208210000_rollback.sql"
     ]
-   },
-   {
-    "sha": "64f3f03",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)",
-    "files": [
-     ".github/CODEOWNERS",
-     "scripts/check-codeowners-coverage.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -597127,6 +597153,18 @@
    [
     "src/tests/orphan-mounts.test.ts",
     2
+   ],
+   [
+    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+    1
+   ],
+   [
+    "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+    1
+   ],
+   [
+    "src/pages/quotes/quote-view/useQuoteViewData.ts",
+    1
    ],
    [
     "src/components/admin/ImageUploadButton.tsx",
@@ -597174,18 +597212,6 @@
    ],
    [
     "tests/scripts/check-sensitive-tables-rls.test.mjs",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620150000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620160001_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20260620160500_rollback.sql",
     1
    ]
   ]

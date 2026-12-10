@@ -5067,6 +5067,10 @@
     "arquivos": 1
    },
    {
+    "host": "app.test",
+    "arquivos": 1
+   },
+   {
     "host": "asia-db-contract.invalid",
     "arquivos": 1
    },

@@ -12973,7 +12973,7 @@
   {
    "arquivo": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
    "tipo": "unit",
-   "linhas": 323,
+   "linhas": 363,
    "testa": [
     "src/components/pdf/ProposalHtmlTemplate.tsx",
     "src/hooks/quotes/index.ts",
@@ -12982,7 +12982,7 @@
     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
     "src/utils/proposalPdfReactGenerator.ts"
    ],
-   "casos": 9
+   "casos": 13
   },
   {
    "arquivo": "src/pages/quotes/quote-view/QuoteUnavailableState.test.tsx",

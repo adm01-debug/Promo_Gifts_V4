@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)",
    "fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)",
    "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)",
    "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)",
-   "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)",
-   "chore(graphify): atualiza GRAPH_REPORT.md com o estado atual do código (#4858)"
+   "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

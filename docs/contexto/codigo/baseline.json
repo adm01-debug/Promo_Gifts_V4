@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "01d84c4f6ea3149c1d6ee70c55ed3e3f825b05bc",
+  "commit": "2d9a706717f838097577347e0aec4db7e7d2be4f",
   "branch": "main",
-  "data_commit": "2026-12-10T08:34:24-03:00",
+  "data_commit": "2026-12-10T08:43:37-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "2d9a706",
+    "data": "2026-12-10",
+    "assunto": "fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)"
+   },
    {
     "sha": "01d84c4",
     "data": "2026-12-10",
@@ -126,14 +131,9 @@
     "sha": "224ed11",
     "data": "2026-12-09",
     "assunto": "docs(resgates): triagem final do codigo morto e itens do backlog ja feitos (#4713)"
-   },
-   {
-    "sha": "3342915",
-    "data": "2026-12-09",
-    "assunto": "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)"
    }
   ],
-  "arquivos_mudados_7d": 522,
+  "arquivos_mudados_7d": 525,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 11740,
   "arquivos_codigo": 5887,
-  "linhas_codigo": 1111694,
+  "linhas_codigo": 1111727,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2024,7 +2024,7 @@
   },
   "src/pages": {
    "arquivos": 398,
-   "linhas": 90159
+   "linhas": 90192
   },
   "src/routes": {
    "arquivos": 16,

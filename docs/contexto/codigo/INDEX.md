@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `01d84c4f6ea3149c1d6ee70c55ed3e3f825b05bc` (2026-12-10T08:34:24-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2d9a706717f838097577347e0aec4db7e7d2be4f` (2026-12-10T08:43:37-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 11740 |
 | arquivos_codigo | 5887 |
-| linhas_codigo | 1111694 |
+| linhas_codigo | 1111727 |
 | rotas | 146 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -606,8 +606,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53224 nós · 90170 arestas · 2939 comunidades · grafo do commit `01d84c4f`
-- comunidades maiores: vitest (1003), ref_components (815), ref_integrations (689), ref_node_child_process (524), @tanstack/react-query (446), ref_hooks (445), ref_types (385), react (368), react-router-dom (366), sonner (335), gotoAndSettle (334), scripts (321)
+- 53224 nós · 90171 arestas · 2994 comunidades · grafo do commit `2d9a7067`
+- comunidades maiores: ref_integrations (727), ref_components (724), react (534), lucide-react (511), ref_node_child_process (475), vitest (408), ref_hooks (403), @tanstack/react-query (395), sonner (370), cors.ts (362), ref_types (351), ref_node_fs (348)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -1217,6 +1217,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-10 `2d9a706` fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)
 - 2026-12-10 `01d84c4` fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)
 - 2026-12-10 `25cde39` fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)
 - 2026-12-10 `5cf7fd1` feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)
@@ -1231,7 +1232,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `999b460` docs: instruções dos agentes apontam para a equipe Vercel promo-brindes-2027 (#4649)
 - 2026-12-09 `57a73f3` docs(edge-deploy-log): recibo do deploy — run 48116271223 (#4683)
 - 2026-12-09 `6f71133` docs(estado): corrige N24 — embalagens estao implementadas (#4540)
-- 2026-12-09 `21ff0e0` fix(kit-builder): trocar a caixa invalida a gravação cotada e pede confirmação (#4632)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
