@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "00e5788b02148a02d21fd54c5615f279c91f2615",
+  "sha": "db7c872f25b0ce4ce77c2785ad3d148297a1ea0c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-10 11:00 UTC",
-  "files_total": 11659,
-  "code_files": 9546,
-  "code_lines": 1355321
+  "generated_at": "2026-12-10 11:17 UTC",
+  "files_total": 11668,
+  "code_files": 9555,
+  "code_lines": 1355607
  },
  "version": "1.3.2",
- "facts_hash": "3ca481a98854ff7c",
+ "facts_hash": "e1961a940860ad80",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3664,
+   ".sql": 3673,
    ".ts": 3284,
    ".tsx": 2107,
    ".mjs": 471,
@@ -94056,7 +94056,16 @@
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
+   "supabase/rollbacks/20260620150000_rollback.sql",
+   "supabase/rollbacks/20260620160001_rollback.sql",
+   "supabase/rollbacks/20260620160500_rollback.sql",
+   "supabase/rollbacks/20260620170000_rollback.sql",
+   "supabase/rollbacks/20260620190000_rollback.sql",
    "supabase/rollbacks/20260620190001_rollback.sql",
+   "supabase/rollbacks/20260620190002_rollback.sql",
+   "supabase/rollbacks/20260620190500_rollback.sql",
+   "supabase/rollbacks/20260620191000_rollback.sql",
+   "supabase/rollbacks/20260620191500_rollback.sql",
    "supabase/rollbacks/20260629142224_rollback.sql",
    "supabase/rollbacks/20260916193000_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -164683,8 +164692,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 222,
-   "lines": 9291,
+   "files": 231,
+   "lines": 9577,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -164695,7 +164704,16 @@
     "supabase/rollbacks/20260511235959_rollback.sql",
     "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
     "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
+    "supabase/rollbacks/20260620150000_rollback.sql",
+    "supabase/rollbacks/20260620160001_rollback.sql",
+    "supabase/rollbacks/20260620160500_rollback.sql",
+    "supabase/rollbacks/20260620170000_rollback.sql",
+    "supabase/rollbacks/20260620190000_rollback.sql",
     "supabase/rollbacks/20260620190001_rollback.sql",
+    "supabase/rollbacks/20260620190002_rollback.sql",
+    "supabase/rollbacks/20260620190500_rollback.sql",
+    "supabase/rollbacks/20260620191000_rollback.sql",
+    "supabase/rollbacks/20260620191500_rollback.sql",
     "supabase/rollbacks/20260629142224_rollback.sql",
     "supabase/rollbacks/20260916193000_rollback.sql",
     "supabase/rollbacks/20260916200000_rollback.sql",
@@ -164761,16 +164779,7 @@
     "supabase/rollbacks/20261102063000_rollback.sql",
     "supabase/rollbacks/20261104100000_rollback.sql",
     "supabase/rollbacks/20261106232045_rollback.sql",
-    "supabase/rollbacks/20261107134429_rollback.sql",
-    "supabase/rollbacks/20261107180000_rollback.sql",
-    "supabase/rollbacks/20261108001500_rollback.sql",
-    "supabase/rollbacks/20261108030000_rollback.sql",
-    "supabase/rollbacks/20261108030100_rollback.sql",
-    "supabase/rollbacks/20261108030200_rollback.sql",
-    "supabase/rollbacks/20261108120000_rollback.sql",
-    "supabase/rollbacks/20261108223000_rollback.sql",
-    "supabase/rollbacks/20261108223100_rollback.sql",
-    "supabase/rollbacks/20261108230000_rollback.sql"
+    "supabase/rollbacks/20261107134429_rollback.sql"
    ]
   },
   {
@@ -569344,9 +569353,45 @@
    "lines": 83,
    "uses_service_role": true
   },
+  "supabase/rollbacks/20260620150000_rollback.sql": {
+   "path": "supabase/rollbacks/20260620150000_rollback.sql",
+   "lines": 28
+  },
+  "supabase/rollbacks/20260620160001_rollback.sql": {
+   "path": "supabase/rollbacks/20260620160001_rollback.sql",
+   "lines": 27
+  },
+  "supabase/rollbacks/20260620160500_rollback.sql": {
+   "path": "supabase/rollbacks/20260620160500_rollback.sql",
+   "lines": 32
+  },
+  "supabase/rollbacks/20260620170000_rollback.sql": {
+   "path": "supabase/rollbacks/20260620170000_rollback.sql",
+   "lines": 32
+  },
+  "supabase/rollbacks/20260620190000_rollback.sql": {
+   "path": "supabase/rollbacks/20260620190000_rollback.sql",
+   "lines": 27
+  },
   "supabase/rollbacks/20260620190001_rollback.sql": {
    "path": "supabase/rollbacks/20260620190001_rollback.sql",
    "lines": 6
+  },
+  "supabase/rollbacks/20260620190002_rollback.sql": {
+   "path": "supabase/rollbacks/20260620190002_rollback.sql",
+   "lines": 49
+  },
+  "supabase/rollbacks/20260620190500_rollback.sql": {
+   "path": "supabase/rollbacks/20260620190500_rollback.sql",
+   "lines": 32
+  },
+  "supabase/rollbacks/20260620191000_rollback.sql": {
+   "path": "supabase/rollbacks/20260620191000_rollback.sql",
+   "lines": 27
+  },
+  "supabase/rollbacks/20260620191500_rollback.sql": {
+   "path": "supabase/rollbacks/20260620191500_rollback.sql",
+   "lines": 32
   },
   "supabase/rollbacks/20260629142224_rollback.sql": {
    "path": "supabase/rollbacks/20260629142224_rollback.sql",
@@ -596497,10 +596542,36 @@
   }
  },
  "git": {
-  "sha": "00e5788b02148a02d21fd54c5615f279c91f2615",
+  "sha": "db7c872f25b0ce4ce77c2785ad3d148297a1ea0c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "db7c872",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)",
+    "files": [
+     "supabase/rollbacks/20260620150000_rollback.sql",
+     "supabase/rollbacks/20260620160001_rollback.sql",
+     "supabase/rollbacks/20260620160500_rollback.sql",
+     "supabase/rollbacks/20260620170000_rollback.sql",
+     "supabase/rollbacks/20260620190000_rollback.sql",
+     "supabase/rollbacks/20260620190002_rollback.sql",
+     "supabase/rollbacks/20260620190500_rollback.sql",
+     "supabase/rollbacks/20260620191000_rollback.sql",
+     "supabase/rollbacks/20260620191500_rollback.sql"
+    ]
+   },
+   {
+    "sha": "bf8f543",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(graphify): atualiza GRAPH_REPORT.md com o estado atual do código (#4858)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md"
+    ]
+   },
    {
     "sha": "00e5788",
     "date": "2026-12-10",
@@ -596858,44 +596929,12 @@
      "tests/security/security-headers.test.ts",
      "vercel.json"
     ]
-   },
-   {
-    "sha": "42d27e3",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore(ci): baseline de tamanho aceita o crescimento das correcoes abertas (#4645)",
-    "files": [
-     ".file-size-baseline.json",
-     "docs/coordenacao/conflitos-semanticos.md"
-    ]
-   },
-   {
-    "sha": "79c6fff",
-    "date": "2026-12-08",
-    "author": "github-actions[bot]",
-    "subject": "chore(schema-snapshot): snapshot semanal 2026-W50 (run 48124304336) (#4654)",
-    "files": [
-     "docs/db/BACKUP_CHECKSUMS_2026-12-08.txt",
-     "docs/db/BACKUP_SCHEMA_ONLY_2026-12-08.sql",
-     "docs/db/LEDGER_DATA_2026-12-08.sql",
-     "supabase/baseline/20261208120000_baseline_schema.sql",
-     "supabase/baseline/20261208120000_cron_jobs.json",
-     "supabase/baseline/20261208120000_event_triggers.json",
-     "supabase/baseline/20261208120000_ledger_versions.json",
-     "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-     "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-     "supabase/migrations-snapshot/SNAPSHOT_META.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     9
-   ],
-   [
-    ".file-size-baseline.json",
-    2
    ],
    [
     "src/hooks/quotes/useQuoteBuilderState.ts",
@@ -596906,12 +596945,52 @@
     2
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
+    "src/tests/orphan-mounts.test.ts",
     2
    ],
    [
-    "src/tests/orphan-mounts.test.ts",
-    2
+    "supabase/rollbacks/20260620150000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20260620160001_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20260620160500_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20260620170000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20260620190000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20260620190002_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20260620190500_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20260620191000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20260620191500_rollback.sql",
+    1
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    1
+   ],
+   [
+    ".file-size-baseline.json",
+    1
    ],
    [
     "src/pages/magazine/MagazineListPage.tsx",
@@ -596931,42 +597010,6 @@
    ],
    [
     "src/hooks/admin/useGeoBlocking.ts",
-    1
-   ],
-   [
-    "docs/ci/METRICAS_SEMANAIS.md",
-    1
-   ],
-   [
-    "bundle-size-baseline.json",
-    1
-   ],
-   [
-    "inventario/estado/banco.json",
-    1
-   ],
-   [
-    "inventario/estado/edges.json",
-    1
-   ],
-   [
-    "inventario/estado/rotas.json",
-    1
-   ],
-   [
-    "docs/agentes/lovable-conflitos-vercel.md",
-    1
-   ],
-   [
-    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
-    1
-   ],
-   [
-    "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    1
-   ],
-   [
-    "src/components/kit-builder/KitBoxSwapConfirm.tsx",
     1
    ]
   ]

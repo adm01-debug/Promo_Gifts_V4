@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "00e5788b02148a02d21fd54c5615f279c91f2615",
+  "commit": "db7c872f25b0ce4ce77c2785ad3d148297a1ea0c",
   "branch": "main",
-  "data_commit": "2026-12-10T07:48:01-03:00",
+  "data_commit": "2026-12-10T08:15:42-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "db7c872",
+    "data": "2026-12-10",
+    "assunto": "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)"
+   },
+   {
+    "sha": "bf8f543",
+    "data": "2026-12-10",
+    "assunto": "chore(graphify): atualiza GRAPH_REPORT.md com o estado atual do código (#4858)"
+   },
    {
     "sha": "00e5788",
     "data": "2026-12-10",
@@ -121,19 +131,9 @@
     "sha": "7c163d3",
     "data": "2026-12-09",
     "assunto": "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)"
-   },
-   {
-    "sha": "dda6243",
-    "data": "2026-12-09",
-    "assunto": "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)"
-   },
-   {
-    "sha": "64f3f03",
-    "data": "2026-12-08",
-    "assunto": "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)"
    }
   ],
-  "arquivos_mudados_7d": 502,
+  "arquivos_mudados_7d": 512,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 113
+    "mudancas": 111
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 113
+    "mudancas": 111
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 237
+    "commits": 238
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 57
+    "commits": 56
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11727,
+  "arquivos_total": 11736,
   "arquivos_codigo": 5883,
   "linhas_codigo": 1111360,
   "rotas": 146,
