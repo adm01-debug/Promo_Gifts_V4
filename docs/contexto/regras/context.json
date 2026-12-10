@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "71843d961125289e9e8d8eb9f70894d8260f2564",
+  "sha": "b71e2619974af602f053d968f924fea97f6a9b1b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-10 11:48 UTC",
-  "files_total": 11675,
+  "generated_at": "2026-12-10 13:05 UTC",
+  "files_total": 11791,
   "code_files": 9562,
   "code_lines": 1356484
  },
@@ -596828,10 +596828,200 @@
   }
  },
  "git": {
-  "sha": "71843d961125289e9e8d8eb9f70894d8260f2564",
+  "sha": "b71e2619974af602f053d968f924fea97f6a9b1b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b71e261",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore: remove recibo pendente duplicado de 20261205160000 (#4868)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "9ba61b8",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(analise-branches): cobertura completa das 353 branches restantes (#4872)",
+    "files": [
+     "analise-branches/RELATORIO_BRANCHES_FULL-261210.md",
+     "analise-branches/progresso-full-261210.json"
+    ]
+   },
+   {
+    "sha": "e80ec14",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)",
+    "files": [
+     ".security/lint-0029-allowlist.json"
+    ]
+   },
+   {
+    "sha": "5b2796b",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)",
+    "files": [
+     "analise-prs/RELATORIO_PRS_ONDA1A.md",
+     "analise-prs/dossies/pr-4561.md",
+     "analise-prs/dossies/pr-4595.md",
+     "analise-prs/dossies/pr-4596.md",
+     "analise-prs/progresso-onda1a.json"
+    ]
+   },
+   {
+    "sha": "5348f3d",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(analise-prs): triagem da onda 1c (PRs #4750-#4854)",
+    "files": [
+     "analise-prs/RELATORIO_ONDA1C.md",
+     "analise-prs/baseline/main-onda1c.json",
+     "analise-prs/dossies/pr-4751.md",
+     "analise-prs/dossies/pr-4752.md",
+     "analise-prs/dossies/pr-4775.md",
+     "analise-prs/dossies/pr-4777.md",
+     "analise-prs/dossies/pr-4780.md",
+     "analise-prs/dossies/pr-4786.md",
+     "analise-prs/dossies/pr-4798.md",
+     "analise-prs/dossies/pr-4803.md",
+     "analise-prs/dossies/pr-4828.md",
+     "analise-prs/dossies/pr-4829.md",
+     "analise-prs/dossies/pr-4836.md",
+     "analise-prs/dossies/pr-4842.md",
+     "analise-prs/dossies/pr-4844.md",
+     "analise-prs/dossies/pr-4846.md",
+     "analise-prs/dossies/pr-4847.md",
+     "analise-prs/dossies/pr-4848.md",
+     "analise-prs/progresso-onda1c.json"
+    ]
+   },
+   {
+    "sha": "2368356",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(analise-prs): relatorio onda 1b (98 PRs #4616-#4749) (#4866)",
+    "files": [
+     "analise-prs/dossies/pr-4621.md",
+     "analise-prs/dossies/pr-4627.md",
+     "analise-prs/dossies/pr-4639.md",
+     "analise-prs/dossies/pr-4641.md",
+     "analise-prs/dossies/pr-4643.md",
+     "analise-prs/dossies/pr-4646.md",
+     "analise-prs/dossies/pr-4647.md",
+     "analise-prs/dossies/pr-4650.md",
+     "analise-prs/dossies/pr-4652.md",
+     "analise-prs/dossies/pr-4653.md",
+     "analise-prs/dossies/pr-4655.md",
+     "analise-prs/dossies/pr-4656.md",
+     "analise-prs/dossies/pr-4657.md",
+     "analise-prs/dossies/pr-4658.md",
+     "analise-prs/dossies/pr-4659.md",
+     "analise-prs/dossies/pr-4660.md",
+     "analise-prs/dossies/pr-4661.md",
+     "analise-prs/dossies/pr-4662.md",
+     "analise-prs/dossies/pr-4663.md",
+     "analise-prs/dossies/pr-4665.md",
+     "analise-prs/dossies/pr-4666.md",
+     "analise-prs/dossies/pr-4667.md",
+     "analise-prs/dossies/pr-4668.md",
+     "analise-prs/dossies/pr-4669.md",
+     "analise-prs/dossies/pr-4670.md",
+     "analise-prs/dossies/pr-4673.md",
+     "analise-prs/dossies/pr-4674.md",
+     "analise-prs/dossies/pr-4675.md",
+     "analise-prs/dossies/pr-4676.md",
+     "analise-prs/dossies/pr-4677.md",
+     "analise-prs/dossies/pr-4678.md",
+     "analise-prs/dossies/pr-4680.md",
+     "analise-prs/dossies/pr-4684.md",
+     "analise-prs/dossies/pr-4685.md",
+     "analise-prs/dossies/pr-4686.md",
+     "analise-prs/dossies/pr-4687.md",
+     "analise-prs/dossies/pr-4688.md",
+     "analise-prs/dossies/pr-4693.md",
+     "analise-prs/dossies/pr-4694.md",
+     "analise-prs/dossies/pr-4695.md",
+     "analise-prs/dossies/pr-4696.md",
+     "analise-prs/dossies/pr-4697.md",
+     "analise-prs/dossies/pr-4698.md",
+     "analise-prs/dossies/pr-4700.md",
+     "analise-prs/dossies/pr-4701.md",
+     "analise-prs/dossies/pr-4702.md",
+     "analise-prs/dossies/pr-4703.md",
+     "analise-prs/dossies/pr-4704.md",
+     "analise-prs/dossies/pr-4705.md",
+     "analise-prs/dossies/pr-4706.md",
+     "analise-prs/dossies/pr-4707.md",
+     "analise-prs/dossies/pr-4709.md",
+     "analise-prs/dossies/pr-4710.md",
+     "analise-prs/dossies/pr-4711.md",
+     "analise-prs/dossies/pr-4716.md",
+     "analise-prs/dossies/pr-4717.md",
+     "analise-prs/dossies/pr-4720.md",
+     "analise-prs/dossies/pr-4722.md",
+     "analise-prs/dossies/pr-4724.md",
+     "analise-prs/dossies/pr-4725.md",
+     "analise-prs/dossies/pr-4726.md",
+     "analise-prs/dossies/pr-4727.md",
+     "analise-prs/dossies/pr-4728.md",
+     "analise-prs/dossies/pr-4729.md",
+     "analise-prs/dossies/pr-4730.md",
+     "analise-prs/dossies/pr-4731.md",
+     "analise-prs/dossies/pr-4733.md",
+     "analise-prs/dossies/pr-4734.md",
+     "analise-prs/dossies/pr-4735.md",
+     "analise-prs/dossies/pr-4736.md",
+     "analise-prs/dossies/pr-4737.md",
+     "analise-prs/dossies/pr-4738.md",
+     "analise-prs/dossies/pr-4739.md",
+     "analise-prs/dossies/pr-4741.md",
+     "analise-prs/dossies/pr-4742.md",
+     "analise-prs/dossies/pr-4744.md",
+     "analise-prs/dossies/pr-4746.md",
+     "analise-prs/dossies/pr-4749.md",
+     "analise-prs/progresso-onda1b.json"
+    ]
+   },
+   {
+    "sha": "1e41fa4",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(audit): reconfirma 9 branches TOP + 44 A/B/F do inventário de 11/01 contra o estado vivo em 2026-12-10 (#4861)",
+    "files": [
+     "analise-branches/RELATORIO_BRANCHES-261210.md",
+     "analise-branches/dossies/chore-migrations-sync-log-261019-1600-261210.md",
+     "analise-branches/dossies/devin-probe-e184-legacy-refs-261210.md",
+     "analise-branches/dossies/fix-audit-acl-regrole-261024-1635-261210.md",
+     "analise-branches/dossies/fix-contract-mag-reader-261019-2110-261210.md",
+     "analise-branches/dossies/fix-gitleaks-gate-261019-1800-261210.md",
+     "analise-branches/dossies/fix-rollback-261019-1637-261210.md",
+     "analise-branches/dossies/fix-sync-log-ci-261019-1730-261210.md",
+     "analise-branches/dossies/gifted-dijkstra-uojt52-261210.md",
+     "analise-branches/dossies/security-brechas-e30-e40-e18-2026-10-22-261210.md",
+     "analise-branches/progresso-261210.json"
+    ]
+   },
+   {
+    "sha": "9addce5",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "feat(desconto): liga a fila de aprovacao de desconto do gestor em rota propria (#4694)",
+    "files": []
+   },
+   {
+    "sha": "6e69ee3",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "chore(security): allowlist de falsos positivos em analise-branches e graphify-out (#4542)",
+    "files": [
+     ".gitleaks.toml"
+    ]
+   },
    {
     "sha": "71843d9",
     "date": "2026-12-10",
@@ -597070,239 +597260,87 @@
      "supabase/rollbacks/20261205140000_rollback.sql",
      "supabase/rollbacks/20261205140100_rollback.sql"
     ]
-   },
-   {
-    "sha": "4ea6e69",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(security): alinha allowlist 0029 com o banco (2 novas + 7 obsoletas) (#4692)",
-    "files": [
-     ".security/lint-0029-allowlist.json"
-    ]
-   },
-   {
-    "sha": "dcb8cc1",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat: trem de 15 PRs verdes (destrava a fila em BEHIND) (#4714)",
-    "files": [
-     "docs/coordenacao/conflitos-semanticos.md",
-     "src/components/admin/DiscountApprovalHeaderBadge.tsx",
-     "src/components/compare/CompareRows.tsx",
-     "src/components/compare/CompareTableView.tsx",
-     "src/components/compare/HistoricalPriceOverlay.tsx",
-     "src/components/compare/ImageZoomCell.tsx",
-     "src/components/compare/__tests__/HistoricalPriceOverlay.test.tsx",
-     "src/components/favorites/__tests__/QuickListPicker.test.tsx",
-     "src/components/freight-plan/ProductionLeadTimeCard.tsx",
-     "src/components/inventory/VariantStockRowActions.tsx",
-     "src/components/inventory/VariantStockTable.tsx",
-     "src/components/inventory/__tests__/VariantStockTable.flat-only.test.tsx",
-     "src/components/inventory/__tests__/VariantStockTable.pagination-sku.test.tsx",
-     "src/components/kit-builder/KitComparisonDialog.tsx",
-     "src/components/kit-builder/KitSummary.tsx",
-     "src/components/kit-builder/__tests__/KitSummary.similar-kits.test.ts",
-     "src/components/kit-library/KitCard.tsx",
-     "src/components/kit-library/KitCompareBar.tsx",
-     "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
-     "src/components/products/ProductStickyHeader.tsx",
-     "src/components/products/__tests__/ProductStickyHeader.freshness-editor.test.ts",
-     "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
-     "src/hooks/favorites/useFavoritePicker.ts",
-     "src/hooks/products/useCatalogState.ts",
-     "src/hooks/quotes/quoteDraftApply.ts",
-     "src/hooks/quotes/quoteTypes.ts",
-     "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
-     "src/hooks/quotes/useQuoteBuilderState.ts",
-     "src/lib/auth/__tests__/token-audit.logger.test.ts",
-     "src/lib/filters/__tests__/voiceFilterPatch.price.test.ts",
-     "src/lib/filters/voiceFilterPatch.ts",
-     "src/lib/logger.ts",
-     "src/lib/quotes/quoteDraftRecovery.ts",
-     "src/pages/Index.tsx",
-     "src/pages/__tests__/Index.favorite-picker.test.ts",
-     "src/pages/admin/DiscountApprovalsPage.tsx",
-     "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx",
-     "src/pages/kit-builder/KitLibraryPage.tsx",
-     "src/pages/products/ComparePage.tsx",
-     "src/pages/products/ProductDetail.tsx",
-     "src/pages/products/SellerCartsPage.tsx",
-     "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
-     "src/pages/products/seller-carts/SellerCartTabsBar.tsx",
-     "src/pages/quotes/QuoteBuilderPage.tsx",
-     "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx",
-     "src/routes/admin-routes.tsx",
-     "src/routes/lazy-pages.ts",
-     "src/tests/orphan-mounts.test.ts"
-    ]
-   },
-   {
-    "sha": "55f0556",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(kit-builder): variantes permitidas vem da composicao, nao da coluna inexistente (#4715)",
-    "files": [
-     ".security/policies-baseline.json",
-     "src/hooks/kit-builder/useKitBuilderQueries.ts",
-     "src/hooks/kit-builder/useKitBuilderTransformers.ts",
-     "src/lib/kit-builder/__tests__/allowed-variants.test.ts",
-     "src/lib/kit-builder/allowed-variants.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "cf42add",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
-     "supabase/rollbacks/20261205190000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "224ed11",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "docs(resgates): triagem final do codigo morto e itens do backlog ja feitos (#4713)",
-    "files": [
-     "docs/agentes/resgates/2026-12-09-triagem-final-codigo-morto.md"
-    ]
-   },
-   {
-    "sha": "3342915",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat(products): cross-sell do QuickView liga BundleSuggestionCard (#4699)",
-    "files": [
-     "src/components/products/ProductQuickView.tsx",
-     "src/components/products/quick-view/QuickViewBundleSuggestions.tsx",
-     "src/tests/orphan-mounts.test.ts"
-    ]
-   },
-   {
-    "sha": "fd709d8",
-    "date": "2026-12-09",
-    "author": "github-actions[bot]",
-    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261205180000 (#4712)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "503ac0f",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "Técnica sem preço aparece como 'a confirmar com a produção' (#4470)",
-    "files": [
-     "src/components/products/customization/ConfigurationPanelV6.tsx",
-     "src/components/products/customization/PriceStatusNotices.tsx",
-     "src/components/products/customization/TechniqueCard.tsx",
-     "src/components/products/customization/__tests__/ConfigurationPanelV6.a-confirmar.test.tsx",
-     "src/components/products/customization/__tests__/LocationPanel.test.tsx",
-     "src/hooks/simulation/useCustomizationPrice.ts",
-     "src/hooks/simulation/useGravacaoPriceV2.ts",
-     "src/lib/personalization/adapters/customization-options.adapter.ts",
-     "src/lib/personalization/adapters/price-response.adapter.ts",
-     "src/types/customization.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
-     "supabase/rollbacks/20261205180000_rollback.sql",
-     "tests/hooks/useCustomizationPriceReactive.functional.test.ts",
-     "tests/lib/personalization/adapters/customization-options.adapter.test.ts",
-     "tests/lib/personalization/adapters/price-response.adapter.test.ts"
-    ]
-   },
-   {
-    "sha": "7c163d3",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)",
-    "files": [
-     "src/lib/external-db/rest-native.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    4
    ],
    [
     ".file-size-baseline.json",
     2
    ],
    [
-    "src/hooks/quotes/useQuoteBuilderState.ts",
-    2
-   ],
-   [
-    "src/pages/quotes/QuoteBuilderPage.tsx",
-    2
-   ],
-   [
-    "src/tests/orphan-mounts.test.ts",
-    2
-   ],
-   [
-    "src/components/admin/FreightDataGapsPanel.tsx",
+    "analise-branches/RELATORIO_BRANCHES_FULL-261210.md",
     1
    ],
    [
-    "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    "analise-branches/progresso-full-261210.json",
     1
    ],
    [
-    "src/hooks/admin/useProductDimensionGaps.ts",
+    ".security/lint-0029-allowlist.json",
     1
    ],
    [
-    "src/pages/admin/AdminFreteSettingsPage.tsx",
+    "analise-prs/RELATORIO_PRS_ONDA1A.md",
     1
    ],
    [
-    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+    "analise-prs/dossies/pr-4561.md",
     1
    ],
    [
-    "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+    "analise-prs/dossies/pr-4595.md",
     1
    ],
    [
-    "src/pages/quotes/quote-view/useQuoteViewData.ts",
+    "analise-prs/dossies/pr-4596.md",
     1
    ],
    [
-    "src/components/admin/ImageUploadButton.tsx",
+    "analise-prs/progresso-onda1a.json",
     1
    ],
    [
-    "src/components/kit-builder/PersonalizationConfig.tsx",
+    "analise-prs/RELATORIO_ONDA1C.md",
     1
    ],
    [
-    "src/components/kit-builder/SavedArtworkThumbnail.tsx",
+    "analise-prs/baseline/main-onda1c.json",
     1
    ],
    [
-    "src/components/products/LocationAreaImage.tsx",
+    "analise-prs/dossies/pr-4751.md",
     1
    ],
    [
-    "src/components/products/ProductPersonalizationRules.tsx",
+    "analise-prs/dossies/pr-4752.md",
     1
    ],
    [
-    "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
+    "analise-prs/dossies/pr-4775.md",
     1
    ],
    [
-    "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
+    "analise-prs/dossies/pr-4777.md",
     1
    ],
    [
-    "supabase/functions/secure-upload/index.ts",
+    "analise-prs/dossies/pr-4780.md",
+    1
+   ],
+   [
+    "analise-prs/dossies/pr-4786.md",
+    1
+   ],
+   [
+    "analise-prs/dossies/pr-4798.md",
+    1
+   ],
+   [
+    "analise-prs/dossies/pr-4803.md",
     1
    ]
   ]

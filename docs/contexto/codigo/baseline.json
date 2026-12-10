@@ -2,11 +2,56 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "71843d961125289e9e8d8eb9f70894d8260f2564",
+  "commit": "b71e2619974af602f053d968f924fea97f6a9b1b",
   "branch": "main",
-  "data_commit": "2026-12-10T08:43:41-03:00",
+  "data_commit": "2026-12-10T10:04:06-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b71e261",
+    "data": "2026-12-10",
+    "assunto": "chore: remove recibo pendente duplicado de 20261205160000 (#4868)"
+   },
+   {
+    "sha": "9ba61b8",
+    "data": "2026-12-10",
+    "assunto": "chore(analise-branches): cobertura completa das 353 branches restantes (#4872)"
+   },
+   {
+    "sha": "e80ec14",
+    "data": "2026-12-10",
+    "assunto": "fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)"
+   },
+   {
+    "sha": "5b2796b",
+    "data": "2026-12-10",
+    "assunto": "chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)"
+   },
+   {
+    "sha": "5348f3d",
+    "data": "2026-12-10",
+    "assunto": "chore(analise-prs): triagem da onda 1c (PRs #4750-#4854)"
+   },
+   {
+    "sha": "2368356",
+    "data": "2026-12-10",
+    "assunto": "chore(analise-prs): relatorio onda 1b (98 PRs #4616-#4749) (#4866)"
+   },
+   {
+    "sha": "1e41fa4",
+    "data": "2026-12-10",
+    "assunto": "chore(audit): reconfirma 9 branches TOP + 44 A/B/F do inventário de 11/01 contra o estado vivo em 2026-12-10 (#4861)"
+   },
+   {
+    "sha": "9addce5",
+    "data": "2026-12-10",
+    "assunto": "feat(desconto): liga a fila de aprovacao de desconto do gestor em rota propria (#4694)"
+   },
+   {
+    "sha": "6e69ee3",
+    "data": "2026-12-10",
+    "assunto": "chore(security): allowlist de falsos positivos em analise-branches e graphify-out (#4542)"
+   },
    {
     "sha": "71843d9",
     "data": "2026-12-10",
@@ -86,54 +131,9 @@
     "sha": "6f71133",
     "data": "2026-12-09",
     "assunto": "docs(estado): corrige N24 — embalagens estao implementadas (#4540)"
-   },
-   {
-    "sha": "21ff0e0",
-    "data": "2026-12-09",
-    "assunto": "fix(kit-builder): trocar a caixa invalida a gravação cotada e pede confirmação (#4632)"
-   },
-   {
-    "sha": "7250b1a",
-    "data": "2026-12-09",
-    "assunto": "fix(quotes): CAS no status evita perda de atualização entre duas sessões (#4634)"
-   },
-   {
-    "sha": "814c865",
-    "data": "2026-12-09",
-    "assunto": "feat(orcamento): anexar mockups salvos do cliente ao item (#4642)"
-   },
-   {
-    "sha": "9d92457",
-    "data": "2026-12-09",
-    "assunto": "chore(migrations): recibo de 20261205140000 já presente no ledger de produção (#4763)"
-   },
-   {
-    "sha": "71c161a",
-    "data": "2026-12-09",
-    "assunto": "feat(material): dicionario de material completo das pecas de kit (#4462)"
-   },
-   {
-    "sha": "4ea6e69",
-    "data": "2026-12-09",
-    "assunto": "fix(security): alinha allowlist 0029 com o banco (2 novas + 7 obsoletas) (#4692)"
-   },
-   {
-    "sha": "dcb8cc1",
-    "data": "2026-12-09",
-    "assunto": "feat: trem de 15 PRs verdes (destrava a fila em BEHIND) (#4714)"
-   },
-   {
-    "sha": "55f0556",
-    "data": "2026-12-09",
-    "assunto": "fix(kit-builder): variantes permitidas vem da composicao, nao da coluna inexistente (#4715)"
-   },
-   {
-    "sha": "cf42add",
-    "data": "2026-12-09",
-    "assunto": "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)"
    }
   ],
-  "arquivos_mudados_7d": 529,
+  "arquivos_mudados_7d": 633,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 22
+    "mudancas": 20
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -215,23 +215,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 16
+    "mudancas": 14
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -239,6 +227,18 @@
    },
    {
     "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
     "mudancas": 9
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 238
+    "commits": 241
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 56
+    "commits": 53
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11743,
+  "arquivos_total": 11859,
   "arquivos_codigo": 5890,
   "linhas_codigo": 1112237,
   "rotas": 146,
@@ -331,7 +331,7 @@
   "testes": 2824,
   "workflows": 91,
   "scripts": 293,
-  "docs_md": 1586
+  "docs_md": 1696
  },
  "por_pasta": {
   ".github/scripts": {

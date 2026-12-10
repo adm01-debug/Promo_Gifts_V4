@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(frete): aba de cadastro incompleto em /admin/frete (#4536)",
-   "fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)",
-   "fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)",
-   "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)",
-   "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)"
+   "chore: remove recibo pendente duplicado de 20261205160000 (#4868)",
+   "chore(analise-branches): cobertura completa das 353 branches restantes (#4872)",
+   "fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)",
+   "chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)",
+   "chore(analise-prs): triagem da onda 1c (PRs #4750-#4854)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

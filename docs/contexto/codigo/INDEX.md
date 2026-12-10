@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `71843d961125289e9e8d8eb9f70894d8260f2564` (2026-12-10T08:43:41-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b71e2619974af602f053d968f924fea97f6a9b1b` (2026-12-10T10:04:06-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5398), SQL (3673), Markdown (1586), JavaScript (478), JSON (154), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5398), SQL (3673), Markdown (1696), JavaScript (478), JSON (160), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11743 |
+| arquivos_total | 11859 |
 | arquivos_codigo | 5890 |
 | linhas_codigo | 1112237 |
 | rotas | 146 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 2824 |
 | workflows | 91 |
 | scripts | 293 |
-| docs_md | 1586 |
+| docs_md | 1696 |
 
 ## Onde ficam as coisas
 - telas: src/pages (120), src/components (3), api/health.ts (1)
@@ -606,23 +606,23 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53242 nós · 90207 arestas · 2934 comunidades · grafo do commit `71843d96`
-- comunidades maiores: ref_components (853), ref_integrations (706), vitest (702), ref_hooks (679), ref_node_child_process (538), ref_utils (428), @tanstack/react-query (423), react (420), ref_types (400), sonner (357), react-router-dom (332), ref_node_fs (323)
+- 53516 nós · 90376 arestas · 3016 comunidades · grafo do commit `b71e2619`
+- comunidades maiores: vitest (997), ref_components (848), ref_integrations (674), ref_lib (508), ref_node_child_process (503), @tanstack/react-query (470), ref_hooks (439), ref_node_fs (380), gotoAndSettle (371), ref_types (360), react-router-dom (351), concludeCheck (332)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (109)
-- package.json (22)
+- package.json (20)
 - audit/supabase-reference-catalog.temporary.json (19)
 - docs/coordenacao/conflitos-semanticos.md (16)
-- package-lock.json (16)
-- CHANGELOG.md (11)
-- supabase/migrations-snapshot/ALL_IN_ONE.sql (10)
-- supabase/migrations-snapshot/SCHEMA_LIVE.sql (10)
-- supabase/migrations-snapshot/SNAPSHOT_META.json (10)
+- package-lock.json (14)
+- CHANGELOG.md (9)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (9)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (9)
+- supabase/migrations-snapshot/ALL_IN_ONE.sql (9)
+- supabase/migrations-snapshot/SCHEMA_LIVE.sql (9)
+- supabase/migrations-snapshot/SNAPSHOT_META.json (9)
 - scripts/automation.config.json (8)
 - scripts/drift-baseline.mjs (8)
 - src/components/layout/SidebarReorganized.tsx (8)
@@ -1217,21 +1217,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-10 `b71e261` chore: remove recibo pendente duplicado de 20261205160000 (#4868)
+- 2026-12-10 `9ba61b8` chore(analise-branches): cobertura completa das 353 branches restantes (#4872)
+- 2026-12-10 `e80ec14` fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)
+- 2026-12-10 `5b2796b` chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)
+- 2026-12-10 `5348f3d` chore(analise-prs): triagem da onda 1c (PRs #4750-#4854)
+- 2026-12-10 `2368356` chore(analise-prs): relatorio onda 1b (98 PRs #4616-#4749) (#4866)
+- 2026-12-10 `1e41fa4` chore(audit): reconfirma 9 branches TOP + 44 A/B/F do inventário de 11/01 contra o estado vivo em 2026-12-10 (#4861)
+- 2026-12-10 `9addce5` feat(desconto): liga a fila de aprovacao de desconto do gestor em rota propria (#4694)
+- 2026-12-10 `6e69ee3` chore(security): allowlist de falsos positivos em analise-branches e graphify-out (#4542)
 - 2026-12-10 `71843d9` feat(frete): aba de cadastro incompleto em /admin/frete (#4536)
 - 2026-12-10 `2d9a706` fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)
 - 2026-12-10 `01d84c4` fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)
 - 2026-12-10 `25cde39` fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)
 - 2026-12-10 `5cf7fd1` feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)
 - 2026-12-10 `db7c872` chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)
-- 2026-12-10 `bf8f543` chore(graphify): atualiza GRAPH_REPORT.md com o estado atual do código (#4858)
-- 2026-12-10 `00e5788` chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular (#4860)
-- 2026-12-09 `c0202bb` fix(magazine): lista de revistas para de esperar os itens de todas as revistas (#4628)
-- 2026-12-09 `23fbddc` fix(seguranca): primeiro salvamento do bloqueio geografico cria a linha (#4644)
-- 2026-12-09 `64372a5` chore(ci): métricas semanais 2026-W50 (#4609)
-- 2026-12-09 `ab18781` chore: ratchet semanal — baselines melhoraram (#4619)
-- 2026-12-09 `de860db` chore: inventário do estado real 2026-W50 (#4624)
-- 2026-12-09 `999b460` docs: instruções dos agentes apontam para a equipe Vercel promo-brindes-2027 (#4649)
-- 2026-12-09 `57a73f3` docs(edge-deploy-log): recibo do deploy — run 48116271223 (#4683)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
