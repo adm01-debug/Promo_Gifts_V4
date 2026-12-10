@@ -19,6 +19,8 @@ DECLARE
   v_r2 uuid := '3e000000-0000-0000-0000-000000000032';
   v_r3 uuid := '3e000000-0000-0000-0000-000000000033';
   v_r4 uuid := '3e000000-0000-0000-0000-000000000034';
+  v_cv_bege uuid := '0e000000-0000-0000-0000-0000000000e4'; v_cv_off uuid := '0e000000-0000-0000-0000-0000000000e5'; v_sc_antes text; v_sc_depois text; v_hex text;
+  v_r5 uuid := '3e000000-0000-0000-0000-000000000035'; v_r6 uuid := '3e000000-0000-0000-0000-000000000036';
   v_res jsonb; v_nome text; v_cid uuid; v_code text; v_ok boolean; v_err text;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.suppliers WHERE id = v_xbz) THEN
@@ -83,6 +85,31 @@ BEGIN
   SELECT color_name, color_id, color_code INTO v_nome, v_cid, v_code FROM public.produtos_padronizacao_variantes WHERE supplier_id = v_xbz AND variant_reference = 'ZZ31-BRI';
   PERFORM pg_temp.rpt('XBZ', '31.3 sem cor alguma: processa sem cor (sem violar o CHECK)', v_ok AND v_cid IS NULL AND v_code = 'BRI',
     format('ok=%s erro=%s nome=%s color_id=%s code=%s', v_ok, COALESCE(v_err, '-'), COALESCE(v_nome, 'NULL'), COALESCE(v_cid::text, 'NULL'), v_code));
+
+
+  -- ── de-para do fornecedor (supplier_colors.color_variation_id) para cor vinda da CorWebSecundaria ──
+  -- espelha produção: XBZ tem 'BEGE' -> 'Bege Nude' e 'CREME' -> 'Branco Off White'; color_variations NÃO tem 'BEGE'/'CREME' por nome.
+  INSERT INTO public.color_variations(id, organization_id, group_id, name, slug, hex_code, color_group_id) VALUES
+    (v_cv_bege, v_org, v_grp, 'Bege Nude Z31', 'bege-nude-z31', '#D9B99B', v_grp),
+    (v_cv_off,  v_org, v_grp, 'Branco Off White Z31', 'branco-off-white-z31', '#F5F5EF', v_grp);
+  INSERT INTO public.supplier_colors(organization_id, supplier_id, name, code, color_variation_id, source, is_active) VALUES
+    (v_org, v_xbz, 'BEGE Z31', 'BEG', v_cv_bege, 'api_ruiz', true),
+    (v_org, v_xbz, 'CREME Z31', 'CRE', v_cv_off, 'api_ruiz', true);
+  SELECT md5(string_agg(sc::text, '|' ORDER BY sc.id)) INTO v_sc_antes FROM public.supplier_colors sc WHERE sc.supplier_id = v_xbz;
+  INSERT INTO public.supplier_products_raw(id, supplier_id, supplier_reference, supplier_sku, raw_data, stock_data, content_hash) VALUES
+    (v_r5, v_xbz, 'ZZ31-BEG', 'ZZ31-BEG', '{"CodigoComposto":"14844-CRU","CorWebPrincipal":"","CorWebPrincipalId":0,"CorWebSecundaria":"BEGE Z31","CorPredominante":null,"PrecoVenda":5}', '{"Quantity":1}', 'h7'),
+    (v_r6, v_xbz, 'ZZ31-CRE', 'ZZ31-CRE', '{"CodigoComposto":"ZZ31-CRE-CRU","CorWebPrincipal":"","CorWebPrincipalId":0,"CorWebSecundaria":"creme z31 ","PrecoVenda":5}', '{"Quantity":1}', 'h8');
+  BEGIN
+    PERFORM public.fn_standardize_variant(v_r5); PERFORM public.fn_standardize_variant(v_r6); v_err := NULL;
+  EXCEPTION WHEN OTHERS THEN v_err := SQLERRM;
+  END;
+  SELECT color_name, color_id, color_hex INTO v_nome, v_cid, v_hex FROM public.produtos_padronizacao_variantes WHERE supplier_id = v_xbz AND variant_reference = 'ZZ31-BEG';
+  PERFORM pg_temp.rpt('XBZ', '31.6 cor da CorWebSecundaria usa supplier_colors.color_variation_id (BEGE -> Bege Nude)', v_err IS NULL AND v_cid = v_cv_bege AND v_nome = 'BEGE NUDE Z31' AND v_hex = '#D9B99B',
+    format('erro=%s nome=%s color_id=%s hex=%s', COALESCE(v_err, '-'), v_nome, v_cid, v_hex));
+  SELECT color_name, color_id INTO v_nome, v_cid FROM public.produtos_padronizacao_variantes WHERE supplier_id = v_xbz AND variant_reference = 'ZZ31-CRE';
+  PERFORM pg_temp.rpt('XBZ', '31.7 CREME -> Branco Off White (de-para como está, comparação sem caixa/espaços)', v_cid = v_cv_off AND v_nome = 'BRANCO OFF WHITE Z31', format('nome=%s color_id=%s', v_nome, v_cid));
+  SELECT md5(string_agg(sc::text, '|' ORDER BY sc.id)) INTO v_sc_depois FROM public.supplier_colors sc WHERE sc.supplier_id = v_xbz;
+  PERFORM pg_temp.rpt('XBZ', '31.8 supplier_colors não é alterada pela padronização', v_sc_antes = v_sc_depois, '');
 
   -- ── outro fornecedor (caminho genérico): ON CONFLICT não apaga cor com valor vazio ──
   INSERT INTO public.suppliers(id, name, code) VALUES (v_sup, 'ZZ31 fornecedor', 'ZZ31');
