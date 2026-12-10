@@ -16,6 +16,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { QuoteItemsList } from './QuoteItemsList';
 import { QuoteProductCustomization } from './QuoteProductCustomization';
+import { QuoteItemMockups } from './QuoteItemMockups';
 import type { QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes/quoteTypes';
 
 interface QuoteItemEditorSheetProps {
@@ -29,6 +30,14 @@ interface QuoteItemEditorSheetProps {
   onRestore?: (item: QuoteItem, index: number) => void;
   onConfirmPrice: (index: number) => void;
   onPersonalizationsChange: (index: number, p: QuoteItemPersonalization[]) => void;
+  /**
+   * Grava os caminhos dos mockups anexados ao item (`quote_items.mockup_urls`).
+   * Opcional para não quebrar callers que não gerenciam mockups.
+   */
+  onMockupUrlsChange?: (index: number, paths: string[]) => void;
+  /** Cliente do orçamento — habilita o seletor de mockups salvos. */
+  clientId?: string | null;
+  clientName?: string | null;
   formatCurrency: (value: number) => string;
   /** @deprecated-ui Recebido mas não renderizado após redesign #1550 (clean e focado).
    *  fix_version: quiet-onaddproduct-2026-07-03 — mantenha opcional para não quebrar callers.
@@ -55,6 +64,9 @@ export function QuoteItemEditorSheet({
   onRestore,
   onConfirmPrice,
   onPersonalizationsChange,
+  onMockupUrlsChange,
+  clientId,
+  clientName,
   formatCurrency,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onAddProduct: _onAddProduct,  // fix_version: quiet-onaddproduct-2026-07-03
@@ -147,13 +159,24 @@ export function QuoteItemEditorSheet({
                 }}
                 expandedItems={new Set([0])}
                 renderPersonalization={() => (
-                  <QuoteProductCustomization
-                    productId={item.product_id}
-                    quantity={item.quantity}
-                    existingPersonalizations={item.personalizations}
-                    onPersonalizationsChange={(p) => onPersonalizationsChange(index, p)}
-                    layout="stacked"
-                  />
+                  <>
+                    <QuoteProductCustomization
+                      productId={item.product_id}
+                      quantity={item.quantity}
+                      existingPersonalizations={item.personalizations}
+                      onPersonalizationsChange={(p) => onPersonalizationsChange(index, p)}
+                      layout="stacked"
+                    />
+                    <div className="mt-3">
+                      <QuoteItemMockups
+                        clientId={clientId}
+                        clientName={clientName}
+                        attachedPaths={item.mockup_urls ?? []}
+                        onChange={(paths) => onMockupUrlsChange?.(index, paths)}
+                        disabled={!onMockupUrlsChange}
+                      />
+                    </div>
+                  </>
                 )}
                 formatCurrency={formatCurrency}
               />
