@@ -36,6 +36,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
+import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
 import { useSignedPersonalizationImageUrl } from '@/hooks/storage/useSignedPersonalizationImageUrl';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -798,34 +799,6 @@ interface PersonalizationPreviewProps {
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   savedArtworkUrls?: string[];
-}
-
-/** Precisa de componente próprio: hook de assinatura roda por item do .map(). */
-function SavedArtworkThumbnail({
-  url,
-  selected,
-  onClick,
-}: {
-  url: string;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  const { signedUrl } = useSignedPersonalizationImageUrl(url);
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'h-12 w-12 shrink-0 overflow-hidden rounded border bg-background p-1',
-        selected && 'border-primary ring-2 ring-primary/30',
-      )}
-      aria-label="Reutilizar arte salva"
-    >
-      {signedUrl && (
-        <img src={signedUrl} alt="Arte salva" className="h-full w-full object-contain" />
-      )}
-    </button>
-  );
 }
 
 function PersonalizationPreview({
