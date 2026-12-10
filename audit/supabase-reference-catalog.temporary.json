@@ -409,6 +409,14 @@
       "reason": "Tabela canônica versionada na migration 20261107134429, ainda pendente do workflow E15. Remover esta exceção source-scoped e promover a relação ao catálogo somente após aplicação, verificação via pg_catalog e recaptura administrativa."
     },
     {
+      "kind": "relation",
+      "name": "v_integration_credentials_metadata",
+      "file": "src/pages/admin/AdminConexoesStatusPage.tsx",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "View canonica versionada na migration supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql (security_invoker=false + security_barrier=true, guarda de linha public.is_admin_or_above(), SELECT so para authenticated, REVOKE de PUBLIC e anon; nunca expoe secret_value, notes ou metadata), ainda pendente do workflow E15. Substitui a leitura direta de integration_credentials na tela /admin/conexoes/status, que hoje erra porque authenticated nao tem SELECT na tabela e as 4 politicas nunca disparam. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicacao via db-apply-migration.yml (version=20261207092500), verificacao via pg_catalog e recaptura administrativa."
+    },
+    {
       "kind": "rpc",
       "name": "fn_ema_pipeline_health",
       "file": "src/hooks/stock/useEmaPipelineHealth.ts",
