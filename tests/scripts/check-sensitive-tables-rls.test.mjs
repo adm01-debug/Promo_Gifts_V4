@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildLiveState,
   checkTable,
+  classifyLiveRoles,
+  fetchLiveState,
   parsePolicyRole,
   reduceSchema,
   runGate,
+  runGateFromState,
   statementEnd,
   stripLineComments,
 } from "../../scripts/check-sensitive-tables-rls.mjs";
@@ -217,5 +221,98 @@ CREATE POLICY r2 ON public.quotes FOR SELECT TO authenticated USING (true);`,
       },
     ]);
     expect(checkTable(fixed, { table: "profiles" }).violations).toEqual([]);
+  });
+});
+
+describe("classifyLiveRoles", () => {
+  it("array vazio (sem TO explicito) vale para PUBLIC — mesmo caso de parsePolicyRole", () => {
+    expect(classifyLiveRoles([])).toBe("public");
+  });
+
+  it("{public} no array (pg_policies) tambem alcanca anon", () => {
+    expect(classifyLiveRoles(["public"])).toBe("anon");
+  });
+
+  it("anon no array alcanca anon", () => {
+    expect(classifyLiveRoles(["anon"])).toBe("anon");
+  });
+
+  it("authenticated + service_role continua restrito", () => {
+    expect(classifyLiveRoles(["authenticated", "service_role"])).toBe("authenticated");
+  });
+});
+
+describe("buildLiveState", () => {
+  it("converte linhas vivas para o mesmo formato Map que reduceSchema produz", () => {
+    const state = buildLiveState([
+      {
+        tablename: "orders",
+        rls_on: true,
+        policies: [{ name: "r", roles: ["authenticated"], cmd: "SELECT" }],
+      },
+    ]);
+    expect(state.get("orders")).toEqual({
+      rlsOn: true,
+      policies: new Map([["r", { name: "r", role: "authenticated", ops: "SELECT", file: "banco vivo" }]]),
+    });
+  });
+
+  it("tabela sem nenhuma policy vira Map vazio, nao undefined", () => {
+    const state = buildLiveState([{ tablename: "orders", rls_on: true, policies: [] }]);
+    expect(state.get("orders").policies.size).toBe(0);
+  });
+
+  it("ignora entradas de policy sem nome (FILTER nunca deveria produzir isso, defesa extra)", () => {
+    const state = buildLiveState([{ tablename: "orders", rls_on: true, policies: [{ name: null }] }]);
+    expect(state.get("orders").policies.size).toBe(0);
+  });
+
+  it("checkTable roda sem mudanca sobre o estado vivo — mesma funcao, duas fontes", () => {
+    const state = buildLiveState([
+      {
+        tablename: "orders",
+        rls_on: true,
+        policies: [{ name: "w", roles: [], cmd: "INSERT" }, { name: "r", roles: ["authenticated"], cmd: "SELECT" }],
+      },
+    ]);
+    const r = checkTable(state, { table: "orders" });
+    expect(r.violations.join("\n")).toMatch(/policy "w" \(escrita/);
+  });
+});
+
+describe("fetchLiveState", () => {
+  it("nenhum nome de tabela valido (regex ^[a-z0-9_]+$) retorna missing-config sem consultar a rede", async () => {
+    const result = await fetchLiveState(["orders; DROP TABLE x", "Orders"]);
+    expect(result).toEqual({ kind: "missing-config" });
+  });
+
+  it("lista vazia tambem retorna missing-config", async () => {
+    expect(await fetchLiveState([])).toEqual({ kind: "missing-config" });
+  });
+});
+
+describe("runGateFromState", () => {
+  it("delega para checkTable e preserva ok/violations — mesmo resultado que runGate com reduceSchema", () => {
+    const files = [
+      {
+        file: "001.sql",
+        sql: `${RLS_ON}\nCREATE POLICY r ON public.orders FOR SELECT TO authenticated USING (true);\nALTER TABLE public.quotes ENABLE ROW LEVEL SECURITY;\nCREATE POLICY "Public can view quotes with valid token" ON public.quotes FOR SELECT USING (true);\nCREATE POLICY r2 ON public.quotes FOR SELECT TO authenticated USING (true);`,
+      },
+    ];
+    const fromState = runGateFromState({ state: reduceSchema(files), config, source: "banco vivo" });
+    const fromFiles = runGate({ files, config });
+    expect(fromState.ok).toBe(fromFiles.ok);
+    expect(fromState.violations).toEqual(fromFiles.violations);
+    expect(fromState.source).toBe("banco vivo");
+  });
+
+  it("runGate (assinatura antiga) continua rotulando a fonte como arquivo", () => {
+    expect(runGate({ files: [], config }).source).toBe("arquivo");
+  });
+
+  it("sensitiveTables vazio nunca passa, com qualquer fonte", () => {
+    expect(runGateFromState({ state: new Map(), config: { sensitiveTables: [] }, source: "banco vivo" }).ok).toBe(
+      false,
+    );
   });
 });
