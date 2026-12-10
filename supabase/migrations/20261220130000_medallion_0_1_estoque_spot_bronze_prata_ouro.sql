@@ -1,9 +1,16 @@
--- Migration: 20261210130000_medallion_0_1_estoque_spot_bronze_prata_ouro
--- Rollback: supabase/rollbacks/20261210130000_rollback.sql
+-- Migration: 20261220130000_medallion_0_1_estoque_spot_bronze_prata_ouro
+-- Rollback: supabase/rollbacks/20261220130000_rollback.sql
 --
 -- Bloco 0.1 do plano Medallion (Opcao A): estoque SPOT passa a fluir SO por Bronze -> Prata -> Ouro.
 --
--- CAUSA (versao viva de producao, lida em 10/12/2026 ~17h30, somente leitura; md5 abaixo):
+-- CAUSA RAIZ PRINCIPAL (estoque SPOT parado desde 05/12; conferida em producao, somente leitura):
+--   A SPOT responde HTTP 200 (~1,1 MB) toda hora, mas a Fase 2 do harvest so le respostas com
+--   started_at > now() - 60 min e o harvest roda so as :25 (cron 324). O pedido de estoque sai no harvest
+--   anterior, entao a resposta tem ~60 min, cai fora da janela e o UPDATE final a marca 'timeout'.
+--   Correcao: janela da Fase 2 (stocks) e do marcador de timeout de 'stocks' passam a 150 min (Fase 1/auth
+--   continua em 60 min). A resposta ainda fica em net._http_response por algumas horas: o 1o harvest
+--   pos-apply ja a processa.
+-- SEGUNDA CAUSA (ping-pong; versao viva de producao, lida em 10/12/2026 ~17h30, somente leitura; md5 abaixo):
 --   * fn_import_stock_from_spot grava o payload direto em variant_supplier_sources e product_variants e,
 --     no fim, faz UPDATE supplier_products_raw SET stock_status='processed', stock_synced_at=now()
 --     SEM gravar stock_data (corpo vivo, linha 146).
@@ -25,7 +32,8 @@
 --   4. fn_spot_stock_fast_sync() reescrita em 4 passos set-based, so grava o que muda:
 --      Bronze -> Prata -> VSS -> product_variants -> rebuild de color_swatches (UPDATE explicito, so dos
 --      produtos alterados) -> is_stockout -> fecha o ciclo do Bronze. Segunda execucao seguida = 0 linhas.
---   5. fn_spot_stock_collect_harvest(): grava o Bronze e chama o fast_sync (nao importa mais direto no Ouro).
+--   5. fn_spot_stock_collect_harvest(): janela de 150 min na Fase 2; grava o Bronze e chama o fast_sync
+--      (nao importa mais direto no Ouro).
 --   6. fn_import_stock_from_spot(jsonb): vira wrapper dos dois acima (sem organization_id fixo) e perde
 --      EXECUTE de PUBLIC/anon/authenticated (ficam postgres e service_role).
 --   Supera as PRs #4744 e #4480 e evolui a #4896 (so consertava o to_jsonb). NAO inclui o recalculo de
@@ -49,7 +57,7 @@ BEGIN
     SELECT * FROM (VALUES
       ('public.fn_import_stock_from_spot(jsonb)'::text,  'b05d74ceac6b7a291fba134caffa8f82'::text,  'a6ff14b670f111763d51a8398034ab17'::text),
       ('public.fn_spot_stock_fast_sync()',              '298d558edf65f78c2f73ad1c356af141',        '2e6d805c8cdd9d418e3c4fc1563b3283'),
-      ('public.fn_spot_stock_collect_harvest()',        '0da48ab31ccf4c028d1a789f3f9c937c',        '7338a6e434cfb32e5d672e16fe3f2363')
+      ('public.fn_spot_stock_collect_harvest()',        '0da48ab31ccf4c028d1a789f3f9c937c',        'a8a5a7451710e77b6be33755e807cf94')
     ) AS t(assinatura, md5_producao, md5_nova)
   LOOP
     v_md5 := md5(pg_get_functiondef(r.assinatura::regprocedure));
@@ -457,11 +465,14 @@ BEGIN
   END LOOP;
 
   -- ── Fase 2: respostas de estoque pendentes ──
+  -- CAUSA RAIZ do estoque parado desde 05/12: o pedido de estoque e emitido no harvest anterior (cron 324 roda so as :25),
+  -- entao a resposta tem ~60 min e ficava fora da janela de 60 min (e o UPDATE final a marcava 'timeout').
+  -- Janela de 150 min so para 'stocks'; a Fase 1 (auth emite as :05 e le as :25) continua em 60 min.
   FOR rec IN
     SELECT l.id AS log_id, l.net_request_id
     FROM public.spot_stock_collect_log l
     WHERE l.phase = 'stocks' AND l.status = 'pending'
-      AND l.started_at > now() - interval '60 minutes'
+      AND l.started_at > now() - interval '150 minutes'
     ORDER BY l.id
     LIMIT 3
   LOOP
@@ -542,7 +553,8 @@ BEGIN
   SET status = 'error', finished_at = now(),
       error_message = COALESCE(error_message, 'sem resposta do pg_net (timeout)')
   WHERE status = 'pending'
-    AND started_at < now() - interval '60 minutes';
+    AND ((phase = 'stocks' AND started_at < now() - interval '150 minutes')
+      OR (phase <> 'stocks' AND started_at < now() - interval '60 minutes'));
 
   RETURN jsonb_build_object(
     'auth_ok', v_auth_ok,
