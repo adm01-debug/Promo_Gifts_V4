@@ -35,6 +35,10 @@ import {
 } from '@/pages/products/seller-carts/undoCopy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  findInactiveCartProducts,
+  inactiveProductsMessage,
+} from '@/lib/quotes/cart-product-availability';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -142,10 +146,17 @@ function CartsListContent() {
   const { carts, isLoading, deleteCart, duplicateCart, restoreCart } = useSellerCartContext();
 
   const handleGenerateQuote = useCallback(
-    (cart: SellerCart) => {
+    async (cart: SellerCart) => {
       if (!cart.items || cart.items.length === 0) {
         toast.error('Carrinho vazio', {
           description: 'Adicione ao menos um produto antes de gerar o orçamento.',
+        });
+        return;
+      }
+      const inactiveProducts = await findInactiveCartProducts(cart.items);
+      if (inactiveProducts.length > 0) {
+        toast.error('Produto descontinuado no carrinho', {
+          description: inactiveProductsMessage(inactiveProducts),
         });
         return;
       }
