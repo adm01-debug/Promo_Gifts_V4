@@ -5,12 +5,14 @@
  *   - formatCurrency: formata valor em BRL
  *   - calcPersTotal: retorna total_cost diretamente (sem recalcular por qty)
  *   - formatCNPJ: formata 14 dígitos corretamente
+ *   - buildWhatsAppUrl: link de proposta não promete aprovação pública (FT-022)
  *   - handleSyncBitrix: lança quando Bitrix invoke falha
  *   - handleSyncBitrix: chama setQuote após sync bem-sucedido
  *   - BUG-SYNC-STATUS-SILENT-FAIL: loga warning e não lança quando CRM status update falha
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
+  buildWhatsAppUrl,
   handleSyncBitrix,
   formatCurrency,
   calcPersTotal,
@@ -318,5 +320,43 @@ describe('handleSyncBitrix', () => {
     );
     expect(mockSetQuote).not.toHaveBeenCalled();
     expect(mockSelectCrmById).not.toHaveBeenCalled();
+  });
+});
+
+describe('buildWhatsAppUrl', () => {
+  const baseQuote = {
+    quote_number: 'ORC-123',
+    total: 1500,
+    valid_until: null,
+    client_phone: '11987654321',
+  } as unknown as Quote;
+
+  const decode = (url: string) => decodeURIComponent(new URL(url).searchParams.get('text') ?? '');
+
+  it('usa o rótulo "link da proposta" e inclui o link', () => {
+    const text = decode(buildWhatsAppUrl(baseQuote, 'https://app.test/orcamentos/abc'));
+
+    expect(text).toContain('ORC-123');
+    expect(text).toContain('https://app.test/orcamentos/abc');
+    expect(text).toMatch(/Link da proposta:/);
+  });
+
+  it('não promete aprovação: /orcamentos/:id é rota protegida', () => {
+    const text = decode(buildWhatsAppUrl(baseQuote, 'https://app.test/orcamentos/abc'));
+
+    expect(text).not.toMatch(/Aprovar/i);
+  });
+
+  it('sem link, monta mensagem sem a seção de link', () => {
+    const text = decode(buildWhatsAppUrl(baseQuote, null));
+
+    expect(text).toContain('ORC-123');
+    expect(text).not.toMatch(/Link da proposta:/);
+  });
+
+  it('sem telefone cai no seletor de contato do wa.me', () => {
+    const url = buildWhatsAppUrl({ ...baseQuote, client_phone: null } as Quote, null);
+
+    expect(url.startsWith('https://wa.me/?text=')).toBe(true);
   });
 });
