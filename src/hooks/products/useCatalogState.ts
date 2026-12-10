@@ -28,8 +28,8 @@ import { useDebounce } from '@/hooks/common/useDebounce';
 import { useSearch } from '@/hooks/common/useSearch';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { useFavoriteQuickAdd } from '@/hooks/favorites';
+import { useFavoritePicker } from '@/hooks/favorites/useFavoritePicker';
 import { useComparisonStore } from '@/stores/useComparisonStore';
-import { useToast } from '@/hooks/ui/use-toast';
 import { usePromoSalesRanking } from '@/hooks/intelligence/usePromoSalesRanking';
 import { usePromoSales90dByProduct } from '@/hooks/intelligence/usePromoSales90dByProduct';
 import { useCatalogFiltering } from '@/hooks/products/useCatalogFiltering';
@@ -65,7 +65,6 @@ export function useCatalogState() {
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { toast } = useToast();
   const isFavorite = useFavoritesStore((s) => s.isFavorite);
   const baseToggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
   const favoriteCount = useFavoritesStore((s) => s.favoriteCount);
@@ -737,23 +736,17 @@ export function useCatalogState() {
     setShareProduct(product);
   }, []);
 
+  // Seletor de lista (QuickListPicker): 2+ listas e sem Shift → abre o picker.
+  const favoritePicker = useFavoritePicker(favQuickAdd);
+
   const handleFavoriteProduct = useCallback(
     (product: Product, e?: MouseEvent) => {
       const result = favQuickAdd.handleFavoriteClick(product, { shiftKey: e?.shiftKey });
       if (!result.resolved && result.reason === 'picker-needed') {
-        const target = favQuickAdd.defaultList;
-        if (target) {
-          void favQuickAdd.addToList(target.id, product);
-          toast({
-            title: 'Adicionado aos Favoritos',
-            description: `Salvo em "${target.name}". Use Shift+clique para confirmar a lista padrao sem confirmacao.`,
-          });
-        } else {
-          toggleFavorite(product.id);
-        }
+        favoritePicker.open(product);
       }
     },
-    [favQuickAdd, toggleFavorite, toast],
+    [favQuickAdd, favoritePicker],
   );
 
   // BUG-KBD-01 FIX: handleFavoriteProduct estava nas deps do keyboard useEffect.
@@ -838,6 +831,7 @@ export function useCatalogState() {
     handleViewProduct,
     handleShareProduct,
     handleFavoriteProduct,
+    favoritePicker,
     handleSearch,
     isFavorite,
     toggleFavorite,
