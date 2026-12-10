@@ -49,10 +49,14 @@ CREATE TABLE public.product_print_attributes (
   origem               text,
   created_at           timestamptz NOT NULL DEFAULT now(),
   updated_at           timestamptz NOT NULL DEFAULT now(),
-  updated_by           uuid
+  updated_by           uuid,
+  deleted_at           timestamptz
 );
 COMMENT ON TABLE public.product_print_attributes IS
   'Marcas do produto que liberam técnicas do modelo da categoria: corpo cilíndrico (gira na máquina), preparado para sublimação e tipo de parede.';
+
+CREATE INDEX idx_product_print_attributes_ativos ON public.product_print_attributes (product_id)
+  WHERE deleted_at IS NULL;
 
 CREATE TRIGGER trg_product_print_attributes_updated_at BEFORE UPDATE ON public.product_print_attributes
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
@@ -99,7 +103,7 @@ CREATE OR REPLACE FUNCTION public.fn_category_template_for_product(p_product_id 
  SET search_path TO 'public', 'pg_temp'
 AS $function$
   WITH mat AS (SELECT * FROM public.fn_product_body_material(p_product_id)),
-       attr AS (SELECT a.* FROM public.product_print_attributes a WHERE a.product_id = p_product_id)
+       attr AS (SELECT a.* FROM public.product_print_attributes a WHERE a.product_id = p_product_id AND a.deleted_at IS NULL)
   SELECT cat.tabela_preco_id, cpa.location_code, cpa.location_name, cpa.location_order,
          COALESCE(cat.max_width, cpa.max_width), COALESCE(cat.max_height, cpa.max_height),
          cpa.is_curved, cpa.shape, cat.technique_order, cat.min_quantidade

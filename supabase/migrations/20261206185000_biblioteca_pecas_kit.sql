@@ -35,10 +35,14 @@ CREATE TABLE IF NOT EXISTS public.kit_component_print_library (
   created_at          timestamptz NOT NULL DEFAULT now(),
   updated_at          timestamptz NOT NULL DEFAULT now(),
   updated_by          uuid,
+  deleted_at          timestamptz,
   CONSTRAINT uq_kit_print_library UNIQUE (component_type_code, materiais, forma, tabela_preco_id)
 );
 COMMENT ON TABLE public.kit_component_print_library IS
   'Biblioteca de pecas de kit (R9.7b): tecnica por tipo de peca + material (slug do tipo ou do grupo). forma: plana, cilindrica (area curva) ou qualquer.';
+
+CREATE INDEX IF NOT EXISTS idx_kit_component_print_library_ativos ON public.kit_component_print_library (id)
+  WHERE deleted_at IS NULL;
 
 DROP TRIGGER IF EXISTS trg_kit_print_library_updated_at ON public.kit_component_print_library;
 CREATE TRIGGER trg_kit_print_library_updated_at BEFORE UPDATE ON public.kit_component_print_library
@@ -113,7 +117,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
     JOIN public.material_types mt ON mt.id = c.material_type_id
     LEFT JOIN public.material_groups mg ON mg.id = mt.group_id
     JOIN public.kit_component_print_library l
-      ON l.is_active AND l.component_type_code = c.component_type_code
+      ON l.is_active AND l.deleted_at IS NULL AND l.component_type_code = c.component_type_code
      AND (mt.slug = ANY (l.materiais) OR mg.slug = ANY (l.materiais))
    WHERE c.id = p_kit_component_id AND NOT COALESCE(c.is_packaging, false);
 $$;
