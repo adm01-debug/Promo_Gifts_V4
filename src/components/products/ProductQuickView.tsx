@@ -38,6 +38,7 @@ import { useWordMagic } from '@/hooks/word-magic/useWordMagic';
 import { sortByColorGroup } from '@/utils/colorSorting';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { QuickViewBundleSuggestions } from './quick-view/QuickViewBundleSuggestions';
 
 const QuickViewTooltip = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <Tooltip>
@@ -314,7 +315,6 @@ export const ProductQuickView = React.memo(
 
     // Mantém compat com o restante do componente que ainda lê `stockQty`.
     const stockQty: number | null = effectiveStockQty;
-
 
     // Obter URL atual da imagem com variante CDN
     const currentImage = displayImages[currentImageIndex] || displayImages[0];
@@ -724,7 +724,6 @@ export const ProductQuickView = React.memo(
                   </div>
                 </TooltipProvider>
               </div>
-
               {/* Badges — ocultados quando toggle "Etiquetas dos Produtos" está OFF */}
               {badgesEnabled && (
                 <div className="flex flex-wrap gap-1">
@@ -734,6 +733,7 @@ export const ProductQuickView = React.memo(
                   {product.isKit && <Badge variant="outline">Kit</Badge>}
                 </div>
               )}
+              <QuickViewBundleSuggestions productId={product.id} onAddToCart={onAddToCart} />
             </div>
           </div>
         </DialogContent>
