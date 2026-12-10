@@ -1,7 +1,7 @@
 {
- "gerado_em": "2026-11-30T12:48:04.554Z",
- "total": 139,
- "total_producao": 120,
+ "gerado_em": "2026-12-07T18:52:24.067Z",
+ "total": 142,
+ "total_producao": 123,
  "sem_tela_resolvida": [],
  "rotas": [
   {
@@ -54,7 +54,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 13
+    "arquivos_lidos": 14
    },
    "arquivo": "src/routes/AppRoutes.tsx"
   },
@@ -105,7 +105,7 @@
     "edges": [
      "quote-sync"
     ],
-    "arquivos_lidos": 61
+    "arquivos_lidos": 63
    },
    "arquivo": "src/routes/AppRoutes.tsx"
   },
@@ -172,7 +172,7 @@
      "generate-product-seo",
      "materials-api"
     ],
-    "arquivos_lidos": 220
+    "arquivos_lidos": 222
    },
    "arquivo": "src/routes/AppRoutes.tsx"
   },
@@ -256,7 +256,7 @@
     "ProtectedRoute"
    ],
    "somente_dev": false,
-   "linha": 67,
+   "linha": 70,
    "tela": "src/pages/bi/TrendsPage.tsx",
    "hooks": [
     {
@@ -338,6 +338,7 @@
      "fn_batch_update_cart_item_sort_order",
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
+     "fn_get_repressed_demand",
      "fn_get_similar_products",
      "fn_market_intelligence_macro",
      "fn_should_apply_kill_switch",
@@ -357,7 +358,7 @@
      "send-transactional-email",
      "trends-insights"
     ],
-    "arquivos_lidos": 251
+    "arquivos_lidos": 253
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -370,7 +371,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 69,
+   "linha": 72,
    "tela": null,
    "hooks": [],
    "dados": {
@@ -391,7 +392,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 70,
+   "linha": 73,
    "tela": "src/pages/admin/AdminUsuariosPage.tsx",
    "hooks": [
     {
@@ -468,7 +469,7 @@
      "validate-access",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 209
+    "arquivos_lidos": 212
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -481,7 +482,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 71,
+   "linha": 74,
    "tela": "src/pages/admin/AdminPromoverUsuarioPage.tsx",
    "hooks": [
     {
@@ -518,7 +519,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 72,
+   "linha": 75,
    "tela": "src/pages/admin/AdminCrmSellerLinksPage.tsx",
    "hooks": [
     {
@@ -556,7 +557,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 73,
+   "linha": 76,
    "tela": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
    "hooks": [
     {
@@ -574,7 +575,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 9
+    "arquivos_lidos": 10
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -587,7 +588,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 74,
+   "linha": 77,
    "tela": "src/pages/admin/RlsDenialsAdminPage.tsx",
    "hooks": [],
    "dados": {
@@ -610,7 +611,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 75,
+   "linha": 78,
    "tela": "src/pages/admin/OwnershipAuditAdminPage.tsx",
    "hooks": [],
    "dados": {
@@ -638,7 +639,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 76,
+   "linha": 79,
    "tela": "src/pages/admin/AdminCadastrosPage.tsx",
    "hooks": [],
    "dados": {
@@ -719,6 +720,7 @@
      "fn_get_replenishment_stats",
      "fn_get_reposicao_listing",
      "fn_get_similar_products",
+     "fn_products_quality_dashboard",
      "get_catalog_bestseller_page",
      "log_rls_denial"
     ],
@@ -733,11 +735,82 @@
      "generate-product-seo",
      "get-visitor-info",
      "log-login-attempt",
+     "product-visual-search",
      "secrets-manager",
      "send-transactional-email",
      "validate-access"
     ],
-    "arquivos_lidos": 375
+    "arquivos_lidos": 382
+   },
+   "arquivo": "src/routes/admin-routes.tsx"
+  },
+  {
+   "path": "/admin/produtos-sem-foto",
+   "componente": "AdminProdutosSemFotoPage",
+   "grupo": "adminRoutes",
+   "guardas": [
+    "ProtectedRoute",
+    "AdminRoute"
+   ],
+   "somente_dev": false,
+   "linha": 80,
+   "tela": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
+   "hooks": [
+    {
+     "hook": "useDismissImagelessAlert",
+     "arquivo": "src/hooks/products/useImagelessProducts.ts"
+    },
+    {
+     "hook": "useImagelessProducts",
+     "arquivo": "src/hooks/products/useImagelessProducts.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [
+     "product_qa_image_alerts",
+     "suppliers"
+    ],
+    "buckets": [],
+    "rpcs": [],
+    "edges": [],
+    "arquivos_lidos": 10
+   },
+   "arquivo": "src/routes/admin-routes.tsx"
+  },
+  {
+   "path": "/admin/descontinuados",
+   "componente": "AdminDescontinuadosPage",
+   "grupo": "adminRoutes",
+   "guardas": [
+    "ProtectedRoute",
+    "AdminRoute"
+   ],
+   "somente_dev": false,
+   "linha": 81,
+   "tela": "src/pages/admin/AdminDescontinuadosPage.tsx",
+   "hooks": [
+    {
+     "hook": "useDiscontinuedProducts",
+     "arquivo": "src/hooks/products/useDiscontinuedProducts.ts"
+    },
+    {
+     "hook": "useDiscontinuedStats",
+     "arquivo": "src/hooks/products/useDiscontinuedProducts.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [],
+    "buckets": [],
+    "rpcs": [
+     "fn_approve_product_deactivation",
+     "fn_get_discontinued_products",
+     "fn_get_discontinued_stats",
+     "fn_list_deactivation_requests",
+     "fn_reject_product_deactivation",
+     "fn_request_product_deactivation"
+    ],
+    "edges": [],
+    "arquivos_lidos": 12
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -750,7 +823,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 77,
+   "linha": 82,
    "tela": "src/pages/admin/AdminProductFormPage.tsx",
    "hooks": [
     {
@@ -843,7 +916,7 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 334
+    "arquivos_lidos": 337
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -856,7 +929,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 78,
+   "linha": 83,
    "tela": "src/pages/admin/AdminFreteSettingsPage.tsx",
    "hooks": [
     {
@@ -897,7 +970,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 79,
+   "linha": 84,
    "tela": "src/pages/admin/PermissionsPage.tsx",
    "hooks": [
     {
@@ -907,6 +980,7 @@
    ],
    "dados": {
     "tabelas": [
+     "categories",
      "device_login_notifications",
      "frontend_telemetry",
      "login_attempts",
@@ -935,7 +1009,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 80,
+   "linha": 85,
    "tela": "src/pages/admin/RolesPage.tsx",
    "hooks": [
     {
@@ -945,6 +1019,7 @@
    ],
    "dados": {
     "tabelas": [
+     "categories",
      "device_login_notifications",
      "frontend_telemetry",
      "login_attempts",
@@ -973,7 +1048,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 81,
+   "linha": 86,
    "tela": "src/pages/admin/RolePermissionsPage.tsx",
    "hooks": [
     {
@@ -983,6 +1058,7 @@
    ],
    "dados": {
     "tabelas": [
+     "categories",
      "device_login_notifications",
      "frontend_telemetry",
      "login_attempts",
@@ -1012,7 +1088,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 82,
+   "linha": 87,
    "tela": "src/pages/admin/AdminVideoVariantsPage.tsx",
    "hooks": [
     {
@@ -1113,7 +1189,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 266
+    "arquivos_lidos": 268
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1126,7 +1202,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 83,
+   "linha": 88,
    "tela": "src/pages/admin/KitTemplatesAdminPage.tsx",
    "hooks": [
     {
@@ -1173,7 +1249,7 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 79
+    "arquivos_lidos": 84
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1186,7 +1262,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 84,
+   "linha": 89,
    "tela": "src/pages/admin/KitTemplatesMetricsPage.tsx",
    "hooks": [],
    "dados": {
@@ -1199,7 +1275,40 @@
      "save_custom_kit_atomic"
     ],
     "edges": [],
-    "arquivos_lidos": 22
+    "arquivos_lidos": 25
+   },
+   "arquivo": "src/routes/admin-routes.tsx"
+  },
+  {
+   "path": "/admin/embalagens",
+   "componente": "AdminEmbalagensPage",
+   "grupo": "adminRoutes",
+   "guardas": [
+    "ProtectedRoute",
+    "AdminRoute"
+   ],
+   "somente_dev": false,
+   "linha": 90,
+   "tela": "src/pages/admin/AdminEmbalagensPage.tsx",
+   "hooks": [
+    {
+     "hook": "usePackagingCoverage",
+     "arquivo": "src/hooks/products/usePackagingCoverage.ts"
+    },
+    {
+     "hook": "usePackagingGaps",
+     "arquivo": "src/hooks/products/usePackagingCoverage.ts"
+    }
+   ],
+   "dados": {
+    "tabelas": [
+     "vw_packagings_catalog",
+     "vw_products_packaging_info"
+    ],
+    "buckets": [],
+    "rpcs": [],
+    "edges": [],
+    "arquivos_lidos": 9
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1212,7 +1321,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 85,
+   "linha": 91,
    "tela": null,
    "hooks": [],
    "dados": {
@@ -1233,7 +1342,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 89,
+   "linha": 95,
    "tela": "src/pages/admin/DiscountRequestDetailPage.tsx",
    "hooks": [
     {
@@ -1263,7 +1372,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 91,
+   "linha": 97,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -1284,7 +1393,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 100,
+   "linha": 106,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -1305,7 +1414,7 @@
     "AdminRoute"
    ],
    "somente_dev": false,
-   "linha": 109,
+   "linha": 115,
    "tela": "src/components/layout/DeprecatedRoute.tsx",
    "hooks": [],
    "dados": {
@@ -1326,7 +1435,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 122,
+   "linha": 128,
    "tela": "src/pages/admin/AdminSegurancaPage.tsx",
    "hooks": [],
    "dados": {
@@ -1385,7 +1494,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 123,
+   "linha": 129,
    "tela": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
    "hooks": [
     {
@@ -1400,6 +1509,7 @@
      "admin_audit_log",
      "anon_catalog_grant_audit_log",
      "bot_detection_log",
+     "categories",
      "device_login_notifications",
      "frontend_telemetry",
      "hardening_health_snapshots",
@@ -1438,7 +1548,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 124,
+   "linha": 130,
    "tela": "src/pages/admin/AdminSegurancaChavesPage.tsx",
    "hooks": [],
    "dados": {
@@ -1453,6 +1563,7 @@
      "can_grant_mcp_full"
     ],
     "edges": [
+     "cors-audit",
      "full-op-diagnostics",
      "mcp-keys-issue",
      "mcp-keys-revoke",
@@ -1460,7 +1571,7 @@
      "mcp-keys-update",
      "rls-audit"
     ],
-    "arquivos_lidos": 44
+    "arquivos_lidos": 45
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1473,7 +1584,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 125,
+   "linha": 131,
    "tela": "src/pages/admin/DevChallengeExamplesPage.tsx",
    "hooks": [
     {
@@ -1520,7 +1631,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 126,
+   "linha": 132,
    "tela": "src/pages/admin/AdminMigracaoPapeisPage.tsx",
    "hooks": [],
    "dados": {
@@ -1563,7 +1674,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 127,
+   "linha": 133,
    "tela": "src/pages/admin/AdminPromptsIAPage.tsx",
    "hooks": [],
    "dados": {
@@ -1588,7 +1699,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 128,
+   "linha": 134,
    "tela": "src/pages/admin/PriceFreshnessSettings.tsx",
    "hooks": [
     {
@@ -1661,6 +1772,7 @@
      "tabela_preco_gravacao_oficial_faixa",
      "tecnica_gravacao",
      "v_catalog_stats",
+     "v_compras_catalogo",
      "v_kit_component_complete",
      "variant_supplier_sources",
      "video_variant_links"
@@ -1698,7 +1810,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 268
+    "arquivos_lidos": 272
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -1711,7 +1823,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 129,
+   "linha": 135,
    "tela": "src/pages/admin/IntelligenceBadgeSettingsPage.tsx",
    "hooks": [
     {
@@ -1739,7 +1851,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 130,
+   "linha": 136,
    "tela": "src/pages/admin/AdminTelemetriaPage.tsx",
    "hooks": [
     {
@@ -1784,7 +1896,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 131,
+   "linha": 137,
    "tela": "src/pages/admin/EmaHealthPage.tsx",
    "hooks": [
     {
@@ -1812,7 +1924,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 132,
+   "linha": 138,
    "tela": "src/pages/admin/AdminV4CallbacksPage.tsx",
    "hooks": [
     {
@@ -1854,7 +1966,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 134,
+   "linha": 140,
    "tela": "src/pages/admin/AdminDesignTokensPage.tsx",
    "hooks": [],
    "dados": {
@@ -1875,7 +1987,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 135,
+   "linha": 141,
    "tela": "src/pages/admin/AdminClientPerformancePage.tsx",
    "hooks": [],
    "dados": {
@@ -1898,7 +2010,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 136,
+   "linha": 142,
    "tela": "src/pages/system/RateLimitDashboardPage.tsx",
    "hooks": [
     {
@@ -1908,6 +2020,7 @@
    ],
    "dados": {
     "tabelas": [
+     "categories",
      "device_login_notifications",
      "frontend_telemetry",
      "login_attempts",
@@ -1935,7 +2048,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 137,
+   "linha": 143,
    "tela": "src/pages/admin/AdminWorkflowsPage.tsx",
    "hooks": [],
    "dados": {
@@ -1956,7 +2069,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 138,
+   "linha": 144,
    "tela": "src/pages/admin/AdminLoginAttemptsPage.tsx",
    "hooks": [
     {
@@ -2004,7 +2117,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 139,
+   "linha": 145,
    "tela": "src/pages/admin/AdminSessionsPage.tsx",
    "hooks": [
     {
@@ -2042,7 +2155,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 140,
+   "linha": 146,
    "tela": "src/pages/admin/AdminExternalDbPage.tsx",
    "hooks": [
     {
@@ -2128,7 +2241,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 141,
+   "linha": 147,
    "tela": "src/pages/admin/AdminAiUsagePage.tsx",
    "hooks": [
     {
@@ -2202,7 +2315,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 222
+    "arquivos_lidos": 223
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2215,7 +2328,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 142,
+   "linha": 148,
    "tela": "src/pages/admin/AdminConexoesPage.tsx",
    "hooks": [
     {
@@ -2338,7 +2451,7 @@
      "webhook-dispatcher",
      "webhook-inbound"
     ],
-    "arquivos_lidos": 320
+    "arquivos_lidos": 322
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2351,7 +2464,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 143,
+   "linha": 149,
    "tela": "src/pages/admin/AdminConexoesStatusPage.tsx",
    "hooks": [],
    "dados": {
@@ -2376,7 +2489,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 144,
+   "linha": 150,
    "tela": "src/pages/system/SystemStatusPage.tsx",
    "hooks": [
     {
@@ -2415,7 +2528,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 145,
+   "linha": 151,
    "tela": "src/pages/system/ExternalDatabaseTest.tsx",
    "hooks": [
     {
@@ -2499,7 +2612,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 146,
+   "linha": 152,
    "tela": "src/pages/admin/AdminRbacRoutesPage.tsx",
    "hooks": [
     {
@@ -2525,7 +2638,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 147,
+   "linha": 153,
    "tela": "src/pages/admin/StorageTestPage.tsx",
    "hooks": [
     {
@@ -2535,6 +2648,7 @@
    ],
    "dados": {
     "tabelas": [
+     "categories",
      "device_login_notifications",
      "frontend_telemetry",
      "login_attempts",
@@ -2564,7 +2678,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 148,
+   "linha": 154,
    "tela": "src/pages/QAPage.tsx",
    "hooks": [
     {
@@ -2598,7 +2712,7 @@
      "secrets-manager",
      "validate-access"
     ],
-    "arquivos_lidos": 39
+    "arquivos_lidos": 40
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -2611,7 +2725,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 149,
+   "linha": 155,
    "tela": "src/pages/SidebarQAPage.tsx",
    "hooks": [],
    "dados": {
@@ -2632,7 +2746,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 150,
+   "linha": 156,
    "tela": "src/components/audit/AuditReport.tsx",
    "hooks": [],
    "dados": {
@@ -2655,7 +2769,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 151,
+   "linha": 157,
    "tela": "src/pages/admin/ObservabilityDashboard.tsx",
    "hooks": [
     {
@@ -2691,7 +2805,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 152,
+   "linha": 158,
    "tela": "src/pages/admin/AdminInfraOpsPage.tsx",
    "hooks": [
     {
@@ -2719,7 +2833,7 @@
     "DevRoute"
    ],
    "somente_dev": false,
-   "linha": 153,
+   "linha": 159,
    "tela": "src/pages/admin/AdminCloudflareImagesPage.tsx",
    "hooks": [],
    "dados": {
@@ -2863,7 +2977,7 @@
      "send-transactional-email",
      "visual-search"
     ],
-    "arquivos_lidos": 405
+    "arquivos_lidos": 407
    },
    "arquivo": "src/routes/client-routes.tsx"
   },
@@ -2985,7 +3099,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 310
+    "arquivos_lidos": 317
    },
    "arquivo": "src/routes/client-routes.tsx"
   },
@@ -3215,7 +3329,7 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 238
+    "arquivos_lidos": 240
    },
    "arquivo": "src/routes/client-routes.tsx"
   },
@@ -3455,7 +3569,7 @@
      "visual-search",
      "voice-agent"
     ],
-    "arquivos_lidos": 415
+    "arquivos_lidos": 417
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -3604,6 +3718,7 @@
      "fn_market_intelligence_macro",
      "fn_should_apply_kill_switch",
      "fn_super_filtro_product_ids",
+     "fn_variant_stock_freshness",
      "get_catalog_bestseller_page",
      "get_favorite_list_counts",
      "get_promo_sales_90d_by_product",
@@ -3630,7 +3745,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 405
+    "arquivos_lidos": 412
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -3789,7 +3904,7 @@
      "visual-search",
      "voice-agent"
     ],
-    "arquivos_lidos": 415
+    "arquivos_lidos": 417
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -3871,7 +3986,7 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 314
+    "arquivos_lidos": 316
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -3955,7 +4070,7 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 326
+    "arquivos_lidos": 328
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4100,7 +4215,7 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 324
+    "arquivos_lidos": 326
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4222,7 +4337,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 283
+    "arquivos_lidos": 285
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4349,7 +4464,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 291
+    "arquivos_lidos": 293
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4446,7 +4561,7 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 249
+    "arquivos_lidos": 251
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4539,7 +4654,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 251
+    "arquivos_lidos": 253
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4678,7 +4793,7 @@
      "materials-api",
      "voice-agent"
     ],
-    "arquivos_lidos": 353
+    "arquivos_lidos": 355
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5190,7 +5305,7 @@
      "send-transactional-email",
      "sync-quote-bitrix"
     ],
-    "arquivos_lidos": 326
+    "arquivos_lidos": 332
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -5240,7 +5355,7 @@
      "crm-db-bridge",
      "quote-sync"
     ],
-    "arquivos_lidos": 163
+    "arquivos_lidos": 166
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -5300,7 +5415,7 @@
      "send-transactional-email",
      "sync-quote-bitrix"
     ],
-    "arquivos_lidos": 326
+    "arquivos_lidos": 332
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -5381,7 +5496,7 @@
      "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 231
+    "arquivos_lidos": 236
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -5403,6 +5518,7 @@
    ],
    "dados": {
     "tabelas": [
+     "categories",
      "device_login_notifications",
      "frontend_telemetry",
      "login_attempts",
@@ -5546,7 +5662,7 @@
      "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 404
+    "arquivos_lidos": 410
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -5677,7 +5793,7 @@
      "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 404
+    "arquivos_lidos": 410
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -5773,7 +5889,7 @@
      "send-transactional-email",
      "sync-quote-bitrix"
     ],
-    "arquivos_lidos": 280
+    "arquivos_lidos": 285
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -5979,7 +6095,7 @@
      "quote-sync",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 352
+    "arquivos_lidos": 359
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6058,6 +6174,7 @@
      "fn_rupture_quick_stats",
      "fn_super_filtro_product_ids",
      "get_catalog_bestseller_page",
+     "get_inventory_health",
      "get_promo_sales_90d_by_product",
      "get_promo_sales_ranking",
      "get_supplier_reliability_history",
@@ -6070,7 +6187,7 @@
      "generate-product-seo",
      "materials-api"
     ],
-    "arquivos_lidos": 335
+    "arquivos_lidos": 339
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6184,7 +6301,7 @@
      "materials-api",
      "voice-agent"
     ],
-    "arquivos_lidos": 263
+    "arquivos_lidos": 265
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6301,7 +6418,7 @@
      "step-up-verify",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 323
+    "arquivos_lidos": 330
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6374,7 +6491,7 @@
     "edges": [
      "kit-identity-suggest"
     ],
-    "arquivos_lidos": 70
+    "arquivos_lidos": 75
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6561,7 +6678,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 386
+    "arquivos_lidos": 388
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6660,7 +6777,7 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 211
+    "arquivos_lidos": 213
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6865,7 +6982,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 335
+    "arquivos_lidos": 339
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6924,7 +7041,7 @@
      "crm-db-bridge",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 199
+    "arquivos_lidos": 200
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -6962,7 +7079,7 @@
      "crm-db-bridge",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 159
+    "arquivos_lidos": 160
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7083,7 +7200,7 @@
      "materials-api",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 272
+    "arquivos_lidos": 274
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7340,7 +7457,7 @@
      "send-transactional-email",
      "visual-search"
     ],
-    "arquivos_lidos": 267
+    "arquivos_lidos": 269
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7370,6 +7487,7 @@
    ],
    "dados": {
     "tabelas": [
+     "categories",
      "device_login_notifications",
      "frontend_telemetry",
      "login_attempts",
