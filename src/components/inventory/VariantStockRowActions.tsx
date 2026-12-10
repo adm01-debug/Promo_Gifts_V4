@@ -30,7 +30,7 @@ import {
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { QuickAddToQuote } from '@/components/products/QuickAddToQuote';
 import { AddToCollectionModal } from '@/components/collections/AddToCollectionModal';
@@ -205,88 +205,90 @@ export function VariantStockRowActions({ product, variant }: VariantStockRowActi
 
   return (
     <>
-      <div
-        className="flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100"
-        data-testid="stock-row-actions"
-      >
-        <IconAction
-          label={`Copiar SKU ${variant.variantSku}`}
-          icon={pending === 'copy' ? Loader2 : Copy}
-          onClick={handleCopySku}
-          iconClassName={pending === 'copy' ? 'animate-spin' : undefined}
-          disabled={pending === 'copy'}
-          testId="stock-row-copy-sku"
-        />
+      <TooltipProvider delayDuration={200}>
+        <div
+          className="flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100"
+          data-testid="stock-row-actions"
+        >
+          <IconAction
+            label={`Copiar SKU ${variant.variantSku}`}
+            icon={pending === 'copy' ? Loader2 : Copy}
+            onClick={handleCopySku}
+            iconClassName={pending === 'copy' ? 'animate-spin' : undefined}
+            disabled={pending === 'copy'}
+            testId="stock-row-copy-sku"
+          />
 
-        {/* Carrinho — usa fluxo padrão do QuickAddToQuote (variante-aware). */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="inline-flex" data-testid="stock-row-cart">
-              <QuickAddToQuote
-                productId={product.productId}
-                productName={product.productName}
-                productSku={variant.variantSku}
-                productImageUrl={variant.imageUrl ?? product.productImageUrl ?? undefined}
-                minQuantity={variant.minStock || 1}
-                variant="icon"
-                className="h-7 w-7"
-              />
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>Adicionar ao carrinho</TooltipContent>
-        </Tooltip>
+          {/* Carrinho — usa fluxo padrão do QuickAddToQuote (variante-aware). */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex" data-testid="stock-row-cart">
+                <QuickAddToQuote
+                  productId={product.productId}
+                  productName={product.productName}
+                  productSku={variant.variantSku}
+                  productImageUrl={variant.imageUrl ?? product.productImageUrl ?? undefined}
+                  minQuantity={variant.minStock || 1}
+                  variant="icon"
+                  className="h-7 w-7"
+                />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>Adicionar ao carrinho</TooltipContent>
+          </Tooltip>
 
-        <IconAction
-          label="Orçamento"
-          icon={FileText}
-          onClick={handleQuote}
-          testId="stock-row-quote"
-        />
-        <IconAction
-          label="Coleção"
-          icon={FolderPlus}
-          onClick={() => setCollectionOpen(true)}
-          testId="stock-row-collection"
-        />
-        <IconAction
-          label={isFavorite ? 'Remover favorito' : 'Favoritar'}
-          icon={Heart}
-          onClick={handleFavorite}
-          active={isFavorite}
-          iconClassName={isFavorite ? 'fill-destructive text-destructive' : undefined}
-          ariaPressed={isFavorite}
-          testId="stock-row-favorite"
-        />
-        <IconAction
-          label={isInCompare ? 'Remover da comparação' : 'Comparar'}
-          icon={GitCompare}
-          onClick={handleCompare}
-          active={isInCompare}
-          iconClassName={isInCompare ? 'text-primary' : undefined}
-          ariaPressed={isInCompare}
-          testId="stock-row-compare"
-        />
-        <IconAction
-          label="Visualizar produto"
-          icon={Eye}
-          onClick={handleView}
-          testId="stock-row-view"
-        />
-        <IconAction
-          label="Notas da variação"
-          icon={StickyNote}
-          onClick={() => setNotesOpen(true)}
-          testId="stock-row-notes"
-        />
-        <IconAction
-          label="Compartilhar"
-          icon={pending === 'share' ? Loader2 : Share2}
-          onClick={handleShare}
-          iconClassName={pending === 'share' ? 'animate-spin' : undefined}
-          disabled={pending === 'share'}
-          testId="stock-row-share"
-        />
-      </div>
+          <IconAction
+            label="Orçamento"
+            icon={FileText}
+            onClick={handleQuote}
+            testId="stock-row-quote"
+          />
+          <IconAction
+            label="Coleção"
+            icon={FolderPlus}
+            onClick={() => setCollectionOpen(true)}
+            testId="stock-row-collection"
+          />
+          <IconAction
+            label={isFavorite ? 'Remover favorito' : 'Favoritar'}
+            icon={Heart}
+            onClick={handleFavorite}
+            active={isFavorite}
+            iconClassName={isFavorite ? 'fill-destructive text-destructive' : undefined}
+            ariaPressed={isFavorite}
+            testId="stock-row-favorite"
+          />
+          <IconAction
+            label={isInCompare ? 'Remover da comparação' : 'Comparar'}
+            icon={GitCompare}
+            onClick={handleCompare}
+            active={isInCompare}
+            iconClassName={isInCompare ? 'text-primary' : undefined}
+            ariaPressed={isInCompare}
+            testId="stock-row-compare"
+          />
+          <IconAction
+            label="Visualizar produto"
+            icon={Eye}
+            onClick={handleView}
+            testId="stock-row-view"
+          />
+          <IconAction
+            label="Notas da variação"
+            icon={StickyNote}
+            onClick={() => setNotesOpen(true)}
+            testId="stock-row-notes"
+          />
+          <IconAction
+            label="Compartilhar"
+            icon={pending === 'share' ? Loader2 : Share2}
+            onClick={handleShare}
+            iconClassName={pending === 'share' ? 'animate-spin' : undefined}
+            disabled={pending === 'share'}
+            testId="stock-row-share"
+          />
+        </div>
+      </TooltipProvider>
 
       <AddToCollectionModal
         open={collectionOpen}

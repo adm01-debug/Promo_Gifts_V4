@@ -176,6 +176,27 @@ describe('adaptPriceResponse — flat v6.x', () => {
 // ADAPTAÇÃO — V7 NEW (hipotético)
 // ============================================
 
+describe('adaptPriceResponse — a_confirmar (tabela de preço desligada)', () => {
+  it('mantém success:false e propaga a_confirmar, sem preço', () => {
+    const flat = adaptPriceResponse({
+      success: false,
+      a_confirmar: true,
+      error: 'Gravação a confirmar com a produção',
+      codigo_tabela: 'DECALQUE-01',
+      tecnica_nome: 'Decalque',
+    });
+    expect(flat.success).toBe(false);
+    expect(flat.a_confirmar).toBe(true);
+    expect(flat.unit_price).toBe(0);
+    expect(flat.total_price).toBe(0);
+  });
+
+  it('não adiciona a_confirmar em resposta normal', () => {
+    const flat = adaptPriceResponse(FLAT_V6);
+    expect(flat).not.toHaveProperty('a_confirmar');
+  });
+});
+
 describe('adaptPriceResponse — v7 new', () => {
   it('traduz aliases EN para canônico PT', () => {
     const flat = adaptPriceResponse(NEW_V7);
