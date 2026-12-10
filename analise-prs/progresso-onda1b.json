@@ -1,0 +1,590 @@
+[
+  {
+    "numero": 4688,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Feature (FreightDataGapsPanel em /admin/frete) já montada em main via #4536 (fix(frete): aba de cadastro incompleto). Verificado: `src/pages/admin/AdminFreteSettingsPage.tsx` em origin/main já importa e monta `FreightDataGapsPanel`.",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4693,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714 (commit dcb8cc182). Verificado: `src/pages/Index.tsx`/`useFavoritePicker` com QuickListPicker já montado.",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4694,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "PR fechada por outra sessão (closed=true) — conteúdo (fila de aprovação de desconto em rota própria) incorporado via trem #4714.",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4695,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714. Verificado: `src/components/quotes/QuoteBuilderSummaryPricing.tsx:269` já renderiza `<MarginInsightBadge>` com `realMarginPercent`/`markupPercent`.",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4697,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714. Verificado: `src/pages/products/ComparePage.tsx:265-266` já monta `<FocusModeToggle />` e `<ComparisonShortcutsCheatsheet />`.",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4701,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714. Verificado: `src/pages/products/SellerCartsPage.tsx:622` já monta `<SellerCartTabsBar>`.",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4702,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714. Verificado: `src/components/inventory/VariantStockTable.tsx:305` já monta `<VariantStockRowActions>`.",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4703,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714. Verificado: `src/pages/quotes/QuoteBuilderPage.tsx:587` já monta `<QuoteProductionLeadTimeSection>`.",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4704,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714 (admin ajusta validade do preço pelo cabeçalho do produto).",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4705,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714 (logger redige token — stripTokens consumido).",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4706,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714 (resumo do kit sugere kits semelhantes por SKU).",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4707,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714 (PDP mostra inteligência do produto).",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4709,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714 (voz: preço descarta NaN/null e faz clamp em zero).",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4710,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714 (comparar: zoom na miniatura e preço histórico de 30 dias).",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4711,
+    "veredito": "JA IMPLEMENTADA",
+    "evidencia": "Já incorporada em main via trem #4714 (comparação lado a lado na biblioteca de kits — KitComparisonDialog).",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4639,
+    "veredito": "CORRIGIDA (supersede aberta, aguardando CI/merge)",
+    "evidencia": "mergeable_state=dirty (conflito real em KitCard.tsx/KitLibraryPage.tsx contra main pós-trem #4714). Supersedida por PR nova #4865 (cherry-pick dos 2 commits originais + resolução de conflito por união de props).",
+    "pr_nova_se_houver": 4865
+  },
+  {
+    "numero": 4696,
+    "veredito": "CORRIGIDA (supersede aberta, aguardando CI/merge)",
+    "evidencia": "mergeable_state=dirty (conflito real em src/tests/orphan-mounts.test.ts contra main pós-trem #4714). Supersedida por PR nova #4864 (cherry-pick do commit original + união dos blocos de teste).",
+    "pr_nova_se_houver": 4864
+  },
+  {
+    "numero": 4621,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4627,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261207175000_grant_select_views_dimensoes.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4641,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/functions/cnpj-lookup/index.ts', 'supabase/migrations/20261205180000_cnpj_alfanumerico_checks.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4643,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261205190000_dar_expected_version_required.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4646,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261205200000_kit_comments_realtime.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4647,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['.github/workflows/deploy-gates.yml', 'supabase/migrations/20261205210000_alcada_desconto_por_valor.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4650,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql', 'supabase/migrations/20261207200000_notification_queue_lease_state.sql', 'supabase/migrations/20261208170000_policies_select_catalogo_por_organizacao.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4652,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208160000_categorias_etapa4_aplicar.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4653,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208180000_asia_pede_desativacao_copias_pp.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4655,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208200000_magic_up_leitura_por_supervisor.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4656,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['.github/workflows/deploy-gates.yml']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4657,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208210000_depara_categoria_mais_especifica.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4658,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['.github/workflows/db-apply-migration.yml']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4659,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208220000_fn_produtos_categoria_a_revisar.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4660,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208210000_depara_categoria_mais_especifica.sql', 'supabase/migrations/20261208230000_depara_xbz_asia_spot.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4661,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208210000_depara_categoria_mais_especifica.sql', 'supabase/migrations/20261208230000_depara_xbz_asia_spot.sql', 'supabase/migrations/20261208235000_spot_subtipo_no_depara.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4662,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208180000_mockup_assets_bucket_privado.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4663,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['.github/workflows/deploy-gates.yml', 'supabase/migrations/20261208210000_depara_categoria_mais_especifica.sql', 'supabase/migrations/20261208220000_fn_produtos_categoria_a_revisar.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4665,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209010000_historico_bronze_arquiva_em_vez_de_apagar.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4666,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261208210000_depara_categoria_mais_especifica.sql', 'supabase/migrations/20261208230000_depara_xbz_asia_spot.sql', 'supabase/migrations/20261209050000_promocao_respeita_pca_curada.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4667,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209040000_fix_spr_before_write_visto_e_campos_fora_do_hash.sql', 'supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4668,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209020000_products_bloqueia_delete.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4669,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209030000_desativacao_so_com_aprovacao_humana.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4670,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4673,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4674,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4675,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209020000_products_bloqueia_delete.sql', 'supabase/migrations/20261209120000_arquivo_dados_produto.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4676,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4677,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209020000_products_bloqueia_delete.sql', 'supabase/migrations/20261209120000_arquivo_dados_produto.sql', 'supabase/migrations/20261209130000_f2x_asia_promote_desativacao_so_pedido_ingest_sem_anon.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4678,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209200000_dd133_empresa_emissora_proposta.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4680,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209150000_esteira_vinculo_prata_e_variacoes_asia.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4684,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209040000_fix_spr_before_write_visto_e_campos_fora_do_hash.sql', 'supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql', 'supabase/migrations/20261209160000_write_source_travas_e_pendencia_estoque.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4685,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/functions/manage-users/index.ts', 'supabase/migrations/20261209104000_avatars_bucket_privado.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4686,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209040000_fix_spr_before_write_visto_e_campos_fora_do_hash.sql', 'supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql', 'supabase/migrations/20261209160000_write_source_travas_e_pendencia_estoque.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4687,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261207175000_grant_select_views_dimensoes.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4698,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209200000_quote_public_approval_portal.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4700,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['.github/workflows/db-apply-migration.yml', '.github/workflows/deploy-gates.yml', '.gitleaks.toml']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4716,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261207031500_perf_spot_prices_indice_e_set_based.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4717,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4720,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/functions/step-up-verify/index.ts', 'supabase/functions/tests/step-up-role-revocation_test.ts', 'supabase/migrations/20261209000000_seguranca_current_user_role_e_guarda_ruptura.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4722,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209230200_fn_backfill_atributos_nome_cursor_guarda.sql', 'supabase/migrations/20261209230201_reprocess_catalogo_guarda_cursor.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4724,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209040001_tags_automaticas_reaplicar_e_cron.sql', 'supabase/migrations/20261209040002_grupos_similares_policies_admin.sql', 'supabase/migrations/20261209040003_product_faqs_policies_admin.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4725,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209050001_fn_dev_ops_connection_health.sql', 'supabase/migrations/20261209050002_fn_dev_supplier_pipeline_health.sql', 'supabase/migrations/20261209050003_supplier_property_mappings_escrita_admin.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4726,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209060000_pipeline_known_issues_health_history_dev_rpcs.sql', 'supabase/migrations/20261209060001_spot_removed_sweep_guards_and_admin_rpcs.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4727,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209230100_fornecedores_pipeline_3_fecha_leituras.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4728,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209230000_fn_dev_public_contract.sql', 'supabase/migrations/20261209230001_smoke_tests_persistem_categorizacao.sql', 'supabase/migrations/20261209230002_admin_recurring_errors_last_hour.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4729,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209080001_medallion_regressoes_e_historico_cobertura.sql', 'supabase/migrations/20261209080002_capacity_forecast_revoga_anon.sql', 'supabase/migrations/20261209080003_retencao_agenda_limpezas_orfas.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4730,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4731,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/functions/_shared/delivery-metrics.test.ts', 'supabase/functions/_shared/delivery-metrics.ts', 'supabase/functions/webhook-dispatcher/index.ts']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4733,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209121500_seguranca_orfaos_hardening_grants_gatilhos.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4734,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209150500_extract_product_material_stable.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4735,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209140001_fn_bulk_request_deactivation_guarda_admin.sql', 'supabase/migrations/20261209140002_rpc_enrich_kit_component_guarda_admin.sql', 'supabase/migrations/20261209140003_fn_backfill_eco_links_sem_anon.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4736,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209163000_fn_admin_discover_packagings.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4737,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4738,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/functions/send-notification/index.ts', 'supabase/functions/send-notification/template.test.ts', 'supabase/functions/send-notification/template.ts']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4739,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/functions/_shared/cors-snapshot.json', 'supabase/functions/_shared/edge-authz-manifest.ts', 'supabase/functions/app-vitals-ingest/index.ts']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4741,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209213000_recently_viewed_unique_user_product.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4742,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4744,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261207180000_spot_harvest_grava_bronze.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4746,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261206030000_alcada_maxima_desconto_no_servidor.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4749,
+    "veredito": "AGUARDANDO HUMANO",
+    "evidencia": "toca caminho protegido: ['supabase/migrations/20261206083000_frontend_telemetry_admin_read.sql']",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4616,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: 141 categorias estão visíveis no site sem nenhum produto — a aba Categorias agora mostra quais",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4617,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: Preço de gravação mudou ontem e ninguém tinha tela para ver — 1.064 alterações agora aparecem em /ad",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4618,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: A auditoria de SEO do catálogo parou de rodar em 16/07 e ninguém via a nota de nenhum produto",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4620,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: Confiança do alerta de ruptura: 138 itens classificados em dados fracos, 4 deles marcados CRÍTICO",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4630,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: feat(orcamento): bloqueia avanco com quantidade abaixo do minimo de venda",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4631,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: fix(kit-builder): face da prévia vem da área de gravação real",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4635,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: fix(mockup): mockup salvo sem vínculo com o produto deixa de ser silencioso",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4637,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: fix: Magic Up — fila com placar real e score com timeout (L1128/E-4)",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4638,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: fix: exclusão de mockup vai para a lixeira e respeita uso em orçamento (L1137/L1164)",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4640,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: fix(quotes): markup fecha as linhas exibidas com o subtotal persistido",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4679,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: Calculadora de preço: quantidade fora da faixa do fornecedor vira 'Preço a confirmar' (DD-134)",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4689,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: fix(kit-builder): corrige alvos de toque sobrepostos nos badges do kit",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4740,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: feat(orfaos): catálogo admin — lote 7",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4745,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: chore(estoque): remove dados fictícios do gráfico de mercado e do risco (supera #4474)",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4747,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: fix(preco): adapter nested lê custo e markup do payload real da RPC (supera #4488)",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4748,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: chore(schema-snapshot): snapshot semanal 2026-W50",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4718,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: infra(ci): Gate 2.5 espera o PostgreSQL definitivo (fim do flake que bloqueia todas as PRs)",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4721,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: feat(orfaos): BI (funil, navegação, curva ABC) — lote 1",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4723,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: feat(orfaos): catálogo admin — lote 3",
+    "pr_nova_se_houver": null
+  },
+  {
+    "numero": 4732,
+    "veredito": "NAO FINALIZADO NESTA SESSAO (branch atualizada contra main, CI em fila)",
+    "evidencia": "Confirmado NAO implementado em main (arquivos novos ausentes). Branch rebaseada via update_pr_branch nesta sessao; bloqueado por fila de CI do repo (so ~2 runners simultaneos p/ ~295 PRs abertas) e por main avancando a cada poucos minutos (reabre mergeable_state=behind). Alguns rodaram 'Fluxos criticos (chromium-public)' com falha em catalog.spec.ts/kit-builder.spec.ts apos rebase no ultimo main — padrao idêntico em varias PRs nao relacionadas, sugerindo flake de ambiente/contencao (nao regressao desta PR); rerun_failed_jobs disparado em pelo menos uma (#4616) sem confirmacao de resultado dentro do tempo desta sessao. Titulo: feat(orfaos): catálogo admin — lote 1",
+    "pr_nova_se_houver": null
+  }
+]

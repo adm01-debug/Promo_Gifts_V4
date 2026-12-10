@@ -36,6 +36,8 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
+import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
+import { useSignedPersonalizationImageUrl } from '@/hooks/storage/useSignedPersonalizationImageUrl';
 import { cn } from '@/lib/utils';
 import {
   clampDimensionValue,
@@ -292,7 +294,8 @@ function ItemPersonalizationCard({
     setHeightDraft(personalization.height ? String(personalization.height) : '');
   }, [personalization.height]);
 
-  const widthError = widthLimit > 0 ? dimensionLimitMessage(widthDraft, widthLimit, 'largura') : null;
+  const widthError =
+    widthLimit > 0 ? dimensionLimitMessage(widthDraft, widthLimit, 'largura') : null;
   const heightError =
     heightLimit > 0 ? dimensionLimitMessage(heightDraft, heightLimit, 'altura') : null;
   const dimensionIssue = combineDimensionMessages(widthError, heightError);
@@ -870,6 +873,9 @@ function PersonalizationPreview({
   const [fullscreen, setFullscreen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { isBlocked: mockupBlocked } = useMockupKillSwitch();
+  const { signedUrl: artworkPreviewUrl } = useSignedPersonalizationImageUrl(
+    personalization.artworkUrl,
+  );
   const generationRef = useRef(0);
   const personalizationRef = useRef(personalization);
 
@@ -948,10 +954,10 @@ function PersonalizationPreview({
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/55 via-transparent to-transparent" />
-        {!personalization.generatedMockupUrl && personalization.artworkUrl ? (
+        {!personalization.generatedMockupUrl && artworkPreviewUrl ? (
           <div className="absolute inset-x-[22%] top-[35%] flex aspect-square items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]">
             <img
-              src={personalization.artworkUrl}
+              src={artworkPreviewUrl}
               alt="Arte enviada para personalização"
               className="h-full w-full object-contain"
             />
@@ -1075,20 +1081,14 @@ function PersonalizationPreview({
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {savedArtworkUrls.map((url) => (
-              <button
+              <SavedArtworkThumbnail
                 key={url}
-                type="button"
+                url={url}
+                selected={personalization.artworkUrl === url}
                 onClick={() =>
                   onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
                 }
-                className={cn(
-                  'h-12 w-12 shrink-0 overflow-hidden rounded border bg-background p-1',
-                  personalization.artworkUrl === url && 'border-primary ring-2 ring-primary/30',
-                )}
-                aria-label="Reutilizar arte salva"
-              >
-                <img src={url} alt="Arte salva" className="h-full w-full object-contain" />
-              </button>
+              />
             ))}
           </div>
         </div>
@@ -1119,7 +1119,6 @@ interface PersonalizationTarget {
   quantity: number;
 }
 
-
 /** Read-only projection of the left-hand target list — no new domain data. */
 function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarget[] }) {
   return (
@@ -1129,10 +1128,7 @@ function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarg
       </CardHeader>
       <CardContent className="space-y-2">
         {targets.map((target) => {
-          const configured = isPersonalizationConfigured(
-            target.personalization,
-            target.quantity,
-          );
+          const configured = isPersonalizationConfigured(target.personalization, target.quantity);
           // FT-107: estado inválido — técnica selecionada mas preço retornou 0 ou negativo
           const invalid =
             target.personalization.enabled &&
