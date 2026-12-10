@@ -361,14 +361,11 @@ O ranking de caixas recomendadas ignora peso e estoque da embalagem, e a regra n
 - **Evidência:** src/lib/kit-builder/box-recommendations.ts:100-112 ordena so por status, distancia de 70% de ocupacao, preco e nome; grep -i 'weight|stock|version' no arquivo = 0.
 - **Correção proposta:** Incluir maxWeight/peso dos itens e estoque da caixa (useKitStockValidation.ts ja consulta estoque) nos criterios de rankBoxesForItems, documentar o desempate e gravar a versao da regra na recomendacao; teste de empate. Depende do item do maxWeight para o peso valer algo.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 O placeholder 'Cliente a definir' e gravado no orcamento como se fosse o nome do cliente
 
-- **Risco se ficar como está:** A lista de orcamentos enche de linhas chamadas 'Cliente a definir', indistinguiveis entre si, e o PDF sai com esse texto no lugar do cliente.
-
-- **Evidência:** src/pages/kit-builder/useKitBuilderQuote.ts:221 - client_name: client.client_name?.trim() || 'Cliente a definir'. Ha um aviso pos-criacao (:473-477) mas o valor fica gravado em quotes.client_name.
-- **Correção proposta:** Gravar NULL em client_name quando nao houver cliente e tratar o vazio na listagem/PDF de orcamentos, ou exigir cliente antes de criar. Tocar useKitBuilderQuote.ts:221 e os consumidores de quotes.client_name.
+- **Como foi feito:** `src/pages/kit-builder/useKitBuilderQuote.ts` grava `client_name: client.client_name?.trim() || ''` (string vazia, nao o placeholder) e avisa no momento do salvamento ("Orcamento salvo sem cliente definido. Edite o orcamento para associar um cliente."). O vazio nao vira texto falso na leitura: `QuoteCard.tsx:58` e `QuoteKanbanBoard.tsx:151` so renderizam o nome quando ele existe, `QuoteListCellRenderer.tsx:29-30` usa `hasClient` e cai no nome da empresa, e o PDF (`src/components/pdf/proposal/ProposalClientBar.tsx:5`) usa `client.company || client.name` — cliente vazio sai em branco, sem placeholder. Casos cobertos por `src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx` (5 testes: nao grava o placeholder, avisa com nome em branco, avisa com espacos). `quotes.client_name` e `NOT NULL` no banco (SQL information_schema), entao gravar NULL exigiria DDL — a string vazia resolve sem migration.
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
