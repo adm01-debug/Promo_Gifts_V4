@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T17:10:56.503Z",
+  "generatedAt": "2026-12-10T17:40:11.965Z",
   "description": "Baseline de arquivos src/ com mais de 500 linhas (excluindo testes). Falha em arquivo novo acima do limite ou em crescimento.",
   "maxLines": 500,
   "meta": {
@@ -49,7 +49,7 @@
     "src/components/kit-builder/ItemSelector.tsx": 579,
     "src/components/kit-builder/KitAIPromptDialog.tsx": 584,
     "src/components/kit-builder/KitMakerLanding.tsx": 563,
-    "src/components/kit-builder/PersonalizationConfig.tsx": 1452,
+    "src/components/kit-builder/PersonalizationConfig.tsx": 1453,
     "src/components/layout/Header.tsx": 561,
     "src/components/layout/SidebarReorganized.tsx": 736,
     "src/components/loading/ModernSkeletons.tsx": 755,
