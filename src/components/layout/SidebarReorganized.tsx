@@ -371,6 +371,20 @@ const navGroups: NavGroup[] = [
         tooltip: 'Defina o CEP de origem e as regras usadas no cálculo de frete.',
       },
       {
+        icon: Boxes,
+        label: 'Templates de Kits',
+        href: '/admin/kit-templates',
+        adminOnly: true,
+        tooltip: 'Crie e edite os templates de kit disponíveis para o vendedor montar.',
+      },
+      {
+        icon: BarChart3,
+        label: 'Métricas de Kits',
+        href: '/admin/kit-templates/metricas',
+        adminOnly: true,
+        tooltip: 'Veja o desempenho de vendas de cada template de kit.',
+      },
+      {
         icon: Sparkles,
         label: 'Prompts IA',
         href: '/admin/prompts-ia',
