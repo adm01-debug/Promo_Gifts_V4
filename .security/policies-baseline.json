@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-07T10:02:23.741Z",
+  "generated_at": "2026-12-09T10:30:00.000Z",
   "project_ref": "doufsxqlfjyuvxuezpln",
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "7d783d6fca5eac266e97242b2ad257d6ac7f9d0ed4f89300cba1bf73fb33a9a3",
+  "sha256": "da672611e5d0d10dbd963eade17f6c30d0920aa372618b5533fb1f5eeb8842a2",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -898,6 +898,46 @@
     },
     {
       "schemaname": "public",
+      "tablename": "category_area_techniques",
+      "policyname": "cat_admin_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_area_techniques",
+      "policyname": "cat_admin_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_area_techniques",
+      "policyname": "cat_all_service",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_area_techniques",
+      "policyname": "cat_select_auth",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(deleted_at IS NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "category_attributes",
       "policyname": "category_attributes_follows_category",
       "permissive": "PERMISSIVE",
@@ -1024,6 +1064,46 @@
       "roles": "{authenticated}",
       "cmd": "DELETE",
       "qual": "is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_print_areas",
+      "policyname": "cpa_admin_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_print_areas",
+      "policyname": "cpa_admin_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_print_areas",
+      "policyname": "cpa_all_service",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "category_print_areas",
+      "policyname": "cpa_select_auth",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(deleted_at IS NULL)",
       "with_check": ""
     },
     {
