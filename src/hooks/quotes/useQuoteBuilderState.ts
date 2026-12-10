@@ -106,6 +106,7 @@ export function useQuoteBuilderState() {
     updateItemPrice,
     removeItem,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     confirmItemPrice,
   } = useQuoteItems();
 
@@ -1071,6 +1072,7 @@ export function useQuoteBuilderState() {
     calculateItemTotal,
     toggleExpanded,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     handleProductClick,
     addProductWithColor,
     updateItemQuantity,
