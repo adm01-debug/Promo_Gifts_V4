@@ -8,10 +8,10 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3204,
+ "migrations": 3245,
  "seeds": [],
  "avisos": [
-  "328 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "330 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -226,6 +226,7 @@
   "v_smoke_tests_latest_run",
   "v_smoke_tests_trend",
   "v_stock_velocity_safe",
+  "v_supplier_freshness",
   "v_suppliers_public",
   "v_system_alerts",
   "v_tabela_preco_gravacao_oficial_public",
@@ -425,6 +426,7 @@
   "create_quote_with_discount_approval_transactional",
   "cron_invoke_edge",
   "current_user_role",
+  "deactivate_products",
   "debug_automations",
   "debug_link_material",
   "detect_geo_violations",
@@ -475,28 +477,48 @@
   "fn_admin_classification_summary",
   "fn_admin_link_crm_seller",
   "fn_admin_list_crm_seller_links",
+  "fn_admin_list_publication_holds",
   "fn_admin_run_smoke_tests",
   "fn_admin_smoke_tests_dashboard",
   "fn_admin_sync_external_connections",
   "fn_admin_unlink_crm_seller",
   "fn_aggregate_stock_daily",
+  "fn_alerta_estoque_spot_parado",
   "fn_analyze_dictionaries",
   "fn_anon_access_audit",
   "fn_anon_catalog_grant_audit_run",
   "fn_anon_insert_rate_guard",
   "fn_apply_asia_properties_to_product",
+  "fn_apply_auto_tag_rules",
   "fn_apply_crm_callback",
+  "fn_apply_kit_print_library",
   "fn_apply_print_profiles",
+  "fn_apply_supplier_flag_tags",
   "fn_apply_transform",
+  "fn_approve_product_deactivation",
+  "fn_archive_deleted_product_row",
+  "fn_asia_complete_image_upload",
+  "fn_asia_complete_image_upload_batch",
+  "fn_asia_enqueue_primary_url_images",
+  "fn_asia_enqueue_videos",
   "fn_asia_enrich_parent",
+  "fn_asia_find_not_found",
+  "fn_asia_fix_multi_main_images",
+  "fn_asia_import_youtube_videos",
   "fn_asia_legacy_dispatch_batch",
   "fn_asia_legacy_harvest_batch",
   "fn_asia_legacy_run_cycle",
+  "fn_asia_link_video",
+  "fn_asia_monitor_variants",
+  "fn_asia_populate_image_queue",
+  "fn_asia_recover_stale_queue",
+  "fn_asia_run_image_cycle",
   "fn_asia_site_promote_to_gold",
   "fn_asia_stock_fast_sync",
   "fn_asia_wp_to_canonical",
   "fn_assert_public_contract",
   "fn_audit_and_fix_grants",
+  "fn_audit_category_health",
   "fn_audit_discount_approval",
   "fn_audit_gravacao_changes",
   "fn_audit_role_changes",
@@ -517,9 +539,12 @@
   "fn_auto_link_tags",
   "fn_auto_revoke_secdef_public_execute",
   "fn_auto_set_same_supplier",
+  "fn_auto_similarity_groups_v2",
+  "fn_auto_similarity_groups_v3",
   "fn_auto_vincular_cor_variante",
   "fn_autolink_canonical_on_content_hash",
   "fn_autopromote_primary_on_deactivation",
+  "fn_backfill_all_product_tags",
   "fn_backfill_asia_properties",
   "fn_backfill_eco_links",
   "fn_backfill_feminine_links",
@@ -531,9 +556,11 @@
   "fn_batch_populate_packing",
   "fn_batch_update_cart_item_sort_order",
   "fn_best_packaging_price",
+  "fn_block_products_delete",
   "fn_block_unauthorized_product_deactivation",
   "fn_brand_from_supplier",
   "fn_bronze_mark_absent",
+  "fn_bulk_request_deactivation",
   "fn_calculate_health_score",
   "fn_calculate_kit_dimensions",
   "fn_calculate_packaging_fit",
@@ -543,11 +570,13 @@
   "fn_capture_schema_baseline",
   "fn_capture_stock_snapshot",
   "fn_capture_supplier_promise",
+  "fn_cascade_deactivate_vss",
   "fn_cascade_product_deactivation",
   "fn_categories_default_organization",
   "fn_categories_health_check",
   "fn_category_copywriting_updated",
   "fn_category_print_template_category",
+  "fn_category_template_for_product",
   "fn_cf_recon_collect",
   "fn_cf_recon_dispatch",
   "fn_check_coverage_regression",
@@ -556,6 +585,7 @@
   "fn_check_item_fits",
   "fn_check_login_allowed",
   "fn_check_preco_minimo_faixa",
+  "fn_check_rowtype_staleness",
   "fn_check_schema_signature_drift",
   "fn_claim_ai_description_batch",
   "fn_classify_category_residual",
@@ -568,6 +598,7 @@
   "fn_color_equiv_clear_primary_on_inactive",
   "fn_color_equiv_ensure_primary",
   "fn_color_equiv_ensure_primary_stmt",
+  "fn_color_health_full",
   "fn_color_link_all_suppliers",
   "fn_complete_ai_description",
   "fn_compute_and_record_drift",
@@ -590,6 +621,11 @@
   "fn_decompose_kit_from_ficha",
   "fn_deferred_dar_quote_integrity",
   "fn_deferred_quote_discount_integrity",
+  "fn_definir_categoria_produto",
+  "fn_depara_categoria",
+  "fn_depara_cobertura",
+  "fn_depara_codigos",
+  "fn_depara_codigos_sem_mapeamento",
   "fn_deploy_readiness_check",
   "fn_dequeue_ai_enrichment",
   "fn_derive_parent_ref",
@@ -607,6 +643,8 @@
   "fn_enforce_inactive_variant_zero_stock",
   "fn_enqueue_ai_enrichment",
   "fn_enqueue_products_for_ai_description",
+  "fn_enrich_commercial_xbz",
+  "fn_enrich_packaging_post_promote",
   "fn_enrich_padronizacao",
   "fn_enrich_pen_categories",
   "fn_enrich_properties_batch",
@@ -622,13 +660,18 @@
   "fn_extract_color_from_name",
   "fn_extract_color_from_title",
   "fn_extract_dimensions_from_name",
+  "fn_extract_item_dims_xbz_from_bronze",
   "fn_extract_keywords_from_name",
+  "fn_extract_kit_dims_from_somarcas_bronze",
+  "fn_extract_kit_dims_from_spot_bronze",
+  "fn_extract_kit_dims_from_xbz_bronze",
   "fn_extract_material_from_name",
   "fn_extract_materials_from_name",
   "fn_extract_notebook_feature_codes",
   "fn_extract_numeric",
   "fn_extract_optional_packaging_ref",
   "fn_extract_packaging_from_description",
+  "fn_extract_pkg_dims_from_bronze",
   "fn_extract_properties_by_supplier",
   "fn_extract_properties_from_api",
   "fn_extract_properties_text_from_raw",
@@ -650,9 +693,13 @@
   "fn_generate_trends_insights",
   "fn_generated_mockups_guard_approval",
   "fn_get_all_leaf_categories",
+  "fn_get_asia_product_dims_for_kit",
   "fn_get_category_breadcrumb",
+  "fn_get_color_swatches_batch",
   "fn_get_conversion_funnel",
   "fn_get_customization_price",
+  "fn_get_discontinued_products",
+  "fn_get_discontinued_stats",
   "fn_get_low_stock_alerts",
   "fn_get_navigation_patterns",
   "fn_get_ncm_description",
@@ -672,10 +719,12 @@
   "fn_get_replenishment_stats",
   "fn_get_reposicao_listing",
   "fn_get_reposicao_metrics",
+  "fn_get_reposicao_variants_summary",
   "fn_get_repressed_demand",
   "fn_get_rupture_alerts",
   "fn_get_similar_products",
   "fn_get_spot_access_key",
+  "fn_get_spot_feb2026_ids",
   "fn_get_stock_notification_counts",
   "fn_get_stockout_alerts",
   "fn_get_supplier_mappings",
@@ -687,6 +736,8 @@
   "fn_handle_new_user",
   "fn_health_check_gravacao",
   "fn_hex_to_rgb",
+  "fn_image_freshness_watchdog",
+  "fn_image_pipeline_freshness",
   "fn_import_product_properties",
   "fn_import_spot_image",
   "fn_import_stock_from_spot",
@@ -696,6 +747,7 @@
   "fn_infer_packaging_config_type",
   "fn_ingest_asia_api_batch",
   "fn_ingest_asia_hg_batch",
+  "fn_ingest_asia_hg_debug_sample",
   "fn_ingest_asia_page",
   "fn_ingest_asia_product",
   "fn_ingest_bronze_batch",
@@ -713,13 +765,17 @@
   "fn_is_thermal_product",
   "fn_kcvs_guard_not_sellable",
   "fn_kit_component_inherit_personalization",
+  "fn_kit_component_library_techniques",
   "fn_kit_from_ficha",
   "fn_kit_material_reconcile",
   "fn_kit_material_resolve",
   "fn_kit_print_area_normalizar_eixos",
   "fn_kit_quote_assert_server_price",
+  "fn_link_asia_colors_from_bronze",
+  "fn_link_cf_image",
   "fn_link_images_to_variants_by_synonym",
   "fn_link_product_materials",
+  "fn_link_sm_colors_from_title",
   "fn_log_login_attempt",
   "fn_log_price_change",
   "fn_log_search_analytics",
@@ -745,7 +801,13 @@
   "fn_notify_user",
   "fn_order_items_calc_subtotal",
   "fn_orders_sync_seller",
+  "fn_pad_categoria_escolha_humana",
+  "fn_pad_material_escolha_humana",
   "fn_pad_sync_status",
+  "fn_pad_tecnica_escolha_humana",
+  "fn_padronizacao_decidir_categoria",
+  "fn_padronizacao_decidir_material",
+  "fn_padronizacao_decidir_tecnica",
   "fn_padvar_sync",
   "fn_parity_standardize_variant",
   "fn_parse_asia_properties",
@@ -768,6 +830,7 @@
   "fn_pbd_before_write",
   "fn_pbd_block_system_delete",
   "fn_pbd_project_intelligence_settings",
+  "fn_pdr_exige_aprovador_humano",
   "fn_pgrst_reload",
   "fn_pipeline_complete_step",
   "fn_pipeline_error_step",
@@ -797,15 +860,25 @@
   "fn_process_staging_batch",
   "fn_process_webhook_outbox_batch",
   "fn_product_active_for_rls",
+  "fn_product_body_material",
+  "fn_product_data_archive_imutavel",
+  "fn_product_edit_audit_somente_insercao",
   "fn_product_has_packaging",
   "fn_product_images_health_check",
   "fn_product_market_intelligence",
   "fn_product_name_quality_score",
+  "fn_product_print_attributes_sync",
+  "fn_product_publication_hold_on_insert",
+  "fn_product_publication_missing",
+  "fn_product_publication_release",
   "fn_products_by_technique",
   "fn_products_capture_manual_edits",
   "fn_products_quality_dashboard",
+  "fn_products_vincular_padronizacao",
+  "fn_produtos_categoria_a_revisar",
   "fn_profiles_guard_privileged_columns",
   "fn_promote_category_fallback",
+  "fn_promote_customization_to_gold",
   "fn_promote_kit_component_padronizacao",
   "fn_promote_kit_ficha_staging",
   "fn_promote_notebook_specs",
@@ -815,10 +888,13 @@
   "fn_promote_variants_of_parent",
   "fn_propagar_atualizacao_cor",
   "fn_propagate_category_min_quantity",
+  "fn_purge_expired_restock_dates",
   "fn_purge_old_stock_snapshots",
   "fn_purge_spr_history",
   "fn_qa_orcamento_regression",
+  "fn_qa_scan_imageless_products",
   "fn_qip_propagate_to_quote_items",
+  "fn_quote_assert_personalization_price",
   "fn_quote_assert_server_price",
   "fn_quote_children_enforce_parent_immutability",
   "fn_quote_items_calc_subtotal",
@@ -834,6 +910,7 @@
   "fn_rebuild_color_swatches",
   "fn_recalc_compat_on_dim_change",
   "fn_recalc_has_optional_packaging",
+  "fn_recalcular_markup",
   "fn_recalculate_all_sale_prices",
   "fn_recalculate_all_stock",
   "fn_recomendar_tecnica",
@@ -841,15 +918,19 @@
   "fn_reconcile_stock_gold",
   "fn_refresh_kit_component_variant_skus",
   "fn_refresh_media_health",
+  "fn_refresh_sub_brand_counts",
   "fn_refresh_supplier_sync_telemetry",
+  "fn_refresh_supplier_sync_timestamps",
   "fn_relatorio_cores_pendentes",
   "fn_remove_orphan_color_links",
   "fn_remove_similarity_pairs_on_delete",
   "fn_repair_canonical_chains",
   "fn_reprocessar_variantes_sem_cor",
+  "fn_request_product_deactivation",
   "fn_reset_is_shared_on_canonical_null",
   "fn_resolve_supplier",
   "fn_resolve_supplier_arrivals",
+  "fn_resync_all_category_counts",
   "fn_resync_categories_products_count",
   "fn_resync_full_path_readable",
   "fn_resync_product_image_urls",
@@ -887,6 +968,7 @@
   "fn_simular_combo_gravacao_v12",
   "fn_simular_combo_gravacao_v8_legacy",
   "fn_simular_combo_gravacao_v9_legacy_2026_04",
+  "fn_site_flag_divergent",
   "fn_site_pipeline_health",
   "fn_site_promote_to_gold",
   "fn_site_to_silver_all",
@@ -895,30 +977,48 @@
   "fn_sm_category_enqueue",
   "fn_sm_category_seed",
   "fn_sm_category_set_updated",
+  "fn_sm_enqueue_videos",
   "fn_sm_hex_from_similares",
+  "fn_sm_link_video",
   "fn_sm_pipeline_health",
   "fn_sm_populate_colors",
+  "fn_sm_populate_videos_from_site",
+  "fn_sm_promote_videos_from_site",
+  "fn_sm_session_check",
   "fn_sm_site_collect",
+  "fn_sm_site_enqueue",
+  "fn_sm_site_promote",
   "fn_sm_site_tick",
+  "fn_sm_stock_guard",
   "fn_sm_to_silver",
   "fn_sm_url_discover_collect",
+  "fn_sm_url_map_build",
   "fn_sm_url_map_from_site_urls",
   "fn_sm_url_map_set_updated",
+  "fn_sm_variant_coherence_guard",
   "fn_smoke_tests_categorization",
   "fn_snapshot_medallion_coverage",
   "fn_split_materials",
   "fn_spot_batch_to_silver",
   "fn_spot_color_integrity_check",
   "fn_spot_customization_prices_to_gold",
+  "fn_spot_detect_new_images",
   "fn_spot_direct_prices_gold",
   "fn_spot_direct_stock_gold",
+  "fn_spot_enqueue_new_videos",
+  "fn_spot_enqueue_vimeo_eu",
+  "fn_spot_enrich_image_colors",
+  "fn_spot_eu_diff_get_refs",
   "fn_spot_fix_materials",
   "fn_spot_gold_enrich",
+  "fn_spot_health_check",
   "fn_spot_image_list",
+  "fn_spot_link_video",
   "fn_spot_print_positions",
   "fn_spot_process_batch",
   "fn_spot_process_ref",
   "fn_spot_reconcile_variant_to_legacy",
+  "fn_spot_relink_family_images",
   "fn_spot_silver_enrich",
   "fn_spot_split_list",
   "fn_spot_stock_collect_dispatch",
@@ -934,13 +1034,18 @@
   "fn_sre_set_updated_at",
   "fn_stage_product",
   "fn_stage_variant",
+  "fn_standardize_asia_variacoes",
   "fn_standardize_kit_component",
   "fn_standardize_parent",
   "fn_standardize_raw",
   "fn_standardize_supplier",
   "fn_standardize_variant",
   "fn_super_filtro",
+  "fn_super_filtro_facets",
+  "fn_super_filtro_opcoes",
+  "fn_super_filtro_price_range",
   "fn_super_filtro_product_ids",
+  "fn_supplier_freshness_check",
   "fn_supplier_risk_breakdown",
   "fn_sync_ai_usage_logs_total_tokens",
   "fn_sync_all_is_new",
@@ -950,7 +1055,10 @@
   "fn_sync_category_image_url_on_slug_change",
   "fn_sync_color_variation_group",
   "fn_sync_derived_product_flags",
+  "fn_sync_dynamic_collections",
   "fn_sync_image_type_code",
+  "fn_sync_is_new_expires_at",
+  "fn_sync_is_stockout_all",
   "fn_sync_local_drift_to_schema_drift_log",
   "fn_sync_main_category_from_pca",
   "fn_sync_novelty_expires_at",
@@ -964,17 +1072,22 @@
   "fn_sync_product_has_sizes",
   "fn_sync_product_images_on_product_deactivate",
   "fn_sync_product_images_to_products",
+  "fn_sync_product_materials_to_jsonb",
   "fn_sync_product_novelties",
   "fn_sync_product_physical_from_products",
   "fn_sync_product_seo_on_change",
   "fn_sync_product_stock_cache",
   "fn_sync_product_supply_on_change",
   "fn_sync_product_variants_next_entry",
+  "fn_sync_product_view_count",
+  "fn_sync_products_videos_cache",
   "fn_sync_profile_role_from_user_roles",
   "fn_sync_search_analytics_seller_id",
+  "fn_sync_set_image_url",
   "fn_sync_single_product_dimensions",
   "fn_sync_sku_promo",
   "fn_sync_stock_bronze_to_gold",
+  "fn_sync_stock_bronze_to_gold_spot",
   "fn_sync_variant_to_product",
   "fn_sync_vss_to_variant",
   "fn_sync_workspace_notifications_search_vector",
@@ -993,6 +1106,8 @@
   "fn_trigger_product_status_sync_category_count",
   "fn_trigger_propagate_category_min",
   "fn_trigger_propagate_fpr",
+  "fn_trigger_rebuild_swatches_on_image",
+  "fn_trigger_rebuild_swatches_on_variant",
   "fn_trigger_schema_drift_fetch",
   "fn_trigger_set_has_gift_box",
   "fn_trigger_set_has_optional_packaging",
@@ -1021,6 +1136,7 @@
   "fn_update_updated_at",
   "fn_upsert_asia_wp_batch",
   "fn_upsert_stock_to_bronze",
+  "fn_upsert_stocks_bulk_spot",
   "fn_validate_member_supplier",
   "fn_validate_packaging_config_hierarchy",
   "fn_validate_packaging_type_on_compat",
@@ -1040,19 +1156,33 @@
   "fn_video_set_dimensions",
   "fn_video_sim_export",
   "fn_video_sim_upsert",
+  "fn_vss_last_synced_at_honesto",
   "fn_vss_sync_warehouse_from_qty",
   "fn_whatif_scenario",
+  "fn_write_source_efetiva",
   "fn_xbz_derivar_campos_editoriais",
   "fn_xbz_dispatch_image_batch",
+  "fn_xbz_enqueue_videos",
+  "fn_xbz_enrich_from_site",
+  "fn_xbz_enrich_gold_extractors",
+  "fn_xbz_enrich_stock",
   "fn_xbz_enrich_stock_batch",
   "fn_xbz_ficha_run_batch",
   "fn_xbz_harvest_image_batch",
+  "fn_xbz_link_video",
   "fn_xbz_parse_price",
+  "fn_xbz_populate_images_from_site",
+  "fn_xbz_populate_videos_from_site",
+  "fn_xbz_propagate_site_to_silver",
   "fn_xbz_recover_stale",
   "fn_xbz_resolver_cor_secundaria",
   "fn_xbz_run_image_cycle",
   "fn_xbz_site_collect",
+  "fn_xbz_site_enqueue",
+  "fn_xbz_stock_fast_sync",
+  "fn_xbz_stock_fast_sync_v2",
   "fn_xbz_stock_fast_sync_v3",
+  "fn_xbz_to_silver",
   "force_logout_all_users",
   "force_user_logout",
   "g_to_kg",
@@ -1448,6 +1578,7 @@
   "trg_fn_update_preferred_on_stock_change",
   "trg_product_faqs_updated_at",
   "trg_product_images_seo_autofill",
+  "trg_product_print_attributes_sync",
   "trg_product_slug_redirect",
   "trg_products_seo_autofill",
   "trg_sync_external_connections",
@@ -1709,6 +1840,13 @@
    "evento": "update",
    "tabela": "company_contacts",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_arquivo_component_media",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "component_media",
+   "funcao": "fn_archive_deleted_product_row"
   },
   {
    "nome": "trg_trim_connection_test_history",
@@ -2044,6 +2182,20 @@
    "quando": "before",
    "evento": "update",
    "tabela": "kit_comments",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_arquivo_kit_component_print_areas",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "kit_component_print_areas",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_kit_print_library_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "kit_component_print_library",
    "funcao": "update_updated_at_column"
   },
   {
@@ -2383,6 +2535,20 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_arquivo_print_area_techniques",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "print_area_techniques",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_ai_history",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_ai_history",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
    "nome": "trg_pa_updated_at",
    "quando": "before",
    "evento": "update",
@@ -2411,6 +2577,20 @@
    "funcao": "fn_pbd_project_intelligence_settings"
   },
   {
+   "nome": "trg_arquivo_product_category_assignments",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_category_assignments",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_commemorative_dates",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_commemorative_dates",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
    "nome": "trg_pcloctech_updated_at",
    "quando": "before",
    "evento": "update",
@@ -2432,11 +2612,60 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_arquivo_product_customization_prices",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_customization_prices",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_product_data_archive_imutavel",
+   "quando": "before",
+   "evento": "update or delete",
+   "tabela": "product_data_archive",
+   "funcao": "fn_product_data_archive_imutavel"
+  },
+  {
+   "nome": "trg_product_data_archive_imutavel_truncate",
+   "quando": "before",
+   "evento": "truncate",
+   "tabela": "product_data_archive",
+   "funcao": "fn_product_data_archive_imutavel"
+  },
+  {
+   "nome": "trg_pdr_exige_aprovador_humano",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "product_deactivation_requests",
+   "funcao": "fn_pdr_exige_aprovador_humano"
+  },
+  {
+   "nome": "trg_pea_sem_truncate",
+   "quando": "before",
+   "evento": "truncate",
+   "tabela": "product_edit_audit",
+   "funcao": "fn_product_edit_audit_somente_insercao"
+  },
+  {
+   "nome": "trg_pea_so_insercao",
+   "quando": "before",
+   "evento": "update or delete",
+   "tabela": "product_edit_audit",
+   "funcao": "fn_product_edit_audit_somente_insercao"
+  },
+  {
    "nome": "set_updated_at_trigger",
    "quando": "before",
    "evento": "update",
    "tabela": "product_endomarketing",
    "funcao": "set_updated_at"
+  },
+  {
+   "nome": "trg_arquivo_product_endomarketing",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_endomarketing",
+   "funcao": "fn_archive_deleted_product_row"
   },
   {
    "nome": "trg_pgcomp_updated_at",
@@ -2523,6 +2752,13 @@
    "funcao": "fn_sync_backfill_queue_on_pi_fill"
   },
   {
+   "nome": "trg_arquivo_product_kit_components",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_kit_components",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
    "nome": "trg_pkc_freeze_slot",
    "quando": "before",
    "evento": "update of slot_code",
@@ -2537,6 +2773,20 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_arquivo_product_materials",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_materials",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_notebook_features",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_notebook_features",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
    "nome": "trg_pnf_updated_at",
    "quando": "before",
    "evento": "update",
@@ -2549,6 +2799,13 @@
    "evento": "update",
    "tabela": "product_notebook_specs",
    "funcao": "fn_update_updated_at"
+  },
+  {
+   "nome": "trg_arquivo_product_novelties",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_novelties",
+   "funcao": "fn_archive_deleted_product_row"
   },
   {
    "nome": "trg_pn_sync_products",
@@ -2607,6 +2864,62 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_product_print_attributes_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "product_print_attributes",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_arquivo_product_print_positions",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_print_positions",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_properties",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_properties",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_relationships",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_relationships",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_similarity_group_members",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_similarity_group_members",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_tags",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_tags",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_target_audiences",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_target_audiences",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
+   "nome": "trg_arquivo_product_variants",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "product_variants",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
    "nome": "trg_enforce_inactive_variant_zero_stock",
    "quando": "before",
    "evento": "insert or update",
@@ -2663,6 +2976,13 @@
    "funcao": "products_generate_search_vector"
   },
   {
+   "nome": "trg_a0_product_publication_hold",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "products",
+   "funcao": "fn_product_publication_hold_on_insert"
+  },
+  {
    "nome": "trg_aa_capture_manual_edits",
    "quando": "before",
    "evento": "update",
@@ -2703,6 +3023,20 @@
    "evento": "update",
    "tabela": "products",
    "funcao": "trg_auto_process_product_materials"
+  },
+  {
+   "nome": "trg_products_block_delete",
+   "quando": "before",
+   "evento": "delete",
+   "tabela": "products",
+   "funcao": "fn_block_products_delete"
+  },
+  {
+   "nome": "trg_products_block_truncate",
+   "quando": "before",
+   "evento": "truncate",
+   "tabela": "products",
+   "funcao": "fn_block_products_delete"
   },
   {
    "nome": "trg_products_search_vector",
@@ -2768,6 +3102,13 @@
    "funcao": "fn_trigger_update_price_last_verified"
   },
   {
+   "nome": "trg_zz_product_publication_release",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "products",
+   "funcao": "fn_product_publication_release"
+  },
+  {
    "nome": "trigger_log_price",
    "quando": "after",
    "evento": "update",
@@ -2794,6 +3135,27 @@
    "evento": "insert or update",
    "tabela": "produtos_padronizacao",
    "funcao": "fn_pad_sync_status"
+  },
+  {
+   "nome": "trg_pad_categoria_escolha_humana",
+   "quando": "before",
+   "evento": "insert or update of categoria_id",
+   "tabela": "produtos_padronizacao",
+   "funcao": "fn_pad_categoria_escolha_humana"
+  },
+  {
+   "nome": "trg_pad_material_escolha_humana",
+   "quando": "before",
+   "evento": "insert or update of material_type_ids",
+   "tabela": "produtos_padronizacao",
+   "funcao": "fn_pad_material_escolha_humana"
+  },
+  {
+   "nome": "trg_pad_tecnica_escolha_humana",
+   "quando": "before",
+   "evento": "insert or update of tecnica_codigo",
+   "tabela": "produtos_padronizacao",
+   "funcao": "fn_pad_tecnica_escolha_humana"
   },
   {
    "nome": "set_updated_at_trigger",
@@ -3216,11 +3578,25 @@
    "funcao": "fn_sm_url_map_set_updated"
   },
   {
+   "nome": "trg_arquivo_stock_daily_summary",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "stock_daily_summary",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
    "nome": "set_stock_notes_updated_at",
    "quando": "before",
    "evento": "update",
    "tabela": "stock_notes",
    "funcao": "handle_updated_at"
+  },
+  {
+   "nome": "trg_arquivo_stock_snapshots",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "stock_snapshots",
+   "funcao": "fn_archive_deleted_product_row"
   },
   {
    "nome": "trg_resolve_supplier_arrivals",
@@ -3342,6 +3718,20 @@
    "funcao": "trg_user_roles_sync_profile_role"
   },
   {
+   "nome": "trg_a_vss_last_synced_at_honesto",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "variant_supplier_sources",
+   "funcao": "fn_vss_last_synced_at_honesto"
+  },
+  {
+   "nome": "trg_arquivo_variant_supplier_sources",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "variant_supplier_sources",
+   "funcao": "fn_archive_deleted_product_row"
+  },
+  {
    "nome": "trg_csp_insert",
    "quando": "after",
    "evento": "insert",
@@ -3368,6 +3758,13 @@
    "evento": "insert or update",
    "tabela": "variant_supplier_sources",
    "funcao": "trg_fn_sanitize_restock_dates"
+  },
+  {
+   "nome": "trg_arquivo_video_variant_links",
+   "quando": "after",
+   "evento": "delete",
+   "tabela": "video_variant_links",
+   "funcao": "fn_archive_deleted_product_row"
   },
   {
    "nome": "trg_sync_workspace_notifications_search_vector",
@@ -3588,6 +3985,11 @@
    "agenda": "31 */3 * * *",
    "migration": "20260623171928_fix07_redistribuir_cron_multi_hora_saindo_00.sql",
    "chama_edge": "run-script"
+  },
+  {
+   "nome": "image-freshness-watchdog",
+   "agenda": "*/15 * * * *",
+   "migration": "20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql"
   },
   {
    "nome": "kill_switch_hits_purge_weekly",
@@ -3880,6 +4282,11 @@
    "migration": "20260419125044_030d3b11-a20a-4092-8fd3-f30da17ff7e8.sql"
   },
   {
+   "nome": "spot-estoque-parado-alerta",
+   "agenda": "*/30 * * * *",
+   "migration": "20261210160000_alerta_estoque_spot_parado.sql"
+  },
+  {
    "nome": "spot-health-check-daily",
    "agenda": "11 9 * * *",
    "migration": "20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql",
@@ -3914,6 +4321,11 @@
    "nome": "stock_snapshots_weekly_purge",
    "agenda": "11 3 * * 0",
    "migration": "20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql"
+  },
+  {
+   "nome": "supplier-freshness-alert-daily",
+   "agenda": "25 9 * * *",
+   "migration": "20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
   },
   {
    "nome": "supplier-history-default-partition-alert",
@@ -4004,6 +4416,11 @@
    "nome": "xbz-enrich-gold-extractors",
    "agenda": "6,16,26,36,46,56 * * * *",
    "migration": "20260623172515_fix15_eliminar_colisoes_07_37.sql"
+  },
+  {
+   "nome": "xbz-image-cycle",
+   "agenda": "*/15 1-8 * * *",
+   "migration": "20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql"
   },
   {
    "nome": "xbz-image-uploader",
@@ -4174,6 +4591,19 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "_bkp_asia_pp_20261208": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261208180000_asia_pede_desativacao_copias_pp.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "_bkp_asia_raw_pre_fix_referencia": {
    "colunas": {},
    "rls": false,
@@ -4213,6 +4643,373 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "_bkp_categoria_20261206": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261206220000_abridores_para_subcategoria.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_categoria_20261208": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261208160000_categorias_etapa4_aplicar.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_depara_somarcas_20261208": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261208210000_depara_categoria_mais_especifica.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_depara_spot_subtipo_20261208": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261208235000_spot_subtipo_no_depara.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_depara_xbz_asia_spot_20261208": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261208230000_depara_xbz_asia_spot.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_desativacao_sem_pessoa_20261209": {
+   "colunas": {
+    "alertas_qa_criados": {
+     "tipo": "uuid[]",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209030000_desativacao_so_com_aprovacao_humana.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4a_pad_cat_20261209190000": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4a_pca_20261209190000": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4a_pca_criadas_20261209190000": {
+   "colunas": {
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4a_products_cat_20261209190000": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4b_pad_tec_20261209200000": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4b_pm_criadas_20261209200000": {
+   "colunas": {
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4b_prod_mat_20261209200000": {
+   "colunas": {
+    "auto_material": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "copiado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "datas_criadas": {
+     "tipo": "uuid[]",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "materials": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "pca_criadas": {
+     "tipo": "uuid[]",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4b_svm_20261209200000": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_f4b_svm_mudancas_20261209200000": {
+   "colunas": {
+    "acao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "n_produtos": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "parte": {
+     "tipo": "numeric(5,4)",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "source_value": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "supplier_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "target_value": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_gravacao_squeeze_20261206": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261206233000_modelo_squeeze_garrafas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "_bkp_kit_material_20261205": {
    "colunas": {},
    "rls": true,
@@ -4233,6 +5030,162 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261205140100_kit_material_reconcile_dicionario_novo.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_kit_print_areas_20261206": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261206185000_biblioteca_pecas_kit.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_locked_fields_20261209": {
+   "colunas": {
+    "liberados": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "locked_fields_antigo": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "locked_fields_novo": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "mantidos_duvidosos": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "saved_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209160000_write_source_travas_e_pendencia_estoque.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_material_auto2802_20261206": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261206175900_material_desfaz_auto_2802_contradiz_nome.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_material_boro_20261206": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261206175000_material_borossilicato_pelo_texto.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_material_incertos_20261206": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261206175950_material_auto_2802_incertos_pesquisados.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_products_padronizacao_id_20261209150000": {
+   "colunas": {
+    "copiado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "padronizacao_id_antes": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209150000_esteira_vinculo_prata_e_variacoes_asia.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_sublimacao_20261206": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261206210000_sublimacao_so_branco_com_texto_fornecedor.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -5563,6 +6516,27 @@
   "_qa_pct_results": {
    "colunas": {},
    "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "_sem_pessoa": {
+   "colunas": {
+    "reativar": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": false,
    "policies": [],
    "indices": [],
    "fks": [],
@@ -10365,6 +11339,13 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "materiais": {
+     "tipo": "text[]",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "max_height": {
      "tipo": "numeric(6,2)",
      "nn": false,
@@ -10379,7 +11360,21 @@
      "default": null,
      "ref": null
     },
+    "min_quantidade": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "requisito": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -10440,6 +11435,11 @@
      "nome": "idx_fk_category_area_techniques_tabela_preco_id",
      "colunas": "tabela_preco_id",
      "unico": false
+    },
+    {
+     "nome": "uq_category_area_techniques",
+     "colunas": "category_print_area_id, tabela_preco_id, COALESCE(materiais, '{}'::text[]",
+     "unico": true
     }
    ],
    "fks": [
@@ -13849,7 +14849,9 @@
    "criada_em": "20260325152410_9454cf25-f255-46f5-8756-000d4bfb17ef.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_component_media"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -20944,7 +21946,129 @@
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_kit_component_print_areas"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "kit_component_print_library": {
+   "colunas": {
+    "component_type_code": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "forma": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'qualquer'",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "is_active": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "materiais": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tabela_preco_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tabela_preco_gravacao_oficial"
+    },
+    "technique_order": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "updated_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "kcpl_admin_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "kcpl_admin_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "kcpl_all_service",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "kcpl_select_auth",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "tabela_preco_id->tabela_preco_gravacao_oficial"
+   ],
+   "criada_em": "20261206185000_biblioteca_pecas_kit.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_kit_print_library_updated_at"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -29921,7 +31045,9 @@
    "criada_em": null,
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_print_area_techniques"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -30102,7 +31228,9 @@
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_ai_history"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -30533,9 +31661,88 @@
     "categories-api",
     "expert-chat"
    ],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_category_assignments"
+   ],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "product_category_assignments_arquivo": {
+   "colunas": {
+    "arquivado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "category_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "display_order": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "is_primary": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "pca_arquivo_select_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "product_commemorative_dates": {
    "colunas": {},
@@ -30582,7 +31789,9 @@
    "criada_em": null,
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_commemorative_dates"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -31219,8 +32428,101 @@
    "criada_em": "20260606112521_spot_item2_customization_prices_schema.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_customization_prices"
+   ],
    "sem_rls": true,
+   "nao_usada": true
+  },
+  "product_data_archive": {
+   "colunas": {
+    "apagado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "apagado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "linha": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "papel_db": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tabela": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "product_data_archive_select_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "product_data_archive_product_idx",
+     "colunas": "product_id, apagado_em",
+     "unico": false
+    },
+    {
+     "nome": "product_data_archive_tabela_idx",
+     "colunas": "tabela, apagado_em",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261209120000_arquivo_dados_produto.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_product_data_archive_imutavel",
+    "trg_product_data_archive_imutavel_truncate"
+   ],
+   "sem_rls": false,
    "nao_usada": true
   },
   "product_deactivation_requests": {
@@ -31277,7 +32579,9 @@
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_pdr_exige_aprovador_humano"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -31297,6 +32601,111 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "product_edit_audit": {
+   "colunas": {
+    "campo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "classe": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "criou_trava": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "valor_antigo": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "valor_novo": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "write_source": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "product_edit_audit_select_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_product_edit_audit_created_at",
+     "colunas": "created_at",
+     "unico": false
+    },
+    {
+     "nome": "idx_product_edit_audit_prod_campo",
+     "colunas": "product_id, campo",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261209170000_product_edit_audit_trilha_de_edicao_humana.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_pea_sem_truncate",
+    "trg_pea_so_insercao"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -31394,7 +32803,8 @@
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
-    "set_updated_at_trigger"
+    "set_updated_at_trigger",
+    "trg_arquivo_product_endomarketing"
    ],
    "sem_rls": false,
    "nao_usada": false
@@ -32749,6 +34159,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
+    "trg_arquivo_product_kit_components",
     "trg_pkc_freeze_slot",
     "update_product_kit_components_updated_at"
    ],
@@ -32822,7 +34233,9 @@
    "usada_em_edges": [
     "materials-api"
    ],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_materials"
+   ],
    "sem_rls": true,
    "nao_usada": false
   },
@@ -32893,6 +34306,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
+    "trg_arquivo_product_notebook_features",
     "trg_pnf_updated_at"
    ],
    "sem_rls": true,
@@ -33325,6 +34739,7 @@
     "cleanup-novelties"
    ],
    "triggers": [
+    "trg_arquivo_product_novelties",
     "trg_pn_sync_products",
     "trg_pn_updated_at",
     "update_product_novelties_updated_at"
@@ -34032,6 +35447,105 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "product_print_attributes": {
+   "colunas": {
+    "corpo_cilindrico": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "parede": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'a_confirmar'",
+     "ref": null
+    },
+    "preparado_sublimacao": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "products"
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "updated_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "ppa_admin_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "ppa_admin_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "ppa_all_service",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "ppa_select_auth",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "product_id->products"
+   ],
+   "criada_em": "20261206233000_modelo_squeeze_garrafas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_product_print_attributes_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "product_print_positions": {
    "colunas": {
     "area_image": {
@@ -34176,7 +35690,9 @@
    "criada_em": "20260606111639_spot_item2_print_positions_schema.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_print_positions"
+   ],
    "sem_rls": true,
    "nao_usada": true
   },
@@ -34200,6 +35716,63 @@
    ],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_arquivo_product_properties"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "product_publication_holds": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "reasons": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::text[]",
+     "ref": null
+    },
+    "released_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "product_publication_holds_admin_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "product_publication_holds_open_idx",
+     "colunas": "created_at",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261209070000_portao_publicacao_produto_novo.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -34260,7 +35833,9 @@
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_relationships"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -34557,7 +36132,9 @@
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_similarity_group_members"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -34967,7 +36544,9 @@
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_tags"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -35010,7 +36589,9 @@
    "criada_em": null,
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_product_target_audiences"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -35300,6 +36881,7 @@
     "comparison-price-watcher"
    ],
    "triggers": [
+    "trg_arquivo_product_variants",
     "trg_enforce_inactive_variant_zero_stock",
     "trg_log_price_change",
     "trg_zz_sanitize_restock_dates",
@@ -36579,12 +38161,15 @@
    "triggers": [
     "audit_products",
     "products_search_vector_trigger",
+    "trg_a0_product_publication_hold",
     "trg_aa_capture_manual_edits",
     "trg_auto_classify_product",
     "trg_cascade_product_deactivation",
     "trg_extract_materials_from_name",
     "trg_product_automation",
     "trg_products_auto_materials",
+    "trg_products_block_delete",
+    "trg_products_block_truncate",
     "trg_products_search_vector",
     "trg_products_seo_autofill",
     "trg_set_product_as_new",
@@ -36594,6 +38179,7 @@
     "trg_sync_product_physical",
     "trg_sync_sku_promo",
     "trg_update_price_last_verified",
+    "trg_zz_product_publication_release",
     "trigger_log_price",
     "update_products_updated_at"
    ],
@@ -36613,6 +38199,98 @@
    ],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "produtos_categoria_pendencias": {
+   "colunas": {
+    "categoria_atual_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "categories"
+    },
+    "categoria_sugerida_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "categories"
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "detalhe": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "products"
+    },
+    "resolvido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "pcp_select_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_pcp_motivo",
+     "colunas": "motivo",
+     "unico": false
+    },
+    {
+     "nome": "uq_pcp_produto_motivo_aberta",
+     "colunas": "product_id, motivo",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "categoria_atual_id->categories",
+    "categoria_sugerida_id->categories",
+    "product_id->products"
+   ],
+   "criada_em": "20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -36707,6 +38385,27 @@
     },
     "capacity_ml": {
      "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "categoria_decidida_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "categoria_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "categories"
+    },
+    "categoria_origem": {
+     "tipo": "text",
      "nn": false,
      "pk": false,
      "default": null,
@@ -36868,6 +38567,27 @@
     },
     "length_cm": {
      "tipo": "numeric",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "material_decidido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "material_origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "material_type_ids": {
+     "tipo": "uuid[]",
      "nn": false,
      "pk": false,
      "default": null,
@@ -37083,6 +38803,27 @@
      "default": null,
      "ref": null
     },
+    "tecnica_codigo": {
+     "tipo": "varchar(30)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tecnicas_gravacao"
+    },
+    "tecnica_decidida_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tecnica_origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "updated_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -37178,16 +38919,21 @@
     }
    ],
    "fks": [
+    "categoria_id->categories",
     "product_id->products",
     "raw_id->supplier_products_raw",
-    "supplier_id->suppliers"
+    "supplier_id->suppliers",
+    "tecnica_codigo->tecnicas_gravacao"
    ],
    "criada_em": "20260603221821_silver_02_produtos_padronizacao.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
     "set_updated_at_trigger",
-    "trg_aa_pad_sync_status"
+    "trg_aa_pad_sync_status",
+    "trg_pad_categoria_escolha_humana",
+    "trg_pad_material_escolha_humana",
+    "trg_pad_tecnica_escolha_humana"
    ],
    "sem_rls": false,
    "nao_usada": true
@@ -37243,6 +38989,13 @@
      "ref": null
     },
     "color_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "color_origem": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -45226,7 +46979,9 @@
    "criada_em": null,
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_stock_daily_summary"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -45529,6 +47284,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
+    "trg_arquivo_stock_snapshots",
     "trg_resolve_supplier_arrivals"
    ],
    "sem_rls": false,
@@ -46091,6 +47847,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "supplier_attribute_definitions_select_policy",
+     "comando": "select",
+     "para": "public",
+     "tipo": "permissive"
+    },
+    {
      "nome": "supplier_attribute_definitions_update_policy",
      "comando": "update",
      "para": "authenticated",
@@ -46119,6 +47881,27 @@
   },
   "supplier_branches": {
    "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "supplier_categories": {
+   "colunas": {
+    "ignorar_na_categorizacao": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    }
+   },
    "rls": false,
    "policies": [],
    "indices": [],
@@ -46457,6 +48240,227 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "supplier_freshness_alert_log": {
+   "colunas": {
+    "aberto_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "atraso_horas": {
+     "tipo": "numeric",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "canal": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "falhas": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "mensagem": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "resolvido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "severidade": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "situacao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "supplier_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "suppliers"
+    },
+    "ultima_confirmacao_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "ultimo_dado_novo_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "supplier_freshness_alert_admin_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "supplier_freshness_alert_service",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_supplier_freshness_alert_aberto",
+     "colunas": "aberto_em DESC",
+     "unico": false
+    },
+    {
+     "nome": "uq_supplier_freshness_alert_open",
+     "colunas": "supplier_id, canal",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "supplier_id->suppliers"
+   ],
+   "criada_em": "20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "supplier_freshness_config": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "canal": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "honesto_desde": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "ignorar_fornecedores": {
+     "tipo": "uuid[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "limite_atrasado_horas": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "limite_falhas": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "limite_parado_horas": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "observacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "severidade_parado": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'warning'",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "supplier_freshness_config_admin_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "supplier_freshness_config_service",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "supplier_image_requirements": {
    "colunas": {},
    "rls": false,
@@ -46529,6 +48533,12 @@
      "nome": "sm_insert",
      "comando": "insert",
      "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "sm_select",
+     "comando": "select",
+     "para": "public",
      "tipo": "permissive"
     },
     {
@@ -46830,6 +48840,83 @@
    "indices": [],
    "fks": [],
    "criada_em": "20260610122909_p1_historico_01_particionamento_mensal.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "supplier_products_raw_history_archive": {
+   "colunas": {
+    "archived_at": {
+     "tipo": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "captured_at": {
+     "tipo": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "content_hash": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "raw_data": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "raw_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "supplier_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "supplier_reference": {
+     "tipo": "character varying",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "hist_archive_select_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261209010000_historico_bronze_arquiva_em_vez_de_apagar.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -50767,6 +52854,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
+    "trg_a_vss_last_synced_at_honesto",
+    "trg_arquivo_variant_supplier_sources",
     "trg_csp_insert",
     "trg_csp_update",
     "trg_vss_sync_warehouse_from_qty",
@@ -50969,7 +53058,9 @@
    "criada_em": "20260314175106_78748479-ede7-49b7-a0b8-ec8a30da9de8.sql",
    "usada_no_front": 3,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_arquivo_video_variant_links"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -52007,6 +54098,11 @@
      "unico": false
     },
     {
+     "nome": "idx_workspace_notifications_unread",
+     "colunas": "user_id, created_at DESC",
+     "unico": false
+    },
+    {
      "nome": "idx_workspace_notifications_user_unread",
      "colunas": "user_id, is_read, created_at DESC",
      "unico": false
@@ -52349,7 +54445,7 @@
   },
   {
    "nome": "fn_approve_product_deactivation",
-   "definida": false,
+   "definida": true,
    "usada_em": 1
   },
   {
@@ -52369,17 +54465,17 @@
   },
   {
    "nome": "fn_get_color_swatches_batch",
-   "definida": false,
+   "definida": true,
    "usada_em": 1
   },
   {
    "nome": "fn_get_discontinued_products",
-   "definida": false,
+   "definida": true,
    "usada_em": 1
   },
   {
    "nome": "fn_get_discontinued_stats",
-   "definida": false,
+   "definida": true,
    "usada_em": 1
   },
   {
@@ -52389,7 +54485,7 @@
   },
   {
    "nome": "fn_get_reposicao_variants_summary",
-   "definida": false,
+   "definida": true,
    "usada_em": 1
   },
   {
@@ -52429,7 +54525,7 @@
   },
   {
    "nome": "fn_request_product_deactivation",
-   "definida": false,
+   "definida": true,
    "usada_em": 1
   },
   {

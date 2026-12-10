@@ -45,7 +45,7 @@
   "hooks": "use + PascalCase",
   "servicos": "camelCase (52%)",
   "edge_functions": "kebab-case (99%)",
-  "tabelas": "snake_case (86%)"
+  "tabelas": "snake_case (87%)"
  },
  "barrels_index": 53,
  "extensao_componentes": [
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "test: preserva o teste do banner de validade da #4519 (#4869)",
-   "chore: remove recibo pendente duplicado de 20261205160000 (#4868)",
-   "chore(analise-branches): cobertura completa das 353 branches restantes (#4872)",
-   "fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)",
-   "chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)"
+   "chore(db): registra no repo o estado vivo de produção pós-10/12 e destrava o Gate Final (#4910)",
+   "infra(git): ledger de migrations usa merge=union (fim dos ~44 conflitos recorrentes entre branches) (#4894)",
+   "chore(analise-prs): relatorio da continuacao da onda 1b (2 supersede + 20 PRs) (#4870)",
+   "docs(prs): triagem read-only das 63 PRs do backlog (onda 3) (#4901)",
+   "feat(material): dicionario de material completo das pecas de kit (#4876)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

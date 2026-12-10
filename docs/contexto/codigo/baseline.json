@@ -2,11 +2,56 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ac793da19ad449b120904907d1b87ed9c884ae9d",
+  "commit": "99c4603998726d94dd81fce4c3fe099220570ed7",
   "branch": "main",
-  "data_commit": "2026-12-10T10:04:14-03:00",
+  "data_commit": "2026-12-10T18:40:17-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "99c4603",
+    "data": "2026-12-10",
+    "assunto": "chore(db): registra no repo o estado vivo de produção pós-10/12 e destrava o Gate Final (#4910)"
+   },
+   {
+    "sha": "77f7c64",
+    "data": "2026-12-10",
+    "assunto": "infra(git): ledger de migrations usa merge=union (fim dos ~44 conflitos recorrentes entre branches) (#4894)"
+   },
+   {
+    "sha": "170a921",
+    "data": "2026-12-10",
+    "assunto": "chore(analise-prs): relatorio da continuacao da onda 1b (2 supersede + 20 PRs) (#4870)"
+   },
+   {
+    "sha": "dbf8956",
+    "data": "2026-12-10",
+    "assunto": "docs(prs): triagem read-only das 63 PRs do backlog (onda 3) (#4901)"
+   },
+   {
+    "sha": "efc9f2a",
+    "data": "2026-12-10",
+    "assunto": "feat(material): dicionario de material completo das pecas de kit (#4876)"
+   },
+   {
+    "sha": "2814d28",
+    "data": "2026-12-10",
+    "assunto": "chore(analise-branches): relatório do resgate de 24 branches sem PR (#4881)"
+   },
+   {
+    "sha": "192c5e8",
+    "data": "2026-12-10",
+    "assunto": "chore(analise-prs): corrige onda2 apos merge da #4879 (PR #4606) (#4880)"
+   },
+   {
+    "sha": "6f706a1",
+    "data": "2026-12-10",
+    "assunto": "chore(docs): fecha a pendencia do placeholder \"Cliente a definir\" (#4879)"
+   },
+   {
+    "sha": "4597abf",
+    "data": "2026-12-10",
+    "assunto": "chore(analise-prs): fecha relatorio da onda 2 (supersede PRs #4424-4615/#4750-4854) (#4878)"
+   },
    {
     "sha": "ac793da",
     "data": "2026-12-10",
@@ -86,54 +131,9 @@
     "sha": "db7c872",
     "data": "2026-12-10",
     "assunto": "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)"
-   },
-   {
-    "sha": "bf8f543",
-    "data": "2026-12-10",
-    "assunto": "chore(graphify): atualiza GRAPH_REPORT.md com o estado atual do código (#4858)"
-   },
-   {
-    "sha": "00e5788",
-    "data": "2026-12-10",
-    "assunto": "chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular (#4860)"
-   },
-   {
-    "sha": "c0202bb",
-    "data": "2026-12-09",
-    "assunto": "fix(magazine): lista de revistas para de esperar os itens de todas as revistas (#4628)"
-   },
-   {
-    "sha": "23fbddc",
-    "data": "2026-12-09",
-    "assunto": "fix(seguranca): primeiro salvamento do bloqueio geografico cria a linha (#4644)"
-   },
-   {
-    "sha": "64372a5",
-    "data": "2026-12-09",
-    "assunto": "chore(ci): métricas semanais 2026-W50 (#4609)"
-   },
-   {
-    "sha": "ab18781",
-    "data": "2026-12-09",
-    "assunto": "chore: ratchet semanal — baselines melhoraram (#4619)"
-   },
-   {
-    "sha": "de860db",
-    "data": "2026-12-09",
-    "assunto": "chore: inventário do estado real 2026-W50 (#4624)"
-   },
-   {
-    "sha": "999b460",
-    "data": "2026-12-09",
-    "assunto": "docs: instruções dos agentes apontam para a equipe Vercel promo-brindes-2027 (#4649)"
-   },
-   {
-    "sha": "57a73f3",
-    "data": "2026-12-09",
-    "assunto": "docs(edge-deploy-log): recibo do deploy — run 48116271223 (#4683)"
    }
   ],
-  "arquivos_mudados_7d": 634,
+  "arquivos_mudados_7d": 696,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 108
+    "mudancas": 103
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 108
+    "mudancas": 103
    },
    {
     "arquivo": "package.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 241
+    "commits": 247
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 53
+    "commits": 47
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11860,
+  "arquivos_total": 11915,
   "arquivos_codigo": 5891,
   "linhas_codigo": 1112297,
   "rotas": 146,
@@ -325,13 +325,13 @@
   "componentes": 1326,
   "hooks": 672,
   "edge_functions": 112,
-  "tabelas": 542,
-  "migrations": 3204,
-  "cron_jobs": 124,
+  "tabelas": 578,
+  "migrations": 3245,
+  "cron_jobs": 128,
   "testes": 2825,
   "workflows": 91,
   "scripts": 293,
-  "docs_md": 1696
+  "docs_md": 1705
  },
  "por_pasta": {
   ".github/scripts": {
@@ -3266,14 +3266,8 @@
   ],
   "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [
-   "fn_approve_product_deactivation",
-   "fn_get_color_swatches_batch",
-   "fn_get_discontinued_products",
-   "fn_get_discontinued_stats",
-   "fn_get_reposicao_variants_summary",
    "fn_list_deactivation_requests",
    "fn_reject_product_deactivation",
-   "fn_request_product_deactivation",
    "fn_rupture_health_check",
    "fn_rupture_quick_stats",
    "send_digest_notification"

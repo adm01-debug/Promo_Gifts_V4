@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ac793da19a` · branch `main` · 2026-12-10 13:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `99c4603998` · branch `main` · 2026-12-10 21:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -456,7 +456,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `product_variants` | product_variants_delete | DELETE | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."products" "p" WHERE (("p"."id" = "product_variants"."product_id") AND ("p"."organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner': …` |  |
 | `product_videos` | product_videos_delete | DELETE | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."products" "p" WHERE (("p"."id" = "product_videos"."product_id") AND "public"."is_org_owner_or_admin"("p"."organization_id"))))` |  |
 | `product_videos` | product_videos_select | SELECT | public | permissive | `(("is_active" = true) OR (( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") IS NOT NULL))` |  |
-| `products` | products_delete | DELETE | public | permissive | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |  |
 | `products` | products_insert | INSERT | public | permissive |  | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |
 | `products` | products_update | UPDATE | public | permissive | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` | `("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("uo"."role" = ANY (ARRAY['owner'::"public"."org_role", 'admin'::"public"."org_role"])))))` |
 | `product_similarity_groups` | psg_public_read | SELECT | public | permissive | `true` |  |
@@ -490,8 +489,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `saved_filters` | saved_filters_update | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
 | `secret_rotation_log` | secret_rotation_log_dev_select | SELECT | public | permissive | `"public"."is_dev"()` |  |
 | `secret_rotation_log` | secret_rotation_log_service_insert | INSERT | public | permissive |  | `false` |
-| `supplier_materials` | sm_select | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM "public"."suppliers" "s" WHERE (("s"."id" = "supplier_materials"."supplier_id") AND "public"."user_belongs_to_org"("s"."organization_id"))))` |  |
-| `supplier_attribute_definitions` | supplier_attribute_definitions_select_policy | SELECT | public | permissive | `"public"."user_belongs_to_org"("organization_id")` |  |
 | `suppliers` | suppliers_delete | DELETE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` |  |
 | `suppliers` | suppliers_insert | INSERT | public | permissive |  | `"public"."is_org_owner_or_admin"("organization_id")` |
 | `suppliers` | suppliers_update | UPDATE | public | permissive | `"public"."is_org_owner_or_admin"("organization_id")` | `"public"."is_org_owner_or_admin"("organization_id")` |
@@ -503,7 +500,10 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `user_filter_presets` | user_filter_presets_select | SELECT | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |  |
 | `user_filter_presets` | user_filter_presets_update | UPDATE | public | permissive | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` | `(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id")` |
 | `user_favorites` | users_delete_own_favorites | DELETE | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
-| … +550 linhas — lista completa em `context.json` | | | | | | |
+| `notifications` | users_update_own_notifications | UPDATE | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
+| `user_favorites` | users_view_own_favorites | SELECT | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| `notifications` | users_view_own_notifications | SELECT | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
+| … +567 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -795,6 +795,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_url_original_key UNIQUE ("url_original") |
 | `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_product_id_fkey FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") |
 | `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_variant_id_fkey FOREIGN KEY ("variant_id") REFERENCES "public"."product_variants"("id") |
+| `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_status_check CHECK (status = ANY (ARRAY['pending'::text, 'uploading'::text, 'done'::text, 'error'::text, 'skipped'::text, 'quarantine'::text])) |
 | `asia_upload_mapping` | `id` | default "nextval"('"public"."asia_upload_mapping_id_seq"'::"regclass") |
 | `asia_upload_mapping` | `request_id` | obrigatório |
 | `asia_upload_mapping` | `cf_custom_id` | obrigatório |
@@ -808,8 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `attribute_definitions` | `name` | obrigatório |
 | `attribute_definitions` | `slug` | obrigatório |
 | `attribute_definitions` | `display_name` | obrigatório |
-| `attribute_definitions` | `data_type` | default 'text'::character |
-| … +3860 linhas — lista completa em `context.json` | | |
+| … +3959 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1115,7 +1115,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | update_seller_discount_limits_updated_at | BEFORE UPDATE | `seller_discount_limits` | `update_updated_at_column` |  |
 | update_discount_approval_requests_updated_at | BEFORE UPDATE | `discount_approval_requests` | `update_updated_at_column` |  |
 | validate_discount_approval_status_trigger | BEFORE INSERT OR UPDATE | `discount_approval_requests` | `validate_discount_approval_status` |  |
-| … +181 linhas — lista completa em `context.json` | | | | |
+| … +219 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1235,10 +1235,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `soft_delete_record` | Invalid table name: % | `supabase/migrations/20260604000001_fix_security_definer_search_path.sql` |
 | `restore_record` | Invalid table name: % | `supabase/migrations/20260604000001_fix_security_definer_search_path.sql` |
 | `permanent_delete_record` | Invalid table name: % | `supabase/migrations/20260604000001_fix_security_definer_search_path.sql` |
-| `fn_dryrun_raw_v2` | DRYRUN_ROLLBACK | `supabase/migrations/20260604174413_motor_v2_parity_harness_v3b.sql` |
-| `fn_spr_history_purge` | p_keep_months deve ser >= 1 (recebido: %) | `supabase/migrations/20260605101342_fix_silver_safebool_purge_colormatch_dryrun_lockedfields.sql` |
 | `fn_process_raw_v2` | Acesso negado: requer perfil admin ou superior | `supabase/migrations/20260605164232_silver_unify_03_redirect_direct_to_gold.sql` |
-| `fn_process_asia_stock_pending` | Acesso negado: requer perfil admin ou superior | `supabase/migrations/20260606124338_asia_create_stock_pending_processor.sql` |
 | `fn_silver_to_gold` | Silver product % nao encontrado | `supabase/migrations/20260606124749_fn_silver_to_gold_locked_parity_v2.sql` |
 | `fn_silver_to_gold` | Silver product % sem nome | `supabase/migrations/20260606124749_fn_silver_to_gold_locked_parity_v2.sql` |
 | `fn_import_stock_from_spot` | Fornecedor SPOT/Stricker não encontrado na tabela suppliers | `supabase/migrations/20260606134130_spot_import_stock_close_bronze_lifecycle.sql` |
@@ -1251,14 +1248,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_ingestion_run_open` | feed invalido: % | `supabase/migrations/20260607021829_extend_run_open_customization_options.sql` |
 | `fn_ingest_customization_options_batch` | p_items deve ser array jsonb | `supabase/migrations/20260607024118_fix_customization_options_hotspot_extraction.sql` |
 | `fn_upsert_asia_wp_batch` | fn_upsert_asia_wp_batch: p_items deve ser array jsonb | `supabase/migrations/20260607113213_asia_wp_batch_v1b_md5_hash.sql` |
-| `fn_spot_direct_stock_gold` | fn_spot_direct_stock_gold: p_items deve ser array jsonb | `supabase/migrations/20260607120103_fn_spot_direct_stock_gold.sql` |
 | `fn_spot_direct_prices_gold` | fn_spot_direct_prices_gold: p_items deve ser array jsonb | `supabase/migrations/20260607120216_fn_spot_direct_prices_gold.sql` |
 | `fn_sync_asia_colors` | organization_id não encontrado para Asia Import | `supabase/migrations/20260607140915_fn_ingest_asia_hg_batch_v2_and_sync_colors.sql` |
-| `fn_standardize_supplier` | Acesso negado: requer perfil admin ou superior | `supabase/migrations/20260610121713_p0_quarentena_01_promote_failures_marcam_bronze.sql` |
-| `fn_standardize_supplier` | variante_falhou:% | `supabase/migrations/20260610121713_p0_quarentena_01_promote_failures_marcam_bronze.sql` |
-| `fn_standardize_supplier` | pai_falhou:% | `supabase/migrations/20260610121713_p0_quarentena_01_promote_failures_marcam_bronze.sql` |
-| `fn_ingest_supplier_raw` | fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios | `supabase/migrations/20260610123510_p1_ingest_01_fn_ingest_supplier_raw_reset_condicional.sql` |
-| `fn_ingest_supplier_raw` | fn_ingest_supplier_raw: raw deve ser um objeto jsonb | `supabase/migrations/20260610123510_p1_ingest_01_fn_ingest_supplier_raw_reset_condicional.sql` |
 | `fn_promote_supplier` | pai_falhou:% | `supabase/migrations/20260611121000_fn_promote_supplier_sweep_orphan_variants.sql` |
 | `fn_promote_supplier` | variantes_falharam:% | `supabase/migrations/20260611121000_fn_promote_supplier_sweep_orphan_variants.sql` |
 | `fn_promote_supplier` | sweep_falhou:% | `supabase/migrations/20260611121000_fn_promote_supplier_sweep_orphan_variants.sql` |
@@ -1421,7 +1412,16 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_add_items_v2` | magazine_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_add_items_v2` | magazine_item_limit_exceeded | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_remove_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +173 linhas — lista completa em `context.json` | | |
+| `magazine_remove_items_v2` | magazine_item_ids_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_remove_items_v2` | magazine_item_not_found | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_reorder_items_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_reorder_items_v2` | magazine_item_ids_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_reorder_items_v2` | magazine_reorder_requires_complete_item_set | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_update_item_v2` | magazine_not_editable | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_update_item_v2` | magazine_item_patch_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_update_item_v2` | magazine_item_patch_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_update_item_v2` | magazine_item_not_found | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| … +208 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1440,7 +1440,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `access_blocked_log` | `state` | **livre (sem enum/CHECK)** |  |
 | `ai_enrichment_queue` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `ai_usage_logs` | `status` | **livre (sem enum/CHECK)** | `success` |
-| `asia_image_import_queue` | `status` | `done`, `error`, `pending`, `skipped`, `uploading` | `pending` |
+| `asia_image_import_queue` | `status` | `done`, `error`, `pending`, `quarantine`, `skipped`, `uploading` | `pending` |
 | `asia_upload_mapping` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `city_whitelist` | `state` | **livre (sem enum/CHECK)** |  |
 | `content_articles` | `status` | `archived`, `draft`, `published` | `draft` |
@@ -1514,6 +1514,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin_audit_log_y2026m06` | `status` | **livre (sem enum/CHECK)** |  |
 | `webhook_delivery_metrics_y2026m05` | `http_status` | **livre (sem enum/CHECK)** |  |
 | `webhook_delivery_metrics_y2026m06` | `http_status` | **livre (sem enum/CHECK)** |  |
+| `_bkp_desativacao_sem_pessoa_20261209` | `status` | **livre (sem enum/CHECK)** |  |
+| `supplier_freshness_alert_log` | `situacao` | **livre (sem enum/CHECK)** |  |
 | `reward_redemptions` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `sync_jobs` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `bitrix_deals` | `stage` | **livre (sem enum/CHECK)** |  |
@@ -1780,7 +1782,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `denied` | compara, escreve, filtra | `src/components/admin/security/keys/audit/McpAuditRow.tsx`<br>`src/components/admin/security/keys/audit/useStepUpAttempts.ts`<br>`supabase/functions/connections-hub-audit/index.ts`<br>`supabase/functions/mcp-keys-issue/index.ts`<br>`supabase/functions/mcp-keys-revoke/index.ts`<br>… +4 |
 | `status` | `destructive` | compara | `src/components/kit-builder/VolumeIndicator.tsx`<br>`src/pages/admin/AdminClientPerformancePage.tsx` |
 | `status` | `dimension` | compara, escreve | `src/components/pricing/calculator/QuantityComparisonTable.tsx` |
-| `status` | `done` | compara | `src/components/mockup/MockupCompletionStates.tsx`<br>`src/pages/admin/telemetry/useOptimizationQueue.ts` |
+| `status` | `done` | compara | `src/components/mockup/MockupCompletionStates.tsx`<br>`src/pages/admin/telemetry/useOptimizationQueue.ts`<br>`supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql` |
 | `status` | `down` | compara | `recovery/src-legacy/src/hooks/useCloudStatus.ts`<br>`src/components/system/CloudStatusBanner.tsx`<br>`src/hooks/ui/useCloudStatus.ts`<br>`src/lib/external-db/invoke.ts` |
 | `status` | `draft` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useKitAutoSave.ts`<br>`recovery/src-legacy/src/hooks/useKitTemplates.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpGeneration.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpState.ts`<br>`recovery/src-legacy/src/hooks/useQuoteBuilderState.ts`<br>… +42 |
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/receive-crm-callback/index.ts` |
@@ -1861,7 +1863,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `unconfigured` | compara | `src/components/admin/connections/DataSourceDebugTab.tsx` |
 | `status` | `underindex` | compara | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `unhealthy` | compara, escreve | `supabase/functions/health-check/index.ts` |
-| … +127 linhas — lista completa em `context.json` | | | |
+| … +129 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3503,6 +3505,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supplier_stricker.v_products_complete` | `SELECT "p"."id", "p"."prod_reference", "p"."name", "p"."description", "p"."brand", "p"."type_name", "p"."subtype_name", "p"."is_stockout", "p"."main_image", "count"("o"."id") AS "total_variants", "count"(DISTINCT "o"."color_code") AS "total_colors", "min"("o"."price_1") AS "min_price", "max"("o"."pr …` |
 | `supplier_stricker.v_stock_by_product` | `SELECT "p"."prod_reference", "p"."name", "count"(DISTINCT "o"."sku") AS "total_skus", "sum"("s"."stock_quantity") AS "total_stock", "min"("s"."stock_quantity") AS "min_stock_sku", "max"("s"."stock_quantity") AS "max_stock_sku", "bool_or"(("s"."stock_quantity" > 0)) AS "has_stock", "min"("s"."next_da …` |
 | `v_full_scope_grants` | `SELECT sual.id AS audit_id, sual.created_at AS granted_at, sual.user_id AS granted_to_user_id, p.full_name AS granted_to_name, u.email AS granted_to_email, sual.action AS step_up_action, (sual.metadata->>'operation') AS operation, (sual.metadata->>'key_id')::uuid AS key_id, (sual.metadata->>'key_pre …` |
+| `v_supplier_freshness` | `WITH sup AS ( SELECT s.id, s.code, s.name FROM public.suppliers s WHERE s.sync_enabled = true ), spr AS ( SELECT supplier_id, max(updated_at) FILTER (WHERE updated_at > COALESCE(GREATEST(site_enqueued_at, site_scraped_at, site_processed_at, stock_synced_at, stock_processed_at), '-infinity'::timestam …` |
 | `v_color_hierarchy` | `SELECT cg.id AS group_id, cg.name AS group_name, cg.slug AS group_slug, cg.hex_code AS group_hex, cg.sort_order AS group_sort, cv.id AS variation_id, cv.name AS variation_name, cv.slug AS variation_slug, cv.hex_code AS variation_hex, cv.sort_order AS variation_sort FROM color_groups cg LEFT JOIN col …` |
 | `v_product_novelties` | `SELECT n.id AS novelty_id, n.product_id, p.name AS product_name, p.sku AS product_sku, p.description AS product_description, p.price AS base_price, p.images[1] AS product_image, n.supplier_id, n.supplier_code, n.supplier_product_code, p.supplier_name, p.category_id, p.category_name, n.detected_at, n …` |
 | `slow_queries_view` | `SELECT pg_stat_statements.userid::regrole::text AS "user", pg_stat_statements.dbid, pg_stat_statements.queryid, left(pg_stat_statements.query, 200) AS query_snippet, pg_stat_statements.calls, round((pg_stat_statements.total_exec_time / pg_stat_statements.calls)::numeric, 2) AS avg_ms, round(pg_stat_ …` |
@@ -6342,7 +6345,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const timeout = setTimeout(() => controller.abort(), 8000);` | `src/hooks/auth/usePasswordBreachCheck.tsx` |
 | `gcTime: 10 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
-| … +422 linhas — lista completa em `context.json` | |
+| … +433 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -7727,4 +7730,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BUG-SF-12 FIX: limite era 30 sem indicador — aumentado para 50 e adicionado | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
-| … +1567 linhas — lista completa em `context.json` | |
+| … +1574 linhas — lista completa em `context.json` | |

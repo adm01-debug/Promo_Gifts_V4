@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ac793da19ad449b120904907d1b87ed9c884ae9d` (2026-12-10T10:04:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `99c4603998726d94dd81fce4c3fe099220570ed7` (2026-12-10T18:40:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5399), SQL (3673), Markdown (1696), JavaScript (478), JSON (160), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5399), SQL (3715), Markdown (1705), JavaScript (478), JSON (164), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11860 |
+| arquivos_total | 11915 |
 | arquivos_codigo | 5891 |
 | linhas_codigo | 1112297 |
 | rotas | 146 |
@@ -45,13 +45,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | componentes | 1326 |
 | hooks | 672 |
 | edge_functions | 112 |
-| tabelas | 542 |
-| migrations | 3204 |
-| cron_jobs | 124 |
+| tabelas | 578 |
+| migrations | 3245 |
+| cron_jobs | 128 |
 | testes | 2825 |
 | workflows | 91 |
 | scripts | 293 |
-| docs_md | 1696 |
+| docs_md | 1705 |
 
 ## Onde ficam as coisas
 - telas: src/pages (120), src/components (3), api/health.ts (1)
@@ -63,7 +63,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (7), scripts/graphify (4)
 - docs: docs (151), (raiz) (14), .github (4)
-- nomenclatura: {"componentes":"PascalCase (96%)","hooks":"use + PascalCase","servicos":"camelCase (52%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (86%)"}
+- nomenclatura: {"componentes":"PascalCase (96%)","hooks":"use + PascalCase","servicos":"camelCase (52%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (87%)"}
 - instruções para agentes no repo: .claude/CLAUDE.md, AGENTS.md, CLAUDE.md
 
 ## Módulos (menu → domínio)
@@ -491,6 +491,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `hardening-regression-check-daily` 0 4 * * * (20260419121414_3259f186-81ef-478e-80da-0d5950fc86fe.sql)
 - `hash-product-images` 4,14,24,34,44,54 * * * * → edge hash-product-images (20261022100021_fix_cron_hash_product_images.sql)
 - `image-dimensions-backfill` 31 */3 * * * → edge run-script (20260623171928_fix07_redistribuir_cron_multi_hora_saindo_00.sql)
+- `image-freshness-watchdog` */15 * * * * (20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql)
 - `kill_switch_hits_purge_weekly` 0 4 * * 0 (20260524213813_colapso_fase3_kill_switch_telemetry.sql)
 - `kit-component-auto-approve` 26,56 * * * * (20260623171843_fix05_redistribuir_cron_30min_20min_jobs.sql)
 - `kit-component-auto-promote` 46 * * * * (20260623171906_fix06_redistribuir_cron_horarios_saindo_00.sql)
@@ -547,6 +548,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `smoke_tests_monthly` 0 3 1 * * (20260525005350_colapso_fase5_smoke_tests_mensal_history_v2.sql)
 - `smoke_tests_runs_purge` 0 4 1 * * (20260525005350_colapso_fase5_smoke_tests_mensal_history_v2.sql)
 - `snapshot-hardening-daily` 5 4 * * * (20260419125044_030d3b11-a20a-4092-8fd3-f30da17ff7e8.sql)
+- `spot-estoque-parado-alerta` */30 * * * * (20261210160000_alerta_estoque_spot_parado.sql)
 - `spot-health-check-daily` 11 9 * * * → edge quote-followup-reminders (20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql)
 - `spot-relink-family-images` 22,52 * * * * (20260623171843_fix05_redistribuir_cron_30min_20min_jobs.sql)
 - `spot-stock-collect-dispatch` 5 * * * * (20261205130000_spot_stock_auto_collect_pg_net.sql)
@@ -554,6 +556,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `spot-stock-fast-sync` 10,40 * * * * (20260623172515_fix15_eliminar_colisoes_07_37.sql)
 - `spr-requeue-failed-hourly` 25 * * * * (20260610121713_p0_quarentena_01_promote_failures_marcam_bronze.sql)
 - `stock_snapshots_weekly_purge` 11 3 * * 0 (20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql)
+- `supplier-freshness-alert-daily` 25 9 * * * (20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql)
 - `supplier-history-default-partition-alert` 15 4 * * * (20260916193000_e25_supplier_history_partition_automation.sql)
 - `supplier-history-partition-maintenance` 0 4 * * * (20260916193000_e25_supplier_history_partition_automation.sql)
 - `sync-derived-product-flags` 23 2 * * * (20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql)
@@ -572,6 +575,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `webhook-retry-failed` */10 * * * * (20260419132122_f0173d5d-9d5c-4974-bf22-bfb2f22f7000.sql)
 - `wraparound-toast-sequence-monitor` 0 6 * * * (20260917160000_e33_ops_wraparound_monitor.sql)
 - `xbz-enrich-gold-extractors` 6,16,26,36,46,56 * * * * (20260623172515_fix15_eliminar_colisoes_07_37.sql)
+- `xbz-image-cycle` */15 1-8 * * * (20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql)
 - `xbz-image-uploader` 3,13,23,33,43,53 * * * * → edge xbz-image-uploader (20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql)
 - `xbz-site-scrape` 1,11,21,31,41,51 * * * * (20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql)
 - `xbz-stock-sync` 8,23,38,53 * * * * (20260623184122_fix_final_guard_remaining_high_freq_jobs.sql)
@@ -597,7 +601,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_sem_rls: 29 — ex.: _backup_quotes_orgid_null_20260614, _bkp_asia_raw_pre_fix_referencia, binding_colors
 - tabelas_usadas_sem_definicao: 10 — ex.: ai_models, avatars, categories_tree_visual
 - tabelas_com_drift_migration_vs_types: 0
-- rpcs_sem_definicao: 11 — ex.: fn_approve_product_deactivation, fn_get_color_swatches_batch, fn_get_discontinued_products
+- rpcs_sem_definicao: 5 — ex.: fn_list_deactivation_requests, fn_reject_product_deactivation, fn_rupture_health_check
 - componentes_orfaos: 138 — ex.: docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx, recovery/RealtimeMessagesExample.tsx, recovery/src-legacy/src/components/admin/CatalogQualityDashboard.tsx
 - componentes_com_nome_duplicado: 126 — ex.: AdminTemplatesManager, AdvancedPriceSearchPage, Auth
 - scripts_orfaos: 0
@@ -606,13 +610,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53520 nós · 90384 arestas · 3048 comunidades · grafo do commit `ac793da1`
-- comunidades maiores: vitest (943), ref_components (771), react (707), ref_integrations (617), @tanstack/react-query (420), ref_hooks (411), ref_node_child_process (391), gotoAndSettle (378), ref_types (367), ref_utils (337), sonner (331), cors.ts (326)
+- 53573 nós · 90453 arestas · 3043 comunidades · grafo do commit `99c46039`
+- comunidades maiores: vitest (1048), ref_integrations (942), ref_components (809), ref_node_child_process (505), ref_hooks (494), @tanstack/react-query (430), gotoAndSettle (399), ref_types (395), ref_node_fs (373), react-router-dom (358), react (347), scripts (321)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (108)
+- supabase/MIGRATIONS_SYNC_LOG.md (103)
 - package.json (20)
 - audit/supabase-reference-catalog.temporary.json (19)
 - docs/coordenacao/conflitos-semanticos.md (16)
@@ -1217,21 +1221,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-10 `99c4603` chore(db): registra no repo o estado vivo de produção pós-10/12 e destrava o Gate Final (#4910)
+- 2026-12-10 `77f7c64` infra(git): ledger de migrations usa merge=union (fim dos ~44 conflitos recorrentes entre branches) (#4894)
+- 2026-12-10 `170a921` chore(analise-prs): relatorio da continuacao da onda 1b (2 supersede + 20 PRs) (#4870)
+- 2026-12-10 `dbf8956` docs(prs): triagem read-only das 63 PRs do backlog (onda 3) (#4901)
+- 2026-12-10 `efc9f2a` feat(material): dicionario de material completo das pecas de kit (#4876)
+- 2026-12-10 `2814d28` chore(analise-branches): relatório do resgate de 24 branches sem PR (#4881)
+- 2026-12-10 `192c5e8` chore(analise-prs): corrige onda2 apos merge da #4879 (PR #4606) (#4880)
+- 2026-12-10 `6f706a1` chore(docs): fecha a pendencia do placeholder "Cliente a definir" (#4879)
+- 2026-12-10 `4597abf` chore(analise-prs): fecha relatorio da onda 2 (supersede PRs #4424-4615/#4750-4854) (#4878)
 - 2026-12-10 `ac793da` test: preserva o teste do banner de validade da #4519 (#4869)
 - 2026-12-10 `b71e261` chore: remove recibo pendente duplicado de 20261205160000 (#4868)
 - 2026-12-10 `9ba61b8` chore(analise-branches): cobertura completa das 353 branches restantes (#4872)
 - 2026-12-10 `e80ec14` fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)
 - 2026-12-10 `5b2796b` chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)
 - 2026-12-10 `5348f3d` chore(analise-prs): triagem da onda 1c (PRs #4750-#4854)
-- 2026-12-10 `2368356` chore(analise-prs): relatorio onda 1b (98 PRs #4616-#4749) (#4866)
-- 2026-12-10 `1e41fa4` chore(audit): reconfirma 9 branches TOP + 44 A/B/F do inventário de 11/01 contra o estado vivo em 2026-12-10 (#4861)
-- 2026-12-10 `9addce5` feat(desconto): liga a fila de aprovacao de desconto do gestor em rota propria (#4694)
-- 2026-12-10 `6e69ee3` chore(security): allowlist de falsos positivos em analise-branches e graphify-out (#4542)
-- 2026-12-10 `71843d9` feat(frete): aba de cadastro incompleto em /admin/frete (#4536)
-- 2026-12-10 `2d9a706` fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)
-- 2026-12-10 `01d84c4` fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)
-- 2026-12-10 `25cde39` fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)
-- 2026-12-10 `5cf7fd1` feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
