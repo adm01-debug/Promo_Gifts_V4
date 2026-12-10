@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b71e2619974af602f053d968f924fea97f6a9b1b` (2026-12-10T10:04:06-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ac793da19ad449b120904907d1b87ed9c884ae9d` (2026-12-10T10:04:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5398), SQL (3673), Markdown (1696), JavaScript (478), JSON (160), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5399), SQL (3673), Markdown (1696), JavaScript (478), JSON (160), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11859 |
-| arquivos_codigo | 5890 |
-| linhas_codigo | 1112237 |
+| arquivos_total | 11860 |
+| arquivos_codigo | 5891 |
+| linhas_codigo | 1112297 |
 | rotas | 146 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 542 |
 | migrations | 3204 |
 | cron_jobs | 124 |
-| testes | 2824 |
+| testes | 2825 |
 | workflows | 91 |
 | scripts | 293 |
 | docs_md | 1696 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1013), src/pages (194), recovery/src-legacy (100)
 - hooks: src/hooks (339), recovery/src-legacy (196), src/components (80)
 - servicos_logica: src/lib (288), src/utils (35), src/services (17)
-- testes: tests/ (1114), co-localizado (__tests__) (861), e2e/ (638)
+- testes: tests/ (1114), co-localizado (__tests__) (862), e2e/ (638)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (7), scripts/graphify (4)
@@ -606,13 +606,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53516 nós · 90376 arestas · 3016 comunidades · grafo do commit `b71e2619`
-- comunidades maiores: vitest (997), ref_components (848), ref_integrations (674), ref_lib (508), ref_node_child_process (503), @tanstack/react-query (470), ref_hooks (439), ref_node_fs (380), gotoAndSettle (371), ref_types (360), react-router-dom (351), concludeCheck (332)
+- 53520 nós · 90384 arestas · 3048 comunidades · grafo do commit `ac793da1`
+- comunidades maiores: vitest (943), ref_components (771), react (707), ref_integrations (617), @tanstack/react-query (420), ref_hooks (411), ref_node_child_process (391), gotoAndSettle (378), ref_types (367), ref_utils (337), sonner (331), cors.ts (326)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (109)
+- supabase/MIGRATIONS_SYNC_LOG.md (108)
 - package.json (20)
 - audit/supabase-reference-catalog.temporary.json (19)
 - docs/coordenacao/conflitos-semanticos.md (16)
@@ -1217,6 +1217,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-10 `ac793da` test: preserva o teste do banner de validade da #4519 (#4869)
 - 2026-12-10 `b71e261` chore: remove recibo pendente duplicado de 20261205160000 (#4868)
 - 2026-12-10 `9ba61b8` chore(analise-branches): cobertura completa das 353 branches restantes (#4872)
 - 2026-12-10 `e80ec14` fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)
@@ -1231,7 +1232,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `01d84c4` fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)
 - 2026-12-10 `25cde39` fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)
 - 2026-12-10 `5cf7fd1` feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)
-- 2026-12-10 `db7c872` chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

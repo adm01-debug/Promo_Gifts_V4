@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b71e2619974af602f053d968f924fea97f6a9b1b",
+  "commit": "ac793da19ad449b120904907d1b87ed9c884ae9d",
   "branch": "main",
-  "data_commit": "2026-12-10T10:04:06-03:00",
+  "data_commit": "2026-12-10T10:04:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ac793da",
+    "data": "2026-12-10",
+    "assunto": "test: preserva o teste do banner de validade da #4519 (#4869)"
+   },
    {
     "sha": "b71e261",
     "data": "2026-12-10",
@@ -126,14 +131,9 @@
     "sha": "57a73f3",
     "data": "2026-12-09",
     "assunto": "docs(edge-deploy-log): recibo do deploy — run 48116271223 (#4683)"
-   },
-   {
-    "sha": "6f71133",
-    "data": "2026-12-09",
-    "assunto": "docs(estado): corrige N24 — embalagens estao implementadas (#4540)"
    }
   ],
-  "arquivos_mudados_7d": 633,
+  "arquivos_mudados_7d": 634,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 117
+    "mudancas": 118
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 109
+    "mudancas": 108
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 109
+    "mudancas": 108
    },
    {
     "arquivo": "package.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11859,
-  "arquivos_codigo": 5890,
-  "linhas_codigo": 1112237,
+  "arquivos_total": 11860,
+  "arquivos_codigo": 5891,
+  "linhas_codigo": 1112297,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 542,
   "migrations": 3204,
   "cron_jobs": 124,
-  "testes": 2824,
+  "testes": 2825,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1696
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1548,
-   "linhas": 300644
+   "arquivos": 1549,
+   "linhas": 300704
   },
   "src/config": {
    "arquivos": 1,

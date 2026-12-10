@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (861)",
+   "co-localizado (__tests__) (862)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test: preserva o teste do banner de validade da #4519 (#4869)",
    "chore: remove recibo pendente duplicado de 20261205160000 (#4868)",
    "chore(analise-branches): cobertura completa das 353 branches restantes (#4872)",
    "fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)",
-   "chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)",
-   "chore(analise-prs): triagem da onda 1c (PRs #4750-#4854)"
+   "chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b71e2619974af602f053d968f924fea97f6a9b1b",
+  "sha": "ac793da19ad449b120904907d1b87ed9c884ae9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-10 13:05 UTC",
-  "files_total": 11791,
-  "code_files": 9562,
-  "code_lines": 1356484
+  "generated_at": "2026-12-10 13:08 UTC",
+  "files_total": 11792,
+  "code_files": 9563,
+  "code_lines": 1356544
  },
  "version": "1.3.2",
- "facts_hash": "097140f1e34dc2a4",
+ "facts_hash": "e13223a4ae5506e1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1158,7 +1158,7 @@
   "languages": {
    ".sql": 3673,
    ".ts": 3288,
-   ".tsx": 2110,
+   ".tsx": 2111,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -157829,7 +157829,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1828,
+  "components_count": 1829,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -162722,8 +162722,8 @@
   },
   {
    "module": "src/components",
-   "files": 1548,
-   "lines": 300643,
+   "files": 1549,
+   "lines": 300703,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -258803,6 +258803,34 @@
    {
     "file": "src/components/quotes/__tests__/QuoteTemplatesList.error.test.tsx",
     "name": "AdminTemplatesManager mantem o vazio legitimo quando nao ha error"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+    "name": "QuoteValidityBanner"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+    "name": "não renderiza sem data de validade"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+    "name": "não renderiza em status encerrado"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+    "name": "avisa quando expira em até 3 dias"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+    "name": "avisa quando já expirou"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+    "name": "mostra folga quando falta bastante tempo"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+    "name": "ignora data inválida em vez de quebrar a página"
    },
    {
     "file": "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
@@ -495346,6 +495374,25 @@
     "AdminTemplatesManager mantem o vazio legitimo quando nao ha error"
    ]
   },
+  "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx": {
+   "path": "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+   "lines": 60,
+   "is_test": true,
+   "temporal": [
+    "<QuoteValidityBanner validUntil={iso(addDays(NOW, 10))} status=\"approved\" />,",
+    "render(<QuoteValidityBanner validUntil={iso(addDays(NOW, 2))} status=\"sent\" />);",
+    "render(<QuoteValidityBanner validUntil={iso(addDays(NOW, 20))} status=\"sent\" />);"
+   ],
+   "tests": [
+    "QuoteValidityBanner",
+    "não renderiza sem data de validade",
+    "não renderiza em status encerrado",
+    "avisa quando expira em até 3 dias",
+    "avisa quando já expirou",
+    "mostra folga quando falta bastante tempo",
+    "ignora data inválida em vez de quebrar a página"
+   ]
+  },
   "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx": {
    "path": "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
    "lines": 109,
@@ -596828,10 +596875,19 @@
   }
  },
  "git": {
-  "sha": "b71e2619974af602f053d968f924fea97f6a9b1b",
+  "sha": "ac793da19ad449b120904907d1b87ed9c884ae9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "ac793da",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "test: preserva o teste do banner de validade da #4519 (#4869)",
+    "files": [
+     "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx"
+    ]
+   },
    {
     "sha": "b71e261",
     "date": "2026-12-10",
@@ -597246,30 +597302,20 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "71c161a",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat(material): dicionario de material completo das pecas de kit (#4462)",
-    "files": [
-     ".security/rls-no-policy-allowlist.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261205140000_dicionario_material_pecas_kit.sql",
-     "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
-     "supabase/rollbacks/20261205140000_rollback.sql",
-     "supabase/rollbacks/20261205140100_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    3
    ],
    [
     ".file-size-baseline.json",
     2
+   ],
+   [
+    "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx",
+    1
    ],
    [
     "analise-branches/RELATORIO_BRANCHES_FULL-261210.md",
@@ -597337,10 +597383,6 @@
    ],
    [
     "analise-prs/dossies/pr-4798.md",
-    1
-   ],
-   [
-    "analise-prs/dossies/pr-4803.md",
     1
    ]
   ]
