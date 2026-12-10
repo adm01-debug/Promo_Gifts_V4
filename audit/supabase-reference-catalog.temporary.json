@@ -654,7 +654,7 @@
       "file": "src/hooks/quotes/useQuoteIssuerCompany.ts",
       "occurrences": 1,
       "stage": 116,
-      "reason": "DD-133 (decisao do dono, 08/12/2026): tabela criada pela migration supabase/migrations/20261209200000_dd133_empresa_emissora_proposta.sql (cadastro das empresas emissoras do rodape da proposta), pendente de aplicacao em producao via db-apply-migration.yml. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicada e confirmada via pg_catalog."
+      "reason": "DD-133 (decisao do dono, 08/12/2026): tabela criada pela migration supabase/migrations/20261220090000_dd133_empresa_emissora_proposta.sql (cadastro das empresas emissoras do rodape da proposta), pendente de aplicacao em producao via db-apply-migration.yml. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [

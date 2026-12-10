@@ -1,4 +1,4 @@
--- Rollback: 20261209200000_dd133_empresa_emissora_proposta
+-- Rollback: 20261220090000_dd133_empresa_emissora_proposta
 -- Remove a empresa escolhida no orcamento e o cadastro das emissoras. Orcamentos
 -- voltam a sair sem CNPJ no rodape. So apaga dado se alguma emissora ja tiver
 -- sido cadastrada: confira antes de rodar.
