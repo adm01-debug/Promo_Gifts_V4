@@ -1558,7 +1558,7 @@
   {
    "arquivo": "scripts/check-sensitive-tables-rls.mjs",
    "descricao": "* check-sensitive-tables-rls.mjs  (Q05 — testes P0 de RLS que nunca rodavam)",
-   "linhas": 235,
+   "linhas": 335,
    "env": [],
    "npm_scripts": [
     "check:sensitive-rls"

@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)",
+   "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)",
    "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)",
    "chore(graphify): atualiza GRAPH_REPORT.md com o estado atual do código (#4858)",
-   "chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular (#4860)",
-   "fix(magazine): lista de revistas para de esperar os itens de todas as revistas (#4628)",
-   "fix(seguranca): primeiro salvamento do bloqueio geografico cria a linha (#4644)"
+   "chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular (#4860)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

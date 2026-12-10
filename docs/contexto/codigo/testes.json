@@ -22314,11 +22314,11 @@
   {
    "arquivo": "tests/scripts/check-sensitive-tables-rls.test.mjs",
    "tipo": "unit",
-   "linhas": 221,
+   "linhas": 318,
    "testa": [
     "scripts/check-sensitive-tables-rls.mjs"
    ],
-   "casos": 23
+   "casos": 36
   },
   {
    "arquivo": "tests/scripts/check-service-role-rpc-consumers.test.mjs",

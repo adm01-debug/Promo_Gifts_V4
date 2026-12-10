@@ -5,7 +5,7 @@
   "urls": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 78,
+  "itens_menu": 80,
   "lazy": 188
  },
  "urls": [
@@ -39772,6 +39772,15 @@
    "resolve_para": "src/pages/products/ProductMatchPage.tsx"
   },
   {
+   "rotulo": "Métricas de Kits",
+   "destino": "/admin/kit-templates/metricas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/KitTemplatesMetricsPage.tsx"
+  },
+  {
    "rotulo": "Mockup",
    "destino": "/mockup-generator",
    "grupo": null,
@@ -40013,6 +40022,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/SidebarReorganized.tsx",
    "resolve_para": "src/pages/admin/AdminTelemetriaPage.tsx"
+  },
+  {
+   "rotulo": "Templates de Kits",
+   "destino": "/admin/kit-templates",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/KitTemplatesAdminPage.tsx"
   },
   {
    "rotulo": "Tendências",

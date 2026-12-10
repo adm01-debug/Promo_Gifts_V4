@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "db7c872f25b0ce4ce77c2785ad3d148297a1ea0c",
+  "sha": "25cde3914860e807dd61e1dabe438540fb88bd12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-10 11:17 UTC",
+  "generated_at": "2026-12-10 11:35 UTC",
   "files_total": 11668,
   "code_files": 9555,
-  "code_lines": 1355607
+  "code_lines": 1355818
  },
  "version": "1.3.2",
- "facts_hash": "e1961a940860ad80",
+ "facts_hash": "722e03494b015575",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -162471,7 +162471,7 @@
   {
    "module": "scripts",
    "files": 310,
-   "lines": 68541,
+   "lines": 68641,
    "tables": [
     "a",
     "b",
@@ -162711,7 +162711,7 @@
   {
    "module": "src/components",
    "files": 1545,
-   "lines": 300380,
+   "lines": 300394,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -164869,7 +164869,7 @@
   {
    "module": "tests",
    "files": 1132,
-   "lines": 182094,
+   "lines": 182191,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -325864,6 +325864,74 @@
     "name": "a migration 20261128160000 fecha o anon nas policies sensiveis"
    },
    {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "classifyLiveRoles"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "array vazio (sem TO explicito) vale para PUBLIC — mesmo caso de parsePolicyRole"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "{public} no array (pg_policies) tambem alcanca anon"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "anon no array alcanca anon"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "authenticated + service_role continua restrito"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "buildLiveState"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "converte linhas vivas para o mesmo formato Map que reduceSchema produz"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "tabela sem nenhuma policy vira Map vazio, nao undefined"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "ignora entradas de policy sem nome (FILTER nunca deveria produzir isso, defesa extra)"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "checkTable roda sem mudanca sobre o estado vivo — mesma funcao, duas fontes"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "fetchLiveState"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "nenhum nome de tabela valido (regex ^[a-z0-9_]+$) retorna missing-config sem consultar a rede"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "lista vazia tambem retorna missing-config"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "runGateFromState"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "delega para checkTable e preserva ok/violations — mesmo resultado que runGate com reduceSchema"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "runGate (assinatura antiga) continua rotulando a fonte como arquivo"
+   },
+   {
+    "file": "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    "name": "sensitiveTables vazio nunca passa, com qualquer fonte"
+   },
+   {
     "file": "tests/scripts/check-service-role-rpc-consumers.test.mjs",
     "name": "parseFunctionGrants"
    },
@@ -466102,7 +466170,7 @@
   },
   "scripts/check-sensitive-tables-rls.mjs": {
    "path": "scripts/check-sensitive-tables-rls.mjs",
-   "lines": 235,
+   "lines": 335,
    "exports": [
     "function stripLineComments",
     "function statementEnd",
@@ -466110,6 +466178,10 @@
     "function reduceSchema",
     "function loadMigrations",
     "function checkTable",
+    "function classifyLiveRoles",
+    "function buildLiveState",
+    "function fetchLiveState",
+    "function runGateFromState",
     "function runGate"
    ],
    "role_checks": [
@@ -466120,6 +466192,9 @@
     "* Onde a permissao de anon e INTENCIONAL (ex.: aprovacao publica de orcamento"
    ],
    "doc": "!/usr/bin/env node",
+   "percents": [
+    "* arquivo abaixo — comportamento 100% preservado, nenhuma regressão para"
+   ],
    "uses_service_role": true
   },
   "scripts/check-service-role-rpc-consumers.mjs": {
@@ -486638,7 +486713,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 723,
+   "lines": 737,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -590774,7 +590849,7 @@
   },
   "tests/scripts/check-sensitive-tables-rls.test.mjs": {
    "path": "tests/scripts/check-sensitive-tables-rls.test.mjs",
-   "lines": 221,
+   "lines": 318,
    "is_test": true,
    "params": [
     {
@@ -590811,7 +590886,24 @@
     "runGate",
     "config vazia nunca passa",
     "corpus limpo passa e nao inventa violacao",
-    "a migration 20261128160000 fecha o anon nas policies sensiveis"
+    "a migration 20261128160000 fecha o anon nas policies sensiveis",
+    "classifyLiveRoles",
+    "array vazio (sem TO explicito) vale para PUBLIC — mesmo caso de parsePolicyRole",
+    "{public} no array (pg_policies) tambem alcanca anon",
+    "anon no array alcanca anon",
+    "authenticated + service_role continua restrito",
+    "buildLiveState",
+    "converte linhas vivas para o mesmo formato Map que reduceSchema produz",
+    "tabela sem nenhuma policy vira Map vazio, nao undefined",
+    "ignora entradas de policy sem nome (FILTER nunca deveria produzir isso, defesa extra)",
+    "checkTable roda sem mudanca sobre o estado vivo — mesma funcao, duas fontes",
+    "fetchLiveState",
+    "nenhum nome de tabela valido (regex ^[a-z0-9_]+$) retorna missing-config sem consultar a rede",
+    "lista vazia tambem retorna missing-config",
+    "runGateFromState",
+    "delega para checkTable e preserva ok/violations — mesmo resultado que runGate com reduceSchema",
+    "runGate (assinatura antiga) continua rotulando a fonte como arquivo",
+    "sensitiveTables vazio nunca passa, com qualquer fonte"
    ],
    "uses_service_role": true
   },
@@ -596542,10 +596634,30 @@
   }
  },
  "git": {
-  "sha": "db7c872f25b0ce4ce77c2785ad3d148297a1ea0c",
+  "sha": "25cde3914860e807dd61e1dabe438540fb88bd12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "25cde39",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)",
+    "files": [
+     ".file-size-baseline.json",
+     "src/components/layout/SidebarReorganized.tsx"
+    ]
+   },
+   {
+    "sha": "5cf7fd1",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)",
+    "files": [
+     "scripts/check-sensitive-tables-rls.mjs",
+     "tests/scripts/check-sensitive-tables-rls.test.mjs"
+    ]
+   },
    {
     "sha": "db7c872",
     "date": "2026-12-10",
@@ -596906,35 +597018,16 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "e2c6404",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(carrinho): impede gerar orcamento com produto descontinuado (#4636)",
-    "files": [
-     "src/lib/quotes/__tests__/cart-product-availability.test.ts",
-     "src/lib/quotes/cart-product-availability.ts",
-     "src/pages/products/CartsListPage.tsx"
-    ]
-   },
-   {
-    "sha": "ae61f25",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(security): libera viacep.com.br no connect-src e remove cdn.gpteng.co do script-src (#4629)",
-    "files": [
-     "docs/SECURITY_HEADERS.md",
-     "public/_headers",
-     "tests/security/security-headers.test.ts",
-     "vercel.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     9
+   ],
+   [
+    ".file-size-baseline.json",
+    2
    ],
    [
     "src/hooks/quotes/useQuoteBuilderState.ts",
@@ -596947,6 +597040,18 @@
    [
     "src/tests/orphan-mounts.test.ts",
     2
+   ],
+   [
+    "src/components/layout/SidebarReorganized.tsx",
+    1
+   ],
+   [
+    "scripts/check-sensitive-tables-rls.mjs",
+    1
+   ],
+   [
+    "tests/scripts/check-sensitive-tables-rls.test.mjs",
+    1
    ],
    [
     "supabase/rollbacks/20260620150000_rollback.sql",
@@ -596989,27 +597094,11 @@
     1
    ],
    [
-    ".file-size-baseline.json",
-    1
-   ],
-   [
     "src/pages/magazine/MagazineListPage.tsx",
     1
    ],
    [
     "src/services/__tests__/magazineService.listOverview.test.ts",
-    1
-   ],
-   [
-    "src/services/magazineService.ts",
-    1
-   ],
-   [
-    "src/hooks/admin/__tests__/useGeoBlocking.test.ts",
-    1
-   ],
-   [
-    "src/hooks/admin/useGeoBlocking.ts",
     1
    ]
   ]

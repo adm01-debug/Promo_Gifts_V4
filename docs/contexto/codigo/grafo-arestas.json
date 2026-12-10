@@ -1870,6 +1870,9 @@
   "scripts/check-select-columns.mjs": [
    "scripts/extract-types-inventory.mjs"
   ],
+  "scripts/check-sensitive-tables-rls.mjs": [
+   "scripts/supabase-read-only-query.mjs"
+  ],
   "scripts/check-service-role-rpc-consumers.mjs": [
    "scripts/check-result-contract.mjs",
    "scripts/check-supabase-reference-catalog.mjs",

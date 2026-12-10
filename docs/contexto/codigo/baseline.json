@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "db7c872f25b0ce4ce77c2785ad3d148297a1ea0c",
+  "commit": "25cde3914860e807dd61e1dabe438540fb88bd12",
   "branch": "main",
-  "data_commit": "2026-12-10T08:15:42-03:00",
+  "data_commit": "2026-12-10T08:34:21-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "25cde39",
+    "data": "2026-12-10",
+    "assunto": "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)"
+   },
+   {
+    "sha": "5cf7fd1",
+    "data": "2026-12-10",
+    "assunto": "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)"
+   },
    {
     "sha": "db7c872",
     "data": "2026-12-10",
@@ -121,19 +131,9 @@
     "sha": "fd709d8",
     "data": "2026-12-09",
     "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261205180000 (#4712)"
-   },
-   {
-    "sha": "503ac0f",
-    "data": "2026-12-09",
-    "assunto": "Técnica sem preço aparece como 'a confirmar com a produção' (#4470)"
-   },
-   {
-    "sha": "7c163d3",
-    "data": "2026-12-09",
-    "assunto": "test(rest-native): cobre o fail-loud de escrita com filtro array vazio (#537) (#4690)"
    }
   ],
-  "arquivos_mudados_7d": 512,
+  "arquivos_mudados_7d": 514,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 111
+    "mudancas": 110
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 111
+    "mudancas": 110
    },
    {
     "arquivo": "package.json",
@@ -250,15 +250,15 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 8
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 7
    },
    {
@@ -316,11 +316,11 @@
  "contagens": {
   "arquivos_total": 11736,
   "arquivos_codigo": 5883,
-  "linhas_codigo": 1111360,
+  "linhas_codigo": 1111571,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 78,
+  "itens_menu": 80,
   "modulos": 175,
   "componentes": 1323,
   "hooks": 670,
@@ -1448,7 +1448,7 @@
   },
   "scripts/check-sensitive-tables-rls.mjs": {
    "arquivos": 1,
-   "linhas": 235
+   "linhas": 335
   },
   "scripts/check-service-role-rpc-consumers.mjs": {
    "arquivos": 1,
@@ -1980,7 +1980,7 @@
   },
   "src/components": {
    "arquivos": 1545,
-   "linhas": 300381
+   "linhas": 300395
   },
   "src/config": {
    "arquivos": 1,
@@ -2244,7 +2244,7 @@
   },
   "tests/scripts": {
    "arquivos": 188,
-   "linhas": 31183
+   "linhas": 31280
   },
   "tests/search": {
    "arquivos": 1,
@@ -2467,7 +2467,7 @@
  ],
  "qualidade": {
   "any": 706,
-  "console_log": 1335,
+  "console_log": 1336,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 111,
