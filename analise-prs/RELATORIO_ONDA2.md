@@ -3,8 +3,10 @@
 **Sessão:** continuação da onda 2 (worktree `agent-a9b1791cf5d4b0c12`)
 **Data:** 2026-12-10
 **Main SHA no início da onda2:** `5b2796b47` (logo após os commits de triagem da onda1a/1c)
-**Main SHA no fim desta continuação:** `ac793da19` — **100% verde** (29/29 checks `success`/`skipped`, nenhum `failure`/`cancelled`/`action_required`; ver evidência abaixo).
+**Main SHA no fim desta continuação:** `6f706a1ba3e3810a32ae9052ccc86229303dd126` — **CI do GitHub Actions 100% verde** (20/20 checks `success`/`skipped`, nenhum `failure`/`cancelled`/`action_required`; o único item vermelho é o status externo "Vercel", já documentado abaixo como achado de infra fora de escopo, não um gate do GitHub Actions).
 **Lista completa:** `analise-prs/progresso-onda2.json` (134 entradas, uma por PR candidata).
+
+> **Correção pós-merge (este PR de atualização):** a versão anterior deste relatório (mergeada via #4878, SHA `4597abff0a1cfebd886eb567592fbb8de6a6b390`) listava a PR **#4606** como `NAO_PROCESSADO`. Nesta mesma onda, ainda antes de fechar a Tarefa 1, a #4606 foi de fato superada e mergeada via **#4879** (SHA `6f706a1ba3e3810a32ae9052ccc86229303dd126`). Este PR corrige essa entrada e os contadores abaixo.
 
 ## Contexto: o que a onda 2 já tinha feito antes desta continuação
 
@@ -15,8 +17,9 @@
 | #4751 | **#4867** | `e80ec14c65a395457673bb3e1389c7093d092d12` | doc do achado 0029 em `.security/lint-0029-allowlist.json` (função `fn_category_print_template_category`) |
 | #4548 | **#4868** | `b71e26199974af602f053d968f924fea97f6a9b1b` | remove recibo "pendente" duplicado de `20261205160000` em `supabase/MIGRATIONS_SYNC_LOG.md` |
 | #4547 | **#4869** | `ac793da19ad449b120904907d1b87ed9c884ae9d` | adiciona `QuoteValidityBanner.test.tsx` (teste preservado da #4519) |
+| #4606 | **#4879** | `6f706a1ba3e3810a32ae9052ccc86229303dd126` | fecha a pendência do placeholder "Cliente a definir" (rebase limpo, sem fix necessário) |
 
-Dossiês em `analise-prs/dossies/pr-4751.md`, `pr-4548.md`, `pr-4547.md`.
+Dossiês em `analise-prs/dossies/pr-4751.md`, `pr-4548.md`, `pr-4547.md`. (#4606 não tem dossiê dedicado: rebase trivial, sem achado a documentar, registrado direto no `progresso-onda2.json`.)
 
 2 PRs já classificadas **AGUARDANDO_HUMANO** antes desta continuação (reconfirmadas ao vivo agora, sem mudança):
 
@@ -40,11 +43,11 @@ Ao reconfirmar ao vivo (GraphQL, em lotes) as 129 PRs ainda `NAO_PROCESSADO`, de
 
 | Veredito | Qtde |
 |---|---|
-| MERGEADA | 3 |
+| MERGEADA | 4 |
 | AGUARDANDO_HUMANO | 3 |
 | SUPERSEDE_EXISTENTE_INATIVO (onda1a com supersede já aberto por outra sessão, vermelho/desatualizado) | 24 |
 | FORA_DE_ESCOPO (supersede de PR da onda1b, não tocado) | 16 |
-| NAO_PROCESSADO | 88 |
+| NAO_PROCESSADO | 87 |
 | **Total** | **134** |
 
 ### MERGEADA (3) — ver tabela acima
@@ -65,9 +68,9 @@ Nenhuma mergeável no estado atual (checks desatualizados em `FAILURE`, `mergeab
 
 `#4804(→#4680) #4805(→#4639) #4819(→#4616) #4820(→#4617) #4821(→#4618) #4822(→#4620) #4823(→#4627) #4831(→#4643) #4832(→#4641) #4833(→#4652) #4834(→#4647) #4835(→#4653) #4837(→#4655) #4838(→#4657) #4839(→#4668) #4840(→#4677)`
 
-### NÃO PROCESSADO (88)
+### NÃO PROCESSADO (87)
 
-- **22 originais da onda1a sem nenhum supersede existente** (candidatas "virgens" para a onda 3): `#4474 #4488 #4492 #4493 #4496 #4520 #4549 #4554 #4564 #4566 #4574 #4575 #4581 #4583 #4585 #4588 #4589 #4598 #4600 #4601 #4606 #4612`.
+- **21 originais da onda1a sem nenhum supersede existente** (candidatas "virgens" para a onda 3): `#4474 #4488 #4492 #4493 #4496 #4520 #4549 #4554 #4564 #4566 #4574 #4575 #4581 #4583 #4585 #4588 #4589 #4598 #4600 #4601 #4612`. (#4606 foi removida desta lista: mergeada via #4879, ver tabela de MERGEADA acima.)
 - **37 das próprias PRs #4750-4854 que já são o supersede de uma onda1a** (mesma observação do achado principal — corrigir essas, não recriar): lista completa com o número original de cada uma em `progresso-onda2.json` (campo `nota`).
 - **29 das PRs #4750-4854 sem alvo identificado** por título/branch (podem ser trabalho autônomo de outra sessão ou supersede de PR fora das 134, ex. Dependabot): `#4752 #4754 #4756 #4757 #4764 #4768 #4772 #4778 #4782 #4788 #4790 #4792 #4799 #4800 #4801 #4808 #4810 #4817 #4824 #4825 #4826 #4827 #4830 #4841 #4843 #4845 #4849 #4850 #4854`.
 
@@ -83,10 +86,10 @@ Já identificado em rodada anterior, segue sem correção (não é tarefa desta 
 2. Nenhuma branch alheia foi editada, rebaseada, force-pushed, fechada ou comentada — as PRs `claude/fix-pr<N>-261209-1900` de outra sessão foram apenas lidas (GraphQL/REST), nunca tocadas.
 3. Nenhum teste pulado, baseline ampliado, `eslint-disable`/`@ts-ignore` adicionado, nem check "afrouxado" para passar.
 4. Evidência citada em cada veredito (SHA, PR, check, log) — nada marcado "testado" sem prova.
-5. `main` no SHA final (`ac793da19`) com os 29 checks listados, nenhum `failure`.
+5. `main` no SHA final (`6f706a1ba3e3810a32ae9052ccc86229303dd126`) com os 20 checks do GitHub Actions listados, nenhum `failure` (o único vermelho é o status externo "Vercel", achado de infra documentado acima, não um gate deste repo).
 
 ## Próximos passos
 
 1. **Onda 3 — corrigir as 24 PRs supersede já existentes (não criar novas)**: `#4755 #4756... ` *(lista completa em `progresso-onda2.json`, veredito `SUPERSEDE_EXISTENTE_INATIVO`)* — rebase em `main` atual + ajuste pontual do que o novo CI apontar, depois squash-merge.
-2. **Onda 3 — processar as 22 originais da onda1a ainda virgens** (`#4474 #4488 #4492 #4493 #4496 #4520 #4549 #4554 #4564 #4566 #4574 #4575 #4581 #4583 #4585 #4588 #4589 #4598 #4600 #4601 #4606 #4612`) pelo fluxo completo de supersede (branch nova a partir da branch dela, rebase, PR nova, CI verde, squash-merge).
+2. **Onda 3 — processar as 21 originais da onda1a ainda virgens** (`#4474 #4488 #4492 #4493 #4496 #4520 #4549 #4554 #4564 #4566 #4574 #4575 #4581 #4583 #4585 #4588 #4589 #4598 #4600 #4601 #4612`) pelo fluxo completo de supersede (branch nova a partir da branch dela, rebase, PR nova, CI verde, squash-merge).
 3. **Dono — decidir #4487 (conflito #4871 vs #4750) e #4559/#4785 (gitleaks-história)**, os 3 itens `AGUARDANDO_HUMANO` desta onda; nenhum deles deve ser mergeado sem essa decisão.
