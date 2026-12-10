@@ -31,16 +31,18 @@ export class QuoteStatusTransitionError extends Error {
     quoteId: string | null;
     fromStatus: QuoteStatus;
     toStatus: QuoteStatus;
-    reason: 'config' | 'db';
+    reason: 'config' | 'conflict' | 'db';
     source: InvalidTransitionSource;
     dbConstraint?: string | null;
   }) {
     const fromLabel = QUOTE_STATUS_CONFIG[params.fromStatus]?.label ?? params.fromStatus;
     const toLabel = QUOTE_STATUS_CONFIG[params.toStatus]?.label ?? params.toStatus;
     super(
-      params.reason === 'db'
-        ? `O banco recusou a mudança de status de "${fromLabel}" para "${toLabel}". Atualize a página e tente novamente.`
-        : `Não é possível alterar o status de "${fromLabel}" para "${toLabel}".`,
+      params.reason === 'conflict'
+        ? 'O status deste orçamento mudou enquanto você editava. Atualize a página e tente novamente.'
+        : params.reason === 'db'
+          ? `O banco recusou a mudança de status de "${fromLabel}" para "${toLabel}". Atualize a página e tente novamente.`
+          : `Não é possível alterar o status de "${fromLabel}" para "${toLabel}".`,
     );
     this.name = 'QuoteStatusTransitionError';
     this.quoteId = params.quoteId;
@@ -146,10 +148,15 @@ export async function updateQuoteStatusSafely(
     return { fromStatus, toStatus: to, unchanged: true };
   }
 
-  const { error } = await supabase
+  const { data: written, error } = await supabase
     .from('quotes') // rls-allow: UPDATE de status por id; RLS valida ownership
     .update({ status: to })
-    .eq('id', quoteId);
+    .eq('id', quoteId)
+    // CAS: só escreve se o status ainda for o que foi validado. Sem isto, duas
+    // transições válidas concorrentes (aprovar x cancelar) se sobrescrevem e um
+    // dos cliques desaparece sem erro.
+    .eq('status', fromStatus)
+    .select('id');
 
   if (error) {
     const pgError = error as { code?: string; message?: string; hint?: string | null };
@@ -175,6 +182,23 @@ export async function updateQuoteStatusSafely(
       });
     }
     throw error;
+  }
+
+  if (!written || written.length === 0) {
+    logInvalidStatusTransition({
+      quoteId,
+      from: fromStatus,
+      to,
+      reason: 'concurrent_change',
+      source: 'db',
+    });
+    throw new QuoteStatusTransitionError({
+      quoteId,
+      fromStatus,
+      toStatus: to,
+      reason: 'conflict',
+      source,
+    });
   }
 
   return { fromStatus, toStatus: to, unchanged: false };
