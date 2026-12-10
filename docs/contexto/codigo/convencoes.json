@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular (#4860)",
    "fix(magazine): lista de revistas para de esperar os itens de todas as revistas (#4628)",
    "fix(seguranca): primeiro salvamento do bloqueio geografico cria a linha (#4644)",
    "chore(ci): métricas semanais 2026-W50 (#4609)",
-   "chore: ratchet semanal — baselines melhoraram (#4619)",
-   "chore: inventário do estado real 2026-W50 (#4624)"
+   "chore: ratchet semanal — baselines melhoraram (#4619)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

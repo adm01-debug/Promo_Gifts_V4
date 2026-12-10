@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c0202bb5187849565e101489c87e98bc020a2f32",
+  "commit": "00e5788b02148a02d21fd54c5615f279c91f2615",
   "branch": "main",
-  "data_commit": "2026-12-09T17:47:19Z",
+  "data_commit": "2026-12-10T07:48:01-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "00e5788",
+    "data": "2026-12-10",
+    "assunto": "chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular (#4860)"
+   },
    {
     "sha": "c0202bb",
     "data": "2026-12-09",
@@ -126,11 +131,6 @@
     "sha": "64f3f03",
     "data": "2026-12-08",
     "assunto": "chore(ci): recibos de aplicação de migration entram sem revisão do dono (#4664)"
-   },
-   {
-    "sha": "0bcfe9d",
-    "data": "2026-12-08",
-    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261208120000 (#4651)"
    }
   ],
   "arquivos_mudados_7d": 502,
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 112
+    "mudancas": 113
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 112
+    "mudancas": 113
    },
    {
     "arquivo": "package.json",
