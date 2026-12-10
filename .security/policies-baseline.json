@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-09T10:30:00.000Z",
+  "generated_at": "2026-12-10T14:57:37.814Z",
   "project_ref": "doufsxqlfjyuvxuezpln",
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "da672611e5d0d10dbd963eade17f6c30d0920aa372618b5533fb1f5eeb8842a2",
+  "sha256": "d6c39531369642d5d140b5a29d2f3d3f6b6c02e9e1cde54293df22a485931ad3",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -3158,6 +3158,46 @@
     },
     {
       "schemaname": "public",
+      "tablename": "kit_component_print_library",
+      "policyname": "kcpl_admin_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "kit_component_print_library",
+      "policyname": "kcpl_admin_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "kit_component_print_library",
+      "policyname": "kcpl_all_service",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "kit_component_print_library",
+      "policyname": "kcpl_select_auth",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "kit_component_types",
       "policyname": "auth_read_kit_component_types",
       "permissive": "PERMISSIVE",
@@ -5358,6 +5398,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "product_category_assignments_arquivo",
+      "policyname": "pca_arquivo_select_admin",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "product_commemorative_dates",
       "policyname": "pcd_oa_del",
       "permissive": "PERMISSIVE",
@@ -5538,6 +5588,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "product_data_archive",
+      "policyname": "product_data_archive_select_admin",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "product_deactivation_requests",
       "policyname": "authenticated_select",
       "permissive": "PERMISSIVE",
@@ -5565,6 +5625,16 @@
       "cmd": "ALL",
       "qual": "true",
       "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_edit_audit",
+      "policyname": "product_edit_audit_select_admin",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'dev'::app_role))",
+      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -6128,6 +6198,46 @@
     },
     {
       "schemaname": "public",
+      "tablename": "product_print_attributes",
+      "policyname": "ppa_admin_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_print_attributes",
+      "policyname": "ppa_admin_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_print_attributes",
+      "policyname": "ppa_all_service",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_print_attributes",
+      "policyname": "ppa_select_auth",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "product_print_positions",
       "policyname": "product_print_positions_read_all",
       "permissive": "PERMISSIVE",
@@ -6154,6 +6264,16 @@
       "roles": "{anon}",
       "cmd": "SELECT",
       "qual": "fn_product_active_for_rls(product_id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_publication_holds",
+      "policyname": "product_publication_holds_admin_read",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin_or_above(auth.uid())",
       "with_check": ""
     },
     {
@@ -6569,16 +6689,6 @@
     {
       "schemaname": "public",
       "tablename": "products",
-      "policyname": "products_delete",
-      "permissive": "PERMISSIVE",
-      "roles": "{public}",
-      "cmd": "DELETE",
-      "qual": "(organization_id IN ( SELECT uo.organization_id\n   FROM user_organizations uo\n  WHERE ((uo.user_id = ( SELECT auth.uid() AS uid)) AND (uo.role = ANY (ARRAY['owner'::org_role, 'admin'::org_role])))))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "products",
       "policyname": "products_insert",
       "permissive": "PERMISSIVE",
       "roles": "{public}",
@@ -6644,6 +6754,16 @@
       "roles": "{anon,authenticated}",
       "cmd": "SELECT",
       "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "produtos_categoria_pendencias",
+      "policyname": "pcp_select_admin",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -8308,6 +8428,46 @@
     },
     {
       "schemaname": "public",
+      "tablename": "supplier_freshness_alert_log",
+      "policyname": "supplier_freshness_alert_admin_read",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "supplier_freshness_alert_log",
+      "policyname": "supplier_freshness_alert_service",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "supplier_freshness_config",
+      "policyname": "supplier_freshness_config_admin_read",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "supplier_freshness_config",
+      "policyname": "supplier_freshness_config_service",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
       "tablename": "supplier_import_batches",
       "policyname": "auth_read_supplier_import_batches",
       "permissive": "PERMISSIVE",
@@ -8404,6 +8564,16 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "supplier_products_raw_history_archive",
+      "policyname": "hist_archive_select_admin",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
