@@ -1,0 +1,952 @@
+{
+  "onda": 2,
+  "gerado_em": "2026-12-10T13:30:00Z",
+  "sessao_continuacao": true,
+  "escopo": "PRs NAO_PROCESSADO das triagens onda1a (#4424-4615) e onda1c (#4750-4854), excluindo o range #4616-4749 (onda1b, outra sessao)",
+  "total_candidatas_originais": 134,
+  "achado_principal": "Entre a triagem original e esta sessao, outra sessao (nao relacionada a esta onda) ja criou um lote de PRs supersede (branches claude/fix-pr<N>-261209-1900, criadas em 2026-12-09 ~19:00) cobrindo boa parte do backlog do /merge-prs: 24 delas (mapeadas por nome de branch) mais 38 identificadas por titulo 'supera #N' (overlap parcial, mesma lista) atacam numeros da onda1a (#4474-4615); outras 16 atacam numeros da onda1b (#4616-4749, fora do escopo desta sessao); 29 nao puderam ser associadas a nenhuma das 134 candidatas. TODAS as amostradas nesta onda (verificacao ao vivo via GraphQL) mostram statusCheckRollup=FAILURE e/ou mergeable=UNKNOWN, runs datados de 2026-12-07/09, ou seja, desatualizados frente ao main atual (que esta 100% verde nesta onda). Por existir PR aberta nos mesmos arquivos de varias candidatas (regra Git 2 do AGENTS.md: 'PR aberta nos mesmos arquivos -> pare e avise'), esta sessao NAO criou uma terceira camada de supersede para essas - isso so tripliquaria o trabalho duplicado. Recomendacao para a onda 3: em vez de criar uma nova PR 'supersede #N', rebasear/corrigir as PRs fix-pr*-261209-1900 ja existentes (ver campo pr_nova de cada entrada com veredito SUPERSEDE_EXISTENTE_INATIVO).",
+  "resultado": [
+    {
+      "numero": 4487,
+      "onda_origem": "1a",
+      "veredito": "AGUARDANDO_HUMANO",
+      "pr_nova": 4871,
+      "nota": "supersede criada (#4871) mas bloqueada pelo Gate 1.9 (baseline de tamanho de arquivo) e por conflito de escopo com outra PR aberta (#4750, de outra sessao, tambem supera #4487). Ver dossie pr-4487.md."
+    },
+    {
+      "numero": 4547,
+      "onda_origem": "1a",
+      "veredito": "MERGEADA",
+      "pr_nova": 4869,
+      "sha_merge": "ac793da19ad449b120904907d1b87ed9c884ae9d",
+      "nota": "test: preserva teste do banner de validade da #4519. Checks 100% verdes, squash-merge confirmado, branch apagada."
+    },
+    {
+      "numero": 4548,
+      "onda_origem": "1a",
+      "veredito": "MERGEADA",
+      "pr_nova": 4868,
+      "sha_merge": "b71e26199974af602f053d968f924fea97f6a9b1b",
+      "nota": "chore: remove recibo pendente duplicado de 20261205160000. Checks 100% verdes, squash-merge confirmado, branch apagada."
+    },
+    {
+      "numero": 4559,
+      "onda_origem": "1a",
+      "veredito": "AGUARDANDO_HUMANO",
+      "pr_nova": null,
+      "nota": "gitleaks-historia zera 171 'falsos positivos' do scan de historico - regra 3 do merge-prs proibe ampliar allowlist/known-violations sem revalidar cada achado; decisao de seguranca cabe ao dono. Reconfirmado nesta onda: ainda aberta, checks FAILURE (run de 2026-12-07, desatualizado)."
+    },
+    {
+      "numero": 4751,
+      "onda_origem": "1c",
+      "veredito": "MERGEADA",
+      "pr_nova": 4867,
+      "sha_merge": "e80ec14c65a395457673bb3e1389c7093d092d12",
+      "nota": "fix(security): documenta fn_category_print_template_category na allowlist 0029. Checks 100% verdes, squash-merge confirmado, branch apagada."
+    },
+    {
+      "numero": 4512,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4755,
+      "nota": "Ja existe PR #4755 (branch claude/fix-pr4512-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4755, nao criar outra."
+    },
+    {
+      "numero": 4519,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4760,
+      "nota": "Ja existe PR #4760 (branch claude/fix-pr4519-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4760, nao criar outra."
+    },
+    {
+      "numero": 4527,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4762,
+      "nota": "Ja existe PR #4762 (branch claude/fix-pr4527-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4762, nao criar outra."
+    },
+    {
+      "numero": 4528,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4761,
+      "nota": "Ja existe PR #4761 (branch claude/fix-pr4528-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4761, nao criar outra."
+    },
+    {
+      "numero": 4530,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4765,
+      "nota": "Ja existe PR #4765 (branch claude/fix-pr4530-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4765, nao criar outra."
+    },
+    {
+      "numero": 4539,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4766,
+      "nota": "Ja existe PR #4766 (branch claude/fix-pr4539-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4766, nao criar outra."
+    },
+    {
+      "numero": 4550,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4773,
+      "nota": "Ja existe PR #4773 (branch claude/fix-pr4550-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4773, nao criar outra."
+    },
+    {
+      "numero": 4551,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4781,
+      "nota": "Ja existe PR #4781 (branch claude/fix-pr4551-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4781, nao criar outra."
+    },
+    {
+      "numero": 4561,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4784,
+      "nota": "Ja existe PR #4784 (branch claude/fix-pr4561-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4784, nao criar outra."
+    },
+    {
+      "numero": 4577,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4793,
+      "nota": "Ja existe PR #4793 (branch claude/fix-pr4577-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4793, nao criar outra."
+    },
+    {
+      "numero": 4578,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4791,
+      "nota": "Ja existe PR #4791 (branch claude/fix-pr4578-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4791, nao criar outra."
+    },
+    {
+      "numero": 4579,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4795,
+      "nota": "Ja existe PR #4795 (branch claude/fix-pr4579-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4795, nao criar outra."
+    },
+    {
+      "numero": 4580,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4794,
+      "nota": "Ja existe PR #4794 (branch claude/fix-pr4580-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4794, nao criar outra."
+    },
+    {
+      "numero": 4586,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4796,
+      "nota": "Ja existe PR #4796 (branch claude/fix-pr4586-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4796, nao criar outra."
+    },
+    {
+      "numero": 4587,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4797,
+      "nota": "Ja existe PR #4797 (branch claude/fix-pr4587-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4797, nao criar outra."
+    },
+    {
+      "numero": 4593,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4807,
+      "nota": "Ja existe PR #4807 (branch claude/fix-pr4593-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4807, nao criar outra."
+    },
+    {
+      "numero": 4602,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4809,
+      "nota": "Ja existe PR #4809 (branch claude/fix-pr4602-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4809, nao criar outra."
+    },
+    {
+      "numero": 4604,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4811,
+      "nota": "Ja existe PR #4811 (branch claude/fix-pr4604-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4811, nao criar outra."
+    },
+    {
+      "numero": 4605,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4813,
+      "nota": "Ja existe PR #4813 (branch claude/fix-pr4605-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4813, nao criar outra."
+    },
+    {
+      "numero": 4607,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4812,
+      "nota": "Ja existe PR #4812 (branch claude/fix-pr4607-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4812, nao criar outra."
+    },
+    {
+      "numero": 4608,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4815,
+      "nota": "Ja existe PR #4815 (branch claude/fix-pr4608-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4815, nao criar outra."
+    },
+    {
+      "numero": 4611,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4814,
+      "nota": "Ja existe PR #4814 (branch claude/fix-pr4611-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4814, nao criar outra."
+    },
+    {
+      "numero": 4614,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4816,
+      "nota": "Ja existe PR #4816 (branch claude/fix-pr4614-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4816, nao criar outra."
+    },
+    {
+      "numero": 4615,
+      "onda_origem": "1a",
+      "veredito": "SUPERSEDE_EXISTENTE_INATIVO",
+      "pr_nova": 4818,
+      "nota": "Ja existe PR #4818 (branch claude/fix-pr4615-261209-1900, de OUTRA sessao, criada 2026-12-09) superando esta. Reconfirmado ao vivo nesta onda: checks FAILURE (run antigo, pre-datado, nao reflete o main atual) e/ou mergeable_state desatualizado. NAO criei uma 3a PR para evitar trabalho duplicado/conflito de escopo (regra Git 2 do AGENTS.md). Proxima onda deve corrigir/rebasear a PR #4818, nao criar outra."
+    },
+    {
+      "numero": 4474,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4488,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4492,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4493,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4496,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4520,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4549,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4554,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4564,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4566,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4574,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4575,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4581,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4583,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4585,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4588,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4589,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4598,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4600,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4601,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4606,
+      "onda_origem": "1a",
+      "veredito": "MERGEADA",
+      "pr_nova": 4879,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede). [CORRIGIDO nesta continuacao: superada e mergeada via #4879, rebase limpo sem fix necessario]",
+      "sha_merge": "6f706a1ba3e3810a32ae9052ccc86229303dd126"
+    },
+    {
+      "numero": 4612,
+      "onda_origem": "1a",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Reconfirmado ao vivo nesta onda (GraphQL): sem nenhuma PR supersede aberta por qualquer sessao. mergeable=UNKNOWN/sem recalculo recente, ultimo check run em FAILURE (datado, provavelmente herdado da epoca da criacao). Candidata para onda 3 (fluxo completo de supersede)."
+    },
+    {
+      "numero": 4785,
+      "onda_origem": "1c",
+      "veredito": "AGUARDANDO_HUMANO",
+      "pr_nova": null,
+      "nota": "Supersede de #4559 (branch claude/fix-pr4559-261209-1900, de outra sessao): mesmo tema - zera falsos positivos do scan de historico do gitleaks. Mesma restricao da #4559 se aplica (regra 3 do AGENTS.md: nao ampliar allowlist/known-violations sem revalidar cada achado); decisao de seguranca cabe ao dono. Nao mergeada, nao tocada nesta sessao."
+    },
+    {
+      "numero": 4750,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4487-261209-1900, de outra sessao, criada 2026-12-09) para a #4487 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4753,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4499-261209-1900, de outra sessao, criada 2026-12-09) para a #4499 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4755,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4512-261209-1900, de outra sessao, criada 2026-12-09) para a #4512 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4758,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4516-261209-1900, de outra sessao, criada 2026-12-09) para a #4516 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4759,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4517-261209-1900, de outra sessao, criada 2026-12-09) para a #4517 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4760,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4519-261209-1900, de outra sessao, criada 2026-12-09) para a #4519 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4761,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4528-261209-1900, de outra sessao, criada 2026-12-09) para a #4528 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4762,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4527-261209-1900, de outra sessao, criada 2026-12-09) para a #4527 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4765,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4530-261209-1900, de outra sessao, criada 2026-12-09) para a #4530 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4766,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4539-261209-1900, de outra sessao, criada 2026-12-09) para a #4539 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4767,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4544-261209-1900, de outra sessao, criada 2026-12-09) para a #4544 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4769,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4546-261209-1900, de outra sessao, criada 2026-12-09) para a #4546 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4773,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4550-261209-1900, de outra sessao, criada 2026-12-09) para a #4550 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4776,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4552-261209-1900, de outra sessao, criada 2026-12-09) para a #4552 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4779,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4555-261209-1900, de outra sessao, criada 2026-12-09) para a #4555 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4781,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4551-261209-1900, de outra sessao, criada 2026-12-09) para a #4551 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4783,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4560-261209-1900, de outra sessao, criada 2026-12-09) para a #4560 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4784,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4561-261209-1900, de outra sessao, criada 2026-12-09) para a #4561 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4787,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4568-261209-1900, de outra sessao, criada 2026-12-09) para a #4568 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4789,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4573-261209-1900, de outra sessao, criada 2026-12-09) para a #4573 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4791,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4578-261209-1900, de outra sessao, criada 2026-12-09) para a #4578 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4793,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4577-261209-1900, de outra sessao, criada 2026-12-09) para a #4577 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4794,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4580-261209-1900, de outra sessao, criada 2026-12-09) para a #4580 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4795,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4579-261209-1900, de outra sessao, criada 2026-12-09) para a #4579 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4796,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4586-261209-1900, de outra sessao, criada 2026-12-09) para a #4586 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4797,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4587-261209-1900, de outra sessao, criada 2026-12-09) para a #4587 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4802,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4591-261209-1900, de outra sessao, criada 2026-12-09) para a #4591 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4806,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4595-261209-1900, de outra sessao, criada 2026-12-09) para a #4595 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4807,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4593-261209-1900, de outra sessao, criada 2026-12-09) para a #4593 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4809,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4602-261209-1900, de outra sessao, criada 2026-12-09) para a #4602 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4811,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4604-261209-1900, de outra sessao, criada 2026-12-09) para a #4604 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4812,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4607-261209-1900, de outra sessao, criada 2026-12-09) para a #4607 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4813,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4605-261209-1900, de outra sessao, criada 2026-12-09) para a #4605 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4814,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4611-261209-1900, de outra sessao, criada 2026-12-09) para a #4611 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4815,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4608-261209-1900, de outra sessao, criada 2026-12-09) para a #4608 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4816,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4614-261209-1900, de outra sessao, criada 2026-12-09) para a #4614 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4818,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "PR de supersede (branch claude/fix-pr4615-261209-1900, de outra sessao, criada 2026-12-09) para a #4615 (onda1a). Reconfirmado ao vivo nesta onda: checks FAILURE/mergeable desatualizados; se tocar supabase/migrations (confirmado por amostragem em varias desta lista), o veredito correto na proxima onda e AGUARDANDO_HUMANO (regra 4 AGENTS.md), nao merge. NAO toquei/editei esta PR."
+    },
+    {
+      "numero": 4804,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4680, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4805,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4639, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4819,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4616, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4820,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4617, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4821,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4618, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4822,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4620, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4823,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4627, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4831,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4643, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4832,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4641, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4833,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4652, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4834,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4647, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4835,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4653, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4837,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4655, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4838,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4657, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4839,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4668, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4840,
+      "onda_origem": "1c",
+      "veredito": "FORA_DE_ESCOPO",
+      "pr_nova": null,
+      "nota": "Supera #4677, que pertence ao range da onda1b (#4616-4749) - explicitamente fora do escopo desta sessao ('nao toque nesse range'). Apenas catalogada, nenhuma acao tomada."
+    },
+    {
+      "numero": 4752,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4754,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4756,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4757,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4764,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4768,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4772,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4778,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4782,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4788,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4790,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4792,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4799,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4800,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4801,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4808,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4810,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4817,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4824,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4825,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4826,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4827,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4830,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4841,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4843,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4845,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4849,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4850,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    },
+    {
+      "numero": 4854,
+      "onda_origem": "1c",
+      "veredito": "NAO_PROCESSADO",
+      "pr_nova": null,
+      "nota": "Nao foi possivel identificar por titulo/branch qual PR original das 134 candidatas esta e supersede; pode ser trabalho independente de outra sessao (fora do escopo desta triagem) ou supersede de uma PR fora das 134 (ex. Dependabot). Reconfirmado ao vivo: nao mergeada, nao fechada. Fica para a proxima onda decidir relevancia."
+    }
+  ]
+}

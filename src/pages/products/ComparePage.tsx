@@ -40,6 +40,8 @@ import { ComparisonDuelView } from '@/components/compare/ComparisonDuelView';
 import { ComparisonMobileView } from '@/components/compare/ComparisonMobileView';
 import { ComparisonPresentationLauncher } from '@/components/compare/ComparisonPresentationLauncher';
 import { SimilarProductsRail } from '@/components/compare/SimilarProductsRail';
+import { FocusModeToggle } from '@/components/compare/FocusModeToggle';
+import { ComparisonShortcutsCheatsheet } from '@/components/compare/ComparisonShortcutsCheatsheet';
 import { CompareEmptyStateSmart } from '@/components/compare/CompareEmptyStateSmart';
 import { RecentComparisonsSidebar } from '@/components/compare/RecentComparisonsSidebar';
 import { FavoritesClientPicker } from '@/components/favorites/FavoritesClientPicker';
@@ -260,6 +262,8 @@ export default function ComparePage() {
             </Button>
             <ComparisonPresentationLauncher products={products} formatCurrency={formatCurrency} />
             <ExportComparisonButton products={products} formatCurrency={formatCurrency} />
+            <FocusModeToggle />
+            <ComparisonShortcutsCheatsheet />
             <Button
               variant="outline"
               size="sm"

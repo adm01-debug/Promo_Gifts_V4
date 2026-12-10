@@ -32,6 +32,7 @@ import {
 import { exportToExcel, exportToPDF } from '@/utils/personalizationExport';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { LocationAreaImage } from './LocationAreaImage';
 
 interface RpcTechniqueOption {
   technique_id: string;
@@ -440,17 +441,7 @@ export function ProductPersonalizationRules({
 
                     {/* Area image */}
                     {location.areaImageUrl && (
-                      <div className="relative overflow-hidden rounded-lg border border-border/50 bg-background">
-                        <img
-                          src={location.areaImageUrl}
-                          alt={`Área de impressão - ${location.name}`}
-                          className="max-h-40 w-full object-contain"
-                          loading="lazy"
-                        />
-                        <div className="absolute bottom-2 left-2 rounded bg-background/80 px-2 py-1 text-xs text-muted-foreground backdrop-blur-sm">
-                          Área de impressão
-                        </div>
-                      </div>
+                      <LocationAreaImage url={location.areaImageUrl} locationName={location.name} />
                     )}
 
                     {location.techniques.length > 0 && (
