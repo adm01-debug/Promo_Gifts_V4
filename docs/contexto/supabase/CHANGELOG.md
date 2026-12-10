@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-10 06:12 UTC
+
+- **colunas** adicionado (6): `public._bkp_kit_material_20261205b.camada`, `public._bkp_kit_material_20261205b.kit_component_id`, `public._bkp_kit_material_20261205b.material_type_id`, `public._bkp_kit_material_20261205b.row_id`, `public._bkp_kit_material_20261205b.saved_at`, `public._bkp_kit_material_20261205b.secondary_material_type_id`
+- **grants** adicionado (1): `public._bkp_kit_material_20261205b:service_role`
+- **lints** adicionado (2): `no_primary_key:public._bkp_kit_material_20261205b`, `rls_no_policies:public._bkp_kit_material_20261205b`
+- **migrations** adicionado (1): `20261205140100_kit_material_reconcile_dicionario_novo`
+- **tabelas** adicionado (1): `public._bkp_kit_material_20261205b`
+
 ## 2026-12-09 15:55 UTC
 
 - **colunas** adicionado (25): `public.category_area_techniques.ativo`, `public.category_area_techniques.category_print_area_id`, `public.category_area_techniques.created_at`, `public.category_area_techniques.deleted_at`, `public.category_area_techniques.id`, `public.category_area_techniques.max_height`, `public.category_area_techniques.max_width`, `public.category_area_techniques.notes`, `public.category_area_techniques.tabela_preco_id`, `public.category_area_techniques.technique_order`, `public.category_area_techniques.updated_at`, `public.category_print_areas.ativo`, `public.category_print_areas.category_id`, `public.category_print_areas.created_at`, `public.category_print_areas.deleted_at`, `public.category_print_areas.id`, `public.category_print_areas.is_curved`, `public.category_print_areas.location_code`, `public.category_print_areas.location_name`, `public.category_print_areas.location_order`, `public.category_print_areas.max_height`, `public.category_print_areas.max_width`, `public.category_print_areas.notes`, `public.category_print_areas.shape`, `public.category_print_areas.updated_at`
