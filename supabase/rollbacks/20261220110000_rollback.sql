@@ -6,7 +6,10 @@
 -- LIMITE CONHECIDO: o gatilho fn_spr_before_write descarta UPDATE que só muda attempts/last_error e recalcula attempts
 -- (+1) quando process_errors muda. Raws que estavam failed voltam failed com process_errors original e attempts = 1
 -- (o valor exato fica em public._bkp_spr_cor_requeue_20261220); raws que estavam quarantined voltam quarantined com attempts original.
--- A tabela public._bkp_spr_cor_requeue_20261220 NÃO é apagada (nada de DROP de dado): fica como registro.
+-- 3) devolve color_name/color_code/color_hex/color_id da Prata (produtos_padronizacao_variantes) para o que estava em
+--    public._bkp_ppv_cor_requeue_20261220 (snapshot tirado antes da repadronização). As demais colunas da Prata
+--    (preços, estoque, imagens) ficam como a repadronização gravou a partir do Bronze, que é o dado vigente.
+-- As tabelas public._bkp_spr_cor_requeue_20261220 e public._bkp_ppv_cor_requeue_20261220 NÃO são apagadas (nada de DROP de dado): fica como registro.
 -- ATENCAO: sem a nova função, esses raws voltam a falhar em chk_padvar_color_id_requer_nome na próxima padronização.
 
 CREATE OR REPLACE FUNCTION public.fn_standardize_variant(p_raw_id uuid)
@@ -292,3 +295,23 @@ BEGIN
   RAISE NOTICE 'rollback requeue cor: % raw(s) restaurado(s)', v_n;
 END
 $restaura$;
+
+DO $restaura_prata$
+DECLARE
+  v_n int := 0;
+BEGIN
+  IF to_regclass('public._bkp_ppv_cor_requeue_20261220') IS NULL THEN
+    RAISE NOTICE 'rollback: tabela _bkp_ppv_cor_requeue_20261220 nao existe; Prata nao restaurada';
+    RETURN;
+  END IF;
+  UPDATE public.produtos_padronizacao_variantes pv
+     SET color_name = b.snapshot->>'color_name',
+         color_code = b.snapshot->>'color_code',
+         color_hex  = b.snapshot->>'color_hex',
+         color_id   = NULLIF(b.snapshot->>'color_id', '')::uuid
+    FROM public._bkp_ppv_cor_requeue_20261220 b
+   WHERE pv.id = b.ppv_id;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RAISE NOTICE 'rollback requeue cor: % linha(s) da Prata com a cor restaurada', v_n;
+END
+$restaura_prata$;

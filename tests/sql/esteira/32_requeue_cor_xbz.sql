@@ -1,5 +1,6 @@
 -- Cenário 32 (Bloco 0.3): requeue dos raws travados por chk_padvar_color_id_requer_nome, com backup do estado anterior.
--- Reexecuta o passo de requeue da migration 20261220110000 (via \ir, idempotente) dentro de BEGIN ... ROLLBACK.
+-- Reexecuta o passo de requeue + repadronização da migration 20261220110000 (via \ir, idempotente) dentro de BEGIN ... ROLLBACK.
+-- Inclui o cenário de produção: raw quarantined + product_id + content_hash igual (o gatilho promoveria a processed sem reprocessar).
 -- IMPORTANTE: rode com `psql -f` a partir deste arquivo (o \ir resolve o caminho relativo a ele); não use stdin.
 \set ON_ERROR_STOP off
 BEGIN;
@@ -26,6 +27,67 @@ BEGIN
 END
 $prep$;
 
+
+-- cenário de produção: 4 raws reais (CorWebPrincipal='', Id=0, só CorWebSecundaria) quarantined + product_id, com a Prata já
+-- gravada com outra cor; + 1 raw cuja repadronização falha de propósito (gatilho de teste) para provar que o erro não aborta.
+DO $prep2$
+DECLARE
+  v_xbz constant uuid := 'd6718a29-e954-4c1b-bd84-03ea24884900';
+  v_org uuid; v_grp uuid := '0e000000-0000-0000-0000-0000000000d2'; v_prod uuid := '1e000000-0000-0000-0000-000000000032';
+  v_cat uuid; v_cor_velha uuid := '0e000000-0000-0000-0000-0000000000e0';
+  v_erro text := 'new row for relation "produtos_padronizacao_variantes" violates check constraint "chk_padvar_color_id_requer_nome"';
+  r record; v_n int := 0;
+BEGIN
+  SELECT id INTO v_org FROM public.organizations ORDER BY created_at NULLS LAST LIMIT 1;
+  IF v_org IS NULL THEN
+    v_org := '0e000000-0000-0000-0000-0000000000a1';
+    INSERT INTO public.organizations(id, name, slug) VALUES (v_org, 'org teste 32', 'org-teste-32');
+  END IF;
+  SELECT id INTO v_cat FROM public.categories LIMIT 1;
+  IF v_cat IS NULL THEN
+    v_cat := '0e000000-0000-0000-0000-0000000000c2';
+    INSERT INTO public.categories(id, name, slug, organization_id) VALUES (v_cat, 'cat teste 32', 'cat-teste-32', v_org);
+  END IF;
+  INSERT INTO public.color_groups(id, organization_id, name, slug) VALUES (v_grp, v_org, 'grupo teste 32', 'grupo-teste-32');
+  INSERT INTO public.color_variations(id, organization_id, group_id, name, slug, hex_code, color_group_id) VALUES
+    (v_cor_velha, v_org, v_grp, 'COR VELHA ZZ32', 'cor-velha-zz32', '#010101', v_grp),
+    ('0e000000-0000-0000-0000-0000000000f1', v_org, v_grp, 'BEGE', 'bege-zz32', '#E8D8B0', v_grp),
+    ('0e000000-0000-0000-0000-0000000000f2', v_org, v_grp, 'AZUL', 'azul-zz32', '#0033AA', v_grp),
+    ('0e000000-0000-0000-0000-0000000000f3', v_org, v_grp, 'PRATA', 'prata-zz32', '#C0C0C0', v_grp),
+    ('0e000000-0000-0000-0000-0000000000f4', v_org, v_grp, 'PRETO', 'preto-zz32', '#000000', v_grp);
+  INSERT INTO public.products(id, organization_id, name, sku, sku_promo, category_id, supplier_id, supplier_reference, is_active)
+  VALUES (v_prod, v_org, 'ZZESTEIRA32', 'ZZESTEIRA32', 'ZZESTEIRA32', v_cat, v_xbz, 'ZZ32', true);
+  PERFORM set_config('app.write_source', 'pipeline', true);
+
+  FOR r IN SELECT * FROM (VALUES
+      ('3e000000-0000-0000-0000-000000000b01'::uuid, '14844-CRU',          '14844-CRU',          'BEGE'),
+      ('3e000000-0000-0000-0000-000000000b02'::uuid, 'P@14979-CRU/AZM',    'P@14979-CRU/AZM',    'AZUL'),
+      ('3e000000-0000-0000-0000-000000000b03'::uuid, '12191-CAIXINHA-BRI', '12191-CAIXINHA-BRI', 'PRATA'),
+      ('3e000000-0000-0000-0000-000000000b04'::uuid, 'P@14979-CRU/PRE',    'P@14979-CRU/PRE',    'PRETO'),
+      ('3e000000-0000-0000-0000-000000000b05'::uuid, 'ZZ32-ERRO',         'ZZ32-ERRO',          'PRETO')
+    ) AS t(id, ref, cc, sec)
+  LOOP
+    -- 1) carga boa: Prata grava COR VELHA ZZ32 com color_id
+    INSERT INTO public.supplier_products_raw(id, supplier_id, supplier_reference, supplier_sku, raw_data, stock_data, content_hash)
+    VALUES (r.id, v_xbz, r.ref, r.ref,
+            jsonb_build_object('CodigoComposto', r.cc, 'CorWebPrincipal', 'COR VELHA ZZ32', 'CorWebPrincipalId', '9', 'PrecoVenda', 5), '{"Quantity":4}', 'h');
+    PERFORM public.fn_standardize_variant(r.id);
+    -- 2) o raw passa a ter o dado defeituoso da API e trava por quarentena (attempts 4 + erro => 5 => quarantined), com product_id
+    UPDATE public.supplier_products_raw
+       SET raw_data = jsonb_build_object('CodigoComposto', r.cc, 'CorWebPrincipal', '', 'CorWebPrincipalId', 0,
+                                         'CorWebSecundaria', r.sec, 'CorPredominante', NULL, 'PrecoVenda', 5),
+           product_id = v_prod, attempts = 4, process_errors = jsonb_build_object('stage','standardize','erro', v_erro)
+     WHERE id = r.id;
+    v_n := v_n + 1;
+  END LOOP;
+  -- falha de propósito na repadronização do raw b05
+  CREATE FUNCTION pg_temp.falha_zz32() RETURNS trigger LANGUAGE plpgsql AS $f$
+  BEGIN IF NEW.variant_reference = 'ZZ32-ERRO' THEN RAISE EXCEPTION 'erro forcado zz32'; END IF; RETURN NEW; END $f$;
+  CREATE TRIGGER trg_falha_zz32 BEFORE INSERT OR UPDATE ON public.produtos_padronizacao_variantes
+    FOR EACH ROW EXECUTE FUNCTION pg_temp.falha_zz32();
+END
+$prep2$;
+
 \ir ../../../supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql
 
 DO $chk$
@@ -47,6 +109,30 @@ BEGIN
     format('salvos=%s indevidos=%s anterior(b)=%s/%s/%s', v_bk, v_bk_total, v_bk_old.st, v_bk_old.att, v_bk_old.tem_erro));
 END
 $chk$;
+
+DO $chk3$
+DECLARE
+  v_xbz constant uuid := 'd6718a29-e954-4c1b-bd84-03ea24884900';
+  v_ok int; v_snap int; v_err_status text; v_err_pe text; v_st1 text; v_det text;
+BEGIN
+  SELECT count(*) INTO v_ok FROM public.produtos_padronizacao_variantes pv
+   WHERE pv.supplier_id = v_xbz
+     AND ((pv.variant_reference = '14844-CRU'          AND pv.color_name = 'BEGE')
+       OR (pv.variant_reference = 'P@14979-CRU/AZM'    AND pv.color_name = 'AZUL')
+       OR (pv.variant_reference = '12191-CAIXINHA-BRI' AND pv.color_name = 'PRATA')
+       OR (pv.variant_reference = 'P@14979-CRU/PRE'    AND pv.color_name = 'PRETO'))
+     AND pv.color_id IS NOT NULL;
+  SELECT string_agg(variant_reference || '=' || COALESCE(color_name, 'NULL'), ', ' ORDER BY variant_reference) INTO v_det
+    FROM public.produtos_padronizacao_variantes WHERE supplier_id = v_xbz AND variant_reference IN ('14844-CRU','P@14979-CRU/AZM','12191-CAIXINHA-BRI','P@14979-CRU/PRE');
+  PERFORM pg_temp.rpt('32.7 raw quarantined + product_id: Prata fica com a cor nova (color_name e color_id preenchidos)', v_ok = 4, format('%s de 4 ok; %s', v_ok, v_det));
+  SELECT status::text INTO v_st1 FROM public.supplier_products_raw WHERE id = '3e000000-0000-0000-0000-000000000b01';
+  PERFORM pg_temp.rpt('32.8 raws com product_id saem da quarentena (processed pelo gatilho, Prata já refeita)', v_st1 = 'processed', 'status=' || v_st1);
+  SELECT count(*) INTO v_snap FROM public._bkp_ppv_cor_requeue_20261220 WHERE raw_id::text LIKE '3e000000-0000-0000-0000-000000000b0%' AND snapshot->>'color_name' = 'COR VELHA ZZ32';
+  PERFORM pg_temp.rpt('32.9 estado anterior da Prata guardado (cor velha)', v_snap >= 4, 'snapshots com cor velha=' || v_snap);
+  SELECT status::text, process_errors::text INTO v_err_status, v_err_pe FROM public.supplier_products_raw WHERE id = '3e000000-0000-0000-0000-000000000b05';
+  PERFORM pg_temp.rpt('32.10 erro de um raw é gravado no process_errors dele e não aborta os demais', v_err_pe LIKE '%erro forcado zz32%' AND v_ok = 4, format('status=%s process_errors=%s', v_err_status, left(v_err_pe, 120)));
+END
+$chk3$;
 
 -- 2ª aplicação do requeue: nada novo (idempotente) e o backup não é sobrescrito
 \ir ../../../supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql
