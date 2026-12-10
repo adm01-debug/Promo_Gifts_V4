@@ -1,7 +1,7 @@
 -- Rollback de 20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271
--- Devolve: (1) EXECUTE de anon e authenticated nas 30 RPCs: as 7 do plano na mesma ordem de proacl de produção em 10/12/2026;
--- as outras 23 conforme o baseline 20261208120000 (anon, authenticated, service_role; PUBLIC em fn_promote_category_fallback e
--- fn_promote_packaging_to_gold), pois o proacl vivo delas não foi lido (a ordem dos aclitems pode diferir; o conjunto é o do baseline);
+-- Devolve: (1) EXECUTE de anon e authenticated nas 33 RPCs: as 7 do plano na mesma ordem de proacl de produção em 10/12/2026;
+-- as outras 26 conforme o baseline 20261208120000 (anon, authenticated, service_role; PUBLIC em fn_promote_category_fallback e
+-- fn_promote_packaging_to_gold e fn_enrich_packaging_post_promote), pois o proacl vivo delas não foi lido (a ordem dos aclitems pode diferir; o conjunto é o do baseline);
 -- (2) fn_cron_safe_run sem a verificação de chave nula (definição viva, md5 4536ef251928bd8c57f000ead3ad9579);
 -- (3) cron 267 com NULL::bigint e cron 253 com a chave 112; (4) cron 271 reagendado (ganha jobid novo; o jobname é o mesmo).
 -- NÃO usar em condições normais: reabre as 7 funções internas para qualquer visitante.
@@ -54,7 +54,7 @@ BEGIN
 END
 $acl$;
 
--- (1b) as outras 23: conjunto do baseline
+-- (1b) as outras 26: conjunto do baseline
 DO $acl23$
 DECLARE
   v_sig text;
@@ -82,7 +82,10 @@ DECLARE
     'public.fn_xbz_extract_min_quantity(jsonb)',
     'public.fn_xbz_parse_price(text,text)',
     'public.fn_xbz_site_collect(integer)',
-    'public.fn_xbz_site_tick(integer,integer,integer,text)'
+    'public.fn_xbz_site_tick(integer,integer,integer,text)',
+    'public.fn_enrich_packaging_post_promote(uuid,integer)',
+    'public.fn_normalize_silver_all()',
+    'public.fn_process_staged_product(uuid)'
   ];
 BEGIN
   FOREACH v_sig IN ARRAY v_sigs LOOP
@@ -90,7 +93,7 @@ BEGIN
     IF v_oid IS NULL THEN CONTINUE; END IF;
     EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_oid);
     EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO anon, authenticated, service_role', v_oid);
-    IF v_sig IN ('public.fn_promote_category_fallback(text)', 'public.fn_promote_packaging_to_gold(uuid,integer)') THEN
+    IF v_sig IN ('public.fn_promote_category_fallback(text)', 'public.fn_promote_packaging_to_gold(uuid,integer)', 'public.fn_enrich_packaging_post_promote(uuid,integer)') THEN
       EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO PUBLIC', v_oid);
     END IF;
   END LOOP;
