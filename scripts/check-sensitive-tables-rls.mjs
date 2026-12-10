@@ -19,6 +19,19 @@
  * .security/sensitive-tables-rls.json com o motivo — declaracao que nao
  * corresponde a policy existente tambem falha (nada de allowlist morta).
  *
+ * Fonte dos dados (P1 docs/pendencias/_p1-revalidado-2026-12-02.md: o gate
+ * lia só arquivo, nunca o banco vivo — exatamente o ponto cego que deixou a
+ * tautologia de RLS (ACH-013) passar sem ser pega): quando
+ * SUPABASE_ACCESS_TOKEN/SUPABASE_PROJECT_REF (ou
+ * VITE_SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY) estão presentes — como em
+ * ci.yml —, o gate consulta `pg_policies`/`pg_class` ao vivo (mesmo caminho
+ * de scripts/check-ddl-out-of-band.mjs) e usa ESSE estado como fonte
+ * primária: pega policy ou `cron.job` criado direto no banco fora de
+ * migration, que a reconstrução por arquivo nunca veria. Sem credenciais
+ * (PR de fork sem segredos, execução local) cai para a reconstrução por
+ * arquivo abaixo — comportamento 100% preservado, nenhuma regressão para
+ * quem já passava nesse caminho.
+ *
  * Uso:
  *   node scripts/check-sensitive-tables-rls.mjs           # gate
  *   node scripts/check-sensitive-tables-rls.mjs --json    # saida maquina
@@ -28,6 +41,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hasLiveSupabaseConfig, querySupabaseReadOnly } from './supabase-read-only-query.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -179,16 +193,89 @@ export function checkTable(
   return { table, rlsOn: entry.rlsOn, policyCount: entry.policies.size, anonReachable, violations };
 }
 
-export function runGate({ files, config }) {
-  const tables = config.sensitiveTables ?? [];
-  if (tables.length === 0) return { ok: false, results: [], violations: ['sensitiveTables vazio'] };
-  const state = reduceSchema(files);
-  const results = tables.map((t) => checkTable(state, t));
-  const violations = results.flatMap((r) => r.violations);
-  return { ok: violations.length === 0, results, violations };
+/**
+ * Classifica roles vivos de pg_policies.roles (array; `{public}` quando a
+ * policy não tem `TO` explícito — mesma semântica de parsePolicyRole, só que
+ * a partir do array já resolvido pelo Postgres em vez de regex sobre SQL.
+ */
+export function classifyLiveRoles(roles) {
+  const lower = (roles ?? []).map((r) => String(r).toLowerCase());
+  if (lower.length === 0) return 'public';
+  if (lower.every((r) => r === 'authenticated' || r === 'service_role')) return 'authenticated';
+  return lower.some((r) => r === 'anon' || r === 'public' || r === 'all') ? 'anon' : 'authenticated';
 }
 
-function main() {
+/**
+ * Converte linhas vivas (uma por tabela, com `policies` em jsonb) para o
+ * MESMO formato de `Map` que `reduceSchema` produz a partir de arquivo —
+ * `checkTable`/`runGate` rodam sem mudança nenhuma sobre as duas fontes.
+ */
+export function buildLiveState(rows) {
+  const state = new Map();
+  for (const row of rows) {
+    const key = String(row.tablename).toLowerCase();
+    const policies = new Map();
+    for (const p of row.policies ?? []) {
+      if (!p?.name) continue;
+      policies.set(String(p.name).toLowerCase(), {
+        name: p.name,
+        role: classifyLiveRoles(p.roles),
+        ops: String(p.cmd ?? 'ALL').toUpperCase(),
+        file: 'banco vivo',
+      });
+    }
+    state.set(key, { rlsOn: !!row.rls_on, policies });
+  }
+  return state;
+}
+
+/**
+ * Busca RLS + policies ao vivo para as tabelas sensíveis. `tableNames` vem de
+ * .security/sensitive-tables-rls.json (config local confiável), mas o nome
+ * ainda é validado contra `^[a-z0-9_]+$` antes de entrar na query — defesa em
+ * profundidade, não porque o arquivo seja entrada do usuário.
+ */
+export async function fetchLiveState(tableNames) {
+  const safeNames = tableNames.filter((t) => /^[a-z0-9_]+$/.test(t));
+  if (safeNames.length === 0) return { kind: 'missing-config' };
+  const list = safeNames.map((t) => `'${t}'`).join(',');
+  const sql = `
+    SELECT t.tablename,
+           c.relrowsecurity AS rls_on,
+           COALESCE(
+             json_agg(json_build_object('name', p.policyname, 'roles', p.roles, 'cmd', p.cmd))
+               FILTER (WHERE p.policyname IS NOT NULL),
+             '[]'
+           ) AS policies
+    FROM pg_tables t
+    JOIN pg_class c ON c.relname = t.tablename AND c.relnamespace = 'public'::regnamespace
+    LEFT JOIN pg_policies p ON p.schemaname = 'public' AND p.tablename = t.tablename
+    WHERE t.schemaname = 'public' AND t.tablename IN (${list})
+    GROUP BY t.tablename, c.relrowsecurity;
+  `.trim();
+  const result = await querySupabaseReadOnly(sql);
+  if (result.kind !== 'live') return result;
+  return { kind: 'live', state: buildLiveState(result.rows) };
+}
+
+/**
+ * Mesma lógica de `runGate`, mas recebe o `state` já construído — por
+ * arquivo (`reduceSchema`) ou ao vivo (`buildLiveState`). `runGate`
+ * (assinatura antiga, usada pelos testes existentes) delega para esta.
+ */
+export function runGateFromState({ state, config, source = 'arquivo' }) {
+  const tables = config.sensitiveTables ?? [];
+  if (tables.length === 0) return { ok: false, results: [], violations: ['sensitiveTables vazio'], source };
+  const results = tables.map((t) => checkTable(state, t));
+  const violations = results.flatMap((r) => r.violations);
+  return { ok: violations.length === 0, results, violations, source };
+}
+
+export function runGate({ files, config }) {
+  return runGateFromState({ state: reduceSchema(files), config, source: 'arquivo' });
+}
+
+async function main() {
   const json = process.argv.includes('--json');
   let config;
   try {
@@ -197,22 +284,35 @@ function main() {
     console.error(`[FAIL] .security/sensitive-tables-rls.json ilegivel: ${error.message}`);
     process.exit(2);
   }
-  if ((config.sensitiveTables ?? []).length === 0) {
+  const tables = config.sensitiveTables ?? [];
+  if (tables.length === 0) {
     console.error('[FAIL] sensitiveTables vazio — o gate nao protegeria nada.');
     process.exit(2);
   }
 
   let snapshot;
-  try {
-    snapshot = runGate({ files: loadMigrations(), config });
-  } catch (error) {
-    console.error(`[FAIL] leitura de supabase/migrations falhou: ${error.message}`);
-    process.exit(2);
+  if (hasLiveSupabaseConfig(process.env)) {
+    const live = await fetchLiveState(tables.map((t) => t.table));
+    if (live.kind === 'live') {
+      snapshot = runGateFromState({ state: live.state, config, source: 'banco vivo' });
+    } else {
+      console.error(`[AVISO] consulta ao banco vivo falhou (${live.kind}) — usando reconstrucao por arquivo.`);
+    }
+  }
+
+  if (!snapshot) {
+    try {
+      snapshot = runGate({ files: loadMigrations(), config });
+    } catch (error) {
+      console.error(`[FAIL] leitura de supabase/migrations falhou: ${error.message}`);
+      process.exit(2);
+    }
   }
 
   if (json) {
     console.log(JSON.stringify(snapshot, null, 2));
   } else {
+    console.log(`[fonte: ${snapshot.source}]`);
     for (const r of snapshot.results) {
       console.log(
         `[${r.violations.length === 0 ? 'OK  ' : 'FAIL'}] public.${r.table} — rls=${r.rlsOn} policies=${r.policyCount}` +
