@@ -11,6 +11,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, Truck } from 'lucide-react';
 import { BusinessCalendarManager } from '@/components/admin/business-calendar';
+import { FreightDataGapsPanel } from '@/components/admin/FreightDataGapsPanel';
 import { FreightSettingsForm } from '@/components/admin/freight-settings/FreightSettingsForm';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Button } from '@/components/ui/button';
@@ -122,12 +123,16 @@ export default function AdminFreteSettingsPage() {
           <TabsList>
             <TabsTrigger value="parametros">Parâmetros</TabsTrigger>
             <TabsTrigger value="feriados">Feriados</TabsTrigger>
+            <TabsTrigger value="cadastro">Cadastro incompleto</TabsTrigger>
           </TabsList>
           <TabsContent value="parametros" className="mt-4">
             <FreightSettingsBody />
           </TabsContent>
           <TabsContent value="feriados" className="mt-4">
             <BusinessCalendarManager />
+          </TabsContent>
+          <TabsContent value="cadastro" className="mt-4">
+            <FreightDataGapsPanel />
           </TabsContent>
         </Tabs>
       </div>
