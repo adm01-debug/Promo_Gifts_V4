@@ -1,6 +1,6 @@
 -- =============================================================================
--- Baseline do schema de produção (doufsxqlfjyuvxuezpln) — versão 20261205160000
--- Gerado em 2026-12-08T16:54:54.016Z por scripts/export-schema-snapshot.mjs (supabase db dump --linked).
+-- Baseline do schema de produção (doufsxqlfjyuvxuezpln) — versão 20261208120000
+-- Gerado em 2026-12-08T18:10:39.604Z por scripts/export-schema-snapshot.mjs (supabase db dump --linked).
 -- Uso exclusivo: ponto de partida do replay do db-schema-drift-check.
 -- NÃO é migration: não aplicar em produção, não copiar para supabase/migrations/.
 -- Não contém: dados, jobs do pg_cron, storage, vault, schema auth, publications,
@@ -38435,6 +38435,51 @@ COMMENT ON FUNCTION "public"."fn_product_name_quality_score"("p_name" "text") IS
 NÃO usar para product_variants.name (que é UPPER por design).
 Deduções: double_spaces(-25), tabs_newlines(-25), all_uppercase(-15),
 too_short(-15), too_long(-10...-20), no_alphanumeric(-10), unusual_unicode(-5), curly_quotes(-5).';
+
+
+
+CREATE OR REPLACE FUNCTION "public"."fn_products_by_technique"("p_tecnicas" "text"[]) RETURNS TABLE("product_id" "uuid")
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+  WITH entrada AS (
+    SELECT DISTINCT lower(btrim(x)) AS v
+      FROM unnest(COALESCE(p_tecnicas, '{}'::text[])) AS x
+     WHERE NULLIF(btrim(x), '') IS NOT NULL
+  ),
+  codigos AS (
+    -- id ou code de personalization_techniques → código pela ponte
+    SELECT m.tecnica_gravacao_codigo::text AS codigo
+      FROM personalization_technique_mappings m
+      JOIN personalization_techniques pt ON pt.id = m.personalization_tech_id
+     WHERE pt.id::text IN (SELECT v FROM entrada)
+        OR lower(pt.code) IN (SELECT v FROM entrada)
+    UNION
+    -- código direto de tecnicas_gravacao
+    SELECT tg.codigo::text
+      FROM tecnicas_gravacao tg
+     WHERE lower(tg.codigo) IN (SELECT v FROM entrada)
+  )
+  SELECT DISTINCT pat.product_id
+    FROM print_area_techniques pat
+    JOIN tabela_preco_gravacao_oficial t
+      ON t.id = pat.tabela_preco_id
+     AND t.ativo = true
+    JOIN products p
+      ON p.id = pat.product_id
+     AND p.is_active = true
+     AND p.deleted_at IS NULL
+     AND p.is_deleted IS NOT TRUE
+   WHERE pat.is_active = true
+     AND t.grupo_tecnica::text IN (SELECT codigo FROM codigos)
+     AND ((SELECT auth.uid()) IS NOT NULL OR (SELECT auth.role()) = 'service_role');
+$$;
+
+
+ALTER FUNCTION "public"."fn_products_by_technique"("p_tecnicas" "text"[]) OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."fn_products_by_technique"("p_tecnicas" "text"[]) IS 'Filtro Técnicas do catálogo: IDs de produtos ativos com área de gravação ativa nas técnicas pedidas (id/code de personalization_techniques ou codigo de tecnicas_gravacao). SECURITY DEFINER porque a ponte personalization_technique_mappings é admin_only na RLS; EXECUTE só para authenticated e service_role.';
 
 
 
@@ -119941,6 +119986,12 @@ GRANT ALL ON FUNCTION "public"."fn_product_market_intelligence"("p_product_id" "
 GRANT ALL ON FUNCTION "public"."fn_product_name_quality_score"("p_name" "text") TO "anon";
 GRANT ALL ON FUNCTION "public"."fn_product_name_quality_score"("p_name" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."fn_product_name_quality_score"("p_name" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."fn_products_by_technique"("p_tecnicas" "text"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fn_products_by_technique"("p_tecnicas" "text"[]) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."fn_products_by_technique"("p_tecnicas" "text"[]) TO "service_role";
 
 
 
