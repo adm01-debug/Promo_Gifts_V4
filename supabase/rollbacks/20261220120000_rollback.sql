@@ -1,7 +1,9 @@
 -- Rollback de 20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271
--- Devolve: (1) EXECUTE de anon e authenticated nas 7 RPCs, na mesma ordem de proacl de produção em 10/12/2026;
+-- Devolve: (1) EXECUTE de anon e authenticated nas 30 RPCs: as 7 do plano na mesma ordem de proacl de produção em 10/12/2026;
+-- as outras 23 conforme o baseline 20261208120000 (anon, authenticated, service_role; PUBLIC em fn_promote_category_fallback e
+-- fn_promote_packaging_to_gold), pois o proacl vivo delas não foi lido (a ordem dos aclitems pode diferir; o conjunto é o do baseline);
 -- (2) fn_cron_safe_run sem a verificação de chave nula (definição viva, md5 4536ef251928bd8c57f000ead3ad9579);
--- (3) cron 267 com NULL::bigint; (4) cron 271 reagendado (ganha jobid novo; o jobname é o mesmo).
+-- (3) cron 267 com NULL::bigint e cron 253 com a chave 112; (4) cron 271 reagendado (ganha jobid novo; o jobname é o mesmo).
 -- NÃO usar em condições normais: reabre as 7 funções internas para qualquer visitante.
 
 -- (1) ACL: zera e reaplica na ordem viva (PUBLIC já não tinha EXECUTE)
@@ -52,6 +54,49 @@ BEGIN
 END
 $acl$;
 
+-- (1b) as outras 23: conjunto do baseline
+DO $acl23$
+DECLARE
+  v_sig text;
+  v_oid regprocedure;
+  v_sigs text[] := ARRAY[
+    'public.fn_asia_enrich_parent(uuid,text)',
+    'public.fn_asia_wp_to_canonical(jsonb)',
+    'public.fn_import_product_properties(uuid,text,text,text)',
+    'public.fn_import_spot_image(text,text,text,integer,integer,integer)',
+    'public.fn_import_stock_xbz(text)',
+    'public.fn_import_xbz_image(uuid,text,text,text,integer,integer,integer)',
+    'public.fn_ingest_asia_page(jsonb)',
+    'public.fn_ingest_asia_product(jsonb)',
+    'public.fn_promote_category_fallback(text)',
+    'public.fn_promote_packaging_to_gold(uuid,integer)',
+    'public.fn_spot_batch_to_silver(integer)',
+    'public.fn_spot_image_list(text,text)',
+    'public.fn_spot_split_list(text)',
+    'public.fn_spot_to_silver(uuid)',
+    'public.fn_standardize_parent(uuid,text)',
+    'public.fn_xbz_derive_materials(text,text)',
+    'public.fn_xbz_enrich_gold_extractors(uuid,integer,boolean)',
+    'public.fn_xbz_enrich_gold_extractors(uuid,integer)',
+    'public.fn_xbz_enrich_stock(uuid,text,numeric,numeric,boolean,numeric)',
+    'public.fn_xbz_extract_min_quantity(jsonb)',
+    'public.fn_xbz_parse_price(text,text)',
+    'public.fn_xbz_site_collect(integer)',
+    'public.fn_xbz_site_tick(integer,integer,integer,text)'
+  ];
+BEGIN
+  FOREACH v_sig IN ARRAY v_sigs LOOP
+    v_oid := to_regprocedure(v_sig);
+    IF v_oid IS NULL THEN CONTINUE; END IF;
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_oid);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO anon, authenticated, service_role', v_oid);
+    IF v_sig IN ('public.fn_promote_category_fallback(text)', 'public.fn_promote_packaging_to_gold(uuid,integer)') THEN
+      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO PUBLIC', v_oid);
+    END IF;
+  END LOOP;
+END
+$acl23$;
+
 -- (3) cron 267 volta a NULL::bigint (antes de recolocar a função sem a verificação, para o job nunca falhar entre os dois passos)
 DO $cron267$
 DECLARE
@@ -65,6 +110,20 @@ BEGIN
   END IF;
 END
 $cron267$;
+
+-- (3b) cron 253 volta à chave 112
+DO $cron253$
+DECLARE
+  v_jobid bigint;
+  v_cmd   text;
+BEGIN
+  SELECT jobid, command INTO v_jobid, v_cmd FROM cron.job WHERE jobname = 'purge-expired-restock-dates';
+  IF FOUND AND v_cmd ~ 'fn_cron_safe_run\(\s*9253001::bigint\s*,' THEN
+    PERFORM cron.alter_job(job_id := v_jobid,
+      command := regexp_replace(v_cmd, '(fn_cron_safe_run\(\s*)9253001::bigint(\s*,)', '\1' || '112::bigint' || '\2'));
+  END IF;
+END
+$cron253$;
 
 -- (2) fn_cron_safe_run: definição viva de 10/12/2026 (md5 4536ef251928bd8c57f000ead3ad9579)
 CREATE OR REPLACE FUNCTION public.fn_cron_safe_run(p_key bigint, p_sql text, p_timeout_ms integer DEFAULT 45000, p_job_label text DEFAULT 'cron'::text)
