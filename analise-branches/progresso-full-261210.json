@@ -1,1 +1,15 @@
-<°s‹D
+{
+  "gerado_em": "2026-12-10T12:51:00-00:00",
+  "main_sha": "5b2796b479c3604b26716dbcc0ca666b302da724",
+  "escopo": "Branches do repo adm01-debug/Promo_Gifts_V4 ainda sem veredito apos a auditoria das 53 TOP/A/B/F (PR #4861, RELATORIO_BRANCHES-261210.md) e apos excluir main e gh-pages.",
+  "metodo": "git ls-remote --heads origin (353 branches de trabalho) x PRs abertas (github_list_pull_requests, 296 PRs) x git merge-base --is-ancestor x git diff origin/main...origin/<branch> --stat",
+  "totais": {
+    "branches_remoto_total": 355,
+    "excluidas_main_ghpages": 2,
+    "branches_processadas": 353,
+    "tem_pr_aberta": 296,
+    "descartaveis": 37,
+    "tem_trabalho_nao_mergeado": 20
+  },
+  "nota": "Lista completa branch->PR, lista de descartaveis e lista de trabalho nao mergeado com arquivos tocados estao em analise-branches/RELATORIO_BRANCHES_FULL-261210.md (tabelas secao 1, 2 e 3). Este JSON traz os totais e o metodo para quem for automatizar leitura; o detalhe por branch, por ser uma lista de ~350 nomes, fica no .md para evitar duplicacao de manutencao."
+}
