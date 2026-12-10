@@ -19,6 +19,9 @@
 --   4. Requeue dos raws travados por ESTE erro: guarda o estado anterior em public._bkp_spr_cor_requeue_20261220 e volta status='pending',
 --      attempts=0, process_errors=NULL (last_error fica como histórico). Critério determinístico: status failed ou
 --      quarantined E process_errors citando chk_padvar_color_id_requer_nome. Idempotente (2ª aplicação não acha linhas).
+--      Depois do requeue chama fn_standardize_variant(raw) para cada um (o gatilho fn_spr_before_write promoveria a processed
+--      sem reprocessar os raws com product_id): guarda a linha da Prata antes em public._bkp_ppv_cor_requeue_20261220; erro de
+--      um raw vai para o process_errors dele e não aborta a migration.
 --   NÃO faz seed de supplier_colors: a planilha XBZ_CORES_EQUIVALENCIAS_COMPLETO.xlsx não traz CRU/FOS/BRI/FBA nem
 --   "36 CREME" (ver corpo da PR); sem nome oficial a seed seria invenção. A cadeia de fallback acima resolve os SKUs.
 
@@ -347,11 +350,47 @@ BEGIN
 END
 $$;
 
--- ── requeue dos raws travados por chk_padvar_color_id_requer_nome ──────────
+-- ── backup da Prata (variantes que serão repadronizadas) ───────────────────
+-- soft-delete-exempt: cópia de segurança da linha da Prata antes da repadronização, só para o rollback (append-only, sem uso do app)
+CREATE TABLE IF NOT EXISTS public._bkp_ppv_cor_requeue_20261220 (
+  ppv_id             uuid PRIMARY KEY,
+  raw_id             uuid NOT NULL,
+  supplier_id        uuid NOT NULL,
+  variant_reference  text NOT NULL,
+  snapshot           jsonb NOT NULL,
+  saved_at           timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public._bkp_ppv_cor_requeue_20261220 ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public._bkp_ppv_cor_requeue_20261220 FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON TABLE public._bkp_ppv_cor_requeue_20261220 FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON TABLE public._bkp_ppv_cor_requeue_20261220 FROM authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT SELECT ON TABLE public._bkp_ppv_cor_requeue_20261220 TO service_role;
+    DROP POLICY IF EXISTS _bkp_ppv_cor_requeue_20261220_service_select ON public._bkp_ppv_cor_requeue_20261220;
+    CREATE POLICY _bkp_ppv_cor_requeue_20261220_service_select ON public._bkp_ppv_cor_requeue_20261220 FOR SELECT TO service_role USING (true);
+  END IF;
+END
+$$;
+
+-- ── requeue + repadronização dos raws travados por chk_padvar_color_id_requer_nome ──
+-- Só o requeue não basta: raw com product_id preenchido e content_hash igual que volta a pending é promovido a
+-- processed pelo gatilho fn_spr_before_write (reland guard) SEM reprocessar. Por isso, depois do requeue, cada raw
+-- é repadronizado explicitamente por fn_standardize_variant (a Prata recebe a cor nova). Erro de um raw é gravado
+-- no process_errors dele e não aborta a migration.
 DO $requeue$
 DECLARE
   v_salvos int;
-  v_requeue int;
+  v_ids uuid[];
+  v_id uuid;
+  v_res jsonb;
+  v_ok int := 0;
+  v_erro int := 0;
 BEGIN
   WITH alvo AS (
     SELECT spr.id, spr.supplier_id, spr.supplier_reference::text AS supplier_reference, spr.status, spr.attempts,
@@ -368,13 +407,53 @@ BEGIN
   )
   SELECT count(*) INTO v_salvos FROM ins;
 
-  UPDATE public.supplier_products_raw spr
-     SET status = 'pending'::public.supplier_raw_status, attempts = 0, process_errors = NULL
-   WHERE spr.id IN (SELECT b.id FROM public._bkp_spr_cor_requeue_20261220 b)
-     AND spr.status IN ('failed'::public.supplier_raw_status, 'quarantined'::public.supplier_raw_status)
+  -- estado anterior da Prata dessas variantes (antes de qualquer repadronização)
+  INSERT INTO public._bkp_ppv_cor_requeue_20261220 (ppv_id, raw_id, supplier_id, variant_reference, snapshot)
+  SELECT pv.id, b.id, pv.supplier_id, pv.variant_reference, to_jsonb(pv)
+    FROM public._bkp_spr_cor_requeue_20261220 b
+    JOIN public.supplier_products_raw spr ON spr.id = b.id
+    JOIN public.produtos_padronizacao_variantes pv
+      ON pv.supplier_id = spr.supplier_id AND pv.variant_reference = spr.supplier_reference::text
+   WHERE spr.status IN ('failed'::public.supplier_raw_status, 'quarantined'::public.supplier_raw_status)
      AND spr.process_errors IS NOT NULL
-     AND spr.process_errors::text LIKE '%chk_padvar_color_id_requer_nome%';
-  GET DIAGNOSTICS v_requeue = ROW_COUNT;
-  RAISE NOTICE 'requeue cor: % estado(s) salvo(s) em _bkp_spr_cor_requeue_20261220, % raw(s) devolvido(s) a pending', v_salvos, v_requeue;
+     AND spr.process_errors::text LIKE '%chk_padvar_color_id_requer_nome%'
+  ON CONFLICT (ppv_id) DO NOTHING;
+
+  WITH upd AS (
+    UPDATE public.supplier_products_raw spr
+       SET status = 'pending'::public.supplier_raw_status, attempts = 0, process_errors = NULL
+     WHERE spr.id IN (SELECT b.id FROM public._bkp_spr_cor_requeue_20261220 b)
+       AND spr.status IN ('failed'::public.supplier_raw_status, 'quarantined'::public.supplier_raw_status)
+       AND spr.process_errors IS NOT NULL
+       AND spr.process_errors::text LIKE '%chk_padvar_color_id_requer_nome%'
+    RETURNING spr.id
+  )
+  SELECT COALESCE(array_agg(id ORDER BY id), ARRAY[]::uuid[]) INTO v_ids FROM upd;
+
+  -- origem de escrita da esteira (como o cron): não cria trava falsa em locked_fields
+  PERFORM set_config('app.write_source', 'pipeline', true);
+  FOREACH v_id IN ARRAY v_ids LOOP
+    BEGIN
+      v_res := public.fn_standardize_variant(v_id);
+      IF NOT COALESCE((v_res->>'success')::boolean, false) THEN
+        RAISE EXCEPTION 'variante_falhou:%', COALESCE(v_res->>'error', 'desconhecido');
+      END IF;
+      v_ok := v_ok + 1;
+    EXCEPTION WHEN OTHERS THEN
+      v_erro := v_erro + 1;
+      RAISE NOTICE 'requeue cor: raw % falhou: %', v_id, SQLERRM;
+      -- status 'failed' junto: o gatilho já pode ter promovido o raw a processed (chk_spr_no_processed_with_errors)
+      BEGIN
+        UPDATE public.supplier_products_raw
+           SET status = 'failed'::public.supplier_raw_status,
+               process_errors = jsonb_build_object('stage','requeue_cor_0_3','erro',SQLERRM,'at',now())
+         WHERE id = v_id;
+      EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'requeue cor: nao consegui gravar o erro do raw %: %', v_id, SQLERRM;
+      END;
+    END;
+  END LOOP;
+  RAISE NOTICE 'requeue cor: % estado(s) salvo(s) em _bkp_spr_cor_requeue_20261220, % raw(s) devolvido(s) a pending, % repadronizado(s) ok, % com erro',
+    v_salvos, COALESCE(array_length(v_ids, 1), 0), v_ok, v_erro;
 END
 $requeue$;
