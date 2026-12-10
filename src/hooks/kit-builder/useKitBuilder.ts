@@ -209,9 +209,29 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   // AÇÕES
   // ============================================
 
-  const selectBox = useCallback((box: KitBox) => {
-    setSelectedBox(box);
-  }, []);
+  const selectBox = useCallback(
+    (box: KitBox) => {
+      const changedBox = selectedBox?.id !== box.id;
+      setSelectedBox(box);
+      if (!changedBox) return;
+      // Trocar a embalagem invalida a personalização cotada para a anterior: a
+      // área, a técnica e o preço foram calculados para outro produto. Manter a
+      // configuração fazia o orçamento cobrar gravação de uma área que não
+      // existe na caixa nova. O gate de `validate-composition` volta a exigir
+      // técnica, área e preço antes de revisar.
+      const { techniqueId, positionCode, positionName, position } = personalization.box;
+      if (!techniqueId && !positionCode && !positionName && !position) return;
+      toast.warning('Personalização da caixa precisa ser refeita', {
+        description:
+          'A área, a técnica e o preço da gravação são da embalagem anterior e não valem para esta.',
+      });
+      setPersonalization((current) => ({
+        ...current,
+        box: { enabled: current.box.enabled, artworkUrl: current.box.artworkUrl },
+      }));
+    },
+    [selectedBox, personalization.box],
+  );
 
   const clearBox = useCallback(() => {
     setSelectedBox(null);
