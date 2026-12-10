@@ -340,6 +340,42 @@ async function fetchItemsForMagazines(magazineIds: string[]): Promise<MagazineIt
   return items;
 }
 
+/**
+ * Conta itens por revista trazendo apenas a coluna `magazine_id`.
+ *
+ * A listagem de revistas só precisa do número de produtos de cada card, mas
+ * `fetchItemsForMagazines` baixa todas as linhas completas de `magazine_items`
+ * — com uma conta que tem centenas de revistas isso vira dezenas de
+ * round-trips sequenciais e a tela fica presa em "Carregando revistas…".
+ * Aqui o custo é o mesmo número de páginas, com uma coluna por linha.
+ */
+async function fetchItemCountsForMagazines(
+  magazineIds: string[],
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  for (let batchStart = 0; batchStart < magazineIds.length; batchStart += MAGAZINE_IDS_BATCH_SIZE) {
+    const magazineIdBatch = magazineIds.slice(batchStart, batchStart + MAGAZINE_IDS_BATCH_SIZE);
+    for (let offset = 0; ; offset += MAGAZINE_ITEMS_PAGE_SIZE) {
+      const { data, error } = await magazineDb
+        .from('magazine_items')
+        .select('magazine_id')
+        .in('magazine_id', magazineIdBatch)
+        .order('id', { ascending: true })
+        .range(offset, offset + MAGAZINE_ITEMS_PAGE_SIZE - 1);
+      if (error) {
+        logger.warn('[magazineService] fetchItemCountsForMagazines error:', error.message);
+        throw new Error('Não foi possível carregar os produtos das revistas.');
+      }
+      const page = data ?? [];
+      for (const row of page) {
+        counts.set(row.magazine_id, (counts.get(row.magazine_id) ?? 0) + 1);
+      }
+      if (page.length < MAGAZINE_ITEMS_PAGE_SIZE) break;
+    }
+  }
+  return counts;
+}
+
 async function hydrate(id: string): Promise<Magazine | null> {
   const row = await fetchMagazineRow(id);
   if (!row) return null;
@@ -446,6 +482,22 @@ export const magazineService = {
       byMag.set(it.magazine_id, arr);
     }
     return rows.map((r) => rowToMagazine(r, byMag.get(r.id) ?? []));
+  },
+
+  /**
+   * Capas das revistas sem os itens — a listagem renderiza assim que as capas
+   * chegam e busca a contagem de produtos à parte (`countItemsByMagazine`).
+   * `list()` continua sendo a leitura completa, usada por quem precisa dos itens.
+   */
+  async listOverview(ownerId: string): Promise<Magazine[]> {
+    const rows = await fetchMagazineRows(ownerId);
+    return rows.map((r) => rowToMagazine(r, []));
+  },
+
+  /** Número de produtos por revista, só para o card da listagem. */
+  async countItemsByMagazine(magazineIds: string[]): Promise<Map<string, number>> {
+    if (magazineIds.length === 0) return new Map();
+    return fetchItemCountsForMagazines(magazineIds);
   },
 
   async get(id: string): Promise<Magazine | null> {
