@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1325,
+ "total": 1326,
  "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -3977,6 +3977,23 @@
    "dominio": "components/admin",
    "hooks_locais": [
     "useFreightReadinessReport"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/FreightDataGapsPanel.tsx",
+   "exports": [
+    "FreightDataGapsPanel"
+   ],
+   "export_default": null,
+   "linhas": 205,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useDimensionCoverage",
+    "useProductsMissingDimensions"
    ],
    "tabelas": [],
    "edges": [],
@@ -17103,7 +17120,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 507,
+   "usado_por": 508,
    "orfao": false
   },
   {
@@ -17138,7 +17155,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 682,
+   "usado_por": 683,
    "orfao": false
   },
   {
@@ -17172,7 +17189,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 377,
+   "usado_por": 378,
    "orfao": false
   },
   {
@@ -17521,7 +17538,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 282,
+   "usado_por": 283,
    "orfao": false
   },
   {
@@ -17829,7 +17846,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 209,
+   "usado_por": 210,
    "orfao": false
   },
   {
@@ -17925,7 +17942,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 67,
+   "usado_por": 68,
    "orfao": false
   },
   {
@@ -18623,7 +18640,7 @@
     "AdminFreteSettingsPage"
    ],
    "export_default": "AdminFreteSettingsPage",
-   "linhas": 137,
+   "linhas": 142,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useFreightSettings",

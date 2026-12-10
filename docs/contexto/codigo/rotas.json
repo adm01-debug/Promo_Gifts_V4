@@ -6961,11 +6961,13 @@
     "useCallback",
     "useContext",
     "useDeletedShippingBoxes",
+    "useDimensionCoverage",
     "useEffect",
     "useFreightPlan",
     "useFreightSettings",
     "useId",
     "useKitFreightPlan",
+    "useLayoutEffect",
     "useMemo",
     "useMutation",
     "useOverlayInteractivity",
@@ -6973,6 +6975,7 @@
     "useProductMeasures",
     "useProductionLeadTime",
     "useProductsColorsBatch",
+    "useProductsMissingDimensions",
     "useProfileRoles",
     "useQuery",
     "useQueryClient",
@@ -6980,6 +6983,7 @@
     "useShippingBoxMutations",
     "useShippingBoxes",
     "useState",
+    "useTheme",
     "useUpdateFreightSettings"
    ],
    "hooks_locais": [
@@ -6988,6 +6992,7 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useDeletedShippingBoxes",
+    "useDimensionCoverage",
     "useFreightPlan",
     "useFreightSettings",
     "useKitFreightPlan",
@@ -6996,9 +7001,11 @@
     "useProductMeasures",
     "useProductionLeadTime",
     "useProductsColorsBatch",
+    "useProductsMissingDimensions",
     "useProfileRoles",
     "useShippingBoxMutations",
     "useShippingBoxes",
+    "useTheme",
     "useUpdateFreightSettings"
    ],
    "tabelas": [
@@ -7029,7 +7036,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 93
+   "arquivos_puxados": 104
   },
   {
    "protegida": true,

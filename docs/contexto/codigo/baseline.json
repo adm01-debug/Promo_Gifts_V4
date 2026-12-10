@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2d9a706717f838097577347e0aec4db7e7d2be4f",
+  "commit": "71843d961125289e9e8d8eb9f70894d8260f2564",
   "branch": "main",
-  "data_commit": "2026-12-10T08:43:37-03:00",
+  "data_commit": "2026-12-10T08:43:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "71843d9",
+    "data": "2026-12-10",
+    "assunto": "feat(frete): aba de cadastro incompleto em /admin/frete (#4536)"
+   },
    {
     "sha": "2d9a706",
     "data": "2026-12-10",
@@ -126,18 +131,13 @@
     "sha": "cf42add",
     "data": "2026-12-09",
     "assunto": "Modelo de gravação por categoria, começando por Canetas | Metal (#4469)"
-   },
-   {
-    "sha": "224ed11",
-    "data": "2026-12-09",
-    "assunto": "docs(resgates): triagem final do codigo morto e itens do backlog ja feitos (#4713)"
    }
   ],
-  "arquivos_mudados_7d": 525,
+  "arquivos_mudados_7d": 529,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 408
+    "mudancas": 409
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 94
+    "mudancas": 95
    },
    {
     "pasta": "src/pages/magazine",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11740,
-  "arquivos_codigo": 5887,
-  "linhas_codigo": 1111727,
+  "arquivos_total": 11743,
+  "arquivos_codigo": 5890,
+  "linhas_codigo": 1112237,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 80,
   "modulos": 176,
-  "componentes": 1325,
-  "hooks": 671,
+  "componentes": 1326,
+  "hooks": 672,
   "edge_functions": 112,
   "tabelas": 542,
   "migrations": 3204,
   "cron_jobs": 124,
-  "testes": 2823,
+  "testes": 2824,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1586
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1547,
-   "linhas": 300439
+   "arquivos": 1548,
+   "linhas": 300644
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 556,
-   "linhas": 99414
+   "arquivos": 558,
+   "linhas": 99714
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2024,7 +2024,7 @@
   },
   "src/pages": {
    "arquivos": 398,
-   "linhas": 90192
+   "linhas": 90197
   },
   "src/routes": {
    "arquivos": 16,

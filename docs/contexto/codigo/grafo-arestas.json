@@ -2186,6 +2186,15 @@
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts"
   ],
+  "src/components/admin/FreightDataGapsPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/admin/useProductDimensionGaps.ts"
+  ],
   "src/components/admin/GroupPersonalizationManager.tsx": [
    "src/components/admin/group-personalization/GroupComponentCard.tsx",
    "src/components/admin/hooks/useGroupPersonalization.ts",
@@ -10589,6 +10598,9 @@
    "src/lib/ops/infra-telemetry.ts",
    "src/lib/supabase-untyped.ts"
   ],
+  "src/hooks/admin/useProductDimensionGaps.ts": [
+   "src/lib/db/postgrest.ts"
+  ],
   "src/hooks/admin/useProductVisualSearch.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -13700,6 +13712,7 @@
    "src/pages/admin/engraving-schema-diff.ts"
   ],
   "src/pages/admin/AdminFreteSettingsPage.tsx": [
+   "src/components/admin/FreightDataGapsPanel.tsx",
    "src/components/admin/business-calendar/index.ts",
    "src/components/admin/freight-settings/FreightSettingsForm.tsx",
    "src/components/seo/PageSEO.tsx",

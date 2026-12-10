@@ -8,12 +8,12 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1012)",
+   "src/components (1013)",
    "src/pages (194)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (338)",
+   "src/hooks (339)",
    "recovery/src-legacy (196)",
    "src/components (80)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (860)",
+   "co-localizado (__tests__) (861)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1325)"
+  ".tsx (1326)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(frete): aba de cadastro incompleto em /admin/frete (#4536)",
    "fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)",
    "fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)",
    "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)",
-   "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)",
-   "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)"
+   "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

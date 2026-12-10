@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2d9a706717f838097577347e0aec4db7e7d2be4f",
+  "sha": "71843d961125289e9e8d8eb9f70894d8260f2564",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-10 11:44 UTC",
-  "files_total": 11672,
-  "code_files": 9559,
-  "code_lines": 1355974
+  "generated_at": "2026-12-10 11:48 UTC",
+  "files_total": 11675,
+  "code_files": 9562,
+  "code_lines": 1356484
  },
  "version": "1.3.2",
- "facts_hash": "28f1f4d827c6fe87",
+ "facts_hash": "097140f1e34dc2a4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3673,
-   ".ts": 3286,
-   ".tsx": 2109,
+   ".ts": 3288,
+   ".tsx": 2110,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -157829,7 +157829,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1827,
+  "components_count": 1828,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -159538,6 +159538,14 @@
    {
     "name": "useOpsInfraTelemetry",
     "file": "src/hooks/admin/useOpsInfraTelemetry.ts"
+   },
+   {
+    "name": "useDimensionCoverage",
+    "file": "src/hooks/admin/useProductDimensionGaps.ts"
+   },
+   {
+    "name": "useProductsMissingDimensions",
+    "file": "src/hooks/admin/useProductDimensionGaps.ts"
    },
    {
     "name": "useProductVisualSearch",
@@ -162714,8 +162722,8 @@
   },
   {
    "module": "src/components",
-   "files": 1547,
-   "lines": 300438,
+   "files": 1548,
+   "lines": 300643,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -162793,6 +162801,7 @@
     "DiscountApprovalQueue.tsx: DiscountApprovalQueue",
     "DiscountManagementPanel.tsx: DiscountManagementPanel",
     "DiscountNotificationFilterPanel.tsx: DiscountNotificationFilterPanel",
+    "FreightDataGapsPanel.tsx: FreightDataGapsPanel",
     "GroupPersonalizationManager.tsx: GroupPersonalizationManager",
     "ImageUploadButton.tsx: ImageUploadButton",
     "InlineEditField.tsx: InlineEditField",
@@ -162813,8 +162822,7 @@
     "SecuritySettingsCard.tsx: SecuritySettingsCard",
     "BadgeFormDialog.tsx: BadgeFormValues, BadgeFormDialog",
     "BadgePreview.tsx: BadgePreview",
-    "BadgeTable.tsx: BadgeTable",
-    "BadgesManager.tsx: BadgesManager"
+    "BadgeTable.tsx: BadgeTable"
    ],
    "docs": [
     "BridgeStatusBanner.tsx: Banner global de status do external-db-bridge. Escuta o event bus de bridge-status-events e exibe avisos contextuais. Restrito ao gate de infra dev para evitar vazamento de mensagens técnicas em prod.",
@@ -162889,6 +162897,7 @@
     "src/components/admin/DiscountApprovalQueue.tsx",
     "src/components/admin/DiscountManagementPanel.tsx",
     "src/components/admin/DiscountNotificationFilterPanel.tsx",
+    "src/components/admin/FreightDataGapsPanel.tsx",
     "src/components/admin/GroupPersonalizationManager.tsx",
     "src/components/admin/ImageUploadButton.tsx",
     "src/components/admin/InlineEditField.tsx",
@@ -162946,8 +162955,7 @@
     "src/components/admin/connections/ConnectionTimelineDrawer.tsx",
     "src/components/admin/connections/ConnectionsIncidentStrip.tsx",
     "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
-    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-    "src/components/admin/connections/ConnectionsPulseBar.tsx"
+    "src/components/admin/connections/ConnectionsOverviewTable.tsx"
    ]
   },
   {
@@ -163078,8 +163086,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 556,
-   "lines": 99414,
+   "files": 558,
+   "lines": 99714,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -163190,6 +163198,7 @@
     "useKillSwitchObservability.ts: SwitchState, SwitchHitSummary, KillSwitchObservabilityData, useKillSwitchObservability",
     "useMedallionHealth.ts: MedallionHealth, useMedallionHealth",
     "useOpsInfraTelemetry.ts: useOpsInfraTelemetry",
+    "useProductDimensionGaps.ts: DimensionCoverage, DimensionGapRow, camposFaltando, useDimensionCoverage, useProductsMissingDimensions",
     "useProductVisualSearch.ts: MAX_BASE64_CHARS, MatchType, VisualMatch, VisualSearchResult, MATCH_LABELS, mensagemDeErro",
     "useRetestCooldownSetting.ts: RETEST_COOLDOWN_PRESETS_MS, RetestCooldownPreset, useRetestCooldownSetting",
     "useRoleMigration.ts: AppRole, BatchStatus, ItemStatus, MigrationItemInput, BatchRow, ItemRow",
@@ -163201,8 +163210,7 @@
     "useSalesAssistantCandidates.ts: RPC_DE_CANDIDATOS, ErroDeRpcNaoAplicada, LIMITE_DE_CANDIDATOS, SCORE_MINIMO, MAXIMO_POR_CATEGORIA, ArgsDaRpcDeCandidatos",
     "use2FA.ts: use2FA",
     "useAccessSecurity.ts: IpWhitelistEntry, CountryWhitelistEntry, AccessBlockedLog, AccessSecuritySettings, useAccessSecurity",
-    "useAuthHydrationMetrics.ts: HydrationSample, HydrationMetrics, UseAuthHydrationMetricsResult, useAuthHydrationMetrics",
-    "useAuthMFA.ts: useAuthMFA"
+    "useAuthHydrationMetrics.ts: HydrationSample, HydrationMetrics, UseAuthHydrationMetricsResult, useAuthHydrationMetrics"
    ],
    "docs": [
     "useFutureStockPreference.ts: useFutureStockPreference Persiste a preferência do usuário para o toggle \"Estoque Futuro\" (ligado/desligado + janela de 7/15/30 dias) em localStorage. SSOT do storage key e dos valores válidos para a janela. Defensivo contra SSR, JSON inválido e janelas fora do conjunto permitido.",
@@ -163301,6 +163309,7 @@
     "src/hooks/admin/useKillSwitchObservability.ts",
     "src/hooks/admin/useMedallionHealth.ts",
     "src/hooks/admin/useOpsInfraTelemetry.ts",
+    "src/hooks/admin/useProductDimensionGaps.ts",
     "src/hooks/admin/useProductVisualSearch.ts",
     "src/hooks/admin/useRetestCooldownSetting.ts",
     "src/hooks/admin/useRoleMigration.ts",
@@ -163311,6 +163320,7 @@
     "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
     "src/hooks/admin/__tests__/useGeoBlocking.test.ts",
     "src/hooks/admin/__tests__/useIntelligenceBadgeSettings.fuzz.test.ts",
+    "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
     "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
     "src/hooks/assistant/useClientBrandSignals.ts",
     "src/hooks/assistant/useSalesAssistantCandidates.ts",
@@ -163324,9 +163334,7 @@
     "src/hooks/auth/useLoginAttempts.ts",
     "src/hooks/auth/usePasswordBreachCheck.tsx",
     "src/hooks/auth/usePasswordResetRequests.ts",
-    "src/hooks/auth/useProfileRoles.ts",
-    "src/hooks/auth/useRBAC.tsx",
-    "src/hooks/auth/useStepUpAuth.ts"
+    "src/hooks/auth/useProfileRoles.ts"
    ]
   },
   {
@@ -163590,7 +163598,7 @@
   {
    "module": "src/pages",
    "files": 398,
-   "lines": 90192,
+   "lines": 90197,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -186876,6 +186884,14 @@
    {
     "file": "src/hooks/admin/useKillSwitchObservability.ts",
     "text": "Cada fonte é tratada à parte: falha no resumo não pode esconder o estado dos switches."
+   },
+   {
+    "file": "src/hooks/admin/useProductDimensionGaps.ts",
+    "text": "* Contagens com `countMode: 'exact'` e `limit: 1`: os 8 mil ativos não descem"
+   },
+   {
+    "file": "src/hooks/admin/useProductDimensionGaps.ts",
+    "text": "unidas e sem repetição, cortadas em `limite`."
    },
    {
     "file": "src/hooks/admin/useSecretsManager.ts",
@@ -262403,6 +262419,34 @@
    {
     "file": "src/hooks/admin/__tests__/useIntelligenceBadgeSettings.fuzz.test.ts",
     "name": "save() com payload inválido grava versão sanitizada (não-finito → default)"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    "name": "camposFaltando"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    "name": "nomeia cada medida ausente"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    "name": "trata peso vazio ou zero como ausente e peso válido como presente"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    "name": "contrato das consultas"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    "name": "as contagens só pedem produtos ativos, com count exato e uma linha"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    "name": "a fila une as três consultas sem repetir produto e marca o que falta"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    "name": "sem termo de busca não manda _search"
    },
    {
     "file": "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
@@ -471325,6 +471369,14 @@
     "100"
    ]
   },
+  "src/components/admin/FreightDataGapsPanel.tsx": {
+   "path": "src/components/admin/FreightDataGapsPanel.tsx",
+   "lines": 205,
+   "exports": [
+    "function FreightDataGapsPanel"
+   ],
+   "doc": "Painel \"Cadastro incompleto\" da tela /admin/frete. Mostra quantos produtos ativos estão sem as medidas que o cálculo de frete usa e a fila de quem corrigir primeiro, com link direto para o cadastro."
+  },
   "src/components/admin/GroupPersonalizationManager.tsx": {
    "path": "src/components/admin/GroupPersonalizationManager.tsx",
    "lines": 246,
@@ -500587,6 +500639,26 @@
     "useOpsInfraTelemetry"
    ]
   },
+  "src/hooks/admin/useProductDimensionGaps.ts": {
+   "path": "src/hooks/admin/useProductDimensionGaps.ts",
+   "lines": 162,
+   "exports": [
+    "interface DimensionCoverage",
+    "interface DimensionGapRow",
+    "function camposFaltando",
+    "function useDimensionCoverage",
+    "function useProductsMissingDimensions"
+   ],
+   "rule_comments": [
+    "* Contagens com `countMode: 'exact'` e `limit: 1`: os 8 mil ativos não descem",
+    "unidas e sem repetição, cortadas em `limite`."
+   ],
+   "doc": "Cadastro incompleto para o cálculo de frete. O frete cuba por dimensão (`freight_settings` divide volume por fator) e o peso entra na tabela da transportadora. Produto ativo sem largura, altura, comprimento ou peso cai na cubagem errada — ou nem cota. Nenhuma tela de admin mostrava esse buraco: `wid …",
+   "hooks": [
+    "useDimensionCoverage",
+    "useProductsMissingDimensions"
+   ]
+  },
   "src/hooks/admin/useProductVisualSearch.ts": {
    "path": "src/hooks/admin/useProductVisualSearch.ts",
    "lines": 147,
@@ -500936,6 +501008,24 @@
     "useIntelligenceBadgeSettings — fuzz na sanitização",
     "100 fuzz aleatórios — nunca produz min ≤ 0 nem não-finito",
     "save() com payload inválido grava versão sanitizada (não-finito → default)"
+   ]
+  },
+  "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts": {
+   "path": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+   "lines": 138,
+   "is_test": true,
+   "errors": [
+    "queryFn não encontrada"
+   ],
+   "doc": "Contrato de leitura do cadastro incompleto de frete: filtros das contagens, união das três consultas da fila e rótulo do que falta.",
+   "tests": [
+    "camposFaltando",
+    "nomeia cada medida ausente",
+    "trata peso vazio ou zero como ausente e peso válido como presente",
+    "contrato das consultas",
+    "as contagens só pedem produtos ativos, com count exato e uma linha",
+    "a fila une as três consultas sem repetir produto e marca o que falta",
+    "sem termo de busca não manda _search"
    ]
   },
   "src/hooks/admin/__tests__/useProductVisualSearch.test.ts": {
@@ -528892,7 +528982,7 @@
   },
   "src/pages/admin/AdminFreteSettingsPage.tsx": {
    "path": "src/pages/admin/AdminFreteSettingsPage.tsx",
-   "lines": 137,
+   "lines": 142,
    "exports": [
     "function AdminFreteSettingsPage"
    ],
@@ -596738,10 +596828,22 @@
   }
  },
  "git": {
-  "sha": "2d9a706717f838097577347e0aec4db7e7d2be4f",
+  "sha": "71843d961125289e9e8d8eb9f70894d8260f2564",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "71843d9",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "feat(frete): aba de cadastro incompleto em /admin/frete (#4536)",
+    "files": [
+     "src/components/admin/FreightDataGapsPanel.tsx",
+     "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+     "src/hooks/admin/useProductDimensionGaps.ts",
+     "src/pages/admin/AdminFreteSettingsPage.tsx"
+    ]
+   },
    {
     "sha": "2d9a706",
     "date": "2026-12-10",
@@ -597120,23 +597222,12 @@
     "files": [
      "src/lib/external-db/rest-native.test.ts"
     ]
-   },
-   {
-    "sha": "dda6243",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(personalizacao): semeia grupos e locais de personalizacao do Vision360 (#4672)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261208210000_seed_personalizacao_vision360_grupos_locais.sql",
-     "supabase/rollbacks/20261208210000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    7
    ],
    [
     ".file-size-baseline.json",
@@ -597153,6 +597244,22 @@
    [
     "src/tests/orphan-mounts.test.ts",
     2
+   ],
+   [
+    "src/components/admin/FreightDataGapsPanel.tsx",
+    1
+   ],
+   [
+    "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+    1
+   ],
+   [
+    "src/hooks/admin/useProductDimensionGaps.ts",
+    1
+   ],
+   [
+    "src/pages/admin/AdminFreteSettingsPage.tsx",
+    1
    ],
    [
     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
@@ -597196,22 +597303,6 @@
    ],
    [
     "supabase/functions/secure-upload/index.ts",
-    1
-   ],
-   [
-    "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx",
-    1
-   ],
-   [
-    "src/components/layout/SidebarReorganized.tsx",
-    1
-   ],
-   [
-    "scripts/check-sensitive-tables-rls.mjs",
-    1
-   ],
-   [
-    "tests/scripts/check-sensitive-tables-rls.test.mjs",
     1
    ]
   ]

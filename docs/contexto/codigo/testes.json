@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2823,
+ "total": 2824,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2045
+  "unit": 2046
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 860
+   "arquivos": 861
   },
   {
    "padrao": "e2e/",
@@ -8786,6 +8786,15 @@
     "src/hooks/admin/useIntelligenceBadgeSettings.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
+   "tipo": "unit",
+   "linhas": 138,
+   "testa": [
+    "src/hooks/admin/useProductDimensionGaps.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
@@ -24710,6 +24719,7 @@
   "src/hooks/admin/useGeoBlocking.ts": 2,
   "src/hooks/admin/useIPValidation.ts": 3,
   "src/hooks/admin/useIntelligenceBadgeSettings.ts": 3,
+  "src/hooks/admin/useProductDimensionGaps.ts": 1,
   "src/hooks/admin/useProductVisualSearch.ts": 1,
   "src/hooks/assistant/useClientBrandSignals.ts": 2,
   "src/hooks/assistant/useSalesAssistantCandidates.ts": 1,
