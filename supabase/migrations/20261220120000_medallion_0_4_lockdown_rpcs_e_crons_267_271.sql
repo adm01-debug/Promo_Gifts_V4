@@ -1,14 +1,14 @@
 -- Migration: 20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271
--- Bloco 0.4 do plano Medallion (Opção A): lockdown das RPCs internas da esteira (as 7 do plano + 23 achadas em produção)
+-- Bloco 0.4 do plano Medallion (Opção A): lockdown das RPCs internas da esteira (as 7 do plano + 23 achadas em produção + 3 deprecadas abertas)
 -- e correção dos crons 253, 267 e 271.
 --
 -- Rollback: supabase/rollbacks/20261220120000_rollback.sql
 --
 -- Causa (medida em produção, somente leitura, 10/12/2026; fonte: vivo/funcoes.json do coordenador e consulta ao vivo):
---  1. 30 funções internas da esteira Bronze -> Prata -> Ouro têm EXECUTE para anon (e, pelo baseline 20261208120000,
+--  1. 33 funções internas da esteira Bronze -> Prata -> Ouro têm EXECUTE para anon (e, pelo baseline 20261208120000,
 --     também para authenticated; duas tinham ainda PUBLIC): as 7 do plano (fn_import_stock_from_spot, fn_promote_supplier,
 --     fn_promote_variants_of_parent, fn_standardize_raw, fn_standardize_variant, fn_xbz_to_silver, fn_xbz_batch_to_silver)
---     e 23 outras. Todas SECURITY INVOKER (risco menor que o do plano, mas são internas: qualquer visitante chama
+--     e 26 outras (23 listadas pelo coordenador + as deprecadas fn_process_staged_product, fn_normalize_silver_all e fn_enrich_packaging_post_promote, sem chamador). Todas SECURITY INVOKER (risco menor que o do plano, mas são internas: qualquer visitante chama
 --     /rest/v1/rpc/<nome>). Chamadores legítimos com anon/authenticated: NENHUM (src/**, supabase/functions/**, scripts,
 --     .github, crons, views, policies, defaults, outros repositórios: 0; as funções SQL que as chamam são SECURITY DEFINER
 --     [rodam como postgres] ou só são chamáveis por service_role/postgres; os 2 gatilhos INVOKER que usam
@@ -28,7 +28,7 @@
 --           44000, 'cleanup-log-weekly');
 --
 -- O que faz:
---  A. REVOKE EXECUTE de PUBLIC, anon, authenticated e GRANT EXECUTE a service_role (postgres é dono) nas 30 funções.
+--  A. REVOKE EXECUTE de PUBLIC, anon, authenticated e GRANT EXECUTE a service_role (postgres é dono) nas 33 funções.
 --     Cada uma só é tocada se a assinatura existir (to_regprocedure); senão RAISE NOTICE e segue. Não muda corpo.
 --  B. Trava de deriva de fn_cron_safe_run (md5 do pg_get_functiondef vivo) e cron.alter_job por jobname: 267 troca
 --     NULL::bigint por 9267001::bigint; 253 troca 112::bigint por 9253001::bigint (schedule e demais campos intocados).
@@ -38,7 +38,7 @@
 -- Idempotente: 2ª execução não muda nada.
 
 -- ---------------------------------------------------------------------------------------------------------------
--- A. Lockdown das 30 RPCs internas da esteira
+-- A. Lockdown das 33 RPCs internas da esteira
 -- ---------------------------------------------------------------------------------------------------------------
 DO $lockdown$
 DECLARE
@@ -74,7 +74,10 @@ DECLARE
     'public.fn_xbz_parse_price(text,text)',
     'public.fn_xbz_site_collect(integer)',
     'public.fn_xbz_site_tick(integer,integer,integer,text)',
-    'public.fn_xbz_to_silver(uuid)'
+    'public.fn_xbz_to_silver(uuid)',
+    'public.fn_enrich_packaging_post_promote(uuid,integer)',
+    'public.fn_normalize_silver_all()',
+    'public.fn_process_staged_product(uuid)'
   ];
 BEGIN
   -- As 7 do plano: fn_import_stock_from_spot, fn_promote_supplier, fn_promote_variants_of_parent, fn_standardize_raw,

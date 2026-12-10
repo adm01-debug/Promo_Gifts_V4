@@ -1,4 +1,4 @@
--- Cenário 20: lockdown das 30 RPCs internas da esteira + crons 253, 267 e 271 (Bloco 0.4, migration 20261220120000).
+-- Cenário 20: lockdown das 33 RPCs internas da esteira + crons 253, 267 e 271 (Bloco 0.4, migration 20261220120000).
 -- Roda em BEGIN ... ROLLBACK. Só chama como anon/authenticated funções que o banco JÁ recusou por ACL (nunca executa
 -- função ainda aberta): sem a migration as verificações dão FAIL (é o defeito), sem efeito colateral.
 -- Para ver o "depois" sem aplicar nada: APLICAR=".../20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql" tests/sql/esteira/run.sh <banco> 20_lockdown_rpcs_internas.sql
@@ -40,7 +40,10 @@ DECLARE
     'public.fn_xbz_parse_price(text,text)',
     'public.fn_xbz_site_collect(integer)',
     'public.fn_xbz_site_tick(integer,integer,integer,text)',
-    'public.fn_xbz_to_silver(uuid)'
+    'public.fn_xbz_to_silver(uuid)',
+    'public.fn_enrich_packaging_post_promote(uuid,integer)',
+    'public.fn_normalize_silver_all()',
+    'public.fn_process_staged_product(uuid)'
   ];
 BEGIN
   FOREACH v_sig IN ARRAY v_sigs LOOP
