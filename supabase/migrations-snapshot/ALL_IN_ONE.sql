@@ -1,6 +1,6 @@
 -- ==============================================================
 -- ALL_IN_ONE.sql — snapshot concatenado de supabase/migrations/
--- Gerado em: 2026-12-08T16:47:35.758Z
+-- Gerado em: 2026-12-08T18:03:52.470Z
 -- Total de arquivos: 3199
 -- Ordem: alfabética (mesmo critério do Supabase CLI)
 -- Uso: APENAS auditoria/leitura. NÃO aplicar direto no banco.
@@ -274536,12 +274536,16 @@ END $$;
 
 -- <<< END 20261205160000_tecnica_jato_areia_e_uvdig_papel.sql <<<
 
--- >>> BEGIN 20261205170000_fn_products_by_technique.sql >>>
--- Migration: 20261205170000_fn_products_by_technique
+-- >>> BEGIN 20261208120000_fn_products_by_technique.sql >>>
+-- Migration: 20261208120000_fn_products_by_technique
 -- Filtro "Técnicas" do catálogo: IDs de produtos que aceitam as técnicas escolhidas.
 --
--- Rollback: supabase/rollbacks/20261205170000_rollback.sql
+-- Rollback: supabase/rollbacks/20261208120000_rollback.sql
 -- (DROP FUNCTION public.fn_products_by_technique(text[]); nenhum dado é tocado.)
+--
+-- Versão original 20261205170000 (mergeada na #4467, nunca aplicada): o preflight E066 recusou
+-- por falta de pg_temp no search_path; como migration pendente não pode ser alterada (E75),
+-- vira esta versão nova com a correção (mesmo precedente da 20261112011000).
 --
 -- Causa: a seção "Técnicas" do painel de filtros estava oculta
 -- (SF-TECNICAS-DEAD-FILTER, src/components/filters/FilterPanel.tsx) porque o
@@ -274571,7 +274575,7 @@ END $$;
 -- A função só devolve IDs de produtos ativos e não apagados — o mesmo que a
 -- policy `products_authenticated_read` já entrega a qualquer usuário logado.
 -- Mesmo padrão de `fn_super_filtro_product_ids` (STABLE, SECURITY DEFINER,
--- search_path=public, EXECUTE para authenticated e service_role).
+-- search_path=public,pg_temp, EXECUTE para authenticated e service_role).
 --
 -- Autorização: EXECUTE só para `authenticated` e `service_role` (anon e PUBLIC
 -- revogados, como `fn_super_filtro_product_ids` e a correção 20261205013000) e,
@@ -274584,7 +274588,7 @@ RETURNS TABLE (product_id uuid)
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path TO 'public'
+SET search_path TO 'public', 'pg_temp'
 AS $$
   WITH entrada AS (
     SELECT DISTINCT lower(btrim(x)) AS v
@@ -274643,4 +274647,4 @@ BEGIN
 END
 $$;
 
--- <<< END 20261205170000_fn_products_by_technique.sql <<<
+-- <<< END 20261208120000_fn_products_by_technique.sql <<<
