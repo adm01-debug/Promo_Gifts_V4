@@ -733,6 +733,18 @@ export function useQuoteBuilderState() {
           return;
         }
 
+        // MOQ: bloqueia envio se algum item estiver abaixo da quantidade mínima do fornecedor.
+        const moqViolations = items.filter(
+          (item) => item.min_quantity && item.quantity < item.min_quantity,
+        );
+        if (moqViolations.length > 0 && status !== 'draft') {
+          const names = moqViolations
+            .map((i) => `${i.product_name} (mín. ${i.min_quantity})`)
+            .join('; ');
+          toast.error(`Quantidade abaixo do mínimo em: ${names}`);
+          return;
+        }
+
         // BUG-Q FIX: require validUntil for non-draft saves (empty was silently ignored)
         // BUG-015 FIX: Block sending with past validity date
         // FIX-C04: T23:59:59 local — new Date('yyyy-MM-dd') é midnight UTC (21h BRT do dia anterior) e bloqueava o envio no próprio dia.

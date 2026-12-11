@@ -57,6 +57,9 @@ export interface QuoteItem {
    * "Agrupar por categoria" no card Resumo. */
   product_category_id?: string | null;
   product_category_name?: string | null;
+  /** Runtime-only: quantidade mínima do fornecedor (B2B). Usada para validar MOQ
+   * antes do envio do orçamento; não persistida em quote_items. */
+  min_quantity?: number | null;
   /** ISO timestamp da última atualização do preço no catálogo externo (SSOT). Usado pelo badge "preço pode estar defasado". */
   price_updated_at?: string | null;
   /** Janela (em dias) configurada por produto para alertar preço defasado. Default 60. */
