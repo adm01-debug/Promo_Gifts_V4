@@ -279,3 +279,9 @@ export const AuditSuitePage = lazyWithRetry(() => import('@/components/audit/Aud
 export const CommemorativeCalendarPage = lazyWithRetry(
   () => import('@/pages/CommemorativeCalendarPage'),
 );
+
+export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUpsPage'));
+
+// ─────────────────────────────────────────────────────────────────
+// Admin (supervisor + dev)
+// ─────────────────────────────────────────────────────────────────
