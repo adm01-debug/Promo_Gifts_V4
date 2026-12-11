@@ -4331,6 +4331,17 @@
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx"
   ],
+  "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx": [
+   "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
+   "src/components/ui/alert.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx"
+  ],
   "src/components/admin/security/keys/audit/useAutoRevocations.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
@@ -4340,6 +4351,9 @@
    "src/lib/logger.ts"
   ],
   "src/components/admin/security/keys/audit/useStepUpAttempts.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/components/admin/security/keys/audit/useStepUpVerifications.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/components/admin/security/keys/diagnostics/FullOpDiagnosticsPanel.tsx": [
@@ -4603,6 +4617,7 @@
    "src/components/admin/telemetry/NavigationPatternsCard.tsx",
    "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
    "src/components/admin/telemetry/PlatformFailureCards.tsx",
+   "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
    "src/components/errors/SectionErrorBoundary.tsx",
    "src/pages/admin/telemetry/TelemetrySkeletons.tsx"
   ],
@@ -4676,6 +4691,14 @@
   ],
   "src/components/admin/telemetry/TelemetryCharts.tsx": [
    "src/components/ui/card.tsx"
+  ],
+  "src/components/admin/telemetry/VoiceCommandStatsCard.tsx": [
+   "src/components/ui/alert.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/toggle-group.tsx",
+   "src/pages/admin/telemetry/useVoiceCommandStats.ts"
   ],
   "src/components/admin/users/CreateUserDialog.tsx": [
    "src/components/admin/users/types.tsx",
@@ -13957,6 +13980,7 @@
    "src/components/admin/security/keys/audit/AutoRevocationsPanel.tsx",
    "src/components/admin/security/keys/audit/McpAuditFeed.tsx",
    "src/components/admin/security/keys/audit/StepUpAttemptsPanel.tsx",
+   "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx",
    "src/components/admin/security/keys/diagnostics/FullOpDiagnosticsPanel.tsx",
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/button.tsx",
@@ -14368,6 +14392,9 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/pages/admin/telemetry/useTelemetryData.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/pages/admin/telemetry/useVoiceCommandStats.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/pages/advanced-price-search/ResultViews.tsx": [

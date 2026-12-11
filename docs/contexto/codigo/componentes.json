@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1337,
+ "total": 1339,
  "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -5677,6 +5677,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx",
+   "exports": [
+    "StepUpVerificationsPanel"
+   ],
+   "export_default": null,
+   "linhas": 184,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useStepUpVerifications"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/admin/security/keys/diagnostics/FullOpDiagnosticsPanel.tsx",
    "exports": [
     "FullOpDiagnosticsPanel"
@@ -6275,7 +6291,7 @@
     "LiveSurfacesSection"
    ],
    "export_default": null,
-   "linhas": 107,
+   "linhas": 119,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -6436,6 +6452,22 @@
    "linhas": 253,
    "dominio": "components/admin",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
+   "exports": [
+    "VoiceCommandStatsCard"
+   ],
+   "export_default": null,
+   "linhas": 105,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useVoiceCommandStats"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -17222,7 +17254,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 31,
+   "usado_por": 33,
    "orfao": false
   },
   {
@@ -17253,7 +17285,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 516,
+   "usado_por": 517,
    "orfao": false
   },
   {
@@ -17288,7 +17320,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 690,
+   "usado_por": 692,
    "orfao": false
   },
   {
@@ -17322,7 +17354,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 380,
+   "usado_por": 382,
    "orfao": false
   },
   {
@@ -17671,7 +17703,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 287,
+   "usado_por": 288,
    "orfao": false
   },
   {
@@ -17846,7 +17878,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 95,
+   "usado_por": 96,
    "orfao": false
   },
   {
@@ -17871,7 +17903,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 151,
+   "usado_por": 152,
    "orfao": false
   },
   {
@@ -17979,7 +18011,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 218,
+   "usado_por": 220,
    "orfao": false
   },
   {
@@ -18137,7 +18169,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -18958,7 +18990,7 @@
     "AdminSegurancaChavesPage"
    ],
    "export_default": "AdminSegurancaChavesPage",
-   "linhas": 84,
+   "linhas": 86,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],

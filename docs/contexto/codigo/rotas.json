@@ -6,7 +6,7 @@
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 81,
-  "lazy": 192
+  "lazy": 193
  },
  "urls": [
   {
@@ -8717,6 +8717,7 @@
     "useState",
     "useStepUpAttempts",
     "useStepUpAuth",
+    "useStepUpVerifications",
     "useTheme",
     "useToast"
    ],
@@ -8738,6 +8739,7 @@
     "useRBAC",
     "useStepUpAttempts",
     "useStepUpAuth",
+    "useStepUpVerifications",
     "useTheme",
     "useToast"
    ],
@@ -8754,6 +8756,7 @@
    "rpcs": [
     "can_grant_mcp_full",
     "get_profile_and_roles",
+    "get_step_up_audit",
     "log_user_logout"
    ],
    "edges": [],
@@ -8768,7 +8771,7 @@
     "menu",
     "supervisor"
    ],
-   "arquivos_puxados": 88
+   "arquivos_puxados": 90
   },
   {
    "protegida": false,
@@ -9210,7 +9213,8 @@
     "useState",
     "useSyncExternalStore",
     "useTelemetryData",
-    "useTheme"
+    "useTheme",
+    "useVoiceCommandStats"
    ],
    "hooks_locais": [
     "useAppHealth",
@@ -9231,7 +9235,8 @@
     "useRegressionGuardrail",
     "useResolveProductsSelectComparison",
     "useTelemetryData",
-    "useTheme"
+    "useTheme",
+    "useVoiceCommandStats"
    ],
    "tabelas": [
     "frontend_telemetry",
@@ -9249,6 +9254,7 @@
     "get_app_health_summary",
     "get_platform_failure_metrics",
     "get_profile_and_roles",
+    "get_voice_command_stats",
     "log_user_logout",
     "lookup_request_id",
     "reset_optimization_queue"
@@ -9267,7 +9273,7 @@
     "menu",
     "region"
    ],
-   "arquivos_puxados": 106
+   "arquivos_puxados": 108
   },
   {
    "protegida": true,
@@ -40470,6 +40476,7 @@
   "Unauthorized": "src/components/access/UnauthorizedPage.tsx",
   "VariantPickerDialog": "src/components/products/VariantPickerDialog.tsx",
   "VisualSearchPage": "src/pages/tools/VisualSearchPage.tsx",
+  "VoiceCommandStatsCard": "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
   "WhatIfPanel": "src/components/inventory/risk/WhatIfPanel.tsx"
  }
 }

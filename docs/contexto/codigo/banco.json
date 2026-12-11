@@ -39642,7 +39642,7 @@
     "user_id->auth"
    ],
    "criada_em": "20250103080000_complete_schema.sql",
-   "usada_no_front": 33,
+   "usada_no_front": 34,
    "usada_em_edges": [
     "anonymize-user",
     "expert-chat",
@@ -54741,6 +54741,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_step_up_audit",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_supplier_reliability_history",
    "definida": true,
    "usada_em": 1
@@ -54772,6 +54777,11 @@
   },
   {
    "nome": "get_variants_for_commemorative_date",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "get_voice_command_stats",
    "definida": true,
    "usada_em": 1
   },

@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2836,
+ "total": 2838,
  "por_tipo": {
   "contrato": 72,
   "e2e": 680,
   "pytest": 9,
   "qa": 17,
-  "unit": 2058
+  "unit": 2060
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 873
+   "arquivos": 875
   },
   {
    "padrao": "e2e/",
@@ -5245,6 +5245,16 @@
    "casos": 11
   },
   {
+   "arquivo": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+   "tipo": "unit",
+   "linhas": 120,
+   "testa": [
+    "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx",
+    "src/components/admin/security/keys/audit/useStepUpVerifications.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.form.test.tsx",
    "tipo": "unit",
    "linhas": 191,
@@ -5334,6 +5344,16 @@
     "src/pages/admin/telemetry/usePlatformFailureMetrics.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 85,
+   "testa": [
+    "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
+    "src/pages/admin/telemetry/useVoiceCommandStats.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/components/ai/__tests__/AIMockupAssistant.test.tsx",
@@ -24506,6 +24526,8 @@
   "src/components/admin/security/AnonAccessAuditPanel.tsx": 1,
   "src/components/admin/security/AnonExposureTab.tsx": 1,
   "src/components/admin/security/BlockedAccessLogTab.tsx": 1,
+  "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx": 1,
+  "src/components/admin/security/keys/audit/useStepUpVerifications.ts": 1,
   "src/components/admin/shipping-boxes/ShippingBoxFormDialog.tsx": 1,
   "src/components/admin/shipping-boxes/ShippingBoxesManager.tsx": 2,
   "src/components/admin/shipping-boxes/shippingBoxFormSchema.ts": 1,
@@ -24515,6 +24537,7 @@
   "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx": 1,
   "src/components/admin/telemetry/PlatformFailureCards.tsx": 1,
   "src/components/admin/telemetry/TelemetryCharts.tsx": 1,
+  "src/components/admin/telemetry/VoiceCommandStatsCard.tsx": 1,
   "src/components/ai/AIMockupAssistant.tsx": 1,
   "src/components/ai/AIRecommendationsPanel.tsx": 1,
   "src/components/audit/AuditHistory.tsx": 1,
@@ -25295,6 +25318,7 @@
   "src/pages/admin/SellerDiscountLimitsAdminPage.tsx": 1,
   "src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx": 1,
   "src/pages/admin/telemetry/usePlatformFailureMetrics.ts": 1,
+  "src/pages/admin/telemetry/useVoiceCommandStats.ts": 1,
   "src/pages/auth/Auth.tsx": 3,
   "src/pages/auth/AuthBranding.tsx": 2,
   "src/pages/auth/ResetPassword.tsx": 2,

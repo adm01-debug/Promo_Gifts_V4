@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `217e849923` · branch `main` · 2026-12-11 09:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f7f87fbc8` · branch `main` · 2026-12-11 10:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5834,6 +5834,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MAX_ROWS_RENDERED` | `200` | `src/components/admin/security/BlockedAccessLogTab.tsx` |
 | `ALL_CREATORS` | `'__all__'` | `src/components/admin/security/keys/McpKeysFilters.tsx` |
 | `PAGE_SIZE` | `50` | `src/components/admin/security/keys/audit/useMcpAuditFeed.ts` |
+| `STEP_UP_VERIFICATIONS_LIMIT` | `100` | `src/components/admin/security/keys/audit/useStepUpVerifications.ts` |
 | `SHIPPING_BOX_COLUMN_FILL_FACTOR` | `0.9` | `src/components/admin/shipping-boxes/shippingBoxFormSchema.ts` |
 | `SHIPPING_BOX_CODE_MAX_LENGTH` | `6` | `src/components/admin/shipping-boxes/shippingBoxFormSchema.ts` |
 | `MIN_OUTER_CM` | `0.01` | `src/components/admin/shipping-boxes/shippingBoxFormSchema.ts` |
@@ -6044,8 +6045,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MISSING_DIMENSIONS_STATUS` | `422` | `src/hooks/mockup/mockupGeneratorModel.ts` |
 | `MOCKUP_HISTORY_PANEL_LIMIT` | `200` | `src/hooks/mockup/mockupHistoryAdapter.ts` |
 | `MAX_HISTORY_SNAPSHOTS` | `20` | `src/hooks/mockup/mockupSelectionSnapshot.ts` |
-| `MOCKUP_BUCKET` | `'mockup-assets'` | `src/hooks/mockup/useClientMockups.ts` |
-| … +488 linhas — lista completa em `context.json` | | |
+| … +489 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6837,7 +6837,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1450 linhas — lista completa em `context.json` | |
+| … +1452 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6963,7 +6963,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24990 testes em 2499 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (25010 testes em 2501 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7267,7 +7267,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/api/vercel-monitoring-tunnel.test.ts` | 20 | api/monitoring — túnel de envelopes · repassa o envelope para o endpoint derivado do DSN do próprio envelope · não é proxy aberto: DSN de host não liberado é recusado SEM fazer requisição · recusa método diferente de POST … |
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
-| … +2199 linhas — lista completa em `context.json` | | |
+| … +2201 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

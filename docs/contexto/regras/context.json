@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "217e84992305d6d49a2d42e8393a297fad780eab",
+  "sha": "9f7f87fbc874bfd9be0e36cae84720f1fab17b18",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 09:43 UTC",
-  "files_total": 11902,
-  "code_files": 9659,
-  "code_lines": 1384274
+  "generated_at": "2026-12-11 10:12 UTC",
+  "files_total": 11908,
+  "code_files": 9665,
+  "code_lines": 1384962
  },
  "version": "1.3.2",
- "facts_hash": "1ae3ca62ce1c10f1",
+ "facts_hash": "6423b1b6cde58de2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3734,
-   ".ts": 3304,
-   ".tsx": 2131,
+   ".ts": 3306,
+   ".tsx": 2135,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -163613,7 +163613,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1844,
+  "components_count": 1849,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -165014,6 +165014,10 @@
    {
     "name": "useStepUpAttempts",
     "file": "src/components/admin/security/keys/audit/useStepUpAttempts.ts"
+   },
+   {
+    "name": "useStepUpVerifications",
+    "file": "src/components/admin/security/keys/audit/useStepUpVerifications.ts"
    },
    {
     "name": "useCanGrantMcpFull",
@@ -167304,6 +167308,10 @@
     "file": "src/pages/admin/telemetry/useTelemetryData.ts"
    },
    {
+    "name": "useVoiceCommandStats",
+    "file": "src/pages/admin/telemetry/useVoiceCommandStats.ts"
+   },
+   {
     "name": "useAdvancedPriceSearch",
     "file": "src/pages/advanced-price-search/useAdvancedPriceSearch.ts"
    },
@@ -168578,8 +168586,8 @@
   },
   {
    "module": "src/components",
-   "files": 1564,
-   "lines": 303101,
+   "files": 1569,
+   "lines": 303740,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -169463,8 +169471,8 @@
   },
   {
    "module": "src/pages",
-   "files": 403,
-   "lines": 90923,
+   "files": 404,
+   "lines": 90972,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -172641,6 +172649,7 @@
      "src/components/admin/security/keys/audit/useAutoRevocations.ts",
      "src/components/admin/security/keys/audit/useMcpAuditFeed.ts",
      "src/components/admin/security/keys/audit/useStepUpAttempts.ts",
+     "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
      "src/components/admin/security/keys/useMcpKeys.ts",
      "src/components/admin/security/role-migration/RoleMigrationPanel.tsx",
      "src/components/admin/users/RoleAuditLogPanel.tsx",
@@ -176936,6 +176945,9 @@
    "get_promo_sales_ranking": [
     "src/hooks/intelligence/usePromoSalesRanking.ts"
    ],
+   "get_step_up_audit": [
+    "src/components/admin/security/keys/audit/useStepUpVerifications.ts"
+   ],
    "get_supplier_reliability_history": [
     "src/hooks/inventory/useSupplierReliabilityServer.ts"
    ],
@@ -176956,6 +176968,9 @@
    ],
    "get_variants_for_commemorative_date": [
     "supabase/functions/commemorative-dates/index.ts"
+   ],
+   "get_voice_command_stats": [
+    "src/pages/admin/telemetry/useVoiceCommandStats.ts"
    ],
    "ghost_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -186156,6 +186171,10 @@
     "msg": ";\nimport { ShieldOff, Zap, Clock, Wrench, AlertTriangle } from "
    },
    {
+    "file": "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx",
+    "msg": ";\nimport { Badge } from "
+   },
+   {
     "file": "src/components/admin/security/keys/diagnostics/FullOpDiagnosticsPanel.tsx",
     "msg": ";\nimport {\n  Loader2,\n  Stethoscope,\n  CheckCircle2,\n  XCircle,\n  MinusCircle,\n  AlertTriangle,\n  Eye,\n  EyeOff,\n} from "
    },
@@ -186290,6 +186309,10 @@
    {
     "file": "src/components/admin/telemetry/RegressionGuardrailBanner.tsx",
     "msg": "Regressão crítica de performance"
+   },
+   {
+    "file": "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
+    "msg": ";\nimport { Button } from "
    },
    {
     "file": "src/components/admin/users/PromotionDialog.tsx",
@@ -219814,6 +219837,11 @@
     "file": "src/components/admin/security/keys/audit/useMcpAuditFeed.ts",
     "name": "PAGE_SIZE",
     "value": "50"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
+    "name": "STEP_UP_VERIFICATIONS_LIMIT",
+    "value": "100"
    },
    {
     "file": "src/components/admin/shipping-boxes/shippingBoxFormSchema.ts",
@@ -255349,6 +255377,46 @@
     "name": "recarrega pelo botão Atualizar"
    },
    {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "helpers"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "parseStepUpAudit tolera entrada inválida"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "filtra por tipo de evento e por usuário"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "gera CSV com cabeçalho e escapa aspas"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "useStepUpVerifications"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "chama a RPC e enriquece com perfil"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "StepUpVerificationsPanel"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "mostra linhas"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "mostra estado vazio"
+   },
+   {
+    "file": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "name": "mostra erro com botão de nova tentativa"
+   },
+   {
     "file": "src/components/admin/shipping-boxes/__tests__/ShippingBoxFormDialog.test.tsx",
     "name": "ShippingBoxFormDialog — rolagem"
    },
@@ -255755,6 +255823,46 @@
    {
     "file": "src/components/admin/telemetry/__tests__/PlatformFailureSurfaces.test.tsx",
     "name": "a página de telemetria monta a seção"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "helpers"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "parseVoiceCommandStats tolera nulo e lixo"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "voicePct arredonda e evita divisão por zero"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "useVoiceCommandStats"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "chama a RPC com a janela escolhida"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "VoiceCommandStatsCard"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "mostra skeleton enquanto carrega"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "mostra totais e percentuais"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "mostra vazio"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "name": "mostra erro com retry"
    },
    {
     "file": "src/components/ai/__tests__/AIMockupAssistant.test.tsx",
@@ -489081,6 +489189,17 @@
    ],
    "doc": "Painel de auditoria de tentativas FULL bloqueadas por step-up. Mostra eventos `*_denied` com reason=step_up_required|step_up_invalid, com filtros por usuário e chave."
   },
+  "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx": {
+   "path": "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx",
+   "lines": 184,
+   "exports": [
+    "function StepUpVerificationsPanel"
+   ],
+   "errors": [
+    ";\nimport { Badge } from "
+   ],
+   "doc": "Verificações step-up concluídas e falhas (fonte: step_up_audit_log via RPC get_step_up_audit). Fica ao lado de \"Tentativas FULL bloqueadas\"."
+  },
   "src/components/admin/security/keys/audit/useAutoRevocations.ts": {
    "path": "src/components/admin/security/keys/audit/useAutoRevocations.ts",
    "lines": 83,
@@ -489249,6 +489368,62 @@
    ],
    "pagination": [
     "200"
+   ]
+  },
+  "src/components/admin/security/keys/audit/useStepUpVerifications.ts": {
+   "path": "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
+   "lines": 133,
+   "exports": [
+    "interface StepUpVerificationRow",
+    "interface StepUpVerificationFilters",
+    "const STEP_UP_VERIFICATIONS_LIMIT",
+    "function parseStepUpAudit",
+    "function filterStepUpVerifications",
+    "function stepUpVerificationsToCsv",
+    "function useStepUpVerifications"
+   ],
+   "tables": [
+    {
+     "table": "profiles",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "profiles": [
+     "email",
+     "full_name",
+     "user_id"
+    ]
+   },
+   "rpc": [
+    "get_step_up_audit"
+   ],
+   "params": [
+    {
+     "name": "STEP_UP_VERIFICATIONS_LIMIT",
+     "value": "100"
+    }
+   ],
+   "doc": "Verificações step-up (concluídas e falhas) lidas de `step_up_audit_log` via RPC `get_step_up_audit` (SECURITY INVOKER: a RLS limita a dev ou ao próprio usuário). Complementa `useStepUpAttempts`, que lê só as negações FULL de `admin_audit_log`.",
+   "hooks": [
+    "useStepUpVerifications"
+   ]
+  },
+  "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx": {
+   "path": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+   "lines": 120,
+   "is_test": true,
+   "tests": [
+    "helpers",
+    "parseStepUpAudit tolera entrada inválida",
+    "filtra por tipo de evento e por usuário",
+    "gera CSV com cabeçalho e escapa aspas",
+    "useStepUpVerifications",
+    "chama a RPC e enriquece com perfil",
+    "StepUpVerificationsPanel",
+    "mostra linhas",
+    "mostra estado vazio",
+    "mostra erro com botão de nova tentativa"
    ]
   },
   "src/components/admin/security/keys/diagnostics/FullOpDiagnosticsPanel.tsx": {
@@ -489966,7 +490141,7 @@
   },
   "src/components/admin/telemetry/LiveSurfacesSection.tsx": {
    "path": "src/components/admin/telemetry/LiveSurfacesSection.tsx",
-   "lines": 107,
+   "lines": 119,
    "exports": [
     "function LiveSurfacesSection"
    ],
@@ -490132,6 +490307,16 @@
     "'7d': 6 * 60 * 60 * 1000,"
    ]
   },
+  "src/components/admin/telemetry/VoiceCommandStatsCard.tsx": {
+   "path": "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
+   "lines": 105,
+   "exports": [
+    "function VoiceCommandStatsCard"
+   ],
+   "errors": [
+    ";\nimport { Button } from "
+   ]
+  },
   "src/components/admin/telemetry/__tests__/BridgeAlertsCard.test.tsx": {
    "path": "src/components/admin/telemetry/__tests__/BridgeAlertsCard.test.tsx",
    "lines": 98,
@@ -490186,6 +490371,23 @@
     "o banner acusa a quebra e diz o motivo que o hook devolveu",
     "a LiveSurfacesSection monta os dois — é o que faltava antes do resgate",
     "a página de telemetria monta a seção"
+   ]
+  },
+  "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx": {
+   "path": "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+   "lines": 85,
+   "is_test": true,
+   "tests": [
+    "helpers",
+    "parseVoiceCommandStats tolera nulo e lixo",
+    "voicePct arredonda e evita divisão por zero",
+    "useVoiceCommandStats",
+    "chama a RPC com a janela escolhida",
+    "VoiceCommandStatsCard",
+    "mostra skeleton enquanto carrega",
+    "mostra totais e percentuais",
+    "mostra vazio",
+    "mostra erro com retry"
    ]
   },
   "src/components/admin/users/CreateUserDialog.tsx": {
@@ -541206,7 +541408,7 @@
   },
   "src/pages/admin/AdminSegurancaChavesPage.tsx": {
    "path": "src/pages/admin/AdminSegurancaChavesPage.tsx",
-   "lines": 84,
+   "lines": 86,
    "exports": [
     "function AdminSegurancaChavesPage"
    ]
@@ -542747,6 +542949,23 @@
    ],
    "pagination": [
     "500"
+   ]
+  },
+  "src/pages/admin/telemetry/useVoiceCommandStats.ts": {
+   "path": "src/pages/admin/telemetry/useVoiceCommandStats.ts",
+   "lines": 47,
+   "exports": [
+    "type VoiceStatsWindow",
+    "interface VoiceCommandStats",
+    "function parseVoiceCommandStats",
+    "function voicePct",
+    "function useVoiceCommandStats"
+   ],
+   "rpc": [
+    "get_voice_command_stats"
+   ],
+   "hooks": [
+    "useVoiceCommandStats"
    ]
   },
   "src/pages/advanced-price-search/ResultViews.tsx": {
@@ -609248,10 +609467,28 @@
   }
  },
  "git": {
-  "sha": "217e84992305d6d49a2d42e8393a297fad780eab",
+  "sha": "9f7f87fbc874bfd9be0e36cae84720f1fab17b18",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9f7f87f",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(catalogo-admin): resgate do trabalho órfão da PR #4740 (#4953)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx",
+     "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+     "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
+     "src/components/admin/telemetry/LiveSurfacesSection.tsx",
+     "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
+     "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+     "src/pages/admin/AdminSegurancaChavesPage.tsx",
+     "src/pages/admin/telemetry/useVoiceCommandStats.ts"
+    ]
+   },
    {
     "sha": "217e849",
     "date": "2026-12-11",
@@ -609656,33 +609893,6 @@
      "analise-prs/dossies/pr-4596.md",
      "analise-prs/progresso-onda1a.json"
     ]
-   },
-   {
-    "sha": "5348f3d",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(analise-prs): triagem da onda 1c (PRs #4750-#4854)",
-    "files": [
-     "analise-prs/RELATORIO_ONDA1C.md",
-     "analise-prs/baseline/main-onda1c.json",
-     "analise-prs/dossies/pr-4751.md",
-     "analise-prs/dossies/pr-4752.md",
-     "analise-prs/dossies/pr-4775.md",
-     "analise-prs/dossies/pr-4777.md",
-     "analise-prs/dossies/pr-4780.md",
-     "analise-prs/dossies/pr-4786.md",
-     "analise-prs/dossies/pr-4798.md",
-     "analise-prs/dossies/pr-4803.md",
-     "analise-prs/dossies/pr-4828.md",
-     "analise-prs/dossies/pr-4829.md",
-     "analise-prs/dossies/pr-4836.md",
-     "analise-prs/dossies/pr-4842.md",
-     "analise-prs/dossies/pr-4844.md",
-     "analise-prs/dossies/pr-4846.md",
-     "analise-prs/dossies/pr-4847.md",
-     "analise-prs/dossies/pr-4848.md",
-     "analise-prs/progresso-onda1c.json"
-    ]
    }
   ],
   "hot_files": [
@@ -609692,11 +609902,15 @@
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    5
+    6
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    4
+    5
+   ],
+   [
+    "src/components/admin/telemetry/LiveSurfacesSection.tsx",
+    2
    ],
    [
     "supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql",
@@ -609719,8 +609933,32 @@
     2
    ],
    [
-    "analise-prs/dossies/pr-4751.md",
-    2
+    "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx",
+    1
+   ],
+   [
+    "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    1
+   ],
+   [
+    "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
+    1
+   ],
+   [
+    "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
+    1
+   ],
+   [
+    "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/AdminSegurancaChavesPage.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/telemetry/useVoiceCommandStats.ts",
+    1
    ],
    [
     "src/components/admin/categories-manager/CategoriesManager.tsx",
@@ -609736,34 +609974,6 @@
    ],
    [
     "src/components/collections/B2bCollectionFormDialog.tsx",
-    1
-   ],
-   [
-    "src/components/collections/B2bCollectionsTab.tsx",
-    1
-   ],
-   [
-    "src/components/collections/__tests__/B2bCollectionsTab.test.tsx",
-    1
-   ],
-   [
-    "src/components/layout/SidebarReorganized.tsx",
-    1
-   ],
-   [
-    "src/components/layout/sidebar/useNavShortcuts.ts",
-    1
-   ],
-   [
-    "src/components/products/ProductCatalogInfoBlock.tsx",
-    1
-   ],
-   [
-    "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/admin/useCommemorativeDateCuration.ts",
     1
    ]
   ]

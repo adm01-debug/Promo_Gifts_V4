@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "217e84992305d6d49a2d42e8393a297fad780eab",
+  "commit": "9f7f87fbc874bfd9be0e36cae84720f1fab17b18",
   "branch": "main",
-  "data_commit": "2026-12-11T06:41:17-03:00",
+  "data_commit": "2026-12-11T10:10:50Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9f7f87f",
+    "data": "2026-12-11",
+    "assunto": "feat(catalogo-admin): resgate do trabalho órfão da PR #4740 (#4953)"
+   },
    {
     "sha": "217e849",
     "data": "2026-12-11",
@@ -126,18 +131,13 @@
     "sha": "4597abf",
     "data": "2026-12-10",
     "assunto": "chore(analise-prs): fecha relatorio da onda 2 (supersede PRs #4424-4615/#4750-4854) (#4878)"
-   },
-   {
-    "sha": "ac793da",
-    "data": "2026-12-10",
-    "assunto": "test: preserva o teste do banner de validade da #4519 (#4869)"
    }
   ],
-  "arquivos_mudados_7d": 587,
+  "arquivos_mudados_7d": 588,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 419
+    "mudancas": 425
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -164,11 +164,11 @@
     "mudancas": 105
    },
    {
-    "pasta": "src/components/inventory",
-    "mudancas": 100
+    "pasta": "src/pages/admin",
+    "mudancas": 101
    },
    {
-    "pasta": "src/pages/admin",
+    "pasta": "src/components/inventory",
     "mudancas": 99
    },
    {
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "package.json",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11970,
-  "arquivos_codigo": 5927,
-  "linhas_codigo": 1117280,
+  "arquivos_total": 11976,
+  "arquivos_codigo": 5933,
+  "linhas_codigo": 1117968,
   "rotas": 148,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 81,
   "modulos": 176,
-  "componentes": 1337,
-  "hooks": 683,
+  "componentes": 1339,
+  "hooks": 685,
   "edge_functions": 112,
   "tabelas": 578,
   "migrations": 3250,
   "cron_jobs": 128,
-  "testes": 2836,
+  "testes": 2838,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1705
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1564,
-   "linhas": 303102
+   "arquivos": 1569,
+   "linhas": 303741
   },
   "src/config": {
    "arquivos": 1,
@@ -2023,8 +2023,8 @@
    "linhas": 63
   },
   "src/pages": {
-   "arquivos": 403,
-   "linhas": 90923
+   "arquivos": 404,
+   "linhas": 90972
   },
   "src/routes": {
    "arquivos": 16,

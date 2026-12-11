@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 683,
+ "total": 685,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -5283,6 +5283,28 @@
     "src/components/admin/security/keys/audit/StepUpAttemptsPanel.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
+   "hooks_exportados": [
+    "useStepUpVerifications"
+   ],
+   "linhas": 133,
+   "dominio": "components/admin",
+   "tabelas": [
+    "profiles"
+   ],
+   "rpcs": [
+    "get_step_up_audit"
+   ],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/admin/security/keys/useCanGrantMcpFull.ts",
@@ -15461,6 +15483,26 @@
     "src/pages/admin/telemetry/exportHelpers.ts"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/pages/admin/telemetry/useVoiceCommandStats.ts",
+   "hooks_exportados": [
+    "useVoiceCommandStats"
+   ],
+   "linhas": 47,
+   "dominio": "pages/admin",
+   "tabelas": [],
+   "rpcs": [
+    "get_voice_command_stats"
+   ],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/telemetry/VoiceCommandStatsCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/pages/advanced-price-search/useAdvancedPriceSearch.ts",
