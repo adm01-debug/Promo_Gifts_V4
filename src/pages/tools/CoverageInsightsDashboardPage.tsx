@@ -12,18 +12,6 @@ type Dataset = {
   snapshots: CoverageSnapshot[];
 };
 
-const seedData: CoverageSnapshot[] = [
-  { date: '2026-05-18', module: 'catalog', route: '/produtos', coverage: 86 },
-  { date: '2026-05-19', module: 'catalog', route: '/produtos', coverage: 84 },
-  { date: '2026-05-20', module: 'catalog', route: '/produtos', coverage: 81 },
-  { date: '2026-05-18', module: 'quotes', route: '/orcamentos', coverage: 78 },
-  { date: '2026-05-19', module: 'quotes', route: '/orcamentos', coverage: 74 },
-  { date: '2026-05-20', module: 'quotes', route: '/orcamentos', coverage: 69 },
-  { date: '2026-05-18', module: 'mockup', route: '/mockup-generator', coverage: 73 },
-  { date: '2026-05-19', module: 'mockup', route: '/mockup-generator', coverage: 76 },
-  { date: '2026-05-20', module: 'mockup', route: '/mockup-generator', coverage: 80 },
-];
-
 const parseDataset = (text: string): CoverageSnapshot[] => {
   const parsed = JSON.parse(text) as Dataset;
   if (!Array.isArray(parsed?.snapshots)) return [];
@@ -40,7 +28,7 @@ const getTrend = (values: number[]) => {
 
 export default function CoverageInsightsDashboardPage() {
   const [threshold, setThreshold] = useState(75);
-  // Inicia vazio — os dados de maio/2026 (seedData) eram fictícios e não devem
+  // Inicia vazio — os dados de maio/2026 que ficavam aqui eram fictícios e não devem
   // ser exibidos como reais. Use o botão "Importar JSON" para carregar dados reais
   // exportados pelo pipeline de CI (formato: { snapshots: [...] }).
   const [snapshots, setSnapshots] = useState<CoverageSnapshot[]>([]);
@@ -153,7 +141,8 @@ export default function CoverageInsightsDashboardPage() {
               {grouped.length === 0 && (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
-                    Nenhum dado carregado. Use o botão "Importar JSON" acima para carregar o relatório de cobertura gerado pelo CI.
+                    Nenhum dado carregado. Use o botão "Importar JSON" acima para carregar o
+                    relatório de cobertura gerado pelo CI.
                   </td>
                 </tr>
               )}

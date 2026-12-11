@@ -410,8 +410,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'RPCs STABLE sem argumento obrigatório; cada uma aplica o próprio guard (is_dev/is_admin_or_above) ou lê só catálogo',
     category: 'ops',
     notes:
-      'relatórios que o banco já calculava sem tela (src/lib/diagnostics/registry.ts); somente leitura, nenhuma RPC nova.',  },
-  {
+      'relatórios que o banco já calculava sem tela (src/lib/diagnostics/registry.ts); somente leitura, nenhuma RPC nova.',
   },
   {
     path: '/admin/dados-backend',
@@ -425,7 +424,8 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes:
       'viewer somente leitura de tabelas de apoio sem tela própria (src/lib/backend-data/groups); nenhuma RPC nova.',
   },
-  {    path: '/admin/embalagens',
+  {
+    path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',
     role: 'admin',

@@ -36,14 +36,27 @@ export function generateValidCnpj(seed: number): string {
 }
 
 export type MutationKind =
-  'break-dv' | 'duplicate-digit' | 'emoji' | 'inject-letter' | 'nbsp' | 'noop' | 'rtl' | 'truncate' | 'whitespace' | 'zero-width';
+  | 'break-dv'
+  | 'duplicate-digit'
+  | 'emoji'
+  | 'inject-letter'
+  | 'nbsp'
+  | 'noop'
+  | 'rtl'
+  | 'truncate'
+  | 'whitespace'
+  | 'zero-width';
 
 const ZWJ = '\u200D';
 const ZWSP = '\u200B';
 const NBSP = '\u00A0';
 const RTL = '\u202E';
 
-export function mutate(cnpj: string, kind: MutationKind, rand: () => number): { value: string; expectValid: boolean } {
+export function mutate(
+  cnpj: string,
+  kind: MutationKind,
+  _rand: () => number,
+): { value: string; expectValid: boolean } {
   const digits = cnpj.replace(/\D/g, '');
   switch (kind) {
     case 'inject-letter': {
