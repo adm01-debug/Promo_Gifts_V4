@@ -333,6 +333,14 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja sessões de login ativas e revogue o acesso de um usuário.',
       },
       {
+        icon: Stethoscope,
+        label: 'Diagnósticos',
+        href: '/admin/diagnosticos',
+        devOnly: true,
+        tooltip:
+          'Veja os relatórios de saúde que o banco já calcula: catálogo, infraestrutura e permissões.',
+      },
+      {
         icon: Plug,
         label: 'Conexões',
         href: '/admin/conexoes',

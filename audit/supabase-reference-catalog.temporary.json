@@ -1151,6 +1151,14 @@
       "occurrences": 3,
       "stage": 103,
       "reason": "Viewer somente leitura da Central de dados do backend (/admin/dados-backend). O nome da tabela nunca vem do usuario: so pode ser um dos registros literais de src/lib/backend-data/groups/*.ts, todos conferidos em pg_catalog em 07/12/2026 (151 relacoes: 128 tabelas com relrowsecurity=true e 23 views com security_invoker=true, todas existentes e com SELECT para authenticated). As 3 ocorrencias sao: sonda de colunas, teste de coluna pesquisavel e leitura paginada. Nova ocorrencia neste arquivo exige revisao de contrato."
+    },
+    {
+      "kind": "rpc",
+      "file": "src/hooks/admin/useBackendDiagnostic.ts",
+      "receiver": "untypedRpc",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "Painel /admin/diagnosticos: o nome da funcao nunca vem do usuario, so pode ser um dos 30 literais de src/lib/diagnostics/registry.ts. Todas conferidas em pg_proc em 07/12/2026: existem, nao tem argumento obrigatorio e tem EXECUTE para authenticated; nenhuma escreve (as STABLE por definicao do Postgres, as VOLATILE com o corpo lido, sem INSERT/UPDATE/DELETE/REFRESH) e todas foram executadas em producao com role authenticated sem erro. Nova ocorrencia neste arquivo exige revisao de contrato."
     }
   ]
 }

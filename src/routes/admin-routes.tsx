@@ -12,6 +12,7 @@ import {
   AdminDescontinuadosPage,
   AdminDadosBackendPage,
   AdminDesignTokensPage,
+  AdminDiagnosticosPage,
   AdminExternalDbPage,
   AdminFreteSettingsPage,
   AdminInfraOpsPage,
@@ -141,6 +142,7 @@ export const adminRoutes = (
       <Route path="/admin/validade-precos" element={<PriceFreshnessSettingsPage />} />
       <Route path="/admin/badges-inteligencia" element={<IntelligenceBadgeSettingsPage />} />
       <Route path="/admin/telemetria" element={<AdminTelemetriaPage />} />
+      <Route path="/admin/diagnosticos" element={<AdminDiagnosticosPage />} />
       <Route path="/admin/ema-health" element={<EmaHealthPage />} />
       <Route path="/admin/v4-callbacks" element={<AdminV4CallbacksPage />} />
 
