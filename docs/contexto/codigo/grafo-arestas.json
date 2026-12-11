@@ -8539,11 +8539,13 @@
   "src/components/pdf/ProposalHtmlTemplate.tsx": [
    "src/components/pdf/ProposalSections.tsx",
    "src/components/pdf/proposal/ProposalFreightVolumes.tsx",
-   "src/lib/freight/index.ts"
+   "src/lib/freight/index.ts",
+   "src/lib/quotes/issuerCompany.ts"
   ],
   "src/components/pdf/ProposalSections.tsx": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",
    "src/components/pdf/ProposalStyles.ts",
+   "src/components/pdf/proposal/ProposalIssuerLine.tsx",
    "src/lib/pdf/totalsColorScheme.ts",
    "src/lib/quotes/personalizationSummary.ts",
    "src/utils/image-utils.ts",
@@ -8568,7 +8570,8 @@
   ],
   "src/components/pdf/proposal/ProposalFooter.tsx": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",
-   "src/components/pdf/ProposalStyles.ts"
+   "src/components/pdf/ProposalStyles.ts",
+   "src/components/pdf/proposal/ProposalIssuerLine.tsx"
   ],
   "src/components/pdf/proposal/ProposalFreightVolumes.tsx": [
    "src/lib/freight/index.ts"
@@ -8576,6 +8579,11 @@
   "src/components/pdf/proposal/ProposalHeader.tsx": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",
    "src/components/pdf/proposal/LogoWithTransparentBg.tsx"
+  ],
+  "src/components/pdf/proposal/ProposalIssuerLine.tsx": [
+   "src/components/pdf/ProposalHtmlTemplate.tsx",
+   "src/components/pdf/ProposalStyles.ts",
+   "src/lib/quotes/issuerCompany.ts"
   ],
   "src/components/pdf/proposal/ProposalNotes.tsx": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",
@@ -9920,6 +9928,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/quotes/QuoteClientInfo.tsx": [
+   "src/components/quotes/QuoteIssuerCompanySelect.tsx",
    "src/components/quotes/SectionEyebrow.tsx",
    "src/components/quotes/quote-view-typography.ts"
   ],
@@ -9967,6 +9976,12 @@
    "src/components/ui/timeline.tsx",
    "src/hooks/quotes/index.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/quotes/QuoteIssuerCompanySelect.tsx": [
+   "src/components/quotes/SectionEyebrow.tsx",
+   "src/components/quotes/quote-view-typography.ts",
+   "src/components/ui/select.tsx",
+   "src/lib/quotes/issuerCompany.ts"
   ],
   "src/components/quotes/QuoteItemDetailSheet.tsx": [
    "src/components/quotes/EngravingBadge.tsx",
@@ -13172,6 +13187,11 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts"
+  ],
+  "src/hooks/quotes/useQuoteIssuerCompany.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts",
+   "src/lib/quotes/issuerCompany.ts"
   ],
   "src/hooks/quotes/useQuoteItemCounts.ts": [
    "src/integrations/supabase/client.ts",
@@ -16958,6 +16978,7 @@
    "src/contexts/AuthContext.tsx",
    "src/hooks/quotes/index.ts",
    "src/hooks/quotes/quoteMarkup.ts",
+   "src/hooks/quotes/useQuoteIssuerCompany.ts",
    "src/lib/crm-db.ts",
    "src/lib/freight/index.ts",
    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",

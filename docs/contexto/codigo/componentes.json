@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1423,
+ "total": 1425,
  "orfaos": 137,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -13918,7 +13918,7 @@
     "ProposalFooter"
    ],
    "export_default": null,
-   "linhas": 67,
+   "linhas": 64,
    "dominio": "components/pdf",
    "hooks_locais": [],
    "tabelas": [],
@@ -13952,6 +13952,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/pdf/proposal/ProposalIssuerLine.tsx",
+   "exports": [
+    "ProposalIssuerLine"
+   ],
+   "export_default": null,
+   "linhas": 39,
+   "dominio": "components/pdf",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -14019,12 +14033,12 @@
     "ProposalTemplateData"
    ],
    "export_default": null,
-   "linhas": 178,
+   "linhas": 181,
    "dominio": "components/pdf",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 20,
+   "usado_por": 21,
    "orfao": false
   },
   {
@@ -14039,7 +14053,7 @@
     "TotalsSection"
    ],
    "export_default": null,
-   "linhas": 605,
+   "linhas": 606,
    "dominio": "components/pdf",
    "hooks_locais": [],
    "tabelas": [],
@@ -16455,7 +16469,7 @@
     "QuoteClientInfo"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 102,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -16570,6 +16584,21 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/QuoteIssuerCompanySelect.tsx",
+   "exports": [
+    "QuoteIssuerCompanySelect",
+    "QuoteIssuerCompanySelectProps"
+   ],
+   "export_default": null,
+   "linhas": 76,
+   "dominio": "components/quotes",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -16952,7 +16981,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -19008,7 +19037,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 168,
+   "usado_por": 169,
    "orfao": false
   },
   {
@@ -22783,7 +22812,7 @@
     "QuoteViewPage"
    ],
    "export_default": "QuoteViewPage",
-   "linhas": 617,
+   "linhas": 618,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useDiscountApproval",

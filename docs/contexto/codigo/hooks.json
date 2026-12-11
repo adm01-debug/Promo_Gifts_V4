@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 758,
+ "total": 759,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -14893,6 +14893,32 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/quotes/useQuoteIssuerCompany.ts",
+   "hooks_exportados": [
+    "useQuoteIssuerCompany"
+   ],
+   "linhas": 95,
+   "dominio": "hooks/quotes",
+   "tabelas": [
+    "issuer_companies",
+    "quotes"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect",
+    "useMemo",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/quotes/quote-view/useQuoteViewData.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/quotes/useQuoteItemCounts.ts",
    "hooks_exportados": [
     "useQuoteItemCounts"
@@ -17742,7 +17768,7 @@
    "hooks_exportados": [
     "useQuoteViewData"
    ],
-   "linhas": 386,
+   "linhas": 391,
    "dominio": "pages/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -17752,6 +17778,7 @@
     "useCallback",
     "useEffect",
     "useMemo",
+    "useQuoteIssuerCompany",
     "useQuotes",
     "useRef",
     "useState"

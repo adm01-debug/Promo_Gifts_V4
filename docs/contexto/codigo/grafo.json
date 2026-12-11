@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3310,
- "arestas": 13048,
+ "nos": 3314,
+ "arestas": 13063,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 548
+   "importado_por": 549
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 345
+   "importado_por": 346
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -46,7 +46,7 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 174
+   "importado_por": 175
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -252,6 +252,14 @@
    {
     "tamanho": 3,
     "arquivos": [
+     "src/components/pdf/ProposalHtmlTemplate.tsx",
+     "src/components/pdf/ProposalSections.tsx",
+     "src/components/pdf/proposal/ProposalIssuerLine.tsx"
+    ]
+   },
+   {
+    "tamanho": 3,
+    "arquivos": [
      "src/contexts/OnboardingContext.tsx",
      "src/hooks/ui/index.ts",
      "src/hooks/ui/useGlobalShortcuts.ts"
@@ -292,13 +300,6 @@
     "arquivos": [
      "src/components/mockup/AreaCard.tsx",
      "src/components/mockup/MultiAreaManager.tsx"
-    ]
-   },
-   {
-    "tamanho": 2,
-    "arquivos": [
-     "src/components/pdf/ProposalHtmlTemplate.tsx",
-     "src/components/pdf/ProposalSections.tsx"
     ]
    },
    {

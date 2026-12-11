@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 2966,
+ "total": 2970,
  "por_tipo": {
   "contrato": 73,
   "e2e": 680,
   "pytest": 10,
   "qa": 17,
-  "unit": 2186
+  "unit": 2190
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 997
+   "arquivos": 1001
   },
   {
    "padrao": "e2e/",
@@ -7513,6 +7513,17 @@
    "casos": 1
   },
   {
+   "arquivo": "src/components/pdf/proposal/__tests__/ProposalFooter.issuer.test.tsx",
+   "tipo": "unit",
+   "linhas": 50,
+   "testa": [
+    "src/components/pdf/ProposalHtmlTemplate.tsx",
+    "src/components/pdf/ProposalSections.tsx",
+    "src/components/pdf/proposal/ProposalFooter.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/components/pdf/proposal/__tests__/ProposalProductTable.adversarial.test.tsx",
    "tipo": "unit",
    "linhas": 190,
@@ -8403,6 +8414,15 @@
     "src/components/quotes/QuoteConvertToOrderButton.tsx"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/components/quotes/__tests__/QuoteIssuerCompanySelect.test.tsx",
+   "tipo": "unit",
+   "linhas": 43,
+   "testa": [
+    "src/components/quotes/QuoteIssuerCompanySelect.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/quotes/__tests__/QuoteItemMockups.test.tsx",
@@ -10778,6 +10798,15 @@
    "casos": 17
   },
   {
+   "arquivo": "src/hooks/quotes/__tests__/useQuoteIssuerCompany.test.ts",
+   "tipo": "unit",
+   "linhas": 105,
+   "testa": [
+    "src/hooks/quotes/useQuoteIssuerCompany.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/hooks/quotes/__tests__/useQuoteItems.test.ts",
    "tipo": "unit",
    "linhas": 319,
@@ -12459,6 +12488,15 @@
     "src/lib/quotes/exportDiscountAuditPdf.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/lib/quotes/__tests__/issuerCompany.test.ts",
+   "tipo": "unit",
+   "linhas": 60,
+   "testa": [
+    "src/lib/quotes/issuerCompany.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/lib/quotes/__tests__/markup-divergence.test.ts",
@@ -25959,12 +25997,12 @@
   "src/components/novelties/ExpiringNoveltiesWidget.tsx": 1,
   "src/components/novelties/NoveltyCards.tsx": 7,
   "src/components/novelties/NoveltyProductGrid.tsx": 3,
-  "src/components/pdf/ProposalHtmlTemplate.tsx": 14,
-  "src/components/pdf/ProposalSections.tsx": 3,
+  "src/components/pdf/ProposalHtmlTemplate.tsx": 15,
+  "src/components/pdf/ProposalSections.tsx": 4,
   "src/components/pdf/ProposalStyles.ts": 4,
   "src/components/pdf/PropostaComercialTailwind.tsx": 1,
   "src/components/pdf/proposal/ProposalClientBar.tsx": 2,
-  "src/components/pdf/proposal/ProposalFooter.tsx": 1,
+  "src/components/pdf/proposal/ProposalFooter.tsx": 2,
   "src/components/pdf/proposal/ProposalFreightVolumes.tsx": 1,
   "src/components/pdf/proposal/ProposalHeader.tsx": 2,
   "src/components/pdf/proposal/ProposalNotes.tsx": 1,
@@ -26034,6 +26072,7 @@
   "src/components/quotes/QuoteCommentsSection.tsx": 2,
   "src/components/quotes/QuoteConvertToOrderButton.tsx": 1,
   "src/components/quotes/QuoteDraftRecovery.tsx": 1,
+  "src/components/quotes/QuoteIssuerCompanySelect.tsx": 1,
   "src/components/quotes/QuoteItemMockups.tsx": 1,
   "src/components/quotes/QuoteItemsList.tsx": 1,
   "src/components/quotes/QuoteListCellRenderer.tsx": 2,
@@ -26336,6 +26375,7 @@
   "src/hooks/quotes/useQuoteConcurrencyGuard.ts": 1,
   "src/hooks/quotes/useQuoteFunnel.ts": 1,
   "src/hooks/quotes/useQuoteHistory.ts": 1,
+  "src/hooks/quotes/useQuoteIssuerCompany.ts": 1,
   "src/hooks/quotes/useQuoteItems.ts": 5,
   "src/hooks/quotes/useQuoteLifecycle.ts": 1,
   "src/hooks/quotes/useQuoteTemplates.ts": 8,
@@ -26569,6 +26609,7 @@
   "src/lib/quotes/discount-validation-messages.ts": 1,
   "src/lib/quotes/expiration.ts": 1,
   "src/lib/quotes/exportDiscountAuditPdf.ts": 1,
+  "src/lib/quotes/issuerCompany.ts": 1,
   "src/lib/quotes/personalizationSummary.ts": 2,
   "src/lib/quotes/quote-lifecycle-errors.ts": 1,
   "src/lib/quotes/quoteDraftRecovery.ts": 2,

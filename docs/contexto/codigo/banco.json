@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3295,
+ "migrations": 3296,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -2210,6 +2210,13 @@
    "quando": "before",
    "evento": "update",
    "tabela": "ip_whitelist",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_issuer_companies_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "issuer_companies",
    "funcao": "update_updated_at_column"
   },
   {
@@ -21855,6 +21862,97 @@
    "triggers": [
     "trg_ip_whitelist_updated_at",
     "update_ip_whitelist_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "issuer_companies": {
+   "colunas": {
+    "archived_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "cnpj": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "legal_name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sort_order": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "trade_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "issuer_companies_admin_insert",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "issuer_companies_admin_update",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "issuer_companies_auth_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261218190000_dd133_empresa_emissora_proposta.sql",
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_issuer_companies_updated_at"
    ],
    "sem_rls": false,
    "nao_usada": false
@@ -43197,6 +43295,13 @@
      "default": "true",
      "ref": null
     },
+    "issuer_company_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "issuer_companies"
+    },
     "last_sent_at": {
      "tipo": "timestamptz",
      "nn": false,
@@ -43527,6 +43632,11 @@
      "unico": false
     },
     {
+     "nome": "idx_quotes_issuer_company_id",
+     "colunas": "issuer_company_id",
+     "unico": false
+    },
+    {
      "nome": "idx_quotes_number",
      "colunas": "quote_number",
      "unico": false
@@ -43629,13 +43739,14 @@
     "client_id->companies",
     "created_by->auth",
     "created_by->profiles",
+    "issuer_company_id->issuer_companies",
     "organization_id->organizations",
     "parent_quote_id->quotes",
     "seller_id->auth",
     "seller_id->profiles"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
-   "usada_no_front": 30,
+   "usada_no_front": 31,
    "usada_em_edges": [
     "crm-callback-reprocess",
     "crm-db-bridge",

@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 411,
+ "total": 412,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 322,
+  "lib": 323,
   "python": 9,
   "services": 21,
   "stores": 9,
@@ -697,7 +697,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 494,
+   "usado_por": 495,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -934,7 +934,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 65837,
+   "linhas": 65880,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6470,7 +6470,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 330,
+   "usado_por": 331,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -8305,6 +8305,36 @@
    "usado_por": 1,
    "usado_por_modulos": [
     "components/admin"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/quotes/issuerCompany.ts",
+   "camada": "lib",
+   "exports": [
+    "IssuerCompanyRow",
+    "ProposalIssuer",
+    "formatIssuerCnpj",
+    "issuerFooterText",
+    "normalizeIssuerCnpj",
+    "toProposalIssuer"
+   ],
+   "export_default": null,
+   "linhas": 57,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 4,
+   "usado_por_modulos": [
+    "components/pdf",
+    "components/quotes",
+    "hooks/quotes"
    ],
    "coberto_por_testes": 1,
    "orfao": false

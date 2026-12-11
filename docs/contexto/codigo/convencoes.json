@@ -8,23 +8,23 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1088)",
+   "src/components (1090)",
    "src/pages (216)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (412)",
+   "src/hooks (413)",
    "recovery/src-legacy (196)",
    "src/components (89)"
   ],
   "servicos_logica": [
-   "src/lib (322)",
+   "src/lib (323)",
    "src/utils (35)",
    "src/services (21)"
   ],
   "testes": [
    "tests/ (1118)",
-   "co-localizado (__tests__) (997)",
+   "co-localizado (__tests__) (1001)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1423)"
+  ".tsx (1425)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(resgate): trabalho órfão da PR #4841 (#4974)",
+   "chore(ledger): registra o merge semantico do resgate da PR #4875 (#4976)",
    "fix(build): destrava a main — fechamentos comidos pelo merge e 6 erros de lint (#5010)",
    "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4957)",
-   "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4929)",
-   "feat(workflows): persiste e executa workflows de /admin (#4922)",
-   "fix(esteira): lock e limite de lote em fn_promote_supplier e process_pending_batches (Bloco 1.2) (#4918)"
+   "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4929)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

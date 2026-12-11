@@ -29865,6 +29865,7 @@
     "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
+    "useQuoteIssuerCompany",
     "useQuoteItemCounts",
     "useQuoteItems",
     "useQuoteOrderLink",
@@ -30216,6 +30217,7 @@
     "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
+    "useQuoteIssuerCompany",
     "useQuoteItemCounts",
     "useQuoteItems",
     "useQuoteOrderLink",
@@ -30340,6 +30342,7 @@
     "favorite_lists",
     "freight_settings",
     "frontend_telemetry",
+    "issuer_companies",
     "kill_switch_hits",
     "magic_up_brand_kits",
     "magic_up_campaigns",
@@ -30441,7 +30444,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 679
+   "arquivos_puxados": 683
   },
   {
    "protegida": false,
@@ -30694,6 +30697,7 @@
     "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
+    "useQuoteIssuerCompany",
     "useQuoteItems",
     "useQuoteOrderLink",
     "useQuoteVersions",
@@ -31010,6 +31014,7 @@
     "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
+    "useQuoteIssuerCompany",
     "useQuoteItems",
     "useQuoteOrderLink",
     "useQuoteVersions",
@@ -31123,6 +31128,7 @@
     "favorite_lists",
     "freight_settings",
     "frontend_telemetry",
+    "issuer_companies",
     "kill_switch_hits",
     "magic_up_brand_kits",
     "magic_up_campaigns",
@@ -31213,7 +31219,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 582
+   "arquivos_puxados": 586
   },
   {
    "protegida": false,
@@ -33751,6 +33757,7 @@
     "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
+    "useQuoteIssuerCompany",
     "useQuoteItemCounts",
     "useQuoteItems",
     "useQuoteOrderLink",
@@ -34102,6 +34109,7 @@
     "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
+    "useQuoteIssuerCompany",
     "useQuoteItemCounts",
     "useQuoteItems",
     "useQuoteOrderLink",
@@ -34226,6 +34234,7 @@
     "favorite_lists",
     "freight_settings",
     "frontend_telemetry",
+    "issuer_companies",
     "kill_switch_hits",
     "magic_up_brand_kits",
     "magic_up_campaigns",
@@ -34327,7 +34336,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 679
+   "arquivos_puxados": 683
   },
   {
    "protegida": false,

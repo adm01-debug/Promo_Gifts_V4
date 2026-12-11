@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cadfa3fb3f` · branch `main` · 2026-12-11 22:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a77a0c3bca` · branch `main` · 2026-12-11 22:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -464,6 +464,7 @@
 | coluna | coluna `freight_mix_mode` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `freight_plan` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `is_latest_version` usada no código não existe no schema de `quotes` |  |
+| coluna | coluna `issuer_company_id` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `parent_quote_id` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `real_subtotal` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `sent_at` usada no código não existe no schema de `quotes` |  |
@@ -631,6 +632,7 @@
 | tabela | tabela `fixture_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `foreign_quotes` usada no código não existe nas migrations/types do repo | `tests/scripts/check-supabase-reference-catalog.test.mjs` |
 | tabela | tabela `ghost_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
+| tabela | tabela `issuer_companies` usada no código não existe nas migrations/types do repo | `src/hooks/quotes/useQuoteIssuerCompany.ts` |
 | tabela | tabela `literal` usada no código não existe nas migrations/types do repo | `scripts/check-select-columns.mjs` |
 | tabela | tabela `messages` usada no código não existe nas migrations/types do repo | `recovery/RealtimeMessagesExample.tsx` |
 | tabela | tabela `payments` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
@@ -646,9 +648,7 @@
 | tabela | tabela `sync_logs` usada no código não existe nas migrations/types do repo | `supabase/functions/bitrix-sync/index.ts` |
 | tabela | tabela `t` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs`<br>`scripts/inventario/gerar-banco.mjs`<br>`scripts/inventario/gerar-rotas.mjs`<br>`src/lib/supabase/empty-in-guard.ts` |
 | tabela | tabela `t1` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
-| tabela | tabela `tabela_antiga` usada no código não existe nas migrations/types do repo | `tests/scripts/inventario-rotas.test.mjs` |
-| tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| … +205 linhas — lista completa em `context.json` | | |
+| … +207 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
