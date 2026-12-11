@@ -458,6 +458,21 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
       },
       {
+        icon: BarChart3,
+        label: 'Uso do Catálogo',
+        href: '/admin/uso-do-catalogo',
+        adminOnly: true,
+        tooltip:
+          'Veja por qual critério a vitrine é reordenada e abra o catálogo do jeito que vende.',
+      },
+      {
+        icon: Activity,
+        label: 'Saúde do banco',
+        href: '/admin/saude-banco',
+        devOnly: true,
+        tooltip: 'Veja num olhar se o banco está íntegro, com alerta real em vez de verde fixo.',
+      },
+      {
         icon: CalendarHeart,
         label: 'Datas comemorativas',
         href: '/admin/datas-comemorativas',

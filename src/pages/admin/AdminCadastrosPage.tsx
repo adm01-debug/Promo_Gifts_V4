@@ -15,6 +15,7 @@ import {
   Sparkles,
   ClipboardCheck,
   Camera,
+  Leaf,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -66,6 +67,12 @@ const RamosAtividadeManager = lazyWithRetry(() =>
   })),
 );
 
+const EcoMaterialsManager = lazyWithRetry(() =>
+  import('@/components/admin/eco-materials').then((m) => ({
+    default: m.EcoMaterialsManager,
+  })),
+);
+
 const ClassificationAuditManager = lazyWithRetry(() =>
   import('@/components/admin/classification-audit').then((m) => ({
     default: m.ClassificationAuditManager,
@@ -90,6 +97,7 @@ const VALID_TABS = [
   'classificacao',
   'personalizacao',
   'badges',
+  'eco-materiais',
   'atributos',
 ] as const;
 
@@ -163,6 +171,10 @@ export default function AdminCadastrosPage() {
             <TabsTrigger value="badges" className="gap-2">
               <Tags className="h-4 w-4" />
               Badges
+            </TabsTrigger>
+            <TabsTrigger value="eco-materiais" className="gap-2">
+              <Leaf className="h-4 w-4" />
+              Materiais ecológicos
             </TabsTrigger>
             <TabsTrigger value="atributos" className="gap-2">
               <SlidersHorizontal className="h-4 w-4" />
@@ -239,6 +251,11 @@ export default function AdminCadastrosPage() {
             </Suspense>
           </TabsContent>
 
+          <TabsContent value="eco-materiais">
+            <Suspense fallback={<TabFallback />}>
+              <EcoMaterialsManager />
+            </Suspense>
+          </TabsContent>
           <TabsContent value="atributos">
             <Suspense fallback={<TabFallback />}>
               <AttributesManager />

@@ -29,6 +29,7 @@ import {
   AdminTelemetriaPage,
   EmaHealthPage,
   AdminV4CallbacksPage,
+  AdminUsoCatalogoPage,
   AdminUsuariosPage,
   DiscountRequestDetailPage,
   DiscountApprovalsPage,
@@ -53,6 +54,8 @@ import {
   StorageTestPage,
   AdminCloudflareImagesPage,
   AdminEmbalagensPage,
+  AdminEmbalagensFerramentasPage,
+  AdminSaudeBancoPage,
   SystemStatusPage,
   TrendsPage,
   ObservabilityDashboardPage,
@@ -90,6 +93,8 @@ export const adminRoutes = (
       <Route path="/admin/kit-templates" element={<KitTemplatesAdminPage />} />
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
+      <Route path="/admin/embalagens/ferramentas" element={<AdminEmbalagensFerramentasPage />} />
+      <Route path="/admin/uso-do-catalogo" element={<AdminUsoCatalogoPage />} />
       <Route path="/admin/datas-comemorativas" element={<AdminDatasComemorativasPage />} />
       <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
@@ -157,6 +162,7 @@ export const adminRoutes = (
       <Route path="/admin/observabilidade" element={<ObservabilityDashboardPage />} />
       <Route path="/admin/infra-ops" element={<AdminInfraOpsPage />} />
       <Route path="/admin/cloudflare-images" element={<AdminCloudflareImagesPage />} />
+      <Route path="/admin/saude-banco" element={<AdminSaudeBancoPage />} />
     </Route>
   </>
 );

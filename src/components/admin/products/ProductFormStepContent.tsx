@@ -24,6 +24,7 @@ import { ProductPackagingSection } from './sections/ProductPackagingSection';
 import { ProductFiscalSection } from './sections/ProductFiscalSection';
 import { ProductSeoSection } from './sections/ProductSeoSection';
 import { ProductMarketingTextsSection } from './sections/ProductMarketingTextsSection';
+import { ProductAiHistoryPanel } from './ProductAiHistoryPanel';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import type { ProductFormData } from './ProductFormSchema';
 
@@ -161,7 +162,7 @@ export function ProductFormStepContent({
         </>
       );
     case 'packaging':
-      return <ProductPackagingSection {...formProps} />;
+      return <ProductPackagingSection {...formProps} productId={isEdit ? productId : undefined} />;
     case 'fiscal':
       return (
         <>
@@ -200,6 +201,7 @@ export function ProductFormStepContent({
           </div>
           <ProductSeoSection {...formProps} />
           <ProductMarketingTextsSection register={register} />
+          {isEdit && productId && <ProductAiHistoryPanel productId={productId} />}
         </>
       );
     case 'engraving':

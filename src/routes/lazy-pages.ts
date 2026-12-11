@@ -93,6 +93,9 @@ export const AdminProductFormPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProductFormPage'),
 );
 export const AdminTelemetriaPage = lazyWithRetry(() => import('@/pages/admin/AdminTelemetriaPage'));
+export const AdminUsoCatalogoPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminUsoCatalogoPage'),
+);
 export const EmaHealthPage = lazyWithRetry(() => import('@/pages/admin/EmaHealthPage'));
 export const AdminV4CallbacksPage = lazyWithRetry(
   () => import('@/pages/admin/AdminV4CallbacksPage'),
@@ -119,6 +122,9 @@ export const AdminVideoVariantsPage = lazyWithRetry(
 );
 export const AdminAiUsagePage = lazyWithRetry(() => import('@/pages/admin/AdminAiUsagePage'));
 export const AdminEmbalagensPage = lazyWithRetry(() => import('@/pages/admin/AdminEmbalagensPage'));
+export const AdminEmbalagensFerramentasPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminEmbalagensFerramentasPage'),
+);
 export const AdminDatasComemorativasPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDatasComemorativasPage'),
 );
@@ -169,6 +175,7 @@ export const StorageTestPage = lazyWithRetry(() => import('@/pages/admin/Storage
 export const AdminCloudflareImagesPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCloudflareImagesPage'),
 );
+export const AdminSaudeBancoPage = lazyWithRetry(() => import('@/pages/admin/AdminSaudeBancoPage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Tools

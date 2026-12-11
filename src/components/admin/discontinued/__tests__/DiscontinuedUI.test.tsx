@@ -7,21 +7,30 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 
 import { DiscontinuedTable } from '@/components/admin/discontinued/DiscontinuedTable';
 import { DeactivationRequestsPanel } from '@/components/admin/discontinued/DeactivationRequestsPanel';
 import type { DiscontinuedProduct } from '@/hooks/products/useDiscontinuedProducts';
 
 const requestMutate = vi.hoisted(() => vi.fn());
+const bulkMutate = vi.hoisted(() => vi.fn());
+const authMock = vi.hoisted(() => vi.fn());
 const approveMutate = vi.hoisted(() => vi.fn());
 const rejectMutate = vi.hoisted(() => vi.fn());
 const useRequestsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@/hooks/products/useDiscontinuedProducts', () => ({
   useRequestDeactivation: () => ({ mutateAsync: requestMutate, isPending: false }),
+  BULK_DEACTIVATION_MAX: 200,
+  useBulkRequestDeactivation: () => ({ mutateAsync: bulkMutate, isPending: false }),
   useApproveDeactivation: () => ({ mutateAsync: approveMutate, isPending: false }),
   useRejectDeactivation: () => ({ mutateAsync: rejectMutate, isPending: false }),
   useDeactivationRequests: () => useRequestsMock(),
+}));
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => authMock(),
 }));
 
 vi.mock('sonner', () => ({
@@ -51,6 +60,8 @@ const PRODUTO: DiscontinuedProduct = {
 describe('DiscontinuedTable', () => {
   beforeEach(() => {
     requestMutate.mockReset();
+    bulkMutate.mockReset();
+    authMock.mockReturnValue({ isAdmin: false });
     useRequestsMock.mockReturnValue({ data: [], isLoading: false, isError: false });
   });
 
@@ -125,6 +136,128 @@ describe('DiscontinuedTable', () => {
     await user.click(screen.getByTestId('row-request-button'));
     await user.type(screen.getByTestId('request-reason'), 'oi');
     expect(screen.getByTestId('request-submit')).toBeDisabled();
+  });
+});
+
+describe('DiscontinuedTable — solicitação em massa', () => {
+  const OUTRO: DiscontinuedProduct = { ...PRODUTO, id: 'p-2', name: 'Garrafa térmica inox' };
+  const PENDENTE: DiscontinuedProduct = {
+    ...PRODUTO,
+    id: 'p-3',
+    name: 'Caneta metal',
+    deactivation_request: {
+      id: 'req-9',
+      status: 'pending',
+      reason: 'x',
+      reason_code: 'manual',
+      requested_by: 'Ana',
+      requested_at: '2026-12-01T10:00:00Z',
+      approved_by: null,
+      approved_at: null,
+    },
+  };
+  const INATIVO: DiscontinuedProduct = { ...PRODUTO, id: 'p-4', name: 'Mochila', is_active: false };
+
+  beforeEach(() => {
+    bulkMutate.mockReset();
+    vi.mocked(toast.success).mockClear();
+    vi.mocked(toast.error).mockClear();
+    authMock.mockReturnValue({ isAdmin: true });
+  });
+
+  it('nao mostra caixas de selecao para quem nao e admin', () => {
+    authMock.mockReturnValue({ isAdmin: false });
+    render(<DiscontinuedTable items={[PRODUTO]} isLoading={false} isError={false} />);
+    expect(screen.queryByTestId('select-all')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('row-select')).not.toBeInTheDocument();
+  });
+
+  it('so deixa selecionar linhas ativas e sem pedido pendente', () => {
+    render(
+      <DiscontinuedTable items={[PRODUTO, PENDENTE, INATIVO]} isLoading={false} isError={false} />,
+    );
+    const boxes = screen.getAllByTestId('row-select');
+    expect(boxes[0]).toBeEnabled();
+    expect(boxes[1]).toBeDisabled();
+    expect(boxes[2]).toBeDisabled();
+  });
+
+  it('seleciona todos da pagina, envia em massa e mostra criados e pulados', async () => {
+    bulkMutate.mockResolvedValue({ ok: true, error: null, hint: null, criados: 1, pulados: 1 });
+    const user = userEvent.setup();
+    render(
+      <DiscontinuedTable items={[PRODUTO, OUTRO, PENDENTE]} isLoading={false} isError={false} />,
+    );
+
+    expect(screen.queryByTestId('bulk-bar')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('select-all'));
+    expect(screen.getByTestId('bulk-bar')).toHaveTextContent('2 produtos selecionados');
+
+    await user.click(screen.getByTestId('bulk-open'));
+    expect(screen.getByTestId('bulk-submit')).toBeDisabled();
+    await user.type(screen.getByTestId('bulk-reason'), 'fornecedor retirou a linha');
+    await user.click(screen.getByTestId('bulk-submit'));
+
+    await waitFor(() =>
+      expect(bulkMutate).toHaveBeenCalledWith({
+        productIds: [PRODUTO.id, OUTRO.id],
+        reason: 'fornecedor retirou a linha',
+        reasonCode: 'discontinued',
+        notes: null,
+      }),
+    );
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        'Solicitações de desativação registradas',
+        expect.objectContaining({ description: expect.stringContaining('1 criados, 1 pulados') }),
+      ),
+    );
+    await waitFor(() => expect(screen.queryByTestId('bulk-bar')).not.toBeInTheDocument());
+  });
+
+  it('mostra erro e mantem a selecao quando a RPC recusa', async () => {
+    bulkMutate.mockResolvedValue({
+      ok: false,
+      error: 'Acesso negado: requer credencial de administrador ou superior',
+      hint: null,
+      criados: 0,
+      pulados: 0,
+    });
+    const user = userEvent.setup();
+    render(<DiscontinuedTable items={[PRODUTO]} isLoading={false} isError={false} />);
+    await user.click(screen.getByTestId('row-select'));
+    await user.click(screen.getByTestId('bulk-open'));
+    await user.type(screen.getByTestId('bulk-reason'), 'fornecedor retirou a linha');
+    await user.click(screen.getByTestId('bulk-submit'));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Não foi possível solicitar a desativação em massa',
+        expect.objectContaining({ description: expect.stringContaining('Acesso negado') }),
+      ),
+    );
+    expect(screen.getByTestId('bulk-bar')).toBeInTheDocument();
+  });
+
+  it('mostra erro de rede com opcao de tentar de novo', async () => {
+    bulkMutate.mockRejectedValue(new Error('network'));
+    const user = userEvent.setup();
+    render(<DiscontinuedTable items={[PRODUTO]} isLoading={false} isError={false} />);
+    await user.click(screen.getByTestId('row-select'));
+    await user.click(screen.getByTestId('bulk-open'));
+    await user.type(screen.getByTestId('bulk-reason'), 'fornecedor retirou a linha');
+    await user.click(screen.getByTestId('bulk-submit'));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Erro ao solicitar desativação em massa',
+        expect.objectContaining({ action: expect.objectContaining({ label: 'Tentar de novo' }) }),
+      ),
+    );
+  });
+
+  it('sem linhas selecionaveis a caixa de selecionar todos fica desabilitada', () => {
+    render(<DiscontinuedTable items={[PENDENTE]} isLoading={false} isError={false} />);
+    expect(screen.getByTestId('select-all')).toBeDisabled();
   });
 });
 

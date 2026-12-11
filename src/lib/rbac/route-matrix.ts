@@ -12,9 +12,9 @@
  *  - notes:    observações operacionais (histórico, escopo).
  */
 
-import type { RbacRouteEntry, RouteRole } from './route-matrix-types';
+import type { RbacRouteEntry, RouteRole } from './route-matrix.types';
 
-export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix-types';
+export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types';
 
 /** Lista canônica e ordenada das rotas do app. */
 export const RBAC_ROUTES: RbacRouteEntry[] = [
@@ -391,6 +391,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
+    path: '/admin/uso-do-catalogo',
+    label: 'Uso do catálogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_manager_or_admin (SELECT em catalog_analytics e voice_command_logs)',
+    category: 'catalog',
+    notes: 'le catalog_analytics (event_type sort) e voice_command_logs direto — nenhuma RPC nova.',
+  },
+  {
     path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',
@@ -400,6 +410,28 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
+  },
+  {
+    path: '/admin/embalagens/ferramentas',
+    label: 'Ferramentas de embalagem',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      'fn_admin_discover_packagings (is_admin_or_above); fn_best_packaging_price e fn_count_products_by_packing (INVOKER, SELECT authenticated)',
+    category: 'catalog',
+    notes:
+      'recorte por tipo de embalagem, recalculo de compatibilidades (RPC admin) e preco de fornecedor por embalagem.',
+  },
+  {
+    path: '/admin/saude-banco',
+    label: 'Saúde do banco',
+    guard: 'DevRoute',
+    role: 'dev',
+    mfaAal2: true,
+    rlsHelper: 'fn_system_health_overview (RPC SECURITY DEFINER, admin+)',
+    category: 'audit',
+    notes: 'checks estruturais apurados no banco; expõe summary_error quando o resumo falha.',
   },
   {
     path: '/admin/datas-comemorativas',

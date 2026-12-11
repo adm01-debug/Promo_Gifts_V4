@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PackagingSummarySections } from '@/components/products/PackagingSummarySections';
 
 type PackagingContext = 'always' | 'with_customization' | 'without_customization' | null;
 
@@ -17,6 +18,8 @@ interface PackagingModalProps {
   onClose: () => void;
   packingType: string | null;
   packagingContext?: PackagingContext;
+  /** Quando informado, mostra as embalagens inclusas e compatíveis do produto. */
+  productId?: string;
   boxImage: string | null;
   boxWidthMm: number | null;
   boxHeightMm: number | null;
@@ -38,6 +41,7 @@ export function PackagingModal({
   onClose,
   packingType,
   packagingContext,
+  productId,
   boxImage,
   boxWidthMm,
   boxHeightMm,
@@ -185,6 +189,8 @@ export function PackagingModal({
               </div>
             </>
           )}
+
+          {productId && <PackagingSummarySections productId={productId} enabled={isOpen} />}
 
           {/* Observação */}
           <Separator className="bg-border/50" />
