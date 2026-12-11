@@ -258,3 +258,6 @@ export const CommemorativeCalendarPage = lazyWithRetry(
 export const QAPage = lazyWithRetry(() => import('@/pages/QAPage'));
 export const SidebarQAPage = lazyWithRetry(() => import('@/pages/SidebarQAPage'));
 export const AuditSuitePage = lazyWithRetry(() => import('@/components/audit/AuditReport'));
+export const RupturePurchasePlanPage = lazyWithRetry(
+  () => import('@/pages/admin/RupturePurchasePlanPage'),
+);

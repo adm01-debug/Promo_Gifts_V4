@@ -352,7 +352,8 @@
     "set_connections_auto_test_interval",
     "set_custom_kit_pinned",
     "validate_mcp_key",
-    "verify_step_up_otp"
+    "verify_step_up_otp",
+    "fn_rupture_by_level"
   ],
   "relation_aliases": {
     "customization_price_tables": {
@@ -688,6 +689,22 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC que recalcula e persiste a nota de SEO de um produto (UPDATE products + INSERT seo_audit_log com audit_trigger = manual); nao e STABLE, criada pela migration supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql (SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) para a tela /admin/seo-catalogo, porque public.vw_products_seo_status e security_invoker e authenticated nao alcanca os objetos que ela le. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_rupture_gap_purchase",
+      "file": "src/hooks/stock/useRupturePurchasePlan.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC que expoe public.vw_rupture_gap_purchase (compra estimada por fornecedor x nivel) a tela /admin/plano-compra-ruptura, criada pela migration supabase/migrations/20261216094516_fn_rupture_plano_compra.sql (STABLE SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin() no corpo) porque a view e security_invoker e le public.mv_stock_rupture_alert, onde authenticated nao tem SELECT (42501, REVOKE deliberado em 20260716000029/20261013171045). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_rupture_confidence_audit",
+      "file": "src/hooks/stock/useRupturePurchasePlan.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC que expoe public.vw_rupture_confidence_audit (qualidade do sinal de demanda por fornecedor) a tela /admin/plano-compra-ruptura, criada pela migration supabase/migrations/20261216094516_fn_rupture_plano_compra.sql (STABLE SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin() no corpo) porque a view e security_invoker e le public.mv_stock_rupture_alert, onde authenticated nao tem SELECT (42501, REVOKE deliberado em 20260716000029/20261013171045). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [

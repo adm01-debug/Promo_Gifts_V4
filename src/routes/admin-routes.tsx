@@ -4,6 +4,7 @@ import { DevRoute } from '@/components/layout/DevRoute';
 import { DeprecatedRoute } from '@/components/layout/DeprecatedRoute';
 import {
 import { AdminSeoCatalogoPage } from './lazy-pages';
+import { RupturePurchasePlanPage } from './lazy-pages';
   AdminAiUsagePage,
   AdminAlertasPage,
   AdminClientPerformancePage,
@@ -164,6 +165,8 @@ export const adminRoutes = (
       <Route path="/admin/infra-ops" element={<AdminInfraOpsPage />} />
       <Route path="/admin/cloudflare-images" element={<AdminCloudflareImagesPage />} />
       <Route path="/admin/seo-catalogo" element={<AdminSeoCatalogoPage />} />
+
+      <Route path="/admin/plano-compra-ruptura" element={<RupturePurchasePlanPage />} />
 
     </Route>
   </>
