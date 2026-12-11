@@ -782,7 +782,9 @@ export const ProductListItem = memo(
                 variant="icon-only"
               />
               <span className="whitespace-nowrap font-display text-base font-bold text-foreground sm:text-lg">
-                {formatPrice(product.price)}
+                {product.price != null && product.price > 0
+                  ? formatPrice(product.price)
+                  : <span className="text-sm font-medium text-muted-foreground">Preço a consultar</span>}
               </span>
             </div>
           </div>
