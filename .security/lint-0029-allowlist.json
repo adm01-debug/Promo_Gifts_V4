@@ -530,6 +530,18 @@
     {
       "fn": "public.fn_system_alerts_list()",
       "reason": "2026-12-09: SECURITY DEFINER necessaria para a tela /admin/alertas ler public.v_system_alerts, que tem SELECT so para postgres/service_role e le o schema cron (authenticated sem USAGE). Gate de papel interno public.is_admin_or_above(auth.uid()) e search_path fixo; devolve so os alertas agregados da view; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261206150000."
+    },
+    {
+      "fn": "public.fn_seo_dashboard()",
+      "reason": "2026-12-06: RPC da tela /admin/seo-catalogo (PR #4514, migration 20261206163000): SECURITY DEFINER necessaria porque as views de SEO sao security_invoker e authenticated nao tem SELECT nelas; o corpo exige public.is_admin_or_above(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE concedido so a authenticated (revogado de PUBLIC/anon)."
+    },
+    {
+      "fn": "public.fn_seo_products_status(p_status text, p_search text, p_limit integer, p_offset integer)",
+      "reason": "2026-12-06: RPC da tela /admin/seo-catalogo (PR #4514, migration 20261206163000): SECURITY DEFINER necessaria porque as views de SEO sao security_invoker e authenticated nao tem SELECT nelas; o corpo exige public.is_admin_or_above(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE concedido so a authenticated (revogado de PUBLIC/anon)."
+    },
+    {
+      "fn": "public.fn_seo_recalc_product(p_product_id uuid)",
+      "reason": "2026-12-06: RPC da tela /admin/seo-catalogo (PR #4514, migration 20261206163000): SECURITY DEFINER necessaria porque as views de SEO sao security_invoker e authenticated nao tem SELECT nelas; o corpo exige public.is_admin_or_above(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE concedido so a authenticated (revogado de PUBLIC/anon)."
     }
   ]
 }

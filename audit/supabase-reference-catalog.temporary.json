@@ -663,6 +663,30 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC criada pela migration supabase/migrations/20261206150000_fn_system_alerts_list.sql (SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) para a tela /admin/alertas. SECURITY DEFINER porque public.v_system_alerts tem SELECT so para postgres/service_role e le o schema cron, onde authenticated nao tem USAGE. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_seo_dashboard",
+      "file": "src/hooks/admin/useSeoCatalog.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC com os KPIs de SEO do catalogo (nota media, cobertura de meta_title/schema), criada pela migration supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql (SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) para a tela /admin/seo-catalogo, porque public.vw_products_seo_status e security_invoker e authenticated nao alcanca os objetos que ela le. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_seo_products_status",
+      "file": "src/hooks/admin/useSeoCatalog.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC de listagem paginada de produtos por faixa de nota de SEO, classificando pelo proprio rotulo da view (o front nao repete faixas nem emoji), criada pela migration supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql (SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) para a tela /admin/seo-catalogo, porque public.vw_products_seo_status e security_invoker e authenticated nao alcanca os objetos que ela le. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_seo_recalc_product",
+      "file": "src/hooks/admin/useSeoCatalog.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC que recalcula e persiste a nota de SEO de um produto (UPDATE products + INSERT seo_audit_log com audit_trigger = manual); nao e STABLE, criada pela migration supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql (SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) para a tela /admin/seo-catalogo, porque public.vw_products_seo_status e security_invoker e authenticated nao alcanca os objetos que ela le. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
