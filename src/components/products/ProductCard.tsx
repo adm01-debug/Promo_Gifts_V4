@@ -61,7 +61,7 @@ const CartCompanyPickerDialog = lazy(() =>
     default: m.CartCompanyPickerDialog,
   })),
 );
-import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoritesStore, type FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 const SharePreviewDialog = lazy(() =>
   import('./share/SharePreviewDialog').then((m) => ({ default: m.SharePreviewDialog })),
@@ -112,6 +112,14 @@ export interface ProductCardProps {
   highlightColors?: string[];
   isFavorited?: boolean;
   onToggleFavorite?: (productId: string) => void;
+  /**
+   * FIX B-4 (auditoria 2026-11-28): favoritar com variante (cor/tamanho) pelo card
+   * gravava só no localStorage via useFavoritesStore, mesmo com sessão autenticada.
+   * Quando fornecida, esta callback delega para o fluxo server-synced
+   * (useFavoriteQuickAdd.handleFavoriteClick, já usado pelo botão simples do catálogo).
+   * Sem este prop, mantém o fallback local de sempre (compat com os demais callers).
+   */
+  onFavoriteAdd?: (product: Product, variant?: FavoriteVariantInfo) => void;
   isInCompare?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
   onToggleCompare?: (productId: string) => { added: boolean; isFull: boolean } | void;
@@ -143,6 +151,7 @@ export const ProductCard = memo(
         highlightColors,
         isFavorited = false,
         onToggleFavorite,
+        onFavoriteAdd,
         isInCompare = false,
         onToggleCompare,
         canAddToCompare = true,
@@ -404,7 +413,11 @@ export const ProductCard = memo(
             : undefined;
 
           if (variantPickerMode === 'favorite') {
-            addFavorite(product.id, variantInfo);
+            if (onFavoriteAdd) {
+              onFavoriteAdd(product, variantInfo);
+            } else {
+              addFavorite(product.id, variantInfo);
+            }
             feedback.light();
             toast.success(
               `"${product.name}" favoritado${variant?.color_name ? ` — ${variant.color_name}` : ''}`,
@@ -445,7 +458,7 @@ export const ProductCard = memo(
             setShareDialogOpen(true);
           }
         },
-        [variantPickerMode, product, addFavorite, addToCompare, carts],
+        [variantPickerMode, product, addFavorite, onFavoriteAdd, addToCompare, carts],
       );
 
       const markBusy = () => {

@@ -32,7 +32,7 @@ import { VariantPickerDialog, type VariantActionMode } from './VariantPickerDial
 import { AddToCollectionModal } from '@/components/collections/AddToCollectionModal';
 import { ProductQuickView } from './ProductQuickView';
 import { SharePreviewDialog } from './share/SharePreviewDialog';
-import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoritesStore, type FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/utils/undoToast';
@@ -45,6 +45,8 @@ interface ProductTableViewProps {
   onProductClick?: (productId: string) => void;
   isFavorite?: (id: string) => boolean;
   onToggleFavorite?: (id: string) => void;
+  /** FIX B-4: favoritar com variante pela tabela — ver useCatalogState.handleFavoriteAdd */
+  onFavoriteAdd?: (product: Product, variant?: FavoriteVariantInfo) => void;
   isInCompare?: (id: string) => boolean;
   onToggleCompare?: (id: string) => { added: boolean; isFull: boolean };
   canAddToCompare?: boolean;
@@ -119,6 +121,7 @@ export const ProductTableView = memo(
     onProductClick,
     isFavorite,
     onToggleFavorite,
+    onFavoriteAdd,
     isInCompare,
     onToggleCompare,
     canAddToCompare = true,
@@ -335,7 +338,11 @@ export const ProductTableView = memo(
           : undefined;
 
         if (variantPickerMode === 'favorite') {
-          favStore.addFavorite(variantPickerProduct.id, variantInfo);
+          if (onFavoriteAdd) {
+            onFavoriteAdd(variantPickerProduct, variantInfo);
+          } else {
+            favStore.addFavorite(variantPickerProduct.id, variantInfo);
+          }
           toast.success(
             `"${variantPickerProduct.name}" favoritado${variant?.color_name ? ` — ${variant.color_name}` : ''}`,
           );
@@ -375,7 +382,7 @@ export const ProductTableView = memo(
           setShareDialogOpen(true);
         }
       },
-      [variantPickerMode, variantPickerProduct, favStore, compStore, navigate],
+      [variantPickerMode, variantPickerProduct, favStore, onFavoriteAdd, compStore, navigate],
     );
 
     return (
