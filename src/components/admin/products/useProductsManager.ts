@@ -15,12 +15,17 @@
  *   BUG-27: handlePageChange passa advancedFilters explicitamente (não depende de closure)
  *   BUG-29: comentário no useEffect inicial com [] documenta a intencionalidade
  */
-import { dbInvokeSingle, dbInvokeDelete } from '@/lib/db/postgrest';
+import { dbInvokeSingle } from '@/lib/db/postgrest';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type PromobrindProduct } from '@/lib/external-db';
 import { toast } from 'sonner';
 import { useAuditLog } from '@/hooks/admin';
+import { useRequestDeactivation } from '@/hooks/products/useDiscontinuedProducts';
+import {
+  DELETE_BUTTON_DEACTIVATION_REASON,
+  deactivationRequestErrorMessage,
+} from './deactivationRequest';
 import type { ProductFilters } from '../products/ProductFiltersBar';
 import type { ExternalProduct } from '@/types/external-db';
 
@@ -149,6 +154,7 @@ export function useProductsManager() {
   const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(null);
 
   const { logAction } = useAuditLog();
+  const requestDeactivation = useRequestDeactivation();
   const totalPages = totalCount ? Math.ceil(totalCount / pageSize) : 1;
   const fetchSeqRef = useRef(0);
 
@@ -374,27 +380,35 @@ export function useProductsManager() {
     setIsDeleteOpen(true);
   };
 
+  // Não apaga: cria um pedido de desativação pendente (aguarda aprovação humana).
   const handleDelete = async () => {
     if (!selectedProduct) return;
     try {
-      await dbInvokeDelete({ table: 'products', id: selectedProduct.id });
+      const res = await requestDeactivation.mutateAsync({
+        productId: selectedProduct.id,
+        reason: DELETE_BUTTON_DEACTIVATION_REASON,
+        reasonCode: 'manual',
+      });
+      if (!res.ok) {
+        toast.error('Não foi possível pedir a desativação', {
+          description: deactivationRequestErrorMessage(res),
+        });
+        return;
+      }
       await logAction({
-        action: 'DELETE',
+        action: 'UPDATE',
         entityType: 'products',
         entityId: selectedProduct.id,
-        oldValues: {
-          sku: selectedProduct.sku,
-          name: selectedProduct.name,
-          price: selectedProduct.price,
-        },
-        newValues: null,
+        oldValues: { sku: selectedProduct.sku, name: selectedProduct.name },
+        newValues: { deactivation_request: 'pending', reason: DELETE_BUTTON_DEACTIVATION_REASON },
       });
-      toast.success('Produto excluído com sucesso');
+      toast.success('Pedido de desativação registrado', {
+        description: `${selectedProduct.name} aguarda aprovação em Produtos descontinuados. O produto não foi apagado.`,
+      });
       setIsDeleteOpen(false);
-      fetchProducts(currentPage, pageSize, searchTerm);
     } catch (error: unknown) {
-      logger.error('Error deleting product:', error);
-      toast.error('Erro ao excluir produto');
+      logger.error('Error requesting product deactivation:', error);
+      toast.error('Erro ao pedir a desativação do produto');
     }
   };
 
