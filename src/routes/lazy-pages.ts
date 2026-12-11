@@ -113,6 +113,9 @@ export const AdminLoginAttemptsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminLoginAttemptsPage'),
 );
 export const AdminSessionsPage = lazyWithRetry(() => import('@/pages/admin/AdminSessionsPage'));
+export const AdminDiagnosticosPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminDiagnosticosPage'),
+);
 export const AdminExternalDbPage = lazyWithRetry(() => import('@/pages/admin/AdminExternalDbPage'));
 export const AdminVideoVariantsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminVideoVariantsPage'),
