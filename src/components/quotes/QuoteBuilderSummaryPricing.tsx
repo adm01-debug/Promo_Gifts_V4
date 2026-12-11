@@ -65,7 +65,7 @@ export function QuoteBuilderSummaryPricing({
     discountType === 'percent'
       ? discountValue
       : realSubtotal > 0
-        ? (discountAmount / (realSubtotal * (1 + (negotiationMarkup || 0) / 100))) * 100
+        ? (discountAmount / presentedSubtotal) * 100
         : 0;
 
   return (
@@ -297,12 +297,11 @@ export function QuoteBuilderSummaryPricing({
                     discountType === 'percent'
                       ? discountValue
                       : realSubtotal > 0
-                        ? (discountAmount / (realSubtotal * (1 + (negotiationMarkup || 0) / 100))) *
-                          100
+                        ? (discountAmount / presentedSubtotal) * 100
                         : 0
                   }
                   realDiscountPercent={realDiscountPercent}
-                  presentedSubtotal={realSubtotal * (1 + negotiationMarkup / 100)}
+                  presentedSubtotal={presentedSubtotal}
                   isOverLimit={
                     maxDiscountPercent !== null &&
                     maxDiscountPercent !== undefined &&

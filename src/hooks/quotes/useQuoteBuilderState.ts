@@ -38,6 +38,7 @@ import type {
 } from '@/components/quotes/CompanyContactSelector';
 import { getPriceFreshness } from '@/utils/price-freshness';
 import * as QuoteCalc from '@/logic/quotes/calculations';
+import { calculateMarkedSubtotal } from './quoteHelpers';
 import { isValidQuoteTransition, getQuoteStatusLabel } from '@/lib/quote-status-config';
 import type { QuoteStatus } from '@/types/quote';
 
@@ -598,8 +599,12 @@ export function useQuoteBuilderState() {
   );
 
   const subtotal = useMemo(
-    () => QuoteCalc.applyMarkup(realSubtotal, negotiationMarkup),
-    [realSubtotal, negotiationMarkup],
+    // ACH-091: com markup, soma por linha (mesma regra de calculateQuoteTotals).
+    () =>
+      negotiationMarkup > 0
+        ? calculateMarkedSubtotal(items, negotiationMarkup)
+        : QuoteCalc.applyMarkup(realSubtotal, negotiationMarkup),
+    [items, realSubtotal, negotiationMarkup],
   );
 
   const discountAmount = useMemo(
