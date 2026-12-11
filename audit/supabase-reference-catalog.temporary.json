@@ -749,6 +749,14 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC de curadoria (destaque/vigencia) — unica via de escrita, porque product_novelties tem GRANT UPDATE para authenticated e nenhuma policy de UPDATE; nao e STABLE, criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql (SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) e consumida pela tela /admin/novidades-pipeline. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_stock_cost_history",
+      "file": "src/hooks/intelligence/useStockCostHistory.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261207012000_fecha_custo_fornecedor_para_vendedor.sql (RETURNS TABLE(summary_date date, custo_medio_ponderado numeric, estoque_total bigint); STABLE, SECURITY DEFINER com search_path=public, owner postgres, corpo condicionado a public.is_supervisor_or_above((SELECT auth.uid())) de modo que papeis sem permissao recebem zero linha; REVOKE ALL de PUBLIC e anon, GRANT EXECUTE para authenticated e service_role) e consumida pelo botao de custo do grafico de estoque no detalhe do produto, depois que a mesma migration retira o SELECT de tabela de authenticated em stock_daily_summary e stock_snapshots. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [

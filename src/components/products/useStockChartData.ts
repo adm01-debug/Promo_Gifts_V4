@@ -14,6 +14,7 @@ import {
   type StockVelocity,
   type ProductIntelligenceData,
 } from '@/hooks/intelligence/useStockHistory';
+import { useStockCostHistory } from '@/hooks/intelligence/useStockCostHistory';
 import { useSupplierNames } from '@/hooks/products/useSupplierNames';
 import {
   safeVelocityTrend,
@@ -53,6 +54,15 @@ export function useStockChartData(productId: string) {
     refetch: refetchIntelligence,
   } = useProductIntelligenceData(productId);
   const intelligence = _intelligence as ProductIntelligenceData | null | undefined;
+
+  // Custo de compra: desde a migration 20261207012000 ele não vem mais em
+  // `stock_daily_summary` (SELECT de cost_price_* revogado para `authenticated`).
+  // Só supervisor+ recebe a série, pela RPC com guard de papel.
+  const { porData: custoPorData, disponivel: podeVerCusto } = useStockCostHistory(
+    productId,
+    days,
+    selectedSupplier === 'all' ? undefined : selectedSupplier,
+  );
 
   const hasData = !!summaries?.length;
   const hasError = !!(summaryError || velocityError || intelligenceError);
@@ -115,10 +125,12 @@ export function useStockChartData(productId: string) {
         }>
       >((acc, d) => {
         const parsed = safeParseDateForChart(d.date);
-        if (parsed) acc.push({ ...d, ...parsed });
+        // O custo vem da RPC com guard de papel; para quem não é supervisor+ o
+        // Map é vazio e costPriceClose fica null, então o gráfico não mostra nada.
+        if (parsed) acc.push({ ...d, costPriceClose: custoPorData.get(d.date) ?? null, ...parsed });
         return acc;
       }, []);
-  }, [summaries, days, hasData, mockChartData, selectedSupplier]);
+  }, [summaries, days, hasData, mockChartData, selectedSupplier, custoPorData]);
 
   // Effective data
   const effectiveIntelligence = intelligence ?? (isDemo ? mockIntel : null);
@@ -207,8 +219,10 @@ export function useStockChartData(productId: string) {
     // State
     period,
     setPeriod,
-    showCost,
+    // `showCost` só pode ficar ligado se existir série de custo para este papel.
+    showCost: showCost && podeVerCusto,
     setShowCost,
+    podeVerCusto,
     selectedSupplier,
     setSelectedSupplier,
     days,

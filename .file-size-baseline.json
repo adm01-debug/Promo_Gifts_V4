@@ -67,7 +67,7 @@
     "src/components/products/ProductPersonalizationRules.tsx": 509,
     "src/components/products/ProductQuickView.tsx": 745,
     "src/components/products/ProductTableView.tsx": 623,
-    "src/components/products/StockHistoryChart.tsx": 502,
+    "src/components/products/StockHistoryChart.tsx": 508,
     "src/components/products/VirtualizedProductGrid.tsx": 509,
     "src/components/products/customization/ConfigurationPanelV6.tsx": 538,
     "src/components/products/customization/LocationPanel.tsx": 617,
