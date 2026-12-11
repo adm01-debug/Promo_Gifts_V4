@@ -27307,6 +27307,47 @@ export type Database = {
         }
         Relationships: []
       }
+      product_print_attributes: {
+        Row: {
+          corpo_cilindrico: boolean
+          created_at: string
+          origem: string | null
+          parede: string
+          preparado_sublimacao: boolean
+          product_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          corpo_cilindrico?: boolean
+          created_at?: string
+          origem?: string | null
+          parede?: string
+          preparado_sublimacao?: boolean
+          product_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          corpo_cilindrico?: boolean
+          created_at?: string
+          origem?: string | null
+          parede?: string
+          preparado_sublimacao?: boolean
+          product_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_print_positions: {
         Row: {
           area_image: string | null
