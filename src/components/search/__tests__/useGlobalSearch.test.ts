@@ -323,9 +323,14 @@ describe('useGlobalSearch', () => {
     // resultado vai para o cache; analytics grava termo
     expect(searchCache.get('caneca')).toEqual(result.current.results);
     await waitFor(() =>
-      expect(
-        h.state.calls.some((c) => c.table === 'search_analytics' && c.method === 'insert'),
-      ).toBe(true),
+      expect(supabase.rpc).toHaveBeenCalledWith(
+        'fn_log_search_analytics',
+        expect.objectContaining({
+          p_search_term: 'caneca',
+          p_results_count: expect.any(Number),
+          p_search_context: 'global',
+        }),
+      ),
     );
   });
 
@@ -519,6 +524,7 @@ describe('useGlobalSearch', () => {
     await runSearch(result, 'sem usuario');
     await waitFor(() => expect(supabase.auth.getUser).toHaveBeenCalled());
     expect(h.state.calls.some((c) => c.table === 'search_analytics')).toBe(false);
+    expect(supabase.rpc).not.toHaveBeenCalledWith('fn_log_search_analytics', expect.anything());
   });
 
   it('query iniciada por "/" lista comandos sem busca semântica', async () => {
