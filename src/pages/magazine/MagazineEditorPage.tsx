@@ -56,6 +56,7 @@ import { canPublish, validateStep, type StepId, type StepValidation } from './ut
 import { TEMPLATE_REGISTRY } from './components/templates/TemplateRegistry';
 import type { MagazineTemplateId } from '@/types/magazine';
 import { useBluePremiumTheme } from './hooks/useBluePremiumTheme';
+import { useInitialEditorStep } from './hooks/useInitialEditorStep';
 import { PG_BTN, PG_BTN_OUTLINE, PG_ICON_BTN, PG_PAGE, PG_PANEL } from './pg';
 import './magazine.css';
 
@@ -198,6 +199,8 @@ export default function MagazineEditorPage() {
     const idx = pages.findIndex((p) => p.items.some((it) => it.id === highlightedItemId));
     if (idx >= 0) setPreviewIdx(idx);
   }, [highlightedItemId, pages]);
+
+  useInitialEditorStep(magazine, STEPS, setStep, searchParams.has('applyTemplate'));
 
   // ── CORREÇÃO React #310 (2026-07-16) ──────────────────────────────
   // `publishable` e `useMagazinePublish` PRECISAM rodar incondicionalmente.
