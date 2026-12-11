@@ -401,6 +401,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'le catalog_analytics (event_type sort) e voice_command_logs direto — nenhuma RPC nova.',
   },
   {
+    path: '/admin/diagnosticos',
+    label: 'Diagnósticos do sistema',
+    guard: 'DevRoute',
+    role: 'dev',
+    mfaAal2: true,
+    rlsHelper:
+      'RPCs STABLE sem argumento obrigatório; cada uma aplica o próprio guard (is_dev/is_admin_or_above) ou lê só catálogo',
+    category: 'ops',
+    notes:
+      'relatórios que o banco já calculava sem tela (src/lib/diagnostics/registry.ts); somente leitura, nenhuma RPC nova.',  },
+  {
     path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',
