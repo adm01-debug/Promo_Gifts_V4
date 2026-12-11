@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5876760bd2f6a49160930846da40ebe891ff4082",
+  "commit": "03697d1cc41727302b1a8bc83fe779f404be42ee",
   "branch": "main",
-  "data_commit": "2026-12-10T23:05:58-03:00",
+  "data_commit": "2026-12-11T04:07:15Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "03697d1",
+    "data": "2026-12-11",
+    "assunto": "Destrava a `main` vermelha (lint 0029) + resgata 10 rollbacks e 2 migrations órfãs — supersede #4897, #4526, #4533, #453"
+   },
    {
     "sha": "5876760",
     "data": "2026-12-10",
@@ -126,14 +131,9 @@
     "sha": "01d84c4",
     "data": "2026-12-10",
     "assunto": "fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)"
-   },
-   {
-    "sha": "25cde39",
-    "data": "2026-12-10",
-    "assunto": "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)"
    }
   ],
-  "arquivos_mudados_7d": 557,
+  "arquivos_mudados_7d": 543,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "package-lock.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11924,
+  "arquivos_total": 11930,
   "arquivos_codigo": 5891,
   "linhas_codigo": 1112297,
   "rotas": 146,
@@ -326,7 +326,7 @@
   "hooks": 672,
   "edge_functions": 112,
   "tabelas": 578,
-  "migrations": 3246,
+  "migrations": 3248,
   "cron_jobs": 128,
   "testes": 2825,
   "workflows": 91,

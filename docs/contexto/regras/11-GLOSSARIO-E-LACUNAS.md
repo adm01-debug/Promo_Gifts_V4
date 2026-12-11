@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5876760bd2` · branch `main` · 2026-12-11 03:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03697d1cc4` · branch `main` · 2026-12-11 04:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -25,11 +25,9 @@
 | `_bkp_f4b_prod_mat_20261209200000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `_bkp_f4b_svm_20261209200000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `_bkp_f4b_svm_mudancas_20261209200000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `_bkp_kit_print_areas_20261206` | Copia da gravacao (kit_component_print_areas) das pecas de kit cobertas pela biblioteca, antes da 20261206185000 (rollback). Sem acesso pelo app. | 7 colunas | migration |
 | `_bkp_locked_fields_20261209` | locked_fields dos produtos ativos antes da 20261209160000 (rollback). liberados = travas que saíram; mantidos_duvidosos = travas que ficaram sem prova de edição humana. Sem acesso pelo app. | 6 colunas | migration |
 | `_bkp_material_auto2802_20261206` | Copia dos materiais dos produtos em que o "Auto" de 28/02/2026 contradiz o nome, antes da 20261206175900 (rollback). Sem acesso pelo app. | 9 colunas | migration |
 | `_bkp_material_boro_20261206` | Copia dos materiais dos produtos que citam borossilicato, antes da 20261206175000 (rollback). Sem acesso pelo app. | 9 colunas | migration |
-| `_bkp_material_incertos_20261206` | Copia dos materiais dos 59 produtos corrigidos pela 20261206175950 (Auto de 28/02, casos pesquisados). Rollback. Sem acesso pelo app. | 9 colunas | migration |
 | `_bkp_products_padronizacao_id_20261209150000` | F2.3: produtos que receberam products.padronizacao_id no backfill da migration 20261209150000 (valor anterior: sempre NULL). Usada so pelo rollback. | 3 colunas | migration |
 | `_bkp_sublimacao_20261206` | Copia das tecnicas de sublimacao desligadas pela 20261206210000 (regra: so branco e com texto do fornecedor). Rollback. Sem acesso pelo app. | 6 colunas | migration |
 | `_dec` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
@@ -204,7 +202,6 @@
 | `kit_component_enrichment_raw` | BRONZE: Recebe dados brutos de dimensões físicas de componentes de kits.    Qualquer fonte deposita aqui sem validação prévia.    Processado por fn_standardize_kit_component() → kit_component_padronizacao. | 22 colunas | migration |
 | `kit_component_ficha_staging` | Staging do parse da ficha tecnica (PDF XBZ). O job de ingestao (n8n/edge) insere 1 linha por peca; fn_promote_kit_ficha_staging casa cada peca ao componente e grava medida REAL respeitando procedencia. | 20 colunas | migration |
 | `kit_component_padronizacao` | PRATA: Dimensões físicas padronizadas de componentes de kits.    Alimentada a partir de kit_component_enrichment_raw via fn_standardize_kit_component().    Requer aprovação (padronizacao_status=approved) antes de promover ao gold.    Campos length/width/height/diameter/circumference = dimensões do ITEM.    Campos pkg_* = dimensões da EMBALAGEM (quando is_packaging=TRUE). | 41 colunas | migration |
-| `kit_component_print_library` | Biblioteca de pecas de kit (R9.7b): tecnica por tipo de peca + material (slug do tipo ou do grupo). forma: plana, cilindrica (area curva) ou qualquer. | 11 colunas | migration |
 | `kit_component_types` | Tipos padronizados de componentes para kits (faca, garfo, tábua, estojo, etc) | 18 colunas | migration |
 | `kit_component_variant_skus` | Identidade materializada de cada componente POR VARIANTE de kit. component_sku = SKU_variante-slot (ex.: 18891A-PRE-K1).  | 16 colunas | migration |
 | `kit_ficha_session_log` | Auditoria da sessao de decomposicao/criacao de kits via ficha tecnica XBZ (medidas reais buscadas do Postgres). Base para revert reversivel. | 8 colunas | migration |
@@ -307,7 +304,10 @@
 | `prod_audit.test_results` | Resultados de testes de auditoria de produção. Cada linha representa um teste de um lote, com categoria, severidade, resultado, valores esperados/observados, detalhes e duração; serve como evidência de validação, não como dado operacional do catálogo. | 11 colunas | migration |
 | `product_ai_content` | [fix_version:satellite_ai_20260627] Satélite 1:1 de conteúdo gerado por AI.  Colunas: ai_title, ai_description, ai_summary, ai_version, ai_model, ai_generated_at.  Colunas extras para roadmap: key_benefits[], use_cases[], ai_keywords[].  Sincronizado por trg_sync_product_ai_content. | 13 colunas | migration |
 | `product_ai_history` | Histórico de todas as gerações AI por produto. Inclui: ai_title, ai_description, ai_summary, schema_json, tokens, tempo, provedor. | 18 colunas | migration |
-| … +565 linhas — lista completa em `context.json` | | | |
+| `product_attributes` | Atributos estruturados por produto Gold — material, capacidade, BPA free, etc.  | 16 colunas | migration |
+| `product_badge_definitions` | Registro canonico de governanca das badges de PRODUTOS (nome, cores, icones, onde/como usar, regra de negocio, prioridade, config). Aditivo: nao altera o calculo/render existente. fix_version=pbd_v1_20260627. ANTI-REGRESSAO: nao remover RLS; manter SET search_path nas fns fn_pbd_*; badge_key e imutavel; badges is_system nao sao deletaveis. | 28 colunas | migration |
+| `product_category_assignments` | Relação canônica N:N entre produtos e categorias. Cada linha atribui um produto a uma categoria; is_primary marca a categoria principal e display_order controla a ordenação. É a fonte canônica para vínculos múltiplos, distinta dos campos legados em products. | 0 colunas | migration |
+| … +562 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -718,7 +718,7 @@
 - `quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 87/535 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …
+- 87/532 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

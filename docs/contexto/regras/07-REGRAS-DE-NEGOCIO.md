@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5876760bd2` · branch `main` · 2026-12-11 03:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03697d1cc4` · branch `main` · 2026-12-11 04:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -809,7 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `attribute_definitions` | `name` | obrigatório |
 | `attribute_definitions` | `slug` | obrigatório |
 | `attribute_definitions` | `display_name` | obrigatório |
-| … +3945 linhas — lista completa em `context.json` | | |
+| … +3935 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_update_item_v2` | magazine_item_patch_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_item_v2` | magazine_item_patch_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_item_v2` | magazine_item_not_found | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +207 linhas — lista completa em `context.json` | | |
+| … +205 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 

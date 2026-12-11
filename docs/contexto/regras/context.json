@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5876760bd2f6a49160930846da40ebe891ff4082",
+  "sha": "03697d1cc41727302b1a8bc83fe779f404be42ee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 03:30 UTC",
-  "files_total": 11856,
-  "code_files": 9613,
-  "code_lines": 1378403
+  "generated_at": "2026-12-11 04:18 UTC",
+  "files_total": 11862,
+  "code_files": 9619,
+  "code_lines": 1379161
  },
  "version": "1.3.2",
- "facts_hash": "6e0ef1c05c55a451",
+ "facts_hash": "c8d64e83fdf6de52",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3724,
+   ".sql": 3730,
    ".ts": 3288,
    ".tsx": 2111,
    ".mjs": 471,
@@ -37966,25 +37966,25 @@
       "type": "uuid PRIMARY KEY",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "product_id",
       "type": "uuid NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "criado_em",
       "type": "timestamptz NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      }
     ],
     "constraints": [],
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -38316,63 +38316,6 @@
     "comment": "",
     "origin": "migration"
    },
-   "_bkp_kit_print_areas_20261206": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "\"uuid\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "kit_component_id",
-      "type": "\"uuid\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "tabela_preco_id",
-      "type": "\"uuid\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "location_code",
-      "type": "\"text\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "is_active",
-      "type": "boolean",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "technique_order",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "saved_at",
-      "type": "timestamp with time zone",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/baseline/20261210160000_baseline_schema.sql",
-    "comment": "Copia da gravacao (kit_component_print_areas) das pecas de kit cobertas pela biblioteca, antes da 20261206185000 (rollback). Sem acesso pelo app.",
-    "origin": "migration"
-   },
    "_bkp_locked_fields_20261209": {
     "columns": [
      {
@@ -38565,77 +38508,6 @@
     "comment": "Copia dos materiais dos produtos que citam borossilicato, antes da 20261206175000 (rollback). Sem acesso pelo app.",
     "origin": "migration"
    },
-   "_bkp_material_incertos_20261206": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "\"uuid\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "product_id",
-      "type": "\"uuid\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "material_id",
-      "type": "\"uuid\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "part",
-      "type": "character varying(100)",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "percentage",
-      "type": "numeric(5,2)",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "sort_order",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "is_active",
-      "type": "boolean",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "notes",
-      "type": "\"text\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "saved_at",
-      "type": "timestamp with time zone",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/baseline/20261210160000_baseline_schema.sql",
-    "comment": "Copia dos materiais dos 59 produtos corrigidos pela 20261206175950 (Auto de 28/02, casos pesquisados). Rollback. Sem acesso pelo app.",
-    "origin": "migration"
-   },
    "_bkp_products_padronizacao_id_20261209150000": {
     "columns": [
      {
@@ -38715,93 +38587,6 @@
     "comment": "Copia das tecnicas de sublimacao desligadas pela 20261206210000 (regra: so branco e com texto do fornecedor). Rollback. Sem acesso pelo app.",
     "origin": "migration"
    },
-   "kit_component_print_library": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "component_type_code",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "materiais",
-      "type": "text[] NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "forma",
-      "type": "text NOT NULL DEFAULT 'qualquer' CHECK (forma IN ('plana', 'cilindrica', 'qualquer'))",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "tabela_preco_id",
-      "type": "uuid NOT NULL REFERENCES public.tabela_preco_gravacao_oficial(id)",
-      "fk": "tabela_preco_gravacao_oficial.id",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "technique_order",
-      "type": "integer NOT NULL DEFAULT 1",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "is_active",
-      "type": "boolean NOT NULL DEFAULT true",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "notes",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     },
-     {
-      "name": "updated_by",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql"
-     }
-    ],
-    "constraints": [
-     "CONSTRAINT uq_kit_print_library UNIQUE (component_type_code, materiais, forma, tabela_preco_id)"
-    ],
-    "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
-    "comment": "Biblioteca de pecas de kit (R9.7b): tecnica por tipo de peca + material (slug do tipo ou do grupo). forma: plana, cilindrica (area curva) ou qualquer.",
-    "origin": "migration"
-   },
    "product_category_assignments_arquivo": {
     "columns": [
      {
@@ -38809,62 +38594,62 @@
       "type": "uuid NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "product_id",
       "type": "uuid NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "category_id",
       "type": "uuid NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "is_primary",
       "type": "boolean",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "display_order",
       "type": "integer",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "created_at",
       "type": "timestamptz",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "arquivado_em",
       "type": "timestamptz NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "motivo",
       "type": "text NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      }
     ],
     "constraints": [
      "PRIMARY KEY (id, arquivado_em)"
     ],
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
     "comment": "Vinculos de product_category_assignments que sairam da PCA (pacote F4a). Nada se apaga: a linha vem para ca antes de sair. Leitura so para admin.",
     "origin": "migration"
    },
@@ -39053,60 +38838,60 @@
       "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "product_id",
       "type": "uuid NOT NULL REFERENCES public.products(id)",
       "fk": "products.id",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "motivo",
       "type": "text NOT NULL CHECK (motivo IN ( 'outros_sem_destino', 'inativa_sem_substituta', 'vinculo_em_categoria_inativa_travado', 'trava_humana_principal_diverge', 'sem_principal_na_pca'))",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "categoria_atual_id",
       "type": "uuid REFERENCES public.categories(id)",
       "fk": "categories.id",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "categoria_sugerida_id",
       "type": "uuid REFERENCES public.categories(id)",
       "fk": "categories.id",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "detalhe",
       "type": "text",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "criado_em",
       "type": "timestamptz NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      },
      {
       "name": "resolvido_em",
       "type": "timestamptz",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+      "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
      }
     ],
     "constraints": [],
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
     "comment": "Produtos ativos cuja categoria exige escolha humana (pacote F4a). Só admin lê. A rotina nunca decide por pessoa: categoria travada (locked_fields) ou Prata humana não muda.",
     "origin": "migration"
    },
@@ -52131,7 +51916,7 @@
     "mode": "permissive",
     "using": "public.is_admin_or_above((SELECT auth.uid()))",
     "check": "",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
    },
    {
     "name": "pcp_select_admin",
@@ -52141,7 +51926,7 @@
     "mode": "permissive",
     "using": "public.is_admin_or_above((SELECT auth.uid()))",
     "check": "",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
    },
    {
     "name": "product_ai_anon_select",
@@ -64733,23 +64518,6 @@
      "workspace_notifications"
     ]
    },
-   "fn_apply_kit_print_library": {
-    "args": "p_kit_component_id uuid",
-    "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_areas integer := 0; r record; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Sem permissao para aplicar a biblioteca de pecas de kit' USING ERRCODE = '42501'; END IF; IF NOT EXISTS (SELECT 1 FROM public.fn_kit_component_library_techniques(p_kit_component_id)) THEN RETURN 0; END IF; FOR r IN SELECT DISTINCT ON (a.location_code) a.location_code, a.location_name, a.location_order, a.max_width, a.max_height, a.shape, a.is_curved, CASE WHEN COALESCE(a.is_curved, false) THEN 'cilindrica' ELSE 'plana' END AS forma_area FROM public.kit_component_print_areas a WHERE a.kit_component_id = p_kit_component_id AND a.is_active ORDER BY …",
-    "raises": [
-     "Sem permissao para aplicar a biblioteca de pecas de kit"
-    ],
-    "tables": [
-     "SET",
-     "fn_kit_component_library_techniques",
-     "kit_component_print_areas"
-    ]
-   },
    "fn_archive_deleted_product_row": {
     "args": "",
     "returns": "trigger",
@@ -66684,17 +66452,14 @@
     "args": "p_product_id uuid, p_old_color_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
-    "security_definer": true,
+    "src": "supabase/rollbacks/20261210143000_rollback.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_count_removed INTEGER := 0; v_n INTEGER; v_has_other_variants BOOLEAN; v_category_id UUID; BEGIN IF auth.uid() IS NOT NULL AND NOT COALESCE(public.is_admin_or_above((SELECT auth.uid())), false) THEN RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior' USING ERRCODE = '42501'; END IF; IF p_product_id IS NULL OR p_old_color_id IS NULL THEN RETURN jsonb_build_object('success', false, 'message', 'Parâmetros inválidos', 'removed', 0); END IF; FOR v_category_id IN SELECT cc.category_id FROM category_colors cc WHERE cc.color_group_id = p_old_color_id AND cc.is_active = true LOOP SELECT EXISTS(SELECT 1 FROM product_variants pv WHERE pv.product_id = p_product_id AND pv.color_id …",
-    "raises": [
-     "Acesso negado: requer perfil admin ou superior"
-    ],
+    "body": "DECLARE v_count_removed INTEGER := 0; v_has_other_variants BOOLEAN; v_category_id UUID; BEGIN IF p_product_id IS NULL OR p_old_color_id IS NULL THEN RETURN jsonb_build_object( 'success', false, 'message', 'Parâmetros inválidos', 'removed', 0 ); END IF; FOR v_category_id IN SELECT cc.category_id FROM category_colors cc WHERE cc.color_group_id = p_old_color_id AND cc.is_active = true LOOP SELECT EXISTS( SELECT 1 FROM product_variants pv WHERE pv.product_id = p_product_id AND pv.color_id = p_old_color_id ) INTO v_has_other_variants; IF NOT v_has_other_variants THEN DELETE FROM product_category_assignments WHERE product_id = p_product_id AND category_id = v_category_id AND is_primary = false; IF …",
+    "raises": [],
     "tables": [
      "category_colors",
      "product_category_assignments",
-     "product_category_assignments_arquivo",
      "product_variants",
      "v_has_other_variants"
     ]
@@ -71642,15 +71407,19 @@
     "args": "p_keep_months integer DEFAULT 24",
     "returns": "integer",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+    "src": "supabase/rollbacks/20261210143000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "BEGIN IF p_keep_months IS NULL OR p_keep_months < 1 THEN RAISE EXCEPTION 'p_keep_months deve ser >= 1 (recebido: %)', p_keep_months; END IF; IF to_regclass('public.supplier_products_raw_history_archive') IS NULL THEN RAISE EXCEPTION 'fn_spr_history_purge: arquivo do historico (20261209010000) nao existe; nada foi movido'; END IF; RETURN public.fn_purge_spr_history(p_keep_months * 30); END;",
+    "body": "DECLARE v int; BEGIN IF p_keep_months IS NULL OR p_keep_months < 1 THEN RAISE EXCEPTION 'p_keep_months deve ser >= 1 (recebido: %)', p_keep_months; END IF; WITH latest AS ( SELECT DISTINCT ON (raw_id) id FROM public.supplier_products_raw_history ORDER BY raw_id, captured_at DESC ), del AS ( DELETE FROM public.supplier_products_raw_history h WHERE h.captured_at < now() - make_interval(months => p_keep_months) AND h.id NOT IN (SELECT id FROM latest) RETURNING 1 ) SELECT count(*) INTO v FROM del; RETURN v; END;",
     "raises": [
-     "p_keep_months deve ser >= 1 (recebido: %)",
-     "fn_spr_history_purge: arquivo do historico (20261209010000) nao existe; nada foi movido"
+     "p_keep_months deve ser >= 1 (recebido: %)"
     ],
-    "tables": []
+    "tables": [
+     "del",
+     "latest",
+     "supplier_products_raw_history",
+     "v"
+    ]
    },
    "fn_dryrun_raw_v2": {
     "args": "p_supplier_id uuid, p_parents integer DEFAULT 3",
@@ -73073,17 +72842,14 @@
     "args": "p_name text",
     "returns": "uuid",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+    "src": "supabase/rollbacks/20261210143000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_id uuid; v_sub uuid; BEGIN BEGIN SELECT c.category_id INTO v_id FROM public.classify_xbz_category(p_name) c ORDER BY CASE c.confidence WHEN 'alta' THEN 1 WHEN 'média' THEN 2 ELSE 3 END LIMIT 1; EXCEPTION WHEN OTHERS THEN v_id := NULL; END; IF v_id IS NULL THEN v_id := public.fn_classify_category_residual(p_name); END IF; IF v_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.categories c WHERE c.id = v_id AND c.is_active AND c.deleted_at IS NULL) THEN WITH RECURSIVE up AS ( SELECT k.id, k.parent_id, 1 AS n FROM public.categories k WHERE k.id = v_id UNION ALL SELECT k.id, k.parent_id, u.n + 1 FROM up u JOIN public.categories k ON k.id = u.parent_id WHERE u.n < 10 ) SELECT u.id INT …",
+    "body": "DECLARE v_id uuid; BEGIN BEGIN SELECT c.category_id INTO v_id FROM public.classify_xbz_category(p_name) c ORDER BY CASE c.confidence WHEN 'alta' THEN 1 WHEN 'média' THEN 2 ELSE 3 END LIMIT 1; EXCEPTION WHEN OTHERS THEN v_id := NULL; END; IF v_id IS NULL THEN v_id := public.fn_classify_category_residual(p_name); END IF; RETURN v_id; END;",
     "raises": [],
     "tables": [
-     "categories",
      "classify_xbz_category",
-     "up",
-     "v_id",
-     "v_sub"
+     "v_id"
     ]
    },
    "fn_snapshot_medallion_coverage": {
@@ -76828,22 +76594,6 @@
      "rv",
      "supplier_products_raw",
      "variant_supplier_sources"
-    ]
-   },
-   "fn_kit_component_library_techniques": {
-    "args": "p_kit_component_id uuid",
-    "returns": "TABLE (forma text, tabela_preco_id uuid, technique_order integer)",
-    "lang": "sql",
-    "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "SELECT l.forma, l.tabela_preco_id, l.technique_order FROM public.product_kit_components c JOIN public.material_types mt ON mt.id = c.material_type_id LEFT JOIN public.material_groups mg ON mg.id = mt.group_id JOIN public.kit_component_print_library l ON l.is_active AND l.component_type_code = c.component_type_code AND (mt.slug = ANY (l.materiais) OR mg.slug = ANY (l.materiais)) WHERE c.id = p_kit_component_id AND NOT COALESCE(c.is_packaging, false);",
-    "raises": [],
-    "tables": [
-     "kit_component_print_library",
-     "material_groups",
-     "material_types",
-     "product_kit_components"
     ]
    },
    "fn_quote_assert_personalization_price": {
@@ -92684,6 +92434,22 @@
     "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
    },
    {
+    "name": "uq_pcp_produto_motivo_aberta",
+    "table": "produtos_categoria_pendencias",
+    "columns": "product_id, motivo",
+    "unique": true,
+    "where": "WHERE resolvido_em IS NULL",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "name": "idx_pcp_motivo",
+    "table": "produtos_categoria_pendencias",
+    "columns": "motivo",
+    "unique": false,
+    "where": "WHERE resolvido_em IS NULL",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
     "name": "idx_padvar_variant_stock_synced",
     "table": "produtos_padronizacao_variantes",
     "columns": "variant_id, stock_synced_at DESC",
@@ -98408,6 +98174,8 @@
    "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
    "supabase/migrations/20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
    "supabase/migrations/20261209230300_f4c_pedidos_desativacao_fantasmas_refp_asia.sql",
+   "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+   "supabase/migrations/20261210144000_policy_products_delete_documenta_drop.sql",
    "supabase/migrations/20261210150000_spot_harvest_retorno_import_em_jsonb.sql",
    "supabase/migrations/20261210160000_alerta_estoque_spot_parado.sql",
    "supabase/migrations/20261220080000_seed_personalizacao_vision360_grupos_locais.sql",
@@ -98640,6 +98408,8 @@
    "supabase/rollbacks/20261205160000_rollback.sql",
    "supabase/rollbacks/20261205180000_rollback.sql",
    "supabase/rollbacks/20261205190000_rollback.sql",
+   "supabase/rollbacks/20261206175950_rollback.sql",
+   "supabase/rollbacks/20261206185000_rollback.sql",
    "supabase/rollbacks/20261206233000_rollback.sql",
    "supabase/rollbacks/20261206233500_rollback.sql",
    "supabase/rollbacks/20261208120000_rollback.sql",
@@ -98648,6 +98418,8 @@
    "supabase/rollbacks/20261209070000_rollback.sql",
    "supabase/rollbacks/20261209090000_rollback.sql",
    "supabase/rollbacks/20261209170000_rollback.sql",
+   "supabase/rollbacks/20261210143000_rollback.sql",
+   "supabase/rollbacks/20261210144000_rollback.sql",
    "supabase/rollbacks/20261220080000_rollback.sql",
    "supabase/rollbacks/20261220100000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -149690,6 +149462,62 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "product_category_assignments_arquivo",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_remove_orphan_color_links",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "produtos_categoria_pendencias",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_f4a_products_cat_20261209190000",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_f4a_pca_20261209190000",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_f4a_pad_cat_20261209190000",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_f4a_pca_criadas_20261209190000",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_spot_stock_collect_harvest",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -153861,21 +153689,6 @@
     "src": "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql"
    },
    {
-    "function": "fn_spr_history_purge",
-    "msg": "p_keep_months deve ser >= 1 (recebido: %)",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
-   },
-   {
-    "function": "fn_spr_history_purge",
-    "msg": "fn_spr_history_purge: arquivo do historico (20261209010000) nao existe; nada foi movido",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
-   },
-   {
-    "function": "fn_remove_orphan_color_links",
-    "msg": "Acesso negado: requer perfil admin ou superior",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
-   },
-   {
     "function": "fn_alerta_estoque_spot_parado",
     "msg": "fn_alerta_estoque_spot_parado: acesso negado",
     "src": "supabase/migrations/20261210160000_alerta_estoque_spot_parado.sql"
@@ -154184,6 +153997,11 @@
     "function": "fn_apply_print_profiles",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20261206233000_rollback.sql"
+   },
+   {
+    "function": "fn_spr_history_purge",
+    "msg": "p_keep_months deve ser >= 1 (recebido: %)",
+    "src": "supabase/rollbacks/20261210143000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -170477,8 +170295,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3244,
-   "lines": 258009,
+   "files": 3246,
+   "lines": 258513,
    "tables": [
     "...",
     "admin_audit_log",
@@ -170576,8 +170394,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 239,
-   "lines": 10776,
+   "files": 243,
+   "lines": 11030,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -177886,11 +177704,9 @@
    "_bkp_f4b_prod_mat_20261209200000",
    "_bkp_f4b_svm_20261209200000",
    "_bkp_f4b_svm_mudancas_20261209200000",
-   "_bkp_kit_print_areas_20261206",
    "_bkp_locked_fields_20261209",
    "_bkp_material_auto2802_20261206",
    "_bkp_material_boro_20261206",
-   "_bkp_material_incertos_20261206",
    "_bkp_products_padronizacao_id_20261209150000",
    "_bkp_sublimacao_20261206",
    "_cleanup_manifest",
@@ -178007,7 +177823,6 @@
    "ingestion_run_log",
    "kit_component_enrichment_raw",
    "kit_component_ficha_staging",
-   "kit_component_print_library",
    "kit_component_types",
    "kit_component_variant_skus",
    "kit_ficha_session_log",
@@ -216657,56 +216472,6 @@
     "table": "_bkp_products_padronizacao_id_20261209150000",
     "column": "copiado_em",
     "rule": "default now()"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "id",
-    "rule": "PK; default gen_random_uuid()"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "component_type_code",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "materiais",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "forma",
-    "rule": "default 'qualquer'; CHECK forma IN ('plana', 'cilindrica', 'qualquer')"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "tabela_preco_id",
-    "rule": "obrigatório; FK → tabela_preco_gravacao_oficial.id"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "technique_order",
-    "rule": "default 1"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "is_active",
-    "rule": "default true"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "kit_component_print_library",
-    "column": "(tabela)",
-    "rule": "CONSTRAINT uq_kit_print_library UNIQUE (component_type_code, materiais, forma, tabela_preco_id)"
    },
    {
     "table": "product_category_assignments_arquivo",
@@ -351421,7 +351186,7 @@
     "mode": "permissive",
     "using": "public.is_admin_or_above((SELECT auth.uid()))",
     "check": "",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
    },
    {
     "name": "pcp_select_admin",
@@ -351431,7 +351196,7 @@
     "mode": "permissive",
     "using": "public.is_admin_or_above((SELECT auth.uid()))",
     "check": "",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
    },
    {
     "name": "product_ai_anon_select",
@@ -364023,23 +363788,6 @@
      "workspace_notifications"
     ]
    },
-   "fn_apply_kit_print_library": {
-    "args": "p_kit_component_id uuid",
-    "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_areas integer := 0; r record; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Sem permissao para aplicar a biblioteca de pecas de kit' USING ERRCODE = '42501'; END IF; IF NOT EXISTS (SELECT 1 FROM public.fn_kit_component_library_techniques(p_kit_component_id)) THEN RETURN 0; END IF; FOR r IN SELECT DISTINCT ON (a.location_code) a.location_code, a.location_name, a.location_order, a.max_width, a.max_height, a.shape, a.is_curved, CASE WHEN COALESCE(a.is_curved, false) THEN 'cilindrica' ELSE 'plana' END AS forma_area FROM public.kit_component_print_areas a WHERE a.kit_component_id = p_kit_component_id AND a.is_active ORDER BY …",
-    "raises": [
-     "Sem permissao para aplicar a biblioteca de pecas de kit"
-    ],
-    "tables": [
-     "SET",
-     "fn_kit_component_library_techniques",
-     "kit_component_print_areas"
-    ]
-   },
    "fn_archive_deleted_product_row": {
     "args": "",
     "returns": "trigger",
@@ -365974,17 +365722,14 @@
     "args": "p_product_id uuid, p_old_color_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
-    "security_definer": true,
+    "src": "supabase/rollbacks/20261210143000_rollback.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_count_removed INTEGER := 0; v_n INTEGER; v_has_other_variants BOOLEAN; v_category_id UUID; BEGIN IF auth.uid() IS NOT NULL AND NOT COALESCE(public.is_admin_or_above((SELECT auth.uid())), false) THEN RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior' USING ERRCODE = '42501'; END IF; IF p_product_id IS NULL OR p_old_color_id IS NULL THEN RETURN jsonb_build_object('success', false, 'message', 'Parâmetros inválidos', 'removed', 0); END IF; FOR v_category_id IN SELECT cc.category_id FROM category_colors cc WHERE cc.color_group_id = p_old_color_id AND cc.is_active = true LOOP SELECT EXISTS(SELECT 1 FROM product_variants pv WHERE pv.product_id = p_product_id AND pv.color_id …",
-    "raises": [
-     "Acesso negado: requer perfil admin ou superior"
-    ],
+    "body": "DECLARE v_count_removed INTEGER := 0; v_has_other_variants BOOLEAN; v_category_id UUID; BEGIN IF p_product_id IS NULL OR p_old_color_id IS NULL THEN RETURN jsonb_build_object( 'success', false, 'message', 'Parâmetros inválidos', 'removed', 0 ); END IF; FOR v_category_id IN SELECT cc.category_id FROM category_colors cc WHERE cc.color_group_id = p_old_color_id AND cc.is_active = true LOOP SELECT EXISTS( SELECT 1 FROM product_variants pv WHERE pv.product_id = p_product_id AND pv.color_id = p_old_color_id ) INTO v_has_other_variants; IF NOT v_has_other_variants THEN DELETE FROM product_category_assignments WHERE product_id = p_product_id AND category_id = v_category_id AND is_primary = false; IF …",
+    "raises": [],
     "tables": [
      "category_colors",
      "product_category_assignments",
-     "product_category_assignments_arquivo",
      "product_variants",
      "v_has_other_variants"
     ]
@@ -370932,15 +370677,19 @@
     "args": "p_keep_months integer DEFAULT 24",
     "returns": "integer",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+    "src": "supabase/rollbacks/20261210143000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "BEGIN IF p_keep_months IS NULL OR p_keep_months < 1 THEN RAISE EXCEPTION 'p_keep_months deve ser >= 1 (recebido: %)', p_keep_months; END IF; IF to_regclass('public.supplier_products_raw_history_archive') IS NULL THEN RAISE EXCEPTION 'fn_spr_history_purge: arquivo do historico (20261209010000) nao existe; nada foi movido'; END IF; RETURN public.fn_purge_spr_history(p_keep_months * 30); END;",
+    "body": "DECLARE v int; BEGIN IF p_keep_months IS NULL OR p_keep_months < 1 THEN RAISE EXCEPTION 'p_keep_months deve ser >= 1 (recebido: %)', p_keep_months; END IF; WITH latest AS ( SELECT DISTINCT ON (raw_id) id FROM public.supplier_products_raw_history ORDER BY raw_id, captured_at DESC ), del AS ( DELETE FROM public.supplier_products_raw_history h WHERE h.captured_at < now() - make_interval(months => p_keep_months) AND h.id NOT IN (SELECT id FROM latest) RETURNING 1 ) SELECT count(*) INTO v FROM del; RETURN v; END;",
     "raises": [
-     "p_keep_months deve ser >= 1 (recebido: %)",
-     "fn_spr_history_purge: arquivo do historico (20261209010000) nao existe; nada foi movido"
+     "p_keep_months deve ser >= 1 (recebido: %)"
     ],
-    "tables": []
+    "tables": [
+     "del",
+     "latest",
+     "supplier_products_raw_history",
+     "v"
+    ]
    },
    "fn_dryrun_raw_v2": {
     "args": "p_supplier_id uuid, p_parents integer DEFAULT 3",
@@ -372363,17 +372112,14 @@
     "args": "p_name text",
     "returns": "uuid",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+    "src": "supabase/rollbacks/20261210143000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_id uuid; v_sub uuid; BEGIN BEGIN SELECT c.category_id INTO v_id FROM public.classify_xbz_category(p_name) c ORDER BY CASE c.confidence WHEN 'alta' THEN 1 WHEN 'média' THEN 2 ELSE 3 END LIMIT 1; EXCEPTION WHEN OTHERS THEN v_id := NULL; END; IF v_id IS NULL THEN v_id := public.fn_classify_category_residual(p_name); END IF; IF v_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.categories c WHERE c.id = v_id AND c.is_active AND c.deleted_at IS NULL) THEN WITH RECURSIVE up AS ( SELECT k.id, k.parent_id, 1 AS n FROM public.categories k WHERE k.id = v_id UNION ALL SELECT k.id, k.parent_id, u.n + 1 FROM up u JOIN public.categories k ON k.id = u.parent_id WHERE u.n < 10 ) SELECT u.id INT …",
+    "body": "DECLARE v_id uuid; BEGIN BEGIN SELECT c.category_id INTO v_id FROM public.classify_xbz_category(p_name) c ORDER BY CASE c.confidence WHEN 'alta' THEN 1 WHEN 'média' THEN 2 ELSE 3 END LIMIT 1; EXCEPTION WHEN OTHERS THEN v_id := NULL; END; IF v_id IS NULL THEN v_id := public.fn_classify_category_residual(p_name); END IF; RETURN v_id; END;",
     "raises": [],
     "tables": [
-     "categories",
      "classify_xbz_category",
-     "up",
-     "v_id",
-     "v_sub"
+     "v_id"
     ]
    },
    "fn_snapshot_medallion_coverage": {
@@ -376118,22 +375864,6 @@
      "rv",
      "supplier_products_raw",
      "variant_supplier_sources"
-    ]
-   },
-   "fn_kit_component_library_techniques": {
-    "args": "p_kit_component_id uuid",
-    "returns": "TABLE (forma text, tabela_preco_id uuid, technique_order integer)",
-    "lang": "sql",
-    "src": "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "SELECT l.forma, l.tabela_preco_id, l.technique_order FROM public.product_kit_components c JOIN public.material_types mt ON mt.id = c.material_type_id LEFT JOIN public.material_groups mg ON mg.id = mt.group_id JOIN public.kit_component_print_library l ON l.is_active AND l.component_type_code = c.component_type_code AND (mt.slug = ANY (l.materiais) OR mg.slug = ANY (l.materiais)) WHERE c.id = p_kit_component_id AND NOT COALESCE(c.is_packaging, false);",
-    "raises": [],
-    "tables": [
-     "kit_component_print_library",
-     "material_groups",
-     "material_types",
-     "product_kit_components"
     ]
    },
    "fn_quote_assert_personalization_price": {
@@ -380049,21 +379779,6 @@
     "src": "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql"
    },
    {
-    "function": "fn_spr_history_purge",
-    "msg": "p_keep_months deve ser >= 1 (recebido: %)",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
-   },
-   {
-    "function": "fn_spr_history_purge",
-    "msg": "fn_spr_history_purge: arquivo do historico (20261209010000) nao existe; nada foi movido",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
-   },
-   {
-    "function": "fn_remove_orphan_color_links",
-    "msg": "Acesso negado: requer perfil admin ou superior",
-    "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
-   },
-   {
     "function": "fn_alerta_estoque_spot_parado",
     "msg": "fn_alerta_estoque_spot_parado: acesso negado",
     "src": "supabase/migrations/20261210160000_alerta_estoque_spot_parado.sql"
@@ -380372,6 +380087,11 @@
     "function": "fn_apply_print_profiles",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20261206233000_rollback.sql"
+   },
+   {
+    "function": "fn_spr_history_purge",
+    "msg": "p_keep_months deve ser >= 1 (recebido: %)",
+    "src": "supabase/rollbacks/20261210143000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -385704,13 +385424,6 @@
     "UPDATE": [],
     "DELETE": []
    },
-   "_bkp_kit_print_areas_20261206": {
-    "rls": "enabled",
-    "SELECT": [],
-    "INSERT": [],
-    "UPDATE": [],
-    "DELETE": []
-   },
    "_bkp_locked_fields_20261209": {
     "rls": "enabled",
     "SELECT": [],
@@ -385726,13 +385439,6 @@
     "DELETE": []
    },
    "_bkp_material_boro_20261206": {
-    "rls": "enabled",
-    "SELECT": [],
-    "INSERT": [],
-    "UPDATE": [],
-    "DELETE": []
-   },
-   "_bkp_material_incertos_20261206": {
     "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
@@ -387603,24 +387309,6 @@
     "DELETE": [
      "public: is_admin_or_above((SELECT auth.uid()))",
      "public: is_admin_or_above(( SELECT auth.uid()))"
-    ]
-   },
-   "kit_component_print_library": {
-    "rls": "enabled",
-    "SELECT": [
-     "authenticated: true",
-     "service_role: true"
-    ],
-    "INSERT": [
-     "authenticated: public.is_admin_or_above((SELECT auth.uid()))",
-     "service_role: true"
-    ],
-    "UPDATE": [
-     "authenticated: public.is_admin_or_above((SELECT auth.uid()))",
-     "service_role: true"
-    ],
-    "DELETE": [
-     "service_role: true"
     ]
    },
    "kit_component_types": {
@@ -392545,6 +392233,7 @@
    "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql",
    "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
    "supabase/migrations/20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
+   "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
    "supabase/migrations/20261210150000_spot_harvest_retorno_import_em_jsonb.sql",
    "supabase/migrations/20261210160000_alerta_estoque_spot_parado.sql",
    "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
@@ -392574,6 +392263,7 @@
    "supabase/rollbacks/20261205180000_rollback.sql",
    "supabase/rollbacks/20261209010000_rollback.sql",
    "supabase/rollbacks/20261209170000_rollback.sql",
+   "supabase/rollbacks/20261210144000_rollback.sql",
    "supabase/rollbacks/20261220100000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
@@ -392741,7 +392431,6 @@
    "fn_anon_insert_rate_guard",
    "fn_apply_auto_tag_rules",
    "fn_apply_crm_callback",
-   "fn_apply_kit_print_library",
    "fn_apply_print_profiles",
    "fn_apply_supplier_flag_tags",
    "fn_approve_product_deactivation",
@@ -392888,7 +392577,6 @@
    "fn_is_bulk_import_mode",
    "fn_is_graphic_material",
    "fn_kcvs_guard_not_sellable",
-   "fn_kit_component_library_techniques",
    "fn_kit_from_ficha",
    "fn_kit_quote_assert_server_price",
    "fn_link_asia_colors_from_bronze",
@@ -392958,7 +392646,6 @@
    "fn_reconcile_stock_gold",
    "fn_refresh_kit_component_variant_skus",
    "fn_refresh_supplier_sync_timestamps",
-   "fn_remove_orphan_color_links",
    "fn_remove_similarity_pairs_on_delete",
    "fn_repair_canonical_chains",
    "fn_request_product_deactivation",
@@ -443719,6 +443406,62 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "product_category_assignments_arquivo",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_remove_orphan_color_links",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "produtos_categoria_pendencias",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_f4a_products_cat_20261209190000",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_f4a_pca_20261209190000",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_f4a_pad_cat_20261209190000",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "_bkp_f4a_pca_criadas_20261209190000",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_spot_stock_collect_harvest",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -446405,10 +446148,6 @@
     "is_active"
    ],
    [
-    "_bkp_kit_print_areas_20261206",
-    "is_active"
-   ],
-   [
     "_bkp_material_auto2802_20261206",
     "is_active"
    ],
@@ -446417,15 +446156,7 @@
     "is_active"
    ],
    [
-    "_bkp_material_incertos_20261206",
-    "is_active"
-   ],
-   [
     "_bkp_sublimacao_20261206",
-    "is_active"
-   ],
-   [
-    "kit_component_print_library",
     "is_active"
    ],
    [
@@ -447778,18 +447509,11 @@
    "_bkp_f4b_svm_mudancas_20261209200000": [
     "criado_em"
    ],
-   "_bkp_kit_print_areas_20261206": [],
    "_bkp_locked_fields_20261209": [],
    "_bkp_material_auto2802_20261206": [],
    "_bkp_material_boro_20261206": [],
-   "_bkp_material_incertos_20261206": [],
    "_bkp_products_padronizacao_id_20261209150000": [],
    "_bkp_sublimacao_20261206": [],
-   "kit_component_print_library": [
-    "created_at",
-    "updated_at",
-    "updated_by"
-   ],
    "product_category_assignments_arquivo": [
     "created_at"
    ],
@@ -451703,7 +451427,7 @@
    "`quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "87/535 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …",
+   "87/532 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -580299,6 +580023,15 @@
     "AND b.updated_at > now() - interval '30 days')"
    ]
   },
+  "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql": {
+   "path": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+   "lines": 486,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261210144000_policy_products_delete_documenta_drop.sql": {
+   "path": "supabase/migrations/20261210144000_policy_products_delete_documenta_drop.sql",
+   "lines": 18
+  },
   "supabase/migrations/20261210150000_spot_harvest_retorno_import_em_jsonb.sql": {
    "path": "supabase/migrations/20261210150000_spot_harvest_retorno_import_em_jsonb.sql",
    "lines": 213,
@@ -581286,6 +581019,14 @@
     ") DESC LIMIT 1"
    ]
   },
+  "supabase/rollbacks/20261206175950_rollback.sql": {
+   "path": "supabase/rollbacks/20261206175950_rollback.sql",
+   "lines": 19
+  },
+  "supabase/rollbacks/20261206185000_rollback.sql": {
+   "path": "supabase/rollbacks/20261206185000_rollback.sql",
+   "lines": 15
+  },
   "supabase/rollbacks/20261206233000_rollback.sql": {
    "path": "supabase/rollbacks/20261206233000_rollback.sql",
    "lines": 134,
@@ -581324,6 +581065,15 @@
   "supabase/rollbacks/20261209170000_rollback.sql": {
    "path": "supabase/rollbacks/20261209170000_rollback.sql",
    "lines": 74,
+   "uses_service_role": true
+  },
+  "supabase/rollbacks/20261210143000_rollback.sql": {
+   "path": "supabase/rollbacks/20261210143000_rollback.sql",
+   "lines": 208
+  },
+  "supabase/rollbacks/20261210144000_rollback.sql": {
+   "path": "supabase/rollbacks/20261210144000_rollback.sql",
+   "lines": 12,
    "uses_service_role": true
   },
   "supabase/rollbacks/20261220080000_rollback.sql": {
@@ -607604,10 +607354,26 @@
   }
  },
  "git": {
-  "sha": "5876760bd2f6a49160930846da40ebe891ff4082",
+  "sha": "03697d1cc41727302b1a8bc83fe779f404be42ee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "03697d1",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "Destrava a `main` vermelha (lint 0029) + resgata 10 rollbacks e 2 migrations órfãs — supersede #4897, #4526, #4533, #4538 (#4907)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+     "supabase/migrations/20261210144000_policy_products_delete_documenta_drop.sql",
+     "supabase/rollbacks/20261206175950_rollback.sql",
+     "supabase/rollbacks/20261206185000_rollback.sql",
+     "supabase/rollbacks/20261210143000_rollback.sql",
+     "supabase/rollbacks/20261210144000_rollback.sql"
+    ]
+   },
    {
     "sha": "5876760",
     "date": "2026-12-10",
@@ -608069,23 +607835,12 @@
      ".file-size-baseline.json",
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "c0202bb",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(magazine): lista de revistas para de esperar os itens de todas as revistas (#4628)",
-    "files": [
-     "src/pages/magazine/MagazineListPage.tsx",
-     "src/services/__tests__/magazineService.listOverview.test.ts",
-     "src/services/magazineService.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    5
    ],
    [
     ".security/lint-0029-allowlist.json",
@@ -608106,6 +607861,34 @@
    [
     ".file-size-baseline.json",
     2
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    1
+   ],
+   [
+    "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261210144000_policy_products_delete_documenta_drop.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261206175950_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261206185000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261210143000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261210144000_rollback.sql",
+    1
    ],
    [
     "supabase/rollbacks/20261206233000_rollback.sql",
@@ -608133,34 +607916,6 @@
    ],
    [
     "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261220100000_rollback.sql",
-    1
-   ],
-   [
-    "tests/sql/esteira/21_estoque_xbz_opcao_a.sql",
-    1
-   ],
-   [
-    ".security/policies-baseline.json",
-    1
-   ],
-   [
-    ".security/rls-no-policy-allowlist.json",
-    1
-   ],
-   [
-    ".soft-delete-baseline.json",
-    1
-   ],
-   [
-    "supabase/baseline/20261210160000_baseline_schema.sql",
-    1
-   ],
-   [
-    "supabase/baseline/20261210160000_cron_jobs.json",
     1
    ]
   ]
