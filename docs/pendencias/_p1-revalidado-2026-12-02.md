@@ -425,12 +425,11 @@ Arquivar kit nao existe na interface (so o filtro 'Arquivados'), e favoritar gra
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
+### `RESOLVIDO` · tamanho pequeno
+
 As telas /admin/kit-templates e /admin/kit-templates/metricas nao tem link em nenhum menu
 
-- **Risco se ficar como está:** O supervisor nao tem como chegar na unica tela que resolve a vitrine vazia a nao ser digitando a URL. Na pratica a funcionalidade nao existe.
-
-- **Evidência:** src/routes/admin-routes.tsx:83-84 registra as duas rotas; git grep 'kit-templates' em src/components/layout = 0; src/components/layout/SidebarReorganized.tsx:182-183 so tem 'Kit Maker' -> /montar-kit.
-- **Correção proposta:** Adicionar os dois itens no grupo Admin/Kit Maker de src/components/layout/SidebarReorganized.tsx (mesmo padrao dos outros itens admin, com guarda de supervisor).
+- **Como foi feito:** as duas rotas entraram no grupo Admin da sidebar (`src/components/layout/SidebarReorganized.tsx`) como "Kits prontos" e "Metricas de kits", ambas `adminOnly` (as rotas ficam sob `<AdminRoute />`) e com tooltip comercial. Regressao coberta por `src/components/layout/__tests__/SidebarReorganized.kitTemplates.test.ts`.
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
