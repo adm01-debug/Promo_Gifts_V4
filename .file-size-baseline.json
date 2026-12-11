@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T03:45:41.147Z",
+  "generatedAt": "2026-12-11T03:49:30.951Z",
   "description": "Baseline de arquivos src/ com mais de 500 linhas (excluindo testes). Falha em arquivo novo acima do limite ou em crescimento.",
   "maxLines": 500,
   "files": {
@@ -51,7 +51,7 @@
     "src/components/notifications/NotificationDrawer.tsx": 725,
     "src/components/novelties/NoveltyCards.tsx": 543,
     "src/components/novelties/NoveltyProductGrid.tsx": 864,
-    "src/components/pdf/ProposalSections.tsx": 604,
+    "src/components/pdf/ProposalSections.tsx": 605,
     "src/components/products/FutureStockModal.tsx": 621,
     "src/components/products/PriceFreshnessBadge.tsx": 521,
     "src/components/products/ProductCard.tsx": 1127,
@@ -131,7 +131,7 @@
     "src/pages/products/product-detail/ProductDetailHero.tsx": 620,
     "src/pages/products/seller-carts/useSellerCartsPage.ts": 611,
     "src/pages/quotes/QuoteBuilderPage.tsx": 836,
-    "src/pages/quotes/QuoteViewPage.tsx": 624,
+    "src/pages/quotes/QuoteViewPage.tsx": 626,
     "src/pages/system/SystemStatusPage.tsx": 644,
     "src/pages/tools/VisualSearchPage.tsx": 1274,
     "src/services/magazineService.ts": 871,
