@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(admin): link para /admin/limites-desconto ausente no menu (#4989)",
+   "chore(docs): prova byte a byte de quais PRs abertas ja estao na main (#4986)",
+   "feat(resgate): trabalho órfão da PR #4686 (#4967)",
    "feat(catalogo-admin): resgate do trabalho órfão da PR #4732 (#4946)",
-   "feat(pacote-f32-trilha): resgate de trabalho órfão de outros agentes (#4958)",
-   "feat(catalogo-admin): resgate do trabalho órfão da PR #4740 (#4953)",
-   "feat(catalogo-admin): resgate do trabalho órfão da PR #4723 (#4940)",
-   "feat(bi): resgate do trabalho órfão da PR #4721 (#4943)"
+   "feat(pacote-f32-trilha): resgate de trabalho órfão de outros agentes (#4958)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

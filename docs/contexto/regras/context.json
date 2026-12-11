@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "249d9d631ecb3b6cb72aede638bd40e8b4b03c66",
+  "sha": "30fc59c43bbe43b748b20d27681d8d1c6fb9ce28",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 10:44 UTC",
-  "files_total": 11935,
+  "generated_at": "2026-12-11 17:29 UTC",
+  "files_total": 11936,
   "code_files": 9690,
-  "code_lines": 1388334
+  "code_lines": 1388342
  },
  "version": "1.3.2",
- "facts_hash": "9dd86c10bf5c0e34",
+ "facts_hash": "541fde00ba51b2d8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -168587,7 +168587,7 @@
   {
    "module": "src/components",
    "files": 1577,
-   "lines": 305057,
+   "lines": 305065,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -498769,7 +498769,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 719,
+   "lines": 727,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -609974,10 +609974,37 @@
   }
  },
  "git": {
-  "sha": "249d9d631ecb3b6cb72aede638bd40e8b4b03c66",
+  "sha": "30fc59c43bbe43b748b20d27681d8d1c6fb9ce28",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "30fc59c",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(admin): link para /admin/limites-desconto ausente no menu (#4989)",
+    "files": [
+     "src/components/layout/SidebarReorganized.tsx"
+    ]
+   },
+   {
+    "sha": "c27cf82",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(docs): prova byte a byte de quais PRs abertas ja estao na main (#4986)",
+    "files": [
+     "analise-prs/VALIDACAO_BYTE_A_BYTE.md"
+    ]
+   },
+   {
+    "sha": "77ca2ce",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(resgate): trabalho órfão da PR #4686 (#4967)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md"
+    ]
+   },
    {
     "sha": "249d9d6",
     "date": "2026-12-11",
@@ -610399,48 +610426,24 @@
      "analise-prs/dossies/pr-4751.md",
      "analise-prs/progresso-onda2.json"
     ]
-   },
-   {
-    "sha": "ac793da",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "test: preserva o teste do banner de validade da #4519 (#4869)",
-    "files": [
-     "src/components/quotes/__tests__/QuoteValidityBanner.test.tsx"
-    ]
-   },
-   {
-    "sha": "b71e261",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore: remove recibo pendente duplicado de 20261205160000 (#4868)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "9ba61b8",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(analise-branches): cobertura completa das 353 branches restantes (#4872)",
-    "files": [
-     "analise-branches/RELATORIO_BRANCHES_FULL-261210.md",
-     "analise-branches/progresso-full-261210.json"
-    ]
    }
   ],
   "hot_files": [
    [
+    "docs/coordenacao/conflitos-semanticos.md",
+    8
+   ],
+   [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    8
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
     7
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
-    7
+    "src/components/layout/SidebarReorganized.tsx",
+    2
    ],
    [
     "src/components/admin/telemetry/LiveSurfacesSection.tsx",
@@ -610461,6 +610464,10 @@
    [
     "analise-prs/progresso-onda2.json",
     2
+   ],
+   [
+    "analise-prs/VALIDACAO_BYTE_A_BYTE.md",
+    1
    ],
    [
     "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
@@ -610500,14 +610507,6 @@
    ],
    [
     "src/hooks/catalog/useAttributeDefinitions.ts",
-    1
-   ],
-   [
-    "src/hooks/catalog/useAttributeGroups.ts",
-    1
-   ],
-   [
-    "src/hooks/products/useNcmDescription.ts",
     1
    ]
   ]

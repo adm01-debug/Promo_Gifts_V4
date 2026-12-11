@@ -9257,7 +9257,7 @@
    "modulo": "components/layout",
    "arquivos": 20,
    "testes": 19,
-   "linhas": 3729,
+   "linhas": 3737,
    "itens_menu": [],
    "telas": [
     "/admin/comissoes",
@@ -29288,6 +29288,7 @@
     "Frete",
     "Gravação",
     "Infra do Banco",
+    "Limites de desconto",
     "Métricas de Kits",
     "Observabilidade",
     "Performance UX",

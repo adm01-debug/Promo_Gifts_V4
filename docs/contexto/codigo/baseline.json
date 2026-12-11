@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "249d9d631ecb3b6cb72aede638bd40e8b4b03c66",
+  "commit": "30fc59c43bbe43b748b20d27681d8d1c6fb9ce28",
   "branch": "main",
-  "data_commit": "2026-12-11T10:38:33Z",
+  "data_commit": "2026-12-11T13:09:56-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "30fc59c",
+    "data": "2026-12-11",
+    "assunto": "fix(admin): link para /admin/limites-desconto ausente no menu (#4989)"
+   },
+   {
+    "sha": "c27cf82",
+    "data": "2026-12-11",
+    "assunto": "chore(docs): prova byte a byte de quais PRs abertas ja estao na main (#4986)"
+   },
+   {
+    "sha": "77ca2ce",
+    "data": "2026-12-11",
+    "assunto": "feat(resgate): trabalho órfão da PR #4686 (#4967)"
+   },
    {
     "sha": "249d9d6",
     "data": "2026-12-11",
@@ -116,24 +131,9 @@
     "sha": "dbf8956",
     "data": "2026-12-10",
     "assunto": "docs(prs): triagem read-only das 63 PRs do backlog (onda 3) (#4901)"
-   },
-   {
-    "sha": "efc9f2a",
-    "data": "2026-12-10",
-    "assunto": "feat(material): dicionario de material completo das pecas de kit (#4876)"
-   },
-   {
-    "sha": "2814d28",
-    "data": "2026-12-10",
-    "assunto": "chore(analise-branches): relatório do resgate de 24 branches sem PR (#4881)"
-   },
-   {
-    "sha": "192c5e8",
-    "data": "2026-12-10",
-    "assunto": "chore(analise-prs): corrige onda2 apos merge da #4879 (PR #4606) (#4880)"
    }
   ],
-  "arquivos_mudados_7d": 616,
+  "arquivos_mudados_7d": 613,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -161,11 +161,11 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 105
+    "mudancas": 102
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 102
+    "mudancas": 101
    },
    {
     "pasta": "src/components/inventory",
@@ -199,14 +199,14 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 105
-   },
-   {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 24
+    "mudancas": 102
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 24
+   },
+   {
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 23
    },
    {
@@ -222,11 +222,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 8
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "mudancas": 9
    },
    {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 8
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 251
+    "commits": 252
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 43
+    "commits": 42
    },
    {
     "autor": "dependabot[bot]",
@@ -314,13 +314,13 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 12003,
+  "arquivos_total": 12004,
   "arquivos_codigo": 5944,
-  "linhas_codigo": 1119540,
+  "linhas_codigo": 1119548,
   "rotas": 148,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 81,
+  "itens_menu": 82,
   "modulos": 177,
   "componentes": 1342,
   "hooks": 688,
@@ -331,7 +331,7 @@
   "testes": 2841,
   "workflows": 91,
   "scripts": 293,
-  "docs_md": 1706
+  "docs_md": 1707
  },
  "por_pasta": {
   ".github/scripts": {
@@ -1980,7 +1980,7 @@
   },
   "src/components": {
    "arquivos": 1577,
-   "linhas": 305058
+   "linhas": 305066
   },
   "src/config": {
    "arquivos": 1,
