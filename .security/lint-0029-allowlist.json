@@ -276,14 +276,6 @@
       "reason": "E18 (2026-09-17): leitura de dashboard operacional (ruptura de estoque por nível), sem PII."
     },
     {
-      "fn": "public.fn_rupture_confidence_audit()",
-      "reason": "PR #4516 (2026-12-16, migration 20261216094516): auditoria admin da confiança do sinal de demanda da ruptura; SECURITY DEFINER necessário porque vw_rupture_confidence_audit lê mv_stock_rupture_alert, cujo SELECT foi revogado de authenticated de propósito. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon, concedido só a authenticated."
-    },
-    {
-      "fn": "public.fn_rupture_gap_purchase()",
-      "reason": "PR #4516 (2026-12-16, migration 20261216094516): plano de compra da ruptura por fornecedor; SECURITY DEFINER necessário porque vw_rupture_gap_purchase lê mv_stock_rupture_alert, cujo SELECT foi revogado de authenticated de propósito. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon, concedido só a authenticated."
-    },
-    {
       "fn": "public.fn_rupture_quick_stats()",
       "reason": "E18 (2026-09-17): agregado de dashboard operacional (mv_ema_kpi_by_level), sem PII."
     },
@@ -550,6 +542,14 @@
     {
       "fn": "public.fn_seo_recalc_product(p_product_id uuid)",
       "reason": "2026-12-06: RPC da tela /admin/seo-catalogo (PR #4514, migration 20261206163000): SECURITY DEFINER necessaria porque as views de SEO sao security_invoker e authenticated nao tem SELECT nelas; o corpo exige public.is_admin_or_above(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE concedido so a authenticated (revogado de PUBLIC/anon)."
+    },
+    {
+      "fn": "public.fn_rupture_confidence_audit()",
+      "reason": "PR #4516 (2026-12-16, migration 20261216094516): auditoria admin da confiança do sinal de demanda da ruptura; SECURITY DEFINER necessário porque vw_rupture_confidence_audit lê mv_stock_rupture_alert, cujo SELECT foi revogado de authenticated de propósito. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon, concedido só a authenticated."
+    },
+    {
+      "fn": "public.fn_rupture_gap_purchase()",
+      "reason": "PR #4516 (2026-12-16, migration 20261216094516): plano de compra da ruptura por fornecedor; SECURITY DEFINER necessário porque vw_rupture_gap_purchase lê mv_stock_rupture_alert, cujo SELECT foi revogado de authenticated de propósito. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon, concedido só a authenticated."
     },
     {
       "fn": "public.fn_novelties_by_source()",

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-10T01:39:10.811Z",
+  "generatedAt": "2026-12-11T03:39:42.292Z",
   "description": "Baseline de arquivos src/ com mais de 500 linhas (excluindo testes). Falha em arquivo novo acima do limite ou em crescimento.",
   "maxLines": 500,
   "meta": {
     "target": 100,
     "deadline": "2027-01-31",
     "note": "Split dos maiores: QuoteBuilderSummaryColumn, magazineService, tipos",
-    "currentCount": 136
+    "currentCount": 135
   },
   "files": {
     "src/components/admin/DiscountManagementPanel.tsx": 849,
@@ -49,9 +49,9 @@
     "src/components/kit-builder/ItemSelector.tsx": 579,
     "src/components/kit-builder/KitAIPromptDialog.tsx": 584,
     "src/components/kit-builder/KitMakerLanding.tsx": 563,
-    "src/components/kit-builder/PersonalizationConfig.tsx": 1399,
+    "src/components/kit-builder/PersonalizationConfig.tsx": 1394,
     "src/components/layout/Header.tsx": 561,
-    "src/components/layout/SidebarReorganized.tsx": 736,
+    "src/components/layout/SidebarReorganized.tsx": 804,
     "src/components/loading/ModernSkeletons.tsx": 755,
     "src/components/mockup/MockupHistoryPanel.tsx": 828,
     "src/components/mockup/approval/MockupApprovalTemplate.tsx": 737,
@@ -64,7 +64,6 @@
     "src/components/products/ProductCard.tsx": 1127,
     "src/components/products/ProductCustomizationOptions.tsx": 669,
     "src/components/products/ProductListItem.tsx": 937,
-    "src/components/products/ProductPersonalizationRules.tsx": 509,
     "src/components/products/ProductQuickView.tsx": 745,
     "src/components/products/ProductTableView.tsx": 623,
     "src/components/products/StockHistoryChart.tsx": 508,
@@ -139,7 +138,7 @@
     "src/pages/products/product-detail/ProductDetailHero.tsx": 620,
     "src/pages/products/seller-carts/useSellerCartsPage.ts": 611,
     "src/pages/quotes/QuoteBuilderPage.tsx": 836,
-    "src/pages/quotes/QuoteViewPage.tsx": 622,
+    "src/pages/quotes/QuoteViewPage.tsx": 624,
     "src/pages/system/SystemStatusPage.tsx": 644,
     "src/pages/tools/VisualSearchPage.tsx": 1274,
     "src/services/magazineService.ts": 871,

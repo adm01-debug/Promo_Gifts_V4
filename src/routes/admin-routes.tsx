@@ -3,12 +3,7 @@ import { AdminRoute } from '@/components/layout/AdminRoute';
 import { DevRoute } from '@/components/layout/DevRoute';
 import { DeprecatedRoute } from '@/components/layout/DeprecatedRoute';
 import {
-import { AdminSeoCatalogoPage } from './lazy-pages';
-import { RupturePurchasePlanPage } from './lazy-pages';
-import { AdminNovidadesPipelinePage } from './lazy-pages';
-import { AdminPromessasFornecedorPage } from './lazy-pages';
   AdminAiUsagePage,
-  AdminAlertasPage,
   AdminClientPerformancePage,
   AdminCadastrosPage,
   AdminConexoesPage,
@@ -24,7 +19,6 @@ import { AdminPromessasFornecedorPage } from './lazy-pages';
   AdminMigracaoPapeisPage,
   AdminProductFormPage,
   AdminProdutosSemFotoPage,
-  AdminExperienciaUsuarioPage,
   AdminPromoverUsuarioPage,
   AdminPromptsIAPage,
   AdminRbacRoutesPage,
@@ -58,11 +52,17 @@ import { AdminPromessasFornecedorPage } from './lazy-pages';
   StorageTestPage,
   AdminCloudflareImagesPage,
   AdminEmbalagensPage,
-  AdminSaudeFiscalPage,
   SystemStatusPage,
   TrendsPage,
   ObservabilityDashboardPage,
 } from './lazy-pages';
+import { AdminExperienciaUsuarioPage } from './lazy-pages';
+import { AdminAlertasPage } from './lazy-pages';
+import { AdminSeoCatalogoPage } from './lazy-pages';
+import { RupturePurchasePlanPage } from './lazy-pages';
+import { AdminNovidadesPipelinePage } from './lazy-pages';
+import { AdminSaudeFiscalPage } from './lazy-pages';
+import { AdminPromessasFornecedorPage } from './lazy-pages';
 
 /**
  * Admin routes — supervisor + dev (gestão de negócio).
@@ -86,12 +86,7 @@ export const adminRoutes = (
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/produtos-sem-foto" element={<AdminProdutosSemFotoPage />} />
-      <Route path="/admin/alertas" element={<AdminAlertasPage />} />
       <Route path="/admin/descontinuados" element={<AdminDescontinuadosPage />} />
-      <Route
-        path="/admin/experiencia-usuario"
-        element={<AdminExperienciaUsuarioPage />}
-      />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
       <Route path="/admin/permissoes" element={<PermissionsPage />} />
@@ -102,7 +97,6 @@ export const adminRoutes = (
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
       <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
-      <Route path="/admin/saude-fiscal" element={<AdminSaudeFiscalPage />} />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
 
       <Route
@@ -168,14 +162,12 @@ export const adminRoutes = (
       <Route path="/admin/observabilidade" element={<ObservabilityDashboardPage />} />
       <Route path="/admin/infra-ops" element={<AdminInfraOpsPage />} />
       <Route path="/admin/cloudflare-images" element={<AdminCloudflareImagesPage />} />
+      <Route path="/admin/alertas" element={<AdminAlertasPage />} />
       <Route path="/admin/seo-catalogo" element={<AdminSeoCatalogoPage />} />
-
       <Route path="/admin/plano-compra-ruptura" element={<RupturePurchasePlanPage />} />
-
       <Route path="/admin/novidades-pipeline" element={<AdminNovidadesPipelinePage />} />
-
+      <Route path="/admin/saude-fiscal" element={<AdminSaudeFiscalPage />} />
       <Route path="/admin/promessas-fornecedor" element={<AdminPromessasFornecedorPage />} />
-
     </Route>
   </>
 );

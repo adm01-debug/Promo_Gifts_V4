@@ -130,14 +130,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'user',
   },
   {
-    path: '/orcamentos/follow-ups',
-    label: 'Follow-ups',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    category: 'user',
-  },
-  {
     path: '/carrinhos',
     label: 'Carrinhos',
     guard: 'ProtectedRoute',
@@ -231,17 +223,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     rlsHelper: 'is_admin',
     category: 'admin',
     notes: 'Step-up de segurança aplicado no diálogo.',
-  },
-  {
-    path: '/admin/limites-desconto',
-    label: 'Limites de desconto',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin / has_role(_, \'admin\')',
-    category: 'admin',
-    notes:
-      'tabela seller_discount_limits: teto (max_discount_percent) e alçada (approval_required_above) por vendedor.',
   },
   {
     path: '/admin/cadastros',
@@ -362,17 +343,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
-    path: '/admin/seo-catalogo',
-    label: 'SEO do catálogo',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_seo_*)',
-    notes:
-      'Le vw_seo_dashboard / vw_products_seo_status via RPC SECURITY DEFINER; as views nao tem SELECT para authenticated.',
-    category: 'catalog',
-  },
-  {
     path: '/admin/telemetria',
     label: 'Telemetria',
     guard: 'DevRoute',
@@ -441,18 +411,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
-    path: '/admin/saude-fiscal',
-    label: 'Saude fiscal do catalogo',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper:
-      'product_fiscal_authenticated_select e auth_read_ncm_codes (SELECT para authenticated)',
-    category: 'catalog',
-    notes:
-      'le product_fiscal, ncm_codes, products e suppliers — nenhuma RPC nova, nenhuma escrita.',
-  },
-  {
     path: '/admin/embalagens',
     label: 'Embalagens do catálogo',
     guard: 'AdminRoute',
@@ -489,15 +447,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'ai',
   },
   {
-    path: '/admin/alertas',
-    label: 'Alertas do Sistema',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above',
-    category: 'ops',
-  },
-  {
     path: '/admin/validade-precos',
     label: 'Validade de preços',
     guard: 'DevRoute',
@@ -529,17 +478,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: true,
     category: 'audit',
     notes: 'Esta página.',
-  },
-  {
-    path: '/admin/experiencia-usuario',
-    label: 'Experiência do usuário',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above',
-    category: 'admin',
-    notes:
-      'frontend_telemetry: policy frontend_telemetry_admin_read (SELECT) e RPC fn_frontend_telemetry_overview (SECURITY INVOKER).',
   },
 ];
 
