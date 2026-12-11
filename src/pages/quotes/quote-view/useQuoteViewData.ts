@@ -13,7 +13,7 @@ import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate
 import { parseStoredFreightPlan } from '@/lib/freight';
 import { buildQuoteLeadTimeSnapshot } from '@/components/freight-plan/productionLeadTimeFromQuote';
 import {
-  formatCurrency as formatCurrencyHelper,
+  buildWhatsAppUrl,
   calcPersTotal,
   formatCNPJ,
 } from '@/pages/quotes/quote-view/QuoteActionHandlers';
@@ -40,7 +40,10 @@ async function withQuoteLoadTimeout<T>(promise: Promise<T>): Promise<T> {
     return await Promise.race([
       promise,
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new QuoteViewLoadTimeoutError()), QUOTE_VIEW_LOAD_TIMEOUT_MS);
+        timer = setTimeout(
+          () => reject(new QuoteViewLoadTimeoutError()),
+          QUOTE_VIEW_LOAD_TIMEOUT_MS,
+        );
       }),
     ]);
   } finally {
@@ -261,23 +264,8 @@ export function useQuoteViewData(id: string | undefined) {
   };
 
   const handleWhatsAppShare = () => {
-    const lines = [
-      `📋 *Proposta Comercial ${quote?.quote_number ?? ''}*`,
-      '',
-      `💰 Valor Total: *${formatCurrencyHelper(quote?.total || 0)}*`,
-    ];
-    if (quote?.valid_until) {
-      lines.push(
-        `📅 Válida até: ${format(parseISO(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
-      );
-    }
-    lines.push('', 'Qualquer dúvida, estou à disposição! 😊');
-    const message = encodeURIComponent(lines.join('\n'));
-    const phone = quote?.client_phone?.replace(/\D/g, '') ?? '';
-    const url = phone
-      ? `https://wa.me/55${phone}?text=${message}`
-      : `https://wa.me/?text=${message}`;
-    window.open(url, '_blank');
+    if (!quote) return;
+    window.open(buildWhatsAppUrl(quote, approvalLink), '_blank');
     toast.success('WhatsApp aberto!');
   };
 
@@ -359,9 +347,7 @@ export function useQuoteViewData(id: string | undefined) {
         toast.error('Falha ao sincronizar em ambos os destinos');
       } else if (failed.length > 0) {
         const rejected = failed[0] as PromiseRejectedResult;
-        const msg = rejected.reason instanceof Error
-          ? rejected.reason.message
-          : 'erro parcial';
+        const msg = rejected.reason instanceof Error ? rejected.reason.message : 'erro parcial';
         toast.warning('Sincronização parcial', { description: msg });
       }
     } finally {
@@ -397,4 +383,3 @@ export function useQuoteViewData(id: string | undefined) {
     deleteQuote,
   };
 }
-

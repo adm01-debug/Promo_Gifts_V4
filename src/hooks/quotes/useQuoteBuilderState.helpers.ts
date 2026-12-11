@@ -5,7 +5,7 @@
  */
 import { useState, useMemo, useCallback, type MutableRefObject } from 'react';
 import Fuse from 'fuse.js';
-import { format, addDays, startOfDay } from 'date-fns';
+import { startOfDay } from 'date-fns';
 import { toast } from 'sonner';
 import { findKnownHex } from '@/hooks/products';
 import type { Quote, QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes';
@@ -24,6 +24,7 @@ import type { PromobrindProduct } from '@/lib/external-db';
 import { logger } from '@/lib/logger';
 import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFreightPlanOptions';
 import { parseStoredFreightPlan, type FreightPlan, type MixMode } from '@/lib/freight';
+import { defaultQuoteValidUntil } from '@/lib/quotes/validity';
 
 const VALIDITY_PRESETS = ['1', '3', '7', '15', '30'] as const;
 
@@ -505,6 +506,7 @@ export interface LoadedQuoteSetters {
   setDeliveryMode: (v: 'data' | 'prazo') => void;
   setDeliveryDate: (v: Date) => void;
   setDeliveryTime: (v: string) => void;
+  setEstimatedDeliveryDays: (v: number | null) => void;
   setItems: (v: QuoteItem[]) => void;
   baselineUpdatedAtRef: MutableRefObject<string | null>;
   quoteVersionRef: MutableRefObject<number | null>;
@@ -513,7 +515,7 @@ export interface LoadedQuoteSetters {
 export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
   s.setClientId(quote.client_id || '');
   s.setContactId(quote.contact_id || '');
-  s.setValidUntil(quote.valid_until || format(addDays(new Date(), 30), 'yyyy-MM-dd'));
+  s.setValidUntil(quote.valid_until || defaultQuoteValidUntil());
   // BUG-007 FIX: sync validityDays Select ao carregar quote existente
   if (quote.valid_until) {
     s.setValidityDays(syncValidityDaysFromDate(quote.valid_until));
@@ -576,6 +578,9 @@ export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
     }
     s.setDeliveryTime(quote.delivery_time);
   }
+  // Prazo de produção calculado/ajustado no orçamento (dias úteis).
+  const prazo = quote.estimated_delivery_days;
+  if (prazo !== null && prazo !== undefined) s.setEstimatedDeliveryDays(prazo);
   if (quote.items) s.setItems(quote.items);
   // Salva baseline para detecção de conflito
   s.baselineUpdatedAtRef.current = quote.updated_at ?? null;

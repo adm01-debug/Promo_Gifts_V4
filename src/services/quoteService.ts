@@ -20,6 +20,7 @@ import { QUOTE_STATUS_CONFIG, isValidQuoteTransition } from '@/lib/quote-status-
 import { quoteStatusSchema, type QuoteStatus } from '@/types/quote';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { logInvalidStatusTransition } from '@/lib/telemetry/quoteStatusTelemetry';
+import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
 
 const quoteStatusLogger = createClientLogger('quotes_service');
 
@@ -460,7 +461,15 @@ export const quoteService = {
     }
 
     // rls-allow: UPDATE de status por id; RLS (can_access_quote) valida ownership
-    const { error } = await supabase.from('quotes').update({ status }).eq('id', quoteId);
+    // CAS: o UPDATE só vale se o status ainda for o lido acima. Duas transições
+    // válidas concorrentes (gerente aprova, vendedor cancela) perderiam uma das
+    // escritas — 0 linhas afetadas significa conflito, não sucesso.
+    const { data: written, error } = await supabase
+      .from('quotes') // rls-allow: UPDATE de status por id; can_access_quote valida ownership
+      .update({ status })
+      .eq('id', quoteId)
+      .eq('status', fromStatus)
+      .select('id');
     if (error) {
       // Defesa-em-profundidade: se o banco rejeitar o status via CHECK
       // `valid_quote_status` (SQLSTATE 23514), emite telemetria e devolve erro
@@ -488,6 +497,23 @@ export const quoteService = {
         );
       }
       throw error;
+    }
+
+    if (!written || written.length === 0) {
+      logInvalidStatusTransition({
+        quoteId,
+        from: fromStatus,
+        to: toStatus,
+        reason: 'concurrent_change',
+        source: 'db',
+      });
+      throw new QuoteStatusTransitionError({
+        quoteId,
+        fromStatus,
+        toStatus,
+        reason: 'conflict',
+        source: 'service',
+      });
     }
 
     // FIX-E01: fire transactional email for status changes that the client cares about.

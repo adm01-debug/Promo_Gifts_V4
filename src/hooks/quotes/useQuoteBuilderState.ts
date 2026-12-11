@@ -16,7 +16,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { ConflictInfo } from '@/hooks/quotes/useQuoteConcurrencyGuard';
-import { format, addDays } from 'date-fns';
+import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { blockIfDiscountBeyondApproval, exceedsThreshold } from './discount-approval-guard';
 import { blockIfStalePricesUnconfirmed } from './stale-price-guard';
@@ -28,6 +28,7 @@ import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
 import { toStoredFreightPlan } from '@/lib/freight/planSchema';
 import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
+import { DEFAULT_QUOTE_VALIDITY_DAYS, defaultQuoteValidUntil } from '@/lib/quotes/validity';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
 import { useDebounce } from '@/hooks/common';
@@ -85,8 +86,8 @@ export function useQuoteBuilderState() {
   const [conflictInfo, setConflictInfo] = useState<ConflictInfo | null>(null);
   const pendingSaveStatusRef = useRef<'draft' | 'pending_approval' | 'pending'>('draft');
   const pendingSellerNotesRef = useRef<string | undefined>(undefined);
-  const [validityDays, setValidityDays] = useState('7');
-  const [validUntil, setValidUntil] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
+  const [validityDays, setValidityDays] = useState(String(DEFAULT_QUOTE_VALIDITY_DAYS));
+  const [validUntil, setValidUntil] = useState(defaultQuoteValidUntil);
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('percent');
   const [discountValue, setDiscountValue] = useState(0);
   const [negotiationMarkup, setNegotiationMarkup] = useState(0);
@@ -104,6 +105,7 @@ export function useQuoteBuilderState() {
     updateItemPrice,
     removeItem,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     confirmItemPrice,
   } = useQuoteItems();
 
@@ -115,6 +117,7 @@ export function useQuoteBuilderState() {
   const [deliveryTime, setDeliveryTime] = useState('');
   const [deliveryMode, setDeliveryMode] = useState<'data' | 'prazo'>('prazo');
   const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
+  const [estimatedDeliveryDays, setEstimatedDeliveryDays] = useState<number | null>(null);
   const [shippingType, setShippingType] = useState('');
   const [shippingCost, setShippingCost] = useState(0);
   const freightPlan = useFreightPlanOptions();
@@ -358,6 +361,7 @@ export function useQuoteBuilderState() {
             setDeliveryMode,
             setDeliveryDate,
             setDeliveryTime,
+            setEstimatedDeliveryDays,
             setItems,
             baselineUpdatedAtRef,
             quoteVersionRef,
@@ -747,9 +751,7 @@ export function useQuoteBuilderState() {
 
         // BUG-Q FIX: require validUntil for non-draft saves (empty was silently ignored)
         // BUG-015 FIX: Block sending with past validity date
-        // FIX-C04: usar T23:59:59 (hora local) para não bloquear no mesmo dia da validade.
-        // new Date('yyyy-MM-dd') = midnight UTC = 21h BRT do dia anterior — causava
-        // bloqueio indevido quando o usuário tentava enviar no próprio dia da validade.
+        // FIX-C04: T23:59:59 local — new Date('yyyy-MM-dd') é midnight UTC (21h BRT do dia anterior) e bloqueava o envio no próprio dia.
         if (status !== 'draft') {
           if (!validUntil) {
             toast.error('Informe a data de validade da proposta antes de finalizar.');
@@ -804,6 +806,7 @@ export function useQuoteBuilderState() {
           payment_method: paymentMethod || undefined,
           payment_terms: paymentTerms || undefined,
           delivery_time: deliveryTime || undefined,
+          estimated_delivery_days: estimatedDeliveryDays ?? null,
           shipping_type: shippingType || undefined,
           shipping_cost: shippingType === 'fob_pre' ? shippingCost || 0 : 0,
           freight_plan: freightPlanValue ? toStoredFreightPlan(freightPlanValue) : null,
@@ -886,6 +889,7 @@ export function useQuoteBuilderState() {
       isDraftValid,
       isFormValid,
       validationErrors,
+      estimatedDeliveryDays,
       clientId,
       contactId,
       contactInfo,
@@ -950,8 +954,8 @@ export function useQuoteBuilderState() {
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
-    setValidityDays('7');
-    setValidUntil(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
+    setValidityDays(String(DEFAULT_QUOTE_VALIDITY_DAYS));
+    setValidUntil(defaultQuoteValidUntil());
     setActiveItemIndex(0);
     setExpandedItems(new Set());
     setProductSearch('');
@@ -1019,6 +1023,8 @@ export function useQuoteBuilderState() {
     setDeliveryTime,
     deliveryMode,
     handleDeliveryModeChange,
+    estimatedDeliveryDays,
+    setEstimatedDeliveryDays,
     deliveryDate,
     handleDeliveryDateChange,
     shippingType,
@@ -1064,6 +1070,7 @@ export function useQuoteBuilderState() {
     calculateItemTotal,
     toggleExpanded,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     handleProductClick,
     addProductWithColor,
     updateItemQuantity,
