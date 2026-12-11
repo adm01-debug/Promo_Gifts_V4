@@ -261,3 +261,6 @@ export const AuditSuitePage = lazyWithRetry(() => import('@/components/audit/Aud
 export const RupturePurchasePlanPage = lazyWithRetry(
   () => import('@/pages/admin/RupturePurchasePlanPage'),
 );
+export const AdminNovidadesPipelinePage = lazyWithRetry(
+  () => import('@/pages/admin/AdminNovidadesPipelinePage'),
+);

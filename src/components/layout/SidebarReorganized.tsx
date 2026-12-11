@@ -397,7 +397,15 @@ const navGroups: NavGroup[] = [
             label: 'Descontinuados',
             href: '/admin/descontinuados',
             tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
-          },
+          }
+          {
+                  icon: Star,
+                  label: 'Esteira de Novidades',
+                  href: '/admin/novidades-pipeline',
+                  adminOnly: true,
+                  tooltip: 'Escolha quais lançamentos dos fornecedores aparecem como novidade na loja.',
+                },
+,
         ],
       },
       {
