@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "03697d1cc41727302b1a8bc83fe779f404be42ee",
+  "commit": "43a89530e866719a916c215219b321c9f91f6663",
   "branch": "main",
-  "data_commit": "2026-12-11T04:07:15Z",
+  "data_commit": "2026-12-11T04:43:13Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "43a8953",
+    "data": "2026-12-11",
+    "assunto": "chore(kit-builder): corrige mojibake nos comentarios dos 2 unicos arquivos afetados (#4927)"
+   },
    {
     "sha": "03697d1",
     "data": "2026-12-11",
@@ -126,14 +131,9 @@
     "sha": "2d9a706",
     "data": "2026-12-10",
     "assunto": "fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)"
-   },
-   {
-    "sha": "01d84c4",
-    "data": "2026-12-10",
-    "assunto": "fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)"
    }
   ],
-  "arquivos_mudados_7d": 543,
+  "arquivos_mudados_7d": 544,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -246,19 +246,15 @@
     "mudancas": 8
    },
    {
-    "arquivo": "scripts/drift-baseline.mjs",
-    "mudancas": 8
-   },
-   {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 8
    },
    {
-    "arquivo": "tests/scripts/drift-baseline.test.mjs",
-    "mudancas": 8
+    "arquivo": "docs/pendencias/_ordem.md",
+    "mudancas": 7
    },
    {
-    "arquivo": "docs/pendencias/_ordem.md",
+    "arquivo": "scripts/drift-baseline.mjs",
     "mudancas": 7
    },
    {
@@ -267,6 +263,10 @@
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 7
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 247
+    "commits": 248
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 47
+    "commits": 46
    },
    {
     "autor": "dependabot[bot]",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "03697d1cc41727302b1a8bc83fe779f404be42ee",
+  "sha": "43a89530e866719a916c215219b321c9f91f6663",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 04:18 UTC",
+  "generated_at": "2026-12-11 04:44 UTC",
   "files_total": 11862,
   "code_files": 9619,
   "code_lines": 1379161
  },
  "version": "1.3.2",
- "facts_hash": "c8d64e83fdf6de52",
+ "facts_hash": "1804fcb42469f533",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -193000,7 +193000,7 @@
    },
    {
     "file": "src/hooks/kit-builder/useKitBuilderTransformers.ts",
-    "text": "D1 (2026-11-21): o limite estrutural da caixa de brinde vem do catÃ¡logo"
+    "text": "D1 (2026-11-21): o limite estrutural da caixa de brinde vem do catálogo"
    },
    {
     "file": "src/hooks/kit-builder/useKitBuilderTransformers.ts",
@@ -516143,7 +516143,7 @@
     "function transformToKitItem"
    ],
    "rule_comments": [
-    "D1 (2026-11-21): o limite estrutural da caixa de brinde vem do catÃ¡logo",
+    "D1 (2026-11-21): o limite estrutural da caixa de brinde vem do catálogo",
     "Same invariant as packaging: catalog metadata without a sale price may be",
     "Missing catalog metadata must not be interpreted as permission to print."
    ],
@@ -607354,10 +607354,20 @@
   }
  },
  "git": {
-  "sha": "03697d1cc41727302b1a8bc83fe779f404be42ee",
+  "sha": "43a89530e866719a916c215219b321c9f91f6663",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "43a8953",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(kit-builder): corrige mojibake nos comentarios dos 2 unicos arquivos afetados (#4927)",
+    "files": [
+     "src/hooks/kit-builder/useKitBuilderTransformers.ts",
+     "src/lib/kit-builder/types.ts"
+    ]
+   },
    {
     "sha": "03697d1",
     "date": "2026-12-11",
@@ -607825,22 +607835,12 @@
     "files": [
      "graphify-out/GRAPH_REPORT.md"
     ]
-   },
-   {
-    "sha": "00e5788",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular (#4860)",
-    "files": [
-     ".file-size-baseline.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
+    4
    ],
    [
     ".security/lint-0029-allowlist.json",
@@ -607859,8 +607859,12 @@
     2
    ],
    [
-    ".file-size-baseline.json",
-    2
+    "src/hooks/kit-builder/useKitBuilderTransformers.ts",
+    1
+   ],
+   [
+    "src/lib/kit-builder/types.ts",
+    1
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -607912,10 +607916,6 @@
    ],
    [
     "supabase/rollbacks/20261209170000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
     1
    ]
   ]
