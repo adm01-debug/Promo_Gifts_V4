@@ -777,7 +777,32 @@ export const ReceiveCrmCallbackSchemaV1 = z.object({
     .default({}),
 });
 
+// ===========================================================================
+// run-workflow (motor de execucao de workflows de agentes)
+// ===========================================================================
+export const RunWorkflowStepSchemaV1 = z.object({
+  id: z.string(),
+  name: z.string().default(""),
+  type: z.enum(["agent", "condition", "output", "tool"]),
+  description: z.string().optional().default(""),
+  agentModel: z.string().optional().nullable(),
+  prompt: z.string().optional().nullable(),
+  config: z.record(z.unknown()).optional().default({}),
+});
+
+export const RunWorkflowSchemaV1 = z.object({
+  workflow_id: z.string().uuid(),
+  input: z.string().max(4000).optional().default(""),
+});
+
 export const CONTRACTS: Record<string, ContractDefinition> = {
+  "run-workflow": {
+    endpoint: "run-workflow",
+    description: "Executa um workflow de agentes (steps agent/condition/output/tool)",
+    versions: { v1: RunWorkflowSchemaV1 },
+    defaultVersion: "v1",
+  },
+
   "product-webhook": {
     endpoint: "product-webhook",
     description: "Sync product catalog from n8n / external ERP",
