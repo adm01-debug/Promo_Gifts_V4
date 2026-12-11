@@ -87,7 +87,14 @@ const navGroups: NavGroup[] = [
         exact: true,
         shortcut: 'Alt+O',
         tooltip: 'Acompanhe todas as suas propostas: abertas, aprovadas e em negociação.',
-      },
+      }
+          {
+                  icon: AlarmClock,
+                  label: 'Follow-ups',
+                  href: '/orcamentos/follow-ups',
+                  tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
+                },
+,
       {
         icon: ShoppingCart,
         label: 'Carrinhos',
