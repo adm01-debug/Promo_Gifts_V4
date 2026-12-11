@@ -1,7 +1,7 @@
 /**
  * useCatalogState — all catalog page state & logic extracted from Index.tsx
  */
-import { useState, useMemo, useEffect, useRef, useCallback, type MouseEvent } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useCatalogRealStats } from '@/hooks/products/useCatalogRealStats';
 import { useColorEnrichment } from '@/hooks/products/useColorEnrichment';
 import { useExternalCategoriesQuery } from '@/hooks/products/useExternalCategoriesQuery';
@@ -26,9 +26,9 @@ import {
 import { useProductsContext } from '@/contexts/ProductsContext';
 import { useDebounce } from '@/hooks/common/useDebounce';
 import { useSearch } from '@/hooks/common/useSearch';
-import { useFavoritesStore, type FavoriteVariantInfo } from '@/stores/useFavoritesStore';
+import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { useFavoriteQuickAdd } from '@/hooks/favorites';
-import { useFavoritePicker } from '@/hooks/favorites/useFavoritePicker';
+import { useCatalogFavoriteHandlers } from '@/hooks/products/useCatalogFavoriteHandlers';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import { usePromoSalesRanking } from '@/hooks/intelligence/usePromoSalesRanking';
 import { usePromoSales90dByProduct } from '@/hooks/intelligence/usePromoSales90dByProduct';
@@ -736,42 +736,8 @@ export function useCatalogState() {
     setShareProduct(product);
   }, []);
 
-  // Seletor de lista (QuickListPicker): 2+ listas e sem Shift → abre o picker.
-  const favoritePicker = useFavoritePicker(favQuickAdd);
-
-  const handleFavoriteProduct = useCallback(
-    (product: Product, e?: MouseEvent) => {
-      const result = favQuickAdd.handleFavoriteClick(product, { shiftKey: e?.shiftKey });
-      if (!result.resolved && result.reason === 'picker-needed') {
-        favoritePicker.open(product);
-      }
-    },
-    [favQuickAdd, favoritePicker],
-  );
-
-  // FIX B-4 (auditoria 2026-11-28): favoritar com variante (cor/tamanho) pelo card do
-  // catálogo gravava só no navegador (useFavoritesStore local), mesmo autenticado.
-  // ProductCard/ProductListItem chamam esta função quando o usuário confirma uma
-  // variante no picker interno do card, delegando ao mesmo fluxo server-synced
-  // já usado pelo botão simples de favoritar (useFavoriteQuickAdd).
-  const handleFavoriteAdd = useCallback(
-    (product: Product, variant?: FavoriteVariantInfo) => {
-      const result = favQuickAdd.handleFavoriteClick(product, { variant });
-      if (!result.resolved && result.reason === 'picker-needed') {
-        favoritePicker.open(product);
-      }
-    },
-    [favQuickAdd, favoritePicker],
-  );
-
-  // BUG-KBD-01 FIX: handleFavoriteProduct estava nas deps do keyboard useEffect.
-  // Como depende de favQuickAdd/toggleFavorite/toast, era recriada com frequencia,
-  // causando re-registro desnecessario do listener a cada render do catalogo.
-  // Solucao: capturar a versao mais recente em ref sem adicionar deps instaveis.
-  const handleFavoriteProductRef = useRef(handleFavoriteProduct);
-  useEffect(() => {
-    handleFavoriteProductRef.current = handleFavoriteProduct;
-  }, [handleFavoriteProduct]);
+  const { favoritePicker, handleFavoriteProduct, handleFavoriteAdd, handleFavoriteProductRef } =
+    useCatalogFavoriteHandlers(favQuickAdd);
 
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // FIX: cleanup searchDebounceRef no unmount
@@ -806,8 +772,9 @@ export function useCatalogState() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // BUG-KBD-01 FIX: handleFavoriteProduct removido das deps — era instavel.
-    // handleFavoriteProductRef.current e sempre atual sem triggerar re-registro.
-  }, [activeProductId, paginatedProducts, navigate, selectionMode]);
+    // handleFavoriteProductRef.current e sempre atual sem triggerar re-registro
+    // (o objeto do ref vem de useCatalogFavoriteHandlers e tem identidade estavel).
+  }, [activeProductId, paginatedProducts, navigate, selectionMode, handleFavoriteProductRef]);
 
   return {
     filters,

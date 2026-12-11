@@ -32,41 +32,12 @@ import { PipelineHealthHistoryCard } from '@/components/system/PipelineHealthHis
 import { PipelineKnownIssuesCard } from '@/components/system/PipelineKnownIssuesCard';
 import { PipelineObservabilitySection } from '@/components/system/PipelineObservabilitySection';
 import { cn } from '@/lib/utils';
-
-interface StatusItem {
-  name: string;
-  status: 'error' | 'loading' | 'ok' | 'warning';
-  message: string;
-  icon: React.ReactNode;
-}
-
-interface CrmTableCheck {
-  name: string;
-  status: 'error' | 'loading' | 'ok';
-  rowCount?: number;
-  message: string;
-}
-
-interface RlsCheck {
-  table: string;
-  status: 'error' | 'ok' | 'warning';
-  msg: string;
-  code?: string;
-  httpStatus: number;
-  suggestion: string;
-}
-
-const CRM_CRITICAL_TABLES = [
-  'companies',
-  'contacts',
-  'contact_emails',
-  'contact_phones',
-  'company_addresses',
-  'company_social_media',
-  'customers',
-  'suppliers',
-  'carriers',
-];
+import {
+  CRM_CRITICAL_TABLES,
+  type CrmTableCheck,
+  type RlsCheck,
+  type StatusItem,
+} from './system-status-checks';
 
 export default function SystemStatusPage() {
   const { user, roles } = useAuth();

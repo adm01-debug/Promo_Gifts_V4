@@ -13,69 +13,13 @@
  */
 
 import type { RbacRouteEntry, RouteRole } from './route-matrix.types';
+import { RBAC_PUBLIC_ROUTES } from './route-matrix.public';
 
 export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types';
 
 /** Lista canônica e ordenada das rotas do app. */
 export const RBAC_ROUTES: RbacRouteEntry[] = [
-  // ─── Públicas ─────────────────────────────────────────────────────────
-  {
-    path: '/login',
-    label: 'Login',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
-    path: '/reset-password',
-    label: 'Redefinir senha',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
-    path: '/approve/:token',
-    label: 'Aprovação pública de orçamento',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
-    path: '/proposta/:token',
-    label: 'Proposta pública',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
-    path: '/kit/:token',
-    label: 'Kit público',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
-    path: '/dossie/:token',
-    label: 'Dossiê público',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
-    path: '/auth/callback',
-    label: 'Callback SSO',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-
+  ...RBAC_PUBLIC_ROUTES,
   // ─── Autenticadas (qualquer papel logado) ────────────────────────────
   {
     path: '/',

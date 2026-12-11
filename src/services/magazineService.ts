@@ -158,33 +158,14 @@ export type MagazineMetadataPatch = Partial<
   Pick<Magazine, 'branding' | 'content' | 'pageOrder' | 'subtitle' | 'templateId' | 'title'>
 >;
 
+import { MagazineMutationError, mutationError } from './magazineService.errors';
+
+export { MagazineMutationError };
+
 type MutationResponse = Record<string, unknown> & {
   edit_version?: number;
   updated_at?: string;
 };
-
-export class MagazineMutationError extends Error {
-  readonly code: string | undefined;
-  readonly operation: string;
-
-  constructor(operation: string, message: string, code?: string) {
-    super(message);
-    this.name = 'MagazineMutationError';
-    this.operation = operation;
-    this.code = code;
-  }
-}
-
-function mutationError(operation: string, error: { code?: string; message: string }) {
-  const conflict = error.code === '40001' || error.message.includes('magazine_edit_conflict');
-  return new MagazineMutationError(
-    operation,
-    conflict
-      ? 'Esta revista foi alterada em outra sessão. Recarregue antes de salvar novamente.'
-      : `Não foi possível ${operation}: ${error.message}`,
-    error.code,
-  );
-}
 
 function asMutationResponse(operation: string, value: unknown): MutationResponse {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -350,9 +331,7 @@ async function fetchItemsForMagazines(magazineIds: string[]): Promise<MagazineIt
  * round-trips sequenciais e a tela fica presa em "Carregando revistas…".
  * Aqui o custo é o mesmo número de páginas, com uma coluna por linha.
  */
-async function fetchItemCountsForMagazines(
-  magazineIds: string[],
-): Promise<Map<string, number>> {
+async function fetchItemCountsForMagazines(magazineIds: string[]): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
   for (let batchStart = 0; batchStart < magazineIds.length; batchStart += MAGAZINE_IDS_BATCH_SIZE) {
     const magazineIdBatch = magazineIds.slice(batchStart, batchStart + MAGAZINE_IDS_BATCH_SIZE);
@@ -591,10 +570,7 @@ export const magazineService = {
     return this.update(id, { content: { ...current.content, ...patch } }, current.editVersion);
   },
 
-  async updateBranding(
-    id: string,
-    patch: MagazineClientBrandingPatch,
-  ): Promise<Magazine | null> {
+  async updateBranding(id: string, patch: MagazineClientBrandingPatch): Promise<Magazine | null> {
     const current = await this.get(id);
     if (!current) return null;
     // Deep-merge colors so a partial patch ({ colors: { primary } }) or
