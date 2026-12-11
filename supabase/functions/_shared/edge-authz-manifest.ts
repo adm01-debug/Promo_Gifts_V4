@@ -144,6 +144,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "full-op-diagnostics": { category: "dev", rationale: "Diagnóstico — has_role(dev) inline", enforcedBy: "custom" },
   "migrate-helper": { category: "dev", rationale: "Desativada com 410; JWT dev impede acesso ao handler legado", enforcedBy: "shared-authorize" },
   "ema-pipeline-health": { category: "dev", rationale: "Saúde técnica EMA — JWT dev e fontes service-role canônicas" },
+  "run-workflow": { category: "supervisor", rationale: "Executa workflow de IA de /admin — authorize() com requireRole supervisor e enforceServerSide", enforcedBy: "shared-authorize" },
   "crm-callback-reprocess": { category: "supervisor", rationale: "Reprocessamento de dead-letter — JWT admin/dev inline", enforcedBy: "custom" },
   "intelligence-substitute-applied": { category: "authenticated", rationale: "Telemetria de substituição — JWT obrigatório via helper compartilhado", enforcedBy: "custom" },
   "magazine-import-local": { category: "authenticated", rationale: "Import do próprio usuário com JWT e RLS", enforcedBy: "custom" },
