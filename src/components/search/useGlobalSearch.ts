@@ -588,9 +588,10 @@ export function useGlobalSearch() {
       }
       if (wants('mockup')) {
         try {
-          const { data } = await supabase
-            .from('generated_mockups')
+          // `deleted_at` fora dos types gerados: untypedFrom para ocultar mockups na lixeira (L1164).
+          const { data } = await untypedFrom('generated_mockups')
             .select('id, product_name, technique_name, created_at')
+            .is('deleted_at', null)
             .or(`product_name.ilike.%${term}%,technique_name.ilike.%${term}%`)
             .order('created_at', { ascending: false })
             .limit(5);

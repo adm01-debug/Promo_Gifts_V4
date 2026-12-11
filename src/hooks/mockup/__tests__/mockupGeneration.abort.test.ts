@@ -94,6 +94,8 @@ vi.mock('@/lib/supabase-untyped', () => {
   builder.order = vi.fn(chain);
   builder.limit = vi.fn(chain);
   builder.eq = vi.fn(chain);
+  // fetchMockupHistory filtra soft-delete com `.is('deleted_at', null)` (L673).
+  builder.is = vi.fn(chain);
   builder.insert = vi.fn((payload: Record<string, unknown>) => {
     mocks.insertMockup(payload);
     return builder;
