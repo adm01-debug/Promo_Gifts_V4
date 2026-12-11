@@ -26,6 +26,7 @@ import {
 } from '@/lib/kit-builder';
 import type { KitOrigin } from '@/lib/kit-builder/types';
 import { useKitCatalogPriceRefresh } from '@/hooks/kit-builder/useKitCatalogPriceRefresh';
+import { useKitOpenRevalidation } from '@/hooks/kit-builder/useKitOpenRevalidation';
 import { logger } from '@/lib/logger';
 import { OCCASIONS, type Occasion } from '@/components/kit-builder/KitOccasionSelector';
 
@@ -158,6 +159,13 @@ export function useKitBuilderPageState() {
     isRestoring,
   } = useKitUndoRedo();
   useDuplicateKitDetector();
+
+  useKitOpenRevalidation({
+    scope: hydratedScope,
+    box: kitState.box,
+    items: kitState.items,
+    kitQuantity,
+  });
 
   useEffect(() => {
     if (isHydrating || isRestoring.current) return;
