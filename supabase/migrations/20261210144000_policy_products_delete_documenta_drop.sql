@@ -1,0 +1,17 @@
+-- Migration: 20261210144000_policy_products_delete_documenta_drop
+-- Rollback: supabase/rollbacks/20261210144000_rollback.sql
+-- Depende de: nada (idempotente).
+--
+-- Reparo de drift: a policy `products_delete` em `public.products`
+-- (DELETE, PERMISSIVE, roles={public}) existia no banco e no
+-- .security/policies-baseline.json, mas nao existia em nenhuma migration do
+-- repositorio - foi criada fora do fluxo de migrations (legado). Ela foi
+-- removida em producao fora do fluxo, o que deixou o Gate 1.13
+-- (policies-baseline vs pg_policies live) vermelho em TODA PR, porque o
+-- baseline assinado ainda a listava como "removida".
+--
+-- Esta migration apenas registra o estado atual: nenhuma policy e criada, e o
+-- DROP e no-op quando a policy ja nao existe. Nao reabre acesso - muito pelo
+-- contrario: DELETE liberado para o role `public` em `public.products` era
+-- uma policy insegura (qualquer visitante podia apagar produto).
+DROP POLICY IF EXISTS products_delete ON public.products;

@@ -73,7 +73,7 @@ export default function AdminConexoesStatusPage() {
           .select('id, type, name, env_key, status, secret_refs, updated_at')
           .order('env_key', { ascending: true }),
         supabase
-          .from('integration_credentials')
+          .from('v_integration_credentials_metadata')
           .select('secret_name, length, updated_at')
           .like('secret_name', 'EXTERNAL_%'),
       ]);

@@ -32,6 +32,7 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
+import { EngravingCoveragePanel } from '@/components/engraving/EngravingCoveragePanel';
 import { RlsIntegrationTestsDialog } from '@/components/admin/RlsIntegrationTestsDialog';
 import { OwnershipRepairDialog } from '@/components/admin/OwnershipRepairDialog';
 
@@ -441,6 +442,9 @@ export default function OwnershipAuditAdminPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* Auditoria de gravacao (v_gravacao_cobertura + v_audit_paradoxos_gravacao) */}
+        <EngravingCoveragePanel />
       </div>
     </>
   );

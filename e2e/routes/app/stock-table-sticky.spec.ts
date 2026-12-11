@@ -154,9 +154,14 @@ test.describe("@regression /estoque — tabela sticky (toolbar + thead)", () => 
         let handle = requestAnimationFrame(rafTick);
         const t0 = performance.now();
         el.scrollTo({ top: Math.min(maxScroll, 400), behavior: "auto" });
+        // Ler scrollTop força o reflow do sticky ainda dentro da janela medida; a
+        // acomodação de 200ms fica FORA dela, senão `ms` nunca baixa de 200 e o
+        // orçamento (220ms no desktop-fhd) viraria medida de atraso de timer do runner.
+        const scrolled = el.scrollTop;
+        const ms = performance.now() - t0;
         await new Promise((r) => setTimeout(r, 200));
         cancelAnimationFrame(handle);
-        return { scrolled: el.scrollTop, ms: performance.now() - t0, frames, maxScroll };
+        return { scrolled, ms, frames, maxScroll };
       });
       trail(vp.name, "scroll.metrics", metrics);
 
