@@ -52,11 +52,7 @@ import { AnonymizeAccountDialog } from '@/components/privacy/AnonymizeAccountDia
 
 import { logger } from '@/lib/logger';
 import { useSignedAvatarUrl } from '@/hooks/storage/useSignedAvatarUrl';
-interface HeaderProps {
-  onMenuToggle: () => void;
-  sidebarOpen: boolean;
-}
-
+import type { HeaderProps } from './Header.types';
 export const Header = React.memo(({ onMenuToggle, sidebarOpen }: HeaderProps) => {
   const { actualTheme, tooltipStyle, setTooltipStyle, isFallback } = useTheme();
   const navigate = useNavigate();
