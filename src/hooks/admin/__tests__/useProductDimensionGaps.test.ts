@@ -35,6 +35,7 @@ function extrairQueryFn<R>(resultado: unknown): () => Promise<R> {
 
 describe('camposFaltando', () => {
   it('nomeia cada medida ausente', () => {
+<<<<<<< HEAD
     expect(camposFaltando({ width_cm: null, height_cm: 2, length_cm: 3, weight_gr: '10' })).toEqual(
       ['largura'],
     );
@@ -53,6 +54,24 @@ describe('camposFaltando', () => {
     expect(camposFaltando({ width_cm: 1, height_cm: 1, length_cm: 1, weight_gr: '250' })).toEqual(
       [],
     );
+=======
+    expect(camposFaltando({ width_cm: null, height_cm: 2, length_cm: 3, weight_g: 10 })).toEqual([
+      'largura',
+    ]);
+    expect(
+      camposFaltando({ width_cm: 1, height_cm: null, length_cm: null, weight_g: null }),
+    ).toEqual(['altura', 'comprimento', 'peso']);
+  });
+
+  it('trata peso negativo ou zero como ausente e peso válido como presente', () => {
+    expect(camposFaltando({ width_cm: 1, height_cm: 1, length_cm: 1, weight_g: -1 })).toEqual([
+      'peso',
+    ]);
+    expect(camposFaltando({ width_cm: 1, height_cm: 1, length_cm: 1, weight_g: 0 })).toEqual([
+      'peso',
+    ]);
+    expect(camposFaltando({ width_cm: 1, height_cm: 1, length_cm: 1, weight_g: 250 })).toEqual([]);
+>>>>>>> origin/claude/fix-pr4536-261209-1900
   });
 });
 
@@ -75,7 +94,11 @@ describe('contrato das consultas', () => {
     const colunas = dbInvokeMock.mock.calls.map(
       ([a]) => Object.keys((a as { filters: Record<string, unknown> }).filters)[1],
     );
+<<<<<<< HEAD
     expect(colunas).toEqual([undefined, 'width_cm', 'height_cm', 'length_cm', 'weight_gr']);
+=======
+    expect(colunas).toEqual([undefined, 'width_cm', 'height_cm', 'length_cm', 'weight_g']);
+>>>>>>> origin/claude/fix-pr4536-261209-1900
     expect(r.ativos).toBe(9);
   });
 
@@ -91,7 +114,11 @@ describe('contrato das consultas', () => {
       width_cm: null,
       height_cm: 9,
       length_cm: 9,
+<<<<<<< HEAD
       weight_gr: '300',
+=======
+      weight_g: 300,
+>>>>>>> origin/claude/fix-pr4536-261209-1900
     };
     const semComprimento = {
       id: 'p-2',
@@ -101,7 +128,11 @@ describe('contrato das consultas', () => {
       width_cm: 15,
       height_cm: 21,
       length_cm: null,
+<<<<<<< HEAD
       weight_gr: null,
+=======
+      weight_g: null,
+>>>>>>> origin/claude/fix-pr4536-261209-1900
     };
     dbInvokeMock
       .mockResolvedValueOnce({ records: [semLargura], count: null })
