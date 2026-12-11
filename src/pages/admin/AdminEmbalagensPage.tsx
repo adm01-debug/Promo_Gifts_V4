@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Boxes } from 'lucide-react';
+import {
+  PackagingLinkDialog,
+  type ProdutoSemCaixa,
+} from '@/components/admin/packaging/PackagingLinkDialog';
+import { useAuth } from '@/contexts/AuthContext';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,6 +51,8 @@ function pct(parte: number, total: number): string {
 
 export default function AdminEmbalagensPage() {
   const [busca, setBusca] = useState('');
+  const [vinculando, setVinculando] = useState<ProdutoSemCaixa | null>(null);
+  const { isAdmin } = useAuth();
   const cobertura = usePackagingCoverage();
   const lacunas = usePackagingGaps(busca);
   const dados = cobertura.data;
@@ -248,7 +255,16 @@ export default function AdminEmbalagensPage() {
                         <TableCell className="text-right text-sm">
                           {item.weight_g === null ? '—' : `${item.weight_g} g`}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="space-x-2 text-right">
+                          {isAdmin && (
+                            <Button
+                              size="sm"
+                              onClick={() => setVinculando(item)}
+                              data-testid="vincular-caixa"
+                            >
+                              Vincular caixa
+                            </Button>
+                          )}
                           <Button asChild size="sm" variant="outline">
                             <Link to={`/admin/cadastros/produto/${item.id}`}>Abrir produto</Link>
                           </Button>
@@ -265,6 +281,13 @@ export default function AdminEmbalagensPage() {
           </Card>
         </>
       )}
+
+      <PackagingLinkDialog
+        produto={vinculando}
+        onOpenChange={(open) => {
+          if (!open) setVinculando(null);
+        }}
+      />
     </div>
   );
 }
