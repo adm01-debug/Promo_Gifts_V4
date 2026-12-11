@@ -22,6 +22,9 @@ import {
   AdminMigracaoPapeisPage,
   AdminProductFormPage,
   AdminProdutosSemFotoPage,
+  AdminTagsAutomaticasPage,
+  AdminGruposSimilaresPage,
+  AdminFaqsPage,
   AdminPromoverUsuarioPage,
   AdminPromptsIAPage,
   AdminRbacRoutesPage,
@@ -85,6 +88,9 @@ export const adminRoutes = (
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/produtos-sem-foto" element={<AdminProdutosSemFotoPage />} />
+      <Route path="/admin/tags-automaticas" element={<AdminTagsAutomaticasPage />} />
+      <Route path="/admin/grupos-similares" element={<AdminGruposSimilaresPage />} />
+      <Route path="/admin/faqs" element={<AdminFaqsPage />} />
       <Route path="/admin/descontinuados" element={<AdminDescontinuadosPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />

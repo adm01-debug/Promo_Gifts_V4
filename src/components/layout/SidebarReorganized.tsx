@@ -22,15 +22,11 @@ import {
   Activity,
   Gauge,
   Truck,
-  Palette,
-  ImageOff,
   Brain,
   Workflow,
   Layers,
   SlidersHorizontal,
-  ClipboardCheck,
   Boxes,
-  PackageX,
   ImagePlus,
   BarChart3,
   Crosshair,
@@ -44,6 +40,8 @@ import {
   Database,
   CalendarHeart,
   Percent,
+  Tags,
+  HelpCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -59,6 +57,7 @@ import {
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
 import { useNavShortcuts } from './sidebar/useNavShortcuts';
+import { cadastrosNavItems } from './sidebar/cadastros-nav-items';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -368,12 +367,31 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja quanto do catálogo está com foto, medida, peso e NCM preenchidos.',
           },
           {
+            icon: Tags,
+            label: 'Tags automáticas',
+            href: '/admin/tags-automaticas',
+            tooltip: 'Edite as regras que colocam tags nos produtos sozinhas e reaplique ao catálogo.',
+          },
+          {
+            icon: Layers,
+            label: 'Grupos de similares',
+            href: '/admin/grupos-similares',
+            tooltip: 'Ajuste os grupos de produtos equivalentes que viram alternativas no produto.',
+          },
+          {
+            icon: HelpCircle,
+            label: 'FAQ dos produtos',
+            href: '/admin/faqs',
+            tooltip: 'Cadastre as perguntas frequentes mostradas na página do produto.',
+          },
+          {
             icon: PackageX,
             label: 'Descontinuados',
             href: '/admin/descontinuados',
             tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
           },
         ],
+        children: cadastrosNavItems,
       },
       {
         icon: Truck,

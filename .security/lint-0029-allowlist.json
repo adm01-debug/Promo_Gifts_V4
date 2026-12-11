@@ -78,6 +78,8 @@
     {
       "fn": "public.fn_admin_list_publication_holds(p_only_open boolean, p_limit integer)",
       "reason": "2026-12-10 (migration 20261209070000): portão de publicação de produto novo — lista para o admin os produtos que ainda faltam imagem ou preço. SECURITY DEFINER com guarda is_admin_or_above e devolve só agregado (sem dado de cliente); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon, liberado a authenticated/service_role."
+      "fn": "public.fn_admin_reapply_product_tags(p_limit integer, p_after_id uuid, p_only_empty boolean)",
+      "reason": "2026-12-09: tela /admin/tags-automaticas (botao Reaplicar tags): SECURITY DEFINER necessario porque fn_backfill_all_product_tags e fn_tag_product_complete sao exclusivas de service_role e gravam em product_tags sem policy de escrita para o front. Guarda interna is_admin_or_above(auth.uid()) com RAISE 42501, search_path fixo com pg_temp, lote limitado a 1000; so adiciona tags (ON CONFLICT DO NOTHING). EXECUTE revogado de PUBLIC e anon. Migration 20261209040001."
     },
     {
       "fn": "public.fn_admin_run_smoke_tests()",
