@@ -9171,6 +9171,39 @@ export type Database = {
         }
         Relationships: []
       }
+      issuer_companies: {
+        Row: {
+          archived_at: string | null
+          cnpj: string
+          created_at: string
+          id: string
+          legal_name: string
+          sort_order: number
+          trade_name: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          cnpj: string
+          created_at?: string
+          id?: string
+          legal_name: string
+          sort_order?: number
+          trade_name?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          cnpj?: string
+          created_at?: string
+          id?: string
+          legal_name?: string
+          sort_order?: number
+          trade_name?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       kill_switch_hits: {
         Row: {
           id: number
@@ -36185,6 +36218,7 @@ export type Database = {
           id: string
           internal_notes: string | null
           is_latest_version: boolean
+          issuer_company_id: string | null
           last_sent_at: string | null
           negotiation_markup_percent: number | null
           notes: string | null
@@ -36250,6 +36284,7 @@ export type Database = {
           id?: string
           internal_notes?: string | null
           is_latest_version?: boolean
+          issuer_company_id?: string | null
           last_sent_at?: string | null
           negotiation_markup_percent?: number | null
           notes?: string | null
@@ -36315,6 +36350,7 @@ export type Database = {
           id?: string
           internal_notes?: string | null
           is_latest_version?: boolean
+          issuer_company_id?: string | null
           last_sent_at?: string | null
           negotiation_markup_percent?: number | null
           notes?: string | null
@@ -36360,6 +36396,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotes_issuer_company_id_fkey"
+            columns: ["issuer_company_id"]
+            isOneToOne: false
+            referencedRelation: "issuer_companies"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "quotes_organization_id_fkey"
