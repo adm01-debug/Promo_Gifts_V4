@@ -10,6 +10,7 @@ import {
   AdminConexoesStatusPage,
   AdminCrmSellerLinksPage,
   AdminDescontinuadosPage,
+  AdminDadosBackendPage,
   AdminDesignTokensPage,
   AdminExternalDbPage,
   AdminFreteSettingsPage,
@@ -108,6 +109,7 @@ export const adminRoutes = (
           />
         }
       />
+      <Route path="/admin/dados-backend" element={<AdminDadosBackendPage />} />
       <Route
         path="/admin/performance-comercial"
         element={
