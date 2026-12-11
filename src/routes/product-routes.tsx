@@ -4,6 +4,7 @@ import {
   CartsListPage,
   CollectionDetailPage,
   CollectionsPage,
+  CommemorativeCalendarPage,
   ComparePage,
   FavoritesPage,
   FiltersPage,
@@ -35,6 +36,7 @@ export const productRoutes = (
     <Route path="/filtros" element={<FiltersPage />} />
     <Route path="/novidades" element={<NoveltiesPage />} />
     <Route path="/reposicao" element={<ReplenishmentsPage />} />
+    <Route path="/calendario-comemorativo" element={<CommemorativeCalendarPage />} />
     <Route path="/favoritos" element={<FavoritesPage />} />
     <Route path="/carrinhos" element={<CartsListPage />} />
     <Route path="/carrinhos/:cartId" element={<SellerCartsPage />} />
