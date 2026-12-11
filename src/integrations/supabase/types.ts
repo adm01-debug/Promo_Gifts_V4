@@ -27389,6 +27389,47 @@ export type Database = {
         }
         Relationships: []
       }
+      product_print_attributes: {
+        Row: {
+          corpo_cilindrico: boolean
+          created_at: string
+          origem: string | null
+          parede: string
+          preparado_sublimacao: boolean
+          product_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          corpo_cilindrico?: boolean
+          created_at?: string
+          origem?: string | null
+          parede?: string
+          preparado_sublimacao?: boolean
+          product_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          corpo_cilindrico?: boolean
+          created_at?: string
+          origem?: string | null
+          parede?: string
+          preparado_sublimacao?: boolean
+          product_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_print_positions: {
         Row: {
           area_image: string | null
@@ -46658,6 +46699,22 @@ export type Database = {
           pct_otimas: number | null
           sem_info: number | null
           total: number | null
+        }
+        Relationships: []
+      }
+      v_integration_credentials_metadata: {
+        Row: {
+          created_at: string | null
+          credential_type: string | null
+          description: string | null
+          expires_at: string | null
+          id: string | null
+          is_active: boolean | null
+          length: number | null
+          masked_suffix: string | null
+          provider: string | null
+          secret_name: string | null
+          updated_at: string | null
         }
         Relationships: []
       }
