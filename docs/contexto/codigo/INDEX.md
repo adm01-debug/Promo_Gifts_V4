@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b2ae953407f55d0e5b2dc5b9b57c03dde1e61038` (2026-12-11T07:29:16Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3d1a2b28e28364e217af12bae973014bcf3aeb1d` (2026-12-11T08:19:43Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -611,7 +611,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53617 nós · 90536 arestas · 3046 comunidades · grafo do commit `b2ae9534`
+- 53617 nós · 90536 arestas · 3046 comunidades · grafo do commit `3d1a2b28`
 - comunidades maiores: ref_components (817), ref_integrations (708), ref_hooks (636), vitest (613), ref_node_child_process (472), react-router-dom (444), @tanstack/react-query (435), react (415), ref_types (366), gotoAndSettle (345), ref_node_fs (344), sonner (337)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -623,7 +623,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (18)
 - package-lock.json (12)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (9)
-- docs/estado/12_PLANEJADO_E_SUGERIDO.md (9)
+- docs/estado/12_PLANEJADO_E_SUGERIDO.md (8)
 - scripts/automation.config.json (8)
 - src/components/layout/SidebarReorganized.tsx (8)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (8)
@@ -1222,6 +1222,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-11 `3d1a2b2` fix(migrations): opt-out transaction:none na 20261207172000 (#4952)
 - 2026-12-11 `b2ae953` Painel de cobertura de gravação: 4.390 produtos ativos (55% do catálogo) sem nenhuma técnica configurada — supersede #46
 - 2026-12-11 `187ba24` docs(migrations-log): recibo E15 — aplicação de 20261207092500 (#4932)
 - 2026-12-11 `01b2975` Tela "Status da sincronização" volta a carregar: metadado de credenciais por view, sem expor segredo — supersede #4594 (
@@ -1236,7 +1237,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `99c4603` chore(db): registra no repo o estado vivo de produção pós-10/12 e destrava o Gate Final (#4910)
 - 2026-12-10 `77f7c64` infra(git): ledger de migrations usa merge=union (fim dos ~44 conflitos recorrentes entre branches) (#4894)
 - 2026-12-10 `170a921` chore(analise-prs): relatorio da continuacao da onda 1b (2 supersede + 20 PRs) (#4870)
-- 2026-12-10 `dbf8956` docs(prs): triagem read-only das 63 PRs do backlog (onda 3) (#4901)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

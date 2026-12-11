@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(migrations): opt-out transaction:none na 20261207172000 (#4952)",
    "Painel de cobertura de gravação: 4.390 produtos ativos (55% do catálogo) sem nenhuma técnica configurada — supersede #4621 (#4925)",
    "docs(migrations-log): recibo E15 — aplicação de 20261207092500 (#4932)",
    "Tela \"Status da sincronização\" volta a carregar: metadado de credenciais por view, sem expor segredo — supersede #4594 (#4924)",
-   "fix(e2e): orcamento de jank do Stock mede o scroll, nao o setTimeout (#4915)",
-   "Tela das marcas de gravação no cadastro do produto: corpo cilíndrico, sublimação e parede — supersede #4534 (#4926)"
+   "fix(e2e): orcamento de jank do Stock mede o scroll, nao o setTimeout (#4915)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
