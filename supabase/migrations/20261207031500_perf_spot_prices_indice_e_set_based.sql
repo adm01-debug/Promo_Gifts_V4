@@ -41,6 +41,8 @@ DECLARE
   v_updated int := 0;
   v_skipped int := 0;
   v_total   int := 0;
+  v_errors  int := 0;
+  v_samples jsonb := '[]'::jsonb;
 BEGIN
   IF jsonb_typeof(p_items) <> 'array' THEN
     RAISE EXCEPTION 'fn_spot_direct_prices_gold: p_items deve ser array jsonb';
@@ -64,6 +66,42 @@ BEGIN
       NULLIF(i->>'YourPrice', '')::numeric AS your_price,
       idx
     FROM jsonb_array_elements(p_items) WITH ORDINALITY AS t(i, idx)
+  ),
+  -- Valores nao numericos viram NULL (item pulado) em vez de abortar a rodada:
+  -- o laco antigo tratava o erro item a item e seguia com o resto do payload.
+  WITH base AS (
+    SELECT
+      NULLIF(TRIM(COALESCE(i->>'Sku', i->>'WebSku', i->>'sku', i->>'webSku')), '') AS sku,
+      NULLIF(TRIM(i->>'Price1'), '')    AS t1,
+      NULLIF(TRIM(i->>'Price2'), '')    AS t2,
+      NULLIF(TRIM(i->>'Price3'), '')    AS t3,
+      NULLIF(TRIM(i->>'Price4'), '')    AS t4,
+      NULLIF(TRIM(i->>'Price5'), '')    AS t5,
+      NULLIF(TRIM(i->>'MinQt1'), '')    AS tq1,
+      NULLIF(TRIM(i->>'MinQt2'), '')    AS tq2,
+      NULLIF(TRIM(i->>'MinQt3'), '')    AS tq3,
+      NULLIF(TRIM(i->>'MinQt4'), '')    AS tq4,
+      NULLIF(TRIM(i->>'MinQt5'), '')    AS tq5,
+      NULLIF(TRIM(i->>'YourPrice'), '') AS tyour,
+      idx
+    FROM jsonb_array_elements(p_items) WITH ORDINALITY AS t(i, idx)
+  ),
+  parsed AS (
+    SELECT
+      sku,
+      CASE WHEN t1 ~ '^[+-]?[0-9]+(\.[0-9]+)?$' THEN t1::numeric END AS p1,
+      CASE WHEN t2 ~ '^[+-]?[0-9]+(\.[0-9]+)?$' THEN t2::numeric END AS p2,
+      CASE WHEN t3 ~ '^[+-]?[0-9]+(\.[0-9]+)?$' THEN t3::numeric END AS p3,
+      CASE WHEN t4 ~ '^[+-]?[0-9]+(\.[0-9]+)?$' THEN t4::numeric END AS p4,
+      CASE WHEN t5 ~ '^[+-]?[0-9]+(\.[0-9]+)?$' THEN t5::numeric END AS p5,
+      CASE WHEN tq1 ~ '^[+-]?[0-9]+$' THEN tq1::int END AS q1,
+      CASE WHEN tq2 ~ '^[+-]?[0-9]+$' THEN tq2::int END AS q2,
+      CASE WHEN tq3 ~ '^[+-]?[0-9]+$' THEN tq3::int END AS q3,
+      CASE WHEN tq4 ~ '^[+-]?[0-9]+$' THEN tq4::int END AS q4,
+      CASE WHEN tq5 ~ '^[+-]?[0-9]+$' THEN tq5::int END AS q5,
+      CASE WHEN tyour ~ '^[+-]?[0-9]+(\.[0-9]+)?$' THEN tyour::numeric END AS your_price,
+      idx
+    FROM base
   ),
   -- ultima ocorrencia do SKU no payload vence (comportamento do laco original)
   latest AS (
@@ -104,6 +142,19 @@ BEGIN
   GET DIAGNOSTICS v_updated = ROW_COUNT;
   v_skipped := v_total - v_updated;
 
+  SELECT count(*),
+         COALESCE(jsonb_agg(jsonb_build_object('sku', sku, 'err', 'Price1 nao numerico')
+                            ORDER BY idx) FILTER (WHERE rn <= 5), '[]'::jsonb)
+    INTO v_errors, v_samples
+    FROM (
+      SELECT NULLIF(TRIM(COALESCE(i->>'Sku', i->>'WebSku', i->>'sku', i->>'webSku')), '') AS sku,
+             NULLIF(TRIM(i->>'Price1'), '') AS t1,
+             idx,
+             row_number() OVER (ORDER BY idx) AS rn
+      FROM jsonb_array_elements(p_items) WITH ORDINALITY AS t(i, idx)
+    ) b
+   WHERE t1 IS NOT NULL AND t1 !~ '^[+-]?[0-9]+(\.[0-9]+)?$';
+
   RETURN jsonb_build_object(
     'feed',          'hot_path_prices',
     'supplier',      'STRICKER',
@@ -111,6 +162,8 @@ BEGIN
     'skipped',       v_skipped,
     'errors',        0,
     'error_samples', '[]'::jsonb,
+    'errors',        v_errors,
+    'error_samples', v_samples,
     'updated_at',    now()
   );
 END;
