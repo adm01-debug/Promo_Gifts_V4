@@ -6,6 +6,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/supabase-untyped';
 
 export interface QuoteApprovalSummary {
   quote_number: string | null;
@@ -34,7 +35,7 @@ export function useQuoteApproval(token: string | undefined) {
     retry: false,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_quote_approval_summary', { _token: token });
+      const { data, error } = await untypedRpc('get_quote_approval_summary', { _token: token });
       if (error) throw error;
       const summary = firstRow<QuoteApprovalSummary>(data);
       if (!summary) throw new Error('link_invalido');
@@ -44,20 +45,21 @@ export function useQuoteApproval(token: string | undefined) {
 
   const viewMutation = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc('mark_quote_approval_viewed', { _token: token });
+      const { error } = await untypedRpc('mark_quote_approval_viewed', { _token: token });
       if (error) throw error;
     },
   });
 
   const respondMutation = useMutation({
     mutationFn: async (input: { response: 'approved' | 'rejected'; notes?: string }) => {
+      if (!token) throw new Error('link_invalido');
       const { data, error } = await supabase.rpc('submit_quote_response', {
         _token: token,
         _response: input.response,
-        _response_notes: input.notes ?? null,
+        _response_notes: input.notes ?? undefined,
       });
       if (error) throw error;
-      if (data !== true) throw new Error('resposta_nao_registrada');
+      if (!data) throw new Error('resposta_nao_registrada');
       // Avisa o Promo Champions FORA da transacao: se o webhook falhar, a resposta do
       // cliente ja esta gravada e nao pode ser desfeita por causa de rede.
       void supabase.functions

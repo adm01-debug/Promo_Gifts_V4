@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Copy, Check, Link2, ExternalLink, Mail, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/supabase-untyped';
 import { quoteService } from '@/services/quoteService';
 import { sendTransactionalEmail } from '@/hooks/common/useTransactionalEmail';
 import { openWhatsAppShare } from '@/components/products/share/whatsapp';
@@ -31,7 +31,11 @@ interface ApprovalLink {
   expires_at: string | null;
 }
 
-export function QuoteApprovalLinkDialog({ quoteId, open, onOpenChange }: QuoteApprovalLinkDialogProps) {
+export function QuoteApprovalLinkDialog({
+  quoteId,
+  open,
+  onOpenChange,
+}: QuoteApprovalLinkDialogProps) {
   const [link, setLink] = useState<ApprovalLink | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -52,7 +56,9 @@ export function QuoteApprovalLinkDialog({ quoteId, open, onOpenChange }: QuoteAp
     setLink(null);
 
     void (async () => {
-      const { data, error: rpcError } = await supabase.rpc('create_quote_approval_link', {
+      // create_quote_approval_link vem da migration 20261206160000, ainda nao
+      // aplicada em producao, por isso nao esta no types.ts: untypedRpc.
+      const { data, error: rpcError } = await untypedRpc('create_quote_approval_link', {
         _quote_id: quoteId,
       });
       if (cancelado) return;
@@ -139,8 +145,8 @@ export function QuoteApprovalLinkDialog({ quoteId, open, onOpenChange }: QuoteAp
             <Link2 className="h-4 w-4 text-primary" /> Link de aprovação para o cliente
           </DialogTitle>
           <DialogDescription>
-            O cliente vê o valor, a validade e aprova ou recusa sem criar conta. Você é avisado assim
-            que ele responder.
+            O cliente vê o valor, a validade e aprova ou recusa sem criar conta. Você é avisado
+            assim que ele responder.
           </DialogDescription>
         </DialogHeader>
 
@@ -157,7 +163,11 @@ export function QuoteApprovalLinkDialog({ quoteId, open, onOpenChange }: QuoteAp
             <div className="flex gap-2">
               <Input value={url} readOnly onFocus={(e) => e.currentTarget.select()} />
               <Button variant="outline" size="icon" onClick={handleCopy} aria-label="Copiar link">
-                {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                {copied ? (
+                  <Check className="h-4 w-4 text-emerald-600" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
               </Button>
             </div>
             {link.expires_at && (

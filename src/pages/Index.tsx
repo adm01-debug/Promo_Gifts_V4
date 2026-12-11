@@ -9,6 +9,7 @@ import { CatalogHeader } from '@/components/catalog/CatalogHeader';
 import { CatalogToolbar } from '@/components/catalog/CatalogToolbar';
 import { CatalogActiveFilters } from '@/components/catalog/CatalogActiveFilters';
 import { CatalogContent } from '@/components/catalog/CatalogContent';
+import { QuickListPicker } from '@/components/favorites/QuickListPicker';
 import { useCatalogState } from '@/hooks/products/useCatalogState';
 import { useVoiceFilterApply } from '@/hooks/products/useVoiceFilterApply';
 import type { FilterState } from '@/components/filters/FilterPanel';
@@ -179,6 +180,21 @@ export default function Index() {
       </div>
 
       <FloatingCompareBar />
+
+      {/* Seletor de lista ao favoritar: usuário com 2+ listas e sem Shift+clique */}
+      <QuickListPicker
+        open={Boolean(catalog.favoritePicker?.product)}
+        onOpenChange={(open) => {
+          if (!open) catalog.favoritePicker?.close();
+        }}
+        lists={catalog.favoritePicker?.lists ?? []}
+        existingListIds={catalog.favoritePicker?.existingListIds ?? new Set<string>()}
+        onPick={catalog.favoritePicker?.pick ?? (() => {})}
+        onCreateAndPick={catalog.favoritePicker?.createAndPick ?? (() => Promise.resolve(''))}
+        productName={catalog.favoritePicker?.product?.name}
+      >
+        <span className="sr-only" aria-hidden="true" />
+      </QuickListPicker>
 
       {/* Step 1: Variant picker for share */}
       {catalog.shareProduct && variantForShare === undefined && (

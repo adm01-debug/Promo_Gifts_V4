@@ -375,12 +375,32 @@ export default function ProductDetail() {
         {carts.length > 0 && (
           <BundleSuggestionCard
             productId={product.id}
-            onAdd={(s) => {
-              addToActiveCart({
+            onAdd={async (s) => {
+              // get_bundle_suggestions nao devolve preco (ver Returns da RPC em
+              // src/integrations/supabase/types.ts) e products nao tem coluna de
+              // preco de venda: o preco vem da view publica de faixas por variante,
+              // primeira faixa (sale_price_1). Sem preco, nao soma ao carrinho.
+              const { data: priceRow, error: priceError } = await supabase
+                .from('v_variant_sale_prices_public')
+                .select('sale_price_1')
+                .eq('product_id', s.product_id)
+                .not('sale_price_1', 'is', null)
+                .order('sale_price_1', { ascending: true })
+                .limit(1)
+                .maybeSingle();
+              if (priceError || !priceRow?.sale_price_1) {
+                toast({
+                  title: 'Nao foi possivel somar ao carrinho',
+                  description: 'Preco do produto sugerido indisponivel. Tente novamente.',
+                  variant: 'destructive',
+                });
+                return;
+              }
+              await addToActiveCart({
                 product_id: s.product_id,
                 product_name: s.product_name,
                 product_image_url: s.product_image_url ?? undefined,
-                product_price: s.product_price ?? 0,
+                product_price: priceRow.sale_price_1,
                 quantity: product.minQuantity || 1,
               });
             }}
@@ -443,14 +463,7 @@ export default function ProductDetail() {
           </Suspense>
         </div>
 
-        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
-          <ProductIntelligence
-            productId={product.id}
-            productSku={product.sku}
-            productName={product.name}
-          />
-        </Suspense>
-
+        <ProductIntelligence productId={product.id} productSku={product.sku} />
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
 
         <Suspense fallback={<ModalSkeleton />}>
