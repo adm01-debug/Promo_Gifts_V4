@@ -7,6 +7,10 @@
 import { Building2, CreditCard, Mail, MapPin, Phone, User, UserPlus } from 'lucide-react';
 import { qvType, qvSpacing } from './quote-view-typography';
 import { SectionEyebrow } from './SectionEyebrow';
+import {
+  QuoteIssuerCompanySelect,
+  type QuoteIssuerCompanySelectProps,
+} from './QuoteIssuerCompanySelect';
 
 interface QuoteClientInfoProps {
   clientCompany?: string | null;
@@ -14,6 +18,8 @@ interface QuoteClientInfoProps {
   clientEmail?: string | null;
   clientPhone?: string | null;
   clientCnpj?: string;
+  /** DD-133: escolha da empresa que fatura. Ausente = bloco não aparece. */
+  issuerCompany?: QuoteIssuerCompanySelectProps;
 }
 
 export function QuoteClientInfo({
@@ -22,6 +28,7 @@ export function QuoteClientInfo({
   clientEmail,
   clientPhone,
   clientCnpj,
+  issuerCompany,
 }: QuoteClientInfoProps) {
   return (
     <section
@@ -88,7 +95,7 @@ export function QuoteClientInfo({
           <p className="text-xs italic text-muted-foreground">Nenhum contato vinculado</p>
         )}
       </div>
+      {issuerCompany && <QuoteIssuerCompanySelect {...issuerCompany} />}
     </section>
   );
 }
-
