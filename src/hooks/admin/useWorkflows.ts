@@ -10,6 +10,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import type { Json } from '@/integrations/supabase/types';
 import {
   addStepToDraft,
   createBlankDraft,
@@ -56,13 +57,105 @@ interface WorkflowRow {
 
 const WORKFLOWS_KEY = ['ai-workflows'] as const;
 
+const STATUS_WORKFLOW = ['active', 'draft', 'paused'] as const;
+const STATUS_RUN = ['failed', 'running', 'succeeded'] as const;
+
+// O PostgREST entrega `status` e `steps` como texto e Json livres. Em vez de
+// afirmar o tipo, estreitamos: o que nao casa cai no padrao seguro.
+function ehStatusWorkflow(v: string): v is WorkflowDefinition['status'] {
+  return STATUS_WORKFLOW.some((s) => s === v);
+}
+
+function ehStatusRun(v: string): v is WorkflowRun['status'] {
+  return STATUS_RUN.some((s) => s === v);
+}
+
+function textoDe(v: unknown, campo: string): string {
+  if (typeof v !== 'object' || v === null) return '';
+  const x = Reflect.get(v, campo);
+  return typeof x === 'string' ? x : '';
+}
+
+// A coluna `steps` e Json: serializar de verdade evita afirmar o tipo na
+// borda de escrita e garante que so dado serializavel chegue ao banco.
+function paraJson(v: unknown): Json {
+  const texto = JSON.stringify(v);
+  if (texto === undefined) return null;
+  const lido: unknown = JSON.parse(texto);
+  return ehJson(lido) ? lido : null;
+}
+
+function ehJson(v: unknown): v is Json {
+  if (v === null) return true;
+  const t = typeof v;
+  if (t === 'string' || t === 'number' || t === 'boolean') return true;
+  if (Array.isArray(v)) return v.every(ehJson);
+  if (t !== 'object') return false;
+  return Object.values(Object(v)).every(ehJson);
+}
+
+const TIPOS_STEP = ['agent', 'condition', 'output', 'tool'] as const;
+const STATUS_STEP = ['failed', 'ok', 'skipped'] as const;
+
+// Monta cada etapa campo por campo: o que vem do banco fora do contrato cai no
+// padrao, e nada entra na lista sem id. Sem afirmar tipo em cima do Json.
+function lerSteps(v: unknown): WorkflowStep[] {
+  if (!Array.isArray(v)) return [];
+  const saida: WorkflowStep[] = [];
+  for (const item of v) {
+    const id = textoDe(item, 'id');
+    if (!id) continue;
+    const tipoBruto = textoDe(item, 'type');
+    const tipo = TIPOS_STEP.find((t) => t === tipoBruto) ?? 'agent';
+    const config = Reflect.get(Object(item), 'config');
+    saida.push({
+      id,
+      name: textoDe(item, 'name'),
+      type: tipo,
+      description: textoDe(item, 'description'),
+      agentModel: textoDe(item, 'agentModel') || undefined,
+      prompt: textoDe(item, 'prompt') || undefined,
+      config: typeof config === 'object' && config !== null ? { ...config } : {},
+    });
+  }
+  return saida;
+}
+
+// Cada execucao vira um registro com os campos do contrato; o resto e descartado.
+function lerStepResults(v: unknown): WorkflowRunStep[] {
+  if (!Array.isArray(v)) return [];
+  const saida: WorkflowRunStep[] = [];
+  for (const item of v) {
+    if (typeof item !== 'object' || item === null) continue;
+    const duracao = Reflect.get(item, 'duration_ms');
+    const statusBruto = textoDe(item, 'status');
+    saida.push({
+      step_id: textoDe(item, 'step_id'),
+      name: textoDe(item, 'name'),
+      type: textoDe(item, 'type'),
+      status: STATUS_STEP.find((x) => x === statusBruto) ?? 'failed',
+      model: textoDe(item, 'model') || undefined,
+      duration_ms: typeof duracao === 'number' ? duracao : 0,
+      output: textoDe(item, 'output') || undefined,
+      detail: textoDe(item, 'detail') || undefined,
+    });
+  }
+  return saida;
+}
+
+// A edge devolve `unknown`; o corpo util vem em `error` quando ela falha.
+function erroDoPayload(v: unknown): string | null {
+  const e = textoDe(v, 'error');
+  return e === '' ? null : e;
+}
+
 function normalizeRow(row: WorkflowRow): WorkflowDefinition {
   return {
     id: row.id,
     name: row.name,
     description: row.description,
-    status: row.status as WorkflowDefinition['status'],
-    steps: Array.isArray(row.steps) ? (row.steps as unknown as WorkflowStep[]) : [],
+    status: ehStatusWorkflow(row.status) ? row.status : 'draft',
+    steps: lerSteps(row.steps),
     updatedAt: row.updated_at,
   };
 }
@@ -102,7 +195,7 @@ export function useWorkflows() {
             name: workflow.name,
             description: workflow.description,
             status: workflow.status,
-            steps: workflow.steps as unknown as never,
+            steps: paraJson(workflow.steps),
             created_by: userId,
             updated_by: userId,
           })
@@ -117,7 +210,7 @@ export function useWorkflows() {
           name: workflow.name,
           description: workflow.description,
           status: workflow.status,
-          steps: workflow.steps as unknown as never,
+          steps: paraJson(workflow.steps),
           updated_by: userId,
         })
         .eq('id', workflow.id)
@@ -172,10 +265,8 @@ export function useWorkflows() {
       // step_results chega como Json do PostgREST; a tela espera a lista de etapas.
       return (data ?? []).map((row): WorkflowRun => ({
         ...row,
-        status: row.status as WorkflowRun['status'],
-        step_results: Array.isArray(row.step_results)
-          ? (row.step_results as unknown as WorkflowRunStep[])
-          : [],
+        status: ehStatusRun(row.status) ? row.status : 'failed',
+        step_results: lerStepResults(row.step_results),
       }));
     },
   });
@@ -245,13 +336,13 @@ export function useWorkflows() {
       const { data, error } = await supabase.functions.invoke('run-workflow', {
         body: { workflow_id: selected.id, input },
       });
-      const payload = data as { error?: string } | null;
+      const erroNoCorpo = erroDoPayload(data);
       if (error) {
         // FunctionsHttpError esconde o corpo; a mensagem útil vem do payload.
-        throw new Error(payload?.error ?? error.message);
+        throw new Error(erroNoCorpo ?? error.message);
       }
-      if (payload?.error) throw new Error(payload.error);
-      return payload;
+      if (erroNoCorpo) throw new Error(erroNoCorpo);
+      return data;
     },
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: [...WORKFLOWS_KEY, selected.id, 'runs'] });
