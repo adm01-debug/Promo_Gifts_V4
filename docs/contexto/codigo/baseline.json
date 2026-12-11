@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "43a89530e866719a916c215219b321c9f91f6663",
+  "commit": "9a94f9c58be45739bcf022298c932193a15e8b01",
   "branch": "main",
-  "data_commit": "2026-12-11T04:43:13Z",
+  "data_commit": "2026-12-11T01:57:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9a94f9c",
+    "data": "2026-12-11",
+    "assunto": "fix(edge): aceita prévias da equipe Vercel promo-brindes-2027 (#4830)"
+   },
    {
     "sha": "43a8953",
     "data": "2026-12-11",
@@ -126,14 +131,9 @@
     "sha": "71843d9",
     "data": "2026-12-10",
     "assunto": "feat(frete): aba de cadastro incompleto em /admin/frete (#4536)"
-   },
-   {
-    "sha": "2d9a706",
-    "data": "2026-12-10",
-    "assunto": "fix(orcamentos): WhatsApp da proposta não promete mais aprovação que não existe (#4494)"
    }
   ],
-  "arquivos_mudados_7d": 544,
+  "arquivos_mudados_7d": 546,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 85
+    "mudancas": 86
    },
    {
     "pasta": "src/components/mockup",
@@ -202,11 +202,11 @@
     "mudancas": 102
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 20
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 19
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "arquivo": "package.json",
     "mudancas": 19
    },
    {
@@ -215,11 +215,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 14
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 9
+    "mudancas": 13
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
@@ -240,6 +236,10 @@
    {
     "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
     "mudancas": 9
+   },
+   {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 8
    },
    {
     "arquivo": "scripts/automation.config.json",

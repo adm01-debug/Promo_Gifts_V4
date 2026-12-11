@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "43a89530e866719a916c215219b321c9f91f6663",
+  "sha": "9a94f9c58be45739bcf022298c932193a15e8b01",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 04:44 UTC",
+  "generated_at": "2026-12-11 05:00 UTC",
   "files_total": 11862,
   "code_files": 9619,
   "code_lines": 1379161
  },
  "version": "1.3.2",
- "facts_hash": "1804fcb42469f533",
+ "facts_hash": "b3ea3dba79e520a9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -196356,7 +196356,7 @@
    },
    {
     "file": "supabase/functions/_shared/cors.ts",
-    "text": "Apenas deployments Vercel do time -juca1 (mesmo padrão de image-proxy)"
+    "text": "Apenas deployments Vercel do time -promo-brindes-2027 (mesmo padrão de image-proxy)"
    },
    {
     "file": "supabase/functions/_shared/cors.ts",
@@ -553671,7 +553671,7 @@
     "BUG-08 FIX: pqpdolkaeqlyzpdpbizo.supabase.co removed (FORBIDDEN project).",
     "Apenas preview do projeto Lovable deste time (UUID fixo do projeto)",
     "Apenas o preview ID canônico do projeto Lovable",
-    "Apenas deployments Vercel do time -juca1 (mesmo padrão de image-proxy)",
+    "Apenas deployments Vercel do time -promo-brindes-2027 (mesmo padrão de image-proxy)",
     "* Returns CORS headers with origin validation."
    ],
    "doc": "supabase/functions/_shared/cors.ts"
@@ -607354,10 +607354,20 @@
   }
  },
  "git": {
-  "sha": "43a89530e866719a916c215219b321c9f91f6663",
+  "sha": "9a94f9c58be45739bcf022298c932193a15e8b01",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9a94f9c",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(edge): aceita prévias da equipe Vercel promo-brindes-2027 (#4830)",
+    "files": [
+     "supabase/functions/_shared/cors.ts",
+     "supabase/functions/image-proxy/index.ts"
+    ]
+   },
    {
     "sha": "43a8953",
     "date": "2026-12-11",
@@ -607826,15 +607836,6 @@
      "supabase/rollbacks/20260620191000_rollback.sql",
      "supabase/rollbacks/20260620191500_rollback.sql"
     ]
-   },
-   {
-    "sha": "bf8f543",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(graphify): atualiza GRAPH_REPORT.md com o estado atual do código (#4858)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md"
-    ]
    }
   ],
   "hot_files": [
@@ -607857,6 +607858,14 @@
    [
     "analise-prs/dossies/pr-4751.md",
     2
+   ],
+   [
+    "supabase/functions/_shared/cors.ts",
+    1
+   ],
+   [
+    "supabase/functions/image-proxy/index.ts",
+    1
    ],
    [
     "src/hooks/kit-builder/useKitBuilderTransformers.ts",
@@ -607908,14 +607917,6 @@
    ],
    [
     "supabase/rollbacks/20261209070000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261209090000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261209170000_rollback.sql",
     1
    ]
   ]
