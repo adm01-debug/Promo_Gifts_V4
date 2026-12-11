@@ -41,8 +41,8 @@ const ALLOWED_REFERER_EXACT = new Set([
   'promo-gifts-beta.vercel.app',
 ]);
 
-// Vercel preview pattern: only this team's deployments (suffix -juca1.vercel.app)
-const VERCEL_TEAM_PATTERN = /^[\w-]+-juca1\.vercel\.app$/i;
+// Vercel preview pattern: only this team's deployments (suffix -promo-brindes-2027.vercel.app)
+const VERCEL_TEAM_PATTERN = /^[\w-]+-promo-brindes-2027\.vercel\.app$/i;
 // Lovable: no wildcard — specific project domains go in ALLOWED_REFERER_EXACT above.
 // A wildcard *.lovable.app / *.lovableproject.com would allow any Lovable tenant to hotlink.
 
