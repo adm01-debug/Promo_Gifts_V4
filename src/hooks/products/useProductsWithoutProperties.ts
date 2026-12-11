@@ -16,8 +16,6 @@ import { supabase } from '@/integrations/supabase/client';
 export const PROPERTIES_GAP_QUERY_KEY = 'products-without-properties';
 export const PROPERTIES_GAP_LIMIT = 500;
 
-const VIEW = 'vw_products_with_properties';
-
 export interface ProductWithoutPropertiesRow {
   id: string | null;
   sku: string | null;
@@ -51,7 +49,7 @@ async function contar(
 }
 
 function montarContagem() {
-  return supabase.from(VIEW).select('id', { count: 'exact', head: true });
+  return supabase.from('vw_products_with_properties').select('id', { count: 'exact', head: true });
 }
 
 export function useProductsWithoutProperties(
@@ -68,7 +66,7 @@ export function useProductsWithoutProperties(
       ]);
 
       const { data: rowsData, error: listError } = await supabase
-        .from(VIEW)
+        .from('vw_products_with_properties')
         .select('id,sku,supplier_reference,name')
         .eq('property_count', 0)
         .order('name', { ascending: true, nullsFirst: false })
@@ -77,7 +75,12 @@ export function useProductsWithoutProperties(
 
       return {
         summary: { total, semPropriedade, termicos, premium } satisfies PropertiesGapSummary,
-        rows: (rowsData ?? []) as unknown as ProductWithoutPropertiesRow[],
+        rows: (rowsData ?? []).map((row): ProductWithoutPropertiesRow => ({
+          id: row.id,
+          sku: row.sku,
+          supplier_reference: row.supplier_reference,
+          name: row.name,
+        })),
       };
     },
     staleTime: 10 * 60 * 1000,

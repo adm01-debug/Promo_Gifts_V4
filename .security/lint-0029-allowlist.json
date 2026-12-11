@@ -82,6 +82,8 @@
     {
       "fn": "public.fn_admin_list_publication_holds(p_only_open boolean, p_limit integer)",
       "reason": "2026-12-10 (migration 20261209070000): portão de publicação de produto novo — lista para o admin os produtos que ainda faltam imagem ou preço. SECURITY DEFINER com guarda is_admin_or_above e devolve só agregado (sem dado de cliente); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon, liberado a authenticated/service_role."
+    },
+    {
       "fn": "public.fn_admin_reapply_product_tags(p_limit integer, p_after_id uuid, p_only_empty boolean)",
       "reason": "2026-12-09: tela /admin/tags-automaticas (botao Reaplicar tags): SECURITY DEFINER necessario porque fn_backfill_all_product_tags e fn_tag_product_complete sao exclusivas de service_role e gravam em product_tags sem policy de escrita para o front. Guarda interna is_admin_or_above(auth.uid()) com RAISE 42501, search_path fixo com pg_temp, lote limitado a 1000; so adiciona tags (ON CONFLICT DO NOTHING). EXECUTE revogado de PUBLIC e anon. Migration 20261209040001."
     },
@@ -96,6 +98,8 @@
     {
       "fn": "public.fn_admin_spot_customization_status()",
       "reason": "2026-12-09: SECURITY DEFINER necessaria porque webhook_outbox e supplier_customization_raw nao tem SELECT/GRANT para authenticated; guarda is_admin_or_above(auth.uid()) DENTRO da funcao (RAISE 42501 sem admin), devolve so agregados/itens sem payload; EXECUTE revogado de PUBLIC/anon e concedido so a authenticated. Migration 20261209111500."
+    },
+    {
       "fn": "public.fn_admin_spot_removed_list(p_limit integer)",
       "reason": "Lista das variantes SPOT marcadas como removidas para /admin/descontinuados — 20261209060001: SECURITY DEFINER de leitura; exige is_admin_or_above(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
@@ -174,6 +178,8 @@
     {
       "fn": "public.fn_dev_supplier_pipeline_health()",
       "reason": "20261209050002: saúde da raspagem XBZ/Só Marcas para /system/status; SECURITY DEFINER é necessário porque fn_site_pipeline_health e fn_sm_pipeline_health (esta lê vault.decrypted_secrets) são service_role-only; guarda interna is_dev(auth.uid()) com 42501 para os demais, search_path fixo; só devolve presença de segredo, nunca o valor; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
       "fn": "public.fn_dev_pipeline_health_history(p_limit integer)",
       "reason": "Histórico do health check do pipeline (UI dev em /admin/status) — 20261209060000: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon; pipeline_health_log segue service_role-only."
     },
