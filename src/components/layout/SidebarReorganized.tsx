@@ -42,6 +42,7 @@ import {
   UserCheck,
   Database,
   CalendarHeart,
+  Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -462,6 +463,13 @@ const navGroups: NavGroup[] = [
         href: '/admin/datas-comemorativas',
         adminOnly: true,
         tooltip: 'Defina as cores de cada campanha e tire produtos que não combinam com a data.',
+      },
+      {
+        icon: Percent,
+        label: 'Limites de desconto',
+        href: '/admin/limites-desconto',
+        adminOnly: true,
+        tooltip: 'Defina a alçada máxima de desconto de cada vendedor e veja o impacto nas aprovações.',
       },
       {
         icon: ShieldCheck,
