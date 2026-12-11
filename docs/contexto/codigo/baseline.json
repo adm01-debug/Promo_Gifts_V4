@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9f7f87fbc874bfd9be0e36cae84720f1fab17b18",
+  "commit": "6ebd119121d5567d9bbb136bf53e83959ffb2cf5",
   "branch": "main",
-  "data_commit": "2026-12-11T10:10:50Z",
+  "data_commit": "2026-12-11T10:27:24Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6ebd119",
+    "data": "2026-12-11",
+    "assunto": "feat(pacote-f32-trilha): resgate de trabalho órfão de outros agentes (#4958)"
+   },
    {
     "sha": "9f7f87f",
     "data": "2026-12-11",
@@ -126,14 +131,9 @@
     "sha": "6f706a1",
     "data": "2026-12-10",
     "assunto": "chore(docs): fecha a pendencia do placeholder \"Cliente a definir\" (#4879)"
-   },
-   {
-    "sha": "4597abf",
-    "data": "2026-12-10",
-    "assunto": "chore(analise-prs): fecha relatorio da onda 2 (supersede PRs #4424-4615/#4750-4854) (#4878)"
    }
   ],
-  "arquivos_mudados_7d": 588,
+  "arquivos_mudados_7d": 604,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 105
+    "mudancas": 106
    },
    {
     "pasta": "src/pages/admin",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 105
+    "mudancas": 106
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "package.json",
@@ -270,10 +270,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
     "mudancas": 5
    },
@@ -291,6 +287,10 @@
    },
    {
     "arquivo": "src/pages/kit-builder/useKitBuilderQuote.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
     "mudancas": 5
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11976,
+  "arquivos_total": 11992,
   "arquivos_codigo": 5933,
   "linhas_codigo": 1117968,
   "rotas": 148,
@@ -331,7 +331,7 @@
   "testes": 2838,
   "workflows": 91,
   "scripts": 293,
-  "docs_md": 1705
+  "docs_md": 1706
  },
  "por_pasta": {
   ".github/scripts": {

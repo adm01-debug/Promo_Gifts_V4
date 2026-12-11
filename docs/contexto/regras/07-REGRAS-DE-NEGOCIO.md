@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f7f87fbc8` · branch `main` · 2026-12-11 10:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ebd119121` · branch `main` · 2026-12-11 10:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6351,7 +6351,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/auth/useLoginAttempts.ts` |
 | `const last7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/auth/useLoginAttempts.ts` |
 | `const timeout = setTimeout(() => controller.abort(), 8000);` | `src/hooks/auth/usePasswordBreachCheck.tsx` |
-| … +446 linhas — lista completa em `context.json` | |
+| … +448 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

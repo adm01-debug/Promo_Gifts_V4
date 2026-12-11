@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9f7f87fbc874bfd9be0e36cae84720f1fab17b18",
+  "sha": "6ebd119121d5567d9bbb136bf53e83959ffb2cf5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 10:12 UTC",
-  "files_total": 11908,
-  "code_files": 9665,
-  "code_lines": 1384962
+  "generated_at": "2026-12-11 10:28 UTC",
+  "files_total": 11924,
+  "code_files": 9679,
+  "code_lines": 1386762
  },
  "version": "1.3.2",
- "facts_hash": "6423b1b6cde58de2",
+ "facts_hash": "a2d64abfdf2d471d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3734,
+   ".sql": 3748,
    ".ts": 3306,
    ".tsx": 2135,
    ".mjs": 471,
@@ -71460,10 +71460,10 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261201090001_rollback.sql",
+    "src": "supabase/rollbacks/20261209160000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_clean jsonb; v_hashbase jsonb; v_excl text[]; v_k text; v_cached text; v_cfg_key text; BEGIN IF NEW.raw_data ? '_source' AND COALESCE(NEW.source_channel,'') IN ('','n8n','legacy') THEN NEW.source_channel := NEW.raw_data->>'_source'; END IF; IF NEW.raw_data ? '_imported_at' AND NEW.imported_at IS NULL THEN BEGIN NEW.imported_at := (NEW.raw_data->>'_imported_at')::timestamptz; EXCEPTION WHEN others THEN NULL; END; END IF; v_clean := NEW.raw_data; FOR v_k IN SELECT k FROM jsonb_object_keys(NEW.raw_data) k WHERE left(k,1) = '_' LOOP v_clean := v_clean - v_k; END LOOP; NEW.raw_data := v_clean; IF NEW.supplier_id IS NOT NULL THEN v_cfg_key := 'app.spr_excl_' || replace(NEW.supplier_id::t …",
+    "body": "DECLARE v_clean jsonb; v_hashbase jsonb; v_excl text[]; v_k text; v_cached text; v_cfg_key text; v_seen_only boolean := false; BEGIN IF NEW.raw_data ? '_source' AND COALESCE(NEW.source_channel,'') IN ('','n8n','legacy') THEN NEW.source_channel := NEW.raw_data->>'_source'; END IF; IF NEW.raw_data ? '_imported_at' AND NEW.imported_at IS NULL THEN BEGIN NEW.imported_at := (NEW.raw_data->>'_imported_at')::timestamptz; EXCEPTION WHEN others THEN NULL; END; END IF; v_clean := NEW.raw_data; FOR v_k IN SELECT k FROM jsonb_object_keys(NEW.raw_data) k WHERE left(k,1) = '_' LOOP v_clean := v_clean - v_k; END LOOP; NEW.raw_data := v_clean; IF NEW.supplier_id IS NOT NULL THEN v_cfg_key := 'app.spr_excl_' …",
     "raises": [],
     "tables": [
      "OLD",
@@ -71742,10 +71742,10 @@
     "args": "p_supplier_id uuid, p_reference text, p_raw jsonb, p_sku text DEFAULT NULL::text, p_source text DEFAULT 'n8n'::text",
     "returns": "TABLE(acao text, raw_id uuid, content_hash text)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql",
+    "src": "supabase/rollbacks/20261209080000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "declare v_ref text := btrim(p_reference); v_existed boolean; v_id uuid; v_hash text; v_batch uuid; begin if p_supplier_id is null or v_ref is null or v_ref = '' then raise exception 'fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios'; end if; if p_raw is null or jsonb_typeof(p_raw) <> 'object' then raise exception 'fn_ingest_supplier_raw: raw deve ser um objeto jsonb'; end if; begin v_batch := nullif(btrim(p_raw->>'_import_batch_id'), '')::uuid; exception when others then v_batch := null; end; if v_batch is not null and not exists (select 1 from public.supplier_import_batches b where b.id = v_batch) then v_batch := null; end if; v_existed := exists ( select 1 from public.suppl …",
+    "body": "declare v_ref text := btrim(p_reference); v_existed boolean; v_id uuid; v_hash text; begin if p_supplier_id is null or v_ref is null or v_ref = '' then raise exception 'fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios'; end if; if p_raw is null or jsonb_typeof(p_raw) <> 'object' then raise exception 'fn_ingest_supplier_raw: raw deve ser um objeto jsonb'; end if; v_existed := exists ( select 1 from public.supplier_products_raw where supplier_id = p_supplier_id and supplier_reference = v_ref ); insert into public.supplier_products_raw (supplier_id, supplier_reference, supplier_sku, raw_data, source_channel) values (p_supplier_id, v_ref, coalesce(nullif(btrim(p_sku), ''), v_ref) …",
     "raises": [
      "fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios",
      "fn_ingest_supplier_raw: raw deve ser um objeto jsonb"
@@ -71753,7 +71753,6 @@
     "tables": [
      "excluded",
      "set",
-     "supplier_import_batches",
      "supplier_products_raw",
      "v_id"
     ]
@@ -72413,7 +72412,7 @@
     "args": "p_produtos jsonb",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql",
+    "src": "supabase/rollbacks/20261209080000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_supplier_id uuid := 'd2734e23-d633-4819-bb15-e51aa44e2118'; v_batch_id uuid := gen_random_uuid(); v_inseridos int := 0; v_atualizados int := 0; v_sem_mudanca int := 0; v_erros int := 0; v_produto jsonb; v_referencia text; v_hash text; v_hash_atual text; BEGIN INSERT INTO supplier_import_batches (id, supplier_id, status, started_at, notes) VALUES (v_batch_id, v_supplier_id, 'running', now(), 'API oficial api.asiaimport.com.br — listarProdutos2'); FOR v_produto IN SELECT * FROM jsonb_array_elements(p_produtos) LOOP BEGIN v_referencia := v_produto->>'referencia'; IF v_referencia IS NULL OR v_referencia = '' THEN v_erros := v_erros + 1; CONTINUE; END IF; v_hash := encode(extensions.dig …",
@@ -77975,20 +77974,6 @@
      "r",
      "supplier_products_raw",
      "v_col"
-    ]
-   },
-   "fn_write_source_efetiva": {
-    "args": "",
-    "returns": "text",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209160000_write_source_travas_e_pendencia_estoque.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_src text := NULLIF(btrim(current_setting('app.write_source', true)), ''); v_ctx text; v_nome text; v_orig text; v_mapa jsonb; BEGIN IF v_src IS NOT NULL THEN RETURN v_src; END IF; GET DIAGNOSTICS v_ctx = PG_CONTEXT; v_mapa := '{ \"fn_asia_stock_fast_sync\":\"sync_estoque\", \"fn_import_stock_from_spot\":\"sync_estoque\", \"fn_import_stock_xbz\":\"sync_estoque\", \"fn_recalculate_all_stock\":\"sync_estoque\", \"consolidate_variant_stock\":\"sync_estoque\", \"fn_spot_direct_stock_gold\":\"sync_estoque\", \"fn_spot_stock_fast_sync\":\"sync_estoque\", \"fn_sync_is_stockout_all\":\"sync_estoque\", \"fn_sync_product_stock_cache\":\"sync_estoque\", \"fn_sync_stock_bronze_to_gold_spot\":\"sync_estoque\", \"fn_sync_vss_to_variant\" …",
-    "raises": [],
-    "tables": [
-     "LATERAL",
-     "regexp_split_to_table"
     ]
    },
    "fn_product_edit_audit_somente_insercao": {
@@ -98423,8 +98408,11 @@
    "supabase/rollbacks/20261208120000_rollback.sql",
    "supabase/rollbacks/20261208210000_rollback.sql",
    "supabase/rollbacks/20261209010000_rollback.sql",
+   "supabase/rollbacks/20261209040000_rollback.sql",
    "supabase/rollbacks/20261209070000_rollback.sql",
+   "supabase/rollbacks/20261209080000_rollback.sql",
    "supabase/rollbacks/20261209090000_rollback.sql",
+   "supabase/rollbacks/20261209160000_rollback.sql",
    "supabase/rollbacks/20261209170000_rollback.sql",
    "supabase/rollbacks/20261210143000_rollback.sql",
    "supabase/rollbacks/20261210144000_rollback.sql",
@@ -153664,16 +153652,6 @@
     "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql"
    },
    {
-    "function": "fn_ingest_supplier_raw",
-    "msg": "fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios",
-    "src": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql"
-   },
-   {
-    "function": "fn_ingest_supplier_raw",
-    "msg": "fn_ingest_supplier_raw: raw deve ser um objeto jsonb",
-    "src": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql"
-   },
-   {
     "function": "fn_supplier_freshness_check",
     "msg": "fn_supplier_freshness_check: acesso negado",
     "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
@@ -154077,6 +154055,16 @@
     "function": "fn_apply_print_profiles",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20261206233000_rollback.sql"
+   },
+   {
+    "function": "fn_ingest_supplier_raw",
+    "msg": "fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios",
+    "src": "supabase/rollbacks/20261209080000_rollback.sql"
+   },
+   {
+    "function": "fn_ingest_supplier_raw",
+    "msg": "fn_ingest_supplier_raw: raw deve ser um objeto jsonb",
+    "src": "supabase/rollbacks/20261209080000_rollback.sql"
    },
    {
     "function": "fn_spr_history_purge",
@@ -170578,8 +170566,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 245,
-   "lines": 11071,
+   "files": 248,
+   "lines": 11746,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -170754,8 +170742,8 @@
   },
   {
    "module": "tests",
-   "files": 1133,
-   "lines": 182366,
+   "files": 1144,
+   "lines": 183491,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -243031,6 +243019,14 @@
    {
     "file": "tests/sql/device-trust/run-tests.py",
     "line": "stdout, stderr = process.communicate(timeout=10)"
+   },
+   {
+    "file": "tests/sql/esteira/_lib.sql",
+    "line": "SET imported_at = now() - interval '2 days', created_at = now() - interval '2 days',"
+   },
+   {
+    "file": "tests/sql/esteira/_lib.sql",
+    "line": "updated_at = now() - interval '2 days'"
    },
    {
     "file": "tests/sql/quote-comments/run-tests.py",
@@ -371792,10 +371788,10 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261201090001_rollback.sql",
+    "src": "supabase/rollbacks/20261209160000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_clean jsonb; v_hashbase jsonb; v_excl text[]; v_k text; v_cached text; v_cfg_key text; BEGIN IF NEW.raw_data ? '_source' AND COALESCE(NEW.source_channel,'') IN ('','n8n','legacy') THEN NEW.source_channel := NEW.raw_data->>'_source'; END IF; IF NEW.raw_data ? '_imported_at' AND NEW.imported_at IS NULL THEN BEGIN NEW.imported_at := (NEW.raw_data->>'_imported_at')::timestamptz; EXCEPTION WHEN others THEN NULL; END; END IF; v_clean := NEW.raw_data; FOR v_k IN SELECT k FROM jsonb_object_keys(NEW.raw_data) k WHERE left(k,1) = '_' LOOP v_clean := v_clean - v_k; END LOOP; NEW.raw_data := v_clean; IF NEW.supplier_id IS NOT NULL THEN v_cfg_key := 'app.spr_excl_' || replace(NEW.supplier_id::t …",
+    "body": "DECLARE v_clean jsonb; v_hashbase jsonb; v_excl text[]; v_k text; v_cached text; v_cfg_key text; v_seen_only boolean := false; BEGIN IF NEW.raw_data ? '_source' AND COALESCE(NEW.source_channel,'') IN ('','n8n','legacy') THEN NEW.source_channel := NEW.raw_data->>'_source'; END IF; IF NEW.raw_data ? '_imported_at' AND NEW.imported_at IS NULL THEN BEGIN NEW.imported_at := (NEW.raw_data->>'_imported_at')::timestamptz; EXCEPTION WHEN others THEN NULL; END; END IF; v_clean := NEW.raw_data; FOR v_k IN SELECT k FROM jsonb_object_keys(NEW.raw_data) k WHERE left(k,1) = '_' LOOP v_clean := v_clean - v_k; END LOOP; NEW.raw_data := v_clean; IF NEW.supplier_id IS NOT NULL THEN v_cfg_key := 'app.spr_excl_' …",
     "raises": [],
     "tables": [
      "OLD",
@@ -372074,10 +372070,10 @@
     "args": "p_supplier_id uuid, p_reference text, p_raw jsonb, p_sku text DEFAULT NULL::text, p_source text DEFAULT 'n8n'::text",
     "returns": "TABLE(acao text, raw_id uuid, content_hash text)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql",
+    "src": "supabase/rollbacks/20261209080000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "declare v_ref text := btrim(p_reference); v_existed boolean; v_id uuid; v_hash text; v_batch uuid; begin if p_supplier_id is null or v_ref is null or v_ref = '' then raise exception 'fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios'; end if; if p_raw is null or jsonb_typeof(p_raw) <> 'object' then raise exception 'fn_ingest_supplier_raw: raw deve ser um objeto jsonb'; end if; begin v_batch := nullif(btrim(p_raw->>'_import_batch_id'), '')::uuid; exception when others then v_batch := null; end; if v_batch is not null and not exists (select 1 from public.supplier_import_batches b where b.id = v_batch) then v_batch := null; end if; v_existed := exists ( select 1 from public.suppl …",
+    "body": "declare v_ref text := btrim(p_reference); v_existed boolean; v_id uuid; v_hash text; begin if p_supplier_id is null or v_ref is null or v_ref = '' then raise exception 'fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios'; end if; if p_raw is null or jsonb_typeof(p_raw) <> 'object' then raise exception 'fn_ingest_supplier_raw: raw deve ser um objeto jsonb'; end if; v_existed := exists ( select 1 from public.supplier_products_raw where supplier_id = p_supplier_id and supplier_reference = v_ref ); insert into public.supplier_products_raw (supplier_id, supplier_reference, supplier_sku, raw_data, source_channel) values (p_supplier_id, v_ref, coalesce(nullif(btrim(p_sku), ''), v_ref) …",
     "raises": [
      "fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios",
      "fn_ingest_supplier_raw: raw deve ser um objeto jsonb"
@@ -372085,7 +372081,6 @@
     "tables": [
      "excluded",
      "set",
-     "supplier_import_batches",
      "supplier_products_raw",
      "v_id"
     ]
@@ -372745,7 +372740,7 @@
     "args": "p_produtos jsonb",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql",
+    "src": "supabase/rollbacks/20261209080000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_supplier_id uuid := 'd2734e23-d633-4819-bb15-e51aa44e2118'; v_batch_id uuid := gen_random_uuid(); v_inseridos int := 0; v_atualizados int := 0; v_sem_mudanca int := 0; v_erros int := 0; v_produto jsonb; v_referencia text; v_hash text; v_hash_atual text; BEGIN INSERT INTO supplier_import_batches (id, supplier_id, status, started_at, notes) VALUES (v_batch_id, v_supplier_id, 'running', now(), 'API oficial api.asiaimport.com.br — listarProdutos2'); FOR v_produto IN SELECT * FROM jsonb_array_elements(p_produtos) LOOP BEGIN v_referencia := v_produto->>'referencia'; IF v_referencia IS NULL OR v_referencia = '' THEN v_erros := v_erros + 1; CONTINUE; END IF; v_hash := encode(extensions.dig …",
@@ -378309,20 +378304,6 @@
      "v_col"
     ]
    },
-   "fn_write_source_efetiva": {
-    "args": "",
-    "returns": "text",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209160000_write_source_travas_e_pendencia_estoque.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_src text := NULLIF(btrim(current_setting('app.write_source', true)), ''); v_ctx text; v_nome text; v_orig text; v_mapa jsonb; BEGIN IF v_src IS NOT NULL THEN RETURN v_src; END IF; GET DIAGNOSTICS v_ctx = PG_CONTEXT; v_mapa := '{ \"fn_asia_stock_fast_sync\":\"sync_estoque\", \"fn_import_stock_from_spot\":\"sync_estoque\", \"fn_import_stock_xbz\":\"sync_estoque\", \"fn_recalculate_all_stock\":\"sync_estoque\", \"consolidate_variant_stock\":\"sync_estoque\", \"fn_spot_direct_stock_gold\":\"sync_estoque\", \"fn_spot_stock_fast_sync\":\"sync_estoque\", \"fn_sync_is_stockout_all\":\"sync_estoque\", \"fn_sync_product_stock_cache\":\"sync_estoque\", \"fn_sync_stock_bronze_to_gold_spot\":\"sync_estoque\", \"fn_sync_vss_to_variant\" …",
-    "raises": [],
-    "tables": [
-     "LATERAL",
-     "regexp_split_to_table"
-    ]
-   },
    "fn_product_edit_audit_somente_insercao": {
     "args": "",
     "returns": "trigger",
@@ -380736,16 +380717,6 @@
     "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql"
    },
    {
-    "function": "fn_ingest_supplier_raw",
-    "msg": "fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios",
-    "src": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql"
-   },
-   {
-    "function": "fn_ingest_supplier_raw",
-    "msg": "fn_ingest_supplier_raw: raw deve ser um objeto jsonb",
-    "src": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql"
-   },
-   {
     "function": "fn_supplier_freshness_check",
     "msg": "fn_supplier_freshness_check: acesso negado",
     "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
@@ -381149,6 +381120,16 @@
     "function": "fn_apply_print_profiles",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20261206233000_rollback.sql"
+   },
+   {
+    "function": "fn_ingest_supplier_raw",
+    "msg": "fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios",
+    "src": "supabase/rollbacks/20261209080000_rollback.sql"
+   },
+   {
+    "function": "fn_ingest_supplier_raw",
+    "msg": "fn_ingest_supplier_raw: raw deve ser um objeto jsonb",
+    "src": "supabase/rollbacks/20261209080000_rollback.sql"
    },
    {
     "function": "fn_spr_history_purge",
@@ -393405,6 +393386,7 @@
    "tests/sql/approved_plan_execution_test.sql",
    "tests/sql/contract_smoke_schema.sql",
    "tests/sql/custom-kits-rls/fixture.sql",
+   "tests/sql/esteira/06_desativacao.sql",
    "tests/sql/esteira/21_estoque_xbz_opcao_a.sql",
    "tests/sql/quote-rpc-fixture.sql",
    "tests/sql/quote-status-transitions/fixture.sql",
@@ -583167,13 +583149,25 @@
    ],
    "uses_service_role": true
   },
+  "supabase/rollbacks/20261209040000_rollback.sql": {
+   "path": "supabase/rollbacks/20261209040000_rollback.sql",
+   "lines": 142
+  },
   "supabase/rollbacks/20261209070000_rollback.sql": {
    "path": "supabase/rollbacks/20261209070000_rollback.sql",
    "lines": 94
   },
+  "supabase/rollbacks/20261209080000_rollback.sql": {
+   "path": "supabase/rollbacks/20261209080000_rollback.sql",
+   "lines": 317
+  },
   "supabase/rollbacks/20261209090000_rollback.sql": {
    "path": "supabase/rollbacks/20261209090000_rollback.sql",
    "lines": 278
+  },
+  "supabase/rollbacks/20261209160000_rollback.sql": {
+   "path": "supabase/rollbacks/20261209160000_rollback.sql",
+   "lines": 216
   },
   "supabase/rollbacks/20261209170000_rollback.sql": {
    "path": "supabase/rollbacks/20261209170000_rollback.sql",
@@ -607046,10 +607040,59 @@
     "stdout, stderr = process.communicate(timeout=10)"
    ]
   },
+  "tests/sql/esteira/01_ingestao_promocao.sql": {
+   "path": "tests/sql/esteira/01_ingestao_promocao.sql",
+   "lines": 88
+  },
+  "tests/sql/esteira/02_reenvio_sem_mudanca.sql": {
+   "path": "tests/sql/esteira/02_reenvio_sem_mudanca.sql",
+   "lines": 69
+  },
+  "tests/sql/esteira/03_so_estoque.sql": {
+   "path": "tests/sql/esteira/03_so_estoque.sql",
+   "lines": 97
+  },
+  "tests/sql/esteira/04_campo_travado.sql": {
+   "path": "tests/sql/esteira/04_campo_travado.sql",
+   "lines": 92
+  },
+  "tests/sql/esteira/05_nunca_apagar.sql": {
+   "path": "tests/sql/esteira/05_nunca_apagar.sql",
+   "lines": 79
+  },
+  "tests/sql/esteira/06_desativacao.sql": {
+   "path": "tests/sql/esteira/06_desativacao.sql",
+   "lines": 97,
+   "uses_service_role": true
+  },
+  "tests/sql/esteira/07_idempotencia.sql": {
+   "path": "tests/sql/esteira/07_idempotencia.sql",
+   "lines": 63
+  },
+  "tests/sql/esteira/08_invariantes.sql": {
+   "path": "tests/sql/esteira/08_invariantes.sql",
+   "lines": 103
+  },
+  "tests/sql/esteira/09_trilha_edicao_humana.sql": {
+   "path": "tests/sql/esteira/09_trilha_edicao_humana.sql",
+   "lines": 140
+  },
   "tests/sql/esteira/21_estoque_xbz_opcao_a.sql": {
    "path": "tests/sql/esteira/21_estoque_xbz_opcao_a.sql",
    "lines": 165,
    "uses_service_role": true
+  },
+  "tests/sql/esteira/_fim.sql": {
+   "path": "tests/sql/esteira/_fim.sql",
+   "lines": 8
+  },
+  "tests/sql/esteira/_lib.sql": {
+   "path": "tests/sql/esteira/_lib.sql",
+   "lines": 289,
+   "temporal": [
+    "SET imported_at = now() - interval '2 days', created_at = now() - interval '2 days',",
+    "updated_at = now() - interval '2 days'"
+   ]
   },
   "tests/sql/quote-comments/fixture.sql": {
    "path": "tests/sql/quote-comments/fixture.sql",
@@ -609467,10 +609510,36 @@
   }
  },
  "git": {
-  "sha": "9f7f87fbc874bfd9be0e36cae84720f1fab17b18",
+  "sha": "6ebd119121d5567d9bbb136bf53e83959ffb2cf5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6ebd119",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(pacote-f32-trilha): resgate de trabalho órfão de outros agentes (#4958)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/rollbacks/20261209040000_rollback.sql",
+     "supabase/rollbacks/20261209080000_rollback.sql",
+     "supabase/rollbacks/20261209160000_rollback.sql",
+     "tests/sql/esteira/01_ingestao_promocao.sql",
+     "tests/sql/esteira/02_reenvio_sem_mudanca.sql",
+     "tests/sql/esteira/03_so_estoque.sql",
+     "tests/sql/esteira/04_campo_travado.sql",
+     "tests/sql/esteira/05_nunca_apagar.sql",
+     "tests/sql/esteira/06_desativacao.sql",
+     "tests/sql/esteira/07_idempotencia.sql",
+     "tests/sql/esteira/08_invariantes.sql",
+     "tests/sql/esteira/09_trilha_edicao_humana.sql",
+     "tests/sql/esteira/README.md",
+     "tests/sql/esteira/_fim.sql",
+     "tests/sql/esteira/_lib.sql",
+     "tests/sql/esteira/run.sh"
+    ]
+   },
    {
     "sha": "9f7f87f",
     "date": "2026-12-11",
@@ -609880,33 +609949,20 @@
     "files": [
      ".security/lint-0029-allowlist.json"
     ]
-   },
-   {
-    "sha": "5b2796b",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(analise-prs): triagem da onda 1a (PRs #4424-#4615)",
-    "files": [
-     "analise-prs/RELATORIO_PRS_ONDA1A.md",
-     "analise-prs/dossies/pr-4561.md",
-     "analise-prs/dossies/pr-4595.md",
-     "analise-prs/dossies/pr-4596.md",
-     "analise-prs/progresso-onda1a.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    9
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    6
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
     6
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    5
    ],
    [
     "src/components/admin/telemetry/LiveSurfacesSection.tsx",
@@ -609933,47 +609989,47 @@
     2
    ],
    [
-    "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx",
+    "supabase/rollbacks/20261209040000_rollback.sql",
     1
    ],
    [
-    "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
+    "supabase/rollbacks/20261209080000_rollback.sql",
     1
    ],
    [
-    "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
+    "supabase/rollbacks/20261209160000_rollback.sql",
     1
    ],
    [
-    "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
+    "tests/sql/esteira/01_ingestao_promocao.sql",
     1
    ],
    [
-    "src/components/admin/telemetry/__tests__/VoiceCommandStatsCard.test.tsx",
+    "tests/sql/esteira/02_reenvio_sem_mudanca.sql",
     1
    ],
    [
-    "src/pages/admin/AdminSegurancaChavesPage.tsx",
+    "tests/sql/esteira/03_so_estoque.sql",
     1
    ],
    [
-    "src/pages/admin/telemetry/useVoiceCommandStats.ts",
+    "tests/sql/esteira/04_campo_travado.sql",
     1
    ],
    [
-    "src/components/admin/categories-manager/CategoriesManager.tsx",
+    "tests/sql/esteira/05_nunca_apagar.sql",
     1
    ],
    [
-    "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
+    "tests/sql/esteira/06_desativacao.sql",
     1
    ],
    [
-    "src/components/admin/products/ProductSearchPicker.tsx",
+    "tests/sql/esteira/07_idempotencia.sql",
     1
    ],
    [
-    "src/components/collections/B2bCollectionFormDialog.tsx",
+    "tests/sql/esteira/08_invariantes.sql",
     1
    ]
   ]

@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(pacote-f32-trilha): resgate de trabalho órfão de outros agentes (#4958)",
    "feat(catalogo-admin): resgate do trabalho órfão da PR #4740 (#4953)",
    "feat(catalogo-admin): resgate do trabalho órfão da PR #4723 (#4940)",
    "feat(bi): resgate do trabalho órfão da PR #4721 (#4943)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261207172000 (#4954)",
-   "fix(migrations): opt-out transaction:none na 20261207172000 (#4952)"
+   "docs(migrations-log): recibo E15 — aplicação de 20261207172000 (#4954)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
