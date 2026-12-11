@@ -52,7 +52,7 @@
     "src/components/kit-builder/KitMakerLanding.tsx": 563,
     "src/components/kit-builder/PersonalizationConfig.tsx": 1459,
     "src/components/layout/Header.tsx": 561,
-    "src/components/layout/SidebarReorganized.tsx": 731,
+    "src/components/layout/SidebarReorganized.tsx": 729,
     "src/components/loading/ModernSkeletons.tsx": 755,
     "src/components/mockup/approval/MockupApprovalTemplate.tsx": 737,
     "src/components/mockup/MockupHistoryPanel.tsx": 828,
