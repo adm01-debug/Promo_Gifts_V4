@@ -14,14 +14,16 @@ export function useInitialEditorStep(
   skip: boolean,
 ): void {
   const appliedRef = useRef(false);
+  const latest = useRef({ magazine, steps, setStep });
+  latest.current = { magazine, steps, setStep };
   useEffect(() => {
-    if (appliedRef.current || !magazine || skip) return;
+    const { magazine: doc, steps: passos, setStep: irPara } = latest.current;
+    if (appliedRef.current || !doc || skip) return;
     appliedRef.current = true;
     const target = resolveInitialStep(
-      magazine,
-      steps.map((s) => s.id),
+      doc,
+      passos.map((s) => s.id),
     );
-    if (target !== 'identity') setStep(target);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [magazine?.id, magazine?.title, magazine?.items?.length]);
+    if (target !== 'identity') irPara(target);
+  }, [magazine?.id, magazine?.title, magazine?.items?.length, skip]);
 }
