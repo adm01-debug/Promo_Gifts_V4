@@ -18,7 +18,7 @@
 --   5. membros: todo produto cujo `category_id`/`main_category_id` desça da
 --      categoria-raiz do grupo, com `use_group_rules = true`.
 --
--- Reversível por `supabase/rollbacks/20261208210000_rollback.sql`.
+-- Reversível por `supabase/rollbacks/20261220080000_rollback.sql`.
 
 BEGIN;
 

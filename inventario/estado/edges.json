@@ -1,11 +1,10 @@
 {
- "gerado_em": "2026-11-30T12:48:07.831Z",
+ "gerado_em": "2026-12-07T18:52:26.983Z",
  "total": 111,
  "sem_chamador": [
   "asia-ingestion",
   "bitrix-sync",
   "bulk-random-passwords",
-  "cors-audit",
   "crm-callback-alerts",
   "e2e-cleanup",
   "health-check",
@@ -14,7 +13,6 @@
   "mcp-query",
   "migrate-helper",
   "mockup-assistant",
-  "product-visual-search",
   "product-webhook",
   "rate-limit-check",
   "receive-crm-callback",
@@ -184,7 +182,7 @@
    "sem_chamador": false
   },
   "bitrix-sync": {
-   "linhas": 272,
+   "linhas": 307,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "BITRIX24_WEBHOOK_URL",
@@ -511,14 +509,14 @@
     "SUPABASE_URL"
    ],
    "chamada_em": {
-    "src": 0,
+    "src": 1,
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
     "e2e": 0,
     "ci_config": 1
    },
-   "sem_chamador": true
+   "sem_chamador": false
   },
   "crm-callback-alerts": {
    "linhas": 206,
@@ -636,7 +634,7 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 5,
+    "e2e": 6,
     "ci_config": 3
    },
    "sem_chamador": true
@@ -797,7 +795,7 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 1,
+    "e2e": 0,
     "ci_config": 0
    },
    "sem_chamador": false
@@ -1236,7 +1234,7 @@
    "sem_chamador": false
   },
   "manage-users": {
-   "linhas": 459,
+   "linhas": 488,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1374,7 +1372,7 @@
    "sem_chamador": true
   },
   "mcp-server": {
-   "linhas": 540,
+   "linhas": 542,
    "segredos_lidos": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -1518,14 +1516,14 @@
     "SUPABASE_URL"
    ],
    "chamada_em": {
-    "src": 0,
+    "src": 1,
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
     "e2e": 1,
     "ci_config": 0
    },
-   "sem_chamador": true
+   "sem_chamador": false
   },
   "product-webhook": {
    "linhas": 677,
@@ -1630,7 +1628,7 @@
    "sem_chamador": true
   },
   "receive-crm-callback": {
-   "linhas": 418,
+   "linhas": 444,
    "segredos_lidos": [
     "CRM_CALLBACK_API_KEY",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -1822,7 +1820,7 @@
    "sem_chamador": false
   },
   "send-transactional-email": {
-   "linhas": 157,
+   "linhas": 175,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -1859,7 +1857,7 @@
    "sem_chamador": false
   },
   "step-up-verify": {
-   "linhas": 385,
+   "linhas": 417,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",

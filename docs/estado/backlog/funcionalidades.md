@@ -149,7 +149,7 @@ Paths relativos a `src/components/kit-builder/` quando só o nome do arquivo apa
 | FT-080 | KM2-133 | Arredondamento monetário | AUSENTE | float cru: price-calculator.ts:77-110; subtotal/total enviados em useKitBuilderQuote.ts:201,213; sem toCents/round | lib | P1 | M | paridade com numeric do PG | ✔ |
 | FT-081 | KM2-131 | Fonte autoritativa de preço | PARCIAL | useKitBuilderTransformers.ts:24 fallback sale_price ?? base_price silencioso; sem contrato único | lib | P1 | M | decisão PO | ✔ |
 | FT-082 | KM2-134 | Lote e faixas comerciais | PARCIAL | Lote multiplica (price-calculator.ts:77-110); faixa só na personalização (RPC); sem faixa de produto por tiragem | lib | P1 | M | tabela de faixas | A |
-| FT-083 | KM2-142 | Cliente do orçamento | PARCIAL | Sem cliente grava 'Cliente a definir' (useKitBuilderQuote.ts:208); sem tratar cliente removido; quoteClient zerado no novo fluxo | hook | P1 | P | — | ✔ |
+| FT-083 | KM2-142 | Cliente do orçamento | PARCIAL | Sem cliente grava `client_name` vazio + aviso pós-salvar (useKitBuilderQuote.ts); sem tratar cliente removido; quoteClient zerado no novo fluxo | hook | P1 | P | — | ✔ |
 | FT-084 | KM2-137 | Estoque atualizado sem perder edição | PARCIAL | Reconfere no orçamento (useKitBuilderQuote.ts:365); refetchOnWindowFocus:false e sem hora da leitura | hook | P2 | P | — | A |
 | FT-085 | KMC-085, KMX-042 | Estoque/lote/frete finais confirmados | PARCIAL | Estoque reconfirmado; frete = tabela interna; sem teste lote 1/50/100 com setup único | hook | P1 | M | D4 | A |
 | FT-086 | KM2-145 | Resumo comercial final | PARCIAL | Abas por kit/lote presentes (kit-summary/KitPricingCard.tsx); falta 'incluído × não incluído' (frete/tributos) | UI | P2 | P | D4 | A |
