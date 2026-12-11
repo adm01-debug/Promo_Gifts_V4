@@ -409,6 +409,46 @@
       "reason": "Tabela canônica versionada na migration 20261107134429, ainda pendente do workflow E15. Remover esta exceção source-scoped e promover a relação ao catálogo somente após aplicação, verificação via pg_catalog e recaptura administrativa."
     },
     {
+      "kind": "relation",
+      "name": "v_gravacao_cobertura",
+      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (92 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
+    },
+    {
+      "kind": "relation",
+      "name": "v_audit_cobertura_tecnicas",
+      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (17 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
+    },
+    {
+      "kind": "relation",
+      "name": "v_audit_paradoxos_gravacao",
+      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (4390 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
+    },
+    {
+      "kind": "relation",
+      "name": "v_integration_credentials_metadata",
+      "file": "src/pages/admin/AdminConexoesStatusPage.tsx",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "View canonica versionada na migration supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql (security_invoker=false + security_barrier=true, guarda de linha public.is_admin_or_above(), SELECT so para authenticated, REVOKE de PUBLIC e anon; nunca expoe secret_value, notes ou metadata), ainda pendente do workflow E15. Substitui a leitura direta de integration_credentials na tela /admin/conexoes/status, que hoje erra porque authenticated nao tem SELECT na tabela e as 4 politicas nunca disparam. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicacao via db-apply-migration.yml (version=20261207092500), verificacao via pg_catalog e recaptura administrativa."
+    },
+    {
+      "kind": "relation",
+      "name": "product_print_attributes",
+      "file": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+      "occurrences": 2,
+      "stage": 104,
+      "reason": "Tabela criada por supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql (linha 44), que o supabase/MIGRATIONS_SYNC_LOG.md registra como aplicada em producao em 2026-12-10 (sha256 5b69737d...a89f04, version presente em supabase_migrations.schema_migrations). Portanto a relacao deve existir no canonico, mas nao foi possivel confirmar via pg_catalog nesta sessao (MCP do Supabase recusado), e o catalogo de relations e uma captura de 2026-09-12, anterior a tabela. Por isso entra como excecao source-scoped e nao como relacao canonica. RLS e policies vem da propria migration. Remover esta excecao e promover ao catalogo apos recaptura administrativa com pg_catalog."
+    },
+    {
       "kind": "rpc",
       "name": "fn_ema_pipeline_health",
       "file": "src/hooks/stock/useEmaPipelineHealth.ts",
