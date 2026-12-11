@@ -700,6 +700,14 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (reenfileira evento dead_letter/failed; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_system_health_overview",
+      "file": "src/hooks/admin/useSystemHealth.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261206094500_saude_banco_para_de_mentir.sql (RETURNS json; SECURITY DEFINER com search_path fixo; exige is_admin_or_above((SELECT auth.uid())) e levanta 42501 caso contrario; chama fn_system_health_summary() dentro de bloco EXCEPTION e devolve summary_error quando ela falha; REVOKE de PUBLIC e GRANT EXECUTE para authenticated) e consumida pela tela /admin/saude-banco. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
