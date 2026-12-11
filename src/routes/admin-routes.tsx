@@ -57,6 +57,7 @@ import { AdminNovidadesPipelinePage } from './lazy-pages';
   StorageTestPage,
   AdminCloudflareImagesPage,
   AdminEmbalagensPage,
+  AdminSaudeFiscalPage,
   SystemStatusPage,
   TrendsPage,
   ObservabilityDashboardPage,
@@ -100,6 +101,7 @@ export const adminRoutes = (
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
       <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
+      <Route path="/admin/saude-fiscal" element={<AdminSaudeFiscalPage />} />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
 
       <Route
