@@ -13,6 +13,7 @@
 import { useKillSwitchObservability } from '@/hooks/admin/useKillSwitchObservability';
 import { useSmokeTests } from '@/hooks/admin/useSmokeTests';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { SpotHealthCard } from '@/components/admin/ops/SpotHealthCard';
 import type { ReactElement } from 'react';
 
 function formatDate(iso: string | null): string {
@@ -178,6 +179,9 @@ export default function ObservabilityDashboard(): ReactElement {
           </div>
         )}
       </section>
+
+      {/* SEÇÃO: nota diária de saúde do catálogo Spot (spot_health_log) */}
+      <SpotHealthCard />
 
       {/* SEÇÃO 3: Smoke tests */}
       <section data-testid="section-smoke" className="space-y-3">

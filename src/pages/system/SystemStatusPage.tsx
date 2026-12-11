@@ -24,7 +24,7 @@ import {
   Fingerprint,
 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
-import { MedallionPipelineCard } from '@/components/system/MedallionPipelineCard';
+import { PipelineHealthCards } from '@/components/system/PipelineHealthCards';
 import { cn } from '@/lib/utils';
 
 interface StatusItem {
@@ -562,8 +562,8 @@ export default function SystemStatusPage() {
           </CardContent>
         </Card>
 
-        {/* Pipeline Medallion (Bronze → Prata → Ouro) */}
-        <MedallionPipelineCard />
+        {/* Pipelines de dados: Medallion, raspagem por fornecedor e automação do catálogo */}
+        <PipelineHealthCards />
 
         {/* CRM External Tables Health */}
         <Card>
