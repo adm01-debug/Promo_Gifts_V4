@@ -2,6 +2,10 @@
 -- Libera leitura das três views de auditoria de gravação para usuários logados.
 --
 -- Rollback: supabase/rollbacks/20261207172000_rollback.sql
+-- transaction: none
+-- approved-by: adm01-debug
+-- (o arquivo traz BEGIN/COMMIT proprios; sem este cabecalho o Apply usa
+--  psql -1 e o Preflight bloqueia a transacao de topo. Atomicidade mantida.)
 -- (REVOKE do mesmo SELECT; nenhum dado é tocado, nenhuma política é alterada.)
 --
 -- Causa: as views já existem e já agregam, mas estão sem GRANT para
