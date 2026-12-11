@@ -2611,6 +2611,34 @@ WITH stats AS (
   ORDER BY total DESC;
 ```
 
+## public.v_integration_credentials_metadata (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções | security_invoker=false, security_barrier=true |
+| depende de | public.integration_credentials |
+| populada | n/a |
+| comentário | Metadado de integration_credentials para supervisor+ (nunca secret_value). Guarda de linha: public.is_admin_or_above(), o mesmo qual da politica "Admins can view integration credentials". |
+
+
+```sql
+SELECT id,
+    secret_name,
+    provider,
+    credential_type,
+    description,
+    length,
+    masked_suffix,
+    is_active,
+    expires_at,
+    created_at,
+    updated_at
+   FROM integration_credentials ic
+  WHERE is_admin_or_above();
+```
+
 ## public.v_kill_switch_hits_summary (view)
 
 | campo | valor |

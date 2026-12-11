@@ -78882,6 +78882,149 @@
         "generated": null,
         "identity": null,
         "is_enum": false,
+        "name": "id",
+        "nullable": true,
+        "position": 1,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "secret_name",
+        "nullable": true,
+        "position": 2,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "provider",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "credential_type",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "description",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "length",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "masked_suffix",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "is_active",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "expires_at",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "v_integration_credentials_metadata",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
         "name": "switch_name",
         "nullable": true,
         "position": 1,
@@ -149434,9 +149577,13 @@
             {
               "file": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 14,
+          "code_total_files": 15,
           "cron": [],
           "db": [
             "public.fn_promote_category_fallback",
@@ -149525,9 +149672,13 @@
             {
               "file": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 14,
+          "code_total_files": 15,
           "cron": [],
           "db": [
             "public.fn_promote_category_fallback",
@@ -152420,9 +152571,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_standardize_variant"
@@ -154177,7 +154332,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 39,
+          "code_total_files": 40,
           "cron": [],
           "db": [
             "public.fn_standardize_raw",
@@ -154331,7 +154486,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 39,
+          "code_total_files": 40,
           "cron": [],
           "db": [
             "public.fn_standardize_raw",
@@ -158288,9 +158443,13 @@
             {
               "file": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_promote_category_fallback"
@@ -160233,9 +160392,13 @@
             {
               "file": "supabase/migrations/20261209150000_esteira_vinculo_prata_e_variacoes_asia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 25,
+          "code_total_files": 26,
           "cron": [],
           "db": [
             "public.fn_process_staged_product",
@@ -161531,9 +161694,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 15,
+          "code_total_files": 16,
           "cron": [],
           "db": [
             "public.fn_standardize_variant"
@@ -163265,6 +163432,10 @@
         "callers": {
           "code": [
             {
+              "file": "src/components/intelligence/ConversionFunnel.tsx",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260612161550_fix_p2g_add_trends_smoke_tests.sql",
               "hits": 1
             },
@@ -163277,7 +163448,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -163530,11 +163701,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/admin/useNavigationPatterns.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -163565,11 +163740,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/products/useNcmDescription.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -163760,11 +163939,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/products/useProductAccessories.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -167229,9 +167412,13 @@
             {
               "file": "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 21,
+          "code_total_files": 22,
           "cron": [],
           "db": [
             "public.fn_auto_vincular_cor_variante",
@@ -167342,9 +167529,13 @@
             {
               "file": "supabase/migrations/20261209150000_esteira_vinculo_prata_e_variacoes_asia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 19,
+          "code_total_files": 20,
           "cron": [],
           "db": [
             "public.fn_standardize_asia_variacoes",
@@ -167762,9 +167953,13 @@
             {
               "file": "supabase/migrations/20261209150000_esteira_vinculo_prata_e_variacoes_asia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 19,
+          "code_total_files": 20,
           "cron": [],
           "db": [
             "public.fn_standardize_asia_variacoes",
@@ -168259,9 +168454,13 @@
             {
               "file": "supabase/migrations/20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_promote_padronizacao"
@@ -168594,9 +168793,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 14,
+          "code_total_files": 15,
           "cron": [],
           "db": [
             "public.fn_apply_transform",
@@ -171296,9 +171499,13 @@
             {
               "file": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 9,
+          "code_total_files": 10,
           "cron": [],
           "db": [
             "public.fn_padronizacao_decidir_categoria"
@@ -171954,9 +172161,13 @@
             {
               "file": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [
             "51:purge-spr-history-daily"
           ],
@@ -172611,9 +172822,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "public.fn_get_color_swatches_batch",
@@ -173205,9 +173420,13 @@
             {
               "file": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.trigger_auto_link_variant_color"
@@ -174689,7 +174908,7 @@
               "hits": 7
             }
           ],
-          "code_total_files": 45,
+          "code_total_files": 46,
           "cron": [],
           "db": [
             "public.fn_apply_transform",
@@ -174921,7 +175140,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 40,
+          "code_total_files": 41,
           "cron": [],
           "db": [
             "public.fn_apply_transform",
@@ -178241,9 +178460,13 @@
             {
               "file": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -178860,9 +179083,13 @@
             {
               "file": "supabase/migrations/20261209150000_esteira_vinculo_prata_e_variacoes_asia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 16,
+          "code_total_files": 17,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all",
@@ -184826,9 +185053,13 @@
             {
               "file": "supabase/migrations/20261209040000_fix_spr_before_write_visto_e_campos_fora_do_hash.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "277:xbz-stock-sync"
           ],
@@ -186373,11 +186604,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/products/useCategoryColors.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -188234,11 +188469,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/hooks/products/useProductComposition.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -189047,11 +189286,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/components/admin/security/keys/audit/useStepUpVerifications.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -189778,11 +190021,15 @@
         "callers": {
           "code": [
             {
+              "file": "src/pages/admin/telemetry/useVoiceCommandStats.ts",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -191373,7 +191620,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 121,
+          "code_total_files": 123,
           "cron": [],
           "db": [
             "public.enforce_user_id_owner",
@@ -191416,7 +191663,9 @@
             "public.is_manager_or_admin"
           ],
           "triggers": [],
-          "views": []
+          "views": [
+            "public.v_integration_credentials_metadata"
+          ]
         },
         "comment": "RLS-002 hardening (2026-05-22): exige _user_id = auth.uid() para usuários comuns. Dev pode checar qualquer user. Antes: info disclosure cross-user via PostgREST RPC.",
         "config": [
@@ -210512,10 +210761,22 @@
           "table": "v_ai_function_routing_effective"
         },
         {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "v_audit_cobertura_tecnicas"
+        },
+        {
           "grantee": "service_role",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "v_audit_cobertura_tecnicas"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "v_audit_paradoxos_gravacao"
         },
         {
           "grantee": "service_role",
@@ -210698,6 +210959,12 @@
           "table": "v_enrichment_stats"
         },
         {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "v_gravacao_cobertura"
+        },
+        {
           "grantee": "service_role",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
@@ -210708,6 +210975,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "v_image_quality_stats"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "v_integration_credentials_metadata"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "v_integration_credentials_metadata"
         },
         {
           "grantee": "authenticated",
@@ -232644,6 +232923,12 @@
       {
         "code": "view_security_definer",
         "detail": "View em public sem security_invoker: executa como owner e ignora RLS das tabelas base.",
+        "object": "public.v_integration_credentials_metadata",
+        "severity": "ALTA"
+      },
+      {
+        "code": "view_security_definer",
+        "detail": "View em public sem security_invoker: executa como owner e ignora RLS das tabelas base.",
         "object": "public.v_kit_component_media_public",
         "severity": "ALTA"
       },
@@ -250876,6 +251161,18 @@
         "statements": 1,
         "statements_sha": "0afbecd1f44d077c",
         "version": "20261206233500"
+      },
+      {
+        "name": "view_metadado_credenciais_integracao",
+        "statements": 6,
+        "statements_sha": "aa13935c897a5f6d",
+        "version": "20261207092500"
+      },
+      {
+        "name": "grant_select_views_auditoria_gravacao",
+        "statements": 5,
+        "statements_sha": "4ea5ec879d872d15",
+        "version": "20261207172000"
       },
       {
         "name": "valida_preco_personalizacao_transacional",
@@ -278902,6 +279199,23 @@
         "populated": null,
         "schema": "public",
         "security_invoker": true
+      },
+      {
+        "comment": "Metadado de integration_credentials para supervisor+ (nunca secret_value). Guarda de linha: public.is_admin_or_above(), o mesmo qual da politica \"Admins can view integration credentials\".",
+        "definition": " SELECT id,\n    secret_name,\n    provider,\n    credential_type,\n    description,\n    length,\n    masked_suffix,\n    is_active,\n    expires_at,\n    created_at,\n    updated_at\n   FROM integration_credentials ic\n  WHERE is_admin_or_above();",
+        "depends_on": [
+          "public.integration_credentials"
+        ],
+        "kind": "view",
+        "name": "v_integration_credentials_metadata",
+        "options": [
+          "security_invoker=false",
+          "security_barrier=true"
+        ],
+        "owner": "postgres",
+        "populated": null,
+        "schema": "public",
+        "security_invoker": false
       },
       {
         "comment": "Resumo de kill_switch_hits. SECURITY INVOKER: respeita RLS do caller (leitura só is_admin_or_above). SELECT para authenticated é intencional (20261112120200): não incluir em revogações de views admin.",

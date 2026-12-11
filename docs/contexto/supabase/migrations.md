@@ -3110,6 +3110,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261206220000 | [abridores_para_subcategoria](migrations/20261206220000_abridores_para_subcategoria.sql) | 1 |
 | 20261206233000 | [modelo_squeeze_garrafas](migrations/20261206233000_modelo_squeeze_garrafas.sql) | 1 |
 | 20261206233500 | [marcas_gravacao_reaplica_tecnicas](migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql) | 1 |
+| 20261207092500 | [view_metadado_credenciais_integracao](migrations/20261207092500_view_metadado_credenciais_integracao.sql) | 6 |
+| 20261207172000 | [grant_select_views_auditoria_gravacao](migrations/20261207172000_grant_select_views_auditoria_gravacao.sql) | 5 |
 | 20261207190000 | [valida_preco_personalizacao_transacional](migrations/20261207190000_valida_preco_personalizacao_transacional.sql) | 1 |
 | 20261207200000 | [notification_queue_lease_state](migrations/20261207200000_notification_queue_lease_state.sql) | 1 |
 | 20261208120000 | [fn_products_by_technique](migrations/20261208120000_fn_products_by_technique.sql) | 4 |
