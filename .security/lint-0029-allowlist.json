@@ -128,6 +128,10 @@
       "reason": "E18 (2026-09-17): RAISE EXCEPTION se auth.uid() IS NULL; UPDATE restrito via EXISTS (seller_carts.seller_id = auth.uid()) — só atualiza itens do próprio carrinho do chamador."
     },
     {
+      "fn": "public.fn_bulk_request_deactivation(p_product_ids uuid[], p_reason text, p_reason_code text, p_notes text)",
+      "reason": "2026-12-09: pedido de desativação em massa da tela /admin/descontinuados. SECURITY DEFINER para ler products e gravar product_deactivation_requests em nome do solicitante; guarda dentro da função: exige auth.uid() e public.is_admin_or_above (mesmo papel de fn_approve_product_deactivation), teto de 500 ids, motivo obrigatório. Só cria pedido PENDENTE: nada é desativado sem aprovação humana. EXECUTE restrito a authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209140001."
+    },
+    {
       "fn": "public.fn_category_print_template_category(p_category_id uuid)",
       "reason": "2026-12-09 (migration 20261205190000, #4469): SECURITY DEFINER necessária porque é chamada por fn_apply_print_profiles (também DEFINER) e só lê categories, category_print_areas e category_area_techniques (SELECT já liberado a authenticated pelas policies cpa_select_auth/cat_select_auth); devolve apenas o id da categoria com modelo de gravação ativo (sobe até 10 níveis, sem dado sensível, sem escrita); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
     },
@@ -530,6 +534,10 @@
     {
       "fn": "public.restore_seller_cart(_snapshot jsonb)",
       "reason": "Restauração do próprio carrinho (auth.uid())"
+    },
+    {
+      "fn": "public.rpc_enrich_kit_component(p_kit_component_id uuid, p_source character varying, p_shape_type character varying, p_length_mm integer, p_width_mm integer, p_height_mm integer, p_diameter_mm integer, p_weight_g integer, p_pkg_ext_length_mm integer, p_pkg_ext_width_mm integer, p_pkg_ext_height_mm integer, p_pkg_int_length_mm integer, p_pkg_int_width_mm integer, p_pkg_int_height_mm integer, p_pkg_material character varying, p_pkg_color character varying, p_pkg_finish character varying, p_notes text)",
+      "reason": "2026-12-09: enriquecimento manual de componente de kit pela esteira bronze->prata->ouro, chamado pelo ComponentForm do cadastro de produto. SECURITY DEFINER necessário para gravar em kit_component_enrichment_raw, kit_component_padronizacao e product_kit_components; guarda dentro da função: auth.role()='service_role' ou public.is_admin_or_above(auth.uid()), senão 42501. EXECUTE restrito a authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209140002."
     },
     {
       "fn": "public.start_step_up_challenge(_action text, _target_ref text)",

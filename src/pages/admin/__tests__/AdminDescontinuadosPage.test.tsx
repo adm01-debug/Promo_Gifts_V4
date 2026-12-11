@@ -37,6 +37,8 @@ vi.mock('@/hooks/products/useDiscontinuedProducts', () => ({
     isError: false,
   }),
   useDeactivationRequests: () => ({ data: [], isLoading: false, isError: false }),
+  BULK_DEACTIVATION_MAX: 200,
+  useBulkRequestDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRequestDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useApproveDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRejectDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
