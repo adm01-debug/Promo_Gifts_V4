@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3249,
+ "migrations": 3250,
  "seeds": [],
  "avisos": [
   "330 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -54319,6 +54319,7 @@
   "messages",
   "mv_material_group_stats",
   "sync_logs",
+  "v_audit_cobertura_tecnicas",
   "v_commemorative_dates_with_colors",
   "xbz_image_import_staging"
  ],

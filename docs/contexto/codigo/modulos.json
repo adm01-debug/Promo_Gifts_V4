@@ -5597,13 +5597,13 @@
   },
   {
    "modulo": "components/engraving",
-   "arquivos": 2,
-   "testes": 0,
-   "linhas": 698,
+   "arquivos": 3,
+   "testes": 1,
+   "linhas": 1060,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 3,
    "hooks_locais": [
     "useAuth",
     "useAuthMFA",
@@ -5613,6 +5613,7 @@
     "useCustomizationPriceReactive",
     "useCustomizationPriceReactiveLegacy",
     "useCustomizationPriceV2",
+    "useEngravingCoverage",
     "useExternalPrintAreas",
     "useExternalProduct",
     "useExternalProductSearch",
@@ -5662,7 +5663,10 @@
     "profiles",
     "system_kill_switches",
     "system_settings",
-    "user_roles"
+    "user_roles",
+    "v_audit_cobertura_tecnicas",
+    "v_audit_paradoxos_gravacao",
+    "v_gravacao_cobertura"
    ],
    "rpcs": [
     "fn_should_apply_kill_switch",
@@ -5698,10 +5702,12 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "pages/admin",
     "pages/tools"
    ],
    "depende_de_modulos": [
     "components/ui",
+    "hooks/gravacao",
     "hooks/simulation",
     "lib",
     "types"
@@ -20353,23 +20359,29 @@
   },
   {
    "modulo": "hooks/gravacao",
-   "arquivos": 4,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 635,
+   "linhas": 775,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
    "hooks_locais": [
+    "useEngravingCoverage",
     "useTecnicaGravacao",
     "useTecnicasGravacao"
    ],
    "hooks_definidos": [
+    "useEngravingCoverage",
     "useTecnicaGravacao",
     "useTecnicasGravacao"
    ],
    "edges": [],
-   "tabelas": [],
+   "tabelas": [
+    "v_audit_cobertura_tecnicas",
+    "v_audit_paradoxos_gravacao",
+    "v_gravacao_cobertura"
+   ],
    "rpcs": [],
    "buckets": [],
    "canais_realtime": [],
@@ -20388,13 +20400,19 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [],
+    "tabelas": [
+     "v_audit_cobertura_tecnicas",
+     "v_audit_paradoxos_gravacao",
+     "v_gravacao_cobertura"
+    ],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/engraving",
     "hooks/simulation"
    ],
    "depende_de_modulos": [
+    "integrations/supabase",
     "lib",
     "lib/external-db",
     "lib/security",
@@ -23937,6 +23955,7 @@
     "hooks/customization",
     "hooks/favorites",
     "hooks/freight",
+    "hooks/gravacao",
     "hooks/intelligence",
     "hooks/inventory",
     "hooks/kit-builder",
@@ -29035,7 +29054,7 @@
    "modulo": "pages/admin",
    "arquivos": 68,
    "testes": 10,
-   "linhas": 17650,
+   "linhas": 17654,
    "itens_menu": [
     "Acesso & Bots",
     "Auditoria RBAC",
@@ -29236,6 +29255,7 @@
     "useDuplicateKitDetector",
     "useEmaPipelineHealth",
     "useEmaRiskSummary",
+    "useEngravingCoverage",
     "useEngravingWizard",
     "useEnrichedFavoriteItems",
     "useErrorCounters",
@@ -29741,6 +29761,9 @@
     "user_known_devices",
     "user_onboarding",
     "user_roles",
+    "v_audit_cobertura_tecnicas",
+    "v_audit_paradoxos_gravacao",
+    "v_gravacao_cobertura",
     "v_integration_credentials_metadata",
     "v_stock_velocity_safe",
     "video_variant_links",
@@ -29927,6 +29950,7 @@
     "components/admin",
     "components/audit",
     "components/common",
+    "components/engraving",
     "components/errors",
     "components/inventory",
     "components/kit-library",
@@ -36754,6 +36778,7 @@
     "useDuplicateKitDetector",
     "useEmaPipelineHealth",
     "useEmaRiskSummary",
+    "useEngravingCoverage",
     "useEngravingWizard",
     "useEnrichedFavoriteItems",
     "useErrorCounters",
@@ -37348,6 +37373,9 @@
     "user_onboarding",
     "user_preferences",
     "user_roles",
+    "v_audit_cobertura_tecnicas",
+    "v_audit_paradoxos_gravacao",
+    "v_gravacao_cobertura",
     "v_integration_credentials_metadata",
     "v_stock_velocity_safe",
     "video_variant_links",

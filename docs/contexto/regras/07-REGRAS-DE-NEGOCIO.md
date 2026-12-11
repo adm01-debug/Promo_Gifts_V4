@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01b2975511` · branch `main` · 2026-12-11 05:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b2ae953407` · branch `main` · 2026-12-11 07:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5997,6 +5997,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `LEAD_TIME_STALE_TIME_MS` | `24` | `src/hooks/freight/keys.ts` |
 | `SUPPLIER_LEAD_TIME_STALE_TIME_MS` | `60` | `src/hooks/freight/keys.ts` |
 | `PRODUCT_MEASURES_BATCH_SIZE` | `100` | `src/hooks/freight/useProductMeasures.ts` |
+| `PARADOXOS_LIMIT` | `500` | `src/hooks/gravacao/useEngravingCoverage.ts` |
 | `MAGIC_UP_SHARE_NO_IMAGE_REASON` | `'Gere uma imagem antes de compartilhar no WhatsApp'` | `src/hooks/intelligence/magicUpShare.ts` |
 | `MAX_RETRIES` | `2` | `src/hooks/intelligence/useAIRecommendations.ts` |
 | `INITIAL_BACKOFF_MS` | `500` | `src/hooks/intelligence/useAIRecommendations.ts` |
@@ -6039,8 +6040,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MOCKUP_THUMBNAIL_TTL_SECONDS` | `60` | `src/hooks/mockup/useClientMockups.ts` |
 | `DEFAULT_CLIENT_MOCKUPS_LIMIT` | `200` | `src/hooks/mockup/useClientMockups.ts` |
 | `AUTO_SAVE_DELAY` | `2000` | `src/hooks/mockup/useMockupDraft.ts` |
-| `LOGO_UPLOAD_ERROR` | `'Não foi possível salvar a logo no rascunho'` | `src/hooks/mockup/useMockupDraft.ts` |
-| … +483 linhas — lista completa em `context.json` | | |
+| … +484 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6346,7 +6346,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const timeout = setTimeout(() => controller.abort(), 8000);` | `src/hooks/auth/usePasswordBreachCheck.tsx` |
 | `gcTime: 10 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
-| … +435 linhas — lista completa em `context.json` | |
+| … +437 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -6956,7 +6956,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24877 testes em 2489 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24916 testes em 2490 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7027,6 +7027,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/scripts/check-migrations-sync-log-gate.test.mjs` | 42 | extractMigrationVersion · extrai o prefixo canônico de 14 dígitos · extrai um prefixo malformado de 19 dígitos (achado real da E09) · devolve null quando o nome não começa com dígitos seguidos de  … |
 | `src/lib/freight/__tests__/validateConfig.test.ts` | 41 | validateConfig — entrada válida · as quatro caixas e os parâmetros padrão passam · lista de caixas vazia não é problema daqui: o plano responde  · fator padrão exatamente 1 passa: o intervalo é (0, 1] … |
 | `src/components/cart/__tests__/PopoverQtyInput.test.tsx` | 40 | normalizeQty (regra pura) · aceita inteiros dentro do intervalo · faz clamp acima do máximo · rejeita valores abaixo do mínimo … |
+| `src/components/engraving/__tests__/EngravingCoveragePanel.test.tsx` | 39 | paraNumero · aceita o numeric como string, que é como o PostgREST entrega · aceita número · devolve null para nulo e para texto que não é número … |
 | `src/lib/carts/__tests__/shipping-deadline.test.ts` | 39 | shipping-deadline · daysUntilDeadline · retorna 0 para hoje · retorna 3 para +3 dias … |
 | `src/pages/magazine/__tests__/pagination.test.ts` | 39 | paginateMagazine — null/undefined safety · handles null magazine → returns [cover, back-cover] · handles undefined magazine → returns [cover, back-cover] · handles magazine.content = undefined → no crash, no grouping … |
 | `tests/e2e/auth-flow.test.tsx` | 39 | E2E Auth — Login Validation · rejects empty email · rejects invalid email format · rejects email without domain … |
@@ -7259,8 +7260,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/api/vercel-monitoring-tunnel.test.ts` | 20 | api/monitoring — túnel de envelopes · repassa o envelope para o endpoint derivado do DSN do próprio envelope · não é proxy aberto: DSN de host não liberado é recusado SEM fazer requisição · recusa método diferente de POST … |
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
-| `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
-| … +2189 linhas — lista completa em `context.json` | | |
+| … +2190 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7704,6 +7704,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Renderiza `children` apenas quando o usuário passa pelo `useDevGate` | `src/components/dev/DevOnly.tsx` |
 | * Modo estrito (apenas `isDev`, ignora overrides de env/localStorage): | `src/components/dev/DevOnly.tsx` |
 | apenas em navegacoes SPA subsequentes. | `src/components/effects/PageTransition.tsx` |
+| técnica não pode ser personalizado — e o paradoxo P2 da view conta | `src/components/engraving/EngravingCoveragePanel.tsx` |
 | cache bust, retry counter) **continua** funcionando — apenas a tela | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | * Tempo máximo em estado "Recuperando automaticamente…". Se o reload | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | `isAutoRecovering: false` é intencional: um NOVO erro deve sempre | `src/components/errors/EnhancedErrorBoundary.tsx` |
@@ -7730,5 +7731,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | COMERCIAL — Filtros por vendas (somente Super Filtro) — janela padronizada 90d | `src/components/filters/filter-panel/types.ts` |
 | BUG-SF-12 FIX: limite era 30 sem indicador — aumentado para 50 e adicionado | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
-| de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
-| … +1577 linhas — lista completa em `context.json` | |
+| … +1578 linhas — lista completa em `context.json` | |

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01b2975511` · branch `main` · 2026-12-11 05:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b2ae953407` · branch `main` · 2026-12-11 07:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -619,6 +619,7 @@
 | tabela | tabela `tpgo` usada no código não existe nas migrations/types do repo | `src/hooks/gravacao/useTecnicasGravacao.ts` |
 | tabela | tabela `tpgo_faixa` usada no código não existe nas migrations/types do repo | `src/hooks/gravacao/useTecnicasGravacao.ts` |
 | tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
+| tabela | tabela `v_audit_cobertura_tecnicas` usada no código não existe nas migrations/types do repo | `src/hooks/gravacao/useEngravingCoverage.ts` |
 | tabela | tabela `x` usada no código não existe nas migrations/types do repo | `scripts/inventario/gerar-banco.mjs`<br>`supabase/migrations/20260627130450_reconcile_unarchive_7_live_tables_faxina20260620.sql` |
 | tabela | tabela `xbz_image_import_staging` usada no código não existe nas migrations/types do repo | `supabase/functions/xbz-image-uploader/index.ts` |
 | rls | `audit_log`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useAuditLog.ts` |
@@ -647,8 +648,7 @@
 | rls | `print_area_techniques`: RLS ligado sem nenhuma política → só service_role acessa | `src/services/productionLeadTimeService.ts` |
 | rls | `product_commemorative_dates`: RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts` |
 | rls | `product_materials`: RLS ligado sem nenhuma política → só service_role acessa |  |
-| rls | `product_price_freshness_overrides`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useProductFreshnessOverride.ts`<br>`src/hooks/products/useProductFreshnessOverride.ts` |
-| … +145 linhas — lista completa em `context.json` | | |
+| … +146 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

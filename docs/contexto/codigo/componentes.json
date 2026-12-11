@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1327,
+ "total": 1328,
  "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -8780,6 +8780,24 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/engraving/EngravingCoveragePanel.tsx",
+   "exports": [
+    "EngravingCoveragePanel",
+    "ParadoxoAgrupado",
+    "ResumoCobertura"
+   ],
+   "export_default": null,
+   "linhas": 362,
+   "dominio": "components/engraving",
+   "hooks_locais": [
+    "useEngravingCoverage"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/engraving/PricingPanel.tsx",
    "exports": [
     "PricingPanel"
@@ -17136,7 +17154,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 509,
+   "usado_por": 510,
    "orfao": false
   },
   {
@@ -17171,7 +17189,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 683,
+   "usado_por": 684,
    "orfao": false
   },
   {
@@ -17205,7 +17223,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 378,
+   "usado_por": 379,
    "orfao": false
   },
   {
@@ -17554,7 +17572,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 283,
+   "usado_por": 284,
    "orfao": false
   },
   {
@@ -17862,7 +17880,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 211,
+   "usado_por": 212,
    "orfao": false
   },
   {
@@ -17958,7 +17976,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 68,
+   "usado_por": 69,
    "orfao": false
   },
   {
@@ -19192,7 +19210,7 @@
     "OwnershipAuditAdminPage"
    ],
    "export_default": "OwnershipAuditAdminPage",
-   "linhas": 448,
+   "linhas": 452,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [

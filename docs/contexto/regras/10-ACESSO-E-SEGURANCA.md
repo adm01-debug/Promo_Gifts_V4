@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01b2975511` · branch `main` · 2026-12-11 05:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b2ae953407` · branch `main` · 2026-12-11 07:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 952 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 954 arquivo(s)
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/external-db-inspect/index.ts`
 - `supabase/functions/favorites-watcher/index.ts`
 - `supabase/functions/force-global-logout/index.ts`
-- … +802 (lista completa em `context.json`)
+- … +804 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1188,7 +1188,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | execute | `seed_discount_test_users`, `cleanup_discount_test_data`, `get_bundle_suggestions`, `get_client_top_products`, `get_industry_top_products`, `get_industry_benchmark_stats`, `get_web_vitals_summary`, `check_hardening_status`, `get_top_favorited_products`, `get_favorites_weekly_count`, `set_connections_auto_test_interval`, `get_connections_auto_test_interval`, `set_connection_failure_window_minutes`, `get_connection_failure_window_minutes`, `get_auto_test_job_status` … +147 |
 | grant | authenticated | insert | `kill_switch_hits`, `system_error_logs`, `navigation_analytics`, `navigation_analytics`, `navigation_analytics`, `frontend_telemetry` |
 | grant | authenticated | insert, update, delete | `collection_products`, `shipping_boxes` |
-| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `system_error_logs` … +69 |
+| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `system_error_logs` … +72 |
 | grant | authenticated | select, delete | `kill_switch_hits` |
 | grant | authenticated | select, insert | `access_blocked_log`, `smoke_test_runs`, `admin_audit_log`, `admin_audit_log`, `catalog_analytics`, `audit_log`, `kit_quote_requests` |
 | grant | authenticated | select, insert, update | `visual_search_feedback`, `shipping_boxes`, `kit_component_print_library`, `product_print_attributes` |
@@ -1271,7 +1271,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | authenticated | insert, update, references | `supplier_products_raw`, `supplier_products_raw` |
 | revoke | authenticated | references | `frontend_telemetry` |
 | revoke | authenticated | references, trigger | `seller_discount_limits`, `quotes`, `quote_approval_tokens`, `quote_items`, `quote_versions`, `quote_drafts`, `quote_item_personalizations`, `quote_comments`, `quote_templates`, `discount_approval_requests`, `product_variants` |
-| revoke | authenticated | select | `suppliers`, `image_backfill_queue`, `v_cf_drift_dashboard`, `suppliers`, `integration_credentials`, `v_kill_switch_hits_summary` |
+| revoke | authenticated | select | `suppliers`, `image_backfill_queue`, `v_cf_drift_dashboard`, `suppliers`, `integration_credentials`, `v_kill_switch_hits_summary`, `v_audit_paradoxos_gravacao`, `v_audit_cobertura_tecnicas`, `v_gravacao_cobertura` |
 | revoke | authenticated | trigger | `frontend_telemetry` |
 | revoke | authenticated | update | `frontend_telemetry` |
 | revoke | authenticated | update, delete, references, trigger | `quote_history` |

@@ -2863,6 +2863,8 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useEngravingCoverage",
+    "useId",
     "useLayoutEffect",
     "useOverlayInteractivity",
     "useQuery",
@@ -2871,11 +2873,15 @@
     "useTheme"
    ],
    "hooks_locais": [
+    "useEngravingCoverage",
     "useOverlayInteractivity",
     "useTheme"
    ],
    "tabelas": [
-    "ownership_audit_reports"
+    "ownership_audit_reports",
+    "v_audit_cobertura_tecnicas",
+    "v_audit_paradoxos_gravacao",
+    "v_gravacao_cobertura"
    ],
    "rpcs": [],
    "edges": [
@@ -2890,7 +2896,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `01b29755111b466aac7067bc886c92d31c087613` (2026-12-11T05:52:46Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b2ae953407f55d0e5b2dc5b9b57c03dde1e61038` (2026-12-11T07:29:16Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5402), SQL (3732), Markdown (1705), JavaScript (478), JSON (164), YAML (119), Shell (27), HTML (20)
+- linguagens: TypeScript (5405), SQL (3734), Markdown (1705), JavaScript (478), JSON (164), YAML (119), Shell (27), HTML (20)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 11935 |
-| arquivos_codigo | 5894 |
-| linhas_codigo | 1112660 |
+| arquivos_total | 11940 |
+| arquivos_codigo | 5897 |
+| linhas_codigo | 1113540 |
 | rotas | 146 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
 | itens_menu | 80 |
 | modulos | 176 |
-| componentes | 1327 |
-| hooks | 673 |
+| componentes | 1328 |
+| hooks | 674 |
 | edge_functions | 112 |
 | tabelas | 578 |
-| migrations | 3249 |
+| migrations | 3250 |
 | cron_jobs | 128 |
-| testes | 2826 |
+| testes | 2827 |
 | workflows | 91 |
 | scripts | 293 |
 | docs_md | 1705 |
 
 ## Onde ficam as coisas
 - telas: src/pages (120), src/components (3), api/health.ts (1)
-- componentes: src/components (1014), src/pages (194), recovery/src-legacy (100)
-- hooks: src/hooks (339), recovery/src-legacy (196), src/components (81)
+- componentes: src/components (1015), src/pages (194), recovery/src-legacy (100)
+- hooks: src/hooks (340), recovery/src-legacy (196), src/components (81)
 - servicos_logica: src/lib (288), src/utils (35), src/services (17)
-- testes: tests/ (1114), co-localizado (__tests__) (863), e2e/ (638)
+- testes: tests/ (1114), co-localizado (__tests__) (864), e2e/ (638)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (7), scripts/graphify (4)
@@ -117,6 +117,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/crm | 0 | 0 | 8 | 26 | 0 | 3 |
 | hooks/favorites | 0 | 0 | 9 | 272 | 4 | 43 |
 | hooks/freight | 0 | 0 | 11 | 17 | 0 | 11 |
+| hooks/gravacao | 0 | 0 | 5 | 3 | 0 | 3 |
 | hooks/intelligence | 0 | 0 | 39 | 275 | 4 | 43 |
 | hooks/kit-builder | 0 | 0 | 26 | 27 | 0 | 9 |
 | hooks/mockup | 0 | 0 | 14 | 273 | 4 | 43 |
@@ -145,7 +146,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/validations | 0 | 0 | 5 | 0 | 0 | 0 |
 | pages | 3 | 7 | 7 | 344 | 5 | 65 |
 | pages/__visual | 0 | 9 | 9 | 289 | 4 | 53 |
-| pages/admin | 27 | 47 | 68 | 479 | 14 | 123 |
+| pages/admin | 27 | 47 | 68 | 480 | 14 | 126 |
 | pages/auth | 0 | 7 | 11 | 12 | 0 | 3 |
 | pages/bi | 3 | 3 | 3 | 308 | 4 | 46 |
 | pages/clients | 0 | 3 | 3 | 284 | 5 | 43 |
@@ -160,7 +161,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | pages/quotes | 3 | 8 | 17 | 334 | 4 | 63 |
 | pages/system | 1 | 3 | 3 | 291 | 4 | 46 |
 | pages/tools | 6 | 8 | 9 | 296 | 5 | 53 |
-| routes | 0 | 0 | 9 | 589 | 17 | 136 |
+| routes | 0 | 0 | 9 | 590 | 17 | 139 |
 | services | 0 | 0 | 17 | 46 | 2 | 25 |
 | stores | 0 | 0 | 9 | 0 | 0 | 1 |
 | types | 0 | 0 | 19 | 0 | 0 | 1 |
@@ -599,7 +600,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edges_orfas: 49 — ex.: anonymize-user, audit-suite, bi-copilot
 - edges_chamadas_sem_pasta: 1 — ex.: receive-quote-webhook
 - tabelas_sem_rls: 29 — ex.: _backup_quotes_orgid_null_20260614, _bkp_asia_raw_pre_fix_referencia, binding_colors
-- tabelas_usadas_sem_definicao: 10 — ex.: ai_models, avatars, categories_tree_visual
+- tabelas_usadas_sem_definicao: 11 — ex.: ai_models, avatars, categories_tree_visual
 - tabelas_com_drift_migration_vs_types: 0
 - rpcs_sem_definicao: 5 — ex.: fn_list_deactivation_requests, fn_reject_product_deactivation, fn_rupture_health_check
 - componentes_orfaos: 138 — ex.: docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx, recovery/RealtimeMessagesExample.tsx, recovery/src-legacy/src/components/admin/CatalogQualityDashboard.tsx
@@ -610,25 +611,25 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 53588 nós · 90483 arestas · 3038 comunidades · grafo do commit `01b29755`
-- comunidades maiores: vitest (1020), ref_components (691), ref_integrations (682), ref_node_child_process (535), @tanstack/react-query (449), ref_hooks (431), gotoAndSettle (387), ref_types (373), react (371), sonner (362), react-router-dom (348), ref_node_fs (340)
+- 53617 nós · 90536 arestas · 3046 comunidades · grafo do commit `b2ae9534`
+- comunidades maiores: ref_components (817), ref_integrations (708), ref_hooks (636), vitest (613), ref_node_child_process (472), react-router-dom (444), @tanstack/react-query (435), react (415), ref_types (366), gotoAndSettle (345), ref_node_fs (344), sonner (337)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (103)
-- audit/supabase-reference-catalog.temporary.json (21)
-- package.json (19)
-- docs/coordenacao/conflitos-semanticos.md (18)
-- package-lock.json (13)
+- supabase/MIGRATIONS_SYNC_LOG.md (104)
+- audit/supabase-reference-catalog.temporary.json (22)
+- docs/coordenacao/conflitos-semanticos.md (19)
+- package.json (18)
+- package-lock.json (12)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/README.md (9)
 - docs/estado/12_PLANEJADO_E_SUGERIDO.md (9)
-- CHANGELOG.md (8)
 - scripts/automation.config.json (8)
 - src/components/layout/SidebarReorganized.tsx (8)
 - supabase/migrations-snapshot/ALL_IN_ONE.sql (8)
 - supabase/migrations-snapshot/SCHEMA_LIVE.sql (8)
 - supabase/migrations-snapshot/SNAPSHOT_META.json (8)
+- CHANGELOG.md (7)
 - docs/pendencias/_ordem.md (7)
 - scripts/drift-baseline.mjs (7)
 
@@ -1221,6 +1222,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-11 `b2ae953` Painel de cobertura de gravação: 4.390 produtos ativos (55% do catálogo) sem nenhuma técnica configurada — supersede #46
+- 2026-12-11 `187ba24` docs(migrations-log): recibo E15 — aplicação de 20261207092500 (#4932)
 - 2026-12-11 `01b2975` Tela "Status da sincronização" volta a carregar: metadado de credenciais por view, sem expor segredo — supersede #4594 (
 - 2026-12-11 `a483fca` fix(e2e): orcamento de jank do Stock mede o scroll, nao o setTimeout (#4915)
 - 2026-12-11 `b774504` Tela das marcas de gravação no cadastro do produto: corpo cilíndrico, sublimação e parede — supersede #4534 (#4926)
@@ -1234,8 +1237,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `77f7c64` infra(git): ledger de migrations usa merge=union (fim dos ~44 conflitos recorrentes entre branches) (#4894)
 - 2026-12-10 `170a921` chore(analise-prs): relatorio da continuacao da onda 1b (2 supersede + 20 PRs) (#4870)
 - 2026-12-10 `dbf8956` docs(prs): triagem read-only das 63 PRs do backlog (onda 3) (#4901)
-- 2026-12-10 `efc9f2a` feat(material): dicionario de material completo das pecas de kit (#4876)
-- 2026-12-10 `2814d28` chore(analise-branches): relatório do resgate de 24 branches sem PR (#4881)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

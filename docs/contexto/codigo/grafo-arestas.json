@@ -5770,6 +5770,15 @@
    "src/components/effects/StarBackground.tsx",
    "src/components/effects/SuccessCelebration.tsx"
   ],
+  "src/components/engraving/EngravingCoveragePanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/gravacao/useEngravingCoverage.ts"
+  ],
   "src/components/engraving/PricingPanel.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -11083,6 +11092,9 @@
   "src/hooks/gravacao/index.ts": [
    "src/hooks/gravacao/useTecnicasGravacao.ts"
   ],
+  "src/hooks/gravacao/useEngravingCoverage.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/gravacao/useTecnicasGravacao.ts": [
    "src/lib/external-db/silent-empty-report.ts",
    "src/lib/security/sanitize-error.ts",
@@ -14041,6 +14053,7 @@
   "src/pages/admin/OwnershipAuditAdminPage.tsx": [
    "src/components/admin/OwnershipRepairDialog.tsx",
    "src/components/admin/RlsIntegrationTestsDialog.tsx",
+   "src/components/engraving/EngravingCoveragePanel.tsx",
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
