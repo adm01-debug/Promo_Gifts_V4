@@ -41,6 +41,7 @@ import {
   BookOpen,
   UserCheck,
   Database,
+  CalendarHeart,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -55,6 +56,7 @@ import {
   withPendingApprovalBadge,
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
+import { useNavShortcuts } from './sidebar/useNavShortcuts';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -455,6 +457,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
       },
       {
+        icon: CalendarHeart,
+        label: 'Datas comemorativas',
+        href: '/admin/datas-comemorativas',
+        adminOnly: true,
+        tooltip: 'Defina as cores de cada campanha e tire produtos que não combinam com a data.',
+      },
+      {
         icon: ShieldCheck,
         label: 'Audit Suite',
         href: '/admin/audit-suite',
@@ -555,34 +564,7 @@ export const SidebarReorganized = React.memo(
       });
     };
 
-    useEffect(() => {
-      const shortcutMap: Record<string, string> = {};
-      navGroups.forEach((g) =>
-        g.items.forEach((item) => {
-          if (item.shortcut) {
-            shortcutMap[item.shortcut.replace('Alt+', '').toLowerCase()] = item.href;
-          }
-        }),
-      );
-      const handler = (e: KeyboardEvent) => {
-        if (e.altKey && !e.ctrlKey && !e.metaKey) {
-          const target = e.target as HTMLElement;
-          if (
-            target.tagName === 'INPUT' ||
-            target.tagName === 'TEXTAREA' ||
-            target.isContentEditable
-          )
-            return;
-          const href = shortcutMap[e.key.toLowerCase()];
-          if (href) {
-            e.preventDefault();
-            navigate(href);
-          }
-        }
-      };
-      window.addEventListener('keydown', handler);
-      return () => window.removeEventListener('keydown', handler);
-    }, [navigate]);
+    useNavShortcuts(navGroups, navigate);
 
     const hasAnyGroupOpen = Object.values(openGroups).some(Boolean);
 
