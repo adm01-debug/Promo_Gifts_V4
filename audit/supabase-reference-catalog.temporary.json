@@ -210,6 +210,7 @@
     "voice_command_logs",
     "vw_medallion_coverage",
     "vw_packagings_catalog",
+    "vw_product_availability",
     "vw_products_min_quantity",
     "vw_products_packaging_info",
     "webhook_deliveries",
