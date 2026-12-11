@@ -59,33 +59,9 @@ export interface GeneratedMockup {
   client_id: string | null;
 }
 
-const TECHNIQUE_PROMPTS: Record<string, string> & { default: string } = {
-  bordado: 'professional machine embroidery with visible thread stitch texture',
-  silk: 'screen printed with flat solid colors, matte finish',
-  dtf: 'DTF printed transfer with vibrant colors, slight glossy finish',
-  laser: 'laser engraved, etched into the material surface, monochromatic',
-  laser_co2: 'CO2 laser engraved with precise etching on organic materials',
-  laser_fibra: 'fiber laser marked on metal with high-contrast permanent mark',
-  sublimacao: 'sublimation printed, colors absorbed seamlessly into the material',
-  tampografia: 'pad printed with slightly glossy ink, precise small details',
-  hot_stamping: 'hot stamped with metallic foil finish, shiny reflective surface',
-  adesivo: 'vinyl sticker/decal applied to surface',
-  uv: 'UV printed with raised ink texture, vibrant colors',
-  transfer: 'heat transfer vinyl, smooth finish with slight sheen',
-  default: 'professionally printed/applied logo',
-};
+import { getTechniquePrompt } from './techniquePrompts';
 
-// T7 FIX: skip "default" in the loop to avoid false substring matches.
-// "as " prefix reintroduced at return site so TECHNIQUE_PROMPTS stays free of
-// false-positive TS assertion matches in the as-assertions ratchet (E125).
-export function getTechniquePrompt(technique: Technique): string {
-  const code = technique.code?.toLowerCase() || technique.name.toLowerCase();
-  for (const [key, prompt] of Object.entries(TECHNIQUE_PROMPTS)) {
-    if (key === 'default') continue;
-    if (code.includes(key) || technique.name.toLowerCase().includes(key)) return `as ${prompt}`;
-  }
-  return `as ${TECHNIQUE_PROMPTS.default}`;
-}
+export { getTechniquePrompt };
 
 // T8 FIX: limit to 200 records (invalid `limit` falls back to it) to prevent unbounded payload.
 // Explicit column list (incl. layout_url + area_config). Geometry now lives in
@@ -273,10 +249,22 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
           productId: safeProductId,
         });
         const { data: retryRow, error: retryError } = await untypedFrom('generated_mockups')
-          .insert({ ...insertPayload, product_id: null })
+          .insert({
+            ...insertPayload,
+            product_id: null,
+            area_config: {
+              ...insertPayload.area_config,
+              product_link_warning: { code: '23503', productId: safeProductId },
+            },
+          })
           .select('id')
           .single();
-        if (!retryError) return retryRow?.id || null;
+        if (!retryError) {
+          toast.warning('Mockup salvo sem vínculo com o produto', {
+            description: 'O histórico não vai conseguir filtrar este mockup pelo produto.',
+          });
+          return retryRow?.id || null;
+        }
         logger.error('[saveMockupToDb] FK retry also failed:', retryError);
       }
       logger.error('Error saving to history:', error);
