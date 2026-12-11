@@ -15,12 +15,12 @@
  *   BUG-27: handlePageChange passa advancedFilters explicitamente (não depende de closure)
  *   BUG-29: comentário no useEffect inicial com [] documenta a intencionalidade
  */
-import { dbInvokeSingle, dbInvokeDelete } from '@/lib/db/postgrest';
+import { dbInvokeSingle } from '@/lib/db/postgrest';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type PromobrindProduct } from '@/lib/external-db';
 import { toast } from 'sonner';
-import { useAuditLog } from '@/hooks/admin';
+import { useProductDeactivationRequest } from './useProductDeactivationRequest';
 import type { ProductFilters } from '../products/ProductFiltersBar';
 import type { ExternalProduct } from '@/types/external-db';
 
@@ -148,7 +148,6 @@ export function useProductsManager() {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(null);
 
-  const { logAction } = useAuditLog();
   const totalPages = totalCount ? Math.ceil(totalCount / pageSize) : 1;
   const fetchSeqRef = useRef(0);
 
@@ -374,29 +373,7 @@ export function useProductsManager() {
     setIsDeleteOpen(true);
   };
 
-  const handleDelete = async () => {
-    if (!selectedProduct) return;
-    try {
-      await dbInvokeDelete({ table: 'products', id: selectedProduct.id });
-      await logAction({
-        action: 'DELETE',
-        entityType: 'products',
-        entityId: selectedProduct.id,
-        oldValues: {
-          sku: selectedProduct.sku,
-          name: selectedProduct.name,
-          price: selectedProduct.price,
-        },
-        newValues: null,
-      });
-      toast.success('Produto excluído com sucesso');
-      setIsDeleteOpen(false);
-      fetchProducts(currentPage, pageSize, searchTerm);
-    } catch (error: unknown) {
-      logger.error('Error deleting product:', error);
-      toast.error('Erro ao excluir produto');
-    }
-  };
+  const handleDelete = useProductDeactivationRequest(selectedProduct, setIsDeleteOpen);
 
   const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) => {
