@@ -51,6 +51,7 @@ import {
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
 
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
+import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
 
 import { QuoteVersionHistory } from '@/components/quotes/QuoteVersionHistory';
 
@@ -183,6 +184,10 @@ export default function QuoteViewPage() {
             clientResponseAt={quote.client_response_at}
             isSyncing={isSyncing}
           />
+        </div>
+
+        <div className="print:hidden">
+          <QuoteValidityBanner validUntil={quote.valid_until} status={quote.status} />
         </div>
 
         {/* Header */}
@@ -520,10 +525,7 @@ export default function QuoteViewPage() {
             {freightPlanView && (
               <>
                 <Separator />
-                <FreightPlanPanel
-                  plan={freightPlanView.plan}
-                  products={freightPlanView.products}
-                />
+                <FreightPlanPanel plan={freightPlanView.plan} products={freightPlanView.products} />
               </>
             )}
 
