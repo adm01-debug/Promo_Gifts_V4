@@ -92,6 +92,16 @@
     {
       "fn": "public.fn_admin_spot_customization_status()",
       "reason": "2026-12-09: SECURITY DEFINER necessaria porque webhook_outbox e supplier_customization_raw nao tem SELECT/GRANT para authenticated; guarda is_admin_or_above(auth.uid()) DENTRO da funcao (RAISE 42501 sem admin), devolve so agregados/itens sem payload; EXECUTE revogado de PUBLIC/anon e concedido so a authenticated. Migration 20261209111500."
+      "fn": "public.fn_admin_spot_removed_list(p_limit integer)",
+      "reason": "Lista das variantes SPOT marcadas como removidas para /admin/descontinuados — 20261209060001: SECURITY DEFINER de leitura; exige is_admin_or_above(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_spot_removed_revert(p_source_ids uuid[])",
+      "reason": "Reversão manual de variantes SPOT marcadas como removidas — 20261209060001: SECURITY DEFINER; exige is_admin_or_above(auth.uid()) e levanta 42501 para os demais; só altera linhas do fornecedor SPOT/Stricker hoje removidas; grava trilha em product_sync_logs; search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_spot_removed_sweep(p_dry_run boolean, p_window_hours integer)",
+      "reason": "Varredura de variantes SPOT removidas da API (tela /admin/descontinuados) — 20261209060001: SECURITY DEFINER; exige is_admin_or_above(auth.uid()) e levanta 42501 para os demais; delega a fn_mark_removed_from_spot (invoker, só service_role) que aborta com lista vazia ou cobertura < 80%; search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.fn_admin_sync_external_connections()",
@@ -160,6 +170,12 @@
     {
       "fn": "public.fn_dev_supplier_pipeline_health()",
       "reason": "20261209050002: saúde da raspagem XBZ/Só Marcas para /system/status; SECURITY DEFINER é necessário porque fn_site_pipeline_health e fn_sm_pipeline_health (esta lê vault.decrypted_secrets) são service_role-only; guarda interna is_dev(auth.uid()) com 42501 para os demais, search_path fixo; só devolve presença de segredo, nunca o valor; EXECUTE revogado de PUBLIC e anon."
+      "fn": "public.fn_dev_pipeline_health_history(p_limit integer)",
+      "reason": "Histórico do health check do pipeline (UI dev em /admin/status) — 20261209060000: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon; pipeline_health_log segue service_role-only."
+    },
+    {
+      "fn": "public.fn_dev_pipeline_known_issues(p_status text)",
+      "reason": "Bugs conhecidos do pipeline (UI dev em /admin/status) — 20261209060000: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon; pipeline_known_issues segue deny-all para authenticated."
     },
     {
       "fn": "public.fn_ema_coverage_stats()",

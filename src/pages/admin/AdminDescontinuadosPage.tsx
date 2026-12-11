@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/select';
 import { DeactivationRequestsPanel } from '@/components/admin/discontinued/DeactivationRequestsPanel';
 import { DiscontinuedTable } from '@/components/admin/discontinued/DiscontinuedTable';
+import { SpotRemovedSweepPanel } from '@/components/admin/discontinued/SpotRemovedSweepPanel';
 import {
   useDiscontinuedProducts,
   useDiscontinuedStats,
@@ -127,6 +128,8 @@ export default function AdminDescontinuadosPage() {
         ) : null}
 
         <DeactivationRequestsPanel />
+
+        <SpotRemovedSweepPanel />
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select

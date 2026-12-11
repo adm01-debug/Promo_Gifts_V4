@@ -25,6 +25,12 @@ import {
 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { PipelineHealthCards } from '@/components/system/PipelineHealthCards';
+import { ImageCoverageTrendCard } from '@/components/system/ImageCoverageTrendCard';
+import { ImageQualityCard, VideoHealthCard } from '@/components/system/MediaHealthCard';
+import { MedallionPipelineCard } from '@/components/system/MedallionPipelineCard';
+import { PipelineHealthHistoryCard } from '@/components/system/PipelineHealthHistoryCard';
+import { PipelineKnownIssuesCard } from '@/components/system/PipelineKnownIssuesCard';
+import { PipelineObservabilitySection } from '@/components/system/PipelineObservabilitySection';
 import { cn } from '@/lib/utils';
 
 interface StatusItem {
@@ -564,6 +570,8 @@ export default function SystemStatusPage() {
 
         {/* Pipelines de dados: Medallion, raspagem por fornecedor e automação do catálogo */}
         <PipelineHealthCards />
+        {/* Pipeline Medallion (Bronze → Prata → Ouro) */}
+        <PipelineObservabilitySection />
 
         {/* CRM External Tables Health */}
         <Card>
