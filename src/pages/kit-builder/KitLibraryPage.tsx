@@ -305,6 +305,8 @@ export default function KitLibraryPage() {
     if (statusFilter === 'draft' && k.status !== 'draft') return false;
     if (statusFilter === 'ready' && k.status !== 'ready') return false;
     if (statusFilter === 'archived' && k.status !== 'archived') return false;
+    // Arquivar tira o kit da aba Todos; ele só aparece em Arquivados.
+    if (statusFilter === 'all' && k.status === 'archived') return false;
     return true;
   };
   const matchTpl = (t: KitTemplateRow) => {
