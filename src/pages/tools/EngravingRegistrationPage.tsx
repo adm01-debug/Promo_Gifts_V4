@@ -4,6 +4,7 @@ import { Palette, Settings, DollarSign, FolderOpen, Layers, Package } from 'luci
 import { EngravingHealthHeader } from '@/components/engraving/EngravingHealthHeader';
 import { TechniquesPanel } from '@/components/engraving/TechniquesPanel';
 import { PricingPanel } from '@/components/engraving/PricingPanel';
+import { OfficialPriceTablesPanel } from '@/components/engraving/OfficialPriceTablesPanel';
 import { ProductGroupsManager } from '@/components/admin/ProductGroupsManager';
 import { GroupPersonalizationManager } from '@/components/admin/GroupPersonalizationManager';
 import { ProductPersonalizationManager } from '@/components/admin/personalization-manager';
@@ -54,7 +55,8 @@ export function EngravingRegistrationContent() {
           <TechniquesPanel />
         </TabsContent>
 
-        <TabsContent value="pricing">
+        <TabsContent value="pricing" className="space-y-4">
+          <OfficialPriceTablesPanel />
           <PricingPanel />
         </TabsContent>
 
