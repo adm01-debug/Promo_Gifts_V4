@@ -88,12 +88,24 @@
       "reason": "Dashboard de smoke tests (/admin/observabilidade) — 20261112120100: SECURITY DEFINER; exige is_admin_or_above(auth.uid()) (42501 caso contrário); devolve só {latest, trend} de v_smoke_tests_latest_run/v_smoke_tests_trend, que seguem revogadas para authenticated."
     },
     {
+      "fn": "public.fn_admin_spot_customization_status()",
+      "reason": "2026-12-09: SECURITY DEFINER necessaria porque webhook_outbox e supplier_customization_raw nao tem SELECT/GRANT para authenticated; guarda is_admin_or_above(auth.uid()) DENTRO da funcao (RAISE 42501 sem admin), devolve so agregados/itens sem payload; EXECUTE revogado de PUBLIC/anon e concedido so a authenticated. Migration 20261209111500."
+    },
+    {
       "fn": "public.fn_admin_sync_external_connections()",
       "reason": "connections-sync (2026-11-12): wrapper SECURITY DEFINER com SET search_path = pg_catalog, pg_temp cujo corpo exige public.is_dev((SELECT auth.uid())) OR public.has_role((SELECT auth.uid()), 'admin') (a tela fica em DevRoute) e levanta 42501 ('forbidden') para os demais. EXECUTE para authenticated é intencional: é o único caminho do front para o sync manual (/admin/conexoes > LastSyncRunPanel -> src/integrations/supabase/gold.ts rpcAdminSyncExternalConnections). A função interna public.sync_external_connections_from_credentials (as 2 sobrecargas) segue sem EXECUTE para anon/authenticated (só service_role). Criado em 20260611183200, revogado por engano em 20260716131209 (SEC P1-2) e devolvido em supabase/migrations/20261112120700_fix_grant_fn_admin_sync_external_connections.sql."
     },
     {
       "fn": "public.fn_admin_unlink_crm_seller(_auth_user_id uuid)",
       "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_webhook_outbox_overview(_status text, _limit integer)",
+      "reason": "2026-12-09: SECURITY DEFINER necessaria porque webhook_outbox e supplier_customization_raw nao tem SELECT/GRANT para authenticated; guarda is_admin_or_above(auth.uid()) DENTRO da funcao (RAISE 42501 sem admin), devolve so agregados/itens sem payload; EXECUTE revogado de PUBLIC/anon e concedido so a authenticated. Migration 20261209111500."
+    },
+    {
+      "fn": "public.fn_admin_webhook_outbox_requeue(_id uuid)",
+      "reason": "2026-12-09: SECURITY DEFINER necessaria porque webhook_outbox e supplier_customization_raw nao tem SELECT/GRANT para authenticated; guarda is_admin_or_above(auth.uid()) DENTRO da funcao (RAISE 42501 sem admin), devolve so agregados/itens sem payload; EXECUTE revogado de PUBLIC/anon e concedido so a authenticated. Migration 20261209111500."
     },
     {
       "fn": "public.fn_anon_catalog_grant_audit_run()",

@@ -213,7 +213,9 @@
     "vw_products_min_quantity",
     "vw_products_packaging_info",
     "webhook_deliveries",
-    "workspace_notifications"
+    "workspace_notifications",
+    "product_print_positions",
+    "webhook_dispatcher_log"
   ],
   "rpcs": [
     "acquire_ai_quota",
@@ -359,7 +361,8 @@
     "fn_add_packaging_compatibility",
     "fn_get_product_accessories",
     "fn_get_product_packaging_summary",
-    "fn_product_has_packaging"
+    "fn_product_has_packaging",
+    "fn_recomendar_tecnica"
   ],
   "relation_aliases": {
     "customization_price_tables": {
@@ -663,6 +666,30 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC criada pela migration supabase/migrations/20261209163000_fn_admin_discover_packagings.sql (nesta PR), consumida por src/hooks/products/usePackagingAdminTools.ts. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e promover o objeto para o catalogo apos o apply, confirmado via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_admin_spot_customization_status",
+      "file": "src/hooks/admin/useSpotCustomizationStatus.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (agregados do pipeline de preco de gravacao Spot; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_admin_webhook_outbox_overview",
+      "file": "src/hooks/admin/useWebhookOutbox.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (contagem e itens da webhook_outbox sem payload; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_admin_webhook_outbox_requeue",
+      "file": "src/hooks/admin/useWebhookOutbox.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (reenfileira evento dead_letter/failed; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
