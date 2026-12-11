@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3245,
+ "migrations": 3246,
  "seeds": [],
  "avisos": [
   "330 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -39233,6 +39233,13 @@
      "default": null,
      "ref": null
     },
+    "stock_synced_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "supplier_id": {
      "tipo": "uuid",
      "nn": true,
@@ -39341,6 +39348,11 @@
     {
      "nome": "idx_padvar_status",
      "colunas": "supplier_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_padvar_variant_stock_synced",
+     "colunas": "variant_id, stock_synced_at DESC",
      "unico": false
     },
     {
@@ -52827,6 +52839,13 @@
      "default": null,
      "ref": null
     },
+    "stock_synced_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "your_price": {
      "tipo": "numeric",
      "nn": false,
@@ -52846,6 +52865,11 @@
     {
      "nome": "idx_variant_supplier_sources_keyset_active",
      "colunas": "id ASC",
+     "unico": false
+    },
+    {
+     "nome": "idx_vss_variant_stock_synced",
+     "colunas": "variant_id, stock_synced_at DESC",
      "unico": false
     }
    ],

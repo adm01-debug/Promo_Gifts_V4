@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "99c4603998726d94dd81fce4c3fe099220570ed7",
+  "commit": "426b927c6e365017b96597c4c2cbda8d38b80978",
   "branch": "main",
-  "data_commit": "2026-12-10T18:40:17-03:00",
+  "data_commit": "2026-12-10T20:14:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "426b927",
+    "data": "2026-12-10",
+    "assunto": "[DDL] fix(esteira): estoque XBZ ponta a ponta Bronze -> Prata -> Ouro (Bloco 0.2) (#4913)"
+   },
    {
     "sha": "99c4603",
     "data": "2026-12-10",
@@ -126,14 +131,9 @@
     "sha": "5cf7fd1",
     "data": "2026-12-10",
     "assunto": "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)"
-   },
-   {
-    "sha": "db7c872",
-    "data": "2026-12-10",
-    "assunto": "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)"
    }
   ],
-  "arquivos_mudados_7d": 696,
+  "arquivos_mudados_7d": 551,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11915,
+  "arquivos_total": 11918,
   "arquivos_codigo": 5891,
   "linhas_codigo": 1112297,
   "rotas": 146,
@@ -326,7 +326,7 @@
   "hooks": 672,
   "edge_functions": 112,
   "tabelas": 578,
-  "migrations": 3245,
+  "migrations": 3246,
   "cron_jobs": 128,
   "testes": 2825,
   "workflows": 91,

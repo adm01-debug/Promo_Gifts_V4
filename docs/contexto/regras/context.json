@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "99c4603998726d94dd81fce4c3fe099220570ed7",
+  "sha": "426b927c6e365017b96597c4c2cbda8d38b80978",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-10 21:41 UTC",
-  "files_total": 11847,
-  "code_files": 9604,
-  "code_lines": 1376718
+  "generated_at": "2026-12-11 02:35 UTC",
+  "files_total": 11850,
+  "code_files": 9607,
+  "code_lines": 1377712
  },
  "version": "1.3.2",
- "facts_hash": "50643756a6ac843c",
+ "facts_hash": "93b610a68bb0a5b1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3715,
+   ".sql": 3718,
    ".ts": 3288,
    ".tsx": 2111,
    ".mjs": 471,
@@ -24295,6 +24295,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql"
+     },
+     {
+      "name": "stock_synced_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
      }
     ],
     "constraints": [
@@ -35883,6 +35890,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/migrations/20260617214500_audit_estoque_stock_quantity_outliers_view.sql"
+     },
+     {
+      "name": "stock_synced_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
      }
     ],
     "constraints": [
@@ -71698,7 +71712,7 @@
     "args": "p_raw_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
+    "src": "supabase/rollbacks/20261220100000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE r public.supplier_products_raw%ROWTYPE; v_parent text; v_code text; v_apiid text; v_cname text; v_chex text; v_col RECORD; v_sku text; v_supplier_sku text; v_stock integer; v_cost numeric; v_var_id uuid; v_fname text; v_fcode text; v_fhex text; v_canonical_id uuid; v_cp1 numeric; v_cp2 numeric; v_cp3 numeric; v_cp4 numeric; v_cp5 numeric; v_mq1 int; v_mq2 int; v_mq3 int; v_mq4 int; v_mq5 int; v_nq1 int; v_nq2 int; v_nq3 int; v_nd1 date; v_nd2 date; v_nd3 date; v_mult int; v_thumb text; v_images jsonb; v_videos jsonb; v_cap_ml int; v_size_code text; v_slen numeric; v_swid numeric; v_SPOT uuid := 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'; v_XBZ uuid := 'd6718a29-e954-4c1b-bd84-03ea2488490 …",
@@ -77095,7 +77109,7 @@
     "args": "p_supplier_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261205150000_rollback.sql",
+    "src": "supabase/rollbacks/20261220100000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_vss_updated int := 0; v_variants_updated int := 0; v_t0 timestamptz := clock_timestamp(); BEGIN WITH raw_vals AS ( SELECT supplier_sku, GREATEST(0, (raw_data->>'QuantidadeDisponivel')::numeric) AS qty, NULLIF((raw_data->>'PrecoVenda')::numeric, 0) AS preco FROM supplier_products_raw WHERE supplier_id = p_supplier_id AND (raw_data->>'QuantidadeDisponivel') IS NOT NULL ) UPDATE variant_supplier_sources vss SET quantity = rv.qty, stock_main_warehouse = rv.qty, cost_price = COALESCE(rv.preco, vss.cost_price), last_synced_at = now() FROM raw_vals rv WHERE vss.supplier_sku = rv.supplier_sku AND vss.supplier_id = p_supplier_id AND ( vss.quantity IS DISTINCT FROM rv.qty OR (rv.preco IS NOT …",
@@ -93087,6 +93101,22 @@
     "src": "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql"
    },
    {
+    "name": "idx_padvar_variant_stock_synced",
+    "table": "produtos_padronizacao_variantes",
+    "columns": "variant_id, stock_synced_at DESC",
+    "unique": false,
+    "where": "WHERE stock_synced_at IS NOT NULL",
+    "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
+   },
+   {
+    "name": "idx_vss_variant_stock_synced",
+    "table": "variant_supplier_sources",
+    "columns": "variant_id, stock_synced_at DESC",
+    "unique": false,
+    "where": "WHERE stock_synced_at IS NOT NULL",
+    "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
+   },
+   {
     "name": "idx_user_organizations_user",
     "table": "user_organizations",
     "columns": "user_id",
@@ -98798,6 +98828,7 @@
    "supabase/migrations/20261210150000_spot_harvest_retorno_import_em_jsonb.sql",
    "supabase/migrations/20261210160000_alerta_estoque_spot_parado.sql",
    "supabase/migrations/20261220080000_seed_personalizacao_vision360_grupos_locais.sql",
+   "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -99029,6 +99060,7 @@
    "supabase/rollbacks/20261208120000_rollback.sql",
    "supabase/rollbacks/20261208210000_rollback.sql",
    "supabase/rollbacks/20261220080000_rollback.sql",
+   "supabase/rollbacks/20261220100000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -150093,6 +150125,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_xbz_stock_fast_sync_v3",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_xbz_stock_fast_sync_v3",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -151737,6 +151785,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/rollbacks/20261205180000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_xbz_stock_fast_sync_v3",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/rollbacks/20261220100000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_xbz_stock_fast_sync_v3",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20261220100000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -156514,7 +156578,9 @@
    "function:fn_pipeline_health_monitor": "Monitor de saúde do pipeline de imagens CF. Detecta orphans, inconsistências,\n imagens stuck, swatches duplicados e tokens expirados. Criado em 2026-07-10.",
    "function:fn_super_filtro": "Catálogo principal do storefront (SECURITY DEFINER). fix_version 20260717: ",
    "function:fn_global_search": "Busca global. anon EXECUTE OK (quotes gated por auth.uid() IS NOT NULL). fix_version 20260717_grant_anon_catalog_rpcs_v1. ANTI-REGRESSAO: nao revogar anon.",
-   "function:fn_backfill_queue_reap_stuck": "Rede de segurança de idempotência: reclama linhas de image_backfill_queue travadas em processing, incrementa attempts e desiste (failed) após N tentativas em vez de tentar para sempre. Agendada via pg_cron (incidente 2026-10-13)."
+   "function:fn_backfill_queue_reap_stuck": "Rede de segurança de idempotência: reclama linhas de image_backfill_queue travadas em processing, incrementa attempts e desiste (failed) após N tentativas em vez de tentar para sempre. Agendada via pg_cron (incidente 2026-10-13).",
+   "column:produtos_padronizacao_variantes.stock_synced_at": "Quando o estoque desta variante foi gravado na Prata a partir do Bronze (fn_xbz_stock_fast_sync_v3). Só avança quando o valor muda.",
+   "column:variant_supplier_sources.stock_synced_at": "Quando o estoque desta fonte foi gravado a partir da Prata (fn_xbz_stock_fast_sync_v3). Só avança quando o valor muda."
   },
   "types_file": ""
  },
@@ -170819,8 +170885,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3243,
-   "lines": 257513,
+   "files": 3244,
+   "lines": 258009,
    "tables": [
     "...",
     "admin_audit_log",
@@ -170918,8 +170984,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 232,
-   "lines": 9752,
+   "files": 233,
+   "lines": 10085,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -171094,8 +171160,8 @@
   },
   {
    "module": "tests",
-   "files": 1132,
-   "lines": 182201,
+   "files": 1133,
+   "lines": 182366,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -198105,8 +198171,16 @@
     "text": "4663), 20261208235000 (#4661) e 20261209050000 (#4666: regra da linha da PCA). A"
    },
    {
+    "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+    "text": "'^#[0-9a-f]{6}$' LIMIT 1);"
+   },
+   {
     "file": "supabase/rollbacks/20261205190000_rollback.sql",
     "text": ") DESC LIMIT 1"
+   },
+   {
+    "file": "supabase/rollbacks/20261220100000_rollback.sql",
+    "text": "'^#[0-9a-f]{6}$' LIMIT 1);"
    },
    {
     "file": "tests/setup-ref-warning-capture.ts",
@@ -243119,6 +243193,10 @@
    {
     "file": "supabase/migrations/20261210160000_alerta_estoque_spot_parado.sql",
     "line": "v_parado := v_ultimo IS NULL OR v_ultimo < now() - p_horas * interval '1 hour';"
+   },
+   {
+    "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+    "line": "-- Versão do statement_timeout: 300s (o plano dizia 120s). Medido em Postgres descartável: 9.000 variantes /"
    },
    {
     "file": "supabase/rollbacks/20260917100000_rollback.sql",
@@ -371172,7 +371250,7 @@
     "args": "p_raw_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
+    "src": "supabase/rollbacks/20261220100000_rollback.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE r public.supplier_products_raw%ROWTYPE; v_parent text; v_code text; v_apiid text; v_cname text; v_chex text; v_col RECORD; v_sku text; v_supplier_sku text; v_stock integer; v_cost numeric; v_var_id uuid; v_fname text; v_fcode text; v_fhex text; v_canonical_id uuid; v_cp1 numeric; v_cp2 numeric; v_cp3 numeric; v_cp4 numeric; v_cp5 numeric; v_mq1 int; v_mq2 int; v_mq3 int; v_mq4 int; v_mq5 int; v_nq1 int; v_nq2 int; v_nq3 int; v_nd1 date; v_nd2 date; v_nd3 date; v_mult int; v_thumb text; v_images jsonb; v_videos jsonb; v_cap_ml int; v_size_code text; v_slen numeric; v_swid numeric; v_SPOT uuid := 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'; v_XBZ uuid := 'd6718a29-e954-4c1b-bd84-03ea2488490 …",
@@ -376569,7 +376647,7 @@
     "args": "p_supplier_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261205150000_rollback.sql",
+    "src": "supabase/rollbacks/20261220100000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_vss_updated int := 0; v_variants_updated int := 0; v_t0 timestamptz := clock_timestamp(); BEGIN WITH raw_vals AS ( SELECT supplier_sku, GREATEST(0, (raw_data->>'QuantidadeDisponivel')::numeric) AS qty, NULLIF((raw_data->>'PrecoVenda')::numeric, 0) AS preco FROM supplier_products_raw WHERE supplier_id = p_supplier_id AND (raw_data->>'QuantidadeDisponivel') IS NOT NULL ) UPDATE variant_supplier_sources vss SET quantity = rv.qty, stock_main_warehouse = rv.qty, cost_price = COALESCE(rv.preco, vss.cost_price), last_synced_at = now() FROM raw_vals rv WHERE vss.supplier_sku = rv.supplier_sku AND vss.supplier_id = p_supplier_id AND ( vss.quantity IS DISTINCT FROM rv.qty OR (rv.preco IS NOT …",
@@ -393162,6 +393240,7 @@
    "supabase/migrations/20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
    "supabase/migrations/20261210150000_spot_harvest_retorno_import_em_jsonb.sql",
    "supabase/migrations/20261210160000_alerta_estoque_spot_parado.sql",
+   "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -393186,6 +393265,7 @@
    "supabase/rollbacks/20261202143000_rollback.sql",
    "supabase/rollbacks/20261205013000_rollback.sql",
    "supabase/rollbacks/20261205180000_rollback.sql",
+   "supabase/rollbacks/20261220100000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -393250,6 +393330,7 @@
    "tests/sql/approved_plan_execution_test.sql",
    "tests/sql/contract_smoke_schema.sql",
    "tests/sql/custom-kits-rls/fixture.sql",
+   "tests/sql/esteira/21_estoque_xbz_opcao_a.sql",
    "tests/sql/quote-rpc-fixture.sql",
    "tests/sql/quote-status-transitions/fixture.sql",
    "tests/sql/quote-status-transitions/run-tests.py",
@@ -444362,6 +444443,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_xbz_stock_fast_sync_v3",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_xbz_stock_fast_sync_v3",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -446006,6 +446103,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/rollbacks/20261205180000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_xbz_stock_fast_sync_v3",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/rollbacks/20261220100000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_xbz_stock_fast_sync_v3",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20261220100000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -580915,6 +581028,17 @@
    "path": "supabase/migrations/20261220080000_seed_personalizacao_vision360_grupos_locais.sql",
    "lines": 193
   },
+  "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql": {
+   "path": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+   "lines": 496,
+   "rule_comments": [
+    "'^#[0-9a-f]{6}$' LIMIT 1);"
+   ],
+   "temporal": [
+    "-- Versão do statement_timeout: 300s (o plano dizia 120s). Medido em Postgres descartável: 9.000 variantes /"
+   ],
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -581881,6 +582005,14 @@
   "supabase/rollbacks/20261220080000_rollback.sql": {
    "path": "supabase/rollbacks/20261220080000_rollback.sql",
    "lines": 29
+  },
+  "supabase/rollbacks/20261220100000_rollback.sql": {
+   "path": "supabase/rollbacks/20261220100000_rollback.sql",
+   "lines": 333,
+   "rule_comments": [
+    "'^#[0-9a-f]{6}$' LIMIT 1);"
+   ],
+   "uses_service_role": true
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -605727,6 +605859,11 @@
     "stdout, stderr = process.communicate(timeout=10)"
    ]
   },
+  "tests/sql/esteira/21_estoque_xbz_opcao_a.sql": {
+   "path": "tests/sql/esteira/21_estoque_xbz_opcao_a.sql",
+   "lines": 165,
+   "uses_service_role": true
+  },
   "tests/sql/quote-comments/fixture.sql": {
    "path": "tests/sql/quote-comments/fixture.sql",
    "lines": 42
@@ -608143,10 +608280,22 @@
   }
  },
  "git": {
-  "sha": "99c4603998726d94dd81fce4c3fe099220570ed7",
+  "sha": "426b927c6e365017b96597c4c2cbda8d38b80978",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "426b927",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "[DDL] fix(esteira): estoque XBZ ponta a ponta Bronze -> Prata -> Ouro (Bloco 0.2) (#4913)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+     "supabase/rollbacks/20261220100000_rollback.sql",
+     "tests/sql/esteira/21_estoque_xbz_opcao_a.sql"
+    ]
+   },
    {
     "sha": "99c4603",
     "date": "2026-12-10",
@@ -608602,21 +608751,12 @@
      "src/hooks/admin/__tests__/useGeoBlocking.test.ts",
      "src/hooks/admin/useGeoBlocking.ts"
     ]
-   },
-   {
-    "sha": "64372a5",
-    "date": "2026-12-09",
-    "author": "github-actions[bot]",
-    "subject": "chore(ci): métricas semanais 2026-W50 (#4609)",
-    "files": [
-     "docs/ci/METRICAS_SEMANAIS.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    3
+    4
    ],
    [
     "analise-prs/RELATORIO_ONDA2.md",
@@ -608633,6 +608773,18 @@
    [
     ".file-size-baseline.json",
     2
+   ],
+   [
+    "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261220100000_rollback.sql",
+    1
+   ],
+   [
+    "tests/sql/esteira/21_estoque_xbz_opcao_a.sql",
+    1
    ],
    [
     ".security/policies-baseline.json",
@@ -608680,18 +608832,6 @@
    ],
    [
     "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261206210000_sublimacao_so_branco_com_texto_fornecedor.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261206220000_abridores_para_subcategoria.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql",
     1
    ]
   ]
