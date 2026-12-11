@@ -320,6 +320,7 @@ export default function KitBuilderPage() {
             onReset={actions.resetKit}
             kitState={state.kitState}
             onAIApply={actions.applyAISuggestion}
+            onAIAppend={actions.appendAISuggestion}
             aiCatalogItems={state.allAvailableItems}
             aiCatalogBoxes={state.allAvailableBoxes}
             currentStep={state.wizardState.currentStep}

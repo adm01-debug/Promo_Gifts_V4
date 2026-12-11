@@ -83,6 +83,7 @@ export function useKitBuilderPageState() {
     clearBox,
     addItem,
     replaceItem,
+    appendAIComposition,
     removeItem,
     clearItems,
     updateItemQuantity,
@@ -426,6 +427,36 @@ export function useKitBuilderPageState() {
     [applyAIComposition],
   );
 
+  const appendAISuggestion = useCallback(
+    (suggestion: KitAISuggestionBrief, composition: KitAIComposition) => {
+      const merged = appendAIComposition(composition);
+      setAIBriefing(suggestion);
+
+      const added = merged.applied.length;
+      const skipped = merged.skipped.length;
+
+      if (added === 0) {
+        toast.warning('Nenhum item da sugestão coube no kit atual', {
+          description: skipped
+            ? `${skipped} ${skipped === 1 ? 'item foi descartado' : 'itens foram descartados'} por falta de espaço. Ajuste a caixa ou remova itens.`
+            : 'A sugestão veio vazia.',
+        });
+        return merged;
+      }
+
+      toast.success(
+        `${added} ${added === 1 ? 'item adicionado' : 'itens adicionados'} ao kit atual`,
+        {
+          description: skipped
+            ? `${skipped} ${skipped === 1 ? 'item não coube' : 'itens não couberam'} e ${skipped === 1 ? 'ficou' : 'ficaram'} de fora. Confira estoque e valores.`
+            : 'Confira estoque, personalização e valores antes de continuar.',
+        },
+      );
+      return merged;
+    },
+    [appendAIComposition],
+  );
+
   const startFlow = useCallback(
     (flow: 'box-first' | 'items-first', origin?: KitOrigin) => {
       startNewFlow(flow, origin);
@@ -540,6 +571,7 @@ export function useKitBuilderPageState() {
       retryAutoSave: retryLastSave,
       handleAddToQuote,
       applyAISuggestion,
+      appendAISuggestion,
       startFlow,
       setKitOrigin,
       consumeUnloadBackup,
