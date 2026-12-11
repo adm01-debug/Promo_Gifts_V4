@@ -285,3 +285,5 @@ export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUp
 // ─────────────────────────────────────────────────────────────────
 // Admin (supervisor + dev)
 // ─────────────────────────────────────────────────────────────────
+
+export const AdminAlertasPage = lazyWithRetry(() => import('@/pages/admin/AdminAlertasPage'));

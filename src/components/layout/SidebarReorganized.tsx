@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlarmClock,
+  BellRing,
   Package,
   Users,
   Heart,
@@ -277,6 +278,13 @@ const navGroups: NavGroup[] = [
         badgeKey: 'pending-discount-approvals',
         adminOnly: true,
         tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
+      },
+      {
+        icon: BellRing,
+        label: 'Alertas do Sistema',
+        href: '/admin/alertas',
+        adminOnly: true,
+        tooltip: 'Veja o que o sistema já detectou de errado no catálogo e nos fornecedores.',
       },
       {
         icon: UserCheck,
