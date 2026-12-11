@@ -9263,11 +9263,11 @@
    ],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "attribute_equivalences": {
    "colunas": {
@@ -9482,11 +9482,11 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "audit_log": {
    "colunas": {
@@ -31376,13 +31376,13 @@
     "product_id->products"
    ],
    "criada_em": "20260611181838_create_product_attributes_table.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_pa_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "product_badge_definitions": {
    "colunas": {
@@ -54512,6 +54512,11 @@
   },
   {
    "nome": "fn_get_navigation_patterns",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_get_ncm_description",
    "definida": true,
    "usada_em": 1
   },

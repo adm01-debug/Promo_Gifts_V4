@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6ebd119121d5567d9bbb136bf53e83959ffb2cf5",
+  "commit": "249d9d631ecb3b6cb72aede638bd40e8b4b03c66",
   "branch": "main",
-  "data_commit": "2026-12-11T10:27:24Z",
+  "data_commit": "2026-12-11T10:38:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "249d9d6",
+    "data": "2026-12-11",
+    "assunto": "feat(catalogo-admin): resgate do trabalho órfão da PR #4732 (#4946)"
+   },
    {
     "sha": "6ebd119",
     "data": "2026-12-11",
@@ -126,18 +131,13 @@
     "sha": "192c5e8",
     "data": "2026-12-10",
     "assunto": "chore(analise-prs): corrige onda2 apos merge da #4879 (PR #4606) (#4880)"
-   },
-   {
-    "sha": "6f706a1",
-    "data": "2026-12-10",
-    "assunto": "chore(docs): fecha a pendencia do placeholder \"Cliente a definir\" (#4879)"
    }
   ],
-  "arquivos_mudados_7d": 604,
+  "arquivos_mudados_7d": 616,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 425
+    "mudancas": 434
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 134
+    "mudancas": 135
    },
    {
     "pasta": "src/components/quotes",
@@ -161,11 +161,11 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 106
+    "mudancas": 105
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 101
+    "mudancas": 102
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 106
+    "mudancas": 105
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
@@ -222,19 +222,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
-    "mudancas": 9
-   },
-   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 8
    },
    {
-    "arquivo": "src/routes/admin-routes.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/routes/lazy-pages.ts",
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 8
    },
    {
@@ -266,19 +258,23 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/routes/admin-routes.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/routes/lazy-pages.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "tests/scripts/drift-baseline.test.mjs",
     "mudancas": 7
    },
    {
-    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/pages/admin/AdminCadastrosPage.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
     "mudancas": 5
    },
    {
@@ -296,16 +292,20 @@
    {
     "arquivo": ".github/workflows/deploy-gates.yml",
     "mudancas": 4
+   },
+   {
+    "arquivo": "scripts/check-quote-rpc-canonical-readiness.mjs",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 250
+    "commits": 251
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 44
+    "commits": 43
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11992,
-  "arquivos_codigo": 5933,
-  "linhas_codigo": 1117968,
+  "arquivos_total": 12003,
+  "arquivos_codigo": 5944,
+  "linhas_codigo": 1119540,
   "rotas": 148,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 81,
-  "modulos": 176,
-  "componentes": 1339,
-  "hooks": 685,
+  "modulos": 177,
+  "componentes": 1342,
+  "hooks": 688,
   "edge_functions": 112,
   "tabelas": 578,
   "migrations": 3250,
   "cron_jobs": 128,
-  "testes": 2838,
+  "testes": 2841,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1706
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1569,
-   "linhas": 303741
+   "arquivos": 1577,
+   "linhas": 305058
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 571,
-   "linhas": 101331
+   "arquivos": 574,
+   "linhas": 101570
   },
   "src/integrations": {
    "arquivos": 11,
@@ -2024,7 +2024,7 @@
   },
   "src/pages": {
    "arquivos": 404,
-   "linhas": 90972
+   "linhas": 90988
   },
   "src/routes": {
    "arquivos": 16,
@@ -2466,7 +2466,7 @@
   }
  ],
  "qualidade": {
-  "any": 706,
+  "any": 707,
   "console_log": 1336,
   "ts_ignore": 0,
   "eslint_disable": 24,

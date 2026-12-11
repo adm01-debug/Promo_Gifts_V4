@@ -8,12 +8,12 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1023)",
+   "src/components (1026)",
    "src/pages (197)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (348)",
+   "src/hooks (351)",
    "recovery/src-legacy (196)",
    "src/components (83)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (875)",
+   "co-localizado (__tests__) (878)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1339)"
+  ".tsx (1342)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(catalogo-admin): resgate do trabalho órfão da PR #4732 (#4946)",
    "feat(pacote-f32-trilha): resgate de trabalho órfão de outros agentes (#4958)",
    "feat(catalogo-admin): resgate do trabalho órfão da PR #4740 (#4953)",
    "feat(catalogo-admin): resgate do trabalho órfão da PR #4723 (#4940)",
-   "feat(bi): resgate do trabalho órfão da PR #4721 (#4943)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261207172000 (#4954)"
+   "feat(bi): resgate do trabalho órfão da PR #4721 (#4943)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6ebd119121d5567d9bbb136bf53e83959ffb2cf5",
+  "sha": "249d9d631ecb3b6cb72aede638bd40e8b4b03c66",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 10:28 UTC",
-  "files_total": 11924,
-  "code_files": 9679,
-  "code_lines": 1386762
+  "generated_at": "2026-12-11 10:44 UTC",
+  "files_total": 11935,
+  "code_files": 9690,
+  "code_lines": 1388334
  },
  "version": "1.3.2",
- "facts_hash": "a2d64abfdf2d471d",
+ "facts_hash": "9dd86c10bf5c0e34",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3748,
-   ".ts": 3306,
-   ".tsx": 2135,
+   ".ts": 3312,
+   ".tsx": 2140,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -163601,7 +163601,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1849,
+  "components_count": 1857,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -165496,6 +165496,14 @@
     "file": "src/hooks/bi/useSeasonalPeakNotifications.ts"
    },
    {
+    "name": "useAttributeDefinitions",
+    "file": "src/hooks/catalog/useAttributeDefinitions.ts"
+   },
+   {
+    "name": "useAttributeGroups",
+    "file": "src/hooks/catalog/useAttributeGroups.ts"
+   },
+   {
     "name": "useB2bCollections",
     "file": "src/hooks/collections/useB2bCollections.ts"
    },
@@ -166454,6 +166462,10 @@
    {
     "name": "useMaterialSearch",
     "file": "src/hooks/products/useMaterialTypes.ts"
+   },
+   {
+    "name": "useNcmDescription",
+    "file": "src/hooks/products/useNcmDescription.ts"
    },
    {
     "name": "useNoveltiesWithDetails",
@@ -168574,8 +168586,8 @@
   },
   {
    "module": "src/components",
-   "files": 1569,
-   "lines": 303740,
+   "files": 1577,
+   "lines": 305057,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -168672,9 +168684,9 @@
     "CityWhitelistTab.tsx: CityWhitelistTab",
     "IpWhitelistTab.tsx: IpWhitelistTab",
     "SecuritySettingsCard.tsx: SecuritySettingsCard",
-    "BadgeFormDialog.tsx: BadgeFormValues, BadgeFormDialog",
-    "BadgePreview.tsx: BadgePreview",
-    "BadgeTable.tsx: BadgeTable"
+    "AttributeDefinitionDialog.tsx: AttributeDefinitionDialog",
+    "AttributeGroupDialog.tsx: AttributeGroupDialog",
+    "AttributesManager.tsx: AttributesManager"
    ],
    "docs": [
     "BridgeStatusBanner.tsx: Banner global de status do external-db-bridge. Escuta o event bus de bridge-status-events e exibe avisos contextuais. Restrito ao gate de infra dev para evitar vazamento de mensagens técnicas em prod.",
@@ -168769,6 +168781,13 @@
     "src/components/admin/access-security/CityWhitelistTab.tsx",
     "src/components/admin/access-security/IpWhitelistTab.tsx",
     "src/components/admin/access-security/SecuritySettingsCard.tsx",
+    "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+    "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
+    "src/components/admin/attributes-manager/AttributesManager.tsx",
+    "src/components/admin/attributes-manager/attributeUtils.ts",
+    "src/components/admin/attributes-manager/index.ts",
+    "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
     "src/components/admin/badges-manager/BadgeFormDialog.tsx",
     "src/components/admin/badges-manager/BadgePreview.tsx",
     "src/components/admin/badges-manager/BadgeTable.tsx",
@@ -168800,14 +168819,7 @@
     "src/components/admin/connections/CardSourceDiagnostic.tsx",
     "src/components/admin/connections/ConnectionDetailsDialog.tsx",
     "src/components/admin/connections/ConnectionErrorDetailsDialog.tsx",
-    "src/components/admin/connections/ConnectionPreflightAlert.tsx",
-    "src/components/admin/connections/ConnectionRowSourceBadge.tsx",
-    "src/components/admin/connections/ConnectionStatusBadge.tsx",
-    "src/components/admin/connections/ConnectionTestDetailsDialog.tsx",
-    "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
-    "src/components/admin/connections/ConnectionTimelineDrawer.tsx",
-    "src/components/admin/connections/ConnectionsIncidentStrip.tsx",
-    "src/components/admin/connections/ConnectionsOverviewFilters.tsx"
+    "src/components/admin/connections/ConnectionPreflightAlert.tsx"
    ]
   },
   {
@@ -168938,8 +168950,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 571,
-   "lines": 101331,
+   "files": 574,
+   "lines": 101570,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -168950,6 +168962,8 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "anon_catalog_grant_audit_log",
+    "attribute_definitions",
+    "attribute_groups",
     "b2b_collection_products",
     "b2b_collections",
     "cart_templates",
@@ -168987,6 +169001,7 @@
     "orders",
     "password_reset_requests",
     "price_history",
+    "product_attributes",
     "product_component_locations",
     "product_components",
     "product_price_freshness_overrides",
@@ -169460,7 +169475,7 @@
   {
    "module": "src/pages",
    "files": 404,
-   "lines": 90972,
+   "lines": 90988,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -171153,6 +171168,28 @@
      "src/components/mockup/ArtFileUpload.tsx"
     ]
    },
+   "attribute_definitions": {
+    "select": [
+     "src/hooks/catalog/useAttributeDefinitions.ts"
+    ],
+    "insert": [
+     "src/hooks/catalog/useAttributeDefinitions.ts"
+    ],
+    "update": [
+     "src/hooks/catalog/useAttributeDefinitions.ts"
+    ]
+   },
+   "attribute_groups": {
+    "select": [
+     "src/hooks/catalog/useAttributeGroups.ts"
+    ],
+    "insert": [
+     "src/hooks/catalog/useAttributeGroups.ts"
+    ],
+    "update": [
+     "src/hooks/catalog/useAttributeGroups.ts"
+    ]
+   },
    "audit_log": {
     "insert": [
      "recovery/src-legacy/src/hooks/useAuditLog.ts"
@@ -172358,6 +172395,11 @@
    "print_area_techniques": {
     "select": [
      "src/services/productionLeadTimeService.ts"
+    ]
+   },
+   "product_attributes": {
+    "select": [
+     "src/hooks/catalog/useAttributeDefinitions.ts"
     ]
    },
    "product_category_assignments": {
@@ -173708,6 +173750,12 @@
     "original_name",
     "quote_id"
    ],
+   "attribute_definitions": [
+    "id"
+   ],
+   "attribute_groups": [
+    "id"
+   ],
    "audit_log": [
     "entity_id",
     "entity_type"
@@ -174367,6 +174415,11 @@
     "product_id",
     "production_days",
     "tabela_preco_id"
+   ],
+   "product_attributes": [
+    "attribute_key",
+    "id",
+    "is_active"
    ],
    "product_category_assignments": [
     "category_id",
@@ -176758,6 +176811,9 @@
    "fn_get_navigation_patterns": [
     "src/hooks/admin/useNavigationPatterns.ts"
    ],
+   "fn_get_ncm_description": [
+    "src/hooks/products/useNcmDescription.ts"
+   ],
    "fn_get_product_accessories": [
     "src/hooks/products/useProductAccessories.ts"
    ],
@@ -178053,9 +178109,7 @@
    "asia_image_import_queue",
    "asia_legacy_upload_queue",
    "asia_upload_mapping",
-   "attribute_definitions",
    "attribute_equivalences",
-   "attribute_groups",
    "audit_log_gravacao",
    "audit_logs",
    "audit_trail",
@@ -178200,7 +178254,6 @@
    "point_transactions",
    "product_ai_content",
    "product_ai_history",
-   "product_attributes",
    "product_badge_definitions",
    "product_category_assignments_arquivo",
    "product_comparisons",
@@ -181121,6 +181174,16 @@
     "rules": "max, type=number, min=0, max=100, step=0.5, max"
    },
    {
+    "file": "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+    "field": "attr-def-name",
+    "rules": "disabled=!!definition"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+    "field": "attr-def-order",
+    "rules": "type=number"
+   },
+   {
     "file": "src/components/admin/badges-manager/BadgeFormDialog.tsx",
     "field": "bf-key",
     "rules": "disabled=isEdit, min"
@@ -181703,6 +181766,16 @@
     "values": "all | approved | pending | rejected"
    },
    {
+    "file": "src/components/admin/attributes-manager/attributeUtils.ts",
+    "name": "ATTRIBUTE_DATA_TYPES",
+    "values": "'text', 'number', 'boolean', 'select', 'multiselect'"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/attributeUtils.ts",
+    "name": "GROUP_ICON_OPTIONS",
+    "values": "{ value: 'cpu', label: 'Especificações' }, { value: 'ruler', label: 'Dimensões' }, { value: 'layers', label: 'Materiais' }, { value: 'zap', label: 'Funcionalidades' }, { value: 'book', label: 'Papelaria' }, { value: 'briefcase', label: 'Bolsas' }, { value: 'coffee', label: 'Garrafas e copos' }, { va …"
+   },
+   {
     "file": "src/components/admin/badges-manager/types.ts",
     "name": "BADGE_CATEGORIES",
     "values": "'status_estoque', 'novidade', 'curadoria', 'comercial', 'inteligencia', 'atributo', 'acao', 'sistema',"
@@ -182136,6 +182209,16 @@
     "file": "src/hooks/bi/useClientVsIndustry.ts",
     "name": "ComparisonClassification",
     "values": "above | below | no_data | on_par"
+   },
+   {
+    "file": "src/hooks/catalog/useAttributeDefinitions.ts",
+    "name": "ATTRIBUTE_DEFINITIONS_QK",
+    "values": "'admin', 'attribute_definitions'"
+   },
+   {
+    "file": "src/hooks/catalog/useAttributeGroups.ts",
+    "name": "ATTRIBUTE_GROUPS_QK",
+    "values": "'admin', 'attribute_groups'"
    },
    {
     "file": "src/hooks/collections/useB2bCollections.ts",
@@ -185233,6 +185316,14 @@
    {
     "file": "src/components/admin/SellerDiscountLimitsPanel.tsx",
     "msg": "Não autenticado"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/AttributesManager.tsx",
+    "msg": "\n          className="
+   },
+   {
+    "file": "src/components/admin/attributes-manager/AttributesManager.tsx",
+    "msg": "Mova ou desative os atributos deste grupo antes de desativá-lo."
    },
    {
     "file": "src/components/admin/badges-manager/BadgeFormDialog.tsx",
@@ -191273,6 +191364,10 @@
    {
     "file": "src/components/admin/SellerDiscountLimitsPanel.tsx",
     "text": "* SellerDiscountLimitsPanel — gestão administrativa do limite máximo de desconto por vendedor."
+   },
+   {
+    "file": "src/components/admin/attributes-manager/attributeUtils.ts",
+    "text": "* Grupo com definições ativas não pode ser desativado: mover ou desativar antes. */"
    },
    {
     "file": "src/components/admin/badges-manager/BadgeFormDialog.tsx",
@@ -237457,6 +237552,18 @@
     "body": "if (!preview) return; setConfirmRepairOpen(true);"
    },
    {
+    "file": "src/components/admin/attributes-manager/attributeUtils.ts",
+    "name": "validateDefinition",
+    "params": "values: DefinitionFormValues, opts: { isNew: boolean; takenSlugs: readonly string[] },",
+    "body": "const errors: FormErrors<DefinitionFormValues> = {}; if (!values.name.trim()) errors.name = 'Informe o nome'; else if (opts.isNew) { const slug = slugifyAttribute(values.name); if (!slug) errors.name = 'Use letras ou números no nome'; else if (opts.takenSlugs.some((s) => s.toLowerCase() === slug)) { errors.name = `Já existe um atributo com a chave \"${slug}\"`; } } if (!values.display_name.trim()) errors.display_name = 'Informe o rótulo exibido'; if (!values.group_id) errors.group_id = 'Escolha um …"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/attributeUtils.ts",
+    "name": "validateGroup",
+    "params": "values: GroupFormValues, opts: { isNew: boolean; takenSlugs: readonly string[] },",
+    "body": "const errors: FormErrors<GroupFormValues> = {}; if (!values.name.trim()) errors.name = 'Informe o nome'; else if (opts.isNew) { const slug = slugify(values.name); if (!slug) errors.name = 'Use letras ou números no nome'; else if (opts.takenSlugs.some((s) => s.toLowerCase() === slug)) { errors.name = `Já existe um grupo com a chave \"${slug}\"`; } } return errors;"
+   },
+   {
     "file": "src/components/admin/badges-manager/useBadgesManager.ts",
     "name": "invalidate",
     "params": "",
@@ -238103,6 +238210,18 @@
     "name": "ratioScore",
     "params": "client: number, industry: number",
     "body": "if (!industry || industry <= 0) return client > 0 ? 60 : 0; const ratio = client / industry; if (ratio >= 1.3) return 100; if (ratio >= 1.1) return 90; if (ratio >= 0.9) return 75; if (ratio >= 0.7) return 55; if (ratio >= 0.5) return 35; return 15;"
+   },
+   {
+    "file": "src/hooks/catalog/useAttributeDefinitions.ts",
+    "name": "invalidate",
+    "params": "",
+    "body": "qc.invalidateQueries({ queryKey: ATTRIBUTE_DEFINITIONS_QK }).catch(() => undefined);"
+   },
+   {
+    "file": "src/hooks/catalog/useAttributeGroups.ts",
+    "name": "invalidate",
+    "params": "",
+    "body": "qc.invalidateQueries({ queryKey: ATTRIBUTE_GROUPS_QK }).catch(() => undefined);"
    },
    {
     "file": "src/hooks/collections/useB2bCollections.ts",
@@ -254505,6 +254624,78 @@
     "name": "exibe tooltip ao focar o badge"
    },
    {
+    "file": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "name": "AttributesManager"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "name": "lista grupos com suas definições"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "name": "mostra estado vazio com CTA quando não há grupos"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "name": "mostra erro com retry"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "name": "desativa definição sem uso direto, sem DELETE"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "name": "pede confirmação ao desativar definição usada em produtos"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "name": "não desativa grupo que ainda tem definições ativas"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+    "name": "recusa criar atributo com chave duplicada"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "attributeUtils"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "gera chave com underscore, sem acento"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "recusa slug duplicado na criação, mas não na edição"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "exige opções para tipo lista"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "exige grupo e rótulo"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "valida nome e slug do grupo"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "normaliza e lê possible_values"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "troca ordem de vizinhos e ignora limites"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "conta definições ativas do grupo"
+   },
+   {
+    "file": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+    "name": "traduz erro de RLS e de unicidade"
+   },
+   {
     "file": "src/components/admin/business-calendar/__tests__/BusinessCalendarManager.test.tsx",
     "name": "estados"
    },
@@ -255011,6 +255202,30 @@
    {
     "file": "src/components/admin/products/__tests__/FreightReadinessIndicator.test.tsx",
     "name": "o aviso recebe foco pelo teclado (tabIndex 0) para abrir o tooltip"
+   },
+   {
+    "file": "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
+    "name": "NCM: descrição oficial na seção Fiscal"
+   },
+   {
+    "file": "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
+    "name": "normaliza para 8 dígitos ou nulo"
+   },
+   {
+    "file": "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
+    "name": "não consulta com menos de 8 dígitos"
+   },
+   {
+    "file": "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
+    "name": "mostra a descrição quando o NCM existe"
+   },
+   {
+    "file": "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
+    "name": "avisa (sem bloquear) quando o NCM não está na tabela oficial"
+   },
+   {
+    "file": "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
+    "name": "ignora silenciosamente erro da RPC"
    },
    {
     "file": "src/components/admin/products/__tests__/ProductFormFreightFields.test.tsx",
@@ -449631,16 +449846,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `number` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:recovery/src-legacy/src/components/admin/telemetry/BridgeCallDetailDrawer.tsx",
-     "compara:src/components/admin/connections/SecretsManagerHealthPanel.tsx",
-     "compara:src/components/admin/connections/TestAllConnectionsButton.tsx",
-     "compara:src/components/admin/telemetry/BridgeCallDetailDrawer.tsx"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/admin/connections/CredentialsChangedBanner.tsx",
@@ -483018,6 +483223,132 @@
     "function SecuritySettingsCard"
    ]
   },
+  "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx": {
+   "path": "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+   "lines": 262,
+   "exports": [
+    "function AttributeDefinitionDialog"
+   ],
+   "html_constraints": [
+    {
+     "field": "attr-def-name",
+     "rules": "disabled=!!definition"
+    },
+    {
+     "field": "attr-def-order",
+     "rules": "type=number"
+    }
+   ],
+   "doc": "Criação/edição de definição de atributo. A chave (slug) nasce do nome e é imutável na edição."
+  },
+  "src/components/admin/attributes-manager/AttributeGroupDialog.tsx": {
+   "path": "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
+   "lines": 140,
+   "exports": [
+    "function AttributeGroupDialog"
+   ],
+   "doc": "Criação/edição de grupo de atributos. O slug nasce do nome e não muda na edição."
+  },
+  "src/components/admin/attributes-manager/AttributesManager.tsx": {
+   "path": "src/components/admin/attributes-manager/AttributesManager.tsx",
+   "lines": 370,
+   "exports": [
+    "function AttributesManager"
+   ],
+   "errors": [
+    "\n          className=",
+    "Mova ou desative os atributos deste grupo antes de desativá-lo."
+   ],
+   "doc": "Aba \"Atributos\" em Cadastros: dicionário de atributos técnicos dos produtos (attribute_groups + attribute_definitions). Sem exclusão: só desativar."
+  },
+  "src/components/admin/attributes-manager/attributeUtils.ts": {
+   "path": "src/components/admin/attributes-manager/attributeUtils.ts",
+   "lines": 175,
+   "exports": [
+    "const ATTRIBUTE_DATA_TYPES",
+    "type AttributeDataType",
+    "const ATTRIBUTE_DATA_TYPE_LABELS",
+    "function isAttributeDataType",
+    "function isListType",
+    "const GROUP_ICON_OPTIONS",
+    "function slugifyAttribute",
+    "function parsePossibleValues",
+    "function normalizePossibleValues",
+    "interface DefinitionFormValues",
+    "type FormErrors",
+    "function validateDefinition",
+    "interface GroupFormValues",
+    "function validateGroup",
+    "function activeDefinitionsInGroup",
+    "function describeWriteError",
+    "function reorderPairs"
+   ],
+   "enums": [
+    {
+     "name": "ATTRIBUTE_DATA_TYPES",
+     "values": "'text', 'number', 'boolean', 'select', 'multiselect'"
+    },
+    {
+     "name": "GROUP_ICON_OPTIONS",
+     "values": "{ value: 'cpu', label: 'Especificações' }, { value: 'ruler', label: 'Dimensões' }, { value: 'layers', label: 'Materiais' }, { value: 'zap', label: 'Funcionalidades' }, { value: 'book', label: 'Papelaria' }, { value: 'briefcase', label: 'Bolsas' }, { value: 'coffee', label: 'Garrafas e copos' }, { va …"
+    }
+   ],
+   "rule_comments": [
+    "* Grupo com definições ativas não pode ser desativado: mover ou desativar antes. */"
+   ],
+   "doc": "Regras puras do cadastro de atributos técnicos (attribute_groups / attribute_definitions). O slug da definição é a chave gravada em product_attributes.attribute_key: por isso é gerado do nome só na criação e não muda depois.",
+   "calc_fns": [
+    {
+     "name": "validateDefinition",
+     "params": "values: DefinitionFormValues, opts: { isNew: boolean; takenSlugs: readonly string[] },",
+     "body": "const errors: FormErrors<DefinitionFormValues> = {}; if (!values.name.trim()) errors.name = 'Informe o nome'; else if (opts.isNew) { const slug = slugifyAttribute(values.name); if (!slug) errors.name = 'Use letras ou números no nome'; else if (opts.takenSlugs.some((s) => s.toLowerCase() === slug)) { errors.name = `Já existe um atributo com a chave \"${slug}\"`; } } if (!values.display_name.trim()) errors.display_name = 'Informe o rótulo exibido'; if (!values.group_id) errors.group_id = 'Escolha um …"
+    },
+    {
+     "name": "validateGroup",
+     "params": "values: GroupFormValues, opts: { isNew: boolean; takenSlugs: readonly string[] },",
+     "body": "const errors: FormErrors<GroupFormValues> = {}; if (!values.name.trim()) errors.name = 'Informe o nome'; else if (opts.isNew) { const slug = slugify(values.name); if (!slug) errors.name = 'Use letras ou números no nome'; else if (opts.takenSlugs.some((s) => s.toLowerCase() === slug)) { errors.name = `Já existe um grupo com a chave \"${slug}\"`; } } return errors;"
+    }
+   ]
+  },
+  "src/components/admin/attributes-manager/index.ts": {
+   "path": "src/components/admin/attributes-manager/index.ts",
+   "lines": 2
+  },
+  "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx": {
+   "path": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+   "lines": 165,
+   "is_test": true,
+   "errors": [
+    ")).toBeTruthy();\n    expect(screen.getByText("
+   ],
+   "tests": [
+    "AttributesManager",
+    "lista grupos com suas definições",
+    "mostra estado vazio com CTA quando não há grupos",
+    "mostra erro com retry",
+    "desativa definição sem uso direto, sem DELETE",
+    "pede confirmação ao desativar definição usada em produtos",
+    "não desativa grupo que ainda tem definições ativas",
+    "recusa criar atributo com chave duplicada"
+   ]
+  },
+  "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts": {
+   "path": "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+   "lines": 106,
+   "is_test": true,
+   "tests": [
+    "attributeUtils",
+    "gera chave com underscore, sem acento",
+    "recusa slug duplicado na criação, mas não na edição",
+    "exige opções para tipo lista",
+    "exige grupo e rótulo",
+    "valida nome e slug do grupo",
+    "normaliza e lê possible_values",
+    "troca ordem de vizinhos e ignora limites",
+    "conta definições ativas do grupo",
+    "traduz erro de RLS e de unicidade"
+   ]
+  },
   "src/components/admin/badges-manager/BadgeFormDialog.tsx": {
    "path": "src/components/admin/badges-manager/BadgeFormDialog.tsx",
    "lines": 548,
@@ -487194,6 +487525,19 @@
     "o aviso recebe foco pelo teclado (tabIndex 0) para abrir o tooltip"
    ]
   },
+  "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx": {
+   "path": "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
+   "lines": 80,
+   "is_test": true,
+   "tests": [
+    "NCM: descrição oficial na seção Fiscal",
+    "normaliza para 8 dígitos ou nulo",
+    "não consulta com menos de 8 dígitos",
+    "mostra a descrição quando o NCM existe",
+    "avisa (sem bloquear) quando o NCM não está na tabela oficial",
+    "ignora silenciosamente erro da RPC"
+   ]
+  },
   "src/components/admin/products/__tests__/ProductFormFreightFields.test.tsx": {
    "path": "src/components/admin/products/__tests__/ProductFormFreightFields.test.tsx",
    "lines": 130,
@@ -487771,7 +488115,7 @@
   },
   "src/components/admin/products/sections/ProductFiscalSection.tsx": {
    "path": "src/components/admin/products/sections/ProductFiscalSection.tsx",
-   "lines": 103,
+   "lines": 120,
    "exports": [
     "function ProductFiscalSection"
    ],
@@ -513763,6 +514107,112 @@
     "com pedidos reais usa os valores reais (isMock false)"
    ]
   },
+  "src/hooks/catalog/useAttributeDefinitions.ts": {
+   "path": "src/hooks/catalog/useAttributeDefinitions.ts",
+   "lines": 95,
+   "exports": [
+    "type AttributeDefinition",
+    "const ATTRIBUTE_DEFINITIONS_QK",
+    "function fetchAttributeDefinitions",
+    "function countProductsUsingAttribute",
+    "function useAttributeDefinitions"
+   ],
+   "tables": [
+    {
+     "table": "attribute_definitions",
+     "op": "select"
+    },
+    {
+     "table": "product_attributes",
+     "op": "select"
+    },
+    {
+     "table": "attribute_definitions",
+     "op": "insert"
+    },
+    {
+     "table": "attribute_definitions",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "product_attributes": [
+     "attribute_key",
+     "id",
+     "is_active"
+    ],
+    "attribute_definitions": [
+     "id"
+    ]
+   },
+   "enums": [
+    {
+     "name": "ATTRIBUTE_DEFINITIONS_QK",
+     "values": "'admin', 'attribute_definitions'"
+    }
+   ],
+   "doc": "Definições de atributos técnicos (public.attribute_definitions). Leitura: usuário da organização. Escrita: RLS is_org_owner_or_admin(organization_id). Nunca há DELETE: a definição é desativada (is_active=false). O slug é a chave gravada em product_attributes.attribute_key, por isso não é editado dep …",
+   "hooks": [
+    "useAttributeDefinitions"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "qc.invalidateQueries({ queryKey: ATTRIBUTE_DEFINITIONS_QK }).catch(() => undefined);"
+    }
+   ]
+  },
+  "src/hooks/catalog/useAttributeGroups.ts": {
+   "path": "src/hooks/catalog/useAttributeGroups.ts",
+   "lines": 98,
+   "exports": [
+    "type AttributeGroup",
+    "const ATTRIBUTE_GROUPS_QK",
+    "function fetchAttributeGroups",
+    "function useAttributeGroups"
+   ],
+   "tables": [
+    {
+     "table": "attribute_groups",
+     "op": "select"
+    },
+    {
+     "table": "attribute_groups",
+     "op": "insert"
+    },
+    {
+     "table": "attribute_groups",
+     "op": "update"
+    },
+    {
+     "table": "attribute_groups",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "attribute_groups": [
+     "id"
+    ]
+   },
+   "enums": [
+    {
+     "name": "ATTRIBUTE_GROUPS_QK",
+     "values": "'admin', 'attribute_groups'"
+    }
+   ],
+   "doc": "Grupos de atributos técnicos (public.attribute_groups). Leitura: usuário da organização. Escrita: RLS is_org_owner_or_admin(organization_id). Nunca há DELETE: o grupo é desativado (is_active=false).",
+   "hooks": [
+    "useAttributeGroups"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "qc.invalidateQueries({ queryKey: ATTRIBUTE_GROUPS_QK }).catch(() => undefined);"
+    }
+   ]
+  },
   "src/hooks/collections/index.ts": {
    "path": "src/hooks/collections/index.ts",
    "lines": 13,
@@ -520341,6 +520791,20 @@
    "temporal": [
     "gcTime: 30 * 60 * 1000,",
     "staleTime: 5 * 60 * 1000,"
+   ]
+  },
+  "src/hooks/products/useNcmDescription.ts": {
+   "path": "src/hooks/products/useNcmDescription.ts",
+   "lines": 46,
+   "exports": [
+    "function normalizeNcmInput",
+    "function useNcmDescription"
+   ],
+   "rpc": [
+    "fn_get_ncm_description"
+   ],
+   "hooks": [
+    "useNcmDescription"
    ]
   },
   "src/hooks/products/useNovelties.helpers.ts": {
@@ -540935,7 +541399,7 @@
   },
   "src/pages/admin/AdminCadastrosPage.tsx": {
    "path": "src/pages/admin/AdminCadastrosPage.tsx",
-   "lines": 248,
+   "lines": 264,
    "exports": [
     "function AdminCadastrosPage"
    ]
@@ -609510,10 +609974,33 @@
   }
  },
  "git": {
-  "sha": "6ebd119121d5567d9bbb136bf53e83959ffb2cf5",
+  "sha": "249d9d631ecb3b6cb72aede638bd40e8b4b03c66",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "249d9d6",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(catalogo-admin): resgate do trabalho órfão da PR #4732 (#4946)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+     "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
+     "src/components/admin/attributes-manager/AttributesManager.tsx",
+     "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
+     "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
+     "src/components/admin/attributes-manager/attributeUtils.ts",
+     "src/components/admin/attributes-manager/index.ts",
+     "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
+     "src/components/admin/products/sections/ProductFiscalSection.tsx",
+     "src/hooks/catalog/useAttributeDefinitions.ts",
+     "src/hooks/catalog/useAttributeGroups.ts",
+     "src/hooks/products/useNcmDescription.ts",
+     "src/pages/admin/AdminCadastrosPage.tsx"
+    ]
+   },
    {
     "sha": "6ebd119",
     "date": "2026-12-11",
@@ -609940,15 +610427,6 @@
      "analise-branches/RELATORIO_BRANCHES_FULL-261210.md",
      "analise-branches/progresso-full-261210.json"
     ]
-   },
-   {
-    "sha": "e80ec14",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)",
-    "files": [
-     ".security/lint-0029-allowlist.json"
-    ]
    }
   ],
   "hot_files": [
@@ -609957,12 +610435,12 @@
     9
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
-    6
+    "audit/supabase-reference-catalog.temporary.json",
+    7
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
-    6
+    "docs/coordenacao/conflitos-semanticos.md",
+    7
    ],
    [
     "src/components/admin/telemetry/LiveSurfacesSection.tsx",
@@ -609977,10 +610455,6 @@
     2
    ],
    [
-    ".security/lint-0029-allowlist.json",
-    2
-   ],
-   [
     "analise-prs/RELATORIO_ONDA2.md",
     2
    ],
@@ -609989,47 +610463,51 @@
     2
    ],
    [
-    "supabase/rollbacks/20261209040000_rollback.sql",
+    "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261209080000_rollback.sql",
+    "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261209160000_rollback.sql",
+    "src/components/admin/attributes-manager/AttributesManager.tsx",
     1
    ],
    [
-    "tests/sql/esteira/01_ingestao_promocao.sql",
+    "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
     1
    ],
    [
-    "tests/sql/esteira/02_reenvio_sem_mudanca.sql",
+    "src/components/admin/attributes-manager/__tests__/attributeUtils.test.ts",
     1
    ],
    [
-    "tests/sql/esteira/03_so_estoque.sql",
+    "src/components/admin/attributes-manager/attributeUtils.ts",
     1
    ],
    [
-    "tests/sql/esteira/04_campo_travado.sql",
+    "src/components/admin/attributes-manager/index.ts",
     1
    ],
    [
-    "tests/sql/esteira/05_nunca_apagar.sql",
+    "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
     1
    ],
    [
-    "tests/sql/esteira/06_desativacao.sql",
+    "src/components/admin/products/sections/ProductFiscalSection.tsx",
     1
    ],
    [
-    "tests/sql/esteira/07_idempotencia.sql",
+    "src/hooks/catalog/useAttributeDefinitions.ts",
     1
    ],
    [
-    "tests/sql/esteira/08_invariantes.sql",
+    "src/hooks/catalog/useAttributeGroups.ts",
+    1
+   ],
+   [
+    "src/hooks/products/useNcmDescription.ts",
     1
    ]
   ]

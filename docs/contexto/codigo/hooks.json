@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 685,
+ "total": 688,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -8055,6 +8055,58 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/catalog/useAttributeDefinitions.ts",
+   "hooks_exportados": [
+    "useAttributeDefinitions"
+   ],
+   "linhas": 95,
+   "dominio": "hooks/catalog",
+   "tabelas": [
+    "attribute_definitions",
+    "product_attributes"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+    "src/components/admin/attributes-manager/AttributesManager.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/catalog/useAttributeGroups.ts",
+   "hooks_exportados": [
+    "useAttributeGroups"
+   ],
+   "linhas": 98,
+   "dominio": "hooks/catalog",
+   "tabelas": [
+    "attribute_groups"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+    "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
+    "src/components/admin/attributes-manager/AttributesManager.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/collections/useB2bCollections.ts",
    "hooks_exportados": [
     "useB2bCollectionBySlug",
@@ -8247,13 +8299,14 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/admin/products/ProductSearchPicker.tsx",
     "src/components/auth/PasswordStrengthIndicator.tsx",
     "src/hooks/common/index.ts",
     "src/hooks/common/useListUrlState.ts",
     "src/hooks/products/useCatalogState.ts",
+    "src/hooks/products/useNcmDescription.ts",
     "src/pages/filters/useFiltersPageState.ts"
    ],
    "coberto_por_testes": 4
@@ -11780,6 +11833,29 @@
     "src/hooks/products/useMaterialFilter.ts"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/products/useNcmDescription.ts",
+   "hooks_exportados": [
+    "useNcmDescription"
+   ],
+   "linhas": 46,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_get_ncm_description"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useDebounce",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/sections/ProductFiscalSection.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/products/useNovelties.helpers.ts",

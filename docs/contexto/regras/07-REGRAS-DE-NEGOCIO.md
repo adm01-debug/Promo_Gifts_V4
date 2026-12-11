@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ebd119121` · branch `main` · 2026-12-11 10:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `249d9d631e` · branch `main` · 2026-12-11 10:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1907,6 +1907,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SortOption | recommended \| price_asc \| price_desc \| time_asc \| time_desc \| popularity | `recovery/src-legacy/src/hooks/useTechniqueRecommendations.ts` |
 | EmailEventType | quote_sent \| quote_approved \| quote_rejected \| order_created | `recovery/src-legacy/src/hooks/useTransactionalEmail.ts` |
 | DiscountApprovalStatus | all \| approved \| pending \| rejected | `src/components/admin/DiscountApprovalFilterBar.tsx` |
+| ATTRIBUTE_DATA_TYPES | 'text', 'number', 'boolean', 'select', 'multiselect' | `src/components/admin/attributes-manager/attributeUtils.ts` |
+| GROUP_ICON_OPTIONS | { value: 'cpu', label: 'Especificações' }, { value: 'ruler', label: 'Dimensões' }, { value: 'layers', label: 'Materiais' }, { value: 'zap', label: 'Funcionalidades' }, { value: 'book', label: 'Papelaria' }, { value: 'briefcase', label: 'Bolsas' }, { value: 'coffee', label: 'Garrafas e copos' }, { va … | `src/components/admin/attributes-manager/attributeUtils.ts` |
 | BADGE_CATEGORIES | 'status_estoque', 'novidade', 'curadoria', 'comercial', 'inteligencia', 'atributo', 'acao', 'sistema', | `src/components/admin/badges-manager/types.ts` |
 | SOURCE_KINDS | 'computed', 'manual', 'pipeline', 'intelligence', 'ui_only', 'hybrid', | `src/components/admin/badges-manager/types.ts` |
 | PLACEMENTS | 'card_header_left', 'card_header_right', 'card_body', 'card_footer', 'corner_bl', 'corner_br', 'intelligence_panel', 'product_detail', 'catalog', | `src/components/admin/badges-manager/types.ts` |
@@ -1994,6 +1996,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | StepUpAction | demote_dev \| mcp_full_escalate \| mcp_full_issue \| mcp_key_revoke \| mcp_key_rotate \| promote_dev \| secret_revoke \| secret_rotation | `src/hooks/auth/useStepUpAuth.ts` |
 | HealthTier | attention \| healthy \| risk \| unknown | `src/hooks/bi/useClientHealthScore.ts` |
 | ComparisonClassification | above \| below \| no_data \| on_par | `src/hooks/bi/useClientVsIndustry.ts` |
+| ATTRIBUTE_DEFINITIONS_QK | 'admin', 'attribute_definitions' | `src/hooks/catalog/useAttributeDefinitions.ts` |
+| ATTRIBUTE_GROUPS_QK | 'admin', 'attribute_groups' | `src/hooks/catalog/useAttributeGroups.ts` |
 | B2B_COLLECTIONS_KEY | 'b2b-collections' | `src/hooks/collections/useB2bCollections.ts` |
 | HistoryType | company \| general \| product | `src/hooks/common/useSearchHistory.ts` |
 | EmailEventType | order_created \| quote_approved \| quote_rejected \| quote_sent | `src/hooks/common/useTransactionalEmail.ts` |
@@ -2165,11 +2169,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | QUOTE_STATUSES | 'approved', 'cancelled', 'converted', 'draft', 'expired', 'pending', 'pending_approval', 'rejected', 'sent', 'viewed', | `src/types/quote.ts` |
 | StockAlertType | critical \| incoming_delayed \| low_stock \| out_of_stock \| overstock \| restock_needed \| stockout_predicted | `src/types/stock.ts` |
 | StockSortOption | available_stock \| days_remaining \| name \| sku \| stock_quantity | `src/types/stock.ts` |
-| StockGroupOption | category \| color_group \| color \| none \| product \| status \| supplier | `src/types/stock.ts` |
-| TechniqueCategory | digital \| engraving \| impression \| other \| textile \| transfer | `src/types/domain/personalization.ts` |
-| SimulatorStep | product \| results \| techniques | `src/types/domain/simulation.ts` |
-| TipoSetup | arte_digital \| cliche \| fotolito \| matriz \| nenhum | `src/types/infrastructure/promobrind.ts` |
-| … +36 linhas — lista completa em `context.json` | | |
+| … +40 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -3179,6 +3179,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `login-email` | type=email | `recovery/src-legacy/src/pages/Auth.tsx` |
 | `ids.min` | min, type=number, min=0, max=100, step=0.5, min | `src/components/admin/DiscountApprovalFilterBar.tsx` |
 | `ids.max` | max, type=number, min=0, max=100, step=0.5, max | `src/components/admin/DiscountApprovalFilterBar.tsx` |
+| `attr-def-name` | disabled=!!definition | `src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx` |
+| `attr-def-order` | type=number | `src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx` |
 | `bf-key` | disabled=isEdit, min | `src/components/admin/badges-manager/BadgeFormDialog.tsx` |
 | `bf-prio` | type=number | `src/components/admin/badges-manager/BadgeFormDialog.tsx` |
 | `bf-sort` | type=number | `src/components/admin/badges-manager/BadgeFormDialog.tsx` |
@@ -3734,6 +3736,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   if (!preview) return; setConfirmRepairOpen(true);
   ```
+- **validateDefinition(values: DefinitionFormValues, opts: { isNew: boolean; takenSlugs: readonly string[] },)** — `src/components/admin/attributes-manager/attributeUtils.ts`
+  ```
+  const errors: FormErrors<DefinitionFormValues> = {}; if (!values.name.trim()) errors.name = 'Informe o nome'; else if (opts.isNew) { const slug = slugifyAttribute(values.name); if (!slug) errors.name = 'Use letras ou números no nome'; else if (opts.takenSlugs.some((s) => s.toLowerCase() === slug)) { errors.name = `Já existe um atributo com a chave "${slug}"`; } } if (!values.display_name.trim()) errors.display_name = 'Informe o rótulo exibido'; if (!values.group_id) errors.group_id = 'Escolha um …
+  ```
+- **validateGroup(values: GroupFormValues, opts: { isNew: boolean; takenSlugs: readonly string[] },)** — `src/components/admin/attributes-manager/attributeUtils.ts`
+  ```
+  const errors: FormErrors<GroupFormValues> = {}; if (!values.name.trim()) errors.name = 'Informe o nome'; else if (opts.isNew) { const slug = slugify(values.name); if (!slug) errors.name = 'Use letras ou números no nome'; else if (opts.takenSlugs.some((s) => s.toLowerCase() === slug)) { errors.name = `Já existe um grupo com a chave "${slug}"`; } } return errors;
+  ```
 - **invalidate()** — `src/components/admin/badges-manager/useBadgesManager.ts`
   ```
   void qc.invalidateQueries({ queryKey: QK });
@@ -4165,6 +4175,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **ratioScore(client: number, industry: number)** — `src/hooks/bi/useClientHealthScore.ts`
   ```
   if (!industry || industry <= 0) return client > 0 ? 60 : 0; const ratio = client / industry; if (ratio >= 1.3) return 100; if (ratio >= 1.1) return 90; if (ratio >= 0.9) return 75; if (ratio >= 0.7) return 55; if (ratio >= 0.5) return 35; return 15;
+  ```
+- **invalidate()** — `src/hooks/catalog/useAttributeDefinitions.ts`
+  ```
+  qc.invalidateQueries({ queryKey: ATTRIBUTE_DEFINITIONS_QK }).catch(() => undefined);
+  ```
+- **invalidate()** — `src/hooks/catalog/useAttributeGroups.ts`
+  ```
+  qc.invalidateQueries({ queryKey: ATTRIBUTE_GROUPS_QK }).catch(() => undefined);
   ```
 - **invalidate()** — `src/hooks/collections/useB2bCollections.ts`
   ```
@@ -6837,7 +6855,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1452 linhas — lista completa em `context.json` | |
+| … +1454 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6963,7 +6981,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (25010 testes em 2501 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (25034 testes em 2504 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7267,7 +7285,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/api/vercel-monitoring-tunnel.test.ts` | 20 | api/monitoring — túnel de envelopes · repassa o envelope para o endpoint derivado do DSN do próprio envelope · não é proxy aberto: DSN de host não liberado é recusado SEM fazer requisição · recusa método diferente de POST … |
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
-| … +2201 linhas — lista completa em `context.json` | | |
+| … +2204 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7586,6 +7604,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | artwork can be referenced by multiple kit targets and must be detached | `src/components/admin/ImageUploadButton.tsx` |
 | o arquivo vem do disco do usuário e não deve virar atributo de HTML. | `src/components/admin/ProductVisualSearchPanel.tsx` |
 | * SellerDiscountLimitsPanel — gestão administrativa do limite máximo de desconto por vendedor. | `src/components/admin/SellerDiscountLimitsPanel.tsx` |
+| * Grupo com definições ativas não pode ser desativado: mover ou desativar antes. */ | `src/components/admin/attributes-manager/attributeUtils.ts` |
 | - Edição: badge_key é imutável (somente leitura); is_system é protegido. | `src/components/admin/badges-manager/BadgeFormDialog.tsx` |
 | Badges de sistema (is_system) não podem ser excluídas — apenas desabilitadas. | `src/components/admin/badges-manager/BadgeTable.tsx` |
 | onde/como são usadas, regra de negócio, prioridade e configuração. | `src/components/admin/badges-manager/BadgesManager.tsx` |
@@ -7737,5 +7756,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * BUG-SF-04 FIX: era priceRange < 500 — correto é < 9999 (valor sentinela de "sem limite"). | `src/components/filters/preset-utils.ts` |
 | BUG-SF-04 FIX: threshold era 500, correto é 9999 (sentinela de "sem limite superior") | `src/components/filters/preset-utils.ts` |
 | COMERCIAL — Filtros por vendas (somente Super Filtro) — janela padronizada 90d | `src/components/filters/filter-panel/types.ts` |
-| BUG-SF-12 FIX: limite era 30 sem indicador — aumentado para 50 e adicionado | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
-| … +1580 linhas — lista completa em `context.json` | |
+| … +1581 linhas — lista completa em `context.json` | |

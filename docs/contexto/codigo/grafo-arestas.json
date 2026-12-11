@@ -2354,6 +2354,48 @@
    "src/components/ui/label.tsx",
    "src/components/ui/switch.tsx"
   ],
+  "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx": [
+   "src/components/admin/attributes-manager/attributeUtils.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/catalog/useAttributeDefinitions.ts",
+   "src/hooks/catalog/useAttributeGroups.ts"
+  ],
+  "src/components/admin/attributes-manager/AttributeGroupDialog.tsx": [
+   "src/components/admin/attributes-manager/attributeUtils.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/catalog/useAttributeGroups.ts"
+  ],
+  "src/components/admin/attributes-manager/AttributesManager.tsx": [
+   "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+   "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
+   "src/components/admin/attributes-manager/attributeUtils.ts",
+   "src/components/ui/ConfirmDialog.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/switch.tsx",
+   "src/hooks/catalog/useAttributeDefinitions.ts",
+   "src/hooks/catalog/useAttributeGroups.ts",
+   "src/lib/crm/ramos-catalogo.ts"
+  ],
+  "src/components/admin/attributes-manager/attributeUtils.ts": [
+   "src/integrations/supabase/types.ts",
+   "src/lib/crm/ramos-catalogo.ts"
+  ],
+  "src/components/admin/attributes-manager/index.ts": [
+   "src/components/admin/attributes-manager/AttributesManager.tsx"
+  ],
   "src/components/admin/badges-manager/BadgeFormDialog.tsx": [
    "src/components/admin/badges-manager/BadgePreview.tsx",
    "src/components/admin/badges-manager/types.ts",
@@ -3886,7 +3928,8 @@
   ],
   "src/components/admin/products/sections/ProductFiscalSection.tsx": [
    "src/components/admin/products/ProductFormHelpers.tsx",
-   "src/components/ui/input.tsx"
+   "src/components/ui/input.tsx",
+   "src/hooks/products/useNcmDescription.ts"
   ],
   "src/components/admin/products/sections/ProductFlagsSection.tsx": [
    "src/components/admin/products/ProductFormHelpers.tsx",
@@ -10894,6 +10937,18 @@
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/catalog/useAttributeDefinitions.ts": [
+   "src/components/admin/attributes-manager/attributeUtils.ts",
+   "src/components/admin/products/new-supplier/types.ts",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts"
+  ],
+  "src/hooks/catalog/useAttributeGroups.ts": [
+   "src/components/admin/attributes-manager/attributeUtils.ts",
+   "src/components/admin/products/new-supplier/types.ts",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts"
+  ],
   "src/hooks/collections/index.ts": [
    "src/hooks/collections/useCollections.ts",
    "src/hooks/collections/useExternalCollections.ts"
@@ -11890,6 +11945,11 @@
   ],
   "src/hooks/products/useMaterialTypes.ts": [
    "src/services/materialService.ts"
+  ],
+  "src/hooks/products/useNcmDescription.ts": [
+   "src/hooks/common/useDebounce.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/products/useNovelties.helpers.ts": [
    "src/lib/catalog-stock-status.ts",
@@ -13694,6 +13754,7 @@
   "src/pages/admin/AdminCadastrosPage.tsx": [
    "src/components/admin/ProductVisualSearchPanel.tsx",
    "src/components/admin/ProductsManager.tsx",
+   "src/components/admin/attributes-manager/index.ts",
    "src/components/admin/badges-manager/index.ts",
    "src/components/admin/categories-manager/index.ts",
    "src/components/admin/classification-audit/index.ts",

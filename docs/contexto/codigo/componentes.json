@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1339,
+ "total": 1342,
  "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -2351,6 +2351,51 @@
    "dominio": "components/admin",
    "hooks_locais": [
     "useAccessSecurity"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx",
+   "exports": [
+    "AttributeDefinitionDialog"
+   ],
+   "export_default": null,
+   "linhas": 262,
+   "dominio": "components/admin",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/attributes-manager/AttributeGroupDialog.tsx",
+   "exports": [
+    "AttributeGroupDialog"
+   ],
+   "export_default": null,
+   "linhas": 140,
+   "dominio": "components/admin",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/attributes-manager/AttributesManager.tsx",
+   "exports": [
+    "AttributesManager"
+   ],
+   "export_default": null,
+   "linhas": 370,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useAttributeDefinitions",
+    "useAttributeGroups"
    ],
    "tabelas": [],
    "edges": [],
@@ -5103,9 +5148,11 @@
     "ProductFiscalSection"
    ],
    "export_default": null,
-   "linhas": 103,
+   "linhas": 120,
    "dominio": "components/admin",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useNcmDescription"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -17285,7 +17332,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 517,
+   "usado_por": 518,
    "orfao": false
   },
   {
@@ -17320,7 +17367,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 692,
+   "usado_por": 695,
    "orfao": false
   },
   {
@@ -17472,7 +17519,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 50,
+   "usado_por": 51,
    "orfao": false
   },
   {
@@ -17544,7 +17591,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 150,
+   "usado_por": 152,
    "orfao": false
   },
   {
@@ -17703,7 +17750,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 288,
+   "usado_por": 290,
    "orfao": false
   },
   {
@@ -17731,7 +17778,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 160,
+   "usado_por": 162,
    "orfao": false
   },
   {
@@ -17903,7 +17950,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 152,
+   "usado_por": 154,
    "orfao": false
   },
   {
@@ -18085,7 +18132,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 73,
+   "usado_por": 76,
    "orfao": false
   },
   {
@@ -18139,7 +18186,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 71,
+   "usado_por": 73,
    "orfao": false
   },
   {
@@ -18643,7 +18690,7 @@
     "AdminCadastrosPage"
    ],
    "export_default": "AdminCadastrosPage",
-   "linhas": 248,
+   "linhas": 264,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],

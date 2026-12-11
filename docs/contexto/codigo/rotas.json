@@ -6,7 +6,7 @@
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 81,
-  "lazy": 193
+  "lazy": 194
  },
  "urls": [
   {
@@ -2966,6 +2966,8 @@
     "useAppBootstrap",
     "useApplyClassificationSuggestions",
     "useAriaLive",
+    "useAttributeDefinitions",
+    "useAttributeGroups",
     "useAuditLog",
     "useAuth",
     "useAuthMFA",
@@ -3327,6 +3329,8 @@
     "useAppBootstrap",
     "useApplyClassificationSuggestions",
     "useAriaLive",
+    "useAttributeDefinitions",
+    "useAttributeGroups",
     "useAuditLog",
     "useAuth",
     "useAuthMFA",
@@ -3649,6 +3653,8 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
+    "attribute_definitions",
+    "attribute_groups",
     "business_calendar",
     "cart_templates",
     "catalog_analytics",
@@ -3675,6 +3681,7 @@
     "order_items",
     "orders",
     "print_area_techniques",
+    "product_attributes",
     "product_components",
     "product_group_members",
     "product_groups",
@@ -3761,7 +3768,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 617
+   "arquivos_puxados": 625
   },
   {
    "protegida": true,
@@ -3944,6 +3951,7 @@
     "useMutation",
     "useNavigate",
     "useNavigationType",
+    "useNcmDescription",
     "useNetworkStatus",
     "useNewSupplierForm",
     "useNomesTecnicasPreco",
@@ -4263,6 +4271,7 @@
     "useMockupTechniquesLoad",
     "useMountedRef",
     "useMultipleTechniquePricing",
+    "useNcmDescription",
     "useNetworkStatus",
     "useNewSupplierForm",
     "useNomesTecnicasPreco",
@@ -4483,6 +4492,7 @@
     "check_ai_quota",
     "ensure_default_favorite_list",
     "fn_batch_update_cart_item_sort_order",
+    "fn_get_ncm_description",
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
@@ -4533,7 +4543,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 597
+   "arquivos_puxados": 598
   },
   {
    "protegida": true,
@@ -40321,6 +40331,7 @@
   "AdvancedPriceSearchPage": "src/pages/tools/AdvancedPriceSearchPage.tsx",
   "AppHealthDashboard": "src/components/admin/telemetry/AppHealthDashboard.tsx",
   "AppProviders": "src/components/providers/AppProviders.tsx",
+  "AttributesManager": "src/components/admin/attributes-manager/index.ts",
   "AuditHistory": "src/components/audit/AuditHistory.tsx",
   "AuditSuitePage": "src/components/audit/AuditReport.tsx",
   "Auth": "src/pages/auth/Auth.tsx",
