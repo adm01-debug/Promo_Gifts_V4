@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b7745047324a4f1959c97c18d52e7cf96b87cb7b",
+  "commit": "01b29755111b466aac7067bc886c92d31c087613",
   "branch": "main",
-  "data_commit": "2026-12-11T05:20:02Z",
+  "data_commit": "2026-12-11T05:52:46Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "01b2975",
+    "data": "2026-12-11",
+    "assunto": "Tela \"Status da sincronização\" volta a carregar: metadado de credenciais por view, sem expor segredo — supersede #4594 ("
+   },
+   {
+    "sha": "a483fca",
+    "data": "2026-12-11",
+    "assunto": "fix(e2e): orcamento de jank do Stock mede o scroll, nao o setTimeout (#4915)"
+   },
    {
     "sha": "b774504",
     "data": "2026-12-11",
@@ -121,19 +131,9 @@
     "sha": "2368356",
     "data": "2026-12-10",
     "assunto": "chore(analise-prs): relatorio onda 1b (98 PRs #4616-#4749) (#4866)"
-   },
-   {
-    "sha": "1e41fa4",
-    "data": "2026-12-10",
-    "assunto": "chore(audit): reconfirma 9 branches TOP + 44 A/B/F do inventário de 11/01 contra o estado vivo em 2026-12-10 (#4861)"
-   },
-   {
-    "sha": "9addce5",
-    "data": "2026-12-10",
-    "assunto": "feat(desconto): liga a fila de aprovacao de desconto do gestor em rota propria (#4694)"
    }
   ],
-  "arquivos_mudados_7d": 549,
+  "arquivos_mudados_7d": 553,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -161,18 +161,18 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 102
+    "mudancas": 103
    },
    {
     "pasta": "src/components/inventory",
     "mudancas": 100
    },
    {
-    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
-    "mudancas": 95
+    "pasta": "src/pages/admin",
+    "mudancas": 96
    },
    {
-    "pasta": "src/pages/admin",
+    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto",
     "mudancas": 95
    },
    {
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 102
+    "mudancas": 103
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "package.json",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "package-lock.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 250
+    "commits": 251
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 44
+    "commits": 43
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11933,
+  "arquivos_total": 11935,
   "arquivos_codigo": 5894,
-  "linhas_codigo": 1112639,
+  "linhas_codigo": 1112660,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 673,
   "edge_functions": 112,
   "tabelas": 578,
-  "migrations": 3248,
+  "migrations": 3249,
   "cron_jobs": 128,
   "testes": 2826,
   "workflows": 91,
@@ -844,7 +844,7 @@
   },
   "e2e/routes": {
    "arquivos": 91,
-   "linhas": 4990
+   "linhas": 4995
   },
   "e2e/scripts": {
    "arquivos": 3,
@@ -2008,7 +2008,7 @@
   },
   "src/integrations": {
    "arquivos": 11,
-   "linhas": 66801
+   "linhas": 66817
   },
   "src/lib": {
    "arquivos": 462,
@@ -2366,7 +2366,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 65456
+   "linhas": 65472
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

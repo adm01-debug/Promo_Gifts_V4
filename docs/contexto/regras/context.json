@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b7745047324a4f1959c97c18d52e7cf96b87cb7b",
+  "sha": "01b29755111b466aac7067bc886c92d31c087613",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 05:21 UTC",
-  "files_total": 11865,
-  "code_files": 9622,
-  "code_lines": 1379462
+  "generated_at": "2026-12-11 05:54 UTC",
+  "files_total": 11867,
+  "code_files": 9624,
+  "code_lines": 1379597
  },
  "version": "1.3.2",
- "facts_hash": "d88ad2fc2a63fad7",
+ "facts_hash": "b905b2300c10ee69",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3730,
+   ".sql": 3732,
    ".ts": 3289,
    ".tsx": 2113,
    ".mjs": 471,
@@ -94902,6 +94902,10 @@
    "v_audit_paradoxos_gravacao": {
     "body": "WITH p1 AS ( SELECT 'P1'::text AS codigo_paradoxo, 'Técnica ativa sem faixas de preço'::text AS descricao, t.codigo_tabela, t.nome, t.grupo_tecnica, NULL::text AS produto_sku, NULL::text AS location_code, NULL::text AS detalhe, 'ALTO'::text AS severidade FROM tabela_preco_gravacao_oficial t WHERE t.ativo = true AND NOT EXISTS ( SELECT 1 FROM tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = t.id ) ), p2 AS ( SELECT 'P2'::text, 'Produto ativo sem técnica configurada'::text, NULL::text, NULL::text, NULL::text, p.sku::text, NULL::text, p.name::text, 'MEDIO'::text FROM produ …",
     "src": "supabase/migrations/20260623184007_melhoria_06_v_audit_paradoxos_gravacao_rebuild_v2.sql"
+   },
+   "v_integration_credentials_metadata": {
+    "body": "SELECT ic.id, ic.secret_name, ic.provider, ic.credential_type, ic.description, ic.length, ic.masked_suffix, ic.is_active, ic.expires_at, ic.created_at, ic.updated_at FROM public.integration_credentials ic WHERE public.is_admin_or_above()",
+    "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
    }
   },
   "sources": [
@@ -98143,6 +98147,7 @@
    "supabase/migrations/20261206220000_abridores_para_subcategoria.sql",
    "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql",
    "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
+   "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql",
    "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql",
    "supabase/migrations/20261207200000_notification_queue_lease_state.sql",
    "supabase/migrations/20261208120000_fn_products_by_technique.sql",
@@ -98412,6 +98417,7 @@
    "supabase/rollbacks/20261206185000_rollback.sql",
    "supabase/rollbacks/20261206233000_rollback.sql",
    "supabase/rollbacks/20261206233500_rollback.sql",
+   "supabase/rollbacks/20261207092500_rollback.sql",
    "supabase/rollbacks/20261208120000_rollback.sql",
    "supabase/rollbacks/20261208210000_rollback.sql",
    "supabase/rollbacks/20261209010000_rollback.sql",
@@ -148726,6 +148732,30 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "v_integration_credentials_metadata",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "v_integration_credentials_metadata",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_integration_credentials_metadata",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_quote_assert_personalization_price",
     "objkind": "function",
     "roles": "PUBLIC, anon",
@@ -167707,7 +167737,7 @@
   {
    "module": "e2e",
    "files": 639,
-   "lines": 77345,
+   "lines": 77350,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -169301,7 +169331,6 @@
     "external_connections",
     "frontend_telemetry",
     "generated_mockups",
-    "integration_credentials",
     "ip_access_control",
     "kit_quote_requests",
     "kit_templates",
@@ -169319,6 +169348,7 @@
     "roles",
     "seller_discount_limits",
     "user_roles",
+    "v_integration_credentials_metadata",
     "visual_search_feedback"
    ],
    "exports": [
@@ -170299,8 +170329,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3246,
-   "lines": 258513,
+   "files": 3247,
+   "lines": 258619,
    "tables": [
     "...",
     "admin_audit_log",
@@ -170398,8 +170428,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 243,
-   "lines": 11030,
+   "files": 244,
+   "lines": 11054,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -171612,7 +171642,6 @@
    },
    "integration_credentials": {
     "select": [
-     "src/pages/admin/AdminConexoesStatusPage.tsx",
      "supabase/functions/_shared/credentials.ts",
      "supabase/functions/github-credentials-test/index.ts",
      "supabase/functions/secrets-manager/index.ts",
@@ -173237,6 +173266,11 @@
      "supabase/functions/commemorative-dates/index.ts"
     ]
    },
+   "v_integration_credentials_metadata": {
+    "select": [
+     "src/pages/admin/AdminConexoesStatusPage.tsx"
+    ]
+   },
    "v_products_public": {
     "select": [
      "src/tests/ProductFetch.test.ts",
@@ -174612,6 +174646,11 @@
    ],
    "v_commemorative_dates_with_colors": [
     "is_active"
+   ],
+   "v_integration_credentials_metadata": [
+    "length",
+    "secret_name",
+    "updated_at"
    ],
    "v_products_public": [
     "created_at",
@@ -178647,10 +178686,6 @@
     "column": "website"
    },
    {
-    "table": "integration_credentials",
-    "column": "is_active"
-   },
-   {
     "table": "query_telemetry",
     "column": "cache_hit"
    },
@@ -178669,6 +178704,10 @@
    {
     "table": "tabela_preco_gravacao_oficial_faixa",
     "column": "tabela_preco_gravacao_id"
+   },
+   {
+    "table": "integration_credentials",
+    "column": "is_active"
    },
    {
     "table": "product_images",
@@ -381136,6 +381175,10 @@
    "v_audit_paradoxos_gravacao": {
     "body": "WITH p1 AS ( SELECT 'P1'::text AS codigo_paradoxo, 'Técnica ativa sem faixas de preço'::text AS descricao, t.codigo_tabela, t.nome, t.grupo_tecnica, NULL::text AS produto_sku, NULL::text AS location_code, NULL::text AS detalhe, 'ALTO'::text AS severidade FROM tabela_preco_gravacao_oficial t WHERE t.ativo = true AND NOT EXISTS ( SELECT 1 FROM tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = t.id ) ), p2 AS ( SELECT 'P2'::text, 'Produto ativo sem técnica configurada'::text, NULL::text, NULL::text, NULL::text, p.sku::text, NULL::text, p.name::text, 'MEDIO'::text FROM produ …",
     "src": "supabase/migrations/20260623184007_melhoria_06_v_audit_paradoxos_gravacao_rebuild_v2.sql"
+   },
+   "v_integration_credentials_metadata": {
+    "body": "SELECT ic.id, ic.secret_name, ic.provider, ic.credential_type, ic.description, ic.length, ic.masked_suffix, ic.is_active, ic.expires_at, ic.created_at, ic.updated_at FROM public.integration_credentials ic WHERE public.is_admin_or_above()",
+    "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
    }
   },
   "pagination": [
@@ -442699,6 +442742,30 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "v_integration_credentials_metadata",
+    "objkind": "table",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "v_integration_credentials_metadata",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_integration_credentials_metadata",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_quote_assert_personalization_price",
     "objkind": "function",
     "roles": "PUBLIC, anon",
@@ -449799,11 +449866,6 @@
    },
    {
     "kind": "coluna",
-    "msg": "coluna `is_active` usada no código não existe no schema de `integration_credentials`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
     "msg": "coluna `cache_hit` usada no código não existe no schema de `query_telemetry`",
     "where": []
    },
@@ -449825,6 +449887,11 @@
    {
     "kind": "coluna",
     "msg": "coluna `tabela_preco_gravacao_id` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `is_active` usada no código não existe no schema de `integration_credentials`",
     "where": []
    },
    {
@@ -463677,7 +463744,7 @@
   },
   "e2e/routes/app/stock-table-sticky.spec.ts": {
    "path": "e2e/routes/app/stock-table-sticky.spec.ts",
-   "lines": 217,
+   "lines": 222,
    "is_test": true,
    "env": [
     "STOCK_STICKY_MAX_MS",
@@ -539141,7 +539208,7 @@
      "op": "select"
     },
     {
-     "table": "integration_credentials",
+     "table": "v_integration_credentials_metadata",
      "op": "select"
     }
    ],
@@ -539155,7 +539222,7 @@
      "type",
      "updated_at"
     ],
-    "integration_credentials": [
+    "v_integration_credentials_metadata": [
      "length",
      "secret_name",
      "updated_at"
@@ -579907,6 +579974,10 @@
    "lines": 112,
    "uses_service_role": true
   },
+  "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql": {
+   "path": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql",
+   "lines": 106
+  },
   "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql": {
    "path": "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql",
    "lines": 721,
@@ -581110,6 +581181,10 @@
   "supabase/rollbacks/20261206233500_rollback.sql": {
    "path": "supabase/rollbacks/20261206233500_rollback.sql",
    "lines": 7
+  },
+  "supabase/rollbacks/20261207092500_rollback.sql": {
+   "path": "supabase/rollbacks/20261207092500_rollback.sql",
+   "lines": 24
   },
   "supabase/rollbacks/20261208120000_rollback.sql": {
    "path": "supabase/rollbacks/20261208120000_rollback.sql",
@@ -607427,10 +607502,34 @@
   }
  },
  "git": {
-  "sha": "b7745047324a4f1959c97c18d52e7cf96b87cb7b",
+  "sha": "01b29755111b466aac7067bc886c92d31c087613",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "01b2975",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "Tela \"Status da sincronização\" volta a carregar: metadado de credenciais por view, sem expor segredo — supersede #4594 (#4924)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/integrations/supabase/types.ts",
+     "src/pages/admin/AdminConexoesStatusPage.tsx",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql",
+     "supabase/rollbacks/20261207092500_rollback.sql"
+    ]
+   },
+   {
+    "sha": "a483fca",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): orcamento de jank do Stock mede o scroll, nao o setTimeout (#4915)",
+    "files": [
+     "e2e/routes/app/stock-table-sticky.spec.ts"
+    ]
+   },
    {
     "sha": "b774504",
     "date": "2026-12-11",
@@ -607879,39 +607978,24 @@
      "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
      "src/pages/quotes/quote-view/useQuoteViewData.ts"
     ]
-   },
-   {
-    "sha": "01d84c4",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(storage): personalization-images é bucket privado — secure-upload devolvia link morto (#4856)",
-    "files": [
-     "src/components/admin/ImageUploadButton.tsx",
-     "src/components/kit-builder/PersonalizationConfig.tsx",
-     "src/components/kit-builder/SavedArtworkThumbnail.tsx",
-     "src/components/products/LocationAreaImage.tsx",
-     "src/components/products/ProductPersonalizationRules.tsx",
-     "src/hooks/storage/__tests__/useSignedPersonalizationImageUrl.test.ts",
-     "src/hooks/storage/useSignedPersonalizationImageUrl.ts",
-     "supabase/functions/secure-upload/index.ts",
-     "tests/components/kit-builder/PersonalizationConfig.behavior.test.tsx"
-    ]
-   },
-   {
-    "sha": "25cde39",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)",
-    "files": [
-     ".file-size-baseline.json",
-     "src/components/layout/SidebarReorganized.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    5
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    2
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
     ".security/lint-0029-allowlist.json",
@@ -607930,7 +608014,19 @@
     2
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
+    "src/pages/admin/AdminConexoesStatusPage.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261207092500_rollback.sql",
+    1
+   ],
+   [
+    "e2e/routes/app/stock-table-sticky.spec.ts",
     1
    ],
    [
@@ -607950,10 +608046,6 @@
     1
    ],
    [
-    "src/integrations/supabase/types.ts",
-    1
-   ],
-   [
     ".vercel/project.json",
     1
    ],
@@ -607967,26 +608059,6 @@
    ],
    [
     "supabase/functions/image-proxy/index.ts",
-    1
-   ],
-   [
-    "src/hooks/kit-builder/useKitBuilderTransformers.ts",
-    1
-   ],
-   [
-    "src/lib/kit-builder/types.ts",
-    1
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    1
-   ],
-   [
-    "supabase/migrations/20261210143000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261210144000_policy_products_delete_documenta_drop.sql",
     1
    ]
   ]

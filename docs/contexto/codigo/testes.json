@@ -3980,7 +3980,7 @@
   {
    "arquivo": "e2e/routes/app/stock-table-sticky.spec.ts",
    "tipo": "e2e",
-   "linhas": 217,
+   "linhas": 222,
    "testa": [],
    "casos": 1
   },

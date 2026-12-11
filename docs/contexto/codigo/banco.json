@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3248,
+ "migrations": 3249,
  "seeds": [],
  "avisos": [
   "330 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -196,6 +196,7 @@
   "v_full_scope_grants",
   "v_gravacao_cobertura",
   "v_health_gravacao",
+  "v_integration_credentials_metadata",
   "v_kill_switch_hits_summary",
   "v_kit_completeness_by_supplier",
   "v_kit_component_completeness",
@@ -20926,7 +20927,7 @@
    ],
    "fks": [],
    "criada_em": "20260423145604_f3748654-19e3-4d8c-bc72-bcfeee5df79c.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "_shared",
     "github-credentials-test",

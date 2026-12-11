@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b774504732` · branch `main` · 2026-12-11 05:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01b2975511` · branch `main` · 2026-12-11 05:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -566,12 +566,12 @@
 | coluna | coluna `razao_social` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `title` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `website` usada no código não existe no schema de `companies` |  |
-| coluna | coluna `is_active` usada no código não existe no schema de `integration_credentials` |  |
 | coluna | coluna `cache_hit` usada no código não existe no schema de `query_telemetry` |  |
 | coluna | coluna `prazo_dias` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa` |  |
 | coluna | coluna `quantidade_maxima` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa` |  |
 | coluna | coluna `quantidade_minima` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa` |  |
 | coluna | coluna `tabela_preco_gravacao_id` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `integration_credentials` |  |
 | coluna | coluna `deleted_at` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `format` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `id` usada no código não existe no schema de `product_images` |  |

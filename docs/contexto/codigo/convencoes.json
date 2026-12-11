@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Tela \"Status da sincronização\" volta a carregar: metadado de credenciais por view, sem expor segredo — supersede #4594 (#4924)",
+   "fix(e2e): orcamento de jank do Stock mede o scroll, nao o setTimeout (#4915)",
    "Tela das marcas de gravação no cadastro do produto: corpo cilíndrico, sublimação e parede — supersede #4534 (#4926)",
    "fix(vercel): aponta para a equipe Vercel promo-brindes-2027 (#4792)",
-   "fix(edge): aceita prévias da equipe Vercel promo-brindes-2027 (#4830)",
-   "chore(kit-builder): corrige mojibake nos comentarios dos 2 unicos arquivos afetados (#4927)",
-   "Destrava a `main` vermelha (lint 0029) + resgata 10 rollbacks e 2 migrations órfãs — supersede #4897, #4526, #4533, #4538 (#4907)"
+   "fix(edge): aceita prévias da equipe Vercel promo-brindes-2027 (#4830)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

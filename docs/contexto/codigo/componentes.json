@@ -18562,7 +18562,7 @@
    "hooks_locais": [],
    "tabelas": [
     "external_connections",
-    "integration_credentials"
+    "v_integration_credentials_metadata"
    ],
    "edges": [],
    "usado_por": 2,
