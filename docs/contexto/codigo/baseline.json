@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3d1a2b28e28364e217af12bae973014bcf3aeb1d",
+  "commit": "a57b4b51fb91aa82cd9abef1ae53973e7b8c0596",
   "branch": "main",
-  "data_commit": "2026-12-11T08:19:43Z",
+  "data_commit": "2026-12-11T06:02:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "a57b4b5",
+    "data": "2026-12-11",
+    "assunto": "feat(bi): resgate do trabalho órfão da PR #4721 (#4943)"
+   },
+   {
+    "sha": "c79cfdb",
+    "data": "2026-12-11",
+    "assunto": "docs(migrations-log): recibo E15 — aplicação de 20261207172000 (#4954)"
+   },
    {
     "sha": "3d1a2b2",
     "data": "2026-12-11",
@@ -121,23 +131,13 @@
     "sha": "b71e261",
     "data": "2026-12-10",
     "assunto": "chore: remove recibo pendente duplicado de 20261205160000 (#4868)"
-   },
-   {
-    "sha": "9ba61b8",
-    "data": "2026-12-10",
-    "assunto": "chore(analise-branches): cobertura completa das 353 branches restantes (#4872)"
-   },
-   {
-    "sha": "e80ec14",
-    "data": "2026-12-10",
-    "assunto": "fix(security): documenta fn_category_print_template_category na allowlist 0029 (#4867)"
    }
   ],
-  "arquivos_mudados_7d": 554,
+  "arquivos_mudados_7d": 562,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 413
+    "mudancas": 416
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 104
+    "mudancas": 105
    },
    {
     "pasta": "src/components/inventory",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 104
+    "mudancas": 105
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
@@ -220,10 +220,6 @@
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/README.md",
     "mudancas": 9
-   },
-   {
-    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
-    "mudancas": 8
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -247,6 +243,10 @@
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "docs/estado/12_PLANEJADO_E_SUGERIDO.md",
     "mudancas": 7
    },
    {
@@ -294,18 +294,18 @@
     "mudancas": 4
    },
    {
-    "arquivo": "docs/estado/07_EDGE_FUNCTIONS.md",
+    "arquivo": "scripts/check-quote-rpc-canonical-readiness.mjs",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 251
+    "commits": 250
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 43
+    "commits": 44
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11940,
-  "arquivos_codigo": 5897,
-  "linhas_codigo": 1113540,
+  "arquivos_total": 11947,
+  "arquivos_codigo": 5904,
+  "linhas_codigo": 1114419,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 80,
   "modulos": 176,
-  "componentes": 1328,
-  "hooks": 674,
+  "componentes": 1329,
+  "hooks": 675,
   "edge_functions": 112,
   "tabelas": 578,
   "migrations": 3250,
   "cron_jobs": 128,
-  "testes": 2827,
+  "testes": 2831,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1705
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1554,
-   "linhas": 301741
+   "arquivos": 1557,
+   "linhas": 302309
   },
   "src/config": {
    "arquivos": 1,
@@ -2003,16 +2003,16 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 559,
-   "linhas": 99854
+   "arquivos": 561,
+   "linhas": 100009
   },
   "src/integrations": {
    "arquivos": 11,
    "linhas": 66817
   },
   "src/lib": {
-   "arquivos": 462,
-   "linhas": 72106
+   "arquivos": 464,
+   "linhas": 72262
   },
   "src/logic": {
    "arquivos": 4,

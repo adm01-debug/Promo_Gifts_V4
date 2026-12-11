@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1328,
+ "total": 1329,
  "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -6239,9 +6239,25 @@
     "LiveSurfacesSection"
    ],
    "export_default": null,
-   "linhas": 94,
+   "linhas": 107,
    "dominio": "components/admin",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/telemetry/NavigationPatternsCard.tsx",
+   "exports": [
+    "NavigationPatternsCard"
+   ],
+   "export_default": null,
+   "linhas": 183,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useNavigationPatterns"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -9620,17 +9636,12 @@
     "ConversionFunnel"
    ],
    "export_default": null,
-   "linhas": 211,
+   "linhas": 301,
    "dominio": "components/intelligence",
    "hooks_locais": [
     "useAuth"
    ],
-   "tabelas": [
-    "orders",
-    "product_views",
-    "quotes",
-    "search_analytics"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 2,
    "orfao": false
@@ -17154,7 +17165,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 510,
+   "usado_por": 512,
    "orfao": false
   },
   {
@@ -17189,7 +17200,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 684,
+   "usado_por": 686,
    "orfao": false
   },
   {
@@ -17223,7 +17234,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 379,
+   "usado_por": 380,
    "orfao": false
   },
   {
@@ -17880,7 +17891,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 212,
+   "usado_por": 213,
    "orfao": false
   },
   {

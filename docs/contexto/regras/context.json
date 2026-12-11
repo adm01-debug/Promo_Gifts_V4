@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3d1a2b28e28364e217af12bae973014bcf3aeb1d",
+  "sha": "a57b4b51fb91aa82cd9abef1ae53973e7b8c0596",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 08:21 UTC",
-  "files_total": 11872,
-  "code_files": 9629,
-  "code_lines": 1380534
+  "generated_at": "2026-12-11 09:03 UTC",
+  "files_total": 11879,
+  "code_files": 9636,
+  "code_lines": 1381413
  },
  "version": "1.3.2",
- "facts_hash": "62550fcb168f5d96",
+ "facts_hash": "21ba2a8d53af8c84",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3734,
-   ".ts": 3290,
-   ".tsx": 2115,
+   ".ts": 3294,
+   ".tsx": 2118,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -158700,7 +158700,6 @@
      "product_views",
      "profiles",
      "quote_items",
-     "quotes",
      "search_analytics",
      "seller_cart_items",
      "seller_carts",
@@ -158717,6 +158716,7 @@
     ],
     "rpc_transitive": [
      "fn_batch_update_cart_item_sort_order",
+     "fn_get_conversion_funnel",
      "fn_get_repressed_demand",
      "fn_get_similar_products",
      "fn_my_rpc",
@@ -158724,7 +158724,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 156
+    "deps_count": 157
    }
   ],
   "edge_functions": [
@@ -163599,7 +163599,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1834,
+  "components_count": 1837,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -165308,6 +165308,10 @@
    {
     "name": "useMedallionHealth",
     "file": "src/hooks/admin/useMedallionHealth.ts"
+   },
+   {
+    "name": "useNavigationPatterns",
+    "file": "src/hooks/admin/useNavigationPatterns.ts"
    },
    {
     "name": "useOpsInfraTelemetry",
@@ -168500,8 +168504,8 @@
   },
   {
    "module": "src/components",
-   "files": 1554,
-   "lines": 301740,
+   "files": 1557,
+   "lines": 302308,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -168864,8 +168868,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 559,
-   "lines": 99854,
+   "files": 561,
+   "lines": 100009,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -168978,6 +168982,7 @@
     "useIntelligenceBadgeSettings.ts: IntelligenceBadgeSettings, DEFAULT_INTELLIGENCE_BADGE_SETTINGS, useIntelligenceBadgeSettingsValue, useIntelligenceBadgeSettings",
     "useKillSwitchObservability.ts: SwitchState, SwitchHitSummary, KillSwitchObservabilityData, useKillSwitchObservability",
     "useMedallionHealth.ts: MedallionHealth, useMedallionHealth",
+    "useNavigationPatterns.ts: NAVIGATION_PATTERNS_QUERY_KEY, NAVIGATION_PATTERNS_PERIODS, NavigationPatternsPeriod, NAVIGATION_LOW_EVENTS_THRESHOLD, NavigationSourceRow, NavigationButtonRow",
     "useOpsInfraTelemetry.ts: useOpsInfraTelemetry",
     "useProductDimensionGaps.ts: DimensionCoverage, DimensionGapRow, camposFaltando, useDimensionCoverage, useProductsMissingDimensions",
     "useProductVisualSearch.ts: MAX_BASE64_CHARS, MatchType, VisualMatch, VisualSearchResult, MATCH_LABELS, mensagemDeErro",
@@ -168990,8 +168995,7 @@
     "useClientBrandSignals.ts: COLUNAS_DE_COR_DA_MARCA, SinaisDaMarcaDoCliente, UseClientBrandSignalsResult, extrairHexesDaMarca, hexesDaMarcaDaEmpresa, useClientBrandSignals",
     "useSalesAssistantCandidates.ts: RPC_DE_CANDIDATOS, ErroDeRpcNaoAplicada, LIMITE_DE_CANDIDATOS, SCORE_MINIMO, MAXIMO_POR_CATEGORIA, ArgsDaRpcDeCandidatos",
     "use2FA.ts: use2FA",
-    "useAccessSecurity.ts: IpWhitelistEntry, CountryWhitelistEntry, AccessBlockedLog, AccessSecuritySettings, useAccessSecurity",
-    "useAuthHydrationMetrics.ts: HydrationSample, HydrationMetrics, UseAuthHydrationMetricsResult, useAuthHydrationMetrics"
+    "useAccessSecurity.ts: IpWhitelistEntry, CountryWhitelistEntry, AccessBlockedLog, AccessSecuritySettings, useAccessSecurity"
    ],
    "docs": [
     "useFutureStockPreference.ts: useFutureStockPreference Persiste a preferência do usuário para o toggle \"Estoque Futuro\" (ligado/desligado + janela de 7/15/30 dias) em localStorage. SSOT do storage key e dos valores válidos para a janela. Defensivo contra SSR, JSON inválido e janelas fora do conjunto permitido.",
@@ -169089,6 +169093,7 @@
     "src/hooks/admin/useIntelligenceBadgeSettings.ts",
     "src/hooks/admin/useKillSwitchObservability.ts",
     "src/hooks/admin/useMedallionHealth.ts",
+    "src/hooks/admin/useNavigationPatterns.ts",
     "src/hooks/admin/useOpsInfraTelemetry.ts",
     "src/hooks/admin/useProductDimensionGaps.ts",
     "src/hooks/admin/useProductVisualSearch.ts",
@@ -169101,6 +169106,7 @@
     "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
     "src/hooks/admin/__tests__/useGeoBlocking.test.ts",
     "src/hooks/admin/__tests__/useIntelligenceBadgeSettings.fuzz.test.ts",
+    "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
     "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
     "src/hooks/admin/__tests__/useProductVisualSearch.test.ts",
     "src/hooks/assistant/useClientBrandSignals.ts",
@@ -169113,9 +169119,7 @@
     "src/hooks/auth/useAuthHydrationMetrics.ts",
     "src/hooks/auth/useAuthMFA.ts",
     "src/hooks/auth/useLoginAttempts.ts",
-    "src/hooks/auth/usePasswordBreachCheck.tsx",
-    "src/hooks/auth/usePasswordResetRequests.ts",
-    "src/hooks/auth/useProfileRoles.ts"
+    "src/hooks/auth/usePasswordBreachCheck.tsx"
    ]
   },
   {
@@ -169168,8 +169172,8 @@
   },
   {
    "module": "src/lib",
-   "files": 463,
-   "lines": 72116,
+   "files": 465,
+   "lines": 72272,
    "tables": [
     "...",
     "categories",
@@ -172085,7 +172089,6 @@
      "recovery/src-legacy/src/hooks/useSalesHistory.ts",
      "recovery/src-legacy/src/hooks/useSalesHistoryMacro.ts",
      "src/components/dashboard/MyClientsWidget.tsx",
-     "src/components/intelligence/ConversionFunnel.tsx",
      "src/hooks/intelligence/useCommercialIntelligence.helpers.ts",
      "src/hooks/intelligence/useSalesHistoryMacro.ts",
      "src/services/orderService.ts",
@@ -172420,7 +172423,6 @@
      "recovery/src-legacy/src/hooks/useProductInsights.ts",
      "recovery/src-legacy/src/hooks/useProductRecommendations.ts",
      "recovery/src-legacy/src/pages/ProductDetail.tsx",
-     "src/components/intelligence/ConversionFunnel.tsx",
      "src/components/intelligence/TopCategoriesCard.tsx",
      "src/components/intelligence/TrendsHeatmap.tsx",
      "src/hooks/products/useProductRecommendations.ts",
@@ -172678,7 +172680,6 @@
      "src/components/dashboard/MyClientsWidget.tsx",
      "src/components/dashboard/MyRecentQuotesWidget.tsx",
      "src/components/expert/chat/useExpertChat.ts",
-     "src/components/intelligence/ConversionFunnel.tsx",
      "src/components/quotes/MarginInsightBadge.tsx",
      "src/components/quotes/QuoteVersionCompare.tsx",
      "src/hooks/intelligence/useCommercialIntelligence.helpers.ts",
@@ -172878,7 +172879,6 @@
    },
    "search_analytics": {
     "select": [
-     "src/components/intelligence/ConversionFunnel.tsx",
      "src/components/intelligence/HotSearchesCard.tsx",
      "src/components/intelligence/TrendsHeatmap.tsx",
      "supabase/functions/trends-insights/index.ts"
@@ -174300,7 +174300,6 @@
    ],
    "product_views": [
     "created_at",
-    "id",
     "product_id",
     "product_name",
     "product_sku",
@@ -174556,7 +174555,6 @@
    ],
    "search_analytics": [
     "created_at",
-    "id",
     "results_count",
     "search_term"
    ],
@@ -176568,11 +176566,17 @@
    "fn_get_color_swatches_batch": [
     "src/hooks/useProductColorSwatch.ts"
    ],
+   "fn_get_conversion_funnel": [
+    "src/components/intelligence/ConversionFunnel.tsx"
+   ],
    "fn_get_discontinued_products": [
     "src/hooks/products/useDiscontinuedProducts.ts"
    ],
    "fn_get_discontinued_stats": [
     "src/hooks/products/useDiscontinuedProducts.ts"
+   ],
+   "fn_get_navigation_patterns": [
+    "src/hooks/admin/useNavigationPatterns.ts"
    ],
    "fn_get_product_ai_context": [
     "supabase/functions/word-magic/index.ts"
@@ -181885,6 +181889,16 @@
     "values": "'admin_audit_log', 'ai_usage_logs', 'ai_usage_quotas', 'bot_detection_log', 'external_connections_sync_log', 'integration_credentials', 'inbound_webhook_endpoints', 'inbound_webhook_events', 'ip_access_control',"
    },
    {
+    "file": "src/hooks/admin/useNavigationPatterns.ts",
+    "name": "NAVIGATION_PATTERNS_QUERY_KEY",
+    "values": "'navigation-patterns'"
+   },
+   {
+    "file": "src/hooks/admin/useNavigationPatterns.ts",
+    "name": "NAVIGATION_PATTERNS_PERIODS",
+    "values": "7, 30, 90"
+   },
+   {
     "file": "src/hooks/admin/useProductVisualSearch.ts",
     "name": "MatchType",
     "values": "exact_hash | keyword | visual_similar"
@@ -182363,6 +182377,11 @@
     "file": "src/lib/freight/types.ts",
     "name": "FreightPlanStatus",
     "values": "dados_insuficientes | nao_cabe | ok"
+   },
+   {
+    "file": "src/lib/intelligence/conversion-funnel.ts",
+    "name": "FunnelStageKey",
+    "values": "orders | quotes | searches | views"
    },
    {
     "file": "src/lib/intelligence/degradation.ts",
@@ -187020,6 +187039,14 @@
     "msg": "Não foi possível salvar as badges"
    },
    {
+    "file": "src/hooks/admin/useNavigationPatterns.ts",
+    "msg": "A consulta dos padrões de navegação não pôde ser concluída."
+   },
+   {
+    "file": "src/hooks/admin/useNavigationPatterns.ts",
+    "msg": "Resposta inválida dos padrões de navegação."
+   },
+   {
     "file": "src/hooks/admin/useProductVisualSearch.ts",
     "msg": "Imagem grande demais (limite ~7 MB). Use uma foto menor."
    },
@@ -188286,6 +188313,18 @@
    {
     "file": "src/lib/external-db/rpc-native.ts",
     "msg": "rpc-native: "
+   },
+   {
+    "file": "src/lib/intelligence/conversion-funnel.ts",
+    "msg": "A consulta do funil de conversão não pôde ser concluída."
+   },
+   {
+    "file": "src/lib/intelligence/conversion-funnel.ts",
+    "msg": "Resposta do funil de conversão sem etapas."
+   },
+   {
+    "file": "src/lib/intelligence/conversion-funnel.ts",
+    "msg": "Resposta inválida do funil de conversão."
    },
    {
     "file": "src/lib/kit-builder/persistence.ts",
@@ -220218,6 +220257,11 @@
     "file": "src/hooks/admin/useKillSwitchObservability.ts",
     "name": "REFRESH_INTERVAL_MS",
     "value": "30"
+   },
+   {
+    "file": "src/hooks/admin/useNavigationPatterns.ts",
+    "name": "NAVIGATION_LOW_EVENTS_THRESHOLD",
+    "value": "100"
    },
    {
     "file": "src/hooks/admin/useProductVisualSearch.ts",
@@ -255361,6 +255405,38 @@
     "name": "exibe "
    },
    {
+    "file": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "name": "NavigationPatternsCard"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "name": "mostra o skeleton enquanto carrega"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "name": "chama fn_get_navigation_patterns com 30 dias e troca o período"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "name": "renderiza origens, botões e saídas de produto/orçamento"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "name": "avisa da instrumentação limitada quando há poucos eventos, sem esconder os dados"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "name": "mostra vazio (sem tabelas) quando total_events é 0"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "name": "mostra erro quando a RPC falha"
+   },
+   {
+    "file": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "name": "trata o retorno { error } da função como erro"
+   },
+   {
     "file": "src/components/admin/telemetry/__tests__/PlatformFailureSurfaces.test.tsx",
     "name": "painéis de falha de plataforma"
    },
@@ -257247,6 +257323,50 @@
    {
     "file": "src/components/goals/__tests__/SalesGoalsCard.test.tsx",
     "name": "destaca a meta como atingida quando a regra de negocio e satisfeita"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "ConversionFunnel"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "mostra o skeleton enquanto a RPC não responde"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "gestor/admin chama a RPC sem p_user_id (equipe inteira)"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "vendedor chama a RPC com o próprio id"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "não chama a RPC antes dos papéis carregarem"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "mostra contagens, crescimento e taxa por etapa vindos do banco"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "não mostra badge de crescimento quando o período anterior é 0 (growth_pct nulo)"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "mostra estado de erro quando a RPC falha"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "trata o retorno { error } da própria função como erro, não como zeros"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "mostra vazio quando todas as etapas são 0"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "name": "modo demo não chama a RPC"
    },
    {
     "file": "src/components/intelligence/__tests__/MarketIntelligenceChart.test.tsx",
@@ -268973,6 +269093,26 @@
     "name": "save() com payload inválido grava versão sanitizada (não-finito → default)"
    },
    {
+    "file": "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+    "name": "parseNavigationPatterns"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+    "name": "converte o jsonb da RPC no modelo do painel"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+    "name": "jsonb_agg sem linhas (null) e contagens nulas viram lista vazia e zero"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+    "name": "descarta linhas sem caminho/botão"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+    "name": "lança com { error } ou payload inválido"
+   },
+   {
     "file": "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
     "name": "camposFaltando"
    },
@@ -280311,6 +280451,34 @@
    {
     "file": "src/lib/freight/__tests__/validateConfig.test.ts",
     "name": "linha nula e linha sem row são citadas pela posição"
+   },
+   {
+    "file": "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    "name": "parseConversionFunnel"
+   },
+   {
+    "file": "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    "name": "mapeia as 4 etapas pelo número do passo, mesmo fora de ordem"
+   },
+   {
+    "file": "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    "name": "aceita números vindos como string (jsonb numeric)"
+   },
+   {
+    "file": "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    "name": "lança quando a função devolveu { error }"
+   },
+   {
+    "file": "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    "name": "lança com payload vazio, nulo ou sem etapas"
+   },
+   {
+    "file": "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    "name": "buildDemoFunnel"
+   },
+   {
+    "file": "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    "name": "calcula a taxa sobre a etapa anterior e evita divisão por zero"
    },
    {
     "file": "src/lib/intelligence/__tests__/degradation.test.ts",
@@ -489274,7 +489442,7 @@
   },
   "src/components/admin/telemetry/LiveSurfacesSection.tsx": {
    "path": "src/components/admin/telemetry/LiveSurfacesSection.tsx",
-   "lines": 94,
+   "lines": 107,
    "exports": [
     "function LiveSurfacesSection"
    ],
@@ -489282,6 +489450,14 @@
     "`AdminTelemetriaPage.tsx` já está acima do limite de 500 linhas do",
     "`check-file-size-baseline` e não pode crescer: montar os dois cards novos de"
    ]
+  },
+  "src/components/admin/telemetry/NavigationPatternsCard.tsx": {
+   "path": "src/components/admin/telemetry/NavigationPatternsCard.tsx",
+   "lines": 183,
+   "exports": [
+    "function NavigationPatternsCard"
+   ],
+   "doc": "Padrões de navegação do app (/admin/telemetria). Fonte: RPC `fn_get_navigation_patterns` sobre `navigation_analytics` — telas de origem mais comuns, botões mais clicados e saídas das páginas de produto e da criação de orçamento. Hoje só os botões \"Início\" e \"Teletransporte\" gravam evento (useNavigat …"
   },
   "src/components/admin/telemetry/OptimizationMetricsCards.tsx": {
    "path": "src/components/admin/telemetry/OptimizationMetricsCards.tsx",
@@ -489459,6 +489635,21 @@
     "BridgeCallDetailDrawer",
     "exibe o badge ",
     "exibe "
+   ]
+  },
+  "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx": {
+   "path": "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+   "lines": 112,
+   "is_test": true,
+   "tests": [
+    "NavigationPatternsCard",
+    "mostra o skeleton enquanto carrega",
+    "chama fn_get_navigation_patterns com 30 dias e troca o período",
+    "renderiza origens, botões e saídas de produto/orçamento",
+    "avisa da instrumentação limitada quando há poucos eventos, sem esconder os dados",
+    "mostra vazio (sem tabelas) quando total_events é 0",
+    "mostra erro quando a RPC falha",
+    "trata o retorno { error } da função como erro"
    ]
   },
   "src/components/admin/telemetry/__tests__/PlatformFailureSurfaces.test.tsx": {
@@ -494204,47 +494395,13 @@
   },
   "src/components/intelligence/ConversionFunnel.tsx": {
    "path": "src/components/intelligence/ConversionFunnel.tsx",
-   "lines": 211,
+   "lines": 301,
    "exports": [
     "function ConversionFunnel"
    ],
-   "tables": [
-    {
-     "table": "search_analytics",
-     "op": "select"
-    },
-    {
-     "table": "product_views",
-     "op": "select"
-    },
-    {
-     "table": "quotes",
-     "op": "select"
-    },
-    {
-     "table": "orders",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "search_analytics": [
-     "created_at",
-     "id"
-    ],
-    "product_views": [
-     "created_at",
-     "id"
-    ],
-    "quotes": [
-     "created_at",
-     "id"
-    ],
-    "orders": [
-     "created_at",
-     "id"
-    ]
-   },
-   "doc": "ConversionFunnel — Funil visual Search → View → Quote → Order. Mostra drop-off entre cada estágio."
+   "rpc": [
+    "fn_get_conversion_funnel"
+   ]
   },
   "src/components/intelligence/GoldSyncBadge.tsx": {
    "path": "src/components/intelligence/GoldSyncBadge.tsx",
@@ -494671,6 +494828,24 @@
    "lines": 218,
    "exports": [
     "function ZeroResultSubstitutes"
+   ]
+  },
+  "src/components/intelligence/__tests__/ConversionFunnel.test.tsx": {
+   "path": "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+   "lines": 170,
+   "is_test": true,
+   "tests": [
+    "ConversionFunnel",
+    "mostra o skeleton enquanto a RPC não responde",
+    "gestor/admin chama a RPC sem p_user_id (equipe inteira)",
+    "vendedor chama a RPC com o próprio id",
+    "não chama a RPC antes dos papéis carregarem",
+    "mostra contagens, crescimento e taxa por etapa vindos do banco",
+    "não mostra badge de crescimento quando o período anterior é 0 (growth_pct nulo)",
+    "mostra estado de erro quando a RPC falha",
+    "trata o retorno { error } da própria função como erro, não como zeros",
+    "mostra vazio quando todas as etapas são 0",
+    "modo demo não chama a RPC"
    ]
   },
   "src/components/intelligence/__tests__/MarketIntelligenceChart.test.tsx": {
@@ -511331,6 +511506,47 @@
     "useMedallionHealth"
    ]
   },
+  "src/hooks/admin/useNavigationPatterns.ts": {
+   "path": "src/hooks/admin/useNavigationPatterns.ts",
+   "lines": 96,
+   "exports": [
+    "const NAVIGATION_PATTERNS_QUERY_KEY",
+    "const NAVIGATION_PATTERNS_PERIODS",
+    "type NavigationPatternsPeriod",
+    "const NAVIGATION_LOW_EVENTS_THRESHOLD",
+    "interface NavigationSourceRow",
+    "interface NavigationButtonRow",
+    "interface NavigationPatterns",
+    "function parseNavigationPatterns",
+    "function useNavigationPatterns"
+   ],
+   "rpc": [
+    "fn_get_navigation_patterns"
+   ],
+   "errors": [
+    "A consulta dos padrões de navegação não pôde ser concluída.",
+    "Resposta inválida dos padrões de navegação."
+   ],
+   "enums": [
+    {
+     "name": "NAVIGATION_PATTERNS_QUERY_KEY",
+     "values": "'navigation-patterns'"
+    },
+    {
+     "name": "NAVIGATION_PATTERNS_PERIODS",
+     "values": "7, 30, 90"
+    }
+   ],
+   "params": [
+    {
+     "name": "NAVIGATION_LOW_EVENTS_THRESHOLD",
+     "value": "100"
+    }
+   ],
+   "hooks": [
+    "useNavigationPatterns"
+   ]
+  },
   "src/hooks/admin/useOpsInfraTelemetry.ts": {
    "path": "src/hooks/admin/useOpsInfraTelemetry.ts",
    "lines": 31,
@@ -511711,6 +511927,18 @@
     "useIntelligenceBadgeSettings — fuzz na sanitização",
     "100 fuzz aleatórios — nunca produz min ≤ 0 nem não-finito",
     "save() com payload inválido grava versão sanitizada (não-finito → default)"
+   ]
+  },
+  "src/hooks/admin/__tests__/useNavigationPatterns.test.ts": {
+   "path": "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+   "lines": 59,
+   "is_test": true,
+   "tests": [
+    "parseNavigationPatterns",
+    "converte o jsonb da RPC no modelo do painel",
+    "jsonb_agg sem linhas (null) e contagens nulas viram lista vazia e zero",
+    "descarta linhas sem caminho/botão",
+    "lança com { error } ou payload inválido"
    ]
   },
   "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts": {
@@ -533278,6 +533506,29 @@
    ],
    "doc": "Produtos reais de `doufsxqlfjyuvxuezpln` (produção), lidos por `execute_sql` em 2026-11-19. Cobrem os dois caminhos de `resolveItemDimensions` e os dois motivos de bloqueio. Não são inventados de propósito: a heurística precisa falhar nos dados que existem, não nos que seriam convenientes. Cada fixt …"
   },
+  "src/lib/intelligence/conversion-funnel.ts": {
+   "path": "src/lib/intelligence/conversion-funnel.ts",
+   "lines": 106,
+   "exports": [
+    "type FunnelStageKey",
+    "interface FunnelStageData",
+    "interface ConversionFunnelData",
+    "function parseConversionFunnel",
+    "function buildDemoFunnel"
+   ],
+   "errors": [
+    "A consulta do funil de conversão não pôde ser concluída.",
+    "Resposta do funil de conversão sem etapas.",
+    "Resposta inválida do funil de conversão."
+   ],
+   "enums": [
+    {
+     "name": "FunnelStageKey",
+     "values": "orders | quotes | searches | views"
+    }
+   ],
+   "doc": "Leitura do jsonb de `fn_get_conversion_funnel` (Tendências → Funil de Conversão). A RPC não lança exceção: devolve `{ error, funnel: [] }` quando falha. Aqui o retorno vira um modelo tipado de 4 etapas e o `{ error }` vira exceção, para o card mostrar o estado de erro em vez de \"0 buscas, 0 pedidos\" …"
+  },
   "src/lib/intelligence/degradation.ts": {
    "path": "src/lib/intelligence/degradation.ts",
    "lines": 100,
@@ -533358,6 +533609,20 @@
    ],
    "rule_comments": [
     "- cooldown por chave (`scope|reason`): no máximo 1 evento por janela;"
+   ]
+  },
+  "src/lib/intelligence/__tests__/conversion-funnel.test.ts": {
+   "path": "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+   "lines": 50,
+   "is_test": true,
+   "tests": [
+    "parseConversionFunnel",
+    "mapeia as 4 etapas pelo número do passo, mesmo fora de ordem",
+    "aceita números vindos como string (jsonb numeric)",
+    "lança quando a função devolveu { error }",
+    "lança com payload vazio, nulo ou sem etapas",
+    "buildDemoFunnel",
+    "calcula a taxa sobre a etapa anterior e evita divisão por zero"
    ]
   },
   "src/lib/intelligence/__tests__/degradation.test.ts": {
@@ -607925,10 +608190,37 @@
   }
  },
  "git": {
-  "sha": "3d1a2b28e28364e217af12bae973014bcf3aeb1d",
+  "sha": "a57b4b51fb91aa82cd9abef1ae53973e7b8c0596",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "a57b4b5",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(bi): resgate do trabalho órfão da PR #4721 (#4943)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/components/admin/telemetry/LiveSurfacesSection.tsx",
+     "src/components/admin/telemetry/NavigationPatternsCard.tsx",
+     "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+     "src/components/intelligence/ConversionFunnel.tsx",
+     "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+     "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+     "src/hooks/admin/useNavigationPatterns.ts",
+     "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+     "src/lib/intelligence/conversion-funnel.ts"
+    ]
+   },
+   {
+    "sha": "c79cfdb",
+    "date": "2026-12-11",
+    "author": "github-actions[bot]",
+    "subject": "docs(migrations-log): recibo E15 — aplicação de 20261207172000 (#4954)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "3d1a2b2",
     "date": "2026-12-11",
@@ -608378,42 +608670,16 @@
      "analise-prs/dossies/pr-4749.md",
      "analise-prs/progresso-onda1b.json"
     ]
-   },
-   {
-    "sha": "1e41fa4",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(audit): reconfirma 9 branches TOP + 44 A/B/F do inventário de 11/01 contra o estado vivo em 2026-12-10 (#4861)",
-    "files": [
-     "analise-branches/RELATORIO_BRANCHES-261210.md",
-     "analise-branches/dossies/chore-migrations-sync-log-261019-1600-261210.md",
-     "analise-branches/dossies/devin-probe-e184-legacy-refs-261210.md",
-     "analise-branches/dossies/fix-audit-acl-regrole-261024-1635-261210.md",
-     "analise-branches/dossies/fix-contract-mag-reader-261019-2110-261210.md",
-     "analise-branches/dossies/fix-gitleaks-gate-261019-1800-261210.md",
-     "analise-branches/dossies/fix-rollback-261019-1637-261210.md",
-     "analise-branches/dossies/fix-sync-log-ci-261019-1730-261210.md",
-     "analise-branches/dossies/gifted-dijkstra-uojt52-261210.md",
-     "analise-branches/dossies/security-brechas-e30-e40-e18-2026-10-22-261210.md",
-     "analise-branches/progresso-261210.json"
-    ]
-   },
-   {
-    "sha": "9addce5",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "feat(desconto): liga a fila de aprovacao de desconto do gestor em rota propria (#4694)",
-    "files": []
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    8
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    3
+    4
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -608444,47 +608710,47 @@
     2
    ],
    [
+    "src/components/admin/telemetry/LiveSurfacesSection.tsx",
+    1
+   ],
+   [
+    "src/components/admin/telemetry/NavigationPatternsCard.tsx",
+    1
+   ],
+   [
+    "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    1
+   ],
+   [
+    "src/components/intelligence/ConversionFunnel.tsx",
+    1
+   ],
+   [
+    "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+    1
+   ],
+   [
+    "src/hooks/admin/useNavigationPatterns.ts",
+    1
+   ],
+   [
+    "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    1
+   ],
+   [
+    "src/lib/intelligence/conversion-funnel.ts",
+    1
+   ],
+   [
     "src/components/engraving/EngravingCoveragePanel.tsx",
     1
    ],
    [
     "src/components/engraving/__tests__/EngravingCoveragePanel.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/gravacao/useEngravingCoverage.ts",
-    1
-   ],
-   [
-    "src/pages/admin/OwnershipAuditAdminPage.tsx",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261207172000_rollback.sql",
-    1
-   ],
-   [
-    "src/pages/admin/AdminConexoesStatusPage.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261207092500_rollback.sql",
-    1
-   ],
-   [
-    "e2e/routes/app/stock-table-sticky.spec.ts",
-    1
-   ],
-   [
-    "src/components/admin/products/ProductFormStepContent.tsx",
-    1
-   ],
-   [
-    "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx",
     1
    ]
   ]

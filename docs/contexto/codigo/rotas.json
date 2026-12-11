@@ -6,7 +6,7 @@
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 80,
-  "lazy": 189
+  "lazy": 190
  },
  "urls": [
   {
@@ -9112,6 +9112,7 @@
     "useHighLimitTelemetry",
     "useId",
     "useMemo",
+    "useNavigationPatterns",
     "useOptimizationMetrics",
     "useOptimizationQueue",
     "useOverlayInteractivity",
@@ -9137,6 +9138,7 @@
     "useDevGate",
     "useErrorCounters",
     "useHighLimitTelemetry",
+    "useNavigationPatterns",
     "useOptimizationMetrics",
     "useOptimizationQueue",
     "useOverlayInteractivity",
@@ -9162,6 +9164,7 @@
     "claim_next_optimization",
     "complete_optimization",
     "enqueue_optimization",
+    "fn_get_navigation_patterns",
     "get_app_health_summary",
     "get_platform_failure_metrics",
     "get_profile_and_roles",
@@ -9178,11 +9181,12 @@
     "alert",
     "alertdialog",
     "dialog",
+    "group",
     "listbox",
     "menu",
     "region"
    ],
-   "arquivos_puxados": 103
+   "arquivos_puxados": 106
   },
   {
    "protegida": true,
@@ -38954,6 +38958,7 @@
     "check_ai_quota",
     "ensure_default_favorite_list",
     "fn_batch_update_cart_item_sort_order",
+    "fn_get_conversion_funnel",
     "fn_get_repressed_demand",
     "fn_get_similar_products",
     "fn_should_apply_kill_switch",
@@ -39001,7 +39006,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 458
+   "arquivos_puxados": 459
   },
   {
    "protegida": false,
@@ -40204,6 +40209,7 @@
   "MockupLayoutButtons": "src/components/mockup/approval/MockupLayoutButtons.tsx",
   "MockupResultCard": "src/components/mockup/MockupResultCard.tsx",
   "MockupWizard": "src/components/mockup/MockupWizard.tsx",
+  "NavigationPatternsCard": "src/components/admin/telemetry/NavigationPatternsCard.tsx",
   "NotFound": "src/pages/NotFound.tsx",
   "NoveltiesPage": "src/pages/products/NoveltiesPage.tsx",
   "ObservabilityDashboardPage": "src/pages/admin/ObservabilityDashboard.tsx",

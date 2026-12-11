@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 674,
+ "total": 675,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -7094,6 +7094,28 @@
     "src/components/system/MedallionPipelineCard.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useNavigationPatterns.ts",
+   "hooks_exportados": [
+    "useNavigationPatterns"
+   ],
+   "linhas": 96,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "fn_get_navigation_patterns"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/telemetry/NavigationPatternsCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/admin/useOpsInfraTelemetry.ts",

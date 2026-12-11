@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3d1a2b28e2` · branch `main` · 2026-12-11 08:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a57b4b51fb` · branch `main` · 2026-12-11 09:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1983,6 +1983,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AuditEntityType | categories \| color_variations \| companies \| company_contacts \| material_types \| order_items \| orders \| product_images \| product_variants \| product_videos \| products \| quote_items \| quotes \| suppliers | `src/hooks/admin/useAuditLog.ts` |
 | CRM_SELLER_LINKS_QUERY_KEY | 'admin-crm-seller-links' | `src/hooks/admin/useCrmSellerLinks.ts` |
 | DEV_EXPECTED_TABLES | 'admin_audit_log', 'ai_usage_logs', 'ai_usage_quotas', 'bot_detection_log', 'external_connections_sync_log', 'integration_credentials', 'inbound_webhook_endpoints', 'inbound_webhook_events', 'ip_access_control', | `src/hooks/admin/useDevAccessAudit.ts` |
+| NAVIGATION_PATTERNS_QUERY_KEY | 'navigation-patterns' | `src/hooks/admin/useNavigationPatterns.ts` |
+| NAVIGATION_PATTERNS_PERIODS | 7, 30, 90 | `src/hooks/admin/useNavigationPatterns.ts` |
 | MatchType | exact_hash \| keyword \| visual_similar | `src/hooks/admin/useProductVisualSearch.ts` |
 | RETEST_COOLDOWN_PRESETS_MS | 3000, 10_000, 30_000, 60_000 | `src/hooks/admin/useRetestCooldownSetting.ts` |
 | EventType | approved \| expired \| order_created \| rejected \| sent_to_client | `src/hooks/admin/useV4Callbacks.ts` |
@@ -2079,6 +2081,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MissingMeasure | height \| length \| weight \| width | `src/lib/freight/types.ts` |
 | MixMode | misturar \| separar | `src/lib/freight/types.ts` |
 | FreightPlanStatus | dados_insuficientes \| nao_cabe \| ok | `src/lib/freight/types.ts` |
+| FunnelStageKey | orders \| quotes \| searches \| views | `src/lib/intelligence/conversion-funnel.ts` |
 | DegradationReason | missing_relation \| permission_denied \| quota_exceeded \| schema_mismatch | `src/lib/intelligence/degradation.ts` |
 | HealthBand | danger \| good \| warning | `src/lib/inventory/health-score.ts` |
 | RUPTURE_HORIZON_OPTIONS | 3, 7, 15, 30 | `src/lib/inventory/rupture-risk.ts` |
@@ -2166,10 +2169,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | TipoSetup | arte_digital \| cliche \| fotolito \| matriz \| nenhum | `src/types/infrastructure/promobrind.ts` |
 | FormatoVariante | cilindrica \| patch \| plana \| textil | `src/types/infrastructure/promobrind.ts` |
 | TipoIntegracao | api_rest \| api_spot \| manual | `src/types/infrastructure/promobrind.ts` |
-| CnpjErrorCode | cnpj_duplicated \| cnpj_dv_invalid \| cnpj_length_invalid \| cnpj_unknown | `src/utils/cnpj-errors.ts` |
-| ImageTypeCode | ambient \| area \| box \| component \| detail \| gallery \| location \| logo \| main \| pouch \| product \| set | `src/utils/image-utils.ts` |
-| CdnVariant | card \| large \| medium \| public \| small \| thumbnail | `src/utils/image-utils.ts` |
-| … +31 linhas — lista completa em `context.json` | | |
+| … +34 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -5965,6 +5965,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `AI_QUOTA_SUMMARY_LIMIT` | `200` | `src/hooks/admin/useAiQuotaSummary.ts` |
 | `MISSING_SETTING_MESSAGE` | `'A configuracao "` | `src/hooks/admin/useGeoBlocking.ts` |
 | `REFRESH_INTERVAL_MS` | `30` | `src/hooks/admin/useKillSwitchObservability.ts` |
+| `NAVIGATION_LOW_EVENTS_THRESHOLD` | `100` | `src/hooks/admin/useNavigationPatterns.ts` |
 | `MAX_BASE64_CHARS` | `10` | `src/hooks/admin/useProductVisualSearch.ts` |
 | `DEFAULT_MS` | `3000` | `src/hooks/admin/useRetestCooldownSetting.ts` |
 | `DEFAULT_LIMIT` | `1000` | `src/hooks/admin/useV4Callbacks.ts` |
@@ -6039,8 +6040,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MOCKUP_BUCKET` | `'mockup-assets'` | `src/hooks/mockup/useClientMockups.ts` |
 | `MOCKUP_THUMBNAIL_TTL_SECONDS` | `60` | `src/hooks/mockup/useClientMockups.ts` |
 | `DEFAULT_CLIENT_MOCKUPS_LIMIT` | `200` | `src/hooks/mockup/useClientMockups.ts` |
-| `AUTO_SAVE_DELAY` | `2000` | `src/hooks/mockup/useMockupDraft.ts` |
-| … +484 linhas — lista completa em `context.json` | | |
+| … +485 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6830,7 +6830,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1438 linhas — lista completa em `context.json` | |
+| … +1443 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6956,7 +6956,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24916 testes em 2490 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24947 testes em 2494 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7260,7 +7260,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/api/vercel-monitoring-tunnel.test.ts` | 20 | api/monitoring — túnel de envelopes · repassa o envelope para o endpoint derivado do DSN do próprio envelope · não é proxy aberto: DSN de host não liberado é recusado SEM fazer requisição · recusa método diferente de POST … |
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
-| … +2190 linhas — lista completa em `context.json` | | |
+| … +2194 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

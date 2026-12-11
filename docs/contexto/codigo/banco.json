@@ -28805,7 +28805,7 @@
     "quote_id->quotes"
    ],
    "criada_em": "20250103080000_complete_schema.sql",
-   "usada_no_front": 15,
+   "usada_no_front": 14,
    "usada_em_edges": [
     "expert-chat",
     "market-intelligence-insights",
@@ -37099,7 +37099,7 @@
     "seller_id->auth"
    ],
    "criada_em": "20250103080000_complete_schema.sql",
-   "usada_no_front": 8,
+   "usada_no_front": 7,
    "usada_em_edges": [
     "trends-insights"
    ],
@@ -42321,7 +42321,7 @@
     "seller_id->profiles"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
-   "usada_no_front": 32,
+   "usada_no_front": 31,
    "usada_em_edges": [
     "crm-callback-reprocess",
     "crm-db-bridge",
@@ -44617,7 +44617,7 @@
    ],
    "fks": [],
    "criada_em": "20251215164521_6de8b3bc-1a58-4a1c-bc1a-3dc254c0ba68.sql",
-   "usada_no_front": 5,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "trends-insights"
    ],
@@ -54495,12 +54495,22 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_get_conversion_funnel",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_get_discontinued_products",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "fn_get_discontinued_stats",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_get_navigation_patterns",
    "definida": true,
    "usada_em": 1
   },

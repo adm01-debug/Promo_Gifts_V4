@@ -4588,10 +4588,18 @@
    "src/components/admin/telemetry/BridgeAlertsCard.tsx",
    "src/components/admin/telemetry/BridgesLiveCard.tsx",
    "src/components/admin/telemetry/EdgeInvokeLivePanel.tsx",
+   "src/components/admin/telemetry/NavigationPatternsCard.tsx",
    "src/components/admin/telemetry/PlatformFailureAlertBanner.tsx",
    "src/components/admin/telemetry/PlatformFailureCards.tsx",
    "src/components/errors/SectionErrorBoundary.tsx",
    "src/pages/admin/telemetry/TelemetrySkeletons.tsx"
+  ],
+  "src/components/admin/telemetry/NavigationPatternsCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/admin/useNavigationPatterns.ts"
   ],
   "src/components/admin/telemetry/OptimizationMetricsCards.tsx": [
    "src/components/ui/card.tsx",
@@ -6221,10 +6229,13 @@
    "src/lib/utils.ts"
   ],
   "src/components/intelligence/ConversionFunnel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/intelligence/conversion-funnel.ts",
    "src/pages/trends/trends-mock.ts"
   ],
   "src/components/intelligence/GoldSyncBadge.tsx": [
@@ -10614,6 +10625,10 @@
   "src/hooks/admin/useMedallionHealth.ts": [
    "src/integrations/supabase/gold.ts",
    "src/lib/supabase-untyped.ts"
+  ],
+  "src/hooks/admin/useNavigationPatterns.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/db-retry.ts"
   ],
   "src/hooks/admin/useOpsInfraTelemetry.ts": [
    "src/lib/ops/infra-telemetry.ts",
