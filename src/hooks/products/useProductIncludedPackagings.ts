@@ -133,9 +133,6 @@ export function useProductIncludedPackagings(
         .overrideTypes<RawPackaging[], { merge: false }>();
       if (error) throw error;
       return mapIncludedPackagings(data ?? []);
-        .order('created_at', { ascending: true });
-      if (error) throw error;
-      return mapIncludedPackagings(data ?? []);
     },
   });
 }

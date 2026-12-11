@@ -395,7 +395,6 @@ export default function ProductDetail() {
           <PackagingModal
             isOpen={packagingModalOpen}
             onClose={() => setPackagingModalOpen(false)}
-            productId={product.id}
             packingType={
               (product.packagingContext === 'with_customization'
                 ? product.repackingType || product.packingType

@@ -30,8 +30,6 @@ const isFitRating = (rating: string): rating is FitRating => rating in FIT_RATIN
 
 export function fitLabel(rating: string | null): string | null {
   return rating && isFitRating(rating) ? FIT_RATING_LABEL[rating] : null;
-export function fitLabel(rating: string | null): string | null {
-  return rating && isFitRating(rating) ? FIT_RATING_LABEL[rating] : null;
 }
 
 function Row({ item }: { item: CompatiblePackaging }) {
@@ -98,7 +96,6 @@ export function CompatiblePackagingsList({ productId, limit = 10, enabled = true
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">
-              Não foi possível carregar a lista de embalagens compatíveis.
               Não foi possível carregar as embalagens compatíveis.
             </p>
             <Button size="sm" variant="outline" onClick={() => query.refetch()}>

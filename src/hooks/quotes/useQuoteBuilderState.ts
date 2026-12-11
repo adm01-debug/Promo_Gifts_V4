@@ -16,7 +16,6 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { ConflictInfo } from '@/hooks/quotes/useQuoteConcurrencyGuard';
-import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { blockIfDiscountBeyondApproval, exceedsThreshold } from './discount-approval-guard';
 import { blockIfStalePricesUnconfirmed } from './stale-price-guard';
@@ -44,6 +43,7 @@ import type { QuoteStatus } from '@/types/quote';
 
 import { logger } from '@/lib/logger';
 import { trackQuoteHandoff } from '@/lib/telemetry/quoteHandoffTelemetry';
+import { useQuoteDeliveryHandlers } from './useQuoteDeliveryHandlers';
 
 import {
   syncValidityDaysFromDate,
@@ -152,47 +152,15 @@ export function useQuoteBuilderState() {
     };
   }, [pendingShippingTypeRestore]);
 
-  const handleDeliveryModeChange = useCallback((mode: 'data' | 'prazo') => {
-    setDeliveryMode(mode);
-    setDeliveryTime('');
-    setDeliveryDate(undefined);
-  }, []);
-
-  const handleDeliveryDateChange = useCallback((date: Date | undefined) => {
-    if (date) {
-      // FIX-E07: normalize to LOCAL noon to prevent UTC-midnight dates (returned by some
-      // Calendar implementations) from shifting the day in UTC-3 (Brazil) timezone.
-      // Without this, a UTC midnight date like 2026-07-15T00:00:00Z would format as
-      // July 14 with date-fns (local time), silently storing the wrong day.
-      const normalized = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
-      setDeliveryDate(normalized);
-      setDeliveryTime(`date:${format(normalized, 'yyyy-MM-dd')}`);
-    } else {
-      setDeliveryDate(undefined);
-      setDeliveryTime('');
-    }
-  }, []);
-
-  const handleShippingTypeChange = useCallback(
-    (value: string) => {
-      setShippingType(value);
-      if (value !== 'fob_pre' && shippingCost !== 0) {
-        setShippingCost(0);
-      }
-      toast.success(
-        `Frete alterado para: ${
-          value === 'cif' ? 'CIF' : value === 'fob' ? 'FOB' : 'FOB Pré-negociado'
-        }`,
-        {
-          description:
-            value === 'fob_pre'
-              ? 'Lembre-se de informar o valor acordado.'
-              : 'O custo será zerado no orçamento.',
-        },
-      );
-    },
-    [shippingCost],
-  );
+  const { handleDeliveryModeChange, handleDeliveryDateChange, handleShippingTypeChange } =
+    useQuoteDeliveryHandlers({
+      setDeliveryMode,
+      setDeliveryTime,
+      setDeliveryDate,
+      setShippingType,
+      setShippingCost,
+      shippingCost,
+    });
 
   const [productSearchOpen, setProductSearchOpen] = useState(false);
   const [productSearch, setProductSearch] = useState('');

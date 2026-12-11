@@ -50,24 +50,6 @@ export function useTecnicaRecomendada(params: TecnicaRecomendadaParams | null) {
       if (error) throw error;
       // O tipo gerado de `data` resolve para `never` neste RPC: valida o shape em runtime.
       return parseTecnicaRows(data);
-      // O tipo gerado de `data` resolve para `never` neste RPC; tipa o shape real
-      // (RETURNS TABLE da função) no ponto de uso.
-      const rows = (data ?? []) as unknown as Array<{
-        rank: number;
-        codigo_tabela: string;
-        nome: string;
-        grupo_tecnica: string | null;
-        motivo: string | null;
-        alerta: string | null;
-      }>;
-      return rows.map((r) => ({
-        rank: r.rank,
-        codigoTabela: r.codigo_tabela,
-        nome: r.nome,
-        grupoTecnica: r.grupo_tecnica ?? null,
-        motivo: r.motivo ?? null,
-        alerta: r.alerta ?? null,
-      }));
     },
   });
 }

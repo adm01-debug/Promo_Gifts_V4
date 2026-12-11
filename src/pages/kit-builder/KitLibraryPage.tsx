@@ -6,22 +6,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  AlertTriangle,
-  LayoutGrid,
-  Library,
-  List,
-  Pin,
-  Plus,
-  Search,
-  Sparkles,
-  Star,
-} from 'lucide-react';
+import { LayoutGrid, Library, List, Pin, Plus, Search, Sparkles, Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
@@ -44,6 +33,7 @@ import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
 import { buildCustomKitInsert } from '@/lib/kit-library/buildCustomKitInsert';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { cn } from '@/lib/utils';
+import { EmptyState, LoadErrorState } from './KitLibraryStates';
 
 // 'ready' e não 'published'/'shared': getPersistedKitStatus
 // (src/lib/kit-builder/persistence.ts:31) só grava 'draft' ou 'ready'. O filtro
@@ -740,47 +730,5 @@ export default function KitLibraryPage() {
         testId="kit-library-delete-dialog"
       />
     </div>
-  );
-}
-
-function LoadErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <Card role="alert" className="border-destructive/30 bg-destructive/5">
-      <CardContent className="flex flex-col items-start gap-2 p-5 text-sm">
-        <AlertTriangle className="h-5 w-5 text-destructive" />
-        <p className="font-medium">{message}</p>
-        <p className="text-muted-foreground">
-          Nenhum resultado vazio será exibido enquanto o carregamento não puder ser confirmado.
-        </p>
-        <Button variant="outline" size="sm" onClick={onRetry}>
-          Tentar novamente
-        </Button>
-      </CardContent>
-    </Card>
-  );
-}
-
-function EmptyState({
-  icon,
-  title,
-  description,
-  action,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <Card>
-      <CardContent className="space-y-3 py-16 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
-          {icon}
-        </div>
-        <h3 className="font-display text-lg font-semibold">{title}</h3>
-        <p className="mx-auto max-w-sm text-sm text-muted-foreground">{description}</p>
-        {action && <div className="pt-2">{action}</div>}
-      </CardContent>
-    </Card>
   );
 }

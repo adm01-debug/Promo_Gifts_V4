@@ -1,7 +1,7 @@
--- Migration: 20261209100000_orfaos_orcamentos_pedidos_gravacao
+-- Migration: 20261209101500_orfaos_orcamentos_pedidos_gravacao
 -- Liga duas funções de gravação que existiam no banco sem ninguém chamar.
 --
--- Rollback: supabase/rollbacks/20261209100000_rollback.sql
+-- Rollback: supabase/rollbacks/20261209101500_rollback.sql
 -- (DROP da função nova e re-GRANT a anon na validação; nenhum dado é tocado.)
 --
 -- 1) public.admin_health_check_gravacao() — wrapper do check de saúde da gravação.

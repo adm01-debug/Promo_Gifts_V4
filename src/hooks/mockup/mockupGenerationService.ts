@@ -16,32 +16,9 @@ import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 
 import { logger } from '@/lib/logger';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
-import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
+import { resolveMockupFieldUrl } from './mockupSignedUrls';
 
-// P0 #5: bucket mockup-assets privado — mockup_url/layout_url/logo_url guardados no
-// banco podem ser URL pública legada (bucket era público) ou já assinada (expira).
-// Em ambos os casos o caminho é extraível; HISTORY_URL_TTL_SECONDS re-assina na
-// leitura, então nunca depende do que foi persistido continuar válido.
-const HISTORY_URL_TTL_SECONDS = 7 * 24 * 60 * 60;
-
-/** Resolve um valor de `mockup_url`/`layout_url`/`logo_url` para uma URL assinada e
- * fresca. Sem caminho extraível (arquivo externo) ou falha ao assinar, devolve o
- * valor original — degradação best-effort, nunca motivo para quebrar a listagem. */
-export async function resolveMockupFieldUrl(
-  value: string | null | undefined,
-): Promise<string | null> {
-  if (!value) return null;
-  const path = extractMockupStoragePath(value);
-  if (!path) return value;
-  const { data, error } = await supabase.storage
-    .from('mockup-assets')
-    .createSignedUrl(path, HISTORY_URL_TTL_SECONDS);
-  if (error || !data?.signedUrl) {
-    logger.warn('[mockupGenerationService] Falha ao assinar URL do histórico', { path, error });
-    return value;
-  }
-  return data.signedUrl;
-}
+export { resolveMockupFieldUrl };
 
 export interface Technique {
   id: string;
@@ -633,18 +610,6 @@ export function validateSvgLogo(logoDataUrl: string): { valid: boolean; reason?:
   }
 }
 
-export function buildMockupToastMessage(
-  technique: string,
-  revisionsLeft?: number,
-): { title: string; description: string } {
-  const title = `Mockup gerado com ${technique}`;
-  const description =
-    revisionsLeft !== undefined && revisionsLeft > 0
-      ? `Você ainda tem ${revisionsLeft} revisões disponíveis.`
-      : 'Resultado final.';
-  return { title, description };
-}
-
 export function buildTechniqueList(techniquesRaw: unknown[]): Technique[] {
   return techniquesRaw
     .filter(
@@ -658,10 +623,4 @@ export function buildTechniqueList(techniquesRaw: unknown[]): Technique[] {
     }));
 }
 
-export function toastMockupSaved(productName: string): void {
-  toast.success(`Mockup de ${productName} salvo no histórico!`);
-}
-
-export function toastMockupError(reason?: string): void {
-  toast.error(reason || 'Erro ao gerar mockup. Tente novamente.');
-}
+export { buildMockupToastMessage, toastMockupError, toastMockupSaved } from './mockupToasts';
