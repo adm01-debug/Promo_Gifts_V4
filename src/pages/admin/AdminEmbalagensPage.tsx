@@ -67,6 +67,9 @@ export default function AdminEmbalagensPage() {
           não há caixa definida. Sem embalagem definida, o frete e a cubagem do orçamento saem por
           estimativa.
         </p>
+        <Button asChild size="sm" variant="outline" className="mt-2">
+          <Link to="/admin/embalagens/ferramentas">Ferramentas de embalagem</Link>
+        </Button>
       </header>
 
       {cobertura.isLoading && (

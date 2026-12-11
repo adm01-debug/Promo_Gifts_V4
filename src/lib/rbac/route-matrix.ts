@@ -12,29 +12,9 @@
  *  - notes:    observações operacionais (histórico, escopo).
  */
 
-export type RouteRole = 'admin' | 'authenticated' | 'dev' | 'public';
-export type RouteGuard = 'AdminRoute' | 'DevRoute' | 'ProtectedRoute' | 'public';
+import type { RbacRouteEntry, RouteRole } from './route-matrix.types';
 
-export interface RbacRouteEntry {
-  path: string;
-  label: string;
-  guard: RouteGuard;
-  role: RouteRole;
-  mfaAal2: boolean;
-  rlsHelper?: string;
-  notes?: string;
-  category:
-    | 'admin'
-    | 'ai'
-    | 'audit'
-    | 'catalog'
-    | 'connections'
-    | 'ops'
-    | 'public'
-    | 'secrets'
-    | 'telemetry'
-    | 'user';
-}
+export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types';
 
 /** Lista canônica e ordenada das rotas do app. */
 export const RBAC_ROUTES: RbacRouteEntry[] = [
@@ -420,6 +400,18 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
+  },
+  {
+    path: '/admin/embalagens/ferramentas',
+    label: 'Ferramentas de embalagem',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      'fn_admin_discover_packagings (is_admin_or_above); fn_best_packaging_price e fn_count_products_by_packing (INVOKER, SELECT authenticated)',
+    category: 'catalog',
+    notes:
+      'recorte por tipo de embalagem, recalculo de compatibilidades (RPC admin) e preco de fornecedor por embalagem.',
   },
   {
     path: '/admin/workflows',

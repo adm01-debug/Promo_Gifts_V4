@@ -156,7 +156,7 @@ export function ProductFormStepContent({
         </>
       );
     case 'packaging':
-      return <ProductPackagingSection {...formProps} />;
+      return <ProductPackagingSection {...formProps} productId={isEdit ? productId : undefined} />;
     case 'fiscal':
       return (
         <>
