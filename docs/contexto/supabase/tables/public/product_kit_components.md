@@ -189,6 +189,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_arquivo_product_kit_components | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_kit_component_inherit_personalization | BEFORE | INSERT | ROW | enabled | public.fn_kit_component_inherit_personalization |
 | trg_pkc_auto_enrich_status | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_pkc_auto_enrich_status |
 | trg_pkc_auto_inherit_material | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_pkc_auto_inherit_material |

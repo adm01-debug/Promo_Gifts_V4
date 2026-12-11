@@ -84,6 +84,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_arquivo_stock_snapshots | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_resolve_supplier_arrivals | AFTER | INSERT | ROW | enabled | public.fn_resolve_supplier_arrivals |
 
 

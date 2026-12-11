@@ -73,6 +73,7 @@
 | 52 | `size_code` | `character varying(10)` | sim |  |  | PRATA: tamanho têxtil canônico (P/M/G/GG/XGG/UN) via supplier_value_mappings field_type=size |
 | 53 | `size_length_cm` | `numeric(6,2)` | sim |  |  | PRATA: comprimento do têxtil por SKU em cm (Spot: SizeLengthCM). Clamp (0,300] |
 | 54 | `size_width_cm` | `numeric(6,2)` | sim |  |  | PRATA: largura do têxtil por SKU em cm (Spot: SizeWidthCM). Clamp (0,300] |
+| 55 | `color_origem` | `text` | sim |  |  | De onde veio color_id (F2.2): regra (fn_match_canonical_color no gatilho), fornecedor (id veio na carga), humano (trocado depois sem passar pela regra) ou legado (ja existia antes do registro de origem e a regra de hoje daria outro valor). |
 
 
 ## Constraints
@@ -80,6 +81,7 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | chk_padvar_color_id_requer_nome | CHECK | `CHECK (color_id IS NULL OR length(TRIM(BOTH FROM COALESCE(color_name, ''::text))) > 0)` |  |  | sim |
+| chk_padvar_color_origem | CHECK | `CHECK (color_origem IS NULL OR (color_origem = ANY (ARRAY['regra'::text, 'fornecedor'::text, 'humano'::text, 'legado'::text])))` |  |  | sim |
 | chk_padvar_custo_nao_negativo | CHECK | `CHECK (cost_price IS NULL OR cost_price >= 0::numeric)` |  |  | sim |
 | chk_padvar_refs_nao_vazias | CHECK | `CHECK (length(TRIM(BOTH FROM variant_reference)) > 0 AND length(TRIM(BOTH FROM parent_reference)) > 0)` |  |  | sim |
 | chk_ppv_size_length | CHECK | `CHECK (size_length_cm > 0::numeric AND size_length_cm <= 300::numeric)` |  |  | sim |

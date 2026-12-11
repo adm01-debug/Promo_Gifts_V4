@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_asia_site_promote_to_gold(p_limit integer D
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_ASIA     uuid := 'd2734e23-d633-4819-bb15-e51aa44e2118';
@@ -13,44 +13,10 @@ DECLARE
   v_zombies  int  := 0;
 BEGIN
 
-  -- ── STEP -1: Limpar produtos-zombie com supplier_reference IS NULL
-  WITH zombie_candidates AS (
-    SELECT p.id AS zombie_id
-    FROM products p
-    WHERE p.supplier_id = v_ASIA
-      AND (p.supplier_reference IS NULL OR p.supplier_reference = '')
-      AND p.is_active = false
-      AND NOT EXISTS (SELECT 1 FROM product_images pi WHERE pi.product_id=p.id AND pi.is_active=true)
-      AND NOT EXISTS (SELECT 1 FROM product_videos pv WHERE pv.product_id=p.id AND pv.is_active=true)
-      AND EXISTS (
-        SELECT 1 FROM products p2
-        WHERE p2.supplier_id = v_ASIA
-          AND p2.is_active = true
-          AND p2.supplier_reference IS NOT NULL
-          AND lower(trim(p2.name)) = lower(trim(p.name))
-      )
-  )
-  DELETE FROM product_variants pv2
-  USING zombie_candidates zc
-  WHERE pv2.product_id = zc.zombie_id;
-
-  WITH zombie_products AS (
-    SELECT p.id AS zombie_id
-    FROM products p
-    WHERE p.supplier_id = v_ASIA
-      AND (p.supplier_reference IS NULL OR p.supplier_reference = '')
-      AND p.is_active = false
-      AND NOT EXISTS (SELECT 1 FROM product_images pi WHERE pi.product_id=p.id AND pi.is_active=true)
-      AND NOT EXISTS (SELECT 1 FROM product_videos pv WHERE pv.product_id=p.id AND pv.is_active=true)
-      AND EXISTS (
-        SELECT 1 FROM products p2
-        WHERE p2.supplier_id = v_ASIA AND p2.is_active = true
-          AND p2.supplier_reference IS NOT NULL
-          AND lower(trim(p2.name)) = lower(trim(p.name))
-      )
-  )
-  DELETE FROM products p3 USING zombie_products zp WHERE p3.id = zp.zombie_id;
-  GET DIAGNOSTICS v_zombies = ROW_COUNT;
+  -- ── STEP -1 (removido em 20261209120000): apagava produtos-zombie (products e
+  -- product_variants). Produto não se apaga (regra do dono, 08/12/2026) e os
+  -- zumbis já estão inativos, então não há nada a fazer. v_zombies fica em 0 e a chave
+  -- 'zombies_removidos' do retorno continua existindo (sempre 0).
 
   -- ── STEP 0: Vincular product_id via Silver principal
   WITH lnk AS (
@@ -124,8 +90,6 @@ BEGIN
     brand                  = COALESCE(p.brand,                  s.brand),
     min_order_quantity     = COALESCE(p.min_order_quantity,     s.moq),
     min_quantity           = COALESCE(p.min_quantity,           s.min_quantity),
-    requires_minimum_order = COALESCE(p.requires_minimum_order,
-                               CASE WHEN s.moq IS NOT NULL THEN (s.moq > 1) ELSE NULL END),
     sale_price             = COALESCE(p.sale_price,             s.sale_price),
     is_on_sale             = COALESCE(p.is_on_sale,             s.is_on_sale),
     suggested_price        = COALESCE(p.suggested_price,        s.regular_price),

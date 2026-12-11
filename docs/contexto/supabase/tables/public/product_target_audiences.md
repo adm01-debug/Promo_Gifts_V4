@@ -101,6 +101,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
+| trg_arquivo_product_target_audiences | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_prod_tgt_updated | BEFORE | UPDATE | ROW | enabled | public.fn_update_target_aud_timestamp |
 
 

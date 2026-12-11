@@ -118,6 +118,7 @@ Criada em 14/03/2026 - Plano Executivo KITS v4.
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
+| trg_arquivo_kit_component_print_areas | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_kit_print_area_normalizar_eixos | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_kit_print_area_normalizar_eixos |
 
 

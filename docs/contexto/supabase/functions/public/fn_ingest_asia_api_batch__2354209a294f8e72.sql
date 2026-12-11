@@ -79,7 +79,15 @@ BEGIN
         v_atualizados := v_atualizados + 1;
 
       ELSE
-        -- Produto idêntico — sem alteração
+        -- Produto idêntico — sem alteração de dado. GUARD (fix_version=2026-12-09_ingest_visto):
+        -- registra o "visto agora" (lote da chamada + imported_at); o gatilho aceita
+        -- como visto-só (sem updated_at novo, sem versão no histórico).
+        -- ANTI-REGRESSÃO: NÃO REMOVER.
+        UPDATE supplier_products_raw SET
+          import_batch_id = v_batch_id,
+          imported_at     = now()
+        WHERE supplier_id = v_supplier_id
+          AND supplier_sku = v_referencia;
         v_sem_mudanca := v_sem_mudanca + 1;
       END IF;
 

@@ -68,6 +68,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_arquivo_product_similarity_group_members | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_derive_similarity_on_member_insert | AFTER | INSERT | ROW | enabled | public.fn_derive_similarity_pairs_on_insert |
 | trg_remove_similarity_on_member_delete | AFTER | DELETE | ROW | enabled | public.fn_remove_similarity_pairs_on_delete |
 | trg_validate_member_supplier | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_validate_member_supplier |

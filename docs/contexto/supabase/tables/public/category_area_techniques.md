@@ -29,6 +29,9 @@
 | 9 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 10 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 11 | `deleted_at` | `timestamp with time zone` | sim |  |  |  |
+| 12 | `materiais` | `text[]` | sim |  |  | Slugs de tipo ou de grupo de material do corpo do produto em que a técnica vale (NULL = qualquer). |
+| 13 | `requisito` | `text` | sim |  |  | Marca do produto (product_print_attributes) exigida para a técnica valer. |
+| 14 | `min_quantidade` | `integer` | sim |  |  | Quantidade mínima da técnica (R8d). Ex.: Heat Transfer em plástico a partir de 5.000. |
 
 
 ## Constraints
@@ -38,9 +41,10 @@
 | category_area_techniques_category_print_area_id_fkey | FOREIGN KEY | `FOREIGN KEY (category_print_area_id) REFERENCES category_print_areas(id)` | NO ACTION | NO ACTION | sim |
 | category_area_techniques_max_height_check | CHECK | `CHECK (max_height IS NULL OR max_height > 0::numeric)` |  |  | sim |
 | category_area_techniques_max_width_check | CHECK | `CHECK (max_width IS NULL OR max_width > 0::numeric)` |  |  | sim |
+| category_area_techniques_min_quantidade_check | CHECK | `CHECK (min_quantidade IS NULL OR min_quantidade > 0)` |  |  | sim |
 | category_area_techniques_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| category_area_techniques_requisito_check | CHECK | `CHECK (requisito = ANY (ARRAY['corpo_cilindrico'::text, 'preparado_sublimacao'::text, 'parede_simples'::text]))` |  |  | sim |
 | category_area_techniques_tabela_preco_id_fkey | FOREIGN KEY | `FOREIGN KEY (tabela_preco_id) REFERENCES tabela_preco_gravacao_oficial(id)` | NO ACTION | NO ACTION | sim |
-| uq_category_area_techniques | UNIQUE | `UNIQUE (category_print_area_id, tabela_preco_id)` |  |  | sim |
 
 
 ## Índices
@@ -49,7 +53,7 @@
 |---|---|---|---|---|---|---|
 | category_area_techniques_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX category_area_techniques_pkey ON public.category_area_techniques USING btree (id)` |
 | idx_fk_category_area_techniques_tabela_preco_id | btree | tabela_preco_id | não | sim |  | `CREATE INDEX idx_fk_category_area_techniques_tabela_preco_id ON public.category_area_techniques USING btree (tabela_preco_id)` |
-| uq_category_area_techniques | btree | category_print_area_id, tabela_preco_id | sim | sim |  | `CREATE UNIQUE INDEX uq_category_area_techniques ON public.category_area_techniques USING btree (category_print_area_id, tabela_preco_id)` |
+| uq_category_area_techniques | btree | category_print_area_id, tabela_preco_id | sim | sim |  | `CREATE UNIQUE INDEX uq_category_area_techniques ON public.category_area_techniques USING btree (category_print_area_id, tabela_preco_id, COALESCE(materiais, '{}'::text[]), COALESCE(requisito, ''::text))` |
 
 
 ## Policies (RLS)

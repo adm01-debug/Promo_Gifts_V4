@@ -1,22 +1,16 @@
 CREATE OR REPLACE FUNCTION public.fn_spr_history_purge(p_keep_months integer DEFAULT 24)
  RETURNS integer
  LANGUAGE plpgsql
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
-DECLARE v int;
 BEGIN
   IF p_keep_months IS NULL OR p_keep_months < 1 THEN
     RAISE EXCEPTION 'p_keep_months deve ser >= 1 (recebido: %)', p_keep_months;
   END IF;
-  WITH latest AS (
-    SELECT DISTINCT ON (raw_id) id FROM public.supplier_products_raw_history
-    ORDER BY raw_id, captured_at DESC
-  ), del AS (
-    DELETE FROM public.supplier_products_raw_history h
-    WHERE h.captured_at < now() - make_interval(months => p_keep_months)
-      AND h.id NOT IN (SELECT id FROM latest)
-    RETURNING 1
-  ) SELECT count(*) INTO v FROM del;
-  RETURN v;
+  IF to_regclass('public.supplier_products_raw_history_archive') IS NULL THEN
+    RAISE EXCEPTION 'fn_spr_history_purge: arquivo do historico (20261209010000) nao existe; nada foi movido';
+  END IF;
+  -- move (copia para o arquivo e so entao remove da origem) as versoes com mais de p_keep_months meses
+  RETURN public.fn_purge_spr_history(p_keep_months * 30);
 END;
 $function$

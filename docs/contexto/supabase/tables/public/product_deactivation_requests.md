@@ -100,7 +100,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_pdr_exige_aprovador_humano | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_pdr_exige_aprovador_humano |
 
 
 ## Grants

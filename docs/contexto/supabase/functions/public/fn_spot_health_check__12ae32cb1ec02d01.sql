@@ -8,9 +8,24 @@ DECLARE
   v json;
   v_score int;
   v_notes text[] := ARRAY[]::text[];
+  v_pen int := 0;
+  r record;
 BEGIN
   SELECT row_to_json(h.*) INTO v FROM vw_spot_cf_health h;
   v_score := (v->>'health_score_pct')::int;
+
+  -- Frescor do fornecedor (BSG F1.2): catalogo e estoque parados nao podem dar 100.
+  -- Fonte: v_supplier_freshness (data do ultimo DADO NOVO, nao a da rotina).
+  FOR r IN
+    SELECT canal, situacao, atraso_dias
+      FROM public.v_supplier_freshness
+     WHERE supplier_code = 'STRICKER' AND canal IN ('catalogo', 'estoque') AND situacao <> 'ok'
+  LOOP
+    v_pen := v_pen + CASE r.situacao WHEN 'parado' THEN 40 ELSE 15 END;
+    v_notes := v_notes || ('⛔ ' || r.canal || ' ' || r.situacao || ': sem dado novo ha '
+                           || COALESCE(r.atraso_dias::text, '?') || ' dia(s)');
+  END LOOP;
+  v_score := GREATEST(0, v_score - v_pen);
 
   IF (v->>'stuck')::int > 0 THEN
     v_notes := v_notes || ('⚠️ ' || (v->>'stuck') || ' vídeo(s) preso(s) em downloading >30min');

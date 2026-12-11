@@ -24,12 +24,15 @@
 | public.medallion_coverage_snapshots_id_seq | bigint | 1 | 1 | não | public.medallion_coverage_snapshots.id |
 | public.ops_grant_audit_id_seq | bigint | 1 | 1 | não | public.ops_grant_audit.id |
 | public.pipeline_run_log_id_seq | bigint | 1 | 1 | não | public.pipeline_run_log.id |
+| public.product_data_archive_id_seq | bigint | 1 | 1 | não | public.product_data_archive.id |
+| public.product_edit_audit_id_seq | bigint | 1 | 1 | não | public.product_edit_audit.id |
 | public.qa_image_coverage_log_id_seq | bigint | 1 | 1 | não | public.qa_image_coverage_log.id |
 | public.schema_signature_drift_allowlist_id_seq | bigint | 1 | 1 | não | public.schema_signature_drift_allowlist.id |
 | public.sm_worker_partitions_id_seq | integer | 1 | 1 | não | public.sm_worker_partitions.id |
 | public.spot_stock_collect_log_id_seq | bigint | 1 | 1 | não | public.spot_stock_collect_log.id |
 | public.stock_daily_summary_id_seq | bigint | 1 | 1 | não | public.stock_daily_summary.id |
 | public.stock_snapshots_id_seq | bigint | 1 | 1 | não | public.stock_snapshots.id |
+| public.supplier_freshness_alert_log_id_seq | bigint | 1 | 1 | não | public.supplier_freshness_alert_log.id |
 | public.xbz_upload_mapping_id_seq | bigint | 1 | 1 | não | public.xbz_upload_mapping.id |
 | supplier_stricker.stg_colors_id_seq | integer | 1 | 1 | não | supplier_stricker.stg_colors.id |
 | supplier_stricker.stg_customizations_id_seq | integer | 1 | 1 | não | supplier_stricker.stg_customizations.id |

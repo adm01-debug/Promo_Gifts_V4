@@ -111,6 +111,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_arquivo_product_commemorative_dates | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_prod_comm_updated | BEFORE | UPDATE | ROW | enabled | public.fn_update_prod_comm_timestamp |
 
 

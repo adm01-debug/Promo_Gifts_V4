@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_promote_padronizacao(p_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   s        public.produtos_padronizacao%ROWTYPE;
@@ -11,11 +11,12 @@ DECLARE
   v_locked text[];
   v_is_new boolean := false;
   v_cat_id   uuid    := NULL;
-  v_cat_src  text;
-  v_cat_l1   text;
   v_existing_cat uuid := NULL;
   v_min_qty  integer := NULL;
   v_display_name text;
+  v_tec          text    := NULL;
+  v_mat_ids      uuid[]  := NULL;
+  v_mat_origem   text    := NULL;
 BEGIN
   SELECT * INTO s FROM public.produtos_padronizacao WHERE id = p_id FOR UPDATE;
   IF NOT FOUND THEN
@@ -29,6 +30,18 @@ BEGIN
   PERFORM set_config('app.bulk_import_mode', 'true',     true);
 
   v_display_name := public.fn_display_product_name(s.name);
+
+  -- Categoria: quem decide e a Prata. fn_padronizacao_decidir_categoria grava o destino, a origem
+  -- (depara | humano | regra) e a data em produtos_padronizacao; a promocao so COPIA o que esta la.
+  -- Roda ANTES de ler/criar o produto: as regras olham a categoria que o produto tem hoje (novo = sem).
+  PERFORM public.fn_padronizacao_decidir_categoria(p_id);
+  SELECT categoria_id INTO v_cat_id FROM public.produtos_padronizacao WHERE id = p_id;
+
+  -- Tecnica de gravacao (F2.2): a Prata guarda o codigo Promo decidido (tecnicas_gravacao) e a origem
+  -- (humano | depara | fornecedor); a promocao so COPIA. Sem codigo decidido, o texto do fornecedor segue
+  -- como antes. Travado no produto continua valendo a regra do produto (abaixo).
+  PERFORM public.fn_padronizacao_decidir_tecnica(p_id);
+  SELECT tecnica_codigo INTO v_tec FROM public.produtos_padronizacao WHERE id = p_id;
 
   SELECT id, locked_fields, category_id INTO v_pid, v_locked, v_existing_cat
   FROM public.products
@@ -47,31 +60,9 @@ BEGIN
 
   v_locked := COALESCE(v_locked, '{}');
 
-  -- Categoria nível 1
-  IF s.raw_id IS NOT NULL AND NOT ('category_id' = ANY(v_locked)) THEN
-    BEGIN
-      SELECT sfm.source_field INTO v_cat_src
-      FROM public.supplier_field_mappings sfm
-      WHERE sfm.supplier_id = s.supplier_id AND sfm.target_field = 'categories'
-      LIMIT 1;
-      IF v_cat_src IS NOT NULL THEN
-        SELECT split_part(COALESCE(spr.raw_data ->> v_cat_src, ''), '|', 1)
-        INTO v_cat_l1
-        FROM public.supplier_products_raw spr WHERE spr.id = s.raw_id;
-        IF v_cat_l1 IS NOT NULL AND TRIM(v_cat_l1) <> '' THEN
-          SELECT scm.category_id INTO v_cat_id
-          FROM public.supplier_categories sc
-          JOIN public.supplier_category_mappings scm ON scm.supplier_category_id = sc.id
-          WHERE sc.supplier_id = s.supplier_id AND TRIM(sc.supplier_code) = TRIM(v_cat_l1)
-          LIMIT 1;
-        END IF;
-      END IF;
-    EXCEPTION WHEN OTHERS THEN NULL;
-    END;
-  END IF;
-
-  IF v_cat_id IS NULL AND v_existing_cat IS NULL AND NOT ('category_id' = ANY(v_locked)) THEN
-    v_cat_id := public.fn_promote_category_fallback(s.name);
+  -- Categoria travada no produto (escolha humana) nunca e sobrescrita: nao copia a da Prata.
+  IF 'category_id' = ANY(v_locked) THEN
+    v_cat_id := NULL;
   END IF;
 
   IF s.min_quantity IS NOT NULL THEN
@@ -121,7 +112,7 @@ BEGIN
     capacities         = CASE WHEN 'capacities'         = ANY(v_locked) THEN p.capacities         ELSE COALESCE(s.capacities,         p.capacities)         END,
     capacity_ml        = CASE WHEN 'capacity_ml'        = ANY(v_locked) THEN p.capacity_ml        ELSE COALESCE(NULLIF(s.capacity_ml, 0), p.capacity_ml) END,
     ipi_rate           = CASE WHEN 'ipi_rate'           = ANY(v_locked) THEN p.ipi_rate           ELSE COALESCE(s.ipi_rate,           p.ipi_rate)           END,
-    engraving_type     = CASE WHEN 'engraving_type'     = ANY(v_locked) THEN p.engraving_type     ELSE COALESCE(s.engraving_type,     p.engraving_type)     END,
+    engraving_type     = CASE WHEN 'engraving_type'     = ANY(v_locked) THEN p.engraving_type     ELSE COALESCE(v_tec, s.engraving_type, p.engraving_type) END,
     colors             = CASE WHEN 'colors'             = ANY(v_locked) THEN p.colors             ELSE COALESCE(s.colors,             p.colors)             END,
     combined_sizes     = CASE WHEN 'combined_sizes'     = ANY(v_locked) THEN p.combined_sizes     ELSE COALESCE(s.combined_sizes,     p.combined_sizes)     END,
     box_image          = CASE WHEN 'box_image'          = ANY(v_locked) THEN p.box_image          ELSE COALESCE(s.box_image,          p.box_image)          END,
@@ -141,6 +132,25 @@ BEGIN
     circumference_cm = COALESCE(public.product_physical.circumference_cm, EXCLUDED.circumference_cm),
     capacity_ml      = COALESCE(public.product_physical.capacity_ml,      EXCLUDED.capacity_ml),
     updated_at       = now();
+
+  -- Material (F2.2, F4b): a Prata guarda os tipos de material decididos (material_type_ids) e a origem. Os
+  -- extratores do Ouro continuam sendo quem liga o material do produto; daqui vai para product_materials a
+  -- ESCOLHA HUMANA feita na Prata (origem humano, so o que ainda falta) e o de-para (origem depara) SO quando
+  -- o produto nao tem nenhum material no Ouro. Nunca troca nem tira vinculo que ja existe, e material
+  -- travado no produto (locked_fields) nao e tocado.
+  PERFORM public.fn_padronizacao_decidir_material(p_id);
+  SELECT material_type_ids, material_origem INTO v_mat_ids, v_mat_origem
+    FROM public.produtos_padronizacao WHERE id = p_id;
+  IF v_mat_ids IS NOT NULL AND NOT ('materials' = ANY(v_locked))
+     AND (v_mat_origem = 'humano'
+          OR (v_mat_origem = 'depara'
+              AND NOT EXISTS (SELECT 1 FROM public.product_materials pm WHERE pm.product_id = v_pid))) THEN
+    INSERT INTO public.product_materials (organization_id, product_id, material_id, part, sort_order, is_active)
+    SELECT p.organization_id, v_pid, u.mid, 'corpo', u.ord::integer, true
+      FROM unnest(v_mat_ids) WITH ORDINALITY AS u(mid, ord)
+      JOIN public.products p ON p.id = v_pid
+    ON CONFLICT (product_id, material_id) DO NOTHING;
+  END IF;
 
   UPDATE public.produtos_padronizacao SET status = 'promoted', product_id = v_pid, updated_at = now()
   WHERE id = p_id;

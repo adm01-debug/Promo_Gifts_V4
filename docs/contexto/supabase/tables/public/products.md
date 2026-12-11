@@ -21,11 +21,11 @@ BACKLOG:
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | analytics.mv_media_health, analytics.mv_product_cards, analytics.mv_product_compositions, cf_recon.v_products_without_active_image, classification_audit.v_gaps_acionaveis, classification_audit.v_kits_para_revisao, internal.mv_product_leaf_category, public.products_with_materials, public.v_audit_paradoxos_gravacao, public.v_catalog_stats, public.v_cf_image_remediation, public.v_compras_catalogo, public.v_db_health_audit, public.v_dimensions_source_divergence, public.v_gravacao_cobertura, public.v_kit_completeness_by_supplier, public.v_kit_component_complete, public.v_kit_component_identity_health, public.v_kit_component_media_public, public.v_kit_component_print_areas_public, public.v_kit_component_skus, public.v_kit_enrichment_dashboard, public.v_kit_max_quantity, public.v_kit_pipeline_health, public.v_kit_with_components, public.v_product_active_badge, public.v_product_compositions_public, public.v_product_images_cdn, public.v_product_properties_public, public.v_product_tags_public, public.v_product_tokens, public.v_product_videos_cdn, public.v_product_videos_ready, public.v_products_ai_coverage, public.v_products_complete, public.v_products_dimensions_audit, public.v_products_images_summary, public.v_products_kit_builder, public.v_products_missing_primary_image, public.v_products_name_audit, public.v_products_pending_images, public.v_products_public, public.v_products_public_test, public.v_products_with_tags, public.v_products_without_images, public.v_products_without_video, public.v_super_filtro_options, public.v_system_alerts, public.v_system_health_dashboard, public.v_variant_sale_prices_public, public.v_variants_with_commemorative_dates, public.v_video_validation_recent, public.v_videos_pending, public.v_videos_with_urls, public.v_xbz_ficha_parse_queue, public.vw_active_products_missing_gold_images, public.vw_ai_enrichment_status, public.vw_category_completeness, public.vw_color_coverage, public.vw_material_health, public.vw_medallion_coverage, public.vw_novelty_health, public.vw_orphan_active_variants, public.vw_packaging_health, public.vw_packagings_catalog, public.vw_product_all_packaging_options, public.vw_product_availability, public.vw_product_color_category_links, public.vw_product_commemorative_dates, public.vw_product_images_health, public.vw_product_images_variant_gap, public.vw_product_notebook_complete, public.vw_product_novelties_active, public.vw_product_packaging_options, public.vw_products_ai_status, public.vw_products_by_date, public.vw_products_commercial_packing, public.vw_products_min_quantity, public.vw_products_packaging_info, public.vw_products_pending_variants, public.vw_products_seo_status, public.vw_products_thermal_status, public.vw_products_with_properties, public.vw_produtos_sem_ncm, public.vw_qa_products_missing_images, public.vw_seo_dashboard, public.vw_sitemap_products, public.vw_somarcas_materials, public.vw_spot_cf_health, public.vw_spot_color_health, public.vw_spot_image_coverage, public.vw_spot_price_alerts, public.vw_stock_quantity_outliers, public.vw_super_filtro_health, public.vw_thermal_products, public.vw_variant_sale_prices, public.vw_xbz_produtos_sem_imagem |
+| usada por views | analytics.mv_media_health, analytics.mv_product_cards, analytics.mv_product_compositions, cf_recon.v_products_without_active_image, classification_audit.v_gaps_acionaveis, classification_audit.v_kits_para_revisao, internal.mv_product_leaf_category, public.products_with_materials, public.v_audit_paradoxos_gravacao, public.v_catalog_stats, public.v_cf_image_remediation, public.v_compras_catalogo, public.v_db_health_audit, public.v_dimensions_source_divergence, public.v_gravacao_cobertura, public.v_kit_completeness_by_supplier, public.v_kit_component_complete, public.v_kit_component_identity_health, public.v_kit_component_media_public, public.v_kit_component_print_areas_public, public.v_kit_component_skus, public.v_kit_enrichment_dashboard, public.v_kit_max_quantity, public.v_kit_pipeline_health, public.v_kit_with_components, public.v_product_active_badge, public.v_product_compositions_public, public.v_product_images_cdn, public.v_product_properties_public, public.v_product_tags_public, public.v_product_tokens, public.v_product_videos_cdn, public.v_product_videos_ready, public.v_products_ai_coverage, public.v_products_complete, public.v_products_dimensions_audit, public.v_products_images_summary, public.v_products_kit_builder, public.v_products_missing_primary_image, public.v_products_name_audit, public.v_products_pending_images, public.v_products_public, public.v_products_public_test, public.v_products_with_tags, public.v_products_without_images, public.v_products_without_video, public.v_super_filtro_options, public.v_supplier_freshness, public.v_system_alerts, public.v_system_health_dashboard, public.v_variant_sale_prices_public, public.v_variants_with_commemorative_dates, public.v_video_validation_recent, public.v_videos_pending, public.v_videos_with_urls, public.v_xbz_ficha_parse_queue, public.vw_active_products_missing_gold_images, public.vw_ai_enrichment_status, public.vw_category_completeness, public.vw_color_coverage, public.vw_material_health, public.vw_medallion_coverage, public.vw_novelty_health, public.vw_orphan_active_variants, public.vw_packaging_health, public.vw_packagings_catalog, public.vw_product_all_packaging_options, public.vw_product_availability, public.vw_product_color_category_links, public.vw_product_commemorative_dates, public.vw_product_images_health, public.vw_product_images_variant_gap, public.vw_product_notebook_complete, public.vw_product_novelties_active, public.vw_product_packaging_options, public.vw_products_ai_status, public.vw_products_by_date, public.vw_products_commercial_packing, public.vw_products_min_quantity, public.vw_products_packaging_info, public.vw_products_pending_variants, public.vw_products_seo_status, public.vw_products_thermal_status, public.vw_products_with_properties, public.vw_produtos_sem_ncm, public.vw_qa_products_missing_images, public.vw_seo_dashboard, public.vw_sitemap_products, public.vw_somarcas_materials, public.vw_spot_cf_health, public.vw_spot_color_health, public.vw_spot_image_coverage, public.vw_spot_price_alerts, public.vw_stock_quantity_outliers, public.vw_super_filtro_health, public.vw_thermal_products, public.vw_variant_sale_prices, public.vw_xbz_produtos_sem_imagem |
 
 
 ## Colunas
@@ -314,6 +314,7 @@ BACKLOG:
 | public.product_packaging_compatibility | product_packaging_compatibility_product_id_fkey | product_id | CASCADE |
 | public.product_packagings | product_packagings_product_id_fkey | product_id | CASCADE |
 | public.product_physical | product_physical_product_id_fkey | product_id | CASCADE |
+| public.product_print_attributes | product_print_attributes_product_id_fkey | product_id | CASCADE |
 | public.product_print_positions | product_print_positions_product_id_fkey | product_id | CASCADE |
 | public.product_properties | product_properties_product_id_fkey | product_id | CASCADE |
 | public.product_qa_image_alerts | product_qa_image_alerts_product_id_fkey | product_id | CASCADE |
@@ -328,6 +329,7 @@ BACKLOG:
 | public.product_videos | product_videos_product_id_fkey | product_id | CASCADE |
 | public.product_views | fk_product_views_products | product_id | CASCADE |
 | public.produto_ramo_atividade | produto_ramo_atividade_produto_id_fkey | produto_id | CASCADE |
+| public.produtos_categoria_pendencias | produtos_categoria_pendencias_product_id_fkey | product_id | NO ACTION |
 | public.produtos_padronizacao | produtos_padronizacao_product_id_fkey | product_id | SET NULL |
 | public.produtos_site_padronizacao | produtos_site_padronizacao_product_id_fkey | product_id | SET NULL |
 | public.quote_items | quote_items_product_id_fkey | product_id | SET NULL |
@@ -404,16 +406,6 @@ BACKLOG:
 | USING | `(((is_active = true) AND (is_deleted IS NOT TRUE)) OR is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
 | WITH CHECK |  |
 
-### `products_delete`
-
-| campo | valor |
-|---|---|
-| comando | DELETE |
-| tipo | PERMISSIVE |
-| roles | public |
-| USING | `(organization_id IN ( SELECT uo.organization_id    FROM user_organizations uo   WHERE ((uo.user_id = ( SELECT auth.uid() AS uid)) AND (uo.role = ANY (ARRAY['owner'::org_role, 'admin'::org_role])))))` |
-| WITH CHECK |  |
-
 ### `products_insert`
 
 | campo | valor |
@@ -440,6 +432,7 @@ BACKLOG:
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
+| trg_a0_product_publication_hold | BEFORE | INSERT | ROW | enabled | public.fn_product_publication_hold_on_insert |
 | trg_aa_block_product_deactivation | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_block_unauthorized_product_deactivation |
 | trg_aa_capture_manual_edits | BEFORE | UPDATE | ROW | enabled | public.fn_products_capture_manual_edits |
 | trg_auto_classify_kit | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_auto_classify_kit_product |
@@ -456,6 +449,8 @@ BACKLOG:
 | trg_product_automation | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_trigger_product_automation |
 | trg_product_status_sync_category_count | AFTER | UPDATE | ROW | enabled | public.fn_trigger_product_status_sync_category_count |
 | trg_products_auto_materials | AFTER | UPDATE | ROW | enabled | public.trg_auto_process_product_materials |
+| trg_products_block_delete | BEFORE | DELETE | ROW | enabled | public.fn_block_products_delete |
+| trg_products_block_truncate | BEFORE | TRUNCATE | STATEMENT | enabled | public.fn_block_products_delete |
 | trg_products_search_vector | BEFORE | INSERT OR UPDATE | ROW | enabled | public.products_search_vector_update |
 | trg_products_seo_autofill | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_products_seo_autofill |
 | trg_products_slug_redirect | AFTER | UPDATE | ROW | enabled | public.trg_product_slug_redirect |
@@ -483,13 +478,14 @@ BACKLOG:
 | trg_sync_sku_promo | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_sync_sku_promo |
 | trg_track_price_updated_products | BEFORE | UPDATE | ROW | enabled | public.fn_trigger_track_price_updated_products |
 | trg_update_price_last_verified | BEFORE | UPDATE | ROW | enabled | public.fn_trigger_update_price_last_verified |
+| trg_zz_product_publication_release | BEFORE | UPDATE | ROW | enabled | public.fn_product_publication_release |
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 
 

@@ -177,6 +177,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
+| trg_arquivo_product_variants | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_auto_link_feminine_color | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_auto_link_feminine_color |
 | trg_auto_link_variant_color | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.trigger_auto_link_variant_color |
 | trg_auto_resolve_variant_color | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_auto_vincular_cor_variante |

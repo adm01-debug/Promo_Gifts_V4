@@ -114,6 +114,7 @@
 |---|---|---|---|---|---|
 | product_materials_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 | set_audit_fields_product_materials | BEFORE | INSERT OR UPDATE | ROW | enabled | public.set_audit_user_fields |
+| trg_arquivo_product_materials | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_auto_link_eco_material | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_auto_link_eco_material |
 | trg_sync_pm_to_products_jsonb | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_sync_product_materials_to_jsonb |
 | validate_percentages_before_insert | BEFORE | INSERT | ROW | enabled | public.validate_material_percentages |

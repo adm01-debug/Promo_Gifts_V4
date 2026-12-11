@@ -12,7 +12,7 @@
 | realtime (publication) | não |
 | replica identity | full |
 | vem de extensão | não |
-| usada por views | analytics.mv_stock_velocity, public.mv_stock_rupture_alert, public.v_kit_max_quantity, public.v_system_alerts, public.v_system_health_dashboard, public.v_variant_sale_prices_public, public.vw_rupture_gap_purchase, public.vw_rupture_live_divergence, public.vw_stock_quantity_outliers, public.vw_variant_sale_prices |
+| usada por views | analytics.mv_stock_velocity, public.mv_stock_rupture_alert, public.v_kit_max_quantity, public.v_supplier_freshness, public.v_system_alerts, public.v_system_health_dashboard, public.v_variant_sale_prices_public, public.vw_rupture_gap_purchase, public.vw_rupture_live_divergence, public.vw_stock_quantity_outliers, public.vw_variant_sale_prices |
 
 
 ## Colunas
@@ -169,6 +169,8 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_a_vss_last_synced_at_honesto | BEFORE | UPDATE | ROW | enabled | public.fn_vss_last_synced_at_honesto |
+| trg_arquivo_variant_supplier_sources | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_capture_stock_snapshot | AFTER | UPDATE | ROW | enabled | public.fn_capture_stock_snapshot |
 | trg_csp_insert | AFTER | INSERT | ROW | enabled | public.fn_capture_supplier_promise |
 | trg_csp_update | AFTER | UPDATE | ROW | enabled | public.fn_capture_supplier_promise |

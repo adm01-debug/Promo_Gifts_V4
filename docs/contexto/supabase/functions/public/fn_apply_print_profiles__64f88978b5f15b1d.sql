@@ -14,6 +14,7 @@ DECLARE
   v_n        integer;
   v_model_cat uuid;
   v_por_modelo integer := 0;
+  v_sem_tecnica_no_modelo integer := 0;
 BEGIN
   IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN
     RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior';
@@ -28,23 +29,25 @@ BEGIN
     ORDER BY p.created_at DESC
     LIMIT p_limit
   LOOP
-    -- R9.1/R9.2: categoria (ou categoria-mãe) com modelo aprovado usa o modelo;
-    -- a inferência pelo produto mais comum fica só para quem ainda não tem modelo.
+    -- R9.1/R9.2: categoria (ou categoria-mãe) com modelo aprovado usa o modelo, filtrado pelo
+    -- material do corpo e pelas marcas do produto; a inferência fica para quem não tem modelo.
     v_model_cat := public.fn_category_print_template_category(v_prod.category_id);
     IF v_model_cat IS NOT NULL THEN
+      SELECT count(*) INTO v_n FROM public.fn_category_template_for_product(v_prod.id, v_model_cat);
+      IF v_n = 0 THEN
+        -- material sem técnica no modelo: fica para a lista "gravação a configurar" (R9.6)
+        v_sem_tecnica_no_modelo := v_sem_tecnica_no_modelo + 1;
+        CONTINUE;
+      END IF;
       IF NOT p_dry_run THEN
         INSERT INTO public.print_area_techniques
           (product_id, tabela_preco_id, location_code, location_name, location_order,
            max_width, max_height, is_curved, shape, technique_order, is_active, notes)
-        SELECT v_prod.id, cat.tabela_preco_id, cpa.location_code, cpa.location_name, cpa.location_order,
-               COALESCE(cat.max_width, cpa.max_width), COALESCE(cat.max_height, cpa.max_height),
-               cpa.is_curved, cpa.shape, cat.technique_order, true,
-               'modelo_categoria v1 (cat='||v_model_cat||')'
-        FROM public.category_print_areas cpa
-        JOIN public.category_area_techniques cat ON cat.category_print_area_id = cpa.id
-        WHERE cpa.category_id = v_model_cat
-          AND cpa.ativo AND cpa.deleted_at IS NULL
-          AND cat.ativo AND cat.deleted_at IS NULL;
+        SELECT v_prod.id, t.tabela_preco_id, t.location_code, t.location_name, t.location_order,
+               t.max_width, t.max_height, t.is_curved, t.shape, t.technique_order, true,
+               'modelo_categoria v2 (cat='||v_model_cat||')'
+               || CASE WHEN t.min_quantidade IS NOT NULL THEN ' · mín. '||t.min_quantidade||' un.' ELSE '' END
+        FROM public.fn_category_template_for_product(v_prod.id, v_model_cat) t;
       END IF;
       v_applied := v_applied + 1;
       v_por_modelo := v_por_modelo + 1;
@@ -94,8 +97,9 @@ BEGIN
   END LOOP;
 
   RETURN jsonb_build_object('success', true, 'dry_run', p_dry_run,
-    'produtos_processados', v_applied + v_skipped,
+    'produtos_processados', v_applied + v_skipped + v_sem_tecnica_no_modelo,
     'produtos_aplicados', v_applied, 'produtos_pelo_modelo_da_categoria', v_por_modelo,
+    'produtos_sem_tecnica_no_modelo', v_sem_tecnica_no_modelo,
     'produtos_sem_perfil_confiavel', v_skipped);
 END;
 $function$

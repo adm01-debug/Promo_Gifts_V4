@@ -95,6 +95,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_arquivo_product_category_assignments | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_pca_sync_products_count | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_trigger_sync_pca_products_count |
 | trg_sync_main_category_from_pca | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_sync_main_category_from_pca |
 

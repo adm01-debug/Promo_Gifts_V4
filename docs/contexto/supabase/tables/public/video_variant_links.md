@@ -87,7 +87,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_arquivo_video_variant_links | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 
 
 ## Grants

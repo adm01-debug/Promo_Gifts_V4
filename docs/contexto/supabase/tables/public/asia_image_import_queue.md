@@ -43,7 +43,7 @@
 | asia_image_import_queue_image_type_check | CHECK | `CHECK (image_type = ANY (ARRAY['main'::text, 'gallery'::text]))` |  |  | sim |
 | asia_image_import_queue_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | asia_image_import_queue_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id)` | NO ACTION | NO ACTION | sim |
-| asia_image_import_queue_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'uploading'::text, 'done'::text, 'error'::text, 'skipped'::text]))` |  |  | sim |
+| asia_image_import_queue_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'uploading'::text, 'done'::text, 'error'::text, 'skipped'::text, 'quarantine'::text]))` |  |  | sim |
 | asia_image_import_queue_url_original_key | UNIQUE | `UNIQUE (url_original)` |  |  | sim |
 | asia_image_import_queue_variant_id_fkey | FOREIGN KEY | `FOREIGN KEY (variant_id) REFERENCES product_variants(id)` | NO ACTION | NO ACTION | sim |
 

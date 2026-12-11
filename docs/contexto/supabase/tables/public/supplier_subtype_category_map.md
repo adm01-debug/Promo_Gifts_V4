@@ -1,6 +1,6 @@
 # public.supplier_subtype_category_map
 
-> Mapeamento por fornecedor entre descrição/código de subtipo externo e categoria canônica public.categories, com método de correspondência e timestamps de manutenção.
+> HISTORICO (desde a migration 20261208235000). Nao e mais a fonte do de-para de categoria da Spot | Stricker: os 98 subtipos foram levados, com a revisao de 08/12/2026, para supplier_categories/supplier_category_mappings (supplier_code = texto do SubType do raw, campo SubType em supplier_field_mappings), que fn_promote_padronizacao le via fn_depara_categoria. Mudar destino de subtipo: la, nao aqui. Esta tabela so e lida pelo 2o UPDATE de fn_spot_gold_enrich, que so age em produto sem categoria (nao acontece depois da promocao) e pelo smoke test T24.
 
 | propriedade | valor |
 |---|---|

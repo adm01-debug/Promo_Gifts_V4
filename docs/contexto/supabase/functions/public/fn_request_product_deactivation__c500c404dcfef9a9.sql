@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_request_product_deactivation(p_product_id u
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_p    products%ROWTYPE;
@@ -10,6 +10,18 @@ DECLARE
   v_req  uuid;
   v_name text;
 BEGIN
+  -- Autorização: usuário logado precisa ser admin ou acima. Sem usuário logado, só
+  -- service_role / postgres / supabase_admin (rotina de operação).
+  IF v_uid IS NOT NULL THEN
+    IF NOT public.is_admin_or_above(v_uid) THEN
+      RETURN jsonb_build_object('ok', false, 'error', 'acesso_negado',
+        'hint', 'Somente administrador pode pedir a desativação de um produto.');
+    END IF;
+  ELSIF NOT (auth.role() = 'service_role' OR session_user IN ('postgres', 'supabase_admin')) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'acesso_negado',
+      'hint', 'Somente administrador pode pedir a desativação de um produto.');
+  END IF;
+
   -- Validar produto
   SELECT * INTO v_p FROM products WHERE id = p_product_id;
   IF NOT FOUND THEN

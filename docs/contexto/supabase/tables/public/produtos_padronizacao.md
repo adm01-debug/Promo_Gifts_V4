@@ -96,23 +96,40 @@
 | 77 | `optional_packaging_refs` | `jsonb` | sim |  |  | Array jsonb de SKUs de embalagens opcionais extraídas da descrição (fn_extract_packaging_info). Promovido para products.optional_packaging_ref + product_packaging_compatibility. |
 | 78 | `included_packaging_mention` | `text` | sim |  |  | Trecho da descrição indicando embalagem original inclusa. Promovido para product_included_packagings. |
 | 79 | `diameter_cm` | `numeric(10,2)` | sim |  |  | Diâmetro do produto em cm — adicionado jun/2026 para corrigir fn_promote_padronizacao (record s has no field diameter_cm) |
+| 80 | `categoria_id` | `uuid` | sim |  |  | Categoria Promo ja decidida para o produto (F2.1). A promocao copia este valor para products.category_id. |
+| 81 | `categoria_origem` | `text` | sim |  |  | De onde veio categoria_id: depara (dicionario do fornecedor), regra (nome do produto ou categoria atual mantida) ou humano (travada no produto ou escolhida na Prata). |
+| 82 | `categoria_decidida_em` | `timestamp with time zone` | sim |  |  | Quando categoria_id/categoria_origem mudaram pela ultima vez. |
+| 83 | `tecnica_codigo` | `character varying(30)` | sim |  |  | Tecnica de gravacao ja no padrao Promo (tecnicas_gravacao.codigo) (F2.2). Nulo = texto do fornecedor ainda nao traduzido. A promocao copia para products.engraving_type. |
+| 84 | `tecnica_origem` | `text` | sim |  |  | De onde veio tecnica_codigo: humano (travada no produto ou escolhida na Prata), depara (supplier_value_mappings technique com destino valido) ou fornecedor (o texto do fornecedor ja e um codigo Promo). |
+| 85 | `tecnica_decidida_em` | `timestamp with time zone` | sim |  |  | Quando tecnica_codigo/tecnica_origem mudaram pela ultima vez. |
+| 86 | `material_type_ids` | `uuid[]` | sim |  |  | Tipos de material (material_types.id) ja decididos para o produto (F2.2). So a escolha humana (material_origem = humano) e copiada para product_materials pela promocao. |
+| 87 | `material_origem` | `text` | sim |  |  | De onde veio material_type_ids: humano (travado no produto ou escolhido na Prata), regra (vinculos que o Ouro ja tem, ligados pelos extratores) ou depara (nomes da Prata pelo dicionario do fornecedor ou pelo nome do tipo). |
+| 88 | `material_decidido_em` | `timestamp with time zone` | sim |  |  | Quando material_type_ids/material_origem mudaram pela ultima vez. |
 
 
 ## Constraints
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| chk_pad_categoria_com_origem | CHECK | `CHECK (categoria_id IS NULL OR categoria_origem IS NOT NULL)` |  |  | sim |
+| chk_pad_categoria_origem | CHECK | `CHECK (categoria_origem IS NULL OR (categoria_origem = ANY (ARRAY['depara'::text, 'humano'::text, 'regra'::text])))` |  |  | sim |
 | chk_pad_custo_nao_negativo | CHECK | `CHECK (cost_price IS NULL OR cost_price >= 0::numeric)` |  |  | sim |
+| chk_pad_material_com_origem | CHECK | `CHECK (material_type_ids IS NULL OR material_origem IS NOT NULL)` |  |  | sim |
+| chk_pad_material_origem | CHECK | `CHECK (material_origem IS NULL OR (material_origem = ANY (ARRAY['humano'::text, 'regra'::text, 'depara'::text])))` |  |  | sim |
 | chk_pad_promoted_tem_product | CHECK | `CHECK (promoted_at IS NULL OR product_id IS NOT NULL)` |  |  | sim |
 | chk_pad_ref_nao_vazia | CHECK | `CHECK (length(TRIM(BOTH FROM supplier_reference)) > 0)` |  |  | sim |
+| chk_pad_tecnica_com_origem | CHECK | `CHECK (tecnica_codigo IS NULL OR tecnica_origem IS NOT NULL)` |  |  | sim |
+| chk_pad_tecnica_origem | CHECK | `CHECK (tecnica_origem IS NULL OR (tecnica_origem = ANY (ARRAY['humano'::text, 'depara'::text, 'fornecedor'::text])))` |  |  | sim |
 | chk_promoted_requires_gold | CHECK | `CHECK (status <> 'promoted'::produtos_padronizacao_status OR product_id IS NOT NULL)` |  |  | sim |
 | chk_supplier_reference_not_blank | CHECK | `CHECK (btrim(supplier_reference) <> ''::text)` |  |  | sim |
 | produtos_padronizacao_catalog_schema_check | CHECK | `CHECK (catalog_schema = ANY (ARRAY['active'::text, 'stockout'::text, 'promotional'::text, 'seasonal'::text]))` |  |  | sim |
+| produtos_padronizacao_categoria_id_fkey | FOREIGN KEY | `FOREIGN KEY (categoria_id) REFERENCES categories(id)` | NO ACTION | NO ACTION | sim |
 | produtos_padronizacao_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | produtos_padronizacao_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | produtos_padronizacao_raw_id_fkey | FOREIGN KEY | `FOREIGN KEY (raw_id) REFERENCES supplier_products_raw(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | produtos_padronizacao_sub_brand_id_fkey | FOREIGN KEY | `FOREIGN KEY (sub_brand_id) REFERENCES supplier_sub_brands(id)` | NO ACTION | NO ACTION | sim |
 | produtos_padronizacao_supplier_id_fkey | FOREIGN KEY | `FOREIGN KEY (supplier_id) REFERENCES suppliers(id)` | NO ACTION | NO ACTION | sim |
+| produtos_padronizacao_tecnica_codigo_fkey | FOREIGN KEY | `FOREIGN KEY (tecnica_codigo) REFERENCES tecnicas_gravacao(codigo)` | NO ACTION | NO ACTION | sim |
 | uq_pad_supplier_reference | UNIQUE | `UNIQUE (supplier_id, supplier_reference)` |  |  | sim |
 
 
@@ -159,6 +176,10 @@
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
 | trg_aa_pad_sync_status | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_pad_sync_status |
+| trg_pad_categoria_escolha_humana | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_pad_categoria_escolha_humana |
+| trg_pad_material_escolha_humana | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_pad_material_escolha_humana |
+| trg_pad_tecnica_escolha_humana | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_pad_tecnica_escolha_humana |
+| trg_pad_vincula_produto | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_products_vincular_padronizacao |
 | trg_sync_dimensions_display | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_sync_dimensions_display |
 | trg_xbz_derivar_campos_editoriais | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_xbz_derivar_campos_editoriais |
 | trg_xbz_enrich_from_site | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_xbz_enrich_from_site |

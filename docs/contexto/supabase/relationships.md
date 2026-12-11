@@ -125,6 +125,7 @@
 | public.kit_component_padronizacao | secondary_material_type_id | public.material_types | id | NO ACTION | NO ACTION |
 | public.kit_component_print_areas | kit_component_id | public.product_kit_components | id | CASCADE | NO ACTION |
 | public.kit_component_print_areas | tabela_preco_id | public.tabela_preco_gravacao_oficial | id | NO ACTION | NO ACTION |
+| public.kit_component_print_library | tabela_preco_id | public.tabela_preco_gravacao_oficial | id | NO ACTION | NO ACTION |
 | public.kit_component_types | default_material_type_id | public.material_types | id | NO ACTION | NO ACTION |
 | public.kit_component_types | secondary_material_type_id | public.material_types | id | NO ACTION | NO ACTION |
 | public.kit_component_variant_skus | component_id | public.product_kit_components | id | CASCADE | NO ACTION |
@@ -280,6 +281,7 @@
 | public.product_packagings | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_physical | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_price_freshness_overrides | updated_by | auth.users | id | SET NULL | NO ACTION |
+| public.product_print_attributes | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_print_positions | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_properties | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_properties | property_definition_id | public.property_definitions | id | NO ACTION | NO ACTION |
@@ -313,10 +315,15 @@
 | public.products | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | public.produto_ramo_atividade | produto_id | public.products | id | CASCADE | NO ACTION |
 | public.produto_ramo_atividade | ramo_atividade_filho_id | public.ramo_atividade_filho | id | CASCADE | NO ACTION |
+| public.produtos_categoria_pendencias | categoria_atual_id | public.categories | id | NO ACTION | NO ACTION |
+| public.produtos_categoria_pendencias | categoria_sugerida_id | public.categories | id | NO ACTION | NO ACTION |
+| public.produtos_categoria_pendencias | product_id | public.products | id | NO ACTION | NO ACTION |
+| public.produtos_padronizacao | categoria_id | public.categories | id | NO ACTION | NO ACTION |
 | public.produtos_padronizacao | product_id | public.products | id | SET NULL | NO ACTION |
 | public.produtos_padronizacao | raw_id | public.supplier_products_raw | id | SET NULL | NO ACTION |
 | public.produtos_padronizacao | sub_brand_id | public.supplier_sub_brands | id | NO ACTION | NO ACTION |
 | public.produtos_padronizacao | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
+| public.produtos_padronizacao | tecnica_codigo | public.tecnicas_gravacao | codigo | NO ACTION | NO ACTION |
 | public.produtos_padronizacao_variantes | color_id_2 | public.color_variations | id | SET NULL | NO ACTION |
 | public.produtos_padronizacao_variantes | pad_id | public.produtos_padronizacao | id | SET NULL | NO ACTION |
 | public.produtos_padronizacao_variantes | raw_id | public.supplier_products_raw | id | SET NULL | NO ACTION |
@@ -381,6 +388,7 @@
 | public.supplier_customization_raw | supplier_id | public.suppliers | id | RESTRICT | NO ACTION |
 | public.supplier_field_mappings | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | public.supplier_field_priority | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
+| public.supplier_freshness_alert_log | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | public.supplier_import_batches | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | public.supplier_materials | supplier_id | public.suppliers | id | CASCADE | NO ACTION |
 | public.supplier_packagings | packaging_id | public.packagings | id | CASCADE | NO ACTION |

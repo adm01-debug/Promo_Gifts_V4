@@ -82,6 +82,7 @@
 |---|---|---|---|
 | public.category_area_techniques | category_area_techniques_tabela_preco_id_fkey | tabela_preco_id | NO ACTION |
 | public.kit_component_print_areas | kit_component_print_areas_tabela_preco_id_fkey | tabela_preco_id | NO ACTION |
+| public.kit_component_print_library | kit_component_print_library_tabela_preco_id_fkey | tabela_preco_id | NO ACTION |
 | public.print_area_techniques | print_area_techniques_tabela_preco_id_fkey | tabela_preco_id | NO ACTION |
 | public.tabela_preco_gravacao_oficial_faixa | tabela_preco_gravacao_faixa_tabela_preco_gravacao_id_fkey | tabela_preco_gravacao_id | CASCADE |
 

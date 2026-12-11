@@ -24,6 +24,12 @@ BEGIN
   -- Esse campo foi corrigido na migration asia_bronze_fix_referencia_pai (antes era == var).
   -- Fallback: heurística sufixo-P para registros legados/descontinuados sem o campo.
   IF p_supplier_id = 'd2734e23-d633-4819-bb15-e51aa44e2118' THEN
+    -- F2.3 (BSG): linha da API oficial = grão pai, com a lista "variacoes". O pai e a propria referencia
+    -- (as variacoes viram variantes sob ele); o sufixo "P" so vale para linha sem lista de variacoes.
+    IF jsonb_typeof(p_raw -> 'variacoes') = 'array'
+       AND NULLIF(TRIM(p_raw->>'referencia'), '') IS NOT NULL THEN
+      RETURN TRIM(p_raw->>'referencia');
+    END IF;
     IF p_raw IS NOT NULL
        AND NULLIF(TRIM(p_raw->>'referencia'), '') IS NOT NULL
        AND (p_raw->>'referencia') IS DISTINCT FROM p_variant_ref THEN

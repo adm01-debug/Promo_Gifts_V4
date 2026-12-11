@@ -10,6 +10,15 @@ DECLARE
 BEGIN
   -- ── Proteção para INSERT: produto não pode nascer inativo
   IF TG_OP = 'INSERT' AND NEW.is_active = false THEN
+    -- Exceção única (20261209070000): produto novo da esteira em espera de
+    -- publicação (falta imagem ou preço). A espera foi gravada por
+    -- trg_a0_product_publication_hold, que roda antes deste gatilho.
+    IF v_src = 'pipeline' THEN
+      IF EXISTS (SELECT 1 FROM product_publication_holds h
+                 WHERE h.product_id = NEW.id AND h.released_at IS NULL) THEN
+        RETURN NEW;
+      END IF;
+    END IF;
     IF v_approved <> 'true' THEN
       NEW.is_active := true;
       RAISE NOTICE '[DEACTIVATION BLOCKED INSERT] Produto % criado como ativo.',

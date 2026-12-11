@@ -41,6 +41,7 @@
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
 | public.personalization_technique_mappings | personalization_technique_mappings_tecnica_gravacao_codigo_fkey | tecnica_gravacao_codigo | RESTRICT |
+| public.produtos_padronizacao | produtos_padronizacao_tecnica_codigo_fkey | tecnica_codigo | NO ACTION |
 | public.tabela_preco_gravacao_oficial | fk_oficial_grupo_tecnica | grupo_tecnica | NO ACTION |
 
 

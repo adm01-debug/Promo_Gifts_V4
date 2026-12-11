@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_standardize_supplier(p_supplier_id uuid, p_
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_raw         RECORD;
@@ -15,6 +15,7 @@ DECLARE
   v_err_amostra jsonb   := '[]'::jsonb;
   v_touched     text[]  := ARRAY[]::text[];
   v_t0          timestamptz := clock_timestamp();
+  v_asia        constant uuid := 'd2734e23-d633-4819-bb15-e51aa44e2118';
 BEGIN
   IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN
     RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior';
@@ -28,7 +29,8 @@ BEGIN
   PERFORM set_config('app.write_source', 'pipeline', true);
 
   FOR v_raw IN
-      SELECT id, supplier_reference
+      SELECT id, supplier_reference,
+             (jsonb_typeof(raw_data -> 'variacoes') = 'array') AS tem_variacoes
       FROM public.supplier_products_raw
       WHERE supplier_id = p_supplier_id
         AND status = 'pending'
@@ -37,11 +39,19 @@ BEGIN
       FOR UPDATE SKIP LOCKED
   LOOP
     BEGIN
-      v_vres := public.fn_standardize_variant(v_raw.id);
+      -- F2.3 (BSG): linha da API oficial da Asia (grao pai, lista "variacoes") vira uma variante por variacao
+      v_vres := NULL;
+      IF p_supplier_id = v_asia AND v_raw.tem_variacoes THEN
+        v_vres := public.fn_standardize_asia_variacoes(v_raw.id);
+        IF NOT COALESCE((v_vres->>'handled')::boolean, false) THEN v_vres := NULL; END IF;
+      END IF;
+      IF v_vres IS NULL THEN
+        v_vres := public.fn_standardize_variant(v_raw.id);
+      END IF;
       IF NOT COALESCE((v_vres->>'success')::boolean, false) THEN
         RAISE EXCEPTION 'variante_falhou:%', COALESCE(v_vres->>'error', 'desconhecido');
       END IF;
-      v_variants := v_variants + 1;
+      v_variants := v_variants + COALESCE((v_vres->>'variantes')::int, 1);
       v_touched  := array_append(v_touched, COALESCE(v_vres->>'parent', ''));
     EXCEPTION WHEN OTHERS THEN
       v_erros := v_erros + 1;

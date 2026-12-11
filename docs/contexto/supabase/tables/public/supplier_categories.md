@@ -27,6 +27,7 @@
 | 6 | `level` | `integer` | sim | `0` |  |  |
 | 7 | `raw_data` | `jsonb` | sim |  |  |  |
 | 8 | `created_at` | `timestamp with time zone` | sim | `now()` |  |  |
+| 9 | `ignorar_na_categorizacao` | `boolean` | não | `false` |  | true = codigo do fornecedor e vitrine comercial ou mistura tipos de produto; a importacao nao usa para escolher categoria. |
 
 
 ## Constraints

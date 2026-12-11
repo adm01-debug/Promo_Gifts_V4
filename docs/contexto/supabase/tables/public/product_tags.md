@@ -102,6 +102,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_arquivo_product_tags | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_update_tag_usage_count | AFTER | INSERT OR DELETE | ROW | enabled | public.trg_fn_update_tag_usage_count |
 
 

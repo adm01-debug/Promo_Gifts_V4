@@ -10,6 +10,7 @@ DECLARE
   v_k        text;
   v_cached   text;
   v_cfg_key  text;
+  v_seen_only boolean := false;
 BEGIN
   -- ── Normalizar source_channel e imported_at ────────────────────────────
   IF NEW.raw_data ? '_source' AND COALESCE(NEW.source_channel,'') IN ('','n8n','legacy') THEN
@@ -36,15 +37,23 @@ BEGIN
       v_cached := NULL;
     END;
 
-    IF v_cached IS NULL THEN
-      SELECT COALESCE(array_to_string(ss.hash_excluded_fields, ','), '')
+    -- GUARD (fix_version=2026-12-09_spr_excl_cache_after_rollback): depois de
+    -- ROLLBACK (ou de ROLLBACK TO SAVEPOINT) na mesma sessão, o PostgreSQL desfaz o
+    -- set_config da transação e deixa a variável DEFINIDA mas VAZIA (''). Vazio
+    -- não pode valer como "sem campos excluídos": o hash da XBZ passaria a incluir
+    -- o estoque e mudança só de estoque viraria versão nova e status 'pending'.
+    -- Por isso vazio/branco = cache perdido -> relê supplier_settings. Lista que de
+    -- verdade é vazia grava o marcador '-'. ANTI-REGRESSÃO: NÃO REMOVER.
+    IF v_cached IS NULL OR btrim(v_cached) = '' THEN
+      SELECT COALESCE(NULLIF(array_to_string(ss.hash_excluded_fields, ','), ''), '-')
       INTO v_cached
       FROM public.supplier_settings ss
       WHERE ss.supplier_id = NEW.supplier_id;
-      PERFORM set_config(v_cfg_key, COALESCE(v_cached, ''), false);
+      v_cached := COALESCE(v_cached, '-');
+      PERFORM set_config(v_cfg_key, v_cached, false);
     END IF;
 
-    IF v_cached IS NOT NULL AND v_cached <> '' THEN
+    IF v_cached <> '-' THEN
       v_excl := string_to_array(v_cached, ',');
     ELSE
       v_excl := NULL;
@@ -82,9 +91,25 @@ BEGIN
      AND NEW.site_last_error      IS NOT DISTINCT FROM OLD.site_last_error
      AND NEW.site_enqueued_at     IS NOT DISTINCT FROM OLD.site_enqueued_at
      AND NEW.site_promoted_at     IS NOT DISTINCT FROM OLD.site_promoted_at
+     -- GUARD (fix_version=2026-12-09_spr_seen_and_excluded_fields): campo fora do
+     -- content_hash (hash_excluded_fields, ex.: estoque XBZ em raw_data) e
+     -- supplier_sku também são dado. ANTI-REGRESSÃO: NÃO REMOVER.
+     AND NEW.raw_data             IS NOT DISTINCT FROM OLD.raw_data
+     AND btrim(NEW.supplier_sku)  IS NOT DISTINCT FROM OLD.supplier_sku
      AND NOT (NEW.product_id IS NOT NULL AND NEW.status = 'pending'::supplier_raw_status)
   THEN
-    RETURN NULL;
+    -- GUARD (fix_version=2026-12-09_spr_seen_and_excluded_fields): reenvio sem
+    -- mudança grava o "visto agora" (import_batch_id = lote/execução,
+    -- imported_at = visto em), que fn_bronze_mark_absent usa. Não é dado novo:
+    -- updated_at fica como estava e não há versão no histórico (content_hash
+    -- igual). Só descarta se nem o lote nem o visto-em mudaram.
+    -- ANTI-REGRESSÃO: NÃO REMOVER.
+    IF NEW.import_batch_id IS NOT DISTINCT FROM OLD.import_batch_id
+       AND NEW.imported_at IS NOT DISTINCT FROM OLD.imported_at THEN
+      RETURN NULL;
+    END IF;
+    v_seen_only := true;
+    NEW.raw_data := OLD.raw_data;  -- mesmo valor; reaproveita o TOAST antigo
   END IF;
 
   -- ── Lógica de INSERT ──────────────────────────────────────────────────
@@ -95,7 +120,8 @@ BEGIN
     END IF;
   ELSE
     -- ── Lógica de UPDATE ──────────────────────────────────────────────
-    NEW.updated_at := now();
+    -- updated_at = "mudou dado"; o "visto em" é imported_at (ver GUARD acima).
+    NEW.updated_at := CASE WHEN v_seen_only THEN OLD.updated_at ELSE now() END;
 
     IF NEW.process_errors IS DISTINCT FROM OLD.process_errors
        AND NEW.process_errors IS NOT NULL THEN
@@ -116,8 +142,13 @@ BEGIN
     END IF;
 
     -- RE-LAND GUARD (fix_version=2026-06-26_status_reland_guard) — ANTI-REGRESSÃO: NÃO REMOVER.
+    -- GUARD (fix_version=2026-12-09_spr_reland_keeps_pending): só devolve para 'processed'
+    -- quando o gravador ACABOU de pôr 'pending' (OLD.status era outro) com o mesmo hash. Se a
+    -- linha já estava 'pending' (mudança de cadastro ainda não promovida) e chega só estoque
+    -- (hash igual, status 'pending' repetido), a pendência fica. ANTI-REGRESSÃO: NÃO REMOVER.
     IF NEW.product_id IS NOT NULL
        AND NEW.status = 'pending'::supplier_raw_status
+       AND OLD.status IS DISTINCT FROM 'pending'::supplier_raw_status
        AND NEW.content_hash IS NOT DISTINCT FROM OLD.content_hash
        AND NEW.process_errors IS NULL THEN
       NEW.status := 'processed'::supplier_raw_status;

@@ -102,6 +102,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_arquivo_product_novelties | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_pn_sync_products | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_pn_sync_products_is_new |
 | trg_pn_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_pn_set_updated_at |
 

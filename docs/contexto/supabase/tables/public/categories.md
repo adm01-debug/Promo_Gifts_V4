@@ -106,6 +106,9 @@
 | public.product_target_audiences | product_target_audiences_category_id_fkey | category_id | NO ACTION |
 | public.products | products_category_id_fkey | category_id | NO ACTION |
 | public.products | products_main_category_id_fkey | main_category_id | NO ACTION |
+| public.produtos_categoria_pendencias | produtos_categoria_pendencias_categoria_atual_id_fkey | categoria_atual_id | NO ACTION |
+| public.produtos_categoria_pendencias | produtos_categoria_pendencias_categoria_sugerida_id_fkey | categoria_sugerida_id | NO ACTION |
+| public.produtos_padronizacao | produtos_padronizacao_categoria_id_fkey | categoria_id | NO ACTION |
 | public.supplier_category_mappings | supplier_category_mappings_category_id_fkey | category_id | NO ACTION |
 | public.supplier_subtype_category_map | supplier_subtype_category_map_category_id_fkey | category_id | NO ACTION |
 | supplier_stricker.category_mappings | category_mappings_category_id_fkey | category_id | NO ACTION |

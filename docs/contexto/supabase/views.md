@@ -5087,6 +5087,108 @@ UNION ALL
  HAVING count(DISTINCT pcd.product_id) > 0;
 ```
 
+## public.v_supplier_freshness (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | sim |
+| opções | security_invoker=true |
+| depende de | public.ingestion_run_log, public.product_images, public.products, public.supplier_freshness_config, public.supplier_import_batches, public.supplier_products_raw, public.suppliers, public.variant_supplier_sources |
+| populada | n/a |
+| comentário | Frescor por fornecedor x canal. ultimo_dado_novo_em = quando o dado mudou de verdade; ultimo_visto_em = quando a rotina olhou. rodou_sem_dado_novo = a rotina passa e nao traz nada. situacao: ok \| atrasado \| parado (limites em supplier_freshness_config). |
+
+
+```sql
+WITH sup AS (
+         SELECT s.id,
+            s.code,
+            s.name
+           FROM suppliers s
+          WHERE s.sync_enabled = true
+        ), spr AS (
+         SELECT supplier_products_raw.supplier_id,
+            max(supplier_products_raw.updated_at) FILTER (WHERE supplier_products_raw.updated_at > (COALESCE(GREATEST(supplier_products_raw.site_enqueued_at, supplier_products_raw.site_scraped_at, supplier_products_raw.site_processed_at, supplier_products_raw.stock_synced_at, supplier_products_raw.stock_processed_at), '-infinity'::timestamp with time zone) + '00:00:02'::interval)) AS cat_novo,
+            max(supplier_products_raw.imported_at) AS cat_visto,
+            max(supplier_products_raw.stock_synced_at) AS est_novo,
+            max(supplier_products_raw.site_scraped_at) FILTER (WHERE supplier_products_raw.site_data IS NOT NULL) AS site_novo,
+            max(GREATEST(supplier_products_raw.site_scraped_at, supplier_products_raw.site_enqueued_at)) AS site_visto,
+            count(*) FILTER (WHERE supplier_products_raw.site_status = 'failed'::supplier_raw_status) AS site_falhas
+           FROM supplier_products_raw
+          GROUP BY supplier_products_raw.supplier_id
+        ), runs AS (
+         SELECT sup.id AS supplier_id,
+            GREATEST(( SELECT max(b.started_at) AS max
+                   FROM supplier_import_batches b
+                  WHERE b.supplier_id = sup.id), ( SELECT max(l.started_at) AS max
+                   FROM ingestion_run_log l
+                  WHERE l.supplier_code = sup.code AND l.feed = 'products'::text)) AS visto
+           FROM sup
+        ), vss AS (
+         SELECT v.supplier_id,
+            max(v.last_synced_at) FILTER (WHERE v.last_synced_at >= (( SELECT c_1.honesto_desde
+                   FROM supplier_freshness_config c_1
+                  WHERE c_1.canal = 'estoque'::text))) AS est_novo,
+            max(v.updated_at) AS visto,
+            max(v.price_updated_at) AS preco_novo
+           FROM variant_supplier_sources v
+          GROUP BY v.supplier_id
+        ), prd AS (
+         SELECT p.supplier_id,
+            max(p.price_last_verified_at) AS preco_visto
+           FROM products p
+          WHERE p.is_active = true
+          GROUP BY p.supplier_id
+        ), img AS (
+         SELECT p.supplier_id,
+            max(pi.created_at) AS novo,
+            max(pi.cf_last_checked_at) AS visto
+           FROM product_images pi
+             JOIN products p ON p.id = pi.product_id
+          GROUP BY p.supplier_id
+        ), obs AS (
+         SELECT sup.id AS supplier_id,
+            sup.code AS supplier_code,
+            sup.name AS supplier_name,
+            x.canal,
+            x.novo,
+            x.visto,
+            x.falhas
+           FROM sup
+             LEFT JOIN spr ON spr.supplier_id = sup.id
+             LEFT JOIN runs ON runs.supplier_id = sup.id
+             LEFT JOIN vss ON vss.supplier_id = sup.id
+             LEFT JOIN prd ON prd.supplier_id = sup.id
+             LEFT JOIN img ON img.supplier_id = sup.id
+             CROSS JOIN LATERAL ( VALUES ('catalogo'::text,spr.cat_novo,GREATEST(spr.cat_visto, runs.visto),0::bigint), ('estoque'::text,GREATEST(spr.est_novo, vss.est_novo),GREATEST(spr.est_novo, vss.est_novo, vss.visto),0::bigint), ('preco'::text,vss.preco_novo,GREATEST(vss.preco_novo, prd.preco_visto),0::bigint), ('site'::text,spr.site_novo,GREATEST(spr.site_novo, spr.site_visto),COALESCE(spr.site_falhas, 0::bigint)), ('imagem'::text,img.novo,GREATEST(img.novo, img.visto),0::bigint)) x(canal, novo, visto, falhas)
+        )
+ SELECT o.supplier_id,
+    o.supplier_code,
+    o.supplier_name,
+    o.canal,
+    o.novo AS ultimo_dado_novo_em,
+    o.visto AS ultimo_visto_em,
+    round(a.horas, 1) AS atraso_horas,
+    floor(a.horas / 24::numeric)::integer AS atraso_dias,
+    o.falhas,
+    c.limite_atrasado_horas,
+    c.limite_parado_horas,
+    c.limite_falhas,
+    c.severidade_parado,
+        CASE
+            WHEN o.novo IS NULL THEN 'parado'::text
+            WHEN a.horas > c.limite_parado_horas::numeric THEN 'parado'::text
+            WHEN c.limite_falhas IS NOT NULL AND o.falhas >= c.limite_falhas AND a.horas > c.limite_atrasado_horas::numeric THEN 'parado'::text
+            WHEN a.horas > c.limite_atrasado_horas::numeric THEN 'atrasado'::text
+            ELSE 'ok'::text
+        END AS situacao,
+    o.visto IS NOT NULL AND o.novo IS NOT NULL AND (o.visto - o.novo) > make_interval(hours => c.limite_atrasado_horas) AS rodou_sem_dado_novo
+   FROM obs o
+     JOIN supplier_freshness_config c ON c.canal = o.canal AND c.ativo
+     CROSS JOIN LATERAL ( SELECT EXTRACT(epoch FROM now() - o.novo) / 3600.0 AS horas) a
+  WHERE NOT (o.supplier_id = ANY (c.ignorar_fornecedores)) AND (o.novo IS NOT NULL OR o.visto IS NOT NULL OR (o.canal = ANY (ARRAY['catalogo'::text, 'estoque'::text])));
+```
+
 ## public.v_suppliers_public (view)
 
 | campo | valor |
@@ -5121,7 +5223,7 @@ SELECT id,
 | owner | postgres |
 | security_invoker | sim |
 | opções | security_invoker=true |
-| depende de | cron.job, cron.job_run_details, public.ai_enrichment_queue, public.product_variants, public.products, public.produtos_padronizacao, public.produtos_padronizacao_variantes, public.schema_signature_drift_log, public.supplier_products_raw, public.suppliers, public.variant_supplier_sources |
+| depende de | cron.job, cron.job_run_details, public.ai_enrichment_queue, public.product_variants, public.products, public.produtos_padronizacao, public.produtos_padronizacao_variantes, public.schema_signature_drift_log, public.supplier_products_raw, public.v_supplier_freshness, public.variant_supplier_sources |
 | populada | n/a |
 | comentário | Alertas do sistema. Correções 2026-06-23: CRON_FAIL_RECENT só conta jobs existentes; AI_QUEUE_STALE exclui worker ativo; locked_by_residual alert threshold >100. |
 
@@ -5213,11 +5315,14 @@ WITH cron_alerts AS (
          HAVING count(*) > 0
         ), stale_sync AS (
          SELECT 'SUPPLIER_SYNC_STALE'::text AS codigo,
-            'warning'::text AS severidade,
-            ((('Fornecedor "'::text || s.name) || '" sem sync ha '::text) || round(EXTRACT(epoch FROM now() - s.last_full_sync_at) / 3600::numeric, 1)::text) || 'h'::text AS mensagem,
-            s.last_full_sync_at::text AS detalhe
-           FROM suppliers s
-          WHERE s.sync_enabled = true AND (s.last_full_sync_at IS NULL OR s.last_full_sync_at < (now() - ((LEAST(GREATEST(COALESCE(s.sync_interval_minutes, 60) * 4, 240), 1440) || ' minutes'::text)::interval)))
+                CASE
+                    WHEN f.situacao = 'parado'::text AND f.severidade_parado = 'critical'::text THEN 'critical'::text
+                    ELSE 'warning'::text
+                END AS severidade,
+            ((((((('Fornecedor "'::text || f.supplier_name) || '": canal '::text) || f.canal) || ' '::text) || f.situacao) || ', sem dado novo ha '::text) || COALESCE(f.atraso_dias::text, 'sempre'::text)) || ' dia(s)'::text AS mensagem,
+            COALESCE(f.ultimo_dado_novo_em::text, 'nunca'::text) AS detalhe
+           FROM v_supplier_freshness f
+          WHERE f.situacao <> 'ok'::text
         ), locked_by_residual AS (
          SELECT 'AI_QUEUE_LOCKED_RESIDUAL'::text AS codigo,
             'warning'::text AS severidade,

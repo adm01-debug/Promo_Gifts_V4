@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-10 22:00 UTC · HEAD `99c4603998` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2026-12-11 01:07 UTC · HEAD `99c4603998` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 19 min atrás |
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | desatualizado · 15h atrás · ⚠️ desatualizado há 15h47 |
-| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 17 min atrás |
+| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 3h atrás |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 68 min atrás |
+| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 3h atrás |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -101,14 +101,14 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/b2b_collections.md`
 - `docs/contexto/supabase/tables/public/binding_colors.md`
 - `docs/contexto/supabase/tables/public/binding_types.md`
+- `docs/contexto/supabase/tables/public/bkp_asia_pp_20261208.md`
 - `docs/contexto/supabase/tables/public/bkp_categoria_20261205.md`
-- `docs/contexto/supabase/tables/public/bkp_kit_material_20261205.md`
-- `docs/contexto/supabase/tables/public/bkp_kit_material_20261205b.md`
-- `docs/contexto/supabase/tables/public/bot_detection_log.md`
-- `docs/contexto/supabase/tables/public/business_calendar.md`
-- `docs/contexto/supabase/tables/public/cart_templates.md`
-- `docs/contexto/supabase/tables/public/catalog_analytics.md`
-- … +398
+- `docs/contexto/supabase/tables/public/bkp_categoria_20261206.md`
+- `docs/contexto/supabase/tables/public/bkp_categoria_20261208.md`
+- `docs/contexto/supabase/tables/public/bkp_depara_somarcas_20261208.md`
+- `docs/contexto/supabase/tables/public/bkp_depara_spot_subtipo_20261208.md`
+- `docs/contexto/supabase/tables/public/bkp_depara_xbz_asia_spot_20261208.md`
+- … +432
 
 </details>
 

@@ -64,6 +64,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_arquivo_product_notebook_features | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 | trg_pnf_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_update_updated_at |
 
 

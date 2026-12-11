@@ -128,6 +128,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
+| trg_arquivo_print_area_techniques | AFTER | DELETE | ROW | enabled | public.fn_archive_deleted_product_row |
 
 
 ## Grants

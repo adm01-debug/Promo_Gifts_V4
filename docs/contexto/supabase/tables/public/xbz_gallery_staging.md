@@ -53,7 +53,7 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | chk_d_number | CHECK | `CHECK (d_number IS NULL OR d_number >= 1 AND d_number <= 10)` |  |  | sim |
-| chk_status | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'uploading'::text, 'uploaded'::text, 'promoted'::text, 'error'::text, 'skipped'::text]))` |  |  | sim |
+| chk_status | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'uploading'::text, 'uploaded'::text, 'promoted'::text, 'error'::text, 'skipped'::text, 'quarantine'::text]))` |  |  | sim |
 | uq_xbz_staging_sku_source_url | UNIQUE | `UNIQUE (sku, source_url)` |  |  | sim |
 | xbz_gallery_staging_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
