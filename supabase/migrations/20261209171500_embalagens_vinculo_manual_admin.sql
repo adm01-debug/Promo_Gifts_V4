@@ -1,4 +1,4 @@
--- Migration: 20261209170000_embalagens_vinculo_manual_admin
+-- Migration: 20261209171500_embalagens_vinculo_manual_admin
 -- Vínculo manual caixa <-> produto pelo admin (/admin/embalagens, botão "Vincular caixa").
 --
 -- Rollback: supabase/rollbacks/20261209170000_rollback.sql
