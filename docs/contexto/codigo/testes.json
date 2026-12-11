@@ -5,22 +5,22 @@
   "vitest",
   "playwright"
  ],
- "total": 2841,
+ "total": 2966,
  "por_tipo": {
-  "contrato": 72,
+  "contrato": 73,
   "e2e": 680,
-  "pytest": 9,
+  "pytest": 10,
   "qa": 17,
-  "unit": 2063
+  "unit": 2186
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1114
+   "arquivos": 1118
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 878
+   "arquivos": 997
   },
   {
    "padrao": "e2e/",
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 159
+   "arquivos": 161
   },
   {
    "padrao": "outro",
@@ -4945,6 +4945,16 @@
    "casos": 3
   },
   {
+   "arquivo": "src/components/admin/__tests__/CapacityForecastCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 89,
+   "testa": [
+    "src/components/admin/CapacityForecastCard.tsx",
+    "src/lib/ops/capacity-forecast.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/admin/__tests__/DiscountApprovalHeaderBadge.test.tsx",
    "tipo": "unit",
    "linhas": 101,
@@ -4953,6 +4963,26 @@
     "src/components/ui/tooltip.tsx"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/components/admin/__tests__/ProductsManager.deactivation.test.tsx",
+   "tipo": "unit",
+   "linhas": 106,
+   "testa": [
+    "src/components/admin/ProductsManager.tsx",
+    "src/components/ui/tooltip.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/admin/__tests__/VideoQueueStatsCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/components/admin/VideoQueueStatsCard.tsx",
+    "src/hooks/admin/useVideoQueueStats.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/admin/attributes-manager/__tests__/AttributesManager.test.tsx",
@@ -4973,6 +5003,24 @@
    "casos": 9
   },
   {
+   "arquivo": "src/components/admin/auto-tag-rules/__tests__/autoTagRuleModel.test.ts",
+   "tipo": "unit",
+   "linhas": 118,
+   "testa": [
+    "src/components/admin/auto-tag-rules/autoTagRuleModel.ts"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "src/components/admin/auto-tag-rules/__tests__/AutoTagRulesManager.test.tsx",
+   "tipo": "unit",
+   "linhas": 105,
+   "testa": [
+    "src/components/admin/auto-tag-rules/AutoTagRulesManager.tsx"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/components/admin/business-calendar/__tests__/BusinessCalendarManager.test.tsx",
    "tipo": "unit",
    "linhas": 174,
@@ -4983,15 +5031,33 @@
    "casos": 12
   },
   {
+   "arquivo": "src/components/admin/cadastros/__tests__/SupplierPropertyMappingsTab.test.tsx",
+   "tipo": "unit",
+   "linhas": 171,
+   "testa": [
+    "src/components/admin/cadastros/SupplierPropertyMappingsTab.tsx"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "src/components/admin/categories-manager/__tests__/CategoriesManager.test.tsx",
    "tipo": "unit",
-   "linhas": 126,
+   "linhas": 128,
    "testa": [
     "src/components/admin/categories-manager/CategoriesManager.tsx",
     "src/components/admin/categories-manager/categoryMutations.ts",
     "src/pages/admin/AdminCadastrosPage.tsx"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/components/admin/categories-manager/__tests__/CategoryConfigManager.test.tsx",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [
+    "src/components/admin/categories-manager/CategoryConfigManager.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/admin/classification-audit/__tests__/ClassificationAuditManager.test.tsx",
@@ -5062,6 +5128,26 @@
    "casos": 4
   },
   {
+   "arquivo": "src/components/admin/connections/__tests__/OrfaosOrcamentosPaineis.test.tsx",
+   "tipo": "unit",
+   "linhas": 168,
+   "testa": [
+    "src/components/admin/connections/ChampionsDeliveriesPanel.tsx",
+    "src/components/admin/connections/SpotCustomizationStatusCard.tsx",
+    "src/components/admin/connections/WebhookOutboxPanel.tsx"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx",
+   "tipo": "unit",
+   "linhas": 55,
+   "testa": [
+    "src/components/admin/connections/pendingDestructiveCounts.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/admin/connections/__tests__/SecretWhitelist.parity.test.ts",
    "tipo": "unit",
    "linhas": 33,
@@ -5073,13 +5159,41 @@
   {
    "arquivo": "src/components/admin/discontinued/__tests__/DiscontinuedUI.test.tsx",
    "tipo": "unit",
-   "linhas": 180,
+   "linhas": 313,
    "testa": [
     "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
     "src/components/admin/discontinued/DiscontinuedTable.tsx",
     "src/hooks/products/useDiscontinuedProducts.ts"
    ],
-   "casos": 10
+   "casos": 16
+  },
+  {
+   "arquivo": "src/components/admin/discontinued/__tests__/SpotRemovedSweepPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 159,
+   "testa": [
+    "src/components/admin/discontinued/SpotRemovedSweepPanel.tsx",
+    "src/hooks/admin/useSpotRemovedSweep.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/components/admin/eco-materials/__tests__/EcoMaterialsManager.test.tsx",
+   "tipo": "unit",
+   "linhas": 128,
+   "testa": [
+    "src/components/admin/eco-materials/EcoMaterialsManager.tsx"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/components/admin/faqs/__tests__/faqModel.test.ts",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [
+    "src/components/admin/faqs/faqModel.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/components/admin/freight-settings/__tests__/freightSettingsFormSchema.test.ts",
@@ -5103,14 +5217,89 @@
    "casos": 11
   },
   {
+   "arquivo": "src/components/admin/infra-ops/__tests__/ReprocessCatalogSection.test.tsx",
+   "tipo": "unit",
+   "linhas": 125,
+   "testa": [
+    "src/components/admin/infra-ops/ReprocessCatalogSection.tsx"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/admin/mockup-creditos/__tests__/MockupCreditosPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 171,
+   "testa": [
+    "src/components/admin/mockup-creditos/MockupCreditosPanel.tsx",
+    "src/lib/mockup/creditos.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/components/admin/ops/__tests__/ops-cards.test.tsx",
+   "tipo": "unit",
+   "linhas": 138,
+   "testa": [
+    "src/components/admin/ops/ConnectionHealthCard.tsx",
+    "src/components/admin/ops/SpotHealthCard.tsx"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/components/admin/packaging/__tests__/PackagingHealthPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 108,
+   "testa": [
+    "src/components/admin/packaging/PackagingHealthPanel.tsx",
+    "src/hooks/products/usePackagingCoverage.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/admin/packaging/__tests__/PackagingLinkDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 168,
+   "testa": [
+    "src/components/admin/packaging/PackagingLinkDialog.tsx"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/components/admin/products/__tests__/CatalogAttributeBackfill.test.tsx",
+   "tipo": "unit",
+   "linhas": 93,
+   "testa": [
+    "src/components/admin/products/CatalogAttributeBackfill.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/admin/products/__tests__/CatalogQualityPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 101,
+   "linhas": 107,
    "testa": [
     "src/components/admin/products/CatalogQualityPanel.tsx",
     "src/hooks/products/useCatalogQuality.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/components/admin/products/__tests__/categoryMarketingSuggestions.test.ts",
+   "tipo": "unit",
+   "linhas": 95,
+   "testa": [
+    "src/components/admin/products/categoryMarketingSuggestions.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/admin/products/__tests__/CategorySuggestionChip.test.tsx",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/components/admin/products/CategorySuggestionChip.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/admin/products/__tests__/FreightReadinessIndicator.test.tsx",
@@ -5131,6 +5320,15 @@
     "src/components/admin/products/leadTimeSource.ts"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "src/components/admin/products/__tests__/ProductAiHistoryPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/components/admin/products/ProductAiHistoryPanel.tsx"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/components/admin/products/__tests__/ProductFiscalSection.ncm.test.tsx",
@@ -5175,10 +5373,38 @@
   {
    "arquivo": "src/components/admin/products/__tests__/ProductMarketingSection.test.tsx",
    "tipo": "unit",
-   "linhas": 117,
+   "linhas": 120,
    "testa": [
     "src/components/admin/products/ProductMarketingSection.tsx",
     "src/components/admin/products/productMarketingData.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/admin/products/__tests__/ProductPropertiesGapPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 77,
+   "testa": [
+    "src/components/admin/products/ProductPropertiesGapPanel.tsx"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/admin/products/__tests__/SupplierPropertyMappingsCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "src/components/admin/products/SupplierPropertyMappingsCard.tsx"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/admin/products/__tests__/useProductsManager.deactivation.test.tsx",
+   "tipo": "unit",
+   "linhas": 127,
+   "testa": [
+    "src/components/admin/products/useProductDeactivationRequest.ts",
+    "src/components/admin/products/useProductsManager.ts"
    ],
    "casos": 5
   },
@@ -5192,6 +5418,35 @@
     "src/components/admin/products/bulk-import/types.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/components/admin/products/kit-components/__tests__/api.enrich.test.ts",
+   "tipo": "unit",
+   "linhas": 81,
+   "testa": [
+    "src/components/admin/products/kit-components/api.ts",
+    "src/components/admin/products/kit-components/types.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/components/admin/products/kit-components/__tests__/ComponentForm.test.tsx",
+   "tipo": "unit",
+   "linhas": 102,
+   "testa": [
+    "src/components/admin/products/kit-components/ComponentForm.tsx",
+    "src/components/admin/products/kit-components/types.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/components/admin/products/kit-components/__tests__/KitDimensionsSummaryCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 89,
+   "testa": [
+    "src/components/admin/products/kit-components/KitDimensionsSummaryCard.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/admin/products/sections/engraving/__tests__/EngravingAreaCard.test.tsx",
@@ -5230,6 +5485,15 @@
     "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/components/admin/products/video-gallery/__tests__/videoValidation.test.ts",
+   "tipo": "unit",
+   "linhas": 67,
+   "testa": [
+    "src/components/admin/products/video-gallery/videoValidation.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/admin/ramos-atividade/__tests__/RamosAtividadeManager.test.tsx",
@@ -5274,6 +5538,16 @@
    "casos": 11
   },
   {
+   "arquivo": "src/components/admin/security/keys/__tests__/FullScopeGrantsCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 99,
+   "testa": [
+    "src/components/admin/security/keys/FullScopeGrantsCard.tsx",
+    "src/components/admin/security/keys/useFullScopeGrants.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/components/admin/security/keys/audit/__tests__/StepUpVerifications.test.tsx",
    "tipo": "unit",
    "linhas": 120,
@@ -5282,6 +5556,16 @@
     "src/components/admin/security/keys/audit/useStepUpVerifications.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/admin/security/keys/audit/__tests__/useMcpViolations.test.tsx",
+   "tipo": "unit",
+   "linhas": 160,
+   "testa": [
+    "src/components/admin/security/keys/audit/McpViolationsPanel.tsx",
+    "src/components/admin/security/keys/audit/useMcpViolations.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.form.test.tsx",
@@ -5401,6 +5685,16 @@
     "src/components/audit/AuditHistory.tsx"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/audit/__tests__/ProductCompositionAuditPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 260,
+   "testa": [
+    "src/components/audit/ProductCompositionAuditPanel.tsx",
+    "src/hooks/products/useProductCompositions.ts"
+   ],
+   "casos": 16
   },
   {
    "arquivo": "src/components/auth/__tests__/SocialLoginButtons.test.tsx",
@@ -5759,6 +6053,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/components/engraving/__tests__/EngravingAuditLogPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 289,
+   "testa": [
+    "src/components/engraving/EngravingAuditLogPanel.tsx"
+   ],
+   "casos": 24
+  },
+  {
    "arquivo": "src/components/engraving/__tests__/EngravingCoveragePanel.test.tsx",
    "tipo": "unit",
    "linhas": 374,
@@ -5767,6 +6070,25 @@
     "src/hooks/gravacao/useEngravingCoverage.ts"
    ],
    "casos": 33
+  },
+  {
+   "arquivo": "src/components/engraving/__tests__/EngravingHealthHeader.test.tsx",
+   "tipo": "unit",
+   "linhas": 114,
+   "testa": [
+    "src/components/engraving/EngravingHealthHeader.tsx"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/components/engraving/__tests__/OfficialPriceTablesPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 190,
+   "testa": [
+    "src/components/engraving/OfficialPriceTablesPanel.tsx",
+    "src/hooks/gravacao/useTabelasPrecoOficiais.ts"
+   ],
+   "casos": 11
   },
   {
    "arquivo": "src/components/errors/__tests__/EnhancedErrorBoundary.capture.test.tsx",
@@ -5897,6 +6219,15 @@
    "casos": 12
   },
   {
+   "arquivo": "src/components/freight-plan/__tests__/productionLeadTimeFromQuote.test.ts",
+   "tipo": "unit",
+   "linhas": 88,
+   "testa": [
+    "src/components/freight-plan/productionLeadTimeFromQuote.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "src/components/goals/__tests__/SalesGoalsCard.test.tsx",
    "tipo": "unit",
    "linhas": 89,
@@ -6001,6 +6332,16 @@
     "src/components/inventory/risk/ProductRiskDetail.tsx"
    ],
    "casos": 21
+  },
+  {
+   "arquivo": "src/components/inventory/__tests__/RestockForecastPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 208,
+   "testa": [
+    "src/components/inventory/RestockForecastPanel.tsx",
+    "src/hooks/stock/useRestockForecast.ts"
+   ],
+   "casos": 14
   },
   {
    "arquivo": "src/components/inventory/__tests__/risk-components.test.tsx",
@@ -6393,6 +6734,16 @@
    "casos": 11
   },
   {
+   "arquivo": "src/components/kit-builder/__tests__/BoxSelector.comercial.test.tsx",
+   "tipo": "unit",
+   "linhas": 65,
+   "testa": [
+    "src/components/kit-builder/BoxSelector.tsx",
+    "src/lib/kit-builder/index.ts"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/components/kit-builder/__tests__/KitComparisonDialog.test.tsx",
    "tipo": "unit",
    "linhas": 56,
@@ -6409,6 +6760,16 @@
     "src/components/kit-builder/SimilarKitsWidget.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/components/kit-builder/__tests__/useDimensionDrafts.test.tsx",
+   "tipo": "unit",
+   "linhas": 71,
+   "testa": [
+    "src/components/kit-builder/useDimensionDrafts.ts",
+    "src/lib/kit-builder/types.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/kit-builder/kit-summary/__tests__/KitValidationChecklist.test.tsx",
@@ -6429,6 +6790,15 @@
     "src/components/kit-library/kit-template-icons.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/components/kit-library/__tests__/KitCard.archive.test.tsx",
+   "tipo": "unit",
+   "linhas": 44,
+   "testa": [
+    "src/components/kit-library/KitCard.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/kit-library/__tests__/KitCompareBar.test.tsx",
@@ -7313,6 +7683,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/components/products/__tests__/CompatiblePackagingsList.test.tsx",
+   "tipo": "unit",
+   "linhas": 126,
+   "testa": [
+    "src/components/products/CompatiblePackagingsList.tsx"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/components/products/__tests__/GalleryTitleAudit.test.tsx",
    "tipo": "unit",
    "linhas": 100,
@@ -7326,6 +7705,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/components/products/__tests__/IncludedPackagingsSection.test.tsx",
+   "tipo": "unit",
+   "linhas": 143,
+   "testa": [
+    "src/components/products/IncludedPackagingsSection.tsx"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "src/components/products/__tests__/InlinePriceCalculator.race.test.tsx",
    "tipo": "unit",
    "linhas": 84,
@@ -7333,6 +7721,24 @@
     "src/components/products/InlinePriceCalculator.tsx"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
+   "tipo": "unit",
+   "linhas": 141,
+   "testa": [
+    "src/components/products/PackagingModal.tsx"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/products/__tests__/ProductAccessoriesSuggestions.test.tsx",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/components/products/ProductAccessoriesSuggestions.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/products/__tests__/ProductCardActions.pointer.test.tsx",
@@ -7413,6 +7819,15 @@
    "linhas": 37,
    "testa": [],
    "casos": 2
+  },
+  {
+   "arquivo": "src/components/products/__tests__/ProductPackagingFlags.test.tsx",
+   "tipo": "unit",
+   "linhas": 72,
+   "testa": [
+    "src/components/products/ProductPackagingFlags.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/products/__tests__/ProductQuickActions.test.tsx",
@@ -7498,6 +7913,15 @@
     "src/components/products/useStockChartData.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [
+    "src/components/products/SupplierPrintPositions.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/components/products/__tests__/swatchSizing.adversarial.test.ts",
@@ -7872,7 +8296,7 @@
   {
    "arquivo": "src/components/quotes/__tests__/QuoteBuilderDiscount.test.tsx",
    "tipo": "unit",
-   "linhas": 111,
+   "linhas": 115,
    "testa": [
     "src/components/quotes/QuoteBuilderSummaryColumn.tsx"
    ],
@@ -7881,12 +8305,22 @@
   {
    "arquivo": "src/components/quotes/__tests__/QuoteBuilderDiscountAdvanced.test.tsx",
    "tipo": "unit",
-   "linhas": 120,
+   "linhas": 124,
    "testa": [
     "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
     "src/hooks/quotes/index.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/quotes/__tests__/QuoteBuilderMarginInsight.test.tsx",
+   "tipo": "unit",
+   "linhas": 61,
+   "testa": [
+    "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+    "src/hooks/quotes/index.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/components/quotes/__tests__/QuoteBuilderStepper.test.tsx",
@@ -7960,6 +8394,15 @@
     "src/hooks/quotes/quoteTypes.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
+   "tipo": "unit",
+   "linhas": 81,
+   "testa": [
+    "src/components/quotes/QuoteConvertToOrderButton.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/quotes/__tests__/QuoteItemMockups.test.tsx",
@@ -8295,7 +8738,7 @@
   {
    "arquivo": "src/components/search/__tests__/useGlobalSearch.test.ts",
    "tipo": "unit",
-   "linhas": 750,
+   "linhas": 759,
    "testa": [
     "src/components/search/searchCache.ts",
     "src/components/search/useGlobalSearch.ts",
@@ -8405,6 +8848,15 @@
    "casos": 6
   },
   {
+   "arquivo": "src/components/simulator/wizard/__tests__/TecnicaRecomendadaCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "src/components/simulator/wizard/TecnicaRecomendadaCard.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/system/__tests__/Interactivity.test.tsx",
    "tipo": "unit",
    "linhas": 128,
@@ -8413,6 +8865,39 @@
     "src/lib/dom/scroll-lock.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/components/system/__tests__/MedallionPipelineCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 110,
+   "testa": [
+    "src/components/system/MedallionPipelineCard.tsx",
+    "src/hooks/admin/useMedallionHealth.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/system/__tests__/observabilityCards.test.tsx",
+   "tipo": "unit",
+   "linhas": 268,
+   "testa": [
+    "src/components/system/ImageCoverageTrendCard.tsx",
+    "src/components/system/MediaHealthCard.tsx",
+    "src/components/system/PipelineHealthHistoryCard.tsx",
+    "src/components/system/PipelineKnownIssuesCard.tsx"
+   ],
+   "casos": 12
+  },
+  {
+   "arquivo": "src/components/system/__tests__/supplier-cards.test.tsx",
+   "tipo": "unit",
+   "linhas": 126,
+   "testa": [
+    "src/components/system/AutomationStatsCard.tsx",
+    "src/components/system/SupplierPipelineCard.tsx",
+    "src/lib/ops/supplier-pipeline-health.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/components/ThemeInitializer.test.tsx",
@@ -8531,6 +9016,15 @@
     "src/components/ui/truncated-tooltip.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/components/workflows/__tests__/workflowModel.test.ts",
+   "tipo": "unit",
+   "linhas": 78,
+   "testa": [
+    "src/components/workflows/workflowModel.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/contexts/__tests__/SellerCartContext.deleteRestoreTelemetry.test.tsx",
@@ -8866,6 +9360,78 @@
    "casos": 1
   },
   {
+   "arquivo": "src/hooks/admin/__tests__/mediaAndPipelineHooks.test.tsx",
+   "tipo": "unit",
+   "linhas": 169,
+   "testa": [
+    "src/hooks/admin/useImageCoverageTrend.ts",
+    "src/hooks/admin/useImageQualityReport.ts",
+    "src/hooks/admin/usePipelineHealthHistory.ts",
+    "src/hooks/admin/usePipelineKnownIssues.ts",
+    "src/hooks/admin/useVideoHealth.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx",
+   "tipo": "unit",
+   "linhas": 214,
+   "testa": [
+    "src/hooks/admin/useAutomationStats.ts",
+    "src/hooks/admin/useConnectionHealth.ts",
+    "src/hooks/admin/useSpotHealthLog.ts",
+    "src/hooks/admin/useSupplierPipelineHealth.ts",
+    "src/hooks/admin/useSupplierPropertyMappings.ts"
+   ],
+   "casos": 13
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useCapacityForecast.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/hooks/admin/useCapacityForecast.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useCatalogUsageAnalytics.test.ts",
+   "tipo": "unit",
+   "linhas": 267,
+   "testa": [
+    "src/hooks/admin/useCatalogUsageAnalytics.ts"
+   ],
+   "casos": 16
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useCategoryCopywriting.test.tsx",
+   "tipo": "unit",
+   "linhas": 161,
+   "testa": [
+    "src/hooks/admin/useCategoryCopywriting.ts"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useCategoryVariationTypes.test.ts",
+   "tipo": "unit",
+   "linhas": 92,
+   "testa": [
+    "src/hooks/admin/useCategoryMarketingLinks.ts",
+    "src/hooks/admin/useCategoryVariationTypes.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useChampionsDeliveries.test.ts",
+   "tipo": "unit",
+   "linhas": 41,
+   "testa": [
+    "src/hooks/admin/useChampionsDeliveries.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
    "tipo": "unit",
    "linhas": 121,
@@ -8884,6 +9450,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/hooks/admin/__tests__/useEcoMaterialConfig.test.tsx",
+   "tipo": "unit",
+   "linhas": 136,
+   "testa": [
+    "src/hooks/admin/useEcoMaterialConfig.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "src/hooks/admin/__tests__/useGeoBlocking.test.ts",
    "tipo": "unit",
    "linhas": 97,
@@ -8898,6 +9473,24 @@
    "linhas": 198,
    "testa": [
     "src/hooks/admin/useIntelligenceBadgeSettings.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useKitComponentTypes.test.ts",
+   "tipo": "unit",
+   "linhas": 74,
+   "testa": [
+    "src/hooks/admin/useKitComponentTypes.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useMedallionHealth.test.ts",
+   "tipo": "unit",
+   "linhas": 69,
+   "testa": [
+    "src/hooks/admin/useMedallionHealth.ts"
    ],
    "casos": 3
   },
@@ -8927,6 +9520,70 @@
     "src/hooks/admin/useProductVisualSearch.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useReapplyTags.test.ts",
+   "tipo": "unit",
+   "linhas": 61,
+   "testa": [
+    "src/hooks/admin/useReapplyTags.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useReprocessCatalog.test.tsx",
+   "tipo": "unit",
+   "linhas": 172,
+   "testa": [
+    "src/hooks/admin/useReprocessCatalog.ts"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useSystemHealth.test.ts",
+   "tipo": "unit",
+   "linhas": 133,
+   "testa": [
+    "src/hooks/admin/useSystemHealth.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useVideoQueueStats.test.ts",
+   "tipo": "unit",
+   "linhas": 98,
+   "testa": [
+    "src/hooks/admin/useVideoQueueStats.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useVideoTypes.test.ts",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "src/hooks/admin/useVideoTypes.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useWebhookOutbox.test.tsx",
+   "tipo": "unit",
+   "linhas": 98,
+   "testa": [
+    "src/hooks/admin/useSpotCustomizationStatus.ts",
+    "src/hooks/admin/useWebhookOutbox.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/hooks/admin/__tests__/useXbzImageStaging.test.ts",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [
+    "src/hooks/admin/useXbzImageStaging.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/assistant/__tests__/useClientBrandSignals.test.ts",
@@ -9156,6 +9813,15 @@
    "casos": 5
   },
   {
+   "arquivo": "src/hooks/gravacao/__tests__/useEngravingHealthCheck.test.tsx",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [
+    "src/hooks/gravacao/useEngravingHealthCheck.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/hooks/intelligence/__tests__/fetchCategoryRanking.marketDepleted.test.ts",
    "tipo": "unit",
    "linhas": 79,
@@ -9173,6 +9839,22 @@
     "src/hooks/intelligence/useDropboxFiles.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/hooks/intelligence/__tests__/useExpertConversations.test.tsx",
+   "tipo": "unit",
+   "linhas": 59,
+   "testa": [
+    "src/hooks/intelligence/useExpertConversations.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/hooks/intelligence/__tests__/useMagicUpGeneration.score-timeout.test.ts",
+   "tipo": "unit",
+   "linhas": 28,
+   "testa": [],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/intelligence/__tests__/useMarketIntelligenceMacro.test.tsx",
@@ -9302,7 +9984,7 @@
   {
    "arquivo": "src/hooks/mockup/__tests__/mockupGeneration.abort.test.ts",
    "tipo": "unit",
-   "linhas": 291,
+   "linhas": 293,
    "testa": [
     "src/hooks/mockup/useMockupGenerator.ts",
     "src/hooks/simulation/useLogoColorAnalysisByArea.ts"
@@ -9312,7 +9994,7 @@
   {
    "arquivo": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
    "tipo": "unit",
-   "linhas": 628,
+   "linhas": 739,
    "testa": [
     "src/components/mockup/MultiAreaManager.tsx",
     "src/hooks/mockup/mockupGenerationService.ts",
@@ -9320,7 +10002,7 @@
     "src/lib/auth/safeAuthCall.ts",
     "src/lib/mockup-storage.ts"
    ],
-   "casos": 42
+   "casos": 48
   },
   {
    "arquivo": "src/hooks/mockup/__tests__/mockupHistoryAdapter.test.ts",
@@ -9334,7 +10016,7 @@
   {
    "arquivo": "src/hooks/mockup/__tests__/mockupProjectSaved.test.ts",
    "tipo": "unit",
-   "linhas": 248,
+   "linhas": 256,
    "testa": [
     "src/hooks/mockup/mockupGeneratorModel.ts",
     "src/pages/mockups/mockup-generator/useMockupCompletionStatus.ts"
@@ -9481,6 +10163,15 @@
    "casos": 19
   },
   {
+   "arquivo": "src/hooks/products/__tests__/useBackfillAttributes.test.tsx",
+   "tipo": "unit",
+   "linhas": 138,
+   "testa": [
+    "src/hooks/products/useBackfillAttributes.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "src/hooks/products/__tests__/useCatalogFiltering.test.ts",
    "tipo": "unit",
    "linhas": 1554,
@@ -9511,6 +10202,24 @@
    "casos": 5
   },
   {
+   "arquivo": "src/hooks/products/__tests__/useCategorySuggestion.test.ts",
+   "tipo": "unit",
+   "linhas": 150,
+   "testa": [
+    "src/hooks/products/useCategorySuggestion.ts"
+   ],
+   "casos": 12
+  },
+  {
+   "arquivo": "src/hooks/products/__tests__/useCompatiblePackagings.test.ts",
+   "tipo": "unit",
+   "linhas": 72,
+   "testa": [
+    "src/hooks/products/useCompatiblePackagings.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/products/__tests__/useDebouncedCartItemActions.test.tsx",
    "tipo": "unit",
    "linhas": 463,
@@ -9523,11 +10232,23 @@
   {
    "arquivo": "src/hooks/products/__tests__/useDiscontinuedProducts.test.ts",
    "tipo": "unit",
-   "linhas": 166,
+   "linhas": 211,
    "testa": [
     "src/hooks/products/useDiscontinuedProducts.ts"
    ],
-   "casos": 5
+   "casos": 8
+  },
+  {
+   "arquivo": "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
+   "tipo": "unit",
+   "linhas": 246,
+   "testa": [
+    "src/hooks/products/useLinkPackaging.ts",
+    "src/hooks/products/useProductAccessories.ts",
+    "src/hooks/products/useProductPackagingFlags.ts",
+    "src/hooks/products/useProductPackagingSummary.ts"
+   ],
+   "casos": 15
   },
   {
    "arquivo": "src/hooks/products/__tests__/useImagelessProducts.test.ts",
@@ -9548,11 +10269,29 @@
    "casos": 12
   },
   {
+   "arquivo": "src/hooks/products/__tests__/usePackagingAdminTools.test.ts",
+   "tipo": "unit",
+   "linhas": 158,
+   "testa": [
+    "src/hooks/products/usePackagingAdminTools.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
    "tipo": "unit",
-   "linhas": 221,
+   "linhas": 312,
    "testa": [
     "src/hooks/products/usePackagingCoverage.ts"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/hooks/products/__tests__/useProductAiHistory.test.tsx",
+   "tipo": "unit",
+   "linhas": 92,
+   "testa": [
+    "src/hooks/products/useProductAiHistory.ts"
    ],
    "casos": 5
   },
@@ -9567,6 +10306,15 @@
     "src/hooks/products/useProductComposition.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/hooks/products/__tests__/useProductIncludedPackagings.test.ts",
+   "tipo": "unit",
+   "linhas": 147,
+   "testa": [
+    "src/hooks/products/useProductIncludedPackagings.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/products/__tests__/useProductIntelligenceBadges.stress.test.tsx",
@@ -9596,6 +10344,24 @@
     "src/hooks/products/useProductLeafCategories.tsx"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/hooks/products/__tests__/useProductPrintPositions.test.tsx",
+   "tipo": "unit",
+   "linhas": 120,
+   "testa": [
+    "src/hooks/products/useProductPrintPositions.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/hooks/products/__tests__/useProductProperties.test.ts",
+   "tipo": "unit",
+   "linhas": 45,
+   "testa": [
+    "src/hooks/products/useProductProperties.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/products/__tests__/useProductsByCategory.test.ts",
@@ -9656,7 +10422,7 @@
   {
    "arquivo": "src/hooks/products/__tests__/useProductsLightweight.mapper.test.ts",
    "tipo": "unit",
-   "linhas": 110,
+   "linhas": 109,
    "testa": [
     "src/hooks/products/useProductsLightweight.ts",
     "src/lib/external-db/products-lightweight.ts"
@@ -9666,11 +10432,11 @@
   {
    "arquivo": "src/hooks/products/__tests__/useProductsLightweight.test.ts",
    "tipo": "unit",
-   "linhas": 176,
+   "linhas": 170,
    "testa": [
     "src/hooks/products/useProductsLightweight.ts"
    ],
-   "casos": 17
+   "casos": 16
   },
   {
    "arquivo": "src/hooks/products/__tests__/usePublicoAlvoOptions.test.ts",
@@ -9756,6 +10522,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/hooks/products/__tests__/useSimilarityGroups.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/hooks/products/useSimilarityGroups.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/products/__tests__/useSupplierComparison.test.ts",
    "tipo": "unit",
    "linhas": 73,
@@ -9763,6 +10538,15 @@
     "src/hooks/products/useSupplierComparison.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/hooks/products/__tests__/useSupplierPropertyMappings.test.tsx",
+   "tipo": "unit",
+   "linhas": 109,
+   "testa": [
+    "src/hooks/products/useSupplierPropertyMappings.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/products/__tests__/useSupplierSalesRanking.test.ts",
@@ -9847,6 +10631,26 @@
     "src/hooks/quotes/useAutoSaveQuote.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/quotes/__tests__/moq-prefill.hook.test.tsx",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/hooks/quotes/index.ts",
+    "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
+    "src/hooks/quotes/useQuoteBuilderState.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/hooks/quotes/__tests__/moq-prefill.test.ts",
+   "tipo": "unit",
+   "linhas": 46,
+   "testa": [
+    "src/hooks/quotes/useQuoteBuilderState.helpers.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/hooks/quotes/__tests__/quoteCacheInvalidation.test.ts",
@@ -9983,6 +10787,16 @@
    "casos": 19
   },
   {
+   "arquivo": "src/hooks/quotes/__tests__/useQuoteLifecycle.test.tsx",
+   "tipo": "unit",
+   "linhas": 127,
+   "testa": [
+    "src/hooks/quotes/useQuoteLifecycle.ts",
+    "src/lib/security/sanitize-error.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "src/hooks/quotes/__tests__/useQuotes.deleteNoToast.regression.test.tsx",
    "tipo": "unit",
    "linhas": 147,
@@ -10073,6 +10887,15 @@
     "src/hooks/simulation/useTechniquePricingOptions.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/hooks/simulator/__tests__/useTecnicaRecomendada.test.tsx",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/hooks/simulator/useTecnicaRecomendada.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/hooks/stock/__tests__/ema-pipeline-health.contract.test.tsx",
@@ -10197,6 +11020,15 @@
     "src/integrations/supabase/client.ts"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "src/lib/__tests__/batch-runner.test.ts",
+   "tipo": "unit",
+   "linhas": 60,
+   "testa": [
+    "src/lib/batch-runner.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/lib/__tests__/chunk-recovery.shared-reload-budget.test.ts",
@@ -10622,6 +11454,27 @@
    "casos": 17
   },
   {
+   "arquivo": "src/lib/backend-data/__tests__/format.test.ts",
+   "tipo": "unit",
+   "linhas": 23,
+   "testa": [
+    "src/lib/backend-data/format.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/lib/backend-data/__tests__/registry.test.ts",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "src/hooks/admin/useBackendTable.ts",
+    "src/lib/backend-data/format.ts",
+    "src/lib/backend-data/registry.ts",
+    "src/lib/backend-data/types.ts"
+   ],
+   "casos": 11
+  },
+  {
    "arquivo": "src/lib/carts/__tests__/shipping-deadline.edge.test.ts",
    "tipo": "unit",
    "linhas": 148,
@@ -10648,6 +11501,15 @@
     "src/lib/carts/status-transition-guard.ts"
    ],
    "casos": 11
+  },
+  {
+   "arquivo": "src/lib/catalog/__tests__/automation-stats.test.ts",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "src/lib/catalog/automation-stats.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/lib/crm/__tests__/ramos-catalogo.test.ts",
@@ -10694,6 +11556,16 @@
     "src/lib/db/postgrest.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/lib/diagnostics/__tests__/diagnostics.test.ts",
+   "tipo": "unit",
+   "linhas": 128,
+   "testa": [
+    "src/lib/diagnostics/registry.ts",
+    "src/lib/diagnostics/shape.ts"
+   ],
+   "casos": 11
   },
   {
    "arquivo": "src/lib/edge/__tests__/invokeBottlenecks.test.ts",
@@ -11281,6 +12153,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/lib/kit-builder/__tests__/commercial-inquiry.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/lib/kit-builder/commercial-inquiry.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/lib/kit-builder/__tests__/dead-code.test.ts",
    "tipo": "unit",
    "linhas": 20,
@@ -11288,6 +12169,15 @@
     "src/lib/kit-builder/index.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/lib/kit-builder/__tests__/dimension-input.test.ts",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "src/lib/kit-builder/dimension-input.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/lib/kit-builder/__tests__/money-cents.test.ts",
@@ -11332,12 +12222,12 @@
   {
    "arquivo": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
    "tipo": "unit",
-   "linhas": 220,
+   "linhas": 253,
    "testa": [
     "src/lib/kit-builder/index.ts",
     "src/lib/kit-builder/validate-composition.ts"
    ],
-   "casos": 13
+   "casos": 15
   },
   {
    "arquivo": "src/lib/lead-time/__tests__/businessDays.test.ts",
@@ -11387,6 +12277,24 @@
    "casos": 4
   },
   {
+   "arquivo": "src/lib/magic-up/__tests__/batch-outcome.test.ts",
+   "tipo": "unit",
+   "linhas": 52,
+   "testa": [
+    "src/lib/magic-up/batch-outcome.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/lib/mockup/__tests__/creditos.test.ts",
+   "tipo": "unit",
+   "linhas": 177,
+   "testa": [
+    "src/lib/mockup/creditos.ts"
+   ],
+   "casos": 15
+  },
+  {
    "arquivo": "src/lib/navigation/__tests__/active-match.test.ts",
    "tipo": "unit",
    "linhas": 134,
@@ -11396,13 +12304,58 @@
    "casos": 20
   },
   {
+   "arquivo": "src/lib/ops/__tests__/capacity-forecast.test.ts",
+   "tipo": "unit",
+   "linhas": 85,
+   "testa": [
+    "src/lib/ops/capacity-forecast.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/lib/ops/__tests__/connection-health.test.ts",
+   "tipo": "unit",
+   "linhas": 76,
+   "testa": [
+    "src/lib/ops/connection-health.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/lib/ops/__tests__/infra-telemetry.test.ts",
    "tipo": "unit",
-   "linhas": 179,
+   "linhas": 270,
    "testa": [
     "src/lib/ops/infra-telemetry.ts"
    ],
-   "casos": 14
+   "casos": 23
+  },
+  {
+   "arquivo": "src/lib/ops/__tests__/medallion-coverage.test.ts",
+   "tipo": "unit",
+   "linhas": 98,
+   "testa": [
+    "src/lib/ops/medallion-coverage.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/lib/ops/__tests__/spot-health.test.ts",
+   "tipo": "unit",
+   "linhas": 39,
+   "testa": [
+    "src/lib/ops/spot-health.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/lib/ops/__tests__/supplier-pipeline-health.test.ts",
+   "tipo": "unit",
+   "linhas": 117,
+   "testa": [
+    "src/lib/ops/supplier-pipeline-health.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/lib/payments/__tests__/order-payment-simulator.test.ts",
@@ -11510,13 +12463,13 @@
   {
    "arquivo": "src/lib/quotes/__tests__/markup-divergence.test.ts",
    "tipo": "unit",
-   "linhas": 46,
+   "linhas": 84,
    "testa": [
     "src/hooks/quotes/quoteHelpers.ts",
     "src/hooks/quotes/quoteMarkup.ts",
     "src/hooks/quotes/quoteTypes.ts"
    ],
-   "casos": 0
+   "casos": 4
   },
   {
    "arquivo": "src/lib/quotes/__tests__/personalizationSummary.parity.test.ts",
@@ -11536,6 +12489,15 @@
     "src/lib/quotes/personalizationSummary.ts"
    ],
    "casos": 19
+  },
+  {
+   "arquivo": "src/lib/quotes/__tests__/quote-lifecycle-errors.test.ts",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [
+    "src/lib/quotes/quote-lifecycle-errors.ts"
+   ],
+   "casos": 11
   },
   {
    "arquivo": "src/lib/quotes/__tests__/quoteDraftRecovery.test.ts",
@@ -11702,6 +12664,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/lib/simulator/__tests__/tecnicaRecomendadaParams.test.ts",
+   "tipo": "unit",
+   "linhas": 48,
+   "testa": [
+    "src/lib/simulator/tecnicaRecomendadaParams.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/lib/stock/__tests__/saved-views.test.ts",
    "tipo": "unit",
    "linhas": 237,
@@ -11727,6 +12698,33 @@
     "src/lib/stock/velocity.ts"
    ],
    "casos": 19
+  },
+  {
+   "arquivo": "src/lib/suppliers/__tests__/property-mappings.test.ts",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/lib/suppliers/property-mappings.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/lib/system/__tests__/media-health.test.ts",
+   "tipo": "unit",
+   "linhas": 102,
+   "testa": [
+    "src/lib/system/media-health.ts"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/lib/system/__tests__/pipeline-observability.test.ts",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "src/lib/system/pipeline-observability.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/lib/system/dev-gate/__tests__/DevInfraGate.perf.test.ts",
@@ -11871,6 +12869,15 @@
    "casos": 6
   },
   {
+   "arquivo": "src/logic/quotes/__tests__/realMargin.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/logic/quotes/calculations.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/logic/quotes/calculations.test.ts",
    "tipo": "unit",
    "linhas": 58,
@@ -11898,7 +12905,7 @@
   {
    "arquivo": "src/pages/__tests__/QuoteBuilderDeliveryTooltip.test.tsx",
    "tipo": "unit",
-   "linhas": 203,
+   "linhas": 207,
    "testa": [
     "src/components/ui/tooltip.tsx",
     "src/pages/quotes/QuoteBuilderPage.tsx"
@@ -11934,6 +12941,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/pages/admin/__tests__/AdminDadosBackendPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 109,
+   "testa": [
+    "src/pages/admin/AdminDadosBackendPage.tsx"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx",
    "tipo": "unit",
    "linhas": 75,
@@ -11946,20 +12962,48 @@
   {
    "arquivo": "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
    "tipo": "unit",
-   "linhas": 65,
+   "linhas": 75,
    "testa": [
     "src/pages/admin/AdminDescontinuadosPage.tsx"
    ],
    "casos": 2
   },
   {
+   "arquivo": "src/pages/admin/__tests__/AdminDiagnosticosPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/pages/admin/AdminDiagnosticosPage.tsx"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/pages/admin/__tests__/AdminEmbalagensFerramentasPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 173,
+   "testa": [
+    "src/components/admin/packaging/DiscoverPackagingsDialog.tsx",
+    "src/pages/admin/AdminEmbalagensFerramentasPage.tsx"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
    "tipo": "unit",
-   "linhas": 157,
+   "linhas": 163,
    "testa": [
     "src/pages/admin/AdminEmbalagensPage.tsx"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/pages/admin/__tests__/AdminEmbalagensPage.vinculo.test.tsx",
+   "tipo": "unit",
+   "linhas": 67,
+   "testa": [
+    "src/pages/admin/AdminEmbalagensPage.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
@@ -11970,6 +13014,16 @@
     "src/services/freightSettingsService.ts"
    ],
    "casos": 24
+  },
+  {
+   "arquivo": "src/pages/admin/__tests__/AdminInfraOpsPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [
+    "src/lib/ops/infra-telemetry.ts",
+    "src/pages/admin/AdminInfraOpsPage.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
@@ -11989,6 +13043,25 @@
     "src/pages/admin/AdminProdutosSemFotoPage.tsx"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/pages/admin/__tests__/AdminSaudeBancoPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 141,
+   "testa": [
+    "src/hooks/admin/useSystemHealth.ts",
+    "src/pages/admin/AdminSaudeBancoPage.tsx"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/pages/admin/__tests__/AdminUsoCatalogoPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 147,
+   "testa": [
+    "src/pages/admin/AdminUsoCatalogoPage.tsx"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx",
@@ -12422,7 +13495,7 @@
   {
    "arquivo": "src/pages/magazine/templates-gallery/__tests__/gallery.test.tsx",
    "tipo": "unit",
-   "linhas": 306,
+   "linhas": 307,
    "testa": [
     "src/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage.tsx"
    ],
@@ -12447,9 +13520,18 @@
    "casos": 11
   },
   {
+   "arquivo": "src/pages/magazine/templates-gallery/__tests__/UserTemplatesSection.test.tsx",
+   "tipo": "unit",
+   "linhas": 111,
+   "testa": [
+    "src/pages/magazine/templates-gallery/UserTemplatesSection.tsx"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/pages/mockups/__tests__/MockupHistoryPage.test.tsx",
    "tipo": "unit",
-   "linhas": 151,
+   "linhas": 155,
    "testa": [
     "src/pages/mockups/MockupHistoryPage.tsx"
    ],
@@ -12537,6 +13619,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/pages/orders/__tests__/OrderViewPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 113,
+   "testa": [
+    "src/pages/orders/OrderViewPage.tsx"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/pages/products/__tests__/applyVoiceFilters.test.ts",
    "tipo": "unit",
    "linhas": 284,
@@ -12603,6 +13694,15 @@
     "src/components/products/ProductIntelligence.tsx"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/pages/products/product-detail/__tests__/ProductDetailExtras.test.tsx",
+   "tipo": "unit",
+   "linhas": 70,
+   "testa": [
+    "src/pages/products/product-detail/ProductDetailExtras.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/pages/products/seller-carts/__tests__/bulkRestoreSummary.test.ts",
@@ -13004,7 +14104,7 @@
   {
    "arquivo": "src/pages/quotes/__tests__/QuoteViewPage.delete-denied.test.tsx",
    "tipo": "unit",
-   "linhas": 135,
+   "linhas": 142,
    "testa": [
     "src/pages/quotes/QuoteViewPage.tsx"
    ],
@@ -13013,7 +14113,7 @@
   {
    "arquivo": "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx",
    "tipo": "unit",
-   "linhas": 151,
+   "linhas": 161,
    "testa": [
     "src/integrations/supabase/types.ts",
     "src/lib/freight/index.ts",
@@ -13352,6 +14452,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/services/__tests__/magazineUserTemplatesService.test.ts",
+   "tipo": "unit",
+   "linhas": 164,
+   "testa": [
+    "src/services/magazineUserTemplatesService.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "src/services/__tests__/orderService.test.ts",
    "tipo": "unit",
    "linhas": 121,
@@ -13399,6 +14508,16 @@
     "src/services/quoteItemsReorder.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/services/__tests__/quoteLifecycleService.test.ts",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/integrations/supabase/client.ts",
+    "src/services/quoteLifecycleService.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/services/__tests__/quoteNumberConcurrency.test.ts",
@@ -13735,11 +14854,11 @@
   {
    "arquivo": "src/tests/orphan-mounts.test.ts",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 202,
    "testa": [
     "src/components/inventory/risk/RupturePanelEma.tsx"
    ],
-   "casos": 15
+   "casos": 20
   },
   {
    "arquivo": "src/tests/PR1318.exhaustive.test.ts",
@@ -13900,7 +15019,7 @@
   {
    "arquivo": "src/utils/__tests__/cnpj-api-contract.test.ts",
    "tipo": "contrato",
-   "linhas": 95,
+   "linhas": 97,
    "testa": [
     "src/utils/cnpj-schema.ts"
    ],
@@ -13962,14 +15081,14 @@
   {
    "arquivo": "src/utils/__tests__/cnpj-fuzz-helpers.ts",
    "tipo": "unit",
-   "linhas": 87,
+   "linhas": 89,
    "testa": [],
    "casos": 1
   },
   {
    "arquivo": "src/utils/__tests__/cnpj-gap-hunt.test.ts",
    "tipo": "unit",
-   "linhas": 212,
+   "linhas": 213,
    "testa": [
     "src/utils/cnpj-schema.ts",
     "src/utils/masks.ts",
@@ -14187,6 +15306,15 @@
     "supabase/functions/_shared/credentials.ts"
    ],
    "casos": 18
+  },
+  {
+   "arquivo": "supabase/functions/_shared/delivery-metrics.test.ts",
+   "tipo": "unit",
+   "linhas": 79,
+   "testa": [
+    "supabase/functions/_shared/delivery-metrics.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "supabase/functions/_shared/dispatcher-auth.test.ts",
@@ -14576,6 +15704,15 @@
    "linhas": 110,
    "testa": [],
    "casos": 3
+  },
+  {
+   "arquivo": "supabase/functions/send-notification/template.test.ts",
+   "tipo": "unit",
+   "linhas": 47,
+   "testa": [
+    "supabase/functions/send-notification/template.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "supabase/functions/tests/edge_integration.test.ts",
@@ -15692,7 +16829,7 @@
   {
    "arquivo": "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
    "tipo": "unit",
-   "linhas": 122,
+   "linhas": 123,
    "testa": [
     "src/components/kit-builder/KitSummary.tsx",
     "src/lib/kit-builder/index.ts"
@@ -17049,6 +18186,13 @@
    "casos": 6
   },
   {
+   "arquivo": "tests/contracts/quote-items-assert-moq-migration.test.ts",
+   "tipo": "contrato",
+   "linhas": 56,
+   "testa": [],
+   "casos": 2
+  },
+  {
    "arquivo": "tests/contracts/quotes-freight-plan-migration.test.ts",
    "tipo": "contrato",
    "linhas": 89,
@@ -17149,6 +18293,20 @@
     "supabase/functions/_shared/contracts/schemas/webhook-inbound.ts"
    ],
    "casos": 21
+  },
+  {
+   "arquivo": "tests/db/funcoes-removidas-em-producao.test.ts",
+   "tipo": "unit",
+   "linhas": 94,
+   "testa": [],
+   "casos": 7
+  },
+  {
+   "arquivo": "tests/db/orfaos-fornecedores-pipeline-1.test.ts",
+   "tipo": "unit",
+   "linhas": 95,
+   "testa": [],
+   "casos": 9
   },
   {
    "arquivo": "tests/db/quote-status-transitions-guard.test.ts",
@@ -19715,7 +20873,7 @@
   {
    "arquivo": "tests/hooks/useKitBuilderTransformers.test.ts",
    "tipo": "unit",
-   "linhas": 68,
+   "linhas": 66,
    "testa": [
     "src/hooks/kit-builder/useKitBuilderTransformers.ts",
     "src/lib/kit-builder/index.ts"
@@ -21577,7 +22735,7 @@
   {
    "arquivo": "tests/pages/DiscountRequestDetailPage.test.tsx",
    "tipo": "unit",
-   "linhas": 183,
+   "linhas": 195,
    "testa": [
     "src/pages/admin/DiscountRequestDetailPage.tsx"
    ],
@@ -21633,7 +22791,7 @@
   {
    "arquivo": "tests/pages/legacy-QuoteBuilder.partial-preservation.test.tsx",
    "tipo": "unit",
-   "linhas": 379,
+   "linhas": 390,
    "testa": [
     "src/components/quotes/QuoteAutoSave.tsx",
     "src/hooks/quotes/useQuoteBuilderState.ts",
@@ -22380,11 +23538,11 @@
   {
    "arquivo": "tests/scripts/check-public-views-drift.test.mjs",
    "tipo": "unit",
-   "linhas": 230,
+   "linhas": 223,
    "testa": [
     "scripts/check-public-views-drift.mjs"
    ],
-   "casos": 22
+   "casos": 21
   },
   {
    "arquivo": "tests/scripts/check-quote-rpc-canonical-readiness.test.mjs",
@@ -22669,7 +23827,7 @@
   {
    "arquivo": "tests/scripts/deploy-gates-live-audit.test.mjs",
    "tipo": "unit",
-   "linhas": 111,
+   "linhas": 112,
    "testa": [],
    "casos": 5
   },
@@ -23001,11 +24159,11 @@
   {
    "arquivo": "tests/scripts/preflight-migration-apply.test.mjs",
    "tipo": "unit",
-   "linhas": 469,
+   "linhas": 555,
    "testa": [
     "scripts/preflight-migration-apply.mjs"
    ],
-   "casos": 59
+   "casos": 73
   },
   {
    "arquivo": "tests/scripts/promote-draft-migration.test.mjs",
@@ -23581,6 +24739,13 @@
    "arquivo": "tests/sql/device-trust/run-tests.py",
    "tipo": "pytest",
    "linhas": 257,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "tests/sql/promo-code/run-tests.py",
+   "tipo": "pytest",
+   "linhas": 607,
    "testa": [],
    "casos": 0
   },
@@ -24506,16 +25671,24 @@
   "src/components/ThemeInitializer.tsx": 2,
   "src/components/a11y/AriaLive.tsx": 8,
   "src/components/a11y/index.ts": 2,
+  "src/components/admin/CapacityForecastCard.tsx": 1,
   "src/components/admin/DiscountApprovalHeaderBadge.tsx": 1,
   "src/components/admin/OwnershipRepairDialog.tsx": 1,
+  "src/components/admin/ProductsManager.tsx": 1,
   "src/components/admin/RlsIntegrationTestsDialog.tsx": 1,
+  "src/components/admin/VideoQueueStatsCard.tsx": 1,
   "src/components/admin/attributes-manager/AttributesManager.tsx": 1,
   "src/components/admin/attributes-manager/attributeUtils.ts": 1,
+  "src/components/admin/auto-tag-rules/AutoTagRulesManager.tsx": 1,
+  "src/components/admin/auto-tag-rules/autoTagRuleModel.ts": 1,
   "src/components/admin/business-calendar/BusinessCalendarManager.tsx": 1,
+  "src/components/admin/cadastros/SupplierPropertyMappingsTab.tsx": 1,
   "src/components/admin/categories-manager/CategoriesManager.tsx": 1,
+  "src/components/admin/categories-manager/CategoryConfigManager.tsx": 1,
   "src/components/admin/categories-manager/categoryMutations.ts": 1,
   "src/components/admin/classification-audit/ClassificationAuditManager.tsx": 1,
   "src/components/admin/connections/CardSourceDiagnostic.tsx": 1,
+  "src/components/admin/connections/ChampionsDeliveriesPanel.tsx": 1,
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": 2,
   "src/components/admin/connections/CredentialsSourceFilterContext.tsx": 3,
   "src/components/admin/connections/ExplainModeContext.tsx": 1,
@@ -24523,10 +25696,13 @@
   "src/components/admin/connections/LastTestLine.tsx": 2,
   "src/components/admin/connections/MaskedSuffixBadge.tsx": 2,
   "src/components/admin/connections/SecretField.tsx": 3,
+  "src/components/admin/connections/SpotCustomizationStatusCard.tsx": 1,
+  "src/components/admin/connections/WebhookOutboxPanel.tsx": 1,
   "src/components/admin/connections/ZoneCommandPalette.tsx": 1,
   "src/components/admin/connections/ZoneRefreshButton.tsx": 1,
   "src/components/admin/connections/ZoneSection.tsx": 2,
   "src/components/admin/connections/connectionStatus.ts": 2,
+  "src/components/admin/connections/pendingDestructiveCounts.ts": 1,
   "src/components/admin/connections/secretNormalizers.ts": 2,
   "src/components/admin/connections/secretValidators.ts": 4,
   "src/components/admin/connections/secretWhitelist.ts": 1,
@@ -24534,16 +25710,36 @@
   "src/components/admin/connections/useZoneCollapse.ts": 1,
   "src/components/admin/discontinued/DeactivationRequestsPanel.tsx": 1,
   "src/components/admin/discontinued/DiscontinuedTable.tsx": 1,
+  "src/components/admin/discontinued/SpotRemovedSweepPanel.tsx": 1,
+  "src/components/admin/eco-materials/EcoMaterialsManager.tsx": 1,
+  "src/components/admin/faqs/faqModel.ts": 1,
   "src/components/admin/freight-settings/freightSettingsFormSchema.ts": 1,
   "src/components/admin/freight/FreightReadinessReport.tsx": 1,
   "src/components/admin/freight/freightReadinessRows.ts": 1,
+  "src/components/admin/infra-ops/ReprocessCatalogSection.tsx": 1,
+  "src/components/admin/mockup-creditos/MockupCreditosPanel.tsx": 1,
+  "src/components/admin/ops/ConnectionHealthCard.tsx": 1,
+  "src/components/admin/ops/SpotHealthCard.tsx": 1,
+  "src/components/admin/packaging/DiscoverPackagingsDialog.tsx": 1,
+  "src/components/admin/packaging/PackagingHealthPanel.tsx": 1,
+  "src/components/admin/packaging/PackagingLinkDialog.tsx": 1,
+  "src/components/admin/products/CatalogAttributeBackfill.tsx": 1,
   "src/components/admin/products/CatalogQualityPanel.tsx": 1,
+  "src/components/admin/products/CategorySuggestionChip.tsx": 1,
+  "src/components/admin/products/ProductAiHistoryPanel.tsx": 1,
   "src/components/admin/products/ProductFormSchema.ts": 2,
   "src/components/admin/products/ProductMarketingSection.tsx": 1,
+  "src/components/admin/products/ProductPropertiesGapPanel.tsx": 1,
   "src/components/admin/products/ProductSkuTag.tsx": 1,
+  "src/components/admin/products/SupplierPropertyMappingsCard.tsx": 1,
   "src/components/admin/products/bulk-import/StepUpload.tsx": 1,
   "src/components/admin/products/bulk-import/parseBooleanCell.ts": 1,
   "src/components/admin/products/bulk-import/types.ts": 1,
+  "src/components/admin/products/categoryMarketingSuggestions.ts": 1,
+  "src/components/admin/products/kit-components/ComponentForm.tsx": 1,
+  "src/components/admin/products/kit-components/KitDimensionsSummaryCard.tsx": 1,
+  "src/components/admin/products/kit-components/api.ts": 1,
+  "src/components/admin/products/kit-components/types.ts": 2,
   "src/components/admin/products/leadTimeSource.ts": 1,
   "src/components/admin/products/productMarketingData.ts": 2,
   "src/components/admin/products/sections/ProductFiscalSection.tsx": 1,
@@ -24554,12 +25750,19 @@
   "src/components/admin/products/sections/engraving/types.ts": 1,
   "src/components/admin/products/sections/engraving/useEngravingWizard.ts": 1,
   "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts": 1,
+  "src/components/admin/products/useProductDeactivationRequest.ts": 1,
+  "src/components/admin/products/useProductsManager.ts": 1,
+  "src/components/admin/products/video-gallery/videoValidation.ts": 1,
   "src/components/admin/ramos-atividade/RamosAtividadeManager.tsx": 1,
   "src/components/admin/security/AnonAccessAuditPanel.tsx": 1,
   "src/components/admin/security/AnonExposureTab.tsx": 1,
   "src/components/admin/security/BlockedAccessLogTab.tsx": 1,
+  "src/components/admin/security/keys/FullScopeGrantsCard.tsx": 1,
+  "src/components/admin/security/keys/audit/McpViolationsPanel.tsx": 1,
   "src/components/admin/security/keys/audit/StepUpVerificationsPanel.tsx": 1,
+  "src/components/admin/security/keys/audit/useMcpViolations.ts": 1,
   "src/components/admin/security/keys/audit/useStepUpVerifications.ts": 1,
+  "src/components/admin/security/keys/useFullScopeGrants.ts": 1,
   "src/components/admin/shipping-boxes/ShippingBoxFormDialog.tsx": 1,
   "src/components/admin/shipping-boxes/ShippingBoxesManager.tsx": 2,
   "src/components/admin/shipping-boxes/shippingBoxFormSchema.ts": 1,
@@ -24573,6 +25776,7 @@
   "src/components/ai/AIMockupAssistant.tsx": 1,
   "src/components/ai/AIRecommendationsPanel.tsx": 1,
   "src/components/audit/AuditHistory.tsx": 1,
+  "src/components/audit/ProductCompositionAuditPanel.tsx": 1,
   "src/components/auth/SocialLoginButtons.tsx": 1,
   "src/components/auth/TurnstileWidget.tsx": 1,
   "src/components/bi/ClientOverview360.tsx": 2,
@@ -24601,7 +25805,10 @@
   "src/components/dev/DevOnly.tsx": 1,
   "src/components/dev/DevOnlyBridgeOverlay.tsx": 10,
   "src/components/effects/PageTransition.tsx": 1,
+  "src/components/engraving/EngravingAuditLogPanel.tsx": 1,
   "src/components/engraving/EngravingCoveragePanel.tsx": 1,
+  "src/components/engraving/EngravingHealthHeader.tsx": 1,
+  "src/components/engraving/OfficialPriceTablesPanel.tsx": 1,
   "src/components/errors/EnhancedErrorBoundary.tsx": 3,
   "src/components/errors/SafeMessage.tsx": 1,
   "src/components/errors/SectionErrorBoundary.tsx": 1,
@@ -24618,6 +25825,7 @@
   "src/components/freight-plan/FreightPlanPanel.tsx": 2,
   "src/components/freight-plan/MixModeSelector.tsx": 1,
   "src/components/freight-plan/ProductionLeadTimeCard.tsx": 1,
+  "src/components/freight-plan/productionLeadTimeFromQuote.ts": 1,
   "src/components/goals/SalesGoalsCard.tsx": 1,
   "src/components/intelligence/ConversionFunnel.tsx": 1,
   "src/components/intelligence/MarketIntelligenceChart.tsx": 1,
@@ -24629,6 +25837,7 @@
   "src/components/inventory/FutureStockDialog.tsx": 1,
   "src/components/inventory/HealthScoreInfoDialog.tsx": 2,
   "src/components/inventory/InventoryHealthPanel.tsx": 1,
+  "src/components/inventory/RestockForecastPanel.tsx": 1,
   "src/components/inventory/StockAlertCard.tsx": 2,
   "src/components/inventory/StockAlertDialogs.tsx": 2,
   "src/components/inventory/StockAlertsIndicator.tsx": 1,
@@ -24661,7 +25870,7 @@
   "src/components/inventory/useSelectionShortcut.ts": 1,
   "src/components/inventory/useStockSelection.ts": 1,
   "src/components/kit-builder/BoxComparisonDialog.tsx": 1,
-  "src/components/kit-builder/BoxSelector.tsx": 4,
+  "src/components/kit-builder/BoxSelector.tsx": 5,
   "src/components/kit-builder/DiscontinuedItemsAlert.tsx": 1,
   "src/components/kit-builder/FavoriteToggleButton.tsx": 1,
   "src/components/kit-builder/ItemCard.tsx": 3,
@@ -24686,7 +25895,8 @@
   "src/components/kit-builder/kit-summary/KitPricingCard.tsx": 1,
   "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx": 2,
   "src/components/kit-builder/kitMockupDimensions.ts": 1,
-  "src/components/kit-library/KitCard.tsx": 1,
+  "src/components/kit-builder/useDimensionDrafts.ts": 1,
+  "src/components/kit-library/KitCard.tsx": 2,
   "src/components/kit-library/KitCompareBar.tsx": 1,
   "src/components/kit-library/KitLibraryStats.tsx": 1,
   "src/components/kit-library/kit-template-icons.ts": 1,
@@ -24771,11 +25981,15 @@
   "src/components/products/BaseProductGridCard.tsx": 2,
   "src/components/products/ColorTooltipContent.tsx": 1,
   "src/components/products/ColumnSelector.tsx": 5,
+  "src/components/products/CompatiblePackagingsList.tsx": 1,
   "src/components/products/FutureStockModal.tsx": 1,
+  "src/components/products/IncludedPackagingsSection.tsx": 1,
   "src/components/products/InlinePriceCalculator.tsx": 2,
   "src/components/products/KitComposition.tsx": 1,
   "src/components/products/LayoutPopover.tsx": 1,
+  "src/components/products/PackagingModal.tsx": 1,
   "src/components/products/PriceFreshnessBadge.tsx": 19,
+  "src/components/products/ProductAccessoriesSuggestions.tsx": 1,
   "src/components/products/ProductCard.tsx": 2,
   "src/components/products/ProductCardActions.tsx": 1,
   "src/components/products/ProductCardImage.tsx": 1,
@@ -24787,12 +26001,14 @@
   "src/components/products/ProductGallery.tsx": 2,
   "src/components/products/ProductGrid.tsx": 1,
   "src/components/products/ProductIntelligence.tsx": 1,
+  "src/components/products/ProductPackagingFlags.tsx": 1,
   "src/components/products/ProductQuickActions.tsx": 2,
   "src/components/products/ProductSparkline.tsx": 1,
   "src/components/products/ProductStatusBadge.tsx": 3,
   "src/components/products/StatsPopover.tsx": 1,
   "src/components/products/StockFreshnessBadge.tsx": 1,
   "src/components/products/StockHistoryChart.tsx": 1,
+  "src/components/products/SupplierPrintPositions.tsx": 1,
   "src/components/products/ZoomableGallery.tsx": 1,
   "src/components/products/customization/ConfigurationPanelV6.tsx": 5,
   "src/components/products/customization/LocationPanel.tsx": 3,
@@ -24814,7 +26030,9 @@
   "src/components/quotes/QuoteAutoSave.tsx": 5,
   "src/components/quotes/QuoteBuilderStepper.tsx": 2,
   "src/components/quotes/QuoteBuilderSummaryColumn.tsx": 5,
+  "src/components/quotes/QuoteBuilderSummaryPricing.tsx": 1,
   "src/components/quotes/QuoteCommentsSection.tsx": 2,
+  "src/components/quotes/QuoteConvertToOrderButton.tsx": 1,
   "src/components/quotes/QuoteDraftRecovery.tsx": 1,
   "src/components/quotes/QuoteItemMockups.tsx": 1,
   "src/components/quotes/QuoteItemsList.tsx": 1,
@@ -24856,8 +26074,16 @@
   "src/components/shared/EdgeFallback.tsx": 1,
   "src/components/simulator/SimulationPriceSourceBadge.tsx": 1,
   "src/components/simulator/TechniqueCard.tsx": 1,
+  "src/components/simulator/wizard/TecnicaRecomendadaCard.tsx": 1,
+  "src/components/system/AutomationStatsCard.tsx": 1,
   "src/components/system/CloudStatusBanner.tsx": 2,
+  "src/components/system/ImageCoverageTrendCard.tsx": 1,
+  "src/components/system/MedallionPipelineCard.tsx": 1,
+  "src/components/system/MediaHealthCard.tsx": 1,
+  "src/components/system/PipelineHealthHistoryCard.tsx": 1,
+  "src/components/system/PipelineKnownIssuesCard.tsx": 1,
   "src/components/system/RootInteractivityGuard.tsx": 2,
+  "src/components/system/SupplierPipelineCard.tsx": 1,
   "src/components/ui/ColorSwatchPicker.tsx": 1,
   "src/components/ui/ConfirmDialog.tsx": 3,
   "src/components/ui/FocusTrap.tsx": 1,
@@ -24876,9 +26102,10 @@
   "src/components/ui/label.tsx": 3,
   "src/components/ui/popover.tsx": 2,
   "src/components/ui/select.tsx": 6,
-  "src/components/ui/tooltip.tsx": 133,
+  "src/components/ui/tooltip.tsx": 134,
   "src/components/ui/truncated-tooltip.tsx": 1,
   "src/components/workflows/WorkflowEditDialog.tsx": 1,
+  "src/components/workflows/workflowModel.ts": 1,
   "src/constants/filters.ts": 8,
   "src/contexts/AuthContext.tsx": 39,
   "src/contexts/CloudStatusContext.tsx": 1,
@@ -24889,16 +26116,45 @@
   "src/contexts/ThemeContext.tsx": 16,
   "src/hooks/admin/index.ts": 7,
   "src/hooks/admin/useAllowedIPs.ts": 2,
+  "src/hooks/admin/useAutomationStats.ts": 1,
+  "src/hooks/admin/useBackendTable.ts": 1,
+  "src/hooks/admin/useCapacityForecast.ts": 1,
+  "src/hooks/admin/useCatalogUsageAnalytics.ts": 1,
+  "src/hooks/admin/useCategoryCopywriting.ts": 1,
+  "src/hooks/admin/useCategoryMarketingLinks.ts": 1,
+  "src/hooks/admin/useCategoryVariationTypes.ts": 1,
+  "src/hooks/admin/useChampionsDeliveries.ts": 1,
   "src/hooks/admin/useCommemorativeDateCuration.ts": 2,
+  "src/hooks/admin/useConnectionHealth.ts": 1,
   "src/hooks/admin/useCostPriceFreshness.ts": 1,
   "src/hooks/admin/useDevGate.ts": 14,
   "src/hooks/admin/useDeviceDetection.ts": 1,
+  "src/hooks/admin/useEcoMaterialConfig.ts": 1,
   "src/hooks/admin/useGeoBlocking.ts": 2,
   "src/hooks/admin/useIPValidation.ts": 3,
+  "src/hooks/admin/useImageCoverageTrend.ts": 1,
+  "src/hooks/admin/useImageQualityReport.ts": 1,
   "src/hooks/admin/useIntelligenceBadgeSettings.ts": 3,
+  "src/hooks/admin/useKitComponentTypes.ts": 1,
+  "src/hooks/admin/useMedallionHealth.ts": 2,
   "src/hooks/admin/useNavigationPatterns.ts": 1,
+  "src/hooks/admin/usePipelineHealthHistory.ts": 1,
+  "src/hooks/admin/usePipelineKnownIssues.ts": 1,
   "src/hooks/admin/useProductDimensionGaps.ts": 1,
   "src/hooks/admin/useProductVisualSearch.ts": 1,
+  "src/hooks/admin/useReapplyTags.ts": 1,
+  "src/hooks/admin/useReprocessCatalog.ts": 1,
+  "src/hooks/admin/useSpotCustomizationStatus.ts": 1,
+  "src/hooks/admin/useSpotHealthLog.ts": 1,
+  "src/hooks/admin/useSpotRemovedSweep.ts": 1,
+  "src/hooks/admin/useSupplierPipelineHealth.ts": 1,
+  "src/hooks/admin/useSupplierPropertyMappings.ts": 1,
+  "src/hooks/admin/useSystemHealth.ts": 2,
+  "src/hooks/admin/useVideoHealth.ts": 1,
+  "src/hooks/admin/useVideoQueueStats.ts": 2,
+  "src/hooks/admin/useVideoTypes.ts": 1,
+  "src/hooks/admin/useWebhookOutbox.ts": 1,
+  "src/hooks/admin/useXbzImageStaging.ts": 1,
   "src/hooks/assistant/useClientBrandSignals.ts": 2,
   "src/hooks/assistant/useSalesAssistantCandidates.ts": 1,
   "src/hooks/auth/use2FA.ts": 2,
@@ -24946,6 +26202,8 @@
   "src/hooks/freight/useKitFreightPlan.ts": 2,
   "src/hooks/freight/useProductionLeadTime.ts": 1,
   "src/hooks/gravacao/useEngravingCoverage.ts": 1,
+  "src/hooks/gravacao/useEngravingHealthCheck.ts": 1,
+  "src/hooks/gravacao/useTabelasPrecoOficiais.ts": 1,
   "src/hooks/intelligence/index.ts": 10,
   "src/hooks/intelligence/intelligenceHelpers.ts": 1,
   "src/hooks/intelligence/magicUpShare.ts": 1,
@@ -24956,7 +26214,7 @@
   "src/hooks/intelligence/useConnectionsOverviewFilters.ts": 1,
   "src/hooks/intelligence/useContextualSuggestions.ts": 1,
   "src/hooks/intelligence/useDropboxFiles.ts": 1,
-  "src/hooks/intelligence/useExpertConversations.tsx": 1,
+  "src/hooks/intelligence/useExpertConversations.tsx": 2,
   "src/hooks/intelligence/useExternalDatabase.ts": 1,
   "src/hooks/intelligence/useMagicUpGeneration.ts": 2,
   "src/hooks/intelligence/useMagicUpState.helpers.ts": 2,
@@ -24999,31 +26257,43 @@
   "src/hooks/products/index.ts": 30,
   "src/hooks/products/sellerCartToasts.ts": 4,
   "src/hooks/products/useAdvancedFilters.ts": 4,
+  "src/hooks/products/useBackfillAttributes.ts": 1,
   "src/hooks/products/useCatalogFiltering.ts": 4,
   "src/hooks/products/useCatalogQuality.ts": 2,
   "src/hooks/products/useCatalogState.ts": 3,
   "src/hooks/products/useCategories.ts": 1,
   "src/hooks/products/useCategoryIcons.ts": 2,
   "src/hooks/products/useCategoryMinQuantity.ts": 1,
+  "src/hooks/products/useCategorySuggestion.ts": 1,
   "src/hooks/products/useColorEnrichment.ts": 1,
   "src/hooks/products/useColorSystem.ts": 1,
+  "src/hooks/products/useCompatiblePackagings.ts": 1,
   "src/hooks/products/useDebouncedCartItemActions.ts": 1,
   "src/hooks/products/useDiscontinuedProducts.ts": 2,
   "src/hooks/products/useExternalVariantStock.ts": 1,
   "src/hooks/products/useImagelessProducts.ts": 1,
+  "src/hooks/products/useLinkPackaging.ts": 1,
   "src/hooks/products/useNcmDescription.ts": 1,
   "src/hooks/products/useNovelties.ts": 10,
   "src/hooks/products/useNoveltiesSelectionMode.ts": 1,
-  "src/hooks/products/usePackagingCoverage.ts": 1,
+  "src/hooks/products/usePackagingAdminTools.ts": 1,
+  "src/hooks/products/usePackagingCoverage.ts": 2,
   "src/hooks/products/usePrefetchProduct.ts": 1,
-  "src/hooks/products/useProductAccessories.ts": 1,
+  "src/hooks/products/useProductAccessories.ts": 2,
+  "src/hooks/products/useProductAiHistory.ts": 1,
   "src/hooks/products/useProductAnalytics.ts": 1,
   "src/hooks/products/useProductBounds.ts": 1,
   "src/hooks/products/useProductComposition.ts": 1,
+  "src/hooks/products/useProductCompositions.ts": 1,
   "src/hooks/products/useProductCustomizationOptions.ts": 1,
+  "src/hooks/products/useProductIncludedPackagings.ts": 1,
   "src/hooks/products/useProductIntelligenceBadges.ts": 2,
   "src/hooks/products/useProductLeafCategories.tsx": 1,
   "src/hooks/products/useProductMatch.ts": 6,
+  "src/hooks/products/useProductPackagingFlags.ts": 1,
+  "src/hooks/products/useProductPackagingSummary.ts": 1,
+  "src/hooks/products/useProductPrintPositions.ts": 1,
+  "src/hooks/products/useProductProperties.ts": 1,
   "src/hooks/products/useProducts.ts": 6,
   "src/hooks/products/useProductsByCategory.ts": 3,
   "src/hooks/products/useProductsByColor.ts": 2,
@@ -25038,10 +26308,12 @@
   "src/hooks/products/useReposicaoVariantsSummary.ts": 1,
   "src/hooks/products/useSellerCarts.ts": 11,
   "src/hooks/products/useSimilarProducts.ts": 1,
+  "src/hooks/products/useSimilarityGroups.ts": 1,
   "src/hooks/products/useStockAlerts.ts": 1,
   "src/hooks/products/useStockNotifications.ts": 1,
   "src/hooks/products/useSupplierComparison.ts": 5,
   "src/hooks/products/useSupplierFiscalData.ts": 1,
+  "src/hooks/products/useSupplierPropertyMappings.ts": 1,
   "src/hooks/products/useSupplierSalesRanking.ts": 2,
   "src/hooks/products/useSupplierTrust.ts": 1,
   "src/hooks/products/useSuppliers.ts": 1,
@@ -25049,7 +26321,7 @@
   "src/hooks/products/useVariantSupplierSources.ts": 6,
   "src/hooks/products/useVideoVariantLinks.ts": 1,
   "src/hooks/products/useVoiceFilterApply.ts": 2,
-  "src/hooks/quotes/index.ts": 22,
+  "src/hooks/quotes/index.ts": 24,
   "src/hooks/quotes/quoteCacheInvalidation.ts": 1,
   "src/hooks/quotes/quoteDraftApply.ts": 3,
   "src/hooks/quotes/quoteHelpers.ts": 10,
@@ -25059,12 +26331,13 @@
   "src/hooks/quotes/restoredDraftBase.ts": 2,
   "src/hooks/quotes/useAutoSaveQuote.ts": 8,
   "src/hooks/quotes/useDiscountApproval.ts": 3,
-  "src/hooks/quotes/useQuoteBuilderState.helpers.ts": 3,
-  "src/hooks/quotes/useQuoteBuilderState.ts": 11,
+  "src/hooks/quotes/useQuoteBuilderState.helpers.ts": 5,
+  "src/hooks/quotes/useQuoteBuilderState.ts": 12,
   "src/hooks/quotes/useQuoteConcurrencyGuard.ts": 1,
   "src/hooks/quotes/useQuoteFunnel.ts": 1,
   "src/hooks/quotes/useQuoteHistory.ts": 1,
   "src/hooks/quotes/useQuoteItems.ts": 5,
+  "src/hooks/quotes/useQuoteLifecycle.ts": 1,
   "src/hooks/quotes/useQuoteTemplates.ts": 8,
   "src/hooks/quotes/useQuoteVersions.ts": 3,
   "src/hooks/quotes/useQuoteViewedMap.ts": 1,
@@ -25081,6 +26354,7 @@
   "src/hooks/simulation/useSimulatorPreferences.ts": 1,
   "src/hooks/simulation/useTechniquePricing.ts": 2,
   "src/hooks/simulation/useTechniquePricingOptions.ts": 2,
+  "src/hooks/simulator/useTecnicaRecomendada.ts": 1,
   "src/hooks/simulator/useUndoRedo.ts": 1,
   "src/hooks/simulator/wizardReducer.ts": 1,
   "src/hooks/stock/stockAlerts.ts": 2,
@@ -25088,6 +26362,7 @@
   "src/hooks/stock/useEmaPipelineHealth.ts": 1,
   "src/hooks/stock/useEmaRiskSummary.ts": 1,
   "src/hooks/stock/useInventoryHealth.ts": 2,
+  "src/hooks/stock/useRestockForecast.ts": 1,
   "src/hooks/stock/useRuptureAlerts.ts": 3,
   "src/hooks/storage/useSignedPersonalizationImageUrl.ts": 1,
   "src/hooks/system/useKillSwitchNotice.ts": 1,
@@ -25107,7 +26382,7 @@
   "src/hooks/voice/processTranscript.ts": 2,
   "src/hooks/voice/retry.ts": 2,
   "src/hooks/voice/types.ts": 1,
-  "src/integrations/supabase/client.ts": 53,
+  "src/integrations/supabase/client.ts": 54,
   "src/integrations/supabase/gold-relations.ts": 1,
   "src/integrations/supabase/gold.ts": 1,
   "src/integrations/supabase/types.ts": 10,
@@ -25135,9 +26410,14 @@
   "src/lib/auth/safeMfaCall.ts": 1,
   "src/lib/auth/session-recovery.ts": 1,
   "src/lib/auth/visibility-scope.ts": 1,
+  "src/lib/backend-data/format.ts": 2,
+  "src/lib/backend-data/registry.ts": 1,
+  "src/lib/backend-data/types.ts": 1,
+  "src/lib/batch-runner.ts": 1,
   "src/lib/carts/shipping-deadline.ts": 3,
   "src/lib/carts/status-transition-guard.ts": 2,
   "src/lib/catalog-stock-status.ts": 6,
+  "src/lib/catalog/automation-stats.ts": 1,
   "src/lib/chunk-recovery.ts": 3,
   "src/lib/cloud-status.ts": 2,
   "src/lib/connection-error-copy.ts": 2,
@@ -25149,6 +26429,8 @@
   "src/lib/db-retry.ts": 1,
   "src/lib/db/fetch-all-pages.ts": 1,
   "src/lib/db/postgrest.ts": 17,
+  "src/lib/diagnostics/registry.ts": 1,
+  "src/lib/diagnostics/shape.ts": 1,
   "src/lib/discount-approval-status-config.ts": 1,
   "src/lib/dom/scroll-lock.ts": 2,
   "src/lib/edge/invokeBottlenecks.ts": 1,
@@ -25224,14 +26506,16 @@
   "src/lib/kit-builder/ai-composition.ts": 2,
   "src/lib/kit-builder/allowed-variants.ts": 1,
   "src/lib/kit-builder/box-swap.ts": 1,
-  "src/lib/kit-builder/index.ts": 47,
+  "src/lib/kit-builder/commercial-inquiry.ts": 1,
+  "src/lib/kit-builder/dimension-input.ts": 1,
+  "src/lib/kit-builder/index.ts": 48,
   "src/lib/kit-builder/item-sort.ts": 1,
   "src/lib/kit-builder/money.ts": 1,
   "src/lib/kit-builder/persistence.ts": 6,
   "src/lib/kit-builder/price-calculator.ts": 4,
   "src/lib/kit-builder/pricing-availability.ts": 2,
   "src/lib/kit-builder/snapshot/read-draft.ts": 1,
-  "src/lib/kit-builder/types.ts": 9,
+  "src/lib/kit-builder/types.ts": 10,
   "src/lib/kit-builder/validate-composition.ts": 1,
   "src/lib/kit-builder/volume-calculator.ts": 1,
   "src/lib/kit-builder/weight.ts": 1,
@@ -25246,9 +26530,11 @@
   "src/lib/lead-time/types.ts": 2,
   "src/lib/logger.ts": 15,
   "src/lib/magazine-status-config.ts": 1,
+  "src/lib/magic-up/batch-outcome.ts": 1,
   "src/lib/masked-suffix.ts": 3,
   "src/lib/mockup-geometry.ts": 1,
   "src/lib/mockup-storage.ts": 2,
+  "src/lib/mockup/creditos.ts": 2,
   "src/lib/money.ts": 1,
   "src/lib/navigation/active-match.ts": 8,
   "src/lib/navigation/filter-dev-only-items.ts": 1,
@@ -25256,7 +26542,12 @@
   "src/lib/navigation/restricted-routes.ts": 2,
   "src/lib/notifications-metrics.ts": 9,
   "src/lib/novelty-dates.ts": 1,
-  "src/lib/ops/infra-telemetry.ts": 1,
+  "src/lib/ops/capacity-forecast.ts": 2,
+  "src/lib/ops/connection-health.ts": 1,
+  "src/lib/ops/infra-telemetry.ts": 2,
+  "src/lib/ops/medallion-coverage.ts": 1,
+  "src/lib/ops/spot-health.ts": 1,
+  "src/lib/ops/supplier-pipeline-health.ts": 2,
   "src/lib/password-reset-status-config.ts": 1,
   "src/lib/payments/order-payment-simulator.ts": 1,
   "src/lib/personalization/adapters/index.ts": 5,
@@ -25279,6 +26570,7 @@
   "src/lib/quotes/expiration.ts": 1,
   "src/lib/quotes/exportDiscountAuditPdf.ts": 1,
   "src/lib/quotes/personalizationSummary.ts": 2,
+  "src/lib/quotes/quote-lifecycle-errors.ts": 1,
   "src/lib/quotes/quoteDraftRecovery.ts": 2,
   "src/lib/quotes/status-transition.ts": 1,
   "src/lib/quotes/templateTotal.ts": 1,
@@ -25291,12 +26583,13 @@
   "src/lib/security/lastInternalRoute.ts": 1,
   "src/lib/security/magazine-guard.ts": 3,
   "src/lib/security/safeToast.ts": 1,
-  "src/lib/security/sanitize-error.ts": 1,
+  "src/lib/security/sanitize-error.ts": 2,
   "src/lib/security/sanitize-message.ts": 1,
   "src/lib/security/sanitize.ts": 2,
   "src/lib/security/validation.ts": 3,
   "src/lib/sensitive-masking.ts": 1,
   "src/lib/sentry.ts": 4,
+  "src/lib/simulator/tecnicaRecomendadaParams.ts": 1,
   "src/lib/stock-chart-utils.ts": 1,
   "src/lib/stock/saved-views.ts": 2,
   "src/lib/stock/stock-notes.ts": 2,
@@ -25304,10 +26597,13 @@
   "src/lib/supabase-direct.ts": 2,
   "src/lib/supabase-untyped.ts": 2,
   "src/lib/supplier-colors.ts": 2,
+  "src/lib/suppliers/property-mappings.ts": 1,
   "src/lib/sw-register.ts": 1,
   "src/lib/system/dev-gate/DevInfraGate.ts": 5,
   "src/lib/system/dev-gate/providers.ts": 1,
   "src/lib/system/dev-gate/types.ts": 2,
+  "src/lib/system/media-health.ts": 1,
+  "src/lib/system/pipeline-observability.ts": 1,
   "src/lib/telemetry/bridgeAlertThresholds.ts": 1,
   "src/lib/telemetry/bridgeCallMetrics.ts": 11,
   "src/lib/telemetry/correlationId.ts": 3,
@@ -25328,21 +26624,27 @@
   "src/lib/validations/goalSchema.ts": 1,
   "src/lib/validations/quoteSchema.ts": 2,
   "src/lib/variant-matching.ts": 1,
-  "src/logic/quotes/calculations.ts": 4,
+  "src/logic/quotes/calculations.ts": 5,
   "src/pages/Index.tsx": 2,
   "src/pages/NotFound.tsx": 2,
   "src/pages/Simulation.tsx": 1,
   "src/pages/admin/AdminCadastrosPage.tsx": 2,
   "src/pages/admin/AdminConexoesPage.tsx": 2,
   "src/pages/admin/AdminConexoesStatusPage.tsx": 1,
+  "src/pages/admin/AdminDadosBackendPage.tsx": 1,
   "src/pages/admin/AdminDatasComemorativasPage.tsx": 1,
   "src/pages/admin/AdminDescontinuadosPage.tsx": 1,
-  "src/pages/admin/AdminEmbalagensPage.tsx": 1,
+  "src/pages/admin/AdminDiagnosticosPage.tsx": 1,
+  "src/pages/admin/AdminEmbalagensFerramentasPage.tsx": 1,
+  "src/pages/admin/AdminEmbalagensPage.tsx": 2,
   "src/pages/admin/AdminFreteSettingsPage.tsx": 1,
+  "src/pages/admin/AdminInfraOpsPage.tsx": 1,
   "src/pages/admin/AdminLoginAttemptsPage.tsx": 1,
   "src/pages/admin/AdminProductFormPage.tsx": 1,
   "src/pages/admin/AdminProdutosSemFotoPage.tsx": 1,
+  "src/pages/admin/AdminSaudeBancoPage.tsx": 1,
   "src/pages/admin/AdminTelemetriaPage.tsx": 1,
+  "src/pages/admin/AdminUsoCatalogoPage.tsx": 1,
   "src/pages/admin/AdminUsuariosPage.tsx": 1,
   "src/pages/admin/AdminVideoVariantsPage.tsx": 1,
   "src/pages/admin/DiscountApprovalsPage.tsx": 1,
@@ -25389,6 +26691,7 @@
   "src/pages/magazine/pagination.ts": 12,
   "src/pages/magazine/printReadiness.ts": 1,
   "src/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage.tsx": 2,
+  "src/pages/magazine/templates-gallery/UserTemplatesSection.tsx": 1,
   "src/pages/magazine/templates-gallery/mockMagazine.ts": 4,
   "src/pages/magazine/templates-gallery/safeReturn.ts": 1,
   "src/pages/magazine/templates-gallery/useFavoriteTemplate.ts": 1,
@@ -25409,11 +26712,13 @@
   "src/pages/mockups/mockup-generator/useLayoutCaptureRequest.ts": 1,
   "src/pages/mockups/mockup-generator/useMockupCompletionStatus.ts": 1,
   "src/pages/mockups/mockup-generator/useWizardNavigation.ts": 1,
+  "src/pages/orders/OrderViewPage.tsx": 1,
   "src/pages/products/ComparePage.tsx": 5,
   "src/pages/products/FavoritesPage.tsx": 3,
   "src/pages/products/FiltersPage.tsx": 2,
   "src/pages/products/SellerCartsPage.tsx": 5,
   "src/pages/products/applyVoiceFilters.ts": 1,
+  "src/pages/products/product-detail/ProductDetailExtras.tsx": 1,
   "src/pages/products/product-detail/ProductDetailHero.tsx": 2,
   "src/pages/products/seller-carts/CartActionsMenu.tsx": 1,
   "src/pages/products/seller-carts/CartSidebar.tsx": 2,
@@ -25451,10 +26756,12 @@
   "src/services/freightReadinessService.ts": 2,
   "src/services/freightSettingsService.ts": 5,
   "src/services/magazineService.ts": 11,
+  "src/services/magazineUserTemplatesService.ts": 1,
   "src/services/orderService.ts": 1,
   "src/services/productService.ts": 2,
   "src/services/productShipsSeparatelyService.ts": 2,
   "src/services/quoteItemsReorder.ts": 2,
+  "src/services/quoteLifecycleService.ts": 1,
   "src/services/quoteService.ts": 5,
   "src/services/shippingBoxService.ts": 7,
   "src/stores/useBadgeVisibilityStore.ts": 4,
@@ -25525,6 +26832,7 @@
   "supabase/functions/_shared/cors.ts": 1,
   "supabase/functions/_shared/createEdge.ts": 1,
   "supabase/functions/_shared/credentials.ts": 4,
+  "supabase/functions/_shared/delivery-metrics.ts": 1,
   "supabase/functions/_shared/dispatcher-auth.ts": 2,
   "supabase/functions/_shared/edge-authz-manifest.ts": 4,
   "supabase/functions/_shared/external-db-telemetry.ts": 1,
@@ -25555,6 +26863,7 @@
   "supabase/functions/process-scheduled-reports/index.ts": 1,
   "supabase/functions/quote-sync-promo-champions/index.ts": 1,
   "supabase/functions/receive-crm-callback/index.ts": 1,
+  "supabase/functions/send-notification/template.ts": 1,
   "supabase/functions/simulation-orchestrator/outcomes.ts": 1,
   "supabase/functions/word-magic/index.ts": 1
  },
@@ -25582,7 +26891,8 @@
    "src/pages/admin/AdminCrmSellerLinksPage.tsx",
    "src/pages/admin/AdminDesignTokensPage.tsx",
    "src/pages/admin/AdminExternalDbPage.tsx",
-   "src/pages/admin/AdminInfraOpsPage.tsx",
+   "src/pages/admin/AdminFaqsPage.tsx",
+   "src/pages/admin/AdminGruposSimilaresPage.tsx",
    "src/pages/admin/AdminMigracaoPapeisPage.tsx",
    "src/pages/admin/AdminPromoverUsuarioPage.tsx",
    "src/pages/admin/AdminPromptsIAPage.tsx",
@@ -25591,6 +26901,7 @@
    "src/pages/admin/AdminSegurancaChavesPage.tsx",
    "src/pages/admin/AdminSegurancaPage.tsx",
    "src/pages/admin/AdminSessionsPage.tsx",
+   "src/pages/admin/AdminTagsAutomaticasPage.tsx",
    "src/pages/admin/AdminTemasPage.tsx",
    "src/pages/admin/AdminV4CallbacksPage.tsx",
    "src/pages/admin/AdminWorkflowsPage.tsx",
@@ -25858,9 +27169,9 @@
    "src/components/admin/products/hooks/useSkuValidation.ts",
    "src/components/admin/products/image-gallery/useProductImageGallery.ts",
    "src/components/admin/products/new-supplier/useNewSupplierForm.ts",
-   "src/components/admin/products/useProductsManager.ts",
    "src/components/admin/products/useProductVariants.ts",
    "src/components/admin/products/video-gallery/useProductVideoGallery.ts",
+   "src/components/admin/products/video-gallery/useVideoGalleryLookups.ts",
    "src/components/admin/security/keys/audit/useAutoRevocations.ts",
    "src/components/admin/security/keys/audit/useMcpAuditFeed.ts",
    "src/components/admin/security/keys/audit/useStepUpAttempts.ts",
@@ -25906,11 +27217,13 @@
    "src/hooks/admin/useAdminSessions.ts",
    "src/hooks/admin/useAiQuotaSummary.ts",
    "src/hooks/admin/useAuditLog.ts",
+   "src/hooks/admin/useAutoTagRules.ts",
+   "src/hooks/admin/useBackendDiagnostic.ts",
    "src/hooks/admin/useClassificationAudit.ts",
    "src/hooks/admin/useCrmSellerLinks.ts",
    "src/hooks/admin/useDevAccessAudit.ts",
    "src/hooks/admin/useKillSwitchObservability.ts",
-   "src/hooks/admin/useMedallionHealth.ts",
+   "src/hooks/admin/useMockupCreditos.ts",
    "src/hooks/admin/useOpsInfraTelemetry.ts",
    "src/hooks/admin/useRetestCooldownSetting.ts",
    "src/hooks/admin/useRoleMigration.ts",
@@ -25918,6 +27231,7 @@
    "src/hooks/admin/useSmokeTests.ts",
    "src/hooks/admin/useSystemSettings.ts",
    "src/hooks/admin/useV4Callbacks.ts",
+   "src/hooks/admin/useWorkflows.ts",
    "src/hooks/auth/index.ts",
    "src/hooks/auth/useAuthHydrationMetrics.ts",
    "src/hooks/auth/useAuthMFA.ts",
@@ -25962,6 +27276,7 @@
    "src/hooks/freight/usePriceTableBands.ts",
    "src/hooks/freight/useProductMeasures.ts",
    "src/hooks/freight/useShippingBoxes.ts",
+   "src/hooks/gravacao/useEngravingAuditLog.ts",
    "src/hooks/gravacao/useTecnicasGravacao.ts",
    "src/hooks/intelligence/useAiRouter.ts",
    "src/hooks/intelligence/useAiUsage.ts",
@@ -25992,6 +27307,7 @@
    "src/hooks/mockup/useMockupAreaRetry.ts",
    "src/hooks/mockup/useMockupEntryParams.ts",
    "src/hooks/mockup/useSavedMockupProject.ts",
+   "src/hooks/orders/useOrderView.ts",
    "src/hooks/products/useCartTemplates.ts",
    "src/hooks/products/useCatalogPreferences.ts",
    "src/hooks/products/useCatalogRealStats.ts",
@@ -26001,12 +27317,14 @@
    "src/hooks/products/useCategoryColors.ts",
    "src/hooks/products/useColorFanout.ts",
    "src/hooks/products/useExternalCategoriesQuery.ts",
+   "src/hooks/products/useKitDimensionsSummary.ts",
    "src/hooks/products/useMaterialFilter.ts",
    "src/hooks/products/useMaterialGroups.ts",
    "src/hooks/products/useMaterialTypes.ts",
    "src/hooks/products/useNovelties.helpers.ts",
    "src/hooks/products/usePriceHistory.ts",
    "src/hooks/products/useProductEngravingOptions.ts",
+   "src/hooks/products/useProductFaqs.ts",
    "src/hooks/products/useProductFreshnessOverride.ts",
    "src/hooks/products/useProductFuzzySearch.ts",
    "src/hooks/products/useProductImages.ts",
@@ -26016,6 +27334,8 @@
    "src/hooks/products/useProductSeoAI.ts",
    "src/hooks/products/useProductStockSyncedAt.ts",
    "src/hooks/products/useProductSupplierSources.ts",
+   "src/hooks/products/useProductsWithoutProperties.ts",
+   "src/hooks/products/useProductViewCount.ts",
    "src/hooks/products/useRecentlyViewed.ts",
    "src/hooks/products/useRecentProducts.ts",
    "src/hooks/products/useSellerCarts.helpers.ts",
@@ -26049,6 +27369,7 @@
    "src/hooks/stock/useStockVelocity.ts",
    "src/hooks/stock/useSupplierRiskBreakdown.ts",
    "src/hooks/stock/useWhatIfScenario.ts",
+   "src/hooks/storage/useSignedAvatarUrl.ts",
    "src/hooks/tecnicas/usePrecoCalculation.ts",
    "src/hooks/tecnicas/useTabelasPreco.ts",
    "src/hooks/tecnicas/useTecnicaMutations.ts",
@@ -26084,15 +27405,19 @@
    "src/pages/filters/useFiltersSelectionMode.ts",
    "src/pages/magazine/hooks/useBluePremiumTheme.ts",
    "src/pages/magazine/hooks/useMagazineBookmarks.ts",
+   "src/pages/magazine/hooks/useMagazineUserTemplates.ts",
    "src/pages/magazine/hooks/usePageZoom.ts",
    "src/pages/magazine/hooks/usePresentationMode.ts",
    "src/pages/products/seller-carts/useSellerCartsPage.ts",
+   "src/pages/quotes/quote-view/useFreightPlanView.ts",
    "src/stores/oracleVoiceBridge.ts",
    "src/stores/useRecentlyViewedStore.ts",
    "src/stores/useSearchStore.ts",
    "src/stores/useWordMagicStore.ts"
   ],
-  "edges": [],
+  "edges": [
+   "run-workflow"
+  ],
   "servicos": [
    "src/services/materialService.ts",
    "src/services/notificationPreferenceService.ts",

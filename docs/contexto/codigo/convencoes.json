@@ -3,28 +3,28 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (122)",
+   "src/pages (131)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1026)",
-   "src/pages (197)",
+   "src/components (1087)",
+   "src/pages (211)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (351)",
+   "src/hooks (409)",
    "recovery/src-legacy (196)",
-   "src/components (83)"
+   "src/components (88)"
   ],
   "servicos_logica": [
-   "src/lib (290)",
+   "src/lib (321)",
    "src/utils (35)",
-   "src/services (17)"
+   "src/services (19)"
   ],
   "testes": [
-   "tests/ (1114)",
-   "co-localizado (__tests__) (878)",
+   "tests/ (1118)",
+   "co-localizado (__tests__) (997)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -43,13 +43,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (96%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (51%)",
+  "servicos": "camelCase (50%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1342)"
+  ".tsx (1417)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(admin): link para /admin/limites-desconto ausente no menu (#4989)",
-   "chore(docs): prova byte a byte de quais PRs abertas ja estao na main (#4986)",
-   "feat(resgate): trabalho órfão da PR #4686 (#4967)",
-   "feat(catalogo-admin): resgate do trabalho órfão da PR #4732 (#4946)",
-   "feat(pacote-f32-trilha): resgate de trabalho órfão de outros agentes (#4958)"
+   "feat(workflows): persiste e executa workflows de /admin (#4922)",
+   "fix(esteira): lock e limite de lote em fn_promote_supplier e process_pending_batches (Bloco 1.2) (#4918)",
+   "chore(db): registra no repo o estado vivo de produção após a aplicação direta de 10/12 (#4917)",
+   "feat(db): crons de ficha de kit sob fn_cron_safe_run e agenda dos vídeos embutidos da Asia (#4916)",
+   "[DDL] fix(esteira): destrava cor XBZ e requeue dos raws em quarentena (Bloco 0.3, empilhada sobre #4913) (#4914)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

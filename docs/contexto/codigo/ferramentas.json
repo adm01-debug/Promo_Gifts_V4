@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5452)",
-   "SQL (3748)",
-   "Markdown (1707)",
-   "JavaScript (478)",
+   "TypeScript (5762)",
+   "SQL (3855)",
+   "Markdown (1710)",
+   "JavaScript (476)",
    "JSON (164)",
-   "YAML (119)",
+   "YAML (120)",
    "Shell (28)",
    "HTML (20)"
   ],
@@ -340,6 +340,7 @@
    "test:magazine:sql": "bash scripts/test-magazine-hardening-v2.sh",
    "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
    "test:price-freshness": "TZ=America/Sao_Paulo bash -c 'set -euo pipefail; files=( tests/utils/price-freshness*.test.ts tests/components/PriceFreshnessBadge*.test.tsx ); vitest run \"${files[@]}\" --coverage --coverage.reporter=text --coverage.reporter=json-summary --coverage.reporter=html --coverage.include=src/utils/price-freshness.ts --coverage.include=src/components/products/PriceFreshnessBadge.tsx --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 && node scripts/check-price-freshness-coverage.mjs'",
+   "test:promo-code:postgres": "python3 tests/sql/promo-code/run-tests.py --output-dir work/promo-code-sql",
    "test:quality": "TZ=America/Sao_Paulo vitest run --exclude 'tests/hooks/**'",
    "test:quote-discount-invariant:postgres": "python3 tests/sql/quote-discount-invariant/run-tests.py --output-dir work/quote-discount-invariant-sql",
    "test:quote-rpc:postgres": "node scripts/simulate-quote-rpc-proposals.mjs",
@@ -370,7 +371,7 @@
   "dependencias": 76,
   "dev_dependencias": 44,
   "principais": {
-   "@supabase/supabase-js": "^2.119.2",
+   "@supabase/supabase-js": "^2.120.0",
    "@tanstack/react-query": "^5.108.4",
    "@tanstack/react-virtual": "^3.14.28",
    "date-fns": "4.4.0",
@@ -997,18 +998,49 @@
    ],
    "npm_scripts": [],
    "secrets": [
-    "GITHUB_TOKEN",
     "PGDATABASE",
     "PGHOST",
     "PGPASSWORD",
     "PGPORT",
     "PGUSER",
+    "RECIBO_TOKEN",
     "SUPABASE_ACCESS_TOKEN"
    ],
    "actions": [
     "actions/checkout",
     "actions/setup-node",
     "supabase/setup-cli"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/db-data-backup.yml",
+   "nome": "db-data-backup",
+   "gatilhos": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "40 6 * * 4"
+   ],
+   "branches": [],
+   "jobs": [
+    "backup-and-validate"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [
+    "PGDATABASE",
+    "PGHOST",
+    "PGPASSWORD",
+    "PGPORT",
+    "PGUSER"
+   ],
+   "actions": [
+    "actions/checkout",
+    "actions/upload-artifact"
    ]
   },
   {
@@ -1228,6 +1260,7 @@
     "scripts/check-eslint-config-current.mjs",
     "scripts/check-eslint-disable-baseline.mjs",
     "scripts/check-file-size-baseline.mjs",
+    "scripts/check-generated-files-protected.mjs",
     "scripts/check-indexed-access-ratchet.mjs",
     "scripts/check-migration-filename-contract.mjs",
     "scripts/check-migration-path-references.mjs",
@@ -4425,6 +4458,10 @@
    "arquivos_md": 6
   },
   {
+   "pasta": "docs/operations",
+   "arquivos_md": 5
+  },
+  {
    "pasta": "docs/sessoes",
    "arquivos_md": 5
   },
@@ -4438,10 +4475,6 @@
   },
   {
    "pasta": "docs/audit",
-   "arquivos_md": 4
-  },
-  {
-   "pasta": "docs/operations",
    "arquivos_md": 4
   },
   {
@@ -4477,6 +4510,10 @@
    "arquivos_md": 3
   },
   {
+   "pasta": "docs/postmortems",
+   "arquivos_md": 3
+  },
+  {
    "pasta": "docs/reports",
    "arquivos_md": 3
   },
@@ -4505,10 +4542,6 @@
    "arquivos_md": 2
   },
   {
-   "pasta": "docs/postmortems",
-   "arquivos_md": 2
-  },
-  {
    "pasta": "docs/prompts",
    "arquivos_md": 2
   },
@@ -4526,6 +4559,10 @@
   },
   {
    "pasta": "docs/migrations",
+   "arquivos_md": 1
+  },
+  {
+   "pasta": "docs/orfaos-banco",
    "arquivos_md": 1
   },
   {
@@ -4724,6 +4761,7 @@
    "PGPASSWORD",
    "PGPORT",
    "PGUSER",
+   "RECIBO_TOKEN",
    "RELEASE_PLEASE_TOKEN",
    "SENTINEL_SLACK_WEBHOOK",
    "SMOKE_HEALTH_FN_URL",
@@ -4766,7 +4804,7 @@
    {
     "pacote": "@elevenlabs/react",
     "servico": "ElevenLabs",
-    "versao": "^1.24.0"
+    "versao": "^1.25.0"
    },
    {
     "pacote": "@tanstack/react-query",
@@ -4776,12 +4814,12 @@
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^11.20.0"
+    "versao": "^11.23.0"
    },
    {
     "pacote": "@supabase/supabase-js",
     "servico": "Supabase",
-    "versao": "^2.119.2"
+    "versao": "^2.120.0"
    },
    {
     "pacote": "zod",
@@ -4796,7 +4834,7 @@
    },
    {
     "host": "wa.me",
-    "arquivos": 22
+    "arquivos": 25
    },
    {
     "host": "www.promogifts.com.br",
@@ -4843,6 +4881,10 @@
     "arquivos": 6
    },
    {
+    "host": "x.supabase.co",
+    "arquivos": 6
+   },
+   {
     "host": "api.resend.com",
     "arquivos": 5
    },
@@ -4856,10 +4898,6 @@
    },
    {
     "host": "www.spotgifts.com.br",
-    "arquivos": 5
-   },
-   {
-    "host": "x.supabase.co",
     "arquivos": 5
    },
    {
@@ -5220,6 +5258,14 @@
    },
    {
     "host": "google.com",
+    "arquivos": 1
+   },
+   {
+    "host": "h.exemplo.com",
+    "arquivos": 1
+   },
+   {
+    "host": "hooks.exemplo.com",
     "arquivos": 1
    },
    {
@@ -5586,12 +5632,12 @@
  "permissoes": {
   "papeis_no_codigo": [
    {
-    "papel": "status",
-    "ocorrencias": 88
+    "papel": "alert",
+    "ocorrencias": 92
    },
    {
-    "papel": "alert",
-    "ocorrencias": 73
+    "papel": "status",
+    "ocorrencias": 89
    },
    {
     "papel": "dev",
@@ -5602,12 +5648,12 @@
     "ocorrencias": 41
    },
    {
-    "papel": "user",
-    "ocorrencias": 36
+    "papel": "group",
+    "ocorrencias": 37
    },
    {
-    "papel": "group",
-    "ocorrencias": 34
+    "papel": "user",
+    "ocorrencias": 37
    },
    {
     "papel": "admin",
@@ -5639,7 +5685,7 @@
    },
    {
     "papel": "system",
-    "ocorrencias": 20
+    "ocorrencias": 21
    },
    {
     "papel": "list",
@@ -5663,7 +5709,7 @@
    },
    {
     "papel": "img",
-    "ocorrencias": 11
+    "ocorrencias": 12
    },
    {
     "papel": "region",
@@ -5931,6 +5977,7 @@
    "fn_admin_run_smoke_tests",
    "fn_admin_smoke_tests_dashboard",
    "fn_admin_sync_external_connections",
+   "fn_product_has_packaging",
    "get_profile_and_roles",
    "has_role",
    "is_dev",
@@ -5942,7 +5989,7 @@
    "src/components/layout/ProtectedRoute.tsx",
    "src/components/system/RootInteractivityGuard.tsx"
   ],
-  "rotas_protegidas": 38,
+  "rotas_protegidas": 46,
   "rotas_publicas": [
    "/",
    "/__test/alert-dialog",
@@ -6027,6 +6074,7 @@
    "/orcamentos/lista",
    "/orcamentos/novo",
    "/orcamentos/templates",
+   "/pedidos/:id",
    "/privacidade",
    "/produto/:id",
    "/produtos",

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `30fc59c43b` · branch `main` · 2026-12-11 17:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d8d42a23a` · branch `main` · 2026-12-11 18:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -26,10 +26,11 @@
 | `_bkp_f4b_svm_20261209200000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `_bkp_f4b_svm_mudancas_20261209200000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `_bkp_locked_fields_20261209` | locked_fields dos produtos ativos antes da 20261209160000 (rollback). liberados = travas que saíram; mantidos_duvidosos = travas que ficaram sem prova de edição humana. Sem acesso pelo app. | 6 colunas | migration |
-| `_bkp_material_auto2802_20261206` | Copia dos materiais dos produtos em que o "Auto" de 28/02/2026 contradiz o nome, antes da 20261206175900 (rollback). Sem acesso pelo app. | 9 colunas | migration |
-| `_bkp_material_boro_20261206` | Copia dos materiais dos produtos que citam borossilicato, antes da 20261206175000 (rollback). Sem acesso pelo app. | 9 colunas | migration |
+| `_bkp_ppv_cor_requeue_20261220` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `_bkp_product_data_archive_20261209120000` | Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar. | 8 colunas | migration |
 | `_bkp_products_padronizacao_id_20261209150000` | F2.3: produtos que receberam products.padronizacao_id no backfill da migration 20261209150000 (valor anterior: sempre NULL). Usada so pelo rollback. | 3 colunas | migration |
-| `_bkp_sublimacao_20261206` | Copia das tecnicas de sublimacao desligadas pela 20261206210000 (regra: so branco e com texto do fornecedor). Rollback. Sem acesso pelo app. | 6 colunas | migration |
+| `_bkp_spr_cor_requeue_20261220` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `_bkp_supplier_colors_cor_20261220` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `_dec` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `_deprecated_silver_images_queue_20260606` | Camada Silver — fila de imagens.  | 23 colunas | migration |
 | `_deprecated_silver_print_areas_20260606` | Camada Silver — área de gravação normalizada.  | 26 colunas | migration |
@@ -127,7 +128,7 @@
 | `color_groups` | Catálogo de grupos cromáticos usado para organizar variações canônicas de cor. color_variations.color_group_id é a referência canônica; group_id permanece como vínculo legado. | 9 colunas | migration |
 | `color_nuances` | Vocabulário de nuances de cor associado a grupos/variações canônicas, inclusive para sincronização com enums de cor do Bitrix24. | 8 colunas | migration |
 | `color_synonym_map` | Mapeamento de nomes de cores do fornecedor para color_variations canônico. Usado para corrigir discrepâncias entre como o fornecedor nomeia as cores nas imagens vs como o pipeline de variantes as padroniza. Exemplos: Fumê (XBZ) → Preto, Cinza Claro (XBZ) → Cinza. Alimentado por fn_link_images_to_variants_by_synonym() para backfill do variant_id. | 9 colunas | migration |
-| `color_variations` | Catálogo de cores/variações canônicas com nome, hexadecimal, grupo e nuance. Usado por variantes de produto, imagens, equivalências de fornecedor e componentes de kits. | 10 colunas | migration |
+| `color_variations` | Catálogo de cores/variações canônicas com nome, hexadecimal, grupo e nuance. Usado por variantes de produto, imagens, equivalências de fornecedor e componentes de kits. | 11 colunas | migration |
 | `commemorative_date_colors` | Associa grupos canônicos de cores a datas comemorativas e registra prioridade/score de correspondência para curadoria e campanhas. | 6 colunas | migration |
 | `commemorative_date_exclusions` | Exceções que removem um produto ou uma variante da associação automática/manual com uma data comemorativa, com motivo e autoria quando disponíveis. | 7 colunas | migration |
 | `commemorative_dates` | Cadastro de datas comemorativas para associar produtos | 24 colunas | migration |
@@ -306,8 +307,7 @@
 | `product_ai_history` | Histórico de todas as gerações AI por produto. Inclui: ai_title, ai_description, ai_summary, schema_json, tokens, tempo, provedor. | 18 colunas | migration |
 | `product_attributes` | Atributos estruturados por produto Gold — material, capacidade, BPA free, etc.  | 16 colunas | migration |
 | `product_badge_definitions` | Registro canonico de governanca das badges de PRODUTOS (nome, cores, icones, onde/como usar, regra de negocio, prioridade, config). Aditivo: nao altera o calculo/render existente. fix_version=pbd_v1_20260627. ANTI-REGRESSAO: nao remover RLS; manter SET search_path nas fns fn_pbd_*; badge_key e imutavel; badges is_system nao sao deletaveis. | 28 colunas | migration |
-| `product_category_assignments` | Relação canônica N:N entre produtos e categorias. Cada linha atribui um produto a uma categoria; is_primary marca a categoria principal e display_order controla a ordenação. É a fonte canônica para vínculos múltiplos, distinta dos campos legados em products. | 0 colunas | migration |
-| … +572 linhas — lista completa em `context.json` | | | |
+| … +615 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -352,6 +352,9 @@
 | status | valor `ready` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/kit-library/KitLibraryStats.tsx`<br>`compara:src/lib/kit-builder/persistence.ts`<br>`compara:src/pages/kit-builder/KitLibraryPage.tsx`<br>`escreve:api/ready.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/CredentialsChangedBanner.tsx`<br>`compara:src/components/admin/connections/GlobalRefreshFromDbButton.tsx`<br>`compara:src/hooks/mockup/mockupGenerationService.ts`<br>`compara:src/hooks/mockup/mockupGeneratorModel.ts` |
 | status | valor `step_up_error` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`compara:src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`compara:src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`compara:src/pages/admin/DevChallengeExamplesPage.tsx` |
+| status | valor `APROVADO` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/video-gallery/videoValidation.ts` |
+| status | valor `APROVADO_COM_RESSALVAS` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/video-gallery/videoValidation.ts` |
+| status | valor `REPROVADO` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/video-gallery/videoValidation.ts` |
 | status | valor `Status` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/audit/AuditHistory.tsx` |
 | status | valor `PASSED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/audit/AuditReport.tsx` |
 | status | valor `aligned` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/bi/ClientCategoryRadar.tsx` |
@@ -369,12 +372,15 @@
 | status | valor `Inválido` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/kit-builder/PersonalizationConfig.tsx` |
 | status | valor `dimension` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/pricing/calculator/QuantityComparisonTable.tsx`<br>`escreve:src/components/pricing/calculator/QuantityComparisonTable.tsx` |
 | status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/security/MfaChallengeDialog.tsx`<br>`compara:src/services/authService.ts`<br>`escreve:src/components/security/MfaEnrollmentDialog.tsx` |
+| status | valor `CRITICAL` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/system/PipelineHealthHistoryCard.tsx`<br>`compara:src/lib/system/pipeline-observability.ts` |
+| status | valor `succeeded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/workflows/WorkflowCanvas.tsx` |
 | status | valor `incomplete` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/freight/useKitFreightPlan.ts`<br>`compara:src/lib/freight/fromKit.ts`<br>`compara:src/lib/freight/planFreight.ts`<br>`compara:src/lib/freight/readiness.ts` |
 | status | valor `violations` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitFitsValidation.ts`<br>`escreve:src/hooks/kit-builder/useKitMinQuantityValidation.ts` |
 | status | valor `changed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitPriceValidation.ts` |
 | status | valor `APPLIED` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/theme-presets-css-vars-patch.ts` |
 | status | valor `volumes_demais` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/freight/planFreight.ts`<br>`escreve:src/lib/freight/packSingleProduct.ts` |
-| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/products/stock-status.ts` |
+| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts`<br>`compara:src/lib/quotes/quote-lifecycle-errors.ts`<br>`compara:src/lib/system/pipeline-observability.ts` |
+| status | valor `WARNING` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `confirming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/auth/SSOCallbackPage.tsx` |
 | status | valor `already_applied` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `quote_not_found` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
@@ -412,11 +418,14 @@
 | status | valor `installed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/sw-register.ts` |
 | status | valor `selected` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/__visual/DatePickerFieldHarness.tsx` |
 | status | valor `verified` para `cf_sync_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/image-gallery/useProductImageGallery.ts`<br>`compara:src/pages/admin/AdminCloudflareImagesPage.tsx`<br>`filtra:supabase/functions/generate-blurhashes/index.ts`<br>`filtra:supabase/functions/hash-product-images/index.ts` |
-| status | valor `uploaded` para `cf_sync_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/admin/AdminCloudflareImagesPage.tsx` |
 | status | valor `orphaned` para `cf_sync_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/admin/AdminCloudflareImagesPage.tsx` |
+| status | valor `string` para `enrichment_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/kit-components/api.ts` |
+| status | valor `REPROVADO` para `validation_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/video-gallery/videoValidation.ts` |
 | status | valor `ausente` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/quotes/QuoteDraftRecovery.tsx`<br>`escreve:src/hooks/quotes/quoteDraftApply.ts` |
 | status | valor `ilegivel` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/quotes/QuoteDraftRecovery.tsx`<br>`escreve:src/hooks/quotes/quoteDraftApply.ts` |
+| status | valor `out_of_stock_with_restock` para `availability_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/hooks/stock/useRestockForecast.ts` |
 | status | valor `ready` para `cloudflare_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/external-db/products-detail.ts` |
+| status | valor `succeeded` para `ultimo_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/ops/infra-telemetry.ts` |
 | status | valor `synced` para `sync_status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-webhook/index.ts` |
 | coluna | coluna `avatar_url` usada no código não existe no schema de `profiles` |  |
 | coluna | coluna `bitrix_id` usada no código não existe no schema de `profiles` |  |
@@ -480,6 +489,7 @@
 | coluna | coluna `brand` usada no código não existe no schema de `products` |  |
 | coluna | coluna `category_id` usada no código não existe no schema de `products` |  |
 | coluna | coluna `category_name` usada no código não existe no schema de `products` |  |
+| coluna | coluna `cost_price` usada no código não existe no schema de `products` |  |
 | coluna | coluna `deleted_at` usada no código não existe no schema de `products` |  |
 | coluna | coluna `description` usada no código não existe no schema de `products` |  |
 | coluna | coluna `images` usada no código não existe no schema de `products` |  |
@@ -491,6 +501,7 @@
 | coluna | coluna `sale_price` usada no código não existe no schema de `products` |  |
 | coluna | coluna `ships_separately` usada no código não existe no schema de `products` |  |
 | coluna | coluna `sku` usada no código não existe no schema de `products` |  |
+| coluna | coluna `sku_promo` usada no código não existe no schema de `products` |  |
 | coluna | coluna `stock_quantity` usada no código não existe no schema de `products` |  |
 | coluna | coluna `supplier_id` usada no código não existe no schema de `products` |  |
 | coluna | coluna `tags` usada no código não existe no schema de `products` |  |
@@ -501,7 +512,6 @@
 | coluna | coluna `approval_required_above` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `id` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `notes` usada no código não existe no schema de `seller_discount_limits` |  |
-| coluna | coluna `user_id` usada no código não existe no schema de `generated_mockups` |  |
 | coluna | coluna `component_name` usada no código não existe no schema de `product_kit_components` |  |
 | coluna | coluna `component_type_code` usada no código não existe no schema de `product_kit_components` |  |
 | coluna | coluna `enrichment_status` usada no código não existe no schema de `product_kit_components` |  |
@@ -539,7 +549,24 @@
 | coluna | coluna `changed_at` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `new_values` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `category` usada no código não existe no schema de `saved_filters` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `tags` |  |
+| coluna | coluna `name` usada no código não existe no schema de `tags` |  |
+| coluna | coluna `slug` usada no código não existe no schema de `tags` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `mockup_templates` |  |
+| coluna | coluna `is_featured` usada no código não existe no schema de `mockup_templates` |  |
+| coluna | coluna `active_products` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `check_at` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `downloading_stuck` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `error_videos` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `health_score_pct` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `missing_cf_id` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `notes` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `products_with_main` usada no código não existe no schema de `spot_health_log` |  |
+| coluna | coluna `active` usada no código não existe no schema de `supplier_property_mappings` |  |
+| coluna | coluna `id` usada no código não existe no schema de `supplier_property_mappings` |  |
+| coluna | coluna `supplier_code` usada no código não existe no schema de `supplier_property_mappings` |  |
 | coluna | coluna `received_at` usada no código não existe no schema de `crm_callback_events` |  |
+| coluna | coluna `status` usada no código não existe no schema de `xbz_gallery_staging` |  |
 | coluna | coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `supplier_id` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `color_code` usada no código não existe no schema de `product_variants` |  |
@@ -582,8 +609,14 @@
 | coluna | coluna `product_id` usada no código não existe no schema de `product_category_assignments` |  |
 | coluna | coluna `is_active` usada no código não existe no schema de `users` |  |
 | coluna | coluna `is_vendedor` usada no código não existe no schema de `users` |  |
+| coluna | coluna `body_template` usada no código não existe no schema de `notification_templates` |  |
+| coluna | coluna `code` usada no código não existe no schema de `notification_templates` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `notification_templates` |  |
+| coluna | coluna `subject` usada no código não existe no schema de `notification_templates` |  |
 | tabela | tabela `...` usada no código não existe nas migrations/types do repo | `src/lib/supabase-untyped.ts`<br>`supabase/migrations/20260621235500_faxina_restore_18_frontend_referenced_tables_APLICADO.sql` |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs`<br>`scripts/check-select-columns.mjs` |
+| tabela | tabela `ai_workflow_runs` usada no código não existe nas migrations/types do repo | `src/hooks/admin/useWorkflows.ts`<br>`supabase/functions/run-workflow/index.ts` |
+| tabela | tabela `ai_workflows` usada no código não existe nas migrations/types do repo | `src/hooks/admin/useWorkflows.ts`<br>`supabase/functions/run-workflow/index.ts` |
 | tabela | tabela `avatars` usada no código não existe nas migrations/types do repo | `src/components/admin/users/useUserManagement.ts` |
 | tabela | tabela `b` usada no código não existe nas migrations/types do repo | `scripts/check-select-columns.mjs` |
 | tabela | tabela `clients` usada no código não existe nas migrations/types do repo | `tests/scripts/check-cnpj-render.test.mjs` |
@@ -615,40 +648,7 @@
 | tabela | tabela `t1` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `tabela_antiga` usada no código não existe nas migrations/types do repo | `tests/scripts/inventario-rotas.test.mjs` |
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `tpgo` usada no código não existe nas migrations/types do repo | `src/hooks/gravacao/useTecnicasGravacao.ts` |
-| tabela | tabela `tpgo_faixa` usada no código não existe nas migrations/types do repo | `src/hooks/gravacao/useTecnicasGravacao.ts` |
-| tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
-| tabela | tabela `v_audit_cobertura_tecnicas` usada no código não existe nas migrations/types do repo | `src/hooks/gravacao/useEngravingCoverage.ts` |
-| tabela | tabela `x` usada no código não existe nas migrations/types do repo | `scripts/inventario/gerar-banco.mjs`<br>`supabase/migrations/20260627130450_reconcile_unarchive_7_live_tables_faxina20260620.sql` |
-| tabela | tabela `xbz_image_import_staging` usada no código não existe nas migrations/types do repo | `supabase/functions/xbz-image-uploader/index.ts` |
-| rls | `audit_log`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useAuditLog.ts` |
-| rls | `bitrix_deals`: RLS ligado sem nenhuma política → só service_role acessa |  |
-| rls | `categories`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `src/lib/cloud-status.ts` |
-| rls | `collection_items`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
-| rls | `collection_items`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
-| rls | `collection_items`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
-| rls | `collection_items`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
-| rls | `collections`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
-| rls | `collections`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/components/collections/ShareCollectionDialog.tsx`<br>`recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
-| rls | `collections`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
-| rls | `e2e_cleanup_rate_limit`: RLS ligado sem nenhuma política → só service_role acessa |  |
-| rls | `edge_function_invocations`: RLS ligado sem nenhuma política → só service_role acessa |  |
-| rls | `expert_conversations`: RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useExpertConversations.tsx`<br>`src/hooks/intelligence/useExpertConversations.tsx` |
-| rls | `expert_messages`: RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useExpertConversations.tsx`<br>`src/hooks/intelligence/useExpertConversations.tsx` |
-| rls | `external_connections_sync_log`: RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/connections/ExternalConnectionsSyncLogPanel.tsx`<br>`src/components/admin/connections/LastSyncRunPanel.tsx` |
-| rls | `file_scan_logs`: RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/security/SecureUploadManager.tsx` |
-| rls | `geo_allowed_countries`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useGeoBlocking.ts` |
-| rls | `geo_allowed_countries`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useGeoBlocking.ts` |
-| rls | `geo_allowed_countries`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useGeoBlocking.ts` |
-| rls | `integration_credentials`: RLS ligado sem nenhuma política → só service_role acessa |  |
-| rls | `magic_up_generations`: RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useMagicUpGeneration.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpState.ts`<br>`src/components/search/useGlobalSearch.ts`<br>`src/hooks/intelligence/useMagicUpGeneration.ts` |
-| rls | `mockup_drafts`: RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useMockupDraft.ts`<br>`src/hooks/mockup/useMockupDraft.ts` |
-| rls | `price_history`: RLS ligado sem nenhuma política → só service_role acessa | `src/components/compare/HistoricalPriceOverlay.tsx`<br>`src/components/compare/PriceSparkline.tsx`<br>`src/hooks/products/usePriceHistory.ts` |
-| rls | `print_area_techniques`: RLS ligado sem nenhuma política → só service_role acessa | `src/services/productionLeadTimeService.ts` |
-| rls | `product_commemorative_dates`: RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts` |
-| rls | `product_materials`: RLS ligado sem nenhuma política → só service_role acessa |  |
-| rls | `product_price_freshness_overrides`: front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useProductFreshnessOverride.ts`<br>`src/hooks/products/useProductFreshnessOverride.ts` |
-| … +145 linhas — lista completa em `context.json` | | |
+| … +206 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
@@ -718,7 +718,7 @@
 - `quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 87/532 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …
+- 90/532 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

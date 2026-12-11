@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 688,
+ "total": 753,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -5132,21 +5132,42 @@
    "coberto_por_testes": 1
   },
   {
-   "arquivo": "src/components/admin/products/useProductsManager.ts",
+   "arquivo": "src/components/admin/products/useProductDeactivationRequest.ts",
    "hooks_exportados": [
-    "useProductsManager"
+    "useProductDeactivationRequest"
    ],
-   "linhas": 509,
+   "linhas": 68,
    "dominio": "components/admin",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useAuditLog",
+    "useRequestDeactivation"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/useProductsManager.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/components/admin/products/useProductsManager.ts",
+   "hooks_exportados": [
+    "useProductsManager"
+   ],
+   "linhas": 486,
+   "dominio": "components/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
     "useCallback",
     "useEffect",
     "useMemo",
     "useNavigate",
+    "useProductDeactivationRequest",
     "useRef",
     "useState"
    ],
@@ -5155,7 +5176,7 @@
    "usado_por_arquivos": [
     "src/components/admin/ProductsManager.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/admin/products/useProductVariants.ts",
@@ -5186,7 +5207,7 @@
    "hooks_exportados": [
     "useProductVideoGallery"
    ],
-   "linhas": 654,
+   "linhas": 636,
    "dominio": "components/admin",
    "tabelas": [
     "video_variant_links"
@@ -5197,12 +5218,41 @@
     "useCallback",
     "useMemo",
     "useQueryClient",
-    "useState"
+    "useState",
+    "useVideoTypes",
+    "useVideoValidationMap",
+    "useVideoVariantLinks",
+    "useVideoVariants"
    ],
    "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/admin/products/ProductVideoGallery.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/components/admin/products/video-gallery/useVideoGalleryLookups.ts",
+   "hooks_exportados": [
+    "useVideoValidationMap",
+    "useVideoVariantLinks",
+    "useVideoVariants"
+   ],
+   "linhas": 83,
+   "dominio": "components/admin",
+   "tabelas": [
+    "video_validation_log",
+    "video_variant_links"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/video-gallery/useProductVideoGallery.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -5256,6 +5306,31 @@
     "src/components/admin/security/keys/audit/McpAuditRow.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/components/admin/security/keys/audit/useMcpViolations.ts",
+   "hooks_exportados": [
+    "useMcpViolations",
+    "useMcpViolationsSummary"
+   ],
+   "linhas": 198,
+   "dominio": "components/admin",
+   "tabelas": [
+    "mcp_access_violations",
+    "mcp_api_keys",
+    "profiles"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/security/keys/audit/McpViolationsPanel.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/admin/security/keys/audit/useStepUpAttempts.ts",
@@ -5322,12 +5397,37 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/admin/connections/IssueMcpKeyForm.tsx",
+    "src/components/admin/security/keys/FullScopeGrantsCard.tsx",
     "src/components/admin/security/keys/UpdateMcpKeyDialog.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/components/admin/security/keys/useFullScopeGrants.ts",
+   "hooks_exportados": [
+    "useFullScopeGrants"
+   ],
+   "linhas": 82,
+   "dominio": "components/admin",
+   "tabelas": [
+    "profiles"
+   ],
+   "rpcs": [
+    "get_full_scope_grants"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/security/keys/FullScopeGrantsCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/admin/security/keys/useMcpKeys.ts",
@@ -5801,6 +5901,28 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/components/kit-builder/useDimensionDrafts.ts",
+   "hooks_exportados": [
+    "useDimensionDrafts"
+   ],
+   "linhas": 133,
+   "dominio": "components/kit-builder",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect",
+    "useRef",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/kit-builder/PersonalizationConfig.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/components/layout/sidebar/useNavShortcuts.ts",
    "hooks_exportados": [
     "useNavShortcuts"
@@ -6140,7 +6262,7 @@
    "hooks_exportados": [
     "useQuoteSummaryState"
    ],
-   "linhas": 303,
+   "linhas": 305,
    "dominio": "components/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -6188,14 +6310,13 @@
    "hooks_exportados": [
     "useGlobalSearch"
    ],
-   "linhas": 924,
+   "linhas": 925,
    "dominio": "components/search",
    "tabelas": [
     "art_file_attachments",
     "cart_templates",
     "component_media",
     "custom_kits",
-    "generated_mockups",
     "magic_up_generations",
     "product_components",
     "search_analytics"
@@ -6281,8 +6402,8 @@
    "dominio": "components/security",
    "tabelas": [
     "login_attempts",
-    "notifications",
-    "user_known_devices"
+    "user_known_devices",
+    "workspace_notifications"
    ],
    "rpcs": [],
    "edges": [],
@@ -6429,7 +6550,7 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 216,
+   "usado_por": 232,
    "usado_por_arquivos": [
     "docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx",
     "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -6880,6 +7001,258 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/admin/useAutomationStats.ts",
+   "hooks_exportados": [
+    "useAutomationStats"
+   ],
+   "linhas": 28,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "get_automation_stats"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/AutomationStatsCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useAutoTagRules.ts",
+   "hooks_exportados": [
+    "useActiveTagOptions",
+    "useAutoTagRules",
+    "useSaveAutoTagRule",
+    "useToggleAutoTagRule"
+   ],
+   "linhas": 105,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "auto_tag_rules",
+    "tags"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/admin/auto-tag-rules/AutoTagRuleDialog.tsx",
+    "src/components/admin/auto-tag-rules/AutoTagRulesManager.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useBackendDiagnostic.ts",
+   "hooks_exportados": [
+    "useBackendDiagnostic"
+   ],
+   "linhas": 37,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/diagnostics/BackendDiagnosticCard.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useBackendTable.ts",
+   "hooks_exportados": [
+    "useBackendTableColumns",
+    "useBackendTableRows"
+   ],
+   "linhas": 165,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/admin/backend-data/BackendDataTableView.tsx",
+    "src/components/admin/backend-data/BackendRowSheet.tsx",
+    "src/lib/backend-data/format.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useCapacityForecast.ts",
+   "hooks_exportados": [
+    "useCapacityForecast"
+   ],
+   "linhas": 32,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "fn_capacity_forecast"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/CapacityForecastCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useCatalogUsageAnalytics.ts",
+   "hooks_exportados": [
+    "useCatalogUsageAnalytics"
+   ],
+   "linhas": 302,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "catalog_analytics",
+    "voice_command_logs"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/admin/AdminUsoCatalogoPage.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useCategoryCopywriting.ts",
+   "hooks_exportados": [
+    "useCategoryCopywriting",
+    "useCopywritingCategoryIds",
+    "useResolvedCopywriting",
+    "useSaveCategoryCopywriting"
+   ],
+   "linhas": 286,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "category_copywriting_config"
+   ],
+   "rpcs": [
+    "get_copywriting_config"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 4,
+   "usado_por_arquivos": [
+    "src/components/admin/categories-manager/CategoryConfigManager.tsx",
+    "src/components/admin/categories-manager/CategoryCopywritingForm.tsx",
+    "src/hooks/admin/useCategoryMarketingLinks.ts",
+    "src/hooks/admin/useCategoryVariationTypes.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useCategoryMarketingLinks.ts",
+   "hooks_exportados": [
+    "useCategoryMarketingLinks",
+    "useCategoryMarketingMutations",
+    "useMarketingOptions"
+   ],
+   "linhas": 220,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "category_commemorative_dates",
+    "category_target_audiences",
+    "commemorative_dates",
+    "target_audiences"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/categories-manager/CategoryMarketingLinksPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useCategoryVariationTypes.ts",
+   "hooks_exportados": [
+    "useAllCategoryVariationLinks",
+    "useCategoryVariationMutations",
+    "useVariationTypeOptions"
+   ],
+   "linhas": 185,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "category_variation_types",
+    "variation_types"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/categories-manager/CategoryVariationTypesPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useChampionsDeliveries.ts",
+   "hooks_exportados": [
+    "useChampionsDeliveries"
+   ],
+   "linhas": 128,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "webhook_dispatcher_log"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/connections/ChampionsDeliveriesPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/admin/useClassificationAudit.ts",
    "hooks_exportados": [
     "useApplyClassificationSuggestions",
@@ -6933,6 +7306,26 @@
     "src/pages/admin/AdminDatasComemorativasPage.tsx"
    ],
    "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/admin/useConnectionHealth.ts",
+   "hooks_exportados": [
+    "useConnectionHealth"
+   ],
+   "linhas": 29,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/ops/ConnectionHealthCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/admin/useCostPriceFreshness.ts",
@@ -7052,6 +7445,36 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/admin/useEcoMaterialConfig.ts",
+   "hooks_exportados": [
+    "useBackfillEcoLinks",
+    "useEcoMaterials",
+    "useSetEcoMaterial",
+    "useUpdateEcoMaterialNotes"
+   ],
+   "linhas": 121,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "eco_material_config",
+    "material_types"
+   ],
+   "rpcs": [
+    "fn_backfill_eco_links"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/eco-materials/EcoMaterialsManager.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/admin/useGeoBlocking.ts",
    "hooks_exportados": [
     "useGeoBlocking"
@@ -7076,6 +7499,50 @@
     "src/hooks/admin/index.ts"
    ],
    "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/admin/useImageCoverageTrend.ts",
+   "hooks_exportados": [
+    "useImageCoverageTrend"
+   ],
+   "linhas": 33,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "qa_image_coverage_log"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/ImageCoverageTrendCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useImageQualityReport.ts",
+   "hooks_exportados": [
+    "useImageQualityReport"
+   ],
+   "linhas": 25,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "check_image_quality_report"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/MediaHealthCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/admin/useIntelligenceBadgeSettings.ts",
@@ -7151,11 +7618,33 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/admin/useKitComponentTypes.ts",
+   "hooks_exportados": [
+    "useKitComponentTypes"
+   ],
+   "linhas": 67,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "kit_component_types"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/kit-components/ComponentForm.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/admin/useMedallionHealth.ts",
    "hooks_exportados": [
     "useMedallionHealth"
    ],
-   "linhas": 43,
+   "linhas": 63,
    "dominio": "hooks/admin",
    "tabelas": [],
    "rpcs": [],
@@ -7167,6 +7656,40 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/system/MedallionPipelineCard.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/admin/useMockupCreditos.ts",
+   "hooks_exportados": [
+    "useAjustarCreditoMockup",
+    "useDefinirLimitesMockup",
+    "useMockupCreditosPainel",
+    "useMockupExtrato",
+    "useMockupJobsRecentes",
+    "useMockupLinksAprovacao",
+    "useMockupTemplates",
+    "useResetarLimitesMockup"
+   ],
+   "linhas": 316,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "mockup_approval_links",
+    "mockup_credit_transactions",
+    "mockup_generation_jobs",
+    "mockup_templates"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/mockup-creditos/MockupCreditosPanel.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -7213,6 +7736,46 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/admin/usePipelineHealthHistory.ts",
+   "hooks_exportados": [
+    "usePipelineHealthHistory"
+   ],
+   "linhas": 30,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/PipelineHealthHistoryCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/usePipelineKnownIssues.ts",
+   "hooks_exportados": [
+    "usePipelineKnownIssues"
+   ],
+   "linhas": 25,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/PipelineKnownIssuesCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/admin/useProductDimensionGaps.ts",
    "hooks_exportados": [
     "useDimensionCoverage",
@@ -7252,6 +7815,55 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/admin/ProductVisualSearchPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useReapplyTags.ts",
+   "hooks_exportados": [
+    "useReapplyTags"
+   ],
+   "linhas": 89,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/auto-tag-rules/AutoTagRulesManager.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useReprocessCatalog.ts",
+   "hooks_exportados": [
+    "useProductsWithoutCategoryCount",
+    "useReprocessCatalog",
+    "useReprocessSuppliers"
+   ],
+   "linhas": 218,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "products",
+    "suppliers"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useMutation",
+    "useQuery",
+    "useRef"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/infra-ops/ReprocessCatalogSection.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -7352,6 +7964,145 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/admin/useSpotCustomizationStatus.ts",
+   "hooks_exportados": [
+    "useSpotCustomizationStatus"
+   ],
+   "linhas": 50,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/connections/SpotCustomizationStatusCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useSpotHealthLog.ts",
+   "hooks_exportados": [
+    "useSpotHealthLog"
+   ],
+   "linhas": 33,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "spot_health_log"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/ops/SpotHealthCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useSpotRemovedSweep.ts",
+   "hooks_exportados": [
+    "useSpotRemovedList",
+    "useSpotRemovedRevert",
+    "useSpotRemovedSweep"
+   ],
+   "linhas": 130,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/discontinued/SpotRemovedSweepPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useSupplierPipelineHealth.ts",
+   "hooks_exportados": [
+    "useSupplierPipelineHealth"
+   ],
+   "linhas": 30,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/SupplierPipelineCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useSupplierPropertyMappings.ts",
+   "hooks_exportados": [
+    "useAddSupplierPropertyMapping",
+    "useDeactivateSupplierPropertyMapping",
+    "usePropertyDefinitionOptions",
+    "useSupplierPropertyMappings"
+   ],
+   "linhas": 97,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "property_definitions",
+    "supplier_property_mappings"
+   ],
+   "rpcs": [
+    "fn_add_supplier_mapping",
+    "fn_get_supplier_mappings"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/cadastros/SupplierPropertyMappingsTab.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useSystemHealth.ts",
+   "hooks_exportados": [
+    "useSystemHealth"
+   ],
+   "linhas": 132,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "fn_system_health_overview"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/admin/AdminSaudeBancoPage.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
    "arquivo": "src/hooks/admin/useSystemSettings.ts",
    "hooks_exportados": [
     "useSystemSettings"
@@ -7405,6 +8156,144 @@
     "src/pages/admin/AdminV4CallbacksPage.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useVideoHealth.ts",
+   "hooks_exportados": [
+    "useVideoHealth"
+   ],
+   "linhas": 24,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "check_video_health"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/MediaHealthCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useVideoQueueStats.ts",
+   "hooks_exportados": [
+    "useVideoQueueStats"
+   ],
+   "linhas": 80,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "fn_video_queue_stats"
+   ],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/VideoQueueStatsCard.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/admin/useVideoTypes.ts",
+   "hooks_exportados": [
+    "useVideoTypes"
+   ],
+   "linhas": 151,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "video_types"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 5,
+   "usado_por_arquivos": [
+    "src/components/admin/products/ProductVideoGallery.tsx",
+    "src/components/admin/products/video-gallery/VideoGrid.tsx",
+    "src/components/admin/products/video-gallery/VideoMetaEditor.tsx",
+    "src/components/admin/products/video-gallery/VideoUploadArea.tsx",
+    "src/components/admin/products/video-gallery/useProductVideoGallery.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useWebhookOutbox.ts",
+   "hooks_exportados": [
+    "useRequeueWebhookOutbox",
+    "useWebhookOutbox"
+   ],
+   "linhas": 79,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useMutation",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/connections/WebhookOutboxPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useWorkflows.ts",
+   "hooks_exportados": [
+    "useWorkflows"
+   ],
+   "linhas": 272,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "ai_workflow_runs",
+    "ai_workflows"
+   ],
+   "rpcs": [],
+   "edges": [
+    "run-workflow"
+   ],
+   "hooks_internos": [
+    "useCallback",
+    "useMemo",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/workflows/WorkflowCanvas.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useXbzImageStaging.ts",
+   "hooks_exportados": [
+    "useXbzImageStaging"
+   ],
+   "linhas": 55,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "xbz_gallery_staging"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/XbzStagingCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/assistant/useClientBrandSignals.ts",
@@ -8299,8 +9188,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
+    "src/components/admin/backend-data/BackendDataTableView.tsx",
     "src/components/admin/products/ProductSearchPicker.tsx",
     "src/components/auth/PasswordStrengthIndicator.tsx",
     "src/hooks/common/index.ts",
@@ -9355,8 +10245,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
+    "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
     "src/hooks/freight/index.ts",
     "src/hooks/freight/useFreightPlan.ts",
     "src/hooks/freight/useKitFreightPlan.ts",
@@ -9424,8 +10315,9 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/freight-plan/productionLeadTimeFromQuote.ts",
     "src/hooks/freight/index.ts"
    ],
    "coberto_por_testes": 1
@@ -9484,6 +10376,27 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/gravacao/useEngravingAuditLog.ts",
+   "hooks_exportados": [
+    "useEngravingAuditEntry",
+    "useEngravingAuditLog"
+   ],
+   "linhas": 182,
+   "dominio": "hooks/gravacao",
+   "tabelas": [
+    "audit_log_gravacao"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/engraving/EngravingAuditLogPanel.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/gravacao/useEngravingCoverage.ts",
    "hooks_exportados": [
     "useEngravingCoverage"
@@ -9504,6 +10417,48 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/engraving/EngravingCoveragePanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/gravacao/useEngravingHealthCheck.ts",
+   "hooks_exportados": [
+    "useEngravingHealthCheck"
+   ],
+   "linhas": 101,
+   "dominio": "hooks/gravacao",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/engraving/EngravingHealthHeader.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
+   "hooks_exportados": [
+    "useTabelasPrecoOficiais"
+   ],
+   "linhas": 113,
+   "dominio": "hooks/gravacao",
+   "tabelas": [
+    "v_tabela_preco_gravacao_oficial_public"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/engraving/OfficialPriceTablesPanel.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -9856,13 +10811,15 @@
    "hooks_exportados": [
     "useExpertConversations"
    ],
-   "linhas": 173,
+   "linhas": 167,
    "dominio": "hooks/intelligence",
    "tabelas": [
     "expert_conversations",
     "expert_messages"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "expert_chat_send_message"
+   ],
    "edges": [],
    "hooks_internos": [
     "useAuth",
@@ -9875,7 +10832,7 @@
    "usado_por_arquivos": [
     "src/hooks/intelligence/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/intelligence/useExternalDatabase.ts",
@@ -9963,7 +10920,7 @@
    "hooks_exportados": [
     "useMagicUpGeneration"
    ],
-   "linhas": 577,
+   "linhas": 585,
    "dominio": "hooks/intelligence",
    "tabelas": [
     "magic_up_generations"
@@ -10008,7 +10965,7 @@
    "hooks_exportados": [
     "useMagicUpState"
    ],
-   "linhas": 840,
+   "linhas": 867,
    "dominio": "hooks/intelligence",
    "tabelas": [
     "magic_up_brand_kits"
@@ -11027,9 +11984,10 @@
     "useAuth"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/quotes/QuoteItemMockups.tsx",
+    "src/hooks/mockup/mockupGenerationService.ts",
     "src/pages/mockups/mockup-generator/ClientMockupsMenu.tsx"
    ],
    "coberto_por_testes": 3
@@ -11108,7 +12066,7 @@
    "hooks_exportados": [
     "useMockupGenerator"
    ],
-   "linhas": 887,
+   "linhas": 892,
    "dominio": "hooks/mockup",
    "tabelas": [],
    "rpcs": [],
@@ -11208,6 +12166,26 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/orders/useOrderView.ts",
+   "hooks_exportados": [
+    "useOrderView"
+   ],
+   "linhas": 15,
+   "dominio": "hooks/orders",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/orders/OrderViewPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/products/useAdvancedFilters.ts",
    "hooks_exportados": [
     "useAdvancedFilters"
@@ -11233,6 +12211,29 @@
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 4
+  },
+  {
+   "arquivo": "src/hooks/products/useBackfillAttributes.ts",
+   "hooks_exportados": [
+    "useBackfillAttributes"
+   ],
+   "linhas": 125,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useMutation",
+    "useQueryClient",
+    "useRef"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/CatalogAttributeBackfill.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/products/useCartTemplates.ts",
@@ -11371,7 +12372,7 @@
    "hooks_exportados": [
     "useCatalogState"
    ],
-   "linhas": 864,
+   "linhas": 880,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
@@ -11556,6 +12557,28 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/products/useCategorySuggestion.ts",
+   "hooks_exportados": [
+    "useCategorySuggestion"
+   ],
+   "linhas": 228,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "categories"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/CategorySuggestionChip.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useColorEnrichment.ts",
    "hooks_exportados": [
     "useColorEnrichment"
@@ -11625,6 +12648,28 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/products/useCompatiblePackagings.ts",
+   "hooks_exportados": [
+    "useCompatiblePackagings"
+   ],
+   "linhas": 65,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_find_compatible_packagings"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/products/CompatiblePackagingsList.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useDebouncedCartItemActions.ts",
    "hooks_exportados": [
     "useDebouncedCartItemActions"
@@ -11651,17 +12696,19 @@
    "arquivo": "src/hooks/products/useDiscontinuedProducts.ts",
    "hooks_exportados": [
     "useApproveDeactivation",
+    "useBulkRequestDeactivation",
     "useDeactivationRequests",
     "useDiscontinuedProducts",
     "useDiscontinuedStats",
     "useRejectDeactivation",
     "useRequestDeactivation"
    ],
-   "linhas": 307,
+   "linhas": 352,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [
     "fn_approve_product_deactivation",
+    "fn_bulk_request_deactivation",
     "fn_get_discontinued_products",
     "fn_get_discontinued_stats",
     "fn_list_deactivation_requests",
@@ -11676,10 +12723,11 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
     "src/components/admin/discontinued/DiscontinuedTable.tsx",
+    "src/components/admin/products/useProductDeactivationRequest.ts",
     "src/pages/admin/AdminDescontinuadosPage.tsx"
    ],
    "coberto_por_testes": 2
@@ -11763,6 +12811,52 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/pages/admin/AdminProdutosSemFotoPage.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useKitDimensionsSummary.ts",
+   "hooks_exportados": [
+    "useKitDimensionsSummary"
+   ],
+   "linhas": 65,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_calculate_kit_dimensions"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/admin/products/kit-components/KitDimensionsSummaryCard.tsx",
+    "src/components/admin/products/kit-components/ProductKitComponentsSection.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/products/useLinkPackaging.ts",
+   "hooks_exportados": [
+    "useLinkPackaging"
+   ],
+   "linhas": 94,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_add_packaging_compatibility"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/packaging/PackagingLinkDialog.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -11920,14 +13014,45 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/products/usePackagingAdminTools.ts",
+   "hooks_exportados": [
+    "useBestPackagingPrice",
+    "useDiscoverPackagings",
+    "useProductsByPackingClass"
+   ],
+   "linhas": 141,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_best_packaging_price",
+    "fn_count_products_by_packing"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/admin/packaging/DiscoverPackagingsDialog.tsx",
+    "src/components/admin/packaging/SupplierPricesDialog.tsx",
+    "src/pages/admin/AdminEmbalagensFerramentasPage.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/usePackagingCoverage.ts",
    "hooks_exportados": [
     "usePackagingCoverage",
-    "usePackagingGaps"
+    "usePackagingGaps",
+    "usePackagingHealth"
    ],
-   "linhas": 162,
+   "linhas": 260,
    "dominio": "hooks/products",
    "tabelas": [
+    "vw_packaging_health",
     "vw_packagings_catalog",
     "vw_products_packaging_info"
    ],
@@ -11937,11 +13062,16 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 6,
    "usado_por_arquivos": [
+    "src/components/admin/packaging/PackagingHealthPanel.tsx",
+    "src/components/admin/packaging/PackagingLinkDialog.tsx",
+    "src/hooks/products/useLinkPackaging.ts",
+    "src/hooks/products/usePackagingAdminTools.ts",
+    "src/pages/admin/AdminEmbalagensFerramentasPage.tsx",
     "src/pages/admin/AdminEmbalagensPage.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/products/usePrefetchProduct.ts",
@@ -11990,7 +13120,7 @@
    "hooks_exportados": [
     "useProductAccessories"
    ],
-   "linhas": 35,
+   "linhas": 51,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [
@@ -12001,9 +13131,34 @@
     "useQuery"
    ],
    "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/products/ProductAccessoriesSuggestions.tsx",
+    "src/components/products/ProductCatalogInfoBlock.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/products/useProductAiHistory.ts",
+   "hooks_exportados": [
+    "useProductAiHistory",
+    "useProductAiVersionDiff"
+   ],
+   "linhas": 87,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "compare_product_ai_versions",
+    "get_product_ai_history"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/products/ProductCatalogInfoBlock.tsx"
+    "src/components/admin/products/ProductAiHistoryPanel.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -12078,6 +13233,28 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/products/useProductCompositions.ts",
+   "hooks_exportados": [
+    "useProductCompositions"
+   ],
+   "linhas": 173,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "v_product_compositions_public"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/audit/ProductCompositionAuditPanel.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useProductCustomizationOptions.ts",
    "hooks_exportados": [
     "useProductCustomizationOptions"
@@ -12113,6 +13290,37 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/products/ProductEngravingSection.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/products/useProductFaqs.ts",
+   "hooks_exportados": [
+    "useAdminFaqs",
+    "useProductFaqs",
+    "useSaveFaq",
+    "useUpdateFaqFlags"
+   ],
+   "linhas": 126,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "categories",
+    "product_faqs",
+    "products"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/admin/faqs/FaqFormDialog.tsx",
+    "src/pages/admin/AdminFaqsPage.tsx",
+    "src/pages/products/product-detail/ProductFaqSection.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -12188,6 +13396,28 @@
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/products/useProductIncludedPackagings.ts",
+   "hooks_exportados": [
+    "useProductIncludedPackagings"
+   ],
+   "linhas": 142,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "product_included_packagings"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/products/IncludedPackagingsSection.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/products/useProductInsights.ts",
@@ -12284,6 +13514,93 @@
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 6
+  },
+  {
+   "arquivo": "src/hooks/products/useProductPackagingFlags.ts",
+   "hooks_exportados": [
+    "useProductPackagingFlags"
+   ],
+   "linhas": 53,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_product_has_packaging"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/products/ProductPackagingFlags.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useProductPackagingSummary.ts",
+   "hooks_exportados": [
+    "useProductPackagingSummary"
+   ],
+   "linhas": 127,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_get_product_packaging_summary"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/products/PackagingSummarySections.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useProductPrintPositions.ts",
+   "hooks_exportados": [
+    "useProductPrintPositions"
+   ],
+   "linhas": 98,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "product_print_positions"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/products/SupplierPrintPositions.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useProductProperties.ts",
+   "hooks_exportados": [
+    "useProductProperties"
+   ],
+   "linhas": 83,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_get_product_properties"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/products/product-detail/ProductPropertiesSection.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/products/useProductRecommendations.ts",
@@ -12606,6 +13923,48 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/products/useProductsWithoutProperties.ts",
+   "hooks_exportados": [
+    "useProductsWithoutProperties"
+   ],
+   "linhas": 102,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/ProductPropertiesGapPanel.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/products/useProductViewCount.ts",
+   "hooks_exportados": [
+    "useProductViewCount"
+   ],
+   "linhas": 33,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "products"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/products/ProductDetail.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/products/usePublicoAlvoOptions.ts",
    "hooks_exportados": [
     "usePublicoAlvoOptions"
@@ -12785,6 +14144,41 @@
    "coberto_por_testes": 11
   },
   {
+   "arquivo": "src/hooks/products/useSimilarityGroups.ts",
+   "hooks_exportados": [
+    "useAddSimilarityMember",
+    "useRemoveSimilarityMember",
+    "useSetReferenceMember",
+    "useSimilarityGroups",
+    "useSimilarityMembers",
+    "useSimilarityProductSearch",
+    "useToggleSimilarityGroup"
+   ],
+   "linhas": 292,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "product_similarity_group_members",
+    "product_similarity_groups",
+    "products",
+    "suppliers"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useInvalidate",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/admin/faqs/FaqFormDialog.tsx",
+    "src/pages/admin/AdminGruposSimilaresPage.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useSimilarProducts.ts",
    "hooks_exportados": [
     "useSimilarProducts"
@@ -12956,6 +14350,31 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/products/useSupplierPropertyMappings.ts",
+   "hooks_exportados": [
+    "useMappingSuppliers",
+    "useSupplierPropertyMappings"
+   ],
+   "linhas": 75,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "supplier_property_mappings"
+   ],
+   "rpcs": [
+    "fn_get_supplier_mappings"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/SupplierPropertyMappingsCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useSuppliers.ts",
    "hooks_exportados": [
     "useSuppliers"
@@ -12971,8 +14390,10 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/admin/cadastros/SupplierPropertyMappingsTab.tsx",
+    "src/components/system/AutomationStatsCard.tsx",
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 1
@@ -13242,7 +14663,7 @@
    "hooks_exportados": [
     "useQuoteBuilderSteps"
    ],
-   "linhas": 590,
+   "linhas": 615,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -13258,14 +14679,14 @@
     "src/hooks/quotes/useQuoteBuilderState.ts",
     "src/pages/freight/FreightSimulatorPage.tsx"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 5
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
    "hooks_exportados": [
     "useQuoteBuilderState"
    ],
-   "linhas": 1104,
+   "linhas": 1126,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quotes"
@@ -13298,7 +14719,7 @@
     "src/hooks/quotes/index.ts",
     "src/hooks/quotes/quoteDraftApply.ts"
    ],
-   "coberto_por_testes": 11
+   "coberto_por_testes": 12
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteClientLogos.ts",
@@ -13412,7 +14833,7 @@
    "hooks_exportados": [
     "useQuoteItems"
    ],
-   "linhas": 186,
+   "linhas": 189,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -13426,6 +14847,32 @@
     "src/hooks/quotes/index.ts"
    ],
    "coberto_por_testes": 5
+  },
+  {
+   "arquivo": "src/hooks/quotes/useQuoteLifecycle.ts",
+   "hooks_exportados": [
+    "useCancelQuote",
+    "useConvertQuoteToOrder",
+    "useQuoteOrderLink"
+   ],
+   "linhas": 93,
+   "dominio": "hooks/quotes",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/quotes/QuoteCancelDialog.tsx",
+    "src/components/quotes/QuoteConvertToOrderButton.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/quotes/useQuotes.ts",
@@ -14076,7 +15523,7 @@
     "useWizardPricing"
    ],
    "canais_realtime": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/pages/SimuladorWizard.tsx",
     "src/components/simulator/wizard/ConfirmedSummary.tsx",
@@ -14089,10 +15536,31 @@
     "src/components/simulator/wizard/StepSpecs.tsx",
     "src/components/simulator/wizard/WizardContextBar.tsx",
     "src/components/simulator/wizard/WizardStepIndicator.tsx",
+    "src/components/simulator/wizard/specLimits.ts",
     "src/hooks/simulator/index.ts",
     "src/pages/tools/SimuladorWizard.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/simulator/useTecnicaRecomendada.ts",
+   "hooks_exportados": [
+    "useTecnicaRecomendada"
+   ],
+   "linhas": 74,
+   "dominio": "hooks/simulator",
+   "tabelas": [],
+   "rpcs": [
+    "fn_recomendar_tecnica"
+   ],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/simulator/wizard/TecnicaRecomendadaCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/simulator/useUndoRedo.ts",
@@ -14252,6 +15720,28 @@
     "src/components/inventory/InventoryHealthPanel.tsx"
    ],
    "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/stock/useRestockForecast.ts",
+   "hooks_exportados": [
+    "useRestockForecast"
+   ],
+   "linhas": 113,
+   "dominio": "hooks/stock",
+   "tabelas": [
+    "vw_product_availability"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/inventory/RestockForecastPanel.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/stock/useRupturaForecast.ts",
@@ -14449,6 +15939,29 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/inventory/risk/WhatIfPanel.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/storage/useSignedAvatarUrl.ts",
+   "hooks_exportados": [
+    "useSignedAvatarUrl"
+   ],
+   "linhas": 38,
+   "dominio": "hooks/storage",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 4,
+   "usado_por_arquivos": [
+    "src/components/admin/users/EditUserDialog.tsx",
+    "src/components/admin/users/UserTable.tsx",
+    "src/components/layout/Header.tsx",
+    "src/components/quotes/QuoteCommentsSection.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -15609,7 +17122,7 @@
    "hooks_exportados": [
     "useCollectionsPageState"
    ],
-   "linhas": 317,
+   "linhas": 325,
    "dominio": "pages/collections",
    "tabelas": [],
    "rpcs": [],
@@ -15699,7 +17212,7 @@
    "hooks_exportados": [
     "useKitBuilderQuote"
    ],
-   "linhas": 494,
+   "linhas": 503,
    "dominio": "pages/kit-builder",
    "tabelas": [
     "kit_quote_requests"
@@ -15807,6 +17320,28 @@
    "usado_por": 0,
    "usado_por_arquivos": [],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/pages/magazine/hooks/useMagazineUserTemplates.ts",
+   "hooks_exportados": [
+    "useMagazineUserTemplates"
+   ],
+   "linhas": 37,
+   "dominio": "pages/magazine",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/magazine/templates-gallery/UserTemplatesSection.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/pages/magazine/hooks/usePageZoom.ts",
@@ -16083,11 +17618,31 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/pages/quotes/quote-view/useFreightPlanView.ts",
+   "hooks_exportados": [
+    "useFreightPlanView"
+   ],
+   "linhas": 24,
+   "dominio": "pages/quotes",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMemo"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/quotes/QuoteViewPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/pages/quotes/quote-view/useQuoteViewData.ts",
    "hooks_exportados": [
     "useQuoteViewData"
    ],
-   "linhas": 377,
+   "linhas": 386,
    "dominio": "pages/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -16265,7 +17820,7 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 29,
+   "usado_por": 31,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/hooks/useCatalogState.ts",
     "recovery/src-legacy/src/hooks/useEntitySelectionMode.ts",
@@ -16275,6 +17830,7 @@
     "recovery/src-legacy/src/pages/FavoritesPage.tsx",
     "recovery/src-legacy/src/pages/FiltersPage.tsx",
     "recovery/src-legacy/src/pages/ProductDetail.tsx",
+    "src/components/catalog/CatalogContent.tsx",
     "src/components/catalog/useCatalogSelection.ts",
     "src/components/inventory/VariantStockRowActions.tsx",
     "src/components/inventory/useStockSelection.ts",
@@ -16286,6 +17842,7 @@
     "src/components/products/ProductQuickActionsFAB.tsx",
     "src/components/products/ProductTableView.tsx",
     "src/components/products/QuickViewThumb.tsx",
+    "src/components/products/VirtualizedProductGrid.tsx",
     "src/components/replenishments/ReplenishmentProductGrid.tsx",
     "src/hooks/common/useEntitySelectionMode.ts",
     "src/hooks/favorites/useFavoriteQuickAdd.ts",
@@ -16294,8 +17851,7 @@
     "src/pages/collections/CollectionDetailPage.tsx",
     "src/pages/filters/useFiltersSelectionMode.ts",
     "src/pages/products/FavoritesPage.tsx",
-    "src/pages/products/FiltersPage.tsx",
-    "src/pages/products/ProductDetail.tsx"
+    "src/pages/products/FiltersPage.tsx"
    ],
    "coberto_por_testes": 8
   },

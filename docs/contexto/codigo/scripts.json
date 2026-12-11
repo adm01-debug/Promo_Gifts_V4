@@ -568,7 +568,7 @@
   {
    "arquivo": "scripts/check-ddl-out-of-band.mjs",
    "descricao": "* check-ddl-out-of-band.mjs",
-   "linhas": 437,
+   "linhas": 458,
    "env": [
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_PROJECT_REF"
@@ -842,7 +842,9 @@
     "GITHUB_BASE_SHA"
    ],
    "npm_scripts": [],
-   "workflows": [],
+   "workflows": [
+    "deploy-gates.yml"
+   ],
    "orfao": false
   },
   {
@@ -1460,7 +1462,7 @@
   {
    "arquivo": "scripts/check-secrets-inventory.mjs",
    "descricao": "* check-secrets-inventory.mjs — E40/E98",
-   "linhas": 366,
+   "linhas": 368,
    "env": [],
    "npm_scripts": [
     "check:secrets-inventory"
@@ -1743,7 +1745,7 @@
   {
    "arquivo": "scripts/check-vercel-promotion-gate.mjs",
    "descricao": "* check-vercel-promotion-gate.mjs (P0 #38)",
-   "linhas": 172,
+   "linhas": 198,
    "env": [
     "GATE_VERCEL_FORCE",
     "GH_TOKEN",
@@ -2844,7 +2846,7 @@
   {
    "arquivo": "scripts/preflight-migration-apply.mjs",
    "descricao": "* preflight-migration-apply.mjs",
-   "linhas": 527,
+   "linhas": 607,
    "env": [],
    "npm_scripts": [],
    "workflows": [

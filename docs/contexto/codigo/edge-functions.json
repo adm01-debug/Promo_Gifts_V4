@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 112,
+ "total": 113,
  "verify_jwt_false": [
   "ai-recommendations",
   "asia-ingestion",
@@ -87,6 +87,8 @@
   "supabase/functions/_shared/createEdge.ts",
   "supabase/functions/_shared/credentials.test.ts",
   "supabase/functions/_shared/credentials.ts",
+  "supabase/functions/_shared/delivery-metrics.test.ts",
+  "supabase/functions/_shared/delivery-metrics.ts",
   "supabase/functions/_shared/dispatcher-auth.test.ts",
   "supabase/functions/_shared/dispatcher-auth.ts",
   "supabase/functions/_shared/edge-authz-manifest.ts",
@@ -1585,7 +1587,7 @@
    "nome": "generate-mockup",
    "entrada": "supabase/functions/generate-mockup/index.ts",
    "arquivos": 4,
-   "linhas": 1015,
+   "linhas": 1023,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1597,9 +1599,7 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "buckets": [
-    "mockup-assets"
-   ],
+   "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
@@ -2171,7 +2171,7 @@
    "nome": "manage-users",
    "entrada": "supabase/functions/manage-users/index.ts",
    "arquivos": 1,
-   "linhas": 488,
+   "linhas": 493,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3060,6 +3060,42 @@
    "testes": 1
   },
   {
+   "nome": "run-workflow",
+   "entrada": "supabase/functions/run-workflow/index.ts",
+   "arquivos": 1,
+   "linhas": 317,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [
+    "ai_workflow_runs",
+    "ai_workflows"
+   ],
+   "rpcs": [],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "ai-usage.ts",
+    "auth.ts",
+    "cors.ts",
+    "credentials.ts",
+    "json-parser.ts",
+    "kill_switch.ts",
+    "log-safety.ts",
+    "rate-limiter.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/hooks/admin/useWorkflows.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "secrets-manager",
    "entrada": "supabase/functions/secrets-manager/index.ts",
    "arquivos": 1,
@@ -3205,13 +3241,14 @@
   {
    "nome": "send-notification",
    "entrada": "supabase/functions/send-notification/index.ts",
-   "arquivos": 1,
-   "linhas": 120,
+   "arquivos": 2,
+   "linhas": 192,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "notification_templates",
     "workspace_notifications"
    ],
    "rpcs": [
@@ -3233,7 +3270,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 2
+   "testes": 3
   },
   {
    "nome": "send-scheduled-reports",
@@ -3839,7 +3876,7 @@
    "nome": "webhook-dispatcher",
    "entrada": "supabase/functions/webhook-dispatcher/index.ts",
    "arquivos": 1,
-   "linhas": 457,
+   "linhas": 483,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3860,9 +3897,11 @@
     "circuit-breaker.ts",
     "cors.ts",
     "credentials.ts",
+    "delivery-metrics.ts",
     "dispatcher-auth.ts",
     "index.ts",
     "kill_switch.ts",
+    "request-id.ts",
     "url-allowlist.ts",
     "webhook-dispatcher.ts"
    ],
