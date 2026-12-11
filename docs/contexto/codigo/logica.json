@@ -1,15 +1,15 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 408,
+ "total": 411,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 321,
+  "lib": 322,
   "python": 9,
-  "services": 19,
+  "services": 21,
   "stores": 9,
   "utils": 35
  },
@@ -697,7 +697,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 493,
+   "usado_por": 494,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -4774,7 +4774,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 29,
+   "usado_por": 28,
    "usado_por_modulos": [
     "components/admin",
     "components/freight-plan",
@@ -6470,7 +6470,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 329,
+   "usado_por": 330,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -8100,7 +8100,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 16,
+   "usado_por": 17,
    "usado_por_modulos": [
     "components/quotes",
     "hooks/quotes",
@@ -8543,6 +8543,31 @@
    "orfao": true
   },
   {
+   "arquivo": "src/lib/rbac/route-matrix.public.ts",
+   "camada": "lib",
+   "exports": [
+    "RBAC_PUBLIC_ROUTES"
+   ],
+   "export_default": null,
+   "linhas": 62,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [
+    "public"
+   ],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib/rbac"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/rbac/route-matrix.ts",
    "camada": "lib",
    "exports": [
@@ -8551,7 +8576,7 @@
     "summarizeRoutes"
    ],
    "export_default": null,
-   "linhas": 563,
+   "linhas": 507,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -8562,8 +8587,7 @@
    "papeis": [
     "admin",
     "authenticated",
-    "dev",
-    "public"
+    "dev"
    ],
    "usado_por": 1,
    "usado_por_modulos": [
@@ -8590,7 +8614,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
     "lib/rbac"
    ],
@@ -9377,7 +9401,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 84,
+   "usado_por": 85,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10777,6 +10801,30 @@
    "orfao": false
   },
   {
+   "arquivo": "src/services/magazineService.errors.ts",
+   "camada": "services",
+   "exports": [
+    "MagazineMutationError",
+    "mutationError"
+   ],
+   "export_default": null,
+   "linhas": 23,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "services"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/services/magazineService.ts",
    "camada": "services",
    "exports": [
@@ -10786,7 +10834,7 @@
     "productToSnapshot"
    ],
    "export_default": null,
-   "linhas": 873,
+   "linhas": 849,
    "tabelas": [
     "magazine_items",
     "magazines"
@@ -11075,13 +11123,36 @@
    "orfao": false
   },
   {
+   "arquivo": "src/services/quoteService.status.ts",
+   "camada": "services",
+   "exports": [
+    "sanitizeQuoteStatus"
+   ],
+   "export_default": null,
+   "linhas": 19,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "services"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/services/quoteService.ts",
    "camada": "services",
    "exports": [
     "quoteService"
    ],
    "export_default": null,
-   "linhas": 582,
+   "linhas": 567,
    "tabelas": [
     "product_variants",
     "products",
@@ -11331,7 +11402,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 31,
+   "usado_por": 32,
    "usado_por_modulos": [
     "components/catalog",
     "components/inventory",

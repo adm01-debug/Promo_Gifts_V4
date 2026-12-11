@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3287,
- "arestas": 13014,
+ "nos": 3310,
+ "arestas": 13048,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 754
+   "importado_por": 757
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 547
+   "importado_por": 548
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 344
+   "importado_por": 345
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -82,11 +82,11 @@
   },
   {
    "arquivo": "src/types/product-catalog.ts",
-   "importado_por": 96
+   "importado_por": 97
   },
   {
    "arquivo": "src/lib/supabase-untyped.ts",
-   "importado_por": 86
+   "importado_por": 87
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
@@ -169,7 +169,7 @@
   "total": 20,
   "maiores": [
    {
-    "tamanho": 57,
+    "tamanho": 58,
     "arquivos": [
      "src/components/catalog/useCatalogSelection.ts",
      "src/components/filters/ColorGroupFilter.tsx",

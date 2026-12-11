@@ -8,19 +8,19 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1087)",
-   "src/pages (211)",
+   "src/components (1088)",
+   "src/pages (216)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (409)",
+   "src/hooks (412)",
    "recovery/src-legacy (196)",
-   "src/components (88)"
+   "src/components (89)"
   ],
   "servicos_logica": [
-   "src/lib (321)",
+   "src/lib (322)",
    "src/utils (35)",
-   "src/services (19)"
+   "src/services (21)"
   ],
   "testes": [
    "tests/ (1118)",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1417)"
+  ".tsx (1423)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(build): destrava a main — fechamentos comidos pelo merge e 6 erros de lint (#5010)",
+   "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4957)",
+   "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4929)",
    "feat(workflows): persiste e executa workflows de /admin (#4922)",
-   "fix(esteira): lock e limite de lote em fn_promote_supplier e process_pending_batches (Bloco 1.2) (#4918)",
-   "chore(db): registra no repo o estado vivo de produção após a aplicação direta de 10/12 (#4917)",
-   "feat(db): crons de ficha de kit sob fn_cron_safe_run e agenda dos vídeos embutidos da Asia (#4916)",
-   "[DDL] fix(esteira): destrava cor XBZ e requeue dos raws em quarentena (Bloco 0.3, empilhada sobre #4913) (#4914)"
+   "fix(esteira): lock e limite de lote em fn_promote_supplier e process_pending_batches (Bloco 1.2) (#4918)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

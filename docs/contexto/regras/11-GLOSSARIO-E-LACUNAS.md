@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d8d42a23a` · branch `main` · 2026-12-11 18:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cadfa3fb3f` · branch `main` · 2026-12-11 22:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `product_ai_history` | Histórico de todas as gerações AI por produto. Inclui: ai_title, ai_description, ai_summary, schema_json, tokens, tempo, provedor. | 18 colunas | migration |
 | `product_attributes` | Atributos estruturados por produto Gold — material, capacidade, BPA free, etc.  | 16 colunas | migration |
 | `product_badge_definitions` | Registro canonico de governanca das badges de PRODUTOS (nome, cores, icones, onde/como usar, regra de negocio, prioridade, config). Aditivo: nao altera o calculo/render existente. fix_version=pbd_v1_20260627. ANTI-REGRESSAO: nao remover RLS; manter SET search_path nas fns fn_pbd_*; badge_key e imutavel; badges is_system nao sao deletaveis. | 28 colunas | migration |
-| … +615 linhas — lista completa em `context.json` | | | |
+| … +617 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -648,7 +648,7 @@
 | tabela | tabela `t1` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
 | tabela | tabela `tabela_antiga` usada no código não existe nas migrations/types do repo | `tests/scripts/inventario-rotas.test.mjs` |
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| … +206 linhas — lista completa em `context.json` | | |
+| … +205 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

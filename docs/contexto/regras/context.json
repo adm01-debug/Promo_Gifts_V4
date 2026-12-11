@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0d8d42a23a0dc312ced46cbd79ad731c6dd97ba9",
+  "sha": "cadfa3fb3feb7b2514ae837500ce8ffd0c10f008",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 18:56 UTC",
-  "files_total": 12356,
-  "code_files": 10106,
-  "code_lines": 1440058
+  "generated_at": "2026-12-11 22:13 UTC",
+  "files_total": 12376,
+  "code_files": 10126,
+  "code_lines": 1439974
  },
  "version": "1.3.2",
- "facts_hash": "76d538603ec32f6b",
+ "facts_hash": "b4b5a17b58a5c520",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1165,9 +1165,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3855,
-   ".ts": 3477,
-   ".tsx": 2285,
+   ".sql": 3852,
+   ".ts": 3494,
+   ".tsx": 2291,
    ".mjs": 469,
    ".py": 20,
    ".js": 7
@@ -78168,24 +78168,6 @@
      "variant_supplier_sources"
     ]
    },
-   "fn_dev_ops_infra_telemetry": {
-    "args": "_days integer DEFAULT 30, _top integer DEFAULT 15",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261209080000_rollback.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_uid uuid := (SELECT auth.uid()); v_days integer := GREATEST(LEAST(COALESCE(_days, 30), 365), 1); v_top integer := GREATEST(LEAST(COALESCE(_top, 15), 50), 1); v_since timestamptz := now() - make_interval(days => v_days); v_size_at timestamptz; v_pgss_at timestamptz; v_wrap_at timestamptz; BEGIN IF v_uid IS NULL OR NOT public.is_dev(v_uid) THEN RAISE EXCEPTION 'forbidden: requer papel dev' USING ERRCODE = '42501'; END IF; SELECT max(captured_at) INTO v_size_at FROM ops.table_size_history; SELECT max(captured_at) INTO v_pgss_at FROM ops.pgss_history; SELECT max(captured_at) INTO v_wrap_at FROM ops.wraparound_monitor_log; RETURN jsonb_build_object( 'window_days', v_days, 'captured_at', …",
-    "raises": [
-     "forbidden: requer papel dev"
-    ],
-    "tables": [
-     "ops",
-     "v_pgss_at",
-     "v_size_at",
-     "v_wrap_at"
-    ]
-   },
    "fn_dev_medallion_health": {
     "args": "",
     "returns": "jsonb",
@@ -78200,6 +78182,24 @@
     "tables": [
      "v_pipeline_progress",
      "vw_medallion_coverage"
+    ]
+   },
+   "fn_dev_ops_infra_telemetry": {
+    "args": "_days integer DEFAULT 30, _top integer DEFAULT 15",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261209081500_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := (SELECT auth.uid()); v_days integer := GREATEST(LEAST(COALESCE(_days, 30), 365), 1); v_top integer := GREATEST(LEAST(COALESCE(_top, 15), 50), 1); v_since timestamptz := now() - make_interval(days => v_days); v_size_at timestamptz; v_pgss_at timestamptz; v_wrap_at timestamptz; BEGIN IF v_uid IS NULL OR NOT public.is_dev(v_uid) THEN RAISE EXCEPTION 'forbidden: requer papel dev' USING ERRCODE = '42501'; END IF; SELECT max(captured_at) INTO v_size_at FROM ops.table_size_history; SELECT max(captured_at) INTO v_pgss_at FROM ops.pgss_history; SELECT max(captured_at) INTO v_wrap_at FROM ops.wraparound_monitor_log; RETURN jsonb_build_object( 'window_days', v_days, 'captured_at', …",
+    "raises": [
+     "forbidden: requer papel dev"
+    ],
+    "tables": [
+     "ops",
+     "v_pgss_at",
+     "v_size_at",
+     "v_wrap_at"
     ]
    },
    "fn_backfill_product_attributes_safe": {
@@ -98424,18 +98424,16 @@
    "supabase/migrations/20261209050004_religa_gatilhos_conexoes.sql",
    "supabase/migrations/20261209060000_pipeline_known_issues_health_history_dev_rpcs.sql",
    "supabase/migrations/20261209060001_spot_removed_sweep_guards_and_admin_rpcs.sql",
-   "supabase/migrations/20261209070000_fornecedores_pipeline_3_fecha_leituras.sql",
    "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
    "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql",
-   "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql",
    "supabase/migrations/20261209080001_medallion_regressoes_e_historico_cobertura.sql",
    "supabase/migrations/20261209080002_capacity_forecast_revoga_anon.sql",
    "supabase/migrations/20261209080003_retencao_agenda_limpezas_orfas.sql",
+   "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
    "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
    "supabase/migrations/20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql",
-   "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
+   "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql",
    "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
-   "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql",
    "supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql",
    "supabase/migrations/20261209120000_arquivo_dados_produto.sql",
    "supabase/migrations/20261209121500_seguranca_orfaos_hardening_grants_gatilhos.sql",
@@ -98738,13 +98736,12 @@
    "supabase/rollbacks/20261209060000_rollback.sql",
    "supabase/rollbacks/20261209060001_rollback.sql",
    "supabase/rollbacks/20261209070000_rollback.sql",
-   "supabase/rollbacks/20261209080000_rollback.sql",
    "supabase/rollbacks/20261209080001_rollback.sql",
    "supabase/rollbacks/20261209080002_rollback.sql",
    "supabase/rollbacks/20261209080003_rollback.sql",
+   "supabase/rollbacks/20261209081500_rollback.sql",
    "supabase/rollbacks/20261209090000_rollback.sql",
-   "supabase/rollbacks/20261209100000_rollback.sql",
-   "supabase/rollbacks/20261209110000_rollback.sql",
+   "supabase/rollbacks/20261209101500_rollback.sql",
    "supabase/rollbacks/20261209111500_rollback.sql",
    "supabase/rollbacks/20261209120000_rollback.sql",
    "supabase/rollbacks/20261209121500_rollback.sql",
@@ -149642,14 +149639,6 @@
    },
    {
     "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_video_queue_stats",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209070000_fornecedores_pipeline_3_fecha_leituras.sql"
-   },
-   {
-    "kind": "revoke",
     "privs": "all",
     "object": "product_publication_holds",
     "objkind": "table",
@@ -149730,30 +149719,6 @@
    },
    {
     "kind": "revoke",
-    "privs": "all",
-    "object": "fn_dev_ops_infra_telemetry",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_dev_ops_infra_telemetry",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_dev_ops_infra_telemetry",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql"
-   },
-   {
-    "kind": "revoke",
     "privs": "execute",
     "object": "fn_dev_medallion_health",
     "objkind": "function",
@@ -149799,6 +149764,30 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261209080003_retencao_agenda_limpezas_orfas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_dev_ops_infra_telemetry",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_dev_ops_infra_telemetry",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_dev_ops_infra_telemetry",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql"
    },
    {
     "kind": "revoke",
@@ -149886,7 +149875,7 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "revoke",
@@ -149894,7 +149883,7 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "anon",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "grant",
@@ -149902,7 +149891,7 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "authenticated",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "grant",
@@ -149910,7 +149899,7 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "revoke",
@@ -149918,7 +149907,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "revoke",
@@ -149926,7 +149915,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "anon",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "grant",
@@ -149934,7 +149923,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "authenticated",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "grant",
@@ -149942,55 +149931,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_admin_webhook_outbox_overview",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_admin_webhook_outbox_requeue",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_admin_spot_customization_status",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_admin_webhook_outbox_overview",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_admin_webhook_outbox_requeue",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_admin_spot_customization_status",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "revoke",
@@ -152774,7 +152715,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "anon",
-    "src": "supabase/rollbacks/20261209100000_rollback.sql"
+    "src": "supabase/rollbacks/20261209101500_rollback.sql"
    },
    {
     "kind": "grant",
@@ -155400,7 +155341,7 @@
    {
     "function": "admin_health_check_gravacao",
     "msg": "Sem permissão: apenas administradores consultam a saúde da gravação",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "function": "fn_aggregate_stock_daily",
@@ -156078,14 +156019,14 @@
     "src": "supabase/rollbacks/20261206233000_rollback.sql"
    },
    {
-    "function": "fn_dev_ops_infra_telemetry",
-    "msg": "forbidden: requer papel dev",
-    "src": "supabase/rollbacks/20261209080000_rollback.sql"
-   },
-   {
     "function": "fn_dev_medallion_health",
     "msg": "forbidden: requer papel dev",
     "src": "supabase/rollbacks/20261209080001_rollback.sql"
+   },
+   {
+    "function": "fn_dev_ops_infra_telemetry",
+    "msg": "forbidden: requer papel dev",
+    "src": "supabase/rollbacks/20261209081500_rollback.sql"
    },
    {
     "function": "fn_spr_history_purge",
@@ -158227,7 +158168,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 308
+    "deps_count": 310
    },
    {
     "path": "",
@@ -158285,7 +158226,6 @@
      "price_history",
      "product_components",
      "product_group_members",
-     "product_included_packagings",
      "product_price_freshness_overrides",
      "product_variants",
      "profiles",
@@ -158310,7 +158250,6 @@
      "check_ai_quota",
      "expert_chat_send_message",
      "fn_batch_update_cart_item_sort_order",
-     "fn_find_compatible_packagings",
      "fn_get_product_packaging_summary",
      "fn_get_similar_products",
      "fn_my_rpc",
@@ -158322,7 +158261,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 310
+    "deps_count": 306
    },
    {
     "path": "",
@@ -158377,7 +158316,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 256
+    "deps_count": 257
    },
    {
     "path": "",
@@ -158564,7 +158503,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 322
+    "deps_count": 327
    },
    {
     "path": "",
@@ -158813,7 +158752,7 @@
      "log_user_logout",
      "restore_favorite_from_trash"
     ],
-    "deps_count": 219
+    "deps_count": 223
    },
    {
     "path": "",
@@ -159128,7 +159067,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 261
+    "deps_count": 262
    },
    {
     "path": "*",
@@ -159212,7 +159151,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 381
+    "deps_count": 387
    },
    {
     "path": "/admin/permissoes",
@@ -159632,7 +159571,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 337
+    "deps_count": 341
    },
    {
     "path": "/comparar",
@@ -159756,7 +159695,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 266
+    "deps_count": 267
    },
    {
     "path": "/dropbox",
@@ -159925,7 +159864,7 @@
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
-    "deps_count": 344
+    "deps_count": 348
    },
    {
     "path": "/ferramentas/bi",
@@ -160092,7 +160031,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 410
+    "deps_count": 416
    },
    {
     "path": "/inteligencia-comercial",
@@ -160276,7 +160215,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 182
+    "deps_count": 184
    },
    {
     "path": "/mockups/historico",
@@ -160347,7 +160286,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 273
+    "deps_count": 275
    },
    {
     "path": "/orcamentos, /orcamentos/lista",
@@ -160399,7 +160338,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 222
+    "deps_count": 223
    },
    {
     "path": "/orcamentos/dashboard",
@@ -160489,7 +160428,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 169
+    "deps_count": 170
    },
    {
     "path": "/orcamentos/novo",
@@ -160549,7 +160488,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 312
+    "deps_count": 313
    },
    {
     "path": "/orcamentos/templates",
@@ -160656,7 +160595,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 255
+    "deps_count": 257
    },
    {
     "path": "/reset-password",
@@ -165800,7 +165739,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1986,
+  "components_count": 1993,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -167363,6 +167302,10 @@
     "file": "src/components/products/share/usePhotoDownload.ts"
    },
    {
+    "name": "useProductStatusNavigation",
+    "file": "src/components/products/useProductStatusNavigation.ts"
+   },
+   {
     "name": "useStockChartData",
     "file": "src/components/products/useStockChartData.ts"
    },
@@ -168827,6 +168770,10 @@
     "file": "src/hooks/products/useCartTemplates.ts"
    },
    {
+    "name": "useCatalogFavoriteHandlers",
+    "file": "src/hooks/products/useCatalogFavoriteHandlers.ts"
+   },
+   {
     "name": "useCatalogFiltering",
     "file": "src/hooks/products/useCatalogFiltering.ts"
    },
@@ -169441,6 +169388,10 @@
    {
     "name": "useQuoteConcurrencyGuard",
     "file": "src/hooks/quotes/useQuoteConcurrencyGuard.ts"
+   },
+   {
+    "name": "useQuoteDeliveryHandlers",
+    "file": "src/hooks/quotes/useQuoteDeliveryHandlers.ts"
    },
    {
     "name": "useQuoteFunnel",
@@ -170536,7 +170487,7 @@
   {
    "module": "e2e",
    "files": 639,
-   "lines": 77350,
+   "lines": 77375,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -171006,7 +170957,7 @@
   {
    "module": "scripts",
    "files": 310,
-   "lines": 68770,
+   "lines": 68787,
    "tables": [
     "a",
     "b",
@@ -171245,8 +171196,8 @@
   },
   {
    "module": "src/components",
-   "files": 1705,
-   "lines": 323693,
+   "files": 1712,
+   "lines": 323670,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -171605,8 +171556,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 668,
-   "lines": 112503,
+   "files": 673,
+   "lines": 112657,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -171732,6 +171683,7 @@
     "vw_product_availability",
     "vw_products_min_quantity",
     "vw_products_packaging_info",
+    "vw_products_with_properties",
     "webhook_dispatcher_log",
     "workspace_notifications",
     "xbz_gallery_staging"
@@ -171953,8 +171905,8 @@
   },
   {
    "module": "src/lib",
-   "files": 516,
-   "lines": 77302,
+   "files": 517,
+   "lines": 77308,
    "tables": [
     "...",
     "categories",
@@ -172164,8 +172116,8 @@
   },
   {
    "module": "src/pages",
-   "files": 430,
-   "lines": 94826,
+   "files": 438,
+   "lines": 94860,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -172369,7 +172321,7 @@
   {
    "module": "src/routes",
    "files": 16,
-   "lines": 1555,
+   "lines": 1557,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -172425,8 +172377,8 @@
   },
   {
    "module": "src/services",
-   "files": 46,
-   "lines": 8177,
+   "files": 48,
+   "lines": 8180,
    "tables": [
     "business_calendar",
     "freight_settings",
@@ -172456,7 +172408,8 @@
     "businessCalendarService.ts: BusinessCalendarRow, BusinessCalendarWrite, BusinessCalendarErrorReason, BusinessCalendarError, businessCalendarService",
     "freightReadinessService.ts: FreightReadinessError, FREIGHT_READINESS_SELECT, FreightReadinessProduct, fetchActiveProductsForFreight, fetchSupplierNames",
     "freightSettingsService.ts: FreightSettingsRow, MultiPersonalizationRule, FreightSettingsWrite, FreightSettingsPatch, FreightSettingsErrorReason, FreightSettingsError",
-    "magazineService.ts: MagazineMetadataPatch, MagazineMutationError, productToSnapshot, magazineService",
+    "magazineService.errors.ts: MagazineMutationError, mutationError",
+    "magazineService.ts: MagazineMetadataPatch, productToSnapshot, magazineService",
     "magazineUserTemplatesService.ts: USER_TEMPLATE_NAME_MAX, MagazineUserTemplate, MagazineUserTemplateError, pickTemplateBranding, pickTemplateContent, magazineUserTemplatesService",
     "materialService.ts: MaterialGroup, MaterialType, MaterialComplete, materialService",
     "notificationPreferenceService.ts: UserNotificationPreference, notificationPreferenceService",
@@ -172466,6 +172419,7 @@
     "productionLeadTimeService.ts: LEAD_TIME_BATCH_SIZE, ProductSupplierLeadTime, TechniqueRegistration, PersonalizationLeadTimeData, productionLeadTimeService",
     "quoteItemsReorder.ts: ReorderRow, persistItemsOrder",
     "quoteLifecycleService.ts: QuoteOrderLink, quoteLifecycleService",
+    "quoteService.status.ts: sanitizeQuoteStatus",
     "quoteService.ts: quoteService",
     "ramoAtividadeService.ts: ramoAtividadeService",
     "shippingBoxService.ts: ShippingBoxRow, ShippingBoxWrite, ShippingBoxPatch, ShippingBoxErrorReason, ShippingBoxError, shippingBoxService",
@@ -172498,6 +172452,7 @@
     "src/services/businessCalendarService.ts",
     "src/services/freightReadinessService.ts",
     "src/services/freightSettingsService.ts",
+    "src/services/magazineService.errors.ts",
     "src/services/magazineService.ts",
     "src/services/magazineUserTemplatesService.ts",
     "src/services/materialService.ts",
@@ -172508,6 +172463,7 @@
     "src/services/productionLeadTimeService.ts",
     "src/services/quoteItemsReorder.ts",
     "src/services/quoteLifecycleService.ts",
+    "src/services/quoteService.status.ts",
     "src/services/quoteService.ts",
     "src/services/ramoAtividadeService.ts",
     "src/services/shippingBoxService.ts",
@@ -172777,7 +172733,7 @@
   {
    "module": "src/utils",
    "files": 64,
-   "lines": 9513,
+   "lines": 9526,
    "tables": [],
    "exports": [
     "br-schemas.ts: cpfOptionalSchema, cepOptionalSchema, phoneBrOptionalSchema, assertPersistableCpf, assertPersistableCep, assertPersistablePhoneBr",
@@ -173182,8 +173138,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3295,
-   "lines": 266847,
+   "files": 3293,
+   "lines": 266553,
    "tables": [
     "...",
     "admin_audit_log",
@@ -173282,8 +173238,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 301,
-   "lines": 15060,
+   "files": 300,
+   "lines": 14957,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -173459,7 +173415,7 @@
   {
    "module": "tests",
    "files": 1155,
-   "lines": 185463,
+   "lines": 185545,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -176527,6 +176483,11 @@
      "src/hooks/products/usePackagingCoverage.ts"
     ]
    },
+   "vw_products_with_properties": {
+    "select": [
+     "src/hooks/products/useProductsWithoutProperties.ts"
+    ]
+   },
    "webhook_deliveries": {
     "select": [
      "src/components/admin/connections/FailedDeliveriesPanel.tsx",
@@ -178223,6 +178184,13 @@
     "sku",
     "weight_g",
     "width_cm"
+   ],
+   "vw_products_with_properties": [
+    "id",
+    "name",
+    "property_count",
+    "sku",
+    "supplier_reference"
    ],
    "webhook_deliveries": [
     "attempt",
@@ -180755,7 +180723,7 @@
    ],
    "mockup-assets": [
     "src/components/mockup/approval/OffscreenLayoutCapture.tsx",
-    "src/hooks/mockup/mockupGenerationService.ts",
+    "src/hooks/mockup/mockupSignedUrls.ts",
     "src/lib/mockup-storage.ts",
     "supabase/functions/generate-mockup/index.ts"
    ],
@@ -180909,10 +180877,6 @@
    {
     "file": "src/hooks/mockup/useClientMockups.ts",
     "count": 1
-   },
-   {
-    "file": "src/hooks/products/useProductsWithoutProperties.ts",
-    "count": 2
    },
    {
     "file": "src/hooks/stock/useSavedStockViews.ts",
@@ -185544,6 +185508,16 @@
     "file": "src/components/products/ProductStatusBadge.tsx",
     "name": "UrgencyType",
     "values": "ending-soon | limited-stock | trending"
+   },
+   {
+    "file": "src/components/products/ProductTableSortHeader.tsx",
+    "name": "SortCol",
+    "values": "name | price | sku | stock | supplier"
+   },
+   {
+    "file": "src/components/products/ProductTableSortHeader.tsx",
+    "name": "SortDir",
+    "values": "asc | desc"
    },
    {
     "file": "src/components/products/VariantPickerDialog.tsx",
@@ -192941,10 +192915,6 @@
    },
    {
     "file": "src/pages/kit-builder/KitLibraryPage.tsx",
-    "msg": " className="
-   },
-   {
-    "file": "src/pages/kit-builder/KitLibraryPage.tsx",
     "msg": "Erro ao arquivar kit"
    },
    {
@@ -192962,6 +192932,10 @@
    {
     "file": "src/pages/kit-builder/KitLibraryPage.tsx",
     "msg": "Não autenticado"
+   },
+   {
+    "file": "src/pages/kit-builder/KitLibraryStates.tsx",
+    "msg": " className="
    },
    {
     "file": "src/pages/kit-builder/useKitBuilderQuote.ts",
@@ -194116,7 +194090,7 @@
     "msg": ",       "
    },
    {
-    "file": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql",
+    "file": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
     "msg": ",\n                            "
    },
    {
@@ -196593,10 +196567,6 @@
    },
    {
     "file": "src/components/products/ProductCard.tsx",
-    "text": "── Lazy dialog imports — carregados apenas na primeira abertura ──────────────"
-   },
-   {
-    "file": "src/components/products/ProductCard.tsx",
     "text": "Ativado apenas quando filtro de cor ativo — resolve imagem real da variante de cor"
    },
    {
@@ -196697,10 +196667,6 @@
    },
    {
     "file": "src/components/products/VirtualizedProductGrid.tsx",
-    "text": "* BUG-SCROLL-01 FIX: Chave que muda SOMENTE em filter/sort -- NUNCA em load-more."
-   },
-   {
-    "file": "src/components/products/VirtualizedProductGrid.tsx",
     "text": "// PERF-2026-08-19: Pre-filtra para apenas produtos VISIVEIS (virtualizados) +"
    },
    {
@@ -196714,6 +196680,14 @@
    {
     "file": "src/components/products/VirtualizedProductGrid.tsx",
     "text": "scrollResetKey definido: rola ao topo somente em filter/sort/viewMode."
+   },
+   {
+    "file": "src/components/products/VirtualizedProductGrid.types.ts",
+    "text": "* BUG-SCROLL-01 FIX: Chave que muda SOMENTE em filter/sort -- NUNCA em load-more."
+   },
+   {
+    "file": "src/components/products/product-card-lazy.ts",
+    "text": "── Lazy dialog imports — carregados apenas na primeira abertura ──────────────"
    },
    {
     "file": "src/components/products/useStockChartData.ts",
@@ -197741,10 +197715,6 @@
    },
    {
     "file": "src/hooks/mockup/mockupGenerationService.ts",
-    "text": "banco podem ser URL pública legada (bucket era público) ou já assinada (expira)."
-   },
-   {
-    "file": "src/hooks/mockup/mockupGenerationService.ts",
     "text": "T8 FIX: limit to 200 records (invalid `limit` falls back to it) to prevent unbounded payload."
    },
    {
@@ -197806,6 +197776,10 @@
    {
     "file": "src/hooks/mockup/mockupSelectionSnapshot.ts",
     "text": "* Mantém no máximo `keep` snapshots do usuário, descartando os mais antigos. */"
+   },
+   {
+    "file": "src/hooks/mockup/mockupSignedUrls.ts",
+    "text": "banco podem ser URL pública legada (bucket era público) ou já assinada (expira)."
    },
    {
     "file": "src/hooks/mockup/useMockupDraft.ts",
@@ -200464,7 +200438,7 @@
     "text": "is immediately visible. startFlow must run before loadKit to avoid"
    },
    {
-    "file": "src/pages/kit-builder/useKitBuilderQuote.ts",
+    "file": "src/pages/kit-builder/useKitBuilderQuote.retry.ts",
     "text": "An unavailable storage must not prevent a commercially valid submission."
    },
    {
@@ -225857,11 +225831,6 @@
     "value": "500"
    },
    {
-    "file": "src/hooks/products/useProductsWithoutProperties.ts",
-    "name": "VIEW",
-    "value": "'vw_products_with_properties'"
-   },
-   {
     "file": "src/hooks/products/useRecentProducts.ts",
     "name": "MAX_RECENT_PRODUCTS",
     "value": "5"
@@ -232714,48 +232683,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/products/ProductListItem.tsx",
-    "field": "type",
-    "value": "novelty",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/products/ProductListItem.tsx",
-    "field": "type",
-    "value": "promotion",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/products/ProductListItem.tsx",
-    "field": "type",
-    "value": "featured",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/products/ProductListItem.tsx",
-    "field": "type",
-    "value": "kit",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/products/ProductListItem.tsx",
-    "field": "status",
-    "value": "in-stock",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/products/ProductListItem.tsx",
-    "field": "status",
-    "value": "low-stock",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/products/ProductListItem.tsx",
-    "field": "status",
-    "value": "out-of-stock",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/products/ProductQuickView.tsx",
     "field": "status",
     "value": "in-stock",
@@ -232946,6 +232873,42 @@
     "field": "type",
     "value": "update_stock",
     "kind": "escreve"
+   },
+   {
+    "file": "src/components/products/product-card-format.ts",
+    "field": "status",
+    "value": "low-stock",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/products/product-card-format.ts",
+    "field": "status",
+    "value": "out-of-stock",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/products/useProductStatusNavigation.ts",
+    "field": "type",
+    "value": "novelty",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/products/useProductStatusNavigation.ts",
+    "field": "type",
+    "value": "promotion",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/products/useProductStatusNavigation.ts",
+    "field": "type",
+    "value": "featured",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/products/useProductStatusNavigation.ts",
+    "field": "type",
+    "value": "kit",
+    "kind": "compara"
    },
    {
     "file": "src/components/products/table-view/ProductTableRow.tsx",
@@ -236914,43 +236877,43 @@
     "kind": "compara"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix.public.ts",
     "field": "role",
     "value": "public",
     "kind": "escreve"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix.public.ts",
     "field": "role",
     "value": "public",
     "kind": "escreve"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix.public.ts",
     "field": "role",
     "value": "public",
     "kind": "escreve"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix.public.ts",
     "field": "role",
     "value": "public",
     "kind": "escreve"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix.public.ts",
     "field": "role",
     "value": "public",
     "kind": "escreve"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix.public.ts",
     "field": "role",
     "value": "public",
     "kind": "escreve"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix.public.ts",
     "field": "role",
     "value": "public",
     "kind": "escreve"
@@ -238626,24 +238589,6 @@
    {
     "file": "src/pages/system/SystemStatusPage.tsx",
     "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/system/SystemStatusPage.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/system/SystemStatusPage.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/system/SystemStatusPage.tsx",
-    "field": "status",
     "value": "loading",
     "kind": "escreve"
    },
@@ -238784,6 +238729,24 @@
     "field": "status",
     "value": "loading",
     "kind": "compara"
+   },
+   {
+    "file": "src/pages/system/system-status-checks.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/pages/system/system-status-checks.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/pages/system/system-status-checks.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "escreve"
    },
    {
     "file": "src/services/authService.ts",
@@ -243192,12 +243155,6 @@
     "body": "if (!data?.length) { return ( <Card> <CardHeader> <CardTitle className=\"flex items-center gap-2 text-base\"> <TrendingUp className=\"h-4 w-4\" /> {title} </CardTitle> </CardHeader> <CardContent className=\"py-8 text-center text-sm text-muted-foreground\"> Sem histórico de preços disponível. </CardContent> </Card> ); } return ( <Card> <CardHeader> <CardTitle className=\"flex items-center gap-2 text-base\"> <TrendingUp className=\"h-4 w-4 text-primary\" /> {title} </CardTitle> </CardHeader> <CardContent> < …"
    },
    {
-    "file": "src/components/products/ProductCard.tsx",
-    "name": "formatPrice",
-    "params": "price: number",
-    "body": "priceFormatter.format(price);"
-   },
-   {
     "file": "src/components/products/ProductHoverPreview.tsx",
     "name": "formatPrice",
     "params": "price: number",
@@ -243214,6 +243171,12 @@
     "name": "formatPrice",
     "params": "price: number",
     "body": "quickViewPriceFormatter.format(price);"
+   },
+   {
+    "file": "src/components/products/product-card-format.ts",
+    "name": "formatPrice",
+    "params": "price: number",
+    "body": "priceFormatter.format(price);"
    },
    {
     "file": "src/components/products/customization/PriceStatusNotices.tsx",
@@ -243703,15 +243666,15 @@
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
-    "name": "syncValidityDaysFromDate",
-    "params": "dateStr: string",
-    "body": "try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }"
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
     "name": "applyLoadedQuote",
     "params": "quote: Quote, s: LoadedQuoteSetters",
     "body": "s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || defaultQuoteValidUntil()); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.client_name, email: quote …"
+   },
+   {
+    "file": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+    "name": "syncValidityDaysFromDate",
+    "params": "dateStr: string",
+    "body": "try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }"
    },
    {
     "file": "src/hooks/quotes/useQuoteLifecycle.ts",
@@ -246942,7 +246905,7 @@
     "line": "staleTime: 2 * 60 * 1000,"
    },
    {
-    "file": "src/hooks/mockup/mockupGenerationService.ts",
+    "file": "src/hooks/mockup/mockupSignedUrls.ts",
     "line": "const HISTORY_URL_TTL_SECONDS = 7 * 24 * 60 * 60;"
    },
    {
@@ -247254,12 +247217,12 @@
     "line": "? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()"
    },
    {
-    "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
-    "line": "(new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),"
-   },
-   {
     "file": "src/hooks/quotes/useQuoteBuilderState.ts",
     "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+    "line": "(new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),"
    },
    {
     "file": "src/hooks/quotes/useQuoteClientLogos.ts",
@@ -248450,20 +248413,20 @@
     "line": "v_nome, v_m, (v_m + interval '1 month')::date);"
    },
    {
-    "file": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql",
-    "line": "WHERE created_at < now() - interval '30 days') AS vencidos"
-   },
-   {
-    "file": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql",
-    "line": "WHERE window_start < now() - interval '1 day'"
-   },
-   {
     "file": "supabase/migrations/20261209080001_medallion_regressoes_e_historico_cobertura.sql",
     "line": "WHERE s.captured_at >= now() - interval '30 days'"
    },
    {
     "file": "supabase/migrations/20261209080003_retencao_agenda_limpezas_orfas.sql",
     "line": "$cmd$SELECT public.fn_cron_safe_run(9008001::bigint, $q$DELETE FROM public.frontend_telemetry WHERE ctid IN (SELECT ctid FROM public.frontend_telemetry WHERE cr …"
+   },
+   {
+    "file": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
+    "line": "WHERE created_at < now() - interval '30 days') AS vencidos"
+   },
+   {
+    "file": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
+    "line": "WHERE window_start < now() - interval '1 day'"
    },
    {
     "file": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
@@ -340358,6 +340321,18 @@
     "name": "safe idioms (as const/unknown/any) continuam excluídos"
    },
    {
+    "file": "tests/scripts/check-as-assertions-baseline.test.mjs",
+    "name": "prosa pt-BR em TEXTO JSX ("
+   },
+   {
+    "file": "tests/scripts/check-as-assertions-baseline.test.mjs",
+    "name": "alias em named export SEM "
+   },
+   {
+    "file": "tests/scripts/check-as-assertions-baseline.test.mjs",
+    "name": "asserções para tipos em minúscula (string/number/never/keyof/typeof) continuam contadas"
+   },
+   {
     "file": "tests/scripts/check-as-unknown-baseline.test.mjs",
     "name": "check-as-unknown-baseline trata baseline JSON corrompido como erro de execução (exit 2), sem crash cru"
    },
@@ -388673,24 +388648,6 @@
      "variant_supplier_sources"
     ]
    },
-   "fn_dev_ops_infra_telemetry": {
-    "args": "_days integer DEFAULT 30, _top integer DEFAULT 15",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261209080000_rollback.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_uid uuid := (SELECT auth.uid()); v_days integer := GREATEST(LEAST(COALESCE(_days, 30), 365), 1); v_top integer := GREATEST(LEAST(COALESCE(_top, 15), 50), 1); v_since timestamptz := now() - make_interval(days => v_days); v_size_at timestamptz; v_pgss_at timestamptz; v_wrap_at timestamptz; BEGIN IF v_uid IS NULL OR NOT public.is_dev(v_uid) THEN RAISE EXCEPTION 'forbidden: requer papel dev' USING ERRCODE = '42501'; END IF; SELECT max(captured_at) INTO v_size_at FROM ops.table_size_history; SELECT max(captured_at) INTO v_pgss_at FROM ops.pgss_history; SELECT max(captured_at) INTO v_wrap_at FROM ops.wraparound_monitor_log; RETURN jsonb_build_object( 'window_days', v_days, 'captured_at', …",
-    "raises": [
-     "forbidden: requer papel dev"
-    ],
-    "tables": [
-     "ops",
-     "v_pgss_at",
-     "v_size_at",
-     "v_wrap_at"
-    ]
-   },
    "fn_dev_medallion_health": {
     "args": "",
     "returns": "jsonb",
@@ -388705,6 +388662,24 @@
     "tables": [
      "v_pipeline_progress",
      "vw_medallion_coverage"
+    ]
+   },
+   "fn_dev_ops_infra_telemetry": {
+    "args": "_days integer DEFAULT 30, _top integer DEFAULT 15",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261209081500_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := (SELECT auth.uid()); v_days integer := GREATEST(LEAST(COALESCE(_days, 30), 365), 1); v_top integer := GREATEST(LEAST(COALESCE(_top, 15), 50), 1); v_since timestamptz := now() - make_interval(days => v_days); v_size_at timestamptz; v_pgss_at timestamptz; v_wrap_at timestamptz; BEGIN IF v_uid IS NULL OR NOT public.is_dev(v_uid) THEN RAISE EXCEPTION 'forbidden: requer papel dev' USING ERRCODE = '42501'; END IF; SELECT max(captured_at) INTO v_size_at FROM ops.table_size_history; SELECT max(captured_at) INTO v_pgss_at FROM ops.pgss_history; SELECT max(captured_at) INTO v_wrap_at FROM ops.wraparound_monitor_log; RETURN jsonb_build_object( 'window_days', v_days, 'captured_at', …",
+    "raises": [
+     "forbidden: requer papel dev"
+    ],
+    "tables": [
+     "ops",
+     "v_pgss_at",
+     "v_size_at",
+     "v_wrap_at"
     ]
    },
    "fn_backfill_product_attributes_safe": {
@@ -391035,7 +391010,7 @@
    {
     "function": "admin_health_check_gravacao",
     "msg": "Sem permissão: apenas administradores consultam a saúde da gravação",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "function": "fn_aggregate_stock_daily",
@@ -391713,14 +391688,14 @@
     "src": "supabase/rollbacks/20261206233000_rollback.sql"
    },
    {
-    "function": "fn_dev_ops_infra_telemetry",
-    "msg": "forbidden: requer papel dev",
-    "src": "supabase/rollbacks/20261209080000_rollback.sql"
-   },
-   {
     "function": "fn_dev_medallion_health",
     "msg": "forbidden: requer papel dev",
     "src": "supabase/rollbacks/20261209080001_rollback.sql"
+   },
+   {
+    "function": "fn_dev_ops_infra_telemetry",
+    "msg": "forbidden: requer papel dev",
+    "src": "supabase/rollbacks/20261209081500_rollback.sql"
    },
    {
     "function": "fn_spr_history_purge",
@@ -394636,8 +394611,8 @@
      "promotion": [
       "compara:src/components/novelties/NoveltyProductGrid.tsx",
       "compara:src/components/products/ProductCard.tsx",
-      "compara:src/components/products/ProductListItem.tsx",
       "compara:src/components/products/ProductStatusBadge.tsx",
+      "compara:src/components/products/useProductStatusNavigation.ts",
       "escreve:recovery/src-legacy/src/components/search/SmartSuggestions.tsx"
      ],
      "related": [
@@ -394709,8 +394684,8 @@
      "featured": [
       "compara:src/components/novelties/NoveltyProductGrid.tsx",
       "compara:src/components/products/ProductCard.tsx",
-      "compara:src/components/products/ProductListItem.tsx",
       "compara:src/components/products/ProductStatusBadge.tsx",
+      "compara:src/components/products/useProductStatusNavigation.ts",
       "escreve:recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts",
       "escreve:src/components/novelties/NoveltyCards.tsx",
       "escreve:src/hooks/products/useProductIntelligenceBadges.ts"
@@ -394957,15 +394932,15 @@
      "novelty": [
       "compara:src/components/novelties/NoveltyProductGrid.tsx",
       "compara:src/components/products/ProductCard.tsx",
-      "compara:src/components/products/ProductListItem.tsx",
       "compara:src/components/products/ProductStatusBadge.tsx",
+      "compara:src/components/products/useProductStatusNavigation.ts",
       "compara:src/pages/products/FiltersPage.tsx"
      ],
      "kit": [
       "compara:src/components/novelties/NoveltyProductGrid.tsx",
       "compara:src/components/products/ProductCard.tsx",
-      "compara:src/components/products/ProductListItem.tsx",
       "compara:src/components/products/ProductStatusBadge.tsx",
+      "compara:src/components/products/useProductStatusNavigation.ts",
       "escreve:src/components/search/useGlobalSearch.ts",
       "escreve:supabase/functions/generate-ad-image/index.ts"
      ],
@@ -395458,6 +395433,7 @@
       "escreve:src/pages/admin/DevChallengeExamplesPage.tsx",
       "escreve:src/pages/admin/telemetry/useRegressionGuardrail.ts",
       "escreve:src/pages/system/SystemStatusPage.tsx",
+      "escreve:src/pages/system/system-status-checks.ts",
       "escreve:supabase/functions/_shared/ai-router/index.ts",
       "escreve:supabase/functions/_shared/ai-usage.ts",
       "escreve:supabase/functions/e2e-cleanup/handler_characterization_test.ts",
@@ -395909,7 +395885,6 @@
       "compara:recovery/src-legacy/src/pages/ComparePage.tsx",
       "compara:recovery/src-legacy/src/pages/product-detail/ProductDetailHero.tsx",
       "compara:src/components/compare/ComparisonRadarChart.tsx",
-      "compara:src/components/products/ProductListItem.tsx",
       "compara:src/components/products/ProductQuickView.tsx",
       "compara:src/components/products/table-view/ProductTableRow.tsx",
       "compara:src/lib/comparison-utils.ts",
@@ -395921,8 +395896,8 @@
       "compara:src/components/compare/ComparisonRadarChart.tsx",
       "compara:src/components/compare/StockRiskBadge.tsx",
       "compara:src/components/inventory/StockBadge.tsx",
-      "compara:src/components/products/ProductListItem.tsx",
       "compara:src/components/products/ProductQuickView.tsx",
+      "compara:src/components/products/product-card-format.ts",
       "compara:src/components/products/table-view/ProductTableRow.tsx",
       "compara:src/lib/comparison-utils.ts",
       "compara:src/pages/products/product-detail/ProductDetailHero.tsx"
@@ -395932,8 +395907,8 @@
       "compara:recovery/src-legacy/src/pages/product-detail/ProductDetailHero.tsx",
       "compara:src/components/compare/ComparisonRadarChart.tsx",
       "compara:src/components/compare/StockRiskBadge.tsx",
-      "compara:src/components/products/ProductListItem.tsx",
       "compara:src/components/products/ProductQuickView.tsx",
+      "compara:src/components/products/product-card-format.ts",
       "compara:src/lib/comparison-utils.ts",
       "compara:src/pages/products/product-detail/ProductDetailHero.tsx",
       "escreve:src/lib/products/stock-status.ts"
@@ -396548,7 +396523,7 @@
      ],
      "public": [
       "compara:src/pages/admin/AdminRbacRoutesPage.tsx",
-      "escreve:src/lib/rbac/route-matrix.ts"
+      "escreve:src/lib/rbac/route-matrix.public.ts"
      ],
      "authenticated": [
       "escreve:src/lib/rbac/route-matrix.ts",
@@ -404245,15 +404220,14 @@
    "supabase/migrations/20261209050004_religa_gatilhos_conexoes.sql",
    "supabase/migrations/20261209060000_pipeline_known_issues_health_history_dev_rpcs.sql",
    "supabase/migrations/20261209060001_spot_removed_sweep_guards_and_admin_rpcs.sql",
-   "supabase/migrations/20261209070000_fornecedores_pipeline_3_fecha_leituras.sql",
    "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-   "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql",
    "supabase/migrations/20261209080001_medallion_regressoes_e_historico_cobertura.sql",
    "supabase/migrations/20261209080002_capacity_forecast_revoga_anon.sql",
    "supabase/migrations/20261209080003_retencao_agenda_limpezas_orfas.sql",
+   "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
    "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
    "supabase/migrations/20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql",
-   "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
+   "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql",
    "supabase/migrations/20261209120000_arquivo_dados_produto.sql",
    "supabase/migrations/20261209121500_seguranca_orfaos_hardening_grants_gatilhos.sql",
    "supabase/migrations/20261209130000_f2x_asia_promote_desativacao_so_pedido_ingest_sem_anon.sql",
@@ -404312,7 +404286,7 @@
    "supabase/rollbacks/20261206094800_rollback.sql",
    "supabase/rollbacks/20261207172000_rollback.sql",
    "supabase/rollbacks/20261209010000_rollback.sql",
-   "supabase/rollbacks/20261209100000_rollback.sql",
+   "supabase/rollbacks/20261209101500_rollback.sql",
    "supabase/rollbacks/20261209130000_rollback.sql",
    "supabase/rollbacks/20261209140001_rollback.sql",
    "supabase/rollbacks/20261209140002_rollback.sql",
@@ -455294,14 +455268,6 @@
    },
    {
     "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_video_queue_stats",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209070000_fornecedores_pipeline_3_fecha_leituras.sql"
-   },
-   {
-    "kind": "revoke",
     "privs": "all",
     "object": "product_publication_holds",
     "objkind": "table",
@@ -455382,30 +455348,6 @@
    },
    {
     "kind": "revoke",
-    "privs": "all",
-    "object": "fn_dev_ops_infra_telemetry",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_dev_ops_infra_telemetry",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_dev_ops_infra_telemetry",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql"
-   },
-   {
-    "kind": "revoke",
     "privs": "execute",
     "object": "fn_dev_medallion_health",
     "objkind": "function",
@@ -455451,6 +455393,30 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261209080003_retencao_agenda_limpezas_orfas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_dev_ops_infra_telemetry",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_dev_ops_infra_telemetry",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_dev_ops_infra_telemetry",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql"
    },
    {
     "kind": "revoke",
@@ -455538,7 +455504,7 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "revoke",
@@ -455546,7 +455512,7 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "anon",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "grant",
@@ -455554,7 +455520,7 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "authenticated",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "grant",
@@ -455562,7 +455528,7 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "revoke",
@@ -455570,7 +455536,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "revoke",
@@ -455578,7 +455544,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "anon",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "grant",
@@ -455586,7 +455552,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "authenticated",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "grant",
@@ -455594,55 +455560,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_admin_webhook_outbox_overview",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_admin_webhook_outbox_requeue",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_admin_spot_customization_status",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_admin_webhook_outbox_overview",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_admin_webhook_outbox_requeue",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_admin_spot_customization_status",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql"
+    "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
     "kind": "revoke",
@@ -458426,7 +458344,7 @@
     "object": "fn_validate_print_area_dimensions",
     "objkind": "function",
     "roles": "anon",
-    "src": "supabase/rollbacks/20261209100000_rollback.sql"
+    "src": "supabase/rollbacks/20261209101500_rollback.sql"
    },
    {
     "kind": "grant",
@@ -464836,13 +464754,6 @@
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "src/hooks/mockup/useClientMockups.ts"
-    ]
-   },
-   {
-    "kind": "dinâmico",
-    "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
-    "where": [
-     "src/hooks/products/useProductsWithoutProperties.ts"
     ]
    },
    {
@@ -473928,7 +473839,7 @@
   },
   "e2e/flows/magazine-preview-sticky-smoke.spec.ts": {
    "path": "e2e/flows/magazine-preview-sticky-smoke.spec.ts",
-   "lines": 112,
+   "lines": 137,
    "is_test": true,
    "doc": "Magazine Editor — preview da capa alinhado ao Hero e sticky no scroll (xl+).",
    "temporal": [
@@ -488714,13 +488625,13 @@
   },
   "scripts/check-as-assertions-baseline.mjs": {
    "path": "scripts/check-as-assertions-baseline.mjs",
-   "lines": 63,
+   "lines": 80,
    "doc": "!/usr/bin/env node",
    "calc_fns": [
     {
      "name": "scanAsAssertions",
      "params": "root",
-     "body": "const counts = new Map(); for (const file of walkSrc(root)) { const text = readFileSync(file, 'utf8') .replace(/\\/\\*[\\s\\S]*?\\*\\//g, ' ') .replace(/(^|[^:'\"`])\\/\\/[^\\n]*/g, '$1') .replace(IMPORT_EXPORT_FROM_RE, '') .replace(/\"(?:[^\"\\\\\\n]|\\\\.)*\"/g, '\"\"') .replace(/'(?:[^'\\\\\\n]|\\\\.)*'/g, \"''\"); const matches = text.match(AS_RE); if (matches?.length) counts.set(relative(root, file), matches.length); } return counts;"
+     "body": "const counts = new Map(); for (const file of walkSrc(root)) { const text = readFileSync(file, 'utf8') .replace(/\\/\\*[\\s\\S]*?\\*\\//g, ' ') .replace(/(^|[^:'\"`])\\/\\/[^\\n]*/g, '$1') .replace(IMPORT_EXPORT_FROM_RE, '') .replace(IMPORT_EXPORT_BRACES_RE, '') .replace(/\"(?:[^\"\\\\\\n]|\\\\.)*\"/g, '\"\"') .replace(/'(?:[^'\\\\\\n]|\\\\.)*'/g, \"''\"); const matches = text.match(AS_RE); if (matches?.length) counts.set(relative(root, file), matches.length); } return counts;"
     }
    ]
   },
@@ -496541,7 +496452,7 @@
   },
   "src/components/admin/connections/ChampionsDeliveriesPanel.tsx": {
    "path": "src/components/admin/connections/ChampionsDeliveriesPanel.tsx",
-   "lines": 239,
+   "lines": 238,
    "exports": [
     "function ChampionsDeliveriesPanel"
    ]
@@ -499580,9 +499491,8 @@
   },
   "src/components/admin/packaging/DiscoverPackagingsDialog.tsx": {
    "path": "src/components/admin/packaging/DiscoverPackagingsDialog.tsx",
-   "lines": 182,
+   "lines": 173,
    "exports": [
-    "function discoverErrorMessage",
     "function discoverErrorMessage",
     "function DiscoverPackagingsDialog"
    ],
@@ -512802,7 +512712,7 @@
   },
   "src/components/layout/Header.tsx": {
    "path": "src/components/layout/Header.tsx",
-   "lines": 564,
+   "lines": 560,
    "exports": [
     "const Header"
    ],
@@ -512820,6 +512730,13 @@
      "params": "",
      "body": "const sidebarW = getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w').trim() || '16rem'; document.documentElement.style.setProperty('--header-left', mq.matches ? sidebarW : '0px');"
     }
+   ]
+  },
+  "src/components/layout/Header.types.ts": {
+   "path": "src/components/layout/Header.types.ts",
+   "lines": 5,
+   "exports": [
+    "interface HeaderProps"
    ]
   },
   "src/components/layout/LayoutComponents.tsx": {
@@ -512906,7 +512823,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 782,
+   "lines": 714,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -513078,7 +512995,7 @@
   },
   "src/components/layout/sidebar/cadastros-nav-items.ts": {
    "path": "src/components/layout/sidebar/cadastros-nav-items.ts",
-   "lines": 78,
+   "lines": 85,
    "exports": [
     "const cadastrosNavItems"
    ],
@@ -517075,9 +516992,8 @@
   },
   "src/components/products/CompatiblePackagingsList.tsx": {
    "path": "src/components/products/CompatiblePackagingsList.tsx",
-   "lines": 135,
+   "lines": 132,
    "exports": [
-    "function fitLabel",
     "function fitLabel",
     "function CompatiblePackagingsList"
    ],
@@ -517220,7 +517136,7 @@
   },
   "src/components/products/PackagingModal.tsx": {
    "path": "src/components/products/PackagingModal.tsx",
-   "lines": 243,
+   "lines": 234,
    "exports": [
     "function PackagingModal"
    ],
@@ -517393,7 +517309,7 @@
   },
   "src/components/products/ProductCard.tsx": {
    "path": "src/components/products/ProductCard.tsx",
-   "lines": 1143,
+   "lines": 1115,
    "exports": [
     "interface ProductCardProps",
     "const ProductCard"
@@ -517444,19 +517360,11 @@
     }
    ],
    "rule_comments": [
-    "── Lazy dialog imports — carregados apenas na primeira abertura ──────────────",
     "Ativado apenas quando filtro de cor ativo — resolve imagem real da variante de cor",
     "Prioridade 3: Se tivermos apenas o nome da cor (ex: seleção manual via swatch)",
     "Dialogs lazy — chunk carregado apenas na primeira abertura (zero custo em memória até então) */}"
    ],
-   "doc": "ProductCard — Main catalog card component. Refactored: image section in ProductCardImage, FAB actions in ProductCardActions.",
-   "calc_fns": [
-    {
-     "name": "formatPrice",
-     "params": "price: number",
-     "body": "priceFormatter.format(price);"
-    }
-   ]
+   "doc": "ProductCard — Main catalog card component. Refactored: image section in ProductCardImage, FAB actions in ProductCardActions."
   },
   "src/components/products/ProductCardActions.tsx": {
    "path": "src/components/products/ProductCardActions.tsx",
@@ -517652,53 +517560,12 @@
   },
   "src/components/products/ProductListItem.tsx": {
    "path": "src/components/products/ProductListItem.tsx",
-   "lines": 947,
+   "lines": 921,
    "exports": [
     "const ProductListItem"
    ],
    "navigates": [
-    "/filtros?featured=1",
-    "/filtros?isKit=1",
-    "/filtros?onSale=1",
-    "/novidades",
     "/produto/"
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "novelty",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "promotion",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "featured",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "kit",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "in-stock",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "low-stock",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "out-of-stock",
-     "kind": "compara"
-    }
    ],
    "rule_comments": [
     "Dispara SOMENTE quando o usuário clicou numa bolinha (userSelectedColorName != null).",
@@ -517994,9 +517861,28 @@
     "/orcamentos/novo?"
    ]
   },
+  "src/components/products/ProductTableSortHeader.tsx": {
+   "path": "src/components/products/ProductTableSortHeader.tsx",
+   "lines": 45,
+   "exports": [
+    "type SortCol",
+    "type SortDir",
+    "function SortHeader"
+   ],
+   "enums": [
+    {
+     "name": "SortCol",
+     "values": "name | price | sku | stock | supplier"
+    },
+    {
+     "name": "SortDir",
+     "values": "asc | desc"
+    }
+   ]
+  },
   "src/components/products/ProductTableView.tsx": {
    "path": "src/components/products/ProductTableView.tsx",
-   "lines": 631,
+   "lines": 593,
    "exports": [
     "const ProductTableView"
    ],
@@ -518254,12 +518140,11 @@
   },
   "src/components/products/VirtualizedProductGrid.tsx": {
    "path": "src/components/products/VirtualizedProductGrid.tsx",
-   "lines": 516,
+   "lines": 471,
    "exports": [
     "const VirtualizedProductGrid"
    ],
    "rule_comments": [
-    "* BUG-SCROLL-01 FIX: Chave que muda SOMENTE em filter/sort -- NUNCA em load-more.",
     "// PERF-2026-08-19: Pre-filtra para apenas produtos VISIVEIS (virtualizados) +",
     "ANTI N+1: prefetch batch de mv_stock_velocity apenas para produtos visiveis",
     "2. scrollTo(0) -> SOMENTE quando scrollResetKey muda (filter/sort/viewMode)",
@@ -518267,6 +518152,16 @@
    ],
    "percents": [
     "// ao banco em ~99% e melhora muito a fluidez do scroll."
+   ]
+  },
+  "src/components/products/VirtualizedProductGrid.types.ts": {
+   "path": "src/components/products/VirtualizedProductGrid.types.ts",
+   "lines": 47,
+   "exports": [
+    "interface VirtualizedProductGridProps"
+   ],
+   "rule_comments": [
+    "* BUG-SCROLL-01 FIX: Chave que muda SOMENTE em filter/sort -- NUNCA em load-more."
    ]
   },
   "src/components/products/ZoomableGallery.tsx": {
@@ -518280,6 +518175,50 @@
   "src/components/products/index.ts": {
    "path": "src/components/products/index.ts",
    "lines": 6
+  },
+  "src/components/products/product-card-format.ts": {
+   "path": "src/components/products/product-card-format.ts",
+   "lines": 29,
+   "exports": [
+    "const formatPrice",
+    "const getStockStatusColor",
+    "const getStockStatusLabel",
+    "const getStockTextColor"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "low-stock",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "out-of-stock",
+     "kind": "compara"
+    }
+   ],
+   "calc_fns": [
+    {
+     "name": "formatPrice",
+     "params": "price: number",
+     "body": "priceFormatter.format(price);"
+    }
+   ]
+  },
+  "src/components/products/product-card-lazy.ts": {
+   "path": "src/components/products/product-card-lazy.ts",
+   "lines": 26,
+   "exports": [
+    "const AddToCollectionModal",
+    "const ProductQuickView",
+    "const VariantPickerDialog",
+    "const CartSelectorDialog",
+    "const CartCompanyPickerDialog",
+    "const SharePreviewDialog"
+   ],
+   "rule_comments": [
+    "── Lazy dialog imports — carregados apenas na primeira abertura ──────────────"
+   ]
   },
   "src/components/products/product-card-styles.ts": {
    "path": "src/components/products/product-card-styles.ts",
@@ -518317,6 +518256,44 @@
      "name": "SWATCH_SIZE_VAR",
      "value": "'--swatch-size'"
     }
+   ]
+  },
+  "src/components/products/useProductStatusNavigation.ts": {
+   "path": "src/components/products/useProductStatusNavigation.ts",
+   "lines": 39,
+   "exports": [
+    "function useProductStatusNavigation"
+   ],
+   "navigates": [
+    "/filtros?featured=1",
+    "/filtros?isKit=1",
+    "/filtros?onSale=1",
+    "/novidades"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "novelty",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "promotion",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "featured",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "kit",
+     "kind": "compara"
+    }
+   ],
+   "hooks": [
+    "useProductStatusNavigation"
    ]
   },
   "src/components/products/useStockChartData.ts": {
@@ -518607,7 +518584,7 @@
   },
   "src/components/products/__tests__/PackagingModal.summary.test.tsx": {
    "path": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
-   "lines": 141,
+   "lines": 150,
    "is_test": true,
    "tests": [
     "PackagingModal — resumo de embalagens",
@@ -522578,6 +522555,14 @@
    ],
    "doc": "VoiceSearchOverlayConnected — Self-contained voice overlay with built-in useVoiceAgent. Lazy-load this component so @elevenlabs/react (205KB) only loads when voice is activated. Usage: const LazyVoice = lazy(() => import(\"./VoiceSearchOverlayConnected\")); {voiceOpen && <Suspense fallback={null}><Laz …"
   },
+  "src/components/search/global-search-privacy.ts": {
+   "path": "src/components/search/global-search-privacy.ts",
+   "lines": 13,
+   "exports": [
+    "function redactPii"
+   ],
+   "doc": "FIX BUG-GS-14: Redact potential PII from search queries before logging to analytics. Patterns: CPF (###.###.###-##), CNPJ (##.###.###/####-##), e-mail addresses. Any matched pattern is replaced with '[REDACTED]' so analytics remain useful (query length, intent type, latency) without storing personal …"
+  },
   "src/components/search/index.ts": {
    "path": "src/components/search/index.ts",
    "lines": 8
@@ -522610,7 +522595,7 @@
   },
   "src/components/search/useGlobalSearch.ts": {
    "path": "src/components/search/useGlobalSearch.ts",
-   "lines": 925,
+   "lines": 913,
    "exports": [
     "type SearchResultType",
     "interface SearchResult",
@@ -527473,7 +527458,7 @@
   },
   "src/hooks/admin/useChampionsDeliveries.ts": {
    "path": "src/hooks/admin/useChampionsDeliveries.ts",
-   "lines": 128,
+   "lines": 126,
    "exports": [
     "const CHAMPIONS_PAGE_SIZE",
     "const CHAMPIONS_STATS_WINDOW_HOURS",
@@ -528584,7 +528569,7 @@
   },
   "src/hooks/admin/useSpotCustomizationStatus.ts": {
    "path": "src/hooks/admin/useSpotCustomizationStatus.ts",
-   "lines": 50,
+   "lines": 49,
    "exports": [
     "const SPOT_CUSTOMIZATION_STALE_DAYS",
     "interface SpotCustomizationStatus",
@@ -528940,7 +528925,7 @@
   },
   "src/hooks/admin/useWebhookOutbox.ts": {
    "path": "src/hooks/admin/useWebhookOutbox.ts",
-   "lines": 79,
+   "lines": 78,
    "exports": [
     "type OutboxStatus",
     "interface OutboxItem",
@@ -528991,7 +528976,7 @@
   },
   "src/hooks/admin/useWorkflows.ts": {
    "path": "src/hooks/admin/useWorkflows.ts",
-   "lines": 272,
+   "lines": 380,
    "exports": [
     "interface WorkflowRunStep",
     "interface WorkflowRun",
@@ -535527,9 +535512,8 @@
   },
   "src/hooks/mockup/mockupGenerationService.ts": {
    "path": "src/hooks/mockup/mockupGenerationService.ts",
-   "lines": 668,
+   "lines": 627,
    "exports": [
-    "function resolveMockupFieldUrl",
     "interface Technique",
     "function createDefaultArea",
     "interface GeneratedMockup",
@@ -535545,13 +535529,7 @@
     "function isMockupInUseError",
     "function deleteMockupFromDb",
     "function validateSvgLogo",
-    "function buildMockupToastMessage",
-    "function buildTechniqueList",
-    "function toastMockupSaved",
-    "function toastMockupError"
-   ],
-   "storage": [
-    "mockup-assets"
+    "function buildTechniqueList"
    ],
    "errors": [
     "${failures} área(s) não puderam ser geradas. Mostrando as ${batchResults.length} que deram certo.",
@@ -535575,7 +535553,6 @@
     }
    ],
    "rule_comments": [
-    "banco podem ser URL pública legada (bucket era público) ou já assinada (expira).",
     "T8 FIX: limit to 200 records (invalid `limit` falls back to it) to prevent unbounded payload.",
     "BUG-PRODUCT-EXTRA-SELECT FIX: use product.id directly — no pre-validation SELECT.",
     "L1137: mockup anexado a orçamento/arte não pode ir para a lixeira — a"
@@ -535592,9 +535569,6 @@
      "params": "logoDataUrl: string",
      "body": "valid: boolean; reason?: string"
     }
-   ],
-   "temporal": [
-    "const HISTORY_URL_TTL_SECONDS = 7 * 24 * 60 * 60;"
    ],
    "pagination": [
     "1",
@@ -535710,6 +535684,31 @@
     "continua no banco — perde-se apenas a variante/foto de um registro antigo).",
     "* Só o mínimo necessário para remontar a seleção. `images` (string[] de URLs da",
     "* Mantém no máximo `keep` snapshots do usuário, descartando os mais antigos. */"
+   ]
+  },
+  "src/hooks/mockup/mockupSignedUrls.ts": {
+   "path": "src/hooks/mockup/mockupSignedUrls.ts",
+   "lines": 29,
+   "exports": [
+    "function resolveMockupFieldUrl"
+   ],
+   "storage": [
+    "mockup-assets"
+   ],
+   "rule_comments": [
+    "banco podem ser URL pública legada (bucket era público) ou já assinada (expira)."
+   ],
+   "temporal": [
+    "const HISTORY_URL_TTL_SECONDS = 7 * 24 * 60 * 60;"
+   ]
+  },
+  "src/hooks/mockup/mockupToasts.ts": {
+   "path": "src/hooks/mockup/mockupToasts.ts",
+   "lines": 22,
+   "exports": [
+    "function buildMockupToastMessage",
+    "function toastMockupSaved",
+    "function toastMockupError"
    ]
   },
   "src/hooks/mockup/techniquePrompts.ts": {
@@ -536667,6 +536666,16 @@
     "useCartTemplates"
    ]
   },
+  "src/hooks/products/useCatalogFavoriteHandlers.ts": {
+   "path": "src/hooks/products/useCatalogFavoriteHandlers.ts",
+   "lines": 50,
+   "exports": [
+    "function useCatalogFavoriteHandlers"
+   ],
+   "hooks": [
+    "useCatalogFavoriteHandlers"
+   ]
+  },
   "src/hooks/products/useCatalogFiltering.ts": {
    "path": "src/hooks/products/useCatalogFiltering.ts",
    "lines": 377,
@@ -536815,7 +536824,7 @@
   },
   "src/hooks/products/useCatalogState.ts": {
    "path": "src/hooks/products/useCatalogState.ts",
-   "lines": 880,
+   "lines": 847,
    "exports": [
     "function useCatalogState"
    ],
@@ -537604,7 +537613,7 @@
   },
   "src/hooks/products/usePackagingAdminTools.ts": {
    "path": "src/hooks/products/usePackagingAdminTools.ts",
-   "lines": 141,
+   "lines": 138,
    "exports": [
     "interface PackingClassCount",
     "const PACKING_COUNT_KEY",
@@ -537615,7 +537624,6 @@
     "type DiscoverProfile",
     "interface DiscoverPackagingsArgs",
     "interface DiscoverPackagingsResult",
-    "function parseDiscoverResult",
     "function parseDiscoverResult",
     "function useDiscoverPackagings"
    ],
@@ -538222,7 +538230,7 @@
   },
   "src/hooks/products/useProductIncludedPackagings.ts": {
    "path": "src/hooks/products/useProductIncludedPackagings.ts",
-   "lines": 142,
+   "lines": 139,
    "exports": [
     "interface IncludedPrintArea",
     "interface IncludedTechnique",
@@ -538475,7 +538483,7 @@
   },
   "src/hooks/products/useProductPrintPositions.ts": {
    "path": "src/hooks/products/useProductPrintPositions.ts",
-   "lines": 98,
+   "lines": 97,
    "exports": [
     "interface PrintPositionTechnique",
     "interface SupplierPrintPosition",
@@ -538913,7 +538921,7 @@
   },
   "src/hooks/products/useProductsWithoutProperties.ts": {
    "path": "src/hooks/products/useProductsWithoutProperties.ts",
-   "lines": 102,
+   "lines": 105,
    "exports": [
     "const PROPERTIES_GAP_QUERY_KEY",
     "const PROPERTIES_GAP_LIMIT",
@@ -538922,15 +538930,29 @@
     "interface UseProductsWithoutPropertiesResult",
     "function useProductsWithoutProperties"
    ],
-   "dyn_from": 2,
+   "tables": [
+    {
+     "table": "vw_products_with_properties",
+     "op": "select"
+    },
+    {
+     "table": "vw_products_with_properties",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "vw_products_with_properties": [
+     "id",
+     "name",
+     "property_count",
+     "sku",
+     "supplier_reference"
+    ]
+   },
    "params": [
     {
      "name": "PROPERTIES_GAP_LIMIT",
      "value": "500"
-    },
-    {
-     "name": "VIEW",
-     "value": "'vw_products_with_properties'"
     }
    ],
    "doc": "useProductsWithoutProperties — leitura de `public.vw_products_with_properties`. POR QUE EXISTE: a view está em produção com `security_invoker=true` e `SELECT` para `authenticated`, e nenhuma tela a consumia. Produto com `property_count = 0` não aparece em nenhum filtro por propriedade do site: em 20 …",
@@ -541593,9 +541615,8 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.helpers.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
-   "lines": 615,
+   "lines": 605,
    "exports": [
-    "function syncValidityDaysFromDate",
     "interface Product",
     "function loadQuoteSearchProducts",
     "function useQuoteBuilderSteps",
@@ -541674,18 +541695,10 @@
    ],
    "calc_fns": [
     {
-     "name": "syncValidityDaysFromDate",
-     "params": "dateStr: string",
-     "body": "try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }"
-    },
-    {
      "name": "applyLoadedQuote",
      "params": "quote: Quote, s: LoadedQuoteSetters",
      "body": "s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || defaultQuoteValidUntil()); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.client_name, email: quote …"
     }
-   ],
-   "temporal": [
-    "(new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),"
    ]
   },
   "src/hooks/quotes/useQuoteBuilderState.test.tsx": {
@@ -541702,7 +541715,7 @@
   },
   "src/hooks/quotes/useQuoteBuilderState.ts": {
    "path": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "lines": 1126,
+   "lines": 1094,
    "exports": [
     "function useQuoteBuilderState"
    ],
@@ -541791,6 +541804,23 @@
     "notify"
    ]
   },
+  "src/hooks/quotes/useQuoteBuilderState.validity.ts": {
+   "path": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+   "lines": 15,
+   "exports": [
+    "function syncValidityDaysFromDate"
+   ],
+   "calc_fns": [
+    {
+     "name": "syncValidityDaysFromDate",
+     "params": "dateStr: string",
+     "body": "try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }"
+    }
+   ],
+   "temporal": [
+    "(new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),"
+   ]
+  },
   "src/hooks/quotes/useQuoteClientLogos.ts": {
    "path": "src/hooks/quotes/useQuoteClientLogos.ts",
    "lines": 52,
@@ -541837,6 +541867,16 @@
    ],
    "hooks": [
     "useQuoteConcurrencyGuard"
+   ]
+  },
+  "src/hooks/quotes/useQuoteDeliveryHandlers.ts": {
+   "path": "src/hooks/quotes/useQuoteDeliveryHandlers.ts",
+   "lines": 73,
+   "exports": [
+    "function useQuoteDeliveryHandlers"
+   ],
+   "hooks": [
+    "useQuoteDeliveryHandlers"
    ]
   },
   "src/hooks/quotes/useQuoteFunnel.ts": {
@@ -543598,7 +543638,7 @@
   },
   "src/hooks/simulator/useTecnicaRecomendada.ts": {
    "path": "src/hooks/simulator/useTecnicaRecomendada.ts",
-   "lines": 74,
+   "lines": 56,
    "exports": [
     "interface TecnicaRecomendada",
     "function parseTecnicaRows",
@@ -543920,7 +543960,7 @@
   },
   "src/hooks/simulator/__tests__/useTecnicaRecomendada.test.tsx": {
    "path": "src/hooks/simulator/__tests__/useTecnicaRecomendada.test.tsx",
-   "lines": 100,
+   "lines": 99,
    "is_test": true,
    "tests": [
     "useTecnicaRecomendada",
@@ -556935,13 +556975,11 @@
     }
    ]
   },
-  "src/lib/rbac/route-matrix.ts": {
-   "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 563,
+  "src/lib/rbac/route-matrix.public.ts": {
+   "path": "src/lib/rbac/route-matrix.public.ts",
+   "lines": 62,
    "exports": [
-    "const RBAC_ROUTES",
-    "function summarizeRoutes",
-    "function findInconsistencies"
+    "const RBAC_PUBLIC_ROUTES"
    ],
    "status_values": [
     {
@@ -556978,7 +557016,18 @@
      "field": "role",
      "value": "public",
      "kind": "escreve"
-    },
+    }
+   ]
+  },
+  "src/lib/rbac/route-matrix.ts": {
+   "path": "src/lib/rbac/route-matrix.ts",
+   "lines": 507,
+   "exports": [
+    "const RBAC_ROUTES",
+    "function summarizeRoutes",
+    "function findInconsistencies"
+   ],
+   "status_values": [
     {
      "field": "role",
      "value": "authenticated",
@@ -562800,7 +562849,7 @@
   },
   "src/pages/collections/CollectionDetailPage.tsx": {
    "path": "src/pages/collections/CollectionDetailPage.tsx",
-   "lines": 716,
+   "lines": 708,
    "exports": [
     "function CollectionDetailPage"
    ],
@@ -562812,6 +562861,13 @@
    ],
    "errors": [
     "Não foi possível restaurar"
+   ]
+  },
+  "src/pages/collections/CollectionEmptyState.tsx": {
+   "path": "src/pages/collections/CollectionEmptyState.tsx",
+   "lines": 19,
+   "exports": [
+    "function CollectionEmptyState"
    ]
   },
   "src/pages/collections/CollectionsHubPage.tsx": {
@@ -563256,7 +563312,7 @@
   },
   "src/pages/kit-builder/KitLibraryPage.tsx": {
    "path": "src/pages/kit-builder/KitLibraryPage.tsx",
-   "lines": 787,
+   "lines": 735,
    "exports": [
     "function fetchOwnKits",
     "function deleteOwnKit",
@@ -563297,7 +563353,6 @@
     "/montar-kit?kit="
    ],
    "errors": [
-    " className=",
     "Erro ao arquivar kit",
     "Erro ao atualizar favorito",
     "Erro ao duplicar",
@@ -563353,9 +563408,33 @@
    ],
    "doc": "Kit Library — Biblioteca unificada de kits do vendedor + sugeridos pelo sistema. 3 abas (Meus / Sugeridos / Favoritos) com busca, filtros visuais, categorias e ordenação. Inclui pin/destaque, ordenação por uso recente e badge de adoção (admin-only)."
   },
+  "src/pages/kit-builder/KitLibraryStates.tsx": {
+   "path": "src/pages/kit-builder/KitLibraryStates.tsx",
+   "lines": 47,
+   "exports": [
+    "function LoadErrorState",
+    "function EmptyState"
+   ],
+   "errors": [
+    " className="
+   ]
+  },
+  "src/pages/kit-builder/useKitBuilderQuote.retry.ts": {
+   "path": "src/pages/kit-builder/useKitBuilderQuote.retry.ts",
+   "lines": 43,
+   "exports": [
+    "interface RetryableQuoteOperation",
+    "function fingerprintKey",
+    "function writeRetryReceipt",
+    "function clearRetryReceipt"
+   ],
+   "rule_comments": [
+    "An unavailable storage must not prevent a commercially valid submission."
+   ]
+  },
   "src/pages/kit-builder/useKitBuilderQuote.ts": {
    "path": "src/pages/kit-builder/useKitBuilderQuote.ts",
-   "lines": 503,
+   "lines": 468,
    "exports": [
     "interface KitQuoteClient",
     "function useKitBuilderQuote"
@@ -563430,9 +563509,6 @@
      "value": "violations",
      "kind": "compara"
     }
-   ],
-   "rule_comments": [
-    "An unavailable storage must not prevent a commercially valid submission."
    ],
    "doc": "useKitBuilderQuote — Lógica de criação de orçamento a partir do kit",
    "hooks": [
@@ -565985,7 +566061,7 @@
   },
   "src/pages/products/ProductDetail.tsx": {
    "path": "src/pages/products/ProductDetail.tsx",
-   "lines": 446,
+   "lines": 445,
    "exports": [
     "function ProductDetail"
    ],
@@ -567235,7 +567311,7 @@
   },
   "src/pages/quotes/QuoteBuilderPage.tsx": {
    "path": "src/pages/quotes/QuoteBuilderPage.tsx",
-   "lines": 838,
+   "lines": 782,
    "exports": [
     "function QuoteBuilderPage"
    ],
@@ -567247,6 +567323,13 @@
    "doc": "QuoteBuilderPage — Módulo de criação/edição de orçamentos Refatorado: lógica em useQuoteBuilderState, UI em sub-componentes.",
    "percents": [
     "50/50 | 50% entrada / 50% após entrega"
+   ]
+  },
+  "src/pages/quotes/QuoteNumberSubtitle.tsx": {
+   "path": "src/pages/quotes/QuoteNumberSubtitle.tsx",
+   "lines": 59,
+   "exports": [
+    "function QuoteNumberSubtitle"
    ]
   },
   "src/pages/quotes/QuoteTemplatesPage.tsx": {
@@ -567261,7 +567344,7 @@
   },
   "src/pages/quotes/QuoteViewPage.tsx": {
    "path": "src/pages/quotes/QuoteViewPage.tsx",
-   "lines": 646,
+   "lines": 617,
    "exports": [
     "function QuoteViewPage"
    ],
@@ -568289,6 +568372,13 @@
    ],
    "doc": "Bitrix sync logic extracted from QuoteViewPage"
   },
+  "src/pages/quotes/quote-view/QuotePdfPreviewTrigger.tsx": {
+   "path": "src/pages/quotes/quote-view/QuotePdfPreviewTrigger.tsx",
+   "lines": 18,
+   "exports": [
+    "function QuotePdfPreviewTrigger"
+   ]
+  },
   "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts": {
    "path": "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
    "lines": 78,
@@ -568315,6 +568405,20 @@
    "lines": 39,
    "exports": [
     "function QuoteUnavailableState"
+   ]
+  },
+  "src/pages/quotes/quote-view/QuoteViewLoadingState.tsx": {
+   "path": "src/pages/quotes/quote-view/QuoteViewLoadingState.tsx",
+   "lines": 12,
+   "exports": [
+    "function QuoteViewLoadingState"
+   ]
+  },
+  "src/pages/quotes/quote-view/quoteStatusBadge.ts": {
+   "path": "src/pages/quotes/quote-view/quoteStatusBadge.ts",
+   "lines": 14,
+   "exports": [
+    "const statusConfig"
    ]
   },
   "src/pages/quotes/quote-view/useFreightPlanView.ts": {
@@ -568514,7 +568618,7 @@
   },
   "src/pages/system/SystemStatusPage.tsx": {
    "path": "src/pages/system/SystemStatusPage.tsx",
-   "lines": 653,
+   "lines": 632,
    "exports": [
     "function SystemStatusPage"
    ],
@@ -568542,21 +568646,6 @@
     "MODE"
    ],
    "status_values": [
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
     {
      "field": "status",
      "value": "error",
@@ -568699,6 +568788,33 @@
     "20"
    ]
   },
+  "src/pages/system/system-status-checks.ts": {
+   "path": "src/pages/system/system-status-checks.ts",
+   "lines": 35,
+   "exports": [
+    "interface StatusItem",
+    "interface CrmTableCheck",
+    "interface RlsCheck",
+    "const CRM_CRITICAL_TABLES"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "error",
+     "kind": "escreve"
+    }
+   ]
+  },
   "src/pages/tools/AdvancedPriceSearchPage.tsx": {
    "path": "src/pages/tools/AdvancedPriceSearchPage.tsx",
    "lines": 443,
@@ -568709,7 +568825,7 @@
   },
   "src/pages/tools/CoverageInsightsDashboardPage.tsx": {
    "path": "src/pages/tools/CoverageInsightsDashboardPage.tsx",
-   "lines": 187,
+   "lines": 176,
    "exports": [
     "function CoverageInsightsDashboardPage"
    ]
@@ -569507,7 +569623,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 276,
+   "lines": 278,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -570299,12 +570415,19 @@
    ],
    "doc": "Parâmetros globais do frete (`public.freight_settings`) — linha única. A tabela é um singleton com chave booleana travada em `true` (migration 20261119213100_create_freight_settings.sql) e só tem policy de SELECT e de UPDATE. Por isso salvar é sempre `update(...).eq('id', true)`: `upsert` e `insert` …"
   },
+  "src/services/magazineService.errors.ts": {
+   "path": "src/services/magazineService.errors.ts",
+   "lines": 23,
+   "exports": [
+    "class MagazineMutationError",
+    "function mutationError"
+   ]
+  },
   "src/services/magazineService.ts": {
    "path": "src/services/magazineService.ts",
-   "lines": 873,
+   "lines": 849,
    "exports": [
     "type MagazineMetadataPatch",
-    "class MagazineMutationError",
     "function productToSnapshot",
     "const magazineService"
    ],
@@ -570731,9 +570854,16 @@
     }
    ]
   },
+  "src/services/quoteService.status.ts": {
+   "path": "src/services/quoteService.status.ts",
+   "lines": 19,
+   "exports": [
+    "function sanitizeQuoteStatus"
+   ]
+  },
   "src/services/quoteService.ts": {
    "path": "src/services/quoteService.ts",
-   "lines": 582,
+   "lines": 567,
    "exports": [
     "const quoteService"
    ],
@@ -574450,7 +574580,7 @@
   },
   "src/utils/__tests__/cnpj-fuzz-helpers.ts": {
    "path": "src/utils/__tests__/cnpj-fuzz-helpers.ts",
-   "lines": 89,
+   "lines": 102,
    "is_test": true,
    "exports": [
     "function mulberry32",
@@ -601981,11 +602111,6 @@
    "lines": 342,
    "uses_service_role": true
   },
-  "supabase/migrations/20261209070000_fornecedores_pipeline_3_fecha_leituras.sql": {
-   "path": "supabase/migrations/20261209070000_fornecedores_pipeline_3_fecha_leituras.sql",
-   "lines": 34,
-   "uses_service_role": true
-  },
   "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql": {
    "path": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
    "lines": 369,
@@ -601997,18 +602122,6 @@
   "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql": {
    "path": "supabase/migrations/20261209080000_fix_bronze_cache_excluidos_rollback_e_visto_ingest.sql",
    "lines": 374
-  },
-  "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql": {
-   "path": "supabase/migrations/20261209080000_infra_ops_tuplas_mortas_e_retencao.sql",
-   "lines": 187,
-   "errors": [
-    ",\n                            "
-   ],
-   "temporal": [
-    "WHERE created_at < now() - interval '30 days') AS vencidos",
-    "WHERE window_start < now() - interval '1 day'"
-   ],
-   "uses_service_role": true
   },
   "supabase/migrations/20261209080001_medallion_regressoes_e_historico_cobertura.sql": {
    "path": "supabase/migrations/20261209080001_medallion_regressoes_e_historico_cobertura.sql",
@@ -602031,6 +602144,18 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql": {
+   "path": "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
+   "lines": 187,
+   "errors": [
+    ",\n                            "
+   ],
+   "temporal": [
+    "WHERE created_at < now() - interval '30 days') AS vencidos",
+    "WHERE window_start < now() - interval '1 day'"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql": {
    "path": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
    "lines": 592,
@@ -602044,8 +602169,8 @@
    "lines": 336,
    "uses_service_role": true
   },
-  "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql": {
-   "path": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
+  "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql": {
+   "path": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql",
    "lines": 58,
    "uses_service_role": true
   },
@@ -602081,10 +602206,6 @@
     "AND updated_at >= now() - interval '10 seconds';",
     "ELSIF v_last_auth IS NULL OR v_last_auth < now() - interval '48 hours' THEN"
    ]
-  },
-  "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql": {
-   "path": "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql",
-   "lines": 260
   },
   "supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql": {
    "path": "supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql",
@@ -603445,10 +603566,6 @@
    "path": "supabase/rollbacks/20261209070000_rollback.sql",
    "lines": 104
   },
-  "supabase/rollbacks/20261209080000_rollback.sql": {
-   "path": "supabase/rollbacks/20261209080000_rollback.sql",
-   "lines": 105
-  },
   "supabase/rollbacks/20261209080001_rollback.sql": {
    "path": "supabase/rollbacks/20261209080001_rollback.sql",
    "lines": 40
@@ -603461,18 +603578,18 @@
    "path": "supabase/rollbacks/20261209080003_rollback.sql",
    "lines": 9
   },
+  "supabase/rollbacks/20261209081500_rollback.sql": {
+   "path": "supabase/rollbacks/20261209081500_rollback.sql",
+   "lines": 105
+  },
   "supabase/rollbacks/20261209090000_rollback.sql": {
    "path": "supabase/rollbacks/20261209090000_rollback.sql",
    "lines": 278
   },
-  "supabase/rollbacks/20261209100000_rollback.sql": {
-   "path": "supabase/rollbacks/20261209100000_rollback.sql",
+  "supabase/rollbacks/20261209101500_rollback.sql": {
+   "path": "supabase/rollbacks/20261209101500_rollback.sql",
    "lines": 8,
    "uses_service_role": true
-  },
-  "supabase/rollbacks/20261209110000_rollback.sql": {
-   "path": "supabase/rollbacks/20261209110000_rollback.sql",
-   "lines": 103
   },
   "supabase/rollbacks/20261209111500_rollback.sql": {
    "path": "supabase/rollbacks/20261209111500_rollback.sql",
@@ -622524,7 +622641,7 @@
   },
   "tests/scripts/check-as-assertions-baseline.test.mjs": {
    "path": "tests/scripts/check-as-assertions-baseline.test.mjs",
-   "lines": 123,
+   "lines": 205,
    "is_test": true,
    "errors": [
     "Invalid value as number provided by user"
@@ -622541,7 +622658,10 @@
     "erro de produção com ",
     "alias de import/export (",
     "cast real (",
-    "safe idioms (as const/unknown/any) continuam excluídos"
+    "safe idioms (as const/unknown/any) continuam excluídos",
+    "prosa pt-BR em TEXTO JSX (",
+    "alias em named export SEM ",
+    "asserções para tipos em minúscula (string/number/never/keyof/typeof) continuam contadas"
    ]
   },
   "tests/scripts/check-as-unknown-baseline.test.mjs": {
@@ -630091,10 +630211,112 @@
   }
  },
  "git": {
-  "sha": "0d8d42a23a0dc312ced46cbd79ad731c6dd97ba9",
+  "sha": "cadfa3fb3feb7b2514ae837500ce8ffd0c10f008",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cadfa3f",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(build): destrava a main — fechamentos comidos pelo merge e 6 erros de lint (#5010)",
+    "files": [
+     ".file-size-baseline.json",
+     ".security/lint-0029-allowlist.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "e2e/flows/magazine-preview-sticky-smoke.spec.ts",
+     "scripts/check-as-assertions-baseline.mjs",
+     "src/components/admin/connections/ChampionsDeliveriesPanel.tsx",
+     "src/components/admin/packaging/DiscoverPackagingsDialog.tsx",
+     "src/components/layout/Header.tsx",
+     "src/components/layout/Header.types.ts",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/components/layout/sidebar/cadastros-nav-items.ts",
+     "src/components/products/CompatiblePackagingsList.tsx",
+     "src/components/products/PackagingModal.tsx",
+     "src/components/products/ProductCard.tsx",
+     "src/components/products/ProductListItem.tsx",
+     "src/components/products/ProductTableSortHeader.tsx",
+     "src/components/products/ProductTableView.tsx",
+     "src/components/products/VirtualizedProductGrid.tsx",
+     "src/components/products/VirtualizedProductGrid.types.ts",
+     "src/components/products/__tests__/PackagingModal.summary.test.tsx",
+     "src/components/products/product-card-format.ts",
+     "src/components/products/product-card-lazy.ts",
+     "src/components/products/useProductStatusNavigation.ts",
+     "src/components/search/global-search-privacy.ts",
+     "src/components/search/useGlobalSearch.ts",
+     "src/hooks/admin/useChampionsDeliveries.ts",
+     "src/hooks/admin/useSpotCustomizationStatus.ts",
+     "src/hooks/admin/useWebhookOutbox.ts",
+     "src/hooks/admin/useWorkflows.ts",
+     "src/hooks/mockup/mockupGenerationService.ts",
+     "src/hooks/mockup/mockupSignedUrls.ts",
+     "src/hooks/mockup/mockupToasts.ts",
+     "src/hooks/products/useCatalogFavoriteHandlers.ts",
+     "src/hooks/products/useCatalogState.ts",
+     "src/hooks/products/usePackagingAdminTools.ts",
+     "src/hooks/products/useProductIncludedPackagings.ts",
+     "src/hooks/products/useProductPrintPositions.ts",
+     "src/hooks/products/useProductsWithoutProperties.ts",
+     "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
+     "src/hooks/quotes/useQuoteBuilderState.ts",
+     "src/hooks/quotes/useQuoteBuilderState.validity.ts",
+     "src/hooks/quotes/useQuoteDeliveryHandlers.ts",
+     "src/hooks/simulator/__tests__/useTecnicaRecomendada.test.tsx",
+     "src/hooks/simulator/useTecnicaRecomendada.ts",
+     "src/lib/rbac/route-matrix.public.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/pages/collections/CollectionDetailPage.tsx",
+     "src/pages/collections/CollectionEmptyState.tsx",
+     "src/pages/kit-builder/KitLibraryPage.tsx",
+     "src/pages/kit-builder/KitLibraryStates.tsx",
+     "src/pages/kit-builder/useKitBuilderQuote.retry.ts",
+     "src/pages/kit-builder/useKitBuilderQuote.ts",
+     "src/pages/products/ProductDetail.tsx",
+     "src/pages/quotes/QuoteBuilderPage.tsx",
+     "src/pages/quotes/QuoteNumberSubtitle.tsx",
+     "src/pages/quotes/QuoteViewPage.tsx",
+     "src/pages/quotes/quote-view/QuotePdfPreviewTrigger.tsx",
+     "src/pages/quotes/quote-view/QuoteViewLoadingState.tsx",
+     "src/pages/quotes/quote-view/quoteStatusBadge.ts",
+     "src/pages/system/SystemStatusPage.tsx",
+     "src/pages/system/system-status-checks.ts",
+     "src/pages/tools/CoverageInsightsDashboardPage.tsx",
+     "src/routes/lazy-pages.ts",
+     "src/services/magazineService.errors.ts",
+     "src/services/magazineService.ts",
+     "src/services/quoteService.status.ts",
+     "src/services/quoteService.ts",
+     "src/utils/__tests__/cnpj-fuzz-helpers.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261209070000_fornecedores_pipeline_3_fecha_leituras.sql",
+     "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
+     "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql",
+     "supabase/migrations/20261209110000_orfaos_outbox_webhook_e_status_spot_customizacao.sql",
+     "supabase/migrations/20261209230100_fornecedores_pipeline_3_fecha_leituras.sql",
+     "supabase/rollbacks/20261209081500_rollback.sql",
+     "supabase/rollbacks/20261209101500_rollback.sql",
+     "supabase/rollbacks/20261209110000_rollback.sql",
+     "supabase/rollbacks/20261209230100_rollback.sql",
+     "tests/scripts/check-as-assertions-baseline.test.mjs"
+    ]
+   },
+   {
+    "sha": "6452ebd",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4957)",
+    "files": []
+   },
+   {
+    "sha": "315e57a",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4929)",
+    "files": []
+   },
    {
     "sha": "0d8d42a",
     "date": "2026-12-11",
@@ -630449,50 +630671,40 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "dffdc77",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "feat(ci): preflight bloqueia comando destrutivo sem backup nem opt-out (#4850)",
-    "files": [
-     "scripts/preflight-migration-apply.mjs",
-     "tests/scripts/preflight-migration-apply.test.mjs"
-    ]
-   },
-   {
-    "sha": "2be5c7c",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(ci): gate E076 nunca checava policy/cron fora de migration no caso comum (#4849)",
-    "files": [
-     "scripts/check-ddl-out-of-band.mjs"
-    ]
-   },
-   {
-    "sha": "a687241",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "feat(infra): backup semanal de dados de produção com validação de restore (#4847)",
-    "files": [
-     ".github/workflows/db-data-backup.yml",
-     "docs/db/BACKUP_STATUS.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    16
+    17
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    4
+    5
    ],
    [
     "docs/pendencias/_p1-revalidado-2026-12-02.md",
     3
+   ],
+   [
+    "src/components/layout/Header.tsx",
+    2
+   ],
+   [
+    "src/hooks/admin/useWorkflows.ts",
+    2
+   ],
+   [
+    "src/hooks/mockup/mockupGenerationService.ts",
+    2
+   ],
+   [
+    "src/hooks/products/useProductsWithoutProperties.ts",
+    2
+   ],
+   [
+    "src/pages/kit-builder/KitLibraryPage.tsx",
+    2
    ],
    [
     "package.json",
@@ -630503,63 +630715,43 @@
     2
    ],
    [
-    "supabase/migrations/20261220160000_medallion_1_2_lock_e_limite_promote_supplier_process_pending.sql",
+    ".file-size-baseline.json",
     1
    ],
    [
-    "supabase/rollbacks/20261220160000_rollback.sql",
+    ".security/lint-0029-allowlist.json",
     1
    ],
    [
-    "scripts/migration-ledger-remote-only-allowlist.json",
+    "docs/coordenacao/conflitos-semanticos.md",
     1
    ],
    [
-    "supabase/migrations/20261220180000_medallion_2_7_crons_kit_e_videos_asia_embutidos.sql",
+    "e2e/flows/magazine-preview-sticky-smoke.spec.ts",
     1
    ],
    [
-    "supabase/rollbacks/20261220180000_rollback.sql",
+    "scripts/check-as-assertions-baseline.mjs",
     1
    ],
    [
-    "supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql",
+    "src/components/admin/connections/ChampionsDeliveriesPanel.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261220110000_rollback.sql",
+    "src/components/admin/packaging/DiscoverPackagingsDialog.tsx",
     1
    ],
    [
-    "tests/sql/esteira/31_cor_xbz_fallback.sql",
+    "src/components/layout/Header.types.ts",
     1
    ],
    [
-    "tests/sql/esteira/32_requeue_cor_xbz.sql",
+    "src/components/layout/SidebarReorganized.tsx",
     1
    ],
    [
-    "tests/sql/esteira/33_creme_natural.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261220130000_medallion_0_1_estoque_spot_bronze_prata_ouro.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261220130000_rollback.sql",
-    1
-   ],
-   [
-    "tests/sql/esteira/09_estoque_spot_medallion.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261220120000_rollback.sql",
+    "src/components/layout/sidebar/cadastros-nav-items.ts",
     1
    ]
   ]

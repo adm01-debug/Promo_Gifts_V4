@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3297,
+ "migrations": 3295,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -55672,6 +55672,7 @@
   "variation_types",
   "video_types",
   "video_validation_log",
+  "vw_products_with_properties",
   "xbz_image_import_staging"
  ],
  "rpcs_usadas_no_codigo": [

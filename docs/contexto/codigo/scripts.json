@@ -310,7 +310,7 @@
   {
    "arquivo": "scripts/check-as-assertions-baseline.mjs",
    "descricao": "* Gate de CI: ratchet de asserções `as <Tipo>` em src/ (produção).",
-   "linhas": 63,
+   "linhas": 80,
    "env": [],
    "npm_scripts": [
     "check:as-assertions-baseline",

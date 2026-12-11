@@ -5,7 +5,7 @@
   "urls": 158,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 89,
+  "itens_menu": 91,
   "lazy": 207
  },
  "urls": [
@@ -46,6 +46,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -237,6 +238,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -387,6 +389,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -564,6 +567,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -796,7 +800,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 562
+   "arquivos_puxados": 571
   },
   {
    "protegida": false,
@@ -1189,6 +1193,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -1484,6 +1489,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -1826,7 +1832,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 422
+   "arquivos_puxados": 425
   },
   {
    "protegida": false,
@@ -1902,6 +1908,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -2097,6 +2104,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -2214,6 +2222,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -2394,6 +2403,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -2585,7 +2595,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 517
   },
   {
    "protegida": false,
@@ -3023,6 +3033,7 @@
     "useBusinessCalendarYear",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogQuality",
@@ -3417,6 +3428,7 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogQuality",
@@ -3823,6 +3835,7 @@
     "variation_types",
     "video_variant_links",
     "voice_command_logs",
+    "vw_products_with_properties",
     "workspace_notifications"
    ],
    "rpcs": [
@@ -3893,7 +3906,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 652
+   "arquivos_puxados": 655
   },
   {
    "protegida": true,
@@ -3937,6 +3950,7 @@
     "useBusinessCalendarYear",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -4279,6 +4293,7 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -4701,7 +4716,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 618
+   "arquivos_puxados": 621
   },
   {
    "protegida": true,
@@ -4844,6 +4859,7 @@
     "useCallback",
     "useCanGrantMcpFull",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -5181,6 +5197,7 @@
     "useBadgeVisibilityStore",
     "useCanGrantMcpFull",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -5597,7 +5614,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 584
+   "arquivos_puxados": 587
   },
   {
    "protegida": true,
@@ -5669,6 +5686,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -5965,6 +5983,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -6309,7 +6328,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 433
+   "arquivos_puxados": 436
   },
   {
    "protegida": true,
@@ -6812,6 +6831,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -7107,6 +7127,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -7449,7 +7470,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 424
+   "arquivos_puxados": 427
   },
   {
    "protegida": true,
@@ -7490,6 +7511,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -7797,6 +7819,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -8153,7 +8176,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 430
+   "arquivos_puxados": 433
   },
   {
    "protegida": true,
@@ -8514,7 +8537,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 110
+   "arquivos_puxados": 111
   },
   {
    "protegida": false,
@@ -9338,7 +9361,7 @@
     "menu",
     "public"
    ],
-   "arquivos_puxados": 46
+   "arquivos_puxados": 47
   },
   {
    "protegida": true,
@@ -10413,7 +10436,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 83
+   "arquivos_puxados": 84
   },
   {
    "protegida": false,
@@ -10805,6 +10828,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -11010,6 +11034,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -11138,6 +11163,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -11328,6 +11354,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -11539,7 +11566,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 559
+   "arquivos_puxados": 565
   },
   {
    "protegida": true,
@@ -11694,6 +11721,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -11994,6 +12022,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -12342,7 +12371,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 429
+   "arquivos_puxados": 432
   },
   {
    "protegida": true,
@@ -12381,6 +12410,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -12677,6 +12707,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -13021,7 +13052,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 425
+   "arquivos_puxados": 428
   },
   {
    "protegida": true,
@@ -13119,7 +13150,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 27
   },
   {
    "protegida": false,
@@ -13366,6 +13397,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -13662,6 +13694,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -14004,7 +14037,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 426
+   "arquivos_puxados": 429
   },
   {
    "protegida": false,
@@ -14091,6 +14124,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -14390,6 +14424,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -14739,7 +14774,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 443
+   "arquivos_puxados": 446
   },
   {
    "protegida": false,
@@ -14778,6 +14813,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -15082,6 +15118,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -15433,7 +15470,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 454
+   "arquivos_puxados": 457
   },
   {
    "protegida": false,
@@ -15472,6 +15509,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -15771,6 +15809,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -16118,7 +16157,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 441
+   "arquivos_puxados": 444
   },
   {
    "protegida": false,
@@ -16258,6 +16297,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -16564,6 +16604,7 @@
     "useB2bCollections",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -16921,7 +16962,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 449
+   "arquivos_puxados": 452
   },
   {
    "protegida": false,
@@ -16960,6 +17001,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -17148,6 +17190,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -17293,6 +17336,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -17467,6 +17511,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -17684,7 +17729,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 517
+   "arquivos_puxados": 525
   },
   {
    "protegida": false,
@@ -17814,6 +17859,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -18117,6 +18163,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -18473,7 +18520,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 458
+   "arquivos_puxados": 461
   },
   {
    "protegida": false,
@@ -18537,6 +18584,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -18731,6 +18779,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -18850,6 +18899,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -19029,6 +19079,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -19222,7 +19273,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 526
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -19293,6 +19344,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -19602,6 +19654,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -19962,7 +20015,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 454
+   "arquivos_puxados": 457
   },
   {
    "protegida": false,
@@ -20001,6 +20054,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -20352,6 +20406,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -20770,7 +20825,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 556
+   "arquivos_puxados": 559
   },
   {
    "protegida": false,
@@ -20809,6 +20864,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -21104,6 +21160,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -21446,7 +21503,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 422
+   "arquivos_puxados": 425
   },
   {
    "protegida": false,
@@ -21485,6 +21542,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -21673,6 +21731,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -21816,6 +21875,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -21990,6 +22050,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -22210,7 +22271,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 525
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -22251,6 +22312,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -22561,6 +22623,7 @@
     "useBIDossierExport",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -22924,7 +22987,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 471
+   "arquivos_puxados": 474
   },
   {
    "protegida": false,
@@ -22963,6 +23026,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -23267,6 +23331,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -23623,7 +23688,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 434
+   "arquivos_puxados": 437
   },
   {
    "protegida": false,
@@ -23687,6 +23752,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -23880,6 +23946,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -24028,6 +24095,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -24207,6 +24275,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -24437,7 +24506,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 554
+   "arquivos_puxados": 563
   },
   {
    "protegida": false,
@@ -24531,6 +24600,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -24851,6 +24921,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -25222,7 +25293,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 474
+   "arquivos_puxados": 477
   },
   {
    "protegida": false,
@@ -25452,7 +25523,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 97
+   "arquivos_puxados": 98
   },
   {
    "protegida": false,
@@ -25645,7 +25716,7 @@
     "spinbutton",
     "status"
    ],
-   "arquivos_puxados": 200
+   "arquivos_puxados": 201
   },
   {
    "protegida": false,
@@ -25696,7 +25767,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 38
+   "arquivos_puxados": 39
   },
   {
    "protegida": false,
@@ -25747,7 +25818,7 @@
     "alert",
     "status"
    ],
-   "arquivos_puxados": 38
+   "arquivos_puxados": 39
   },
   {
    "protegida": false,
@@ -25840,7 +25911,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 81
   },
   {
    "protegida": false,
@@ -25879,6 +25950,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -26174,6 +26246,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -26522,7 +26595,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 445
+   "arquivos_puxados": 448
   },
   {
    "protegida": false,
@@ -26561,6 +26634,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -26856,6 +26930,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -27198,7 +27273,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 427
+   "arquivos_puxados": 430
   },
   {
    "protegida": false,
@@ -27320,7 +27395,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 112
+   "arquivos_puxados": 114
   },
   {
    "protegida": false,
@@ -27384,6 +27459,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -27691,6 +27767,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -28051,7 +28128,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 478
+   "arquivos_puxados": 481
   },
   {
    "protegida": false,
@@ -28090,6 +28167,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -28385,6 +28463,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -28727,7 +28806,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 425
+   "arquivos_puxados": 428
   },
   {
    "protegida": false,
@@ -28788,6 +28867,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -28974,6 +29054,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -29117,6 +29198,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -29289,6 +29371,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -29509,7 +29592,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 520
   },
   {
    "protegida": false,
@@ -29553,6 +29636,7 @@
     "useCallback",
     "useCancelQuote",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -29778,6 +29862,7 @@
     "useQuoteClientLogos",
     "useQuoteComments",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItemCounts",
@@ -29918,6 +30003,7 @@
     "useBusinessCalendarYear",
     "useCancelQuote",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -30127,6 +30213,7 @@
     "useQuoteClientLogos",
     "useQuoteComments",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItemCounts",
@@ -30354,7 +30441,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 669
+   "arquivos_puxados": 679
   },
   {
    "protegida": false,
@@ -30399,6 +30486,7 @@
     "useCallback",
     "useCancelQuote",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -30603,6 +30691,7 @@
     "useQuoteBuilderSteps",
     "useQuoteComments",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -30728,6 +30817,7 @@
     "useBusinessCalendarYear",
     "useCancelQuote",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -30917,6 +31007,7 @@
     "useQuoteBuilderSteps",
     "useQuoteComments",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -31122,7 +31213,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 573
+   "arquivos_puxados": 582
   },
   {
    "protegida": false,
@@ -31166,6 +31257,7 @@
     "useBusinessCalendarYear",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -31384,6 +31476,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -31517,6 +31610,7 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -31719,6 +31813,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -31935,7 +32030,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 596
+   "arquivos_puxados": 603
   },
   {
    "protegida": false,
@@ -31975,6 +32070,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -32170,6 +32266,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -32287,6 +32384,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -32466,6 +32564,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -32655,7 +32754,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 509
   },
   {
    "protegida": false,
@@ -32695,6 +32794,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -32889,6 +32989,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -33008,6 +33109,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -33187,6 +33289,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -33375,7 +33478,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 500
+   "arquivos_puxados": 506
   },
   {
    "protegida": false,
@@ -33419,6 +33522,7 @@
     "useCallback",
     "useCancelQuote",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -33644,6 +33748,7 @@
     "useQuoteClientLogos",
     "useQuoteComments",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItemCounts",
@@ -33784,6 +33889,7 @@
     "useBusinessCalendarYear",
     "useCancelQuote",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -33993,6 +34099,7 @@
     "useQuoteClientLogos",
     "useQuoteComments",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItemCounts",
@@ -34220,7 +34327,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 669
+   "arquivos_puxados": 679
   },
   {
    "protegida": false,
@@ -34262,6 +34369,7 @@
     "useBusinessCalendarYear",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -34480,6 +34588,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -34613,6 +34722,7 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -34815,6 +34925,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -35031,7 +35142,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 596
+   "arquivos_puxados": 603
   },
   {
    "protegida": false,
@@ -35303,6 +35414,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -35330,7 +35442,6 @@
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
     "useComparisonStore",
-    "useCompatiblePackagings",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
     "useConnectionTester",
@@ -35484,7 +35595,6 @@
     "useProductFuzzySearch",
     "useProductImages",
     "useProductImagesBatch",
-    "useProductIncludedPackagings",
     "useProductInsights",
     "useProductIntelligenceBadges",
     "useProductIntelligenceData",
@@ -35651,6 +35761,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -35678,7 +35789,6 @@
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
     "useComparisonStore",
-    "useCompatiblePackagings",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
     "useConnectionTester",
@@ -35818,7 +35928,6 @@
     "useProductFuzzySearch",
     "useProductImages",
     "useProductImagesBatch",
-    "useProductIncludedPackagings",
     "useProductInsights",
     "useProductIntelligenceBadges",
     "useProductIntelligenceData",
@@ -35985,7 +36094,6 @@
     "product_components",
     "product_faqs",
     "product_group_members",
-    "product_included_packagings",
     "product_price_freshness_overrides",
     "product_print_positions",
     "product_variants",
@@ -36013,7 +36121,6 @@
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
-    "fn_find_compatible_packagings",
     "fn_get_product_accessories",
     "fn_get_product_packaging_summary",
     "fn_get_product_properties",
@@ -36070,7 +36177,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 572
+   "arquivos_puxados": 571
   },
   {
    "protegida": false,
@@ -36109,6 +36216,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -36302,6 +36410,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -36450,6 +36559,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -36629,6 +36739,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -36859,7 +36970,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 554
+   "arquivos_puxados": 563
   },
   {
    "protegida": false,
@@ -37014,6 +37125,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -37309,6 +37421,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -37653,7 +37766,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 423
+   "arquivos_puxados": 426
   },
   {
    "protegida": false,
@@ -37692,6 +37805,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -37879,6 +37993,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -38024,6 +38139,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -38197,6 +38313,7 @@
     "useProductRecommendations",
     "useProductSelectionStore",
     "useProductSeoAI",
+    "useProductStatusNavigation",
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
@@ -38421,7 +38538,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 524
+   "arquivos_puxados": 529
   },
   {
    "protegida": false,
@@ -38534,7 +38651,7 @@
     "progressbar",
     "slider"
    ],
-   "arquivos_puxados": 48
+   "arquivos_puxados": 49
   },
   {
    "protegida": false,
@@ -38769,6 +38886,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -38967,6 +39085,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -39086,6 +39205,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -39269,6 +39389,7 @@
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
     "useQuoteConcurrencyGuard",
+    "useQuoteDeliveryHandlers",
     "useQuoteFunnel",
     "useQuoteHistory",
     "useQuoteItems",
@@ -39463,7 +39584,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 524
+   "arquivos_puxados": 530
   },
   {
    "protegida": false,
@@ -39502,6 +39623,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -39797,6 +39919,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -40139,7 +40262,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 446
+   "arquivos_puxados": 449
   },
   {
    "protegida": false,
@@ -40178,6 +40301,7 @@
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -40494,6 +40618,7 @@
     "useAvailableSizes",
     "useBadgeVisibilityStore",
     "useCartTemplates",
+    "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
     "useCatalogPreferences",
     "useCatalogRealStats",
@@ -40865,7 +40990,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 462
+   "arquivos_puxados": 465
   },
   {
    "protegida": false,
@@ -41322,6 +41447,15 @@
    "resolve_para": "src/pages/tools/AdvancedPriceSearchPage.tsx"
   },
   {
+   "rotulo": "Cadastros",
+   "destino": "/admin/cadastros",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/AdminCadastrosPage.tsx"
+  },
+  {
    "rotulo": "Caixas de transporte",
    "destino": "/admin/cadastros?tab=caixas",
    "grupo": null,
@@ -41471,7 +41605,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/cadastros-nav-items.ts",
    "resolve_para": "src/pages/admin/AdminDadosBackendPage.tsx"
   },
   {
@@ -41545,6 +41679,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/mobile/SmartMobileNav.tsx",
    "resolve_para": "src/pages/products/FavoritesPage.tsx"
+  },
+  {
+   "rotulo": "Ferramentas de embalagem",
+   "destino": "/admin/embalagens/ferramentas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/AdminEmbalagensFerramentasPage.tsx"
   },
   {
    "rotulo": "Flow",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d8d42a23a` · branch `main` · 2026-12-11 18:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cadfa3fb3f` · branch `main` · 2026-12-11 22:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1642,7 +1642,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `ending-soon` | compara | `src/components/products/ProductStatusBadge.tsx` |
 | `type` | `error` | compara, escreve | `src/components/a11y/AriaLive.tsx`<br>`src/components/admin/connections/useIncidentTimeline72h.ts`<br>`src/components/admin/connections/useRecentIncidents.ts`<br>`src/hooks/ui/useWorkspaceNotifications.tsx`<br>`supabase/functions/connections-health-check/index.ts` |
 | `type` | `event` | escreve | `src/lib/telemetry/navigationMetrics.ts`<br>`src/utils/performance-budget.ts`<br>`supabase/functions/crm-callback-alerts/index.ts` |
-| `type` | `featured` | compara, escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts`<br>`src/components/novelties/NoveltyCards.tsx`<br>`src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductListItem.tsx`<br>… +2 |
+| `type` | `featured` | compara, escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts`<br>`src/components/novelties/NoveltyCards.tsx`<br>`src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>… +2 |
 | `type` | `filter` | compara, escreve | `recovery/src-legacy/src/hooks/useContextualSuggestions.ts`<br>`recovery/src-legacy/src/hooks/useVoiceCommandHistory.ts`<br>`src/components/search/GlobalSearchIdleState.tsx`<br>`src/hooks/intelligence/useContextualSuggestions.ts` |
 | `type` | `fob` | compara | `src/components/pdf/ProposalHtmlTemplate.tsx` |
 | `type` | `fob_pre` | compara | `src/components/pdf/ProposalHtmlTemplate.tsx` |
@@ -1660,7 +1660,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `json` | escreve | `supabase/functions/cors-audit/index.ts` |
 | `type` | `json_object` | escreve | `supabase/functions/word-magic/index.ts` |
 | `type` | `json_schema` | compara, escreve | `supabase/functions/_shared/ai-router/openai-bridge.ts`<br>`supabase/functions/_shared/ai-router/openai-compatible.ts` |
-| `type` | `kit` | compara, escreve | `src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductListItem.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>`src/components/search/useGlobalSearch.ts`<br>… +1 |
+| `type` | `kit` | compara, escreve | `src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>`src/components/products/useProductStatusNavigation.ts`<br>`src/components/search/useGlobalSearch.ts`<br>… +1 |
 | `type` | `largest-contentful-paint` | escreve | `src/lib/telemetry/navigationMetrics.ts`<br>`src/utils/performance-budget.ts` |
 | `type` | `last-units` | escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts`<br>`src/hooks/products/useProductIntelligenceBadges.ts` |
 | `type` | `layout-shift` | escreve | `src/lib/telemetry/navigationMetrics.ts`<br>`src/utils/performance-budget.ts` |
@@ -1680,7 +1680,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `new-arrival` | escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts`<br>`src/hooks/products/useProductIntelligenceBadges.ts` |
 | `type` | `normal` | escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts` |
 | `type` | `notebook` | escreve | `supabase/functions/generate-ad-image/index.ts` |
-| `type` | `novelty` | compara | `src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductListItem.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>`src/pages/products/FiltersPage.tsx` |
+| `type` | `novelty` | compara | `src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>`src/components/products/useProductStatusNavigation.ts`<br>`src/pages/products/FiltersPage.tsx` |
 | `type` | `number` | compara, escreve | `src/components/admin/products/ProductFormFullscreen.tsx`<br>`src/components/admin/products/SupplierFiscalInfo.tsx`<br>`src/lib/telemetry/bridgeCallMetrics.ts`<br>`supabase/functions/kit-ai-builder/index.ts`<br>`supabase/functions/mcp-server/index.ts`<br>… +1 |
 | `type` | `object` | compara, escreve | `src/lib/telemetry/bridgeCallMetrics.ts`<br>`supabase/functions/comparison-ai-advisor/index.ts`<br>`supabase/functions/generate-product-seo/index.ts`<br>`supabase/functions/kit-ai-builder/index.ts`<br>`supabase/functions/kit-identity-suggest/index.ts`<br>… +5 |
 | `type` | `on-sale` | escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts` |
@@ -1694,7 +1694,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `popular` | escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts` |
 | `type` | `price_drop` | escreve, filtra | `supabase/functions/comparison-price-watcher/index.ts` |
 | `type` | `product` | compara, escreve | `recovery/src-legacy/src/components/command/commandActions.tsx`<br>`recovery/src-legacy/src/hooks/useSearch.ts`<br>`recovery/src-legacy/src/pages/FiltersPage.tsx`<br>`src/components/search/AdvancedSearch.tsx`<br>`src/components/search/SearchResultGroups.tsx`<br>… +5 |
-| `type` | `promotion` | compara, escreve | `recovery/src-legacy/src/components/search/SmartSuggestions.tsx`<br>`src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductListItem.tsx`<br>`src/components/products/ProductStatusBadge.tsx` |
+| `type` | `promotion` | compara, escreve | `recovery/src-legacy/src/components/search/SmartSuggestions.tsx`<br>`src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>`src/components/products/useProductStatusNavigation.ts` |
 | `type` | `quantity_tier` | escreve | `src/components/pricing/simulator/upsell/upsell-engine.ts` |
 | `type` | `quarterly` | compara | `recovery/src-legacy/src/hooks/useSalesGoals.ts`<br>`src/hooks/intelligence/useSalesGoals.ts` |
 | `type` | `quote` | compara, escreve | `recovery/src-legacy/src/hooks/useProductInsights.ts`<br>`src/components/search/useGlobalSearch.ts`<br>`src/hooks/products/useProductInsights.ts` |
@@ -1792,7 +1792,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/receive-crm-callback/index.ts` |
 | `status` | `em_separacao` | escreve | `src/hooks/products/useSellerCarts.ts` |
 | `status` | `empty` | escreve | `src/components/admin/connections/KeysValidationTab.tsx` |
-| `status` | `error` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`recovery/src-legacy/src/pages/SystemStatusPage.tsx`<br>`src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>… +32 |
+| `status` | `error` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`recovery/src-legacy/src/pages/SystemStatusPage.tsx`<br>`src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>… +33 |
 | `status` | `expired` | compara | `src/components/admin/security/keys/McpKeyDetailsDrawer.tsx`<br>`src/components/admin/security/keys/McpKeyRow.tsx`<br>`src/components/admin/security/keys/useMcpKeys.ts`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>`src/components/quotes/QuoteValidityBanner.tsx`<br>… +4 |
 | `status` | `expiring_soon` | compara | `src/components/novelties/NoveltyCards.tsx` |
 | `status` | `fail` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`src/components/admin/connections/ConnectionTestHistoryPanel.tsx`<br>`src/hooks/intelligence/useConnectionsOverviewFilters.ts`<br>`supabase/functions/full-op-diagnostics/index.ts` |
@@ -1803,7 +1803,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `gap` | compara, escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `healthy` | compara, escreve | `recovery/src-legacy/src/hooks/useCloudStatus.ts`<br>`src/components/system/CloudStatusBanner.tsx`<br>`src/components/system/CloudStatusDot.tsx`<br>`src/contexts/CloudStatusContext.tsx`<br>`src/hooks/ui/useCloudStatus.ts`<br>… +1 |
 | `status` | `idle` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/mockup/MockupCompletionStates.tsx`<br>`src/components/quotes/QuoteAutoSave.tsx`<br>`src/hooks/kit-builder/useKitStockValidation.ts`<br>`src/pages/auth/postLoginGuards.ts` |
-| `status` | `in-stock` | compara | `recovery/src-legacy/src/pages/ComparePage.tsx`<br>`recovery/src-legacy/src/pages/product-detail/ProductDetailHero.tsx`<br>`src/components/compare/ComparisonRadarChart.tsx`<br>`src/components/products/ProductListItem.tsx`<br>`src/components/products/ProductQuickView.tsx`<br>… +3 |
+| `status` | `in-stock` | compara | `recovery/src-legacy/src/pages/ComparePage.tsx`<br>`recovery/src-legacy/src/pages/product-detail/ProductDetailHero.tsx`<br>`src/components/compare/ComparisonRadarChart.tsx`<br>`src/components/products/ProductQuickView.tsx`<br>`src/components/products/table-view/ProductTableRow.tsx`<br>… +2 |
 | `status` | `in_stock` | compara, escreve | `recovery/src-legacy/src/hooks/useVariantStock.ts`<br>`src/components/inventory/StockDashboard.tsx`<br>`src/components/simulator/StockAlert.tsx`<br>`src/hooks/products/useVariantStock.ts`<br>`src/types/stock.ts` |
 | `status` | `in_transit` | compara | `src/lib/inventory/future-stock-stats.ts` |
 | `status` | `incoming` | compara | `recovery/src-legacy/src/hooks/useVariantStock.ts`<br>`src/components/inventory/StockDashboard.tsx`<br>`src/hooks/products/useVariantStock.ts`<br>`src/lib/inventory/stock-filter.ts`<br>`src/types/stock.ts` |
@@ -1826,7 +1826,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `ok` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`recovery/src-legacy/src/components/admin/telemetry/PlatformFailureCards.tsx`<br>`recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`recovery/src-legacy/src/pages/SystemStatusPage.tsx`<br>… +36 |
 | `status` | `open` | compara | `src/lib/system/pipeline-observability.ts` |
 | `status` | `order` | compara | `src/components/dashboard/MyClientsWidget.tsx` |
-| `status` | `out-of-stock` | compara, escreve | `recovery/src-legacy/src/pages/ComparePage.tsx`<br>`recovery/src-legacy/src/pages/product-detail/ProductDetailHero.tsx`<br>`src/components/compare/ComparisonRadarChart.tsx`<br>`src/components/compare/StockRiskBadge.tsx`<br>`src/components/products/ProductListItem.tsx`<br>… +4 |
+| `status` | `out-of-stock` | compara, escreve | `recovery/src-legacy/src/pages/ComparePage.tsx`<br>`recovery/src-legacy/src/pages/product-detail/ProductDetailHero.tsx`<br>`src/components/compare/ComparisonRadarChart.tsx`<br>`src/components/compare/StockRiskBadge.tsx`<br>`src/components/products/ProductQuickView.tsx`<br>… +4 |
 | `status` | `out_of_stock` | compara | `recovery/src-legacy/src/hooks/useVariantStock.ts`<br>`src/components/inventory/StockDashboard.tsx`<br>`src/components/inventory/VariantStockTable.tsx`<br>`src/components/simulator/StockAlert.tsx`<br>`src/hooks/products/useVariantStock.ts`<br>… +2 |
 | `status` | `overdue` | compara | `src/lib/carts/shipping-deadline.ts`<br>`src/pages/products/CartsListPage.tsx` |
 | `status` | `overstocked` | compara | `src/components/inventory/StockDashboard.tsx`<br>`src/hooks/products/useVariantStock.ts`<br>`src/types/stock.ts` |
@@ -1969,6 +1969,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | QUANTITY_TIERS | 50, 100, 250, 500, 1000, 2500 | `src/components/pricing/simulator/upsell/upsell-engine.ts` |
 | ProductStatusBadgeType | featured \| kit \| novelty \| out-of-stock \| packaging \| promotion \| urgency | `src/components/products/ProductStatusBadge.tsx` |
 | UrgencyType | ending-soon \| limited-stock \| trending | `src/components/products/ProductStatusBadge.tsx` |
+| SortCol | name \| price \| sku \| stock \| supplier | `src/components/products/ProductTableSortHeader.tsx` |
+| SortDir | asc \| desc | `src/components/products/ProductTableSortHeader.tsx` |
 | VariantActionMode | collection \| compare \| favorite \| quote \| share | `src/components/products/VariantPickerDialog.tsx` |
 | SwatchViewMode | grid \| list \| table | `src/components/products/swatchSizing.ts` |
 | SwatchSizeToken | lg \| md \| sm \| xs \| xxs | `src/components/products/swatchSizing.ts` |
@@ -2168,9 +2170,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ComplexidadeArte | complexa \| simples | `src/lib/simulator/tecnicaRecomendadaParams.ts` |
 | VelocityBand | alta \| baixa \| media \| parada | `src/lib/stock/velocity.ts` |
 | HealthLevel | info \| ok \| problem \| warning | `src/lib/system/media-health.ts` |
-| AlertSeverity | crit \| warn | `src/lib/telemetry/bridgeAlertThresholds.ts` |
-| AlertMetric | avgResp \| p95 | `src/lib/telemetry/bridgeAlertThresholds.ts` |
-| … +83 linhas — lista completa em `context.json` | | |
+| … +85 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -4128,10 +4128,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   if (!data?.length) { return ( <Card> <CardHeader> <CardTitle className="flex items-center gap-2 text-base"> <TrendingUp className="h-4 w-4" /> {title} </CardTitle> </CardHeader> <CardContent className="py-8 text-center text-sm text-muted-foreground"> Sem histórico de preços disponível. </CardContent> </Card> ); } return ( <Card> <CardHeader> <CardTitle className="flex items-center gap-2 text-base"> <TrendingUp className="h-4 w-4 text-primary" /> {title} </CardTitle> </CardHeader> <CardContent> < …
   ```
-- **formatPrice(price: number)** — `src/components/products/ProductCard.tsx`
-  ```
-  priceFormatter.format(price);
-  ```
 - **formatPrice(price: number)** — `src/components/products/ProductHoverPreview.tsx`
   ```
   priceFormatter.format(price);
@@ -4143,6 +4139,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **formatPrice(price: number)** — `src/components/products/ProductQuickView.tsx`
   ```
   quickViewPriceFormatter.format(price);
+  ```
+- **formatPrice(price: number)** — `src/components/products/product-card-format.ts`
+  ```
+  priceFormatter.format(price);
   ```
 - **PriceStatusNotices({ loading, error, aConfirmar, hasPrice, faltaDimensao, }: PriceStatusNoticesProps)** — `src/components/products/customization/PriceStatusNotices.tsx`
   ```
@@ -4468,13 +4468,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   if (!Array.isArray(value)) { return { items_data: null, items_error: 'Os itens deste template precisam de revisão. Os dados originais foram preservados.', }; } const items: QuoteTemplateItem[] = []; for (const [index, entry] of value.entries()) { if (!isQuoteTemplateItem(entry)) { return { items_data: null, items_error: `O item ${index + 1} contém dados incompletos ou inválidos. Os dados originais foram preservados.`, }; } items.push(entry); } return { items_data: items, items_error: null };
   ```
-- **syncValidityDaysFromDate(dateStr: string)** — `src/hooks/quotes/useQuoteBuilderState.helpers.ts`
-  ```
-  try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }
-  ```
 - **applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters)** — `src/hooks/quotes/useQuoteBuilderState.helpers.ts`
   ```
   s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || defaultQuoteValidUntil()); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.client_name, email: quote …
+  ```
+- **syncValidityDaysFromDate(dateStr: string)** — `src/hooks/quotes/useQuoteBuilderState.validity.ts`
+  ```
+  try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }
   ```
 - **canCancelQuoteStatus(status: string | null | undefined)** — `src/hooks/quotes/useQuoteLifecycle.ts`
   ```
@@ -6232,7 +6232,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `INITIAL_BACKOFF_MS` | `500` | `src/hooks/intelligence/useAIRecommendations.ts` |
 | `ID_CHUNK_SIZE` | `150` | `src/hooks/intelligence/useCommercialIntelligence.helpers.ts` |
 | `MISSING_PRODUCT_OR_LOGO_MESSAGE` | `'Selecione o produto e envie o logo antes de gerar.'` | `src/hooks/intelligence/useMagicUpGeneration.ts` |
-| … +550 linhas — lista completa em `context.json` | | |
+| … +549 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -7164,7 +7164,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (26134 testes em 2628 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (26137 testes em 2628 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
