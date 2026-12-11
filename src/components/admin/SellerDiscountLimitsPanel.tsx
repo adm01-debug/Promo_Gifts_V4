@@ -17,11 +17,14 @@ interface SellerRow {
   full_name: string | null;
   email: string | null;
   max_discount_percent: number;
+  /** L95: teto em reais de desconto que exige aprovação. null = sem alçada por valor. */
+  approval_required_above_amount: number | null;
 }
 
 export function SellerDiscountLimitsPanel() {
   const qc = useQueryClient();
   const [edits, setEdits] = useState<Record<string, number>>({});
+  const [amountEdits, setAmountEdits] = useState<Record<string, string>>({});
 
   const { data, isLoading } = useQuery({
     queryKey: ['seller-discount-limits'],
@@ -48,35 +51,56 @@ export function SellerDiscountLimitsPanel() {
       // SELECT silently showed all sellers as 5% (the ?? default), hiding actual limits.
       const { data: limits, error: limitsErr } = await supabase
         .from('seller_discount_limits')
-        .select('user_id, max_discount_percent')
+        .select('user_id, max_discount_percent, approval_required_above_amount')
         .in('user_id', ids);
       if (limitsErr) throw limitsErr;
 
-      const byId = new Map<string, number>(
-        ((limits ?? []) as Array<{ user_id: string; max_discount_percent: number }>).map((l) => [
-          l.user_id,
-          Number(l.max_discount_percent),
-        ]),
+      type LimitRow = {
+        user_id: string;
+        max_discount_percent: number;
+        approval_required_above_amount: number | null;
+      };
+      const byId = new Map<string, LimitRow>(
+        ((limits ?? []) as LimitRow[]).map((l) => [l.user_id, l]),
       );
-      return sellers.map((p) => ({
-        user_id: p.user_id,
-        full_name: p.full_name,
-        email: p.email,
-        max_discount_percent: byId.get(p.user_id) ?? 5,
-      }));
+      return sellers.map((p) => {
+        const limit = byId.get(p.user_id);
+        return {
+          user_id: p.user_id,
+          full_name: p.full_name,
+          email: p.email,
+          max_discount_percent: Number(limit?.max_discount_percent ?? 5),
+          approval_required_above_amount:
+            limit?.approval_required_above_amount === null ||
+            limit?.approval_required_above_amount === undefined
+              ? null
+              : Number(limit.approval_required_above_amount),
+        };
+      });
     },
   });
 
   const save = useMutation({
-    mutationFn: async ({ userId, percent }: { userId: string; percent: number }) => {
+    mutationFn: async ({
+      userId,
+      percent,
+      amount,
+    }: {
+      userId: string;
+      percent: number;
+      amount: number | null;
+    }) => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) throw new Error('Não autenticado');
-      const { error } = await supabase
-        .from('seller_discount_limits')
-        .upsert(
-          { user_id: userId, max_discount_percent: percent, set_by: u.user.id },
-          { onConflict: 'user_id' },
-        );
+      const { error } = await supabase.from('seller_discount_limits').upsert(
+        {
+          user_id: userId,
+          max_discount_percent: percent,
+          approval_required_above_amount: amount,
+          set_by: u.user.id,
+        },
+        { onConflict: 'user_id' },
+      );
       if (error) throw error;
     },
     onSuccess: () => {
@@ -104,27 +128,58 @@ export function SellerDiscountLimitsPanel() {
           <div className="space-y-2">
             {(data ?? []).map((row) => {
               const current = edits[row.user_id] ?? row.max_discount_percent;
-              const dirty = current !== row.max_discount_percent;
+              const amountRaw =
+                amountEdits[row.user_id] ??
+                (row.approval_required_above_amount === null
+                  ? ''
+                  : String(row.approval_required_above_amount));
+              const amount = amountRaw.trim() === '' ? null : Number(amountRaw);
+              const amountInvalid = amount !== null && (!Number.isFinite(amount) || amount < 0);
+              const dirty =
+                current !== row.max_discount_percent ||
+                amount !== row.approval_required_above_amount;
               return (
-                <div key={row.user_id} className="flex items-center gap-3 rounded-lg border p-2">
+                <div
+                  key={row.user_id}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border p-2"
+                >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{row.full_name || 'Sem nome'}</p>
                     <p className="truncate text-xs text-muted-foreground">{row.email}</p>
                   </div>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    value={current}
-                    onChange={(e) => setEdits({ ...edits, [row.user_id]: +e.target.value })}
-                    className="w-24"
-                  />
-                  <span className="text-xs text-muted-foreground">%</span>
+                  <div className="flex items-center gap-1">
+                    <Input
+                      type="number"
+                      min={0}
+                      max={100}
+                      step={0.5}
+                      aria-label={`Limite de desconto em % de ${row.full_name || row.email}`}
+                      value={current}
+                      onChange={(e) => setEdits({ ...edits, [row.user_id]: +e.target.value })}
+                      className="w-24"
+                    />
+                    <span className="text-xs text-muted-foreground">%</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs text-muted-foreground">Acima de R$</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      step={50}
+                      placeholder="sem teto"
+                      aria-label={`Alçada em reais de ${row.full_name || row.email}`}
+                      title="Desconto em reais a partir do qual o orçamento exige aprovação. Vazio = sem alçada por valor."
+                      value={amountRaw}
+                      onChange={(e) =>
+                        setAmountEdits({ ...amountEdits, [row.user_id]: e.target.value })
+                      }
+                      className={amountInvalid ? 'w-28 border-destructive' : 'w-28'}
+                    />
+                  </div>
                   <Button
                     size="sm"
-                    disabled={!dirty || save.isPending}
-                    onClick={() => save.mutate({ userId: row.user_id, percent: current })}
+                    disabled={!dirty || amountInvalid || save.isPending}
+                    onClick={() => save.mutate({ userId: row.user_id, percent: current, amount })}
                   >
                     <Save className="mr-1 h-3.5 w-3.5" /> Salvar
                   </Button>
