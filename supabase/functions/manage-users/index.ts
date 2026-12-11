@@ -41,7 +41,9 @@ const UpdateProfileSchema = z.object({
   full_name: z.string().trim().max(200).nullable().optional(),
   email: emailSchema.nullable().optional(),
   is_active: z.boolean().optional(),
-  avatar_url: z.string().url().max(2048).nullable().optional(),
+  // ACH-AVATARS-PUBLIC-001: bucket "avatars" é privado; o campo guarda o
+  // storage path ("<user_id>/avatar.<ext>"), não mais a URL pública.
+  avatar_url: z.string().max(300).nullable().optional(),
 });
 
 const DeleteSchema = z.object({
@@ -218,9 +220,12 @@ Deno.serve(async (req) => {
     }
 
     if (payload.action === 'update_profile') {
-      const avatarPrefix = `${supabaseUrl}/storage/v1/object/public/avatars/`;
-      if (payload.avatar_url && !payload.avatar_url.startsWith(avatarPrefix)) {
-        return jsonRes(corsHeaders, { error: 'URL de foto inválida' }, 400);
+      // Path esperado: "<user_id>/avatar.<ext>" (gerado por handleAvatarUpload,
+      // sempre com o user_id ALVO — inclusive quando é o admin subindo a foto
+      // de outra pessoa). Bucket "avatars" é privado (ACH-AVATARS-PUBLIC-001).
+      const avatarPathRe = new RegExp(`^${payload.user_id}/avatar\\.[A-Za-z0-9]{1,10}$`);
+      if (payload.avatar_url && !avatarPathRe.test(payload.avatar_url)) {
+        return jsonRes(corsHeaders, { error: 'Path de foto inválido' }, 400);
       }
 
       const { data: currentProfile, error: currentErr } = await supabaseAdmin
