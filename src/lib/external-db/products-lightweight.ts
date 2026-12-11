@@ -7,7 +7,7 @@ import { logger } from '@/lib/logger';
 import { type InvokeResult } from './bridge';
 
 const PRODUCT_SELECT_LIGHTWEIGHT =
-  'id, name, sku, supplier_reference, sale_price, cost_price, primary_image_url, primary_image_fallback_url, set_image_url, supplier_id, category_id, main_category_id, brand, is_active, active, stock_quantity, min_quantity, is_kit, is_new, is_featured, is_bestseller, is_on_sale, allows_personalization, has_commercial_packaging, created_at, gender, short_description, ai_title, ai_description, ai_summary, ai_version, ai_generated_at, ' +
+  'id, name, sku, supplier_reference, sale_price, cost_price, primary_image_url, primary_image_fallback_url, set_image_url, supplier_id, category_id, main_category_id, brand, is_active, stock_quantity, min_quantity, is_kit, is_new, is_featured, is_bestseller, is_on_sale, allows_personalization, has_commercial_packaging, created_at, gender, short_description, ai_title, ai_description, ai_summary, ai_version, ai_generated_at, ' +
   // 2026-06-22: Color Swatches V2 — pré-computados por fn_rebuild_color_swatches (P1→P4).
   // 7.153 produtos / 16.631 swatches / 97,4% CF CDN. Consumido por ColorSwatchPicker.
   // v_products_public atualizada para expor estes campos (migration 20260622).
@@ -50,7 +50,6 @@ export interface LightweightProduct {
   leaf_category_level?: number | null;
   brand: string | null;
   is_active: boolean;
-  active: boolean;
   stock_quantity?: number | null;
   min_quantity?: number | null;
   is_kit?: boolean | null;
