@@ -29,6 +29,11 @@ import {
   calculateTotalKitPrice,
 } from '@/lib/kit-builder';
 import { mergeAICompositionIntoKit } from '@/lib/kit-builder/merge-ai-composition';
+import {
+  checkKitItemReplacement,
+  replaceKitItemLine,
+  carryPersonalizationToReplacement,
+} from '@/lib/kit-builder/replace-item';
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
@@ -299,6 +304,19 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         setSelectedItems((prev) => [...prev, normalizedItem]);
       }
 
+      return result;
+    },
+    [selectedBox, selectedItems],
+  );
+
+  /** Troca a linha preservando quantidade e arte; antes (remove+add) voltava a 1 un. e perdia a arte. */
+  const replaceItem = useCallback(
+    (oldItemId: string, newItem: KitItem): CompatibilityResult => {
+      const result = checkKitItemReplacement(selectedItems, selectedBox, oldItemId, newItem);
+      if (!result.fits) return result;
+
+      setSelectedItems((prev) => replaceKitItemLine(prev, oldItemId, newItem));
+      setPersonalization((prev) => carryPersonalizationToReplacement(prev, oldItemId, newItem));
       return result;
     },
     [selectedBox, selectedItems],
@@ -728,6 +746,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     selectBox,
     clearBox,
     addItem,
+    replaceItem,
     removeItem,
     clearItems,
     updateItemQuantity,

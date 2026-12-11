@@ -42,6 +42,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Star,
+  Stethoscope,
   TrendingUp,
   Truck,
   UserCheck,
