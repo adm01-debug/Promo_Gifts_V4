@@ -410,6 +410,14 @@
       "reason": "Tabela canônica versionada na migration 20261107134429, ainda pendente do workflow E15. Remover esta exceção source-scoped e promover a relação ao catálogo somente após aplicação, verificação via pg_catalog e recaptura administrativa."
     },
     {
+      "kind": "relation",
+      "name": "product_print_attributes",
+      "file": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+      "occurrences": 2,
+      "stage": 104,
+      "reason": "Tabela criada por supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql (linha 44), que o supabase/MIGRATIONS_SYNC_LOG.md registra como aplicada em producao em 2026-12-10 (sha256 5b69737d...a89f04, version presente em supabase_migrations.schema_migrations). Portanto a relacao deve existir no canonico, mas nao foi possivel confirmar via pg_catalog nesta sessao (MCP do Supabase recusado), e o catalogo de relations e uma captura de 2026-09-12, anterior a tabela. Por isso entra como excecao source-scoped e nao como relacao canonica. RLS e policies vem da propria migration. Remover esta excecao e promover ao catalogo apos recaptura administrativa com pg_catalog."
+    },
+    {
       "kind": "rpc",
       "name": "fn_ema_pipeline_health",
       "file": "src/hooks/stock/useEmaPipelineHealth.ts",
