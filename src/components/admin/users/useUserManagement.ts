@@ -224,20 +224,20 @@ export function useUserManagement() {
         .from('avatars')
         .upload(filePath, file, { upsert: true });
       if (uploadError) throw uploadError;
-      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(filePath);
-      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+      // Bucket "avatars" é privado (ACH-AVATARS-PUBLIC-001): salva o path,
+      // não a URL pública — a leitura usa useSignedAvatarUrl().
       // BUG-AVATAR-UPDATE-SILENT-FAIL FIX: bare await swallowed RLS errors.
       const { data: profileData, error: profileErr } = await supabase.functions.invoke(
         'manage-users',
-        { body: { action: 'update_profile', user_id: userId, avatar_url: publicUrl } },
+        { body: { action: 'update_profile', user_id: userId, avatar_url: filePath } },
       );
       if (profileErr) throw profileErr;
       if (profileData?.error) throw new Error(profileData.error);
       setUsers((prev) =>
-        prev.map((u) => (u.user_id === userId ? { ...u, avatar_url: publicUrl } : u)),
+        prev.map((u) => (u.user_id === userId ? { ...u, avatar_url: filePath } : u)),
       );
       toast.success('Foto atualizada com sucesso');
-      return publicUrl;
+      return filePath;
     } catch (error: unknown) {
       logger.error('Error uploading avatar:', error);
       toast.error('Erro ao enviar foto', {

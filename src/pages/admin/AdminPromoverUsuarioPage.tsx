@@ -14,7 +14,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Search,
   ArrowRight,
@@ -27,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useUserManagement } from '@/components/admin/users/useUserManagement';
 import { PromotionDialog } from '@/components/admin/users/PromotionDialog';
+import { UserAvatar } from '@/components/admin/users/UserTable';
 import { type UserWithRole } from '@/components/admin/users/types';
 
 type PermissionRow = { label: string; agente: boolean; supervisor: boolean };
@@ -173,12 +173,7 @@ export default function AdminPromoverUsuarioPage() {
                   {agentes.map((u) => (
                     <li key={u.user_id} className="flex items-center justify-between gap-3 py-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <Avatar className="h-9 w-9">
-                          <AvatarImage src={u.avatar_url || undefined} alt={u.full_name || ''} />
-                          <AvatarFallback className="bg-muted text-xs">
-                            {(u.full_name || '?').charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                        <UserAvatar avatarPath={u.avatar_url} fullName={u.full_name} />
                         <div className="min-w-0">
                           <div className="truncate font-medium">{u.full_name || 'Sem nome'}</div>
                           <div className="truncate text-xs text-muted-foreground">

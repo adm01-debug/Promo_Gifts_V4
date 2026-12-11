@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Loader2, Camera, X } from 'lucide-react';
+import { useSignedAvatarUrl } from '@/hooks/storage/useSignedAvatarUrl';
 import { type UserWithRole } from './types';
 
 interface EditUserDialogProps {
@@ -37,6 +38,7 @@ export function EditUserDialog({
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [initialized, setInitialized] = useState<string | null>(null);
+  const { signedUrl: signedAvatarUrl } = useSignedAvatarUrl(form.avatar_url || null);
 
   // Sync form when user changes
   if (user && initialized !== user.user_id) {
@@ -96,7 +98,7 @@ export function EditUserDialog({
           <div className="flex flex-col items-center gap-3">
             <div className="group relative">
               <Avatar className="h-20 w-20 border-2 border-border">
-                <AvatarImage src={form.avatar_url || undefined} alt={form.full_name} />
+                <AvatarImage src={signedAvatarUrl || undefined} alt={form.full_name} />
                 <AvatarFallback className="bg-muted text-xl">
                   {(form.full_name || '?').charAt(0).toUpperCase()}
                 </AvatarFallback>

@@ -51,6 +51,7 @@ import { UserMenuShortcutItems } from '@/components/layout/UserMenuShortcutItems
 import { AnonymizeAccountDialog } from '@/components/privacy/AnonymizeAccountDialog';
 
 import { logger } from '@/lib/logger';
+import { useSignedAvatarUrl } from '@/hooks/storage/useSignedAvatarUrl';
 interface HeaderProps {
   onMenuToggle: () => void;
   sidebarOpen: boolean;
@@ -65,6 +66,7 @@ export const Header = React.memo(({ onMenuToggle, sidebarOpen }: HeaderProps) =>
   const compareCount = useComparisonStore((s) => s.compareCount);
   const { user, profile, role, signOut, rolesLoaded } = useAuth();
   const [anonymizeOpen, setAnonymizeOpen] = React.useState(false);
+  const { signedUrl: signedAvatarUrl } = useSignedAvatarUrl(profile?.avatar_url);
 
   const toggleBadges = useBadgeVisibilityStore((s) => s.toggleBadges);
   const initializeFromProfile = useBadgeVisibilityStore((s) => s.initializeFromProfile);
@@ -485,9 +487,9 @@ export const Header = React.memo(({ onMenuToggle, sidebarOpen }: HeaderProps) =>
               >
                 <div className="group/avatar relative">
                   <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-border/40 bg-muted transition-all duration-300 group-hover/avatar:border-primary/50 group-hover/avatar:shadow-[0_0_10px_rgba(var(--primary),0.3)]">
-                    {profile?.avatar_url ? (
+                    {signedAvatarUrl ? (
                       <img
-                        src={profile.avatar_url}
+                        src={signedAvatarUrl}
                         alt={displayName}
                         className="h-full w-full object-cover"
                         loading="lazy"
