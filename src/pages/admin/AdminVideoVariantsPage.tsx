@@ -24,6 +24,7 @@ import { Video, Plus, Trash2, Search, Play } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { VideoQueueStatsCard } from '@/components/admin/VideoQueueStatsCard';
 
 export default function AdminVideoVariantsPage() {
   const [productFilter, setProductFilter] = useState('');
@@ -182,6 +183,8 @@ export default function AdminVideoVariantsPage() {
             </DialogContent>
           </Dialog>
         </div>
+
+        <VideoQueueStatsCard />
 
         {/* Filter */}
         <Card>

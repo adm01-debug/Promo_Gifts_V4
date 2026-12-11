@@ -39,6 +39,7 @@ import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
 import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
 import { useSignedPersonalizationImageUrl } from '@/hooks/storage/useSignedPersonalizationImageUrl';
 import { cn } from '@/lib/utils';
+import { useDimensionDrafts } from './useDimensionDrafts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   formatCurrency,
@@ -270,6 +271,12 @@ function ItemPersonalizationCard({
       t.technique_id === personalization.techniqueId &&
       (!personalization.positionCode || t.location_code === personalization.positionCode),
   );
+
+  // Medidas digitadas: o texto fica preservado para não esconder valor acima do limite.
+  const widthLimit = currentTech?.usa_dimensao ? currentTech.efetiva_largura_max : 0;
+  const heightLimit = currentTech?.usa_dimensao ? currentTech.efetiva_altura_max : 0;
+  const { widthDraft, heightDraft, widthError, heightError, handleDimensionChange } =
+    useDimensionDrafts(personalization, onChange, widthLimit, heightLimit);
 
   // Reactive price from real RPC
   const { price: priceData, loading: priceLoading } = useCustomizationPriceReactive(
@@ -630,27 +637,18 @@ function ItemPersonalizationCard({
                         </span>
                       </Label>
                       <Input
-                        type="number"
-                        step="0.1"
-                        max={currentTech.efetiva_largura_max}
+                        type="text"
+                        inputMode="decimal"
+                        aria-invalid={widthError ? true : undefined}
                         placeholder={`Até ${currentTech.efetiva_largura_max}cm`}
-                        value={personalization.width || ''}
-                        onChange={(e) => {
-                          const value = Number.parseFloat(e.target.value);
-                          onChange({
-                            ...personalization,
-                            width:
-                              Number.isFinite(value) && value > 0
-                                ? Math.min(value, currentTech.efetiva_largura_max)
-                                : undefined,
-                            estimatedPrice: undefined,
-                            pricedQuantity: undefined,
-                            setupCost: undefined,
-                            totalPrice: undefined,
-                            generatedMockupUrl: undefined,
-                          });
-                        }}
+                        value={widthDraft}
+                        onChange={(e) => handleDimensionChange('width', e.target.value)}
                       />
+                      {widthError && (
+                        <p className="text-xs text-destructive" role="alert">
+                          {widthError}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label>
@@ -660,27 +658,18 @@ function ItemPersonalizationCard({
                         </span>
                       </Label>
                       <Input
-                        type="number"
-                        step="0.1"
-                        max={currentTech.efetiva_altura_max}
+                        type="text"
+                        inputMode="decimal"
+                        aria-invalid={heightError ? true : undefined}
                         placeholder={`Até ${currentTech.efetiva_altura_max}cm`}
-                        value={personalization.height || ''}
-                        onChange={(e) => {
-                          const value = Number.parseFloat(e.target.value);
-                          onChange({
-                            ...personalization,
-                            height:
-                              Number.isFinite(value) && value > 0
-                                ? Math.min(value, currentTech.efetiva_altura_max)
-                                : undefined,
-                            estimatedPrice: undefined,
-                            pricedQuantity: undefined,
-                            setupCost: undefined,
-                            totalPrice: undefined,
-                            generatedMockupUrl: undefined,
-                          });
-                        }}
+                        value={heightDraft}
+                        onChange={(e) => handleDimensionChange('height', e.target.value)}
                       />
+                      {heightError && (
+                        <p className="text-xs text-destructive" role="alert">
+                          {heightError}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}

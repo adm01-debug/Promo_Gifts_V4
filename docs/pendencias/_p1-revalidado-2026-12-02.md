@@ -432,12 +432,11 @@ As telas /admin/kit-templates e /admin/kit-templates/metricas nao tem link em ne
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
+### `RESOLVIDO` · tamanho pequeno
+
 Largura/altura da gravacao sao cortadas em silencio quando passam do maximo da tecnica
 
-- **Risco se ficar como está:** O vendedor digita 20 cm, o campo mostra 8 cm sem avisar, e ele acredita que pediu 20. O preco e o mockup saem da medida errada.
-
-- **Evidência:** src/components/kit-builder/PersonalizationConfig.tsx:130-132 clampConfiguredDimension = Math.min(value, maximum); :641 e :671 fazem Math.min(value, currentTech.efetiva_largura_max / efetiva_altura_max) no onChange do input, sem mensagem de erro no campo. Nada impede concluir a etapa com a arte fora da area.
-- **Correção proposta:** Em PersonalizationConfig.tsx, guardar o valor digitado, exibir erro junto ao campo ('maximo X cm para esta tecnica/area') e bloquear o avanco no wizard (src/hooks/kit-builder/wizard-navigation.ts / personalization-review.ts) enquanto estiver fora do limite; aceitar virgula sem truncar.
+- **Como foi feito:** `PersonalizationConfig` guarda o texto digitado em vez de cortar com `Math.min`. Acima do maximo da tecnica o campo mostra o que o vendedor digitou e um aviso ("passa do maximo de X cm desta tecnica/area"), aceita virgula como decimal (`src/lib/kit-builder/dimension-input.ts`) e grava `dimensionIssue` na personalizacao. `getKitValidationIssues` transforma isso na pendencia `personalization_dimension_exceeded`, que reprova `kitState.isValid` e impede avancar a revisao e criar o orcamento. O valor enviado ao calculo de preco continua limitado ao maximo, para o preco nao sair de uma medida impossivel. Regressao em `src/lib/kit-builder/__tests__/dimension-input.test.ts` e `validate-composition.test.ts`.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
@@ -1746,23 +1745,17 @@ Webhooks automaticos de orcamento, pedido e desconto nunca disparam, e o consumi
 - **Evidência:** SQL pg_trigger: a unica trigger que usa dispatch_quote_webhook_event e kit_share_tokens.trg_dispatch_webhook_kit_share; quotes, orders e discount_approval_requests nao tem nenhuma trigger de webhook (lista completa de triggers conferida). SQL cron.job: jobname='process-webhook-outbox' existe com schedule '* * * * *' mas active=false. SQL: select count(*) from public.webhook_outbox = 0. A funcao public.dispatch_quote_webhook_event ja existe e ja insere na outbox.
 - **Correção proposta:** Migration em supabase/migrations/ recriando as triggers AFTER INSERT OR UPDATE que chamam public.dispatch_quote_webhook_event em public.quotes, public.orders e public.discount_approval_requests, e reativando o job process-webhook-outbox (cron.alter_job/cron.schedule na mesma migration). Aplicar por db-apply-migration.yml. O segredo WEBHOOK_DISPATCHER_SECRET ja esta no vault, e fn_process_webhook_outbox_batch tem fallback de URL, entao nao falta segredo.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 Contagem da confirmacao destrutiva do Connections Hub consulta coluna inexistente e sempre soma 0
 
-- **Risco se ficar como está:** O admin confirma a limpeza de logs vendo '0 registros' quando ha eventos inbound antigos a apagar — decide um ato destrutivo com numero errado.
+- **Como foi feito:** `src/components/admin/connections/pendingDestructiveCounts.ts` passou a filtrar `inbound_webhook_events` por `created_at` (a tabela tem `created_at` e `processed_at`, nao tem `received_at`) e a propagar o erro do PostgREST em vez de somar `?? 0` — com erro, `useIntegrationsHealthCard.ts` mostra "Falha ao calcular impacto" em vez de um "0 registros" falso antes de um ato destrutivo. A mesma coluna errada estava na funcao do banco `public.cleanup_webhook_logs()`, que por isso nunca apagou nada; a correcao da funcao (e o `cron.schedule` que faltava) vai como migration na #4603. Casos cobertos por `src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx` (usa `created_at` e propaga erro).
 
-- **Evidência:** src/components/admin/connections/pendingDestructiveCounts.ts:32 filtra .lt('received_at', ninetyDaysAgo) em inbound_webhook_events. SQL information_schema.columns: a tabela tem created_at, processed_at, mas NAO tem received_at. O erro e descartado e :36 faz (oldOutbound ?? 0) + (oldInbound ?? 0).
-- **Correção proposta:** Trocar 'received_at' por 'created_at' em pendingDestructiveCounts.ts:32 e deixar de ignorar o error do PostgREST (propagar ou logar), para a contagem refletir o que a limpeza vai apagar.
-
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 No Kit Maker, 'Falar com o comercial' continua jogando para /orcamentos sem levar o kit montado
 
-- **Risco se ficar como está:** O cliente que nao achou caixa compativel cai numa tela de orcamentos vazia e precisa remontar o kit do zero; na pratica abandona.
-
-- **Evidência:** src/components/kit-builder/BoxSelector.tsx:520-527 (origin/main): o botao rotulado 'Falar com o comercial' (:526) tem onClick={() => navigate('/orcamentos')} (:524), sem nenhum state, query string ou id do kit.
-- **Correção proposta:** Passar contexto na navegacao — navigate('/orcamentos', { state: { kitId, itens, caixaIncompativel: true } }) — e ler esse state na tela de orcamentos para abrir um rascunho ja preenchido. Se o canal certo for outro (WhatsApp comercial), e decisao do dono qual canal usar.
+- **Como foi feito:** o botão do passo de caixa (`src/components/kit-builder/BoxSelector.tsx`) deixou de navegar para `/orcamentos` e passou a abrir o WhatsApp com a composição do kit na mensagem — nome do kit (`kitName`, novo prop, alimentado por `state.kitState.name` em `KitBuilderPage.tsx`) e cada linha com quantidade e nome, mais o motivo (nenhuma caixa compatível / nenhuma caixa disponível com os filtros). A mensagem é montada por `src/lib/kit-builder/commercial-inquiry.ts`, no mesmo padrão do botão WhatsApp do resumo (`KitActionsBar.tsx`): `https://wa.me/?text=...`, sem número fixo — o vendedor escolhe a conversa. Casos cobertos por `src/lib/kit-builder/__tests__/commercial-inquiry.test.ts`.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 

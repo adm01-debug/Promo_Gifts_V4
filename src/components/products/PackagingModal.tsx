@@ -10,6 +10,8 @@ import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PackagingSummarySections } from '@/components/products/PackagingSummarySections';
+import { IncludedPackagingsSection } from './IncludedPackagingsSection';
+import { CompatiblePackagingsList } from './CompatiblePackagingsList';
 
 type PackagingContext = 'always' | 'with_customization' | 'without_customization' | null;
 
@@ -18,8 +20,6 @@ interface PackagingModalProps {
   onClose: () => void;
   packingType: string | null;
   packagingContext?: PackagingContext;
-  /** Quando informado, mostra as embalagens inclusas e compatíveis do produto. */
-  productId?: string;
   boxImage: string | null;
   boxWidthMm: number | null;
   boxHeightMm: number | null;
@@ -27,6 +27,8 @@ interface PackagingModalProps {
   boxWeightKg: number | null;
   boxQuantity: number | null;
   boxVolumeCm3: number | null;
+  /** Produto aberto: habilita embalagem inclusa e caixas compatíveis. */
+  productId?: string;
 }
 
 // Mapeamento de contexto para texto
@@ -41,7 +43,6 @@ export function PackagingModal({
   onClose,
   packingType,
   packagingContext,
-  productId,
   boxImage,
   boxWidthMm,
   boxHeightMm,
@@ -49,6 +50,7 @@ export function PackagingModal({
   boxWeightKg,
   boxQuantity,
   boxVolumeCm3,
+  productId,
 }: PackagingModalProps) {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -191,6 +193,13 @@ export function PackagingModal({
           )}
 
           {productId && <PackagingSummarySections productId={productId} enabled={isOpen} />}
+          {productId && (
+            <>
+              <IncludedPackagingsSection productId={productId} enabled={isOpen} />
+              <Separator className="bg-border/50" />
+              <CompatiblePackagingsList productId={productId} enabled={isOpen} />
+            </>
+          )}
 
           {/* Observação */}
           <Separator className="bg-border/50" />

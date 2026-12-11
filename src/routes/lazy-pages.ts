@@ -63,6 +63,7 @@ export const QuotesDashboardPage = lazyWithRetry(
 );
 export const QuoteBuilderPage = lazyWithRetry(() => import('@/pages/quotes/QuoteBuilderPage'));
 export const QuoteViewPage = lazyWithRetry(() => import('@/pages/quotes/QuoteViewPage'));
+export const OrderViewPage = lazyWithRetry(() => import('@/pages/orders/OrderViewPage'));
 export const QuotesKanbanPage = lazyWithRetry(() => import('@/pages/quotes/QuotesKanbanPage'));
 export const QuoteTemplatesPage = lazyWithRetry(() => import('@/pages/quotes/QuoteTemplatesPage'));
 
@@ -77,6 +78,13 @@ export const DiscountRequestDetailPage = lazyWithRetry(
 export const AdminProdutosSemFotoPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProdutosSemFotoPage'),
 );
+export const AdminTagsAutomaticasPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminTagsAutomaticasPage'),
+);
+export const AdminGruposSimilaresPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminGruposSimilaresPage'),
+);
+export const AdminFaqsPage = lazyWithRetry(() => import('@/pages/admin/AdminFaqsPage'));
 export const AdminPromoverUsuarioPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPromoverUsuarioPage'),
 );

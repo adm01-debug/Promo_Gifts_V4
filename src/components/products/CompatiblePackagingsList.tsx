@@ -96,7 +96,7 @@ export function CompatiblePackagingsList({ productId, limit = 10, enabled = true
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">
-              Não foi possível carregar a lista de embalagens compatíveis.
+              Não foi possível carregar as embalagens compatíveis.
             </p>
             <Button size="sm" variant="outline" onClick={() => query.refetch()}>
               Tentar de novo

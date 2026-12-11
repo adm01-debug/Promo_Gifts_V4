@@ -54,7 +54,7 @@ describe('MockupHistoryPage', () => {
     deleteMock.mockReset().mockResolvedValue(undefined);
     auth.user = { id: 'user-1' };
     vi.mocked(toast.error).mockClear();
-    for (const k of ['select', 'eq', 'order', 'range', 'or']) {
+    for (const k of ['select', 'is', 'eq', 'order', 'range', 'or']) {
       builder[k] = vi.fn(() => builder);
     }
     builder.then = (resolve: (v: unknown) => unknown) =>
@@ -65,6 +65,7 @@ describe('MockupHistoryPage', () => {
     renderPage();
     await screen.findByText('Caneta');
     expect(builder.eq).toHaveBeenCalledWith('user_id', 'user-1');
+    expect(builder.is).toHaveBeenCalledWith('deleted_at', null);
   });
 
   it('excluir abre confirmação e só chama deleteMockupFromDb após confirmar', async () => {

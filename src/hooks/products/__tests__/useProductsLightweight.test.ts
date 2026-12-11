@@ -37,7 +37,6 @@ function makeLW(overrides: Record<string, unknown> = {}) {
     leaf_category_id: null,
     leaf_category_name: null,
     is_active: true,
-    active: false,
     short_description: null,
     created_at: null,
     ...overrides,
@@ -134,17 +133,12 @@ describe('mapLightweightToProduct', () => {
   });
 
   it('is_active: true quando is_active=true', () => {
-    const result = mapLightweightToProduct(makeLW({ is_active: true, active: false }) as never);
+    const result = mapLightweightToProduct(makeLW({ is_active: true }) as never);
     expect(result.is_active).toBe(true);
   });
 
-  it('is_active: true quando active=true (fallback)', () => {
-    const result = mapLightweightToProduct(makeLW({ is_active: false, active: true }) as never);
-    expect(result.is_active).toBe(true);
-  });
-
-  it('is_active: false quando ambos false', () => {
-    const result = mapLightweightToProduct(makeLW({ is_active: false, active: false }) as never);
+  it('is_active: false quando is_active=false', () => {
+    const result = mapLightweightToProduct(makeLW({ is_active: false }) as never);
     expect(result.is_active).toBe(false);
   });
 

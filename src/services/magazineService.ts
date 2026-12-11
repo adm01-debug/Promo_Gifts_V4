@@ -17,6 +17,7 @@
 import {
   type Magazine,
   type MagazineClientBranding,
+  type MagazineClientBrandingPatch,
   type MagazineContentSettings,
   type MagazineItem,
   type MagazinePageOrder,
@@ -592,7 +593,7 @@ export const magazineService = {
 
   async updateBranding(
     id: string,
-    patch: Partial<MagazineClientBranding>,
+    patch: MagazineClientBrandingPatch,
   ): Promise<Magazine | null> {
     const current = await this.get(id);
     if (!current) return null;

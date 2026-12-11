@@ -91,7 +91,8 @@ export function DiscoverPackagingsDialog() {
           <DialogTitle>Calcular compatibilidades</DialogTitle>
           <DialogDescription>
             Cruza medidas de produtos ativos e de embalagens e grava caixas que servem. Pode levar
-            alguns segundos.
+            alguns segundos. Cruza as medidas dos produtos ativos com as das embalagens e grava as
+            caixas que servem. Pode levar alguns segundos.
           </DialogDescription>
         </DialogHeader>
 

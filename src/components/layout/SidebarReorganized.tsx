@@ -22,15 +22,11 @@ import {
   Activity,
   Gauge,
   Truck,
-  Palette,
-  ImageOff,
   Brain,
   Workflow,
   Layers,
   SlidersHorizontal,
-  ClipboardCheck,
   Boxes,
-  PackageX,
   ImagePlus,
   BarChart3,
   Crosshair,
@@ -59,6 +55,7 @@ import {
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
 import { useNavShortcuts } from './sidebar/useNavShortcuts';
+import { cadastrosNavItems } from './sidebar/cadastros-nav-items';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -323,57 +320,7 @@ const navGroups: NavGroup[] = [
         href: '/admin/cadastros',
         adminOnly: true,
         tooltip: 'Mantenha produtos, fornecedores e gravações sempre atualizados.',
-        children: [
-          {
-            icon: Package,
-            label: 'Produtos',
-            href: '/admin/cadastros?tab=products',
-            tooltip: 'Cadastre e edite os produtos que aparecem no catálogo de vendas.',
-          },
-          {
-            icon: Truck,
-            label: 'Fornecedores',
-            href: '/admin/cadastros?tab=suppliers',
-            tooltip: 'Gerencie seus parceiros e prazos para prometer entregas com confiança.',
-          },
-          {
-            icon: Palette,
-            label: 'Gravação',
-            href: '/admin/cadastros?tab=personalizacao',
-            tooltip: 'Configure técnicas e cores de gravação para precificar a personalização.',
-          },
-          {
-            icon: ImageOff,
-            label: 'Produtos sem foto',
-            href: '/admin/produtos-sem-foto',
-            tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
-          },
-          {
-            icon: Boxes,
-            label: 'Caixas de transporte',
-            href: '/admin/cadastros?tab=caixas',
-            tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
-          },
-          {
-            icon: Database,
-            label: 'Dados do backend',
-            href: '/admin/dados-backend',
-            tooltip:
-              'Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo.',
-          },
-          {
-            icon: ClipboardCheck,
-            label: 'Qualidade',
-            href: '/admin/cadastros?tab=qualidade',
-            tooltip: 'Veja quanto do catálogo está com foto, medida, peso e NCM preenchidos.',
-          },
-          {
-            icon: PackageX,
-            label: 'Descontinuados',
-            href: '/admin/descontinuados',
-            tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
-          },
-        ],
+        children: cadastrosNavItems,
       },
       {
         icon: Truck,
@@ -500,7 +447,16 @@ const navGroups: NavGroup[] = [
         label: 'Limites de desconto',
         href: '/admin/limites-desconto',
         adminOnly: true,
-        tooltip: 'Defina a alçada máxima de desconto de cada vendedor e veja o impacto nas aprovações.',
+        tooltip:
+          'Defina a alçada máxima de desconto de cada vendedor e veja o impacto nas aprovações.',
+      },
+      {
+        icon: Boxes,
+        label: 'Ferramentas de embalagem',
+        href: '/admin/embalagens/ferramentas',
+        adminOnly: true,
+        tooltip:
+          'Recalcule as caixas compatíveis e consulte o preço dos fornecedores de embalagem.',
       },
       {
         icon: ShieldCheck,

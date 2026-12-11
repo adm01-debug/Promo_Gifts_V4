@@ -8,10 +8,10 @@
  * pode ficar atrás do canônico, e também espelhadas em area_config para
  * backward-compat com linhas antigas. thumbnail_url guarda o mockupUrl.
  */
-import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
 import { toast } from 'sonner';
+import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 
 import { logger } from '@/lib/logger';
@@ -113,6 +113,7 @@ interface MockupHistoryRow {
 export async function fetchMockupHistory(userId?: string, limit = 200): Promise<GeneratedMockup[]> {
   let query = untypedFrom('generated_mockups')
     .select(MOCKUP_HISTORY_COLUMNS)
+    .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(Math.trunc(limit) > 0 ? Math.trunc(limit) : 200);
   if (userId) query = query.eq('user_id', userId);
@@ -459,47 +460,122 @@ export function downloadMockupAsPdf(
   return downloadImageAsPdfFromUrl(mockupUrl, fileName);
 }
 
+export interface MockupUsageReferences {
+  quoteNumbers: string[];
+  artAttachments: number;
+}
+
+/**
+ * Mockup anexado a orçamento/arquivo de arte: excluir deixaria a proposta já
+ * enviada ao cliente com imagem quebrada.
+ */
+export class MockupInUseError extends Error {
+  readonly code = 'MOCKUP_IN_USE';
+  readonly references: MockupUsageReferences;
+  constructor(references: MockupUsageReferences) {
+    super(buildMockupInUseMessage(references));
+    this.name = 'MockupInUseError';
+    this.references = references;
+  }
+}
+
+export function isMockupInUseError(error: unknown): error is MockupInUseError {
+  return error instanceof MockupInUseError;
+}
+
+function buildMockupInUseMessage(references: MockupUsageReferences): string {
+  const parts: string[] = [];
+  if (references.quoteNumbers.length > 0) {
+    const label = references.quoteNumbers.length === 1 ? 'orçamento' : 'orçamentos';
+    parts.push(`${label} ${references.quoteNumbers.join(', ')}`);
+  }
+  if (references.artAttachments > 0) {
+    const label = references.artAttachments === 1 ? 'arquivo' : 'arquivos';
+    parts.push(`${references.artAttachments} ${label} de arte`);
+  }
+  return `Este mockup já está anexado a ${parts.join(' e ')}. Remova o vínculo antes de excluir.`;
+}
+
+/** Referências ao mockup fora do histórico. Falha de leitura não bloqueia a exclusão. */
+async function findMockupUsage(
+  id: string,
+  mockupUrl: string | null,
+): Promise<MockupUsageReferences | null> {
+  // O orçamento guarda o caminho no bucket (seletor de mockups do item) ou a URL
+  // completa (legado): a trava confere os dois formatos.
+  const storagePath = extractMockupStoragePath(mockupUrl);
+  const candidates = Array.from(new Set([mockupUrl, storagePath].filter((v): v is string => !!v)));
+  // O embed `quotes(...)` é to-one em runtime (objeto), mas o parser de tipos do
+  // PostgREST infere lista: aceita os dois formatos sem asserção.
+  type QuoteRef = { quote_number: string | null };
+  type QuoteItemUsageRow = { quotes: QuoteRef | QuoteRef[] | null };
+  const quoteNumberSet = new Set<string>();
+  for (const candidate of candidates) {
+    const { data, error } = await untypedFrom('quote_items')
+      .select('quote_id, quotes(quote_number)')
+      .contains('mockup_urls', [candidate])
+      .limit(20);
+    if (error) {
+      logger.warn('[deleteMockupFromDb] Falha ao checar quote_items (não bloqueia)', error);
+      continue;
+    }
+    const usageRows: QuoteItemUsageRow[] = data ?? [];
+    for (const row of usageRows) {
+      const refs = Array.isArray(row.quotes) ? row.quotes : row.quotes ? [row.quotes] : [];
+      for (const ref of refs) {
+        const quoteNumber = ref.quote_number?.trim();
+        if (quoteNumber) quoteNumberSet.add(quoteNumber);
+      }
+    }
+  }
+  const quoteNumbers = Array.from(quoteNumberSet);
+
+  type ArtAttachmentRow = { id: string };
+  const { data: artRows, error: artError } = await untypedFrom('art_file_attachments')
+    .select('id')
+    .eq('mockup_id', id)
+    .limit(20);
+  if (artError) {
+    logger.warn(
+      '[deleteMockupFromDb] Falha ao checar art_file_attachments (não bloqueia)',
+      artError,
+    );
+  }
+  const artList: ArtAttachmentRow[] = artRows ?? [];
+  const artAttachments = artList.length;
+
+  if (quoteNumbers.length === 0 && artAttachments === 0) return null;
+  return { quoteNumbers, artAttachments };
+}
+
+/**
+ * Lixeira (L1164): a exclusão de mockup é **soft delete** — grava `deleted_at` e
+ * mantém os arquivos no storage. Antes era delete físico: um clique errado
+ * apagava o mockup e os PNGs sem volta, e a lixeira que a tela já sabe exibir
+ * (`useClientMockups.isMockupTrashed`) nunca recebia nada. A limpeza física dos
+ * arquivos fica para um purge posterior.
+ */
 export async function deleteMockupFromDb(id: string, userId?: string): Promise<void> {
-  // BUG-22 FIX: fetch logo_url before deleting the row so we can clean up
-  // the uploaded logo from storage. Best-effort — storage failure must not
-  // prevent the DB delete from proceeding.
-  // BUG-DELETE-ORPHANED-MOCKUP-PNG FIX: also fetch mockup_url so the composite
-  // PNG (${userId}/mockups/${ts}-${uuid}.png) is removed — previously leaked.
   type MockupUrlsRow = { logo_url: string | null; mockup_url: string | null };
   let selectQuery = untypedFrom('generated_mockups').select('logo_url, mockup_url').eq('id', id);
   if (userId) selectQuery = selectQuery.eq('user_id', userId);
   const { data: rows } = await selectQuery.limit(1);
   const row = (rows as MockupUrlsRow[] | null)?.[0] ?? null;
-  const logoUrl = row?.logo_url ?? null;
   const mockupUrl = row?.mockup_url ?? null;
 
-  let deleteQuery = supabase.from('generated_mockups').delete().eq('id', id);
-  if (userId) deleteQuery = deleteQuery.eq('user_id', userId);
-  const { error } = await deleteQuery;
+  // L1137: mockup anexado a orçamento/arte não pode ir para a lixeira — a
+  // proposta já enviada ficaria com imagem quebrada quando o purge do storage rodar.
+  const usage = await findMockupUsage(id, mockupUrl);
+  if (usage) throw new MockupInUseError(usage);
+
+  // `deleted_at` existe no banco mas ainda não nos types gerados — untypedFrom é o
+  // caminho do arquivo para tabelas fora do types.ts (evita depender de regen).
+  let trashQuery = untypedFrom('generated_mockups')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id);
+  if (userId) trashQuery = trashQuery.eq('user_id', userId);
+  const { error } = await trashQuery;
   if (error) throw error;
-
-  // Remove both logo and composite mockup PNG from storage after successful DB
-  // delete (best-effort — storage failures must not surface to the caller).
-  // Extract the storage path directly from the URL — avoids an extra getPublicUrl('')
-  // round-trip and is robust to base-URL format variations (trailing slash, etc.).
-  // Supabase storage public URLs follow the pattern:
-  //   .../storage/v1/object/public/mockup-assets/<path>
-  const STORAGE_PATH_RE = /\/storage\/v1\/object\/public\/mockup-assets\/(.+)$/;
-  const pathsToRemove: string[] = [];
-  for (const url of [logoUrl, mockupUrl]) {
-    if (!url) continue;
-    const match = STORAGE_PATH_RE.exec(url);
-    if (match?.[1]) pathsToRemove.push(match[1]);
-  }
-
-  if (pathsToRemove.length > 0) {
-    // BUG-MOCKUP-STORAGE-REMOVE-SILENT-FAIL FIX: storage.remove returns { data, error } — not throws.
-    const { error: storageErr } = await supabase.storage
-      .from('mockup-assets')
-      .remove(pathsToRemove);
-    if (storageErr)
-      logger.warn('[deleteMockupFromDb] Storage cleanup failed (non-fatal):', storageErr);
-  }
 }
 
 export function validateSvgLogo(logoDataUrl: string): { valid: boolean; reason?: string } {

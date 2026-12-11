@@ -22,6 +22,9 @@ import {
   AdminMigracaoPapeisPage,
   AdminProductFormPage,
   AdminProdutosSemFotoPage,
+  AdminTagsAutomaticasPage,
+  AdminGruposSimilaresPage,
+  AdminFaqsPage,
   AdminPromoverUsuarioPage,
   AdminPromptsIAPage,
   AdminRbacRoutesPage,
@@ -85,6 +88,9 @@ export const adminRoutes = (
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/produtos-sem-foto" element={<AdminProdutosSemFotoPage />} />
+      <Route path="/admin/tags-automaticas" element={<AdminTagsAutomaticasPage />} />
+      <Route path="/admin/grupos-similares" element={<AdminGruposSimilaresPage />} />
+      <Route path="/admin/faqs" element={<AdminFaqsPage />} />
       <Route path="/admin/descontinuados" element={<AdminDescontinuadosPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
@@ -99,6 +105,10 @@ export const adminRoutes = (
       <Route path="/admin/uso-do-catalogo" element={<AdminUsoCatalogoPage />} />
       <Route path="/admin/datas-comemorativas" element={<AdminDatasComemorativasPage />} />
       <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
+      <Route
+        path="/admin/aprovacoes-desconto"
+        element={<Navigate to="/admin/usuarios?tab=discounts" replace />}
+      />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
 
       <Route

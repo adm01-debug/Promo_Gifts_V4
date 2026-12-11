@@ -11,9 +11,13 @@
 import { useState, type ReactElement } from 'react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConnectionHealthCard } from '@/components/admin/ops/ConnectionHealthCard';
+import { ReprocessCatalogSection } from '@/components/admin/infra-ops/ReprocessCatalogSection';
 import { useOpsInfraTelemetry } from '@/hooks/admin/useOpsInfraTelemetry';
 import {
   countWraparoundStatus,
+  deadTupleRatio,
+  deadTupleStatus,
   formatBytes,
   formatCapturedAt,
   formatCount,
@@ -23,7 +27,9 @@ import {
   freshnessStatus,
   growthStatus,
   isEmptyTelemetry,
+  lastVacuumAt,
   maxGrowthBytes,
+  retentionStatus,
   wraparoundStatus,
   type InfraStatus,
   type OpsInfraTelemetry,
@@ -44,6 +50,10 @@ const STATUS_LABEL: Record<InfraStatus, string> = {
   critical: 'crítico',
   unknown: 'sem dado',
 };
+
+function formatRatio(ratio: number | null): string {
+  return ratio === null ? '—' : formatPct(ratio * 100);
+}
 
 const WINDOW_OPTIONS = [7, 30, 90] as const;
 
@@ -180,6 +190,9 @@ export default function AdminInfraOpsPage(): ReactElement {
           </button>
         </div>
       </header>
+
+      <ConnectionHealthCard />
+      <ReprocessCatalogSection />
 
       {isLoading ? (
         <p className="text-sm text-gray-500">Carregando telemetria…</p>
@@ -356,6 +369,86 @@ export default function AdminInfraOpsPage(): ReactElement {
           </Section>
         </>
       )}
+
+      {telemetry ? (
+        <>
+          <Section
+            title="Tuplas mortas"
+            subtitle="pg_stat_user_tables das 4 tabelas do cron vacuum-high-dead-tuples (domingo 04:30 UTC) — atenção acima de 20% de linhas mortas, crítico acima de 50%"
+            empty="Sem estatística de tuplas mortas (a RPC ainda não devolve dead_tuples)."
+          >
+            {telemetry.dead_tuples.length > 0 ? (
+              <table className="w-full text-left text-sm" data-testid="dead-tuples-table">
+                <thead className="border-b text-xs text-gray-500">
+                  <tr>
+                    <th className="py-2">Tabela</th>
+                    <th className="py-2 text-right">Linhas vivas</th>
+                    <th className="py-2 text-right">Linhas mortas</th>
+                    <th className="py-2 text-right">% mortas</th>
+                    <th className="py-2 text-right">Último vacuum</th>
+                    <th className="py-2 text-right">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {telemetry.dead_tuples.map((row) => (
+                    <tr key={row.tabela} className="border-b last:border-0">
+                      <td className="py-1.5 font-mono text-xs">{row.tabela}</td>
+                      <td className="py-1.5 text-right">{formatCount(row.n_live_tup)}</td>
+                      <td className="py-1.5 text-right">{formatCount(row.n_dead_tup)}</td>
+                      <td className="py-1.5 text-right">{formatRatio(deadTupleRatio(row))}</td>
+                      <td className="py-1.5 text-right">{formatCapturedAt(lastVacuumAt(row))}</td>
+                      <td className="py-1.5 text-right">
+                        <StatusPill status={deadTupleStatus(row)} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : null}
+          </Section>
+
+          <Section
+            title="Retenção de dados"
+            subtitle="Tabelas de log e lixeira com limpeza agendada — acúmulo já vencido e última execução do job no pg_cron"
+            empty="Sem dados de retenção (a RPC ainda não devolve retention)."
+          >
+            {telemetry.retention.length > 0 ? (
+              <table className="w-full text-left text-sm" data-testid="retention-table">
+                <thead className="border-b text-xs text-gray-500">
+                  <tr>
+                    <th className="py-2">Tabela</th>
+                    <th className="py-2 text-right">Janela</th>
+                    <th className="py-2 text-right">Registros</th>
+                    <th className="py-2 text-right">Vencidos</th>
+                    <th className="py-2 text-right">Mais antigo</th>
+                    <th className="py-2">Job</th>
+                    <th className="py-2 text-right">Última limpeza</th>
+                    <th className="py-2 text-right">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {telemetry.retention.map((row) => (
+                    <tr key={row.tabela} className="border-b last:border-0">
+                      <td className="py-1.5 font-mono text-xs">{row.tabela}</td>
+                      <td className="py-1.5 text-right">{row.janela ?? '—'}</td>
+                      <td className="py-1.5 text-right">{formatCount(row.registros)}</td>
+                      <td className="py-1.5 text-right">{formatCount(row.vencidos)}</td>
+                      <td className="py-1.5 text-right">{formatCapturedAt(row.mais_antigo)}</td>
+                      <td className="py-1.5 font-mono text-xs">
+                        {row.job && row.agenda ? `${row.job} (${row.agenda})` : 'não agendado'}
+                      </td>
+                      <td className="py-1.5 text-right">{formatCapturedAt(row.ultima_execucao)}</td>
+                      <td className="py-1.5 text-right">
+                        <StatusPill status={retentionStatus(row)} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : null}
+          </Section>
+        </>
+      ) : null}
     </div>
   );
 }
