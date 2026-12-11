@@ -89,6 +89,7 @@ export function useProductPrintPositions(productId: string | undefined) {
         return [];
       }
       return parsePrintPositions(data ?? []);
+      return parsePrintPositions((data ?? []) as PrintPositionRow[]);
     },
     enabled: !!productId,
     staleTime: 10 * 60 * 1000,
