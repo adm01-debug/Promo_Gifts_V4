@@ -61,6 +61,8 @@ import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
+import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
+import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
 import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
 import { parseStoredFreightPlan } from '@/lib/freight';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
@@ -99,6 +101,7 @@ export default function QuoteViewPage() {
     isSyncing,
     syncingTarget,
     proposalData,
+    leadTimeSnapshot,
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
@@ -184,6 +187,13 @@ export default function QuoteViewPage() {
             isSyncing={isSyncing}
           />
         </div>
+
+        {/* Validade da proposta: quanto tempo ainda vale o preço enviado ao cliente. */}
+        {quote.valid_until && (
+          <div className="print:hidden">
+            <QuoteValidityBanner validUntil={quote.valid_until} status={quote.status} />
+          </div>
+        )}
 
         {/* Header */}
         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center print:hidden">
@@ -523,6 +533,22 @@ export default function QuoteViewPage() {
                 <FreightPlanPanel
                   plan={freightPlanView.plan}
                   products={freightPlanView.products}
+                />
+              </>
+            )}
+
+            {leadTimeSnapshot && leadTimeSnapshot.items.length > 0 && (
+              <>
+                <Separator />
+                <QuoteProductionLeadTimeSection
+                  quote={{
+                    delivery_time: quote.delivery_time,
+                    items: quote.items,
+                    // quotes não tem coluna de aprovação do cliente; o carimbo
+                    // existente é client_response_at (resposta em
+                    // QuoteStatusTimeline). Null aqui = prazo começa hoje.
+                    approved_on: quote.client_response_at?.slice(0, 10) ?? null,
+                  }}
                 />
               </>
             )}
