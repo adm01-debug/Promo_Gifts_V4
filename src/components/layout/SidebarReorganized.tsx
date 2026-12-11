@@ -501,6 +501,12 @@ const navGroups: NavGroup[] = [
         href: '/admin/limites-desconto',
         adminOnly: true,
         tooltip: 'Defina a alçada máxima de desconto de cada vendedor e veja o impacto nas aprovações.',
+        icon: Boxes,
+        label: 'Ferramentas de embalagem',
+        href: '/admin/embalagens/ferramentas',
+        adminOnly: true,
+        tooltip:
+          'Recalcule as caixas compatíveis e consulte o preço dos fornecedores de embalagem.',
       },
       {
         icon: ShieldCheck,

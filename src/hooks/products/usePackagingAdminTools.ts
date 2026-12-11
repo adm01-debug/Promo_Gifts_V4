@@ -102,6 +102,9 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 export function parseDiscoverResult(raw: unknown): DiscoverPackagingsResult {
   const obj = isRecord(raw) ? raw : {};
   const limits = isRecord(obj.limits_mm) ? obj.limits_mm : null;
+export function parseDiscoverResult(raw: unknown): DiscoverPackagingsResult {
+  const obj = isRecord(raw) ? raw : {};
+  const limits = isRecord(obj.limits_mm) ? obj.limits_mm : null;
   return {
     inserted: Number(obj.inserted ?? 0),
     ranked: Number(obj.ranked ?? 0),
