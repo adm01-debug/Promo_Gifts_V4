@@ -111,7 +111,7 @@ export function useSecurityData(
         .eq('user_id', effectiveUserId);
 
       const { data: notifs } = await db
-        .from('notifications')
+        .from('workspace_notifications')
         .select('id, title, message, type, is_read, created_at')
         .eq('user_id', effectiveUserId)
         .eq('type', 'security')
