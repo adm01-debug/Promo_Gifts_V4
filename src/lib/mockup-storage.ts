@@ -8,9 +8,13 @@
 import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
+/** P0 #5: bucket mockup-assets privado — a URL assinada cobre o uso imediato;
+ * a exibição posterior sempre re-assina a partir do caminho (extractMockupStoragePath). */
+const LOGO_SIGNED_URL_TTL_SECONDS = 7 * 24 * 60 * 60;
+
 /**
  * Upload a base64 image to the mockup-assets bucket.
- * Returns the public URL of the uploaded file.
+ * Returns a signed URL (7 days) of the uploaded file.
  */
 export async function uploadLogoToStorage(
   userId: string,
@@ -47,9 +51,16 @@ export async function uploadLogoToStorage(
       return null;
     }
 
-    const { data: urlData } = supabase.storage.from('mockup-assets').getPublicUrl(filePath);
+    const { data: urlData, error: signError } = await supabase.storage
+      .from('mockup-assets')
+      .createSignedUrl(filePath, LOGO_SIGNED_URL_TTL_SECONDS);
 
-    return urlData?.publicUrl || null;
+    if (signError || !urlData?.signedUrl) {
+      logger.error('[mockup-storage] Sign URL error:', signError);
+      return null;
+    }
+
+    return urlData.signedUrl;
   } catch (err) {
     logger.error('[mockup-storage] Exception during upload:', err);
     return null;
