@@ -37,7 +37,7 @@ import { type AdminProduct, useProductsManager } from '../useProductsManager';
 import {
   DELETE_BUTTON_DEACTIVATION_REASON,
   deactivationRequestErrorMessage,
-} from '../deactivationRequest';
+} from '../useProductDeactivationRequest';
 
 const PRODUCT = { id: 'p-1', sku: '95108', name: 'Caneca Teste', price: 10 } as AdminProduct;
 

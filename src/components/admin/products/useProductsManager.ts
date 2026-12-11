@@ -20,12 +20,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type PromobrindProduct } from '@/lib/external-db';
 import { toast } from 'sonner';
-import { useAuditLog } from '@/hooks/admin';
-import { useRequestDeactivation } from '@/hooks/products/useDiscontinuedProducts';
-import {
-  DELETE_BUTTON_DEACTIVATION_REASON,
-  deactivationRequestErrorMessage,
-} from './deactivationRequest';
+import { useProductDeactivationRequest } from './useProductDeactivationRequest';
 import type { ProductFilters } from '../products/ProductFiltersBar';
 import type { ExternalProduct } from '@/types/external-db';
 
@@ -153,8 +148,6 @@ export function useProductsManager() {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(null);
 
-  const { logAction } = useAuditLog();
-  const requestDeactivation = useRequestDeactivation();
   const totalPages = totalCount ? Math.ceil(totalCount / pageSize) : 1;
   const fetchSeqRef = useRef(0);
 
@@ -380,37 +373,7 @@ export function useProductsManager() {
     setIsDeleteOpen(true);
   };
 
-  // Não apaga: cria um pedido de desativação pendente (aguarda aprovação humana).
-  const handleDelete = async () => {
-    if (!selectedProduct) return;
-    try {
-      const res = await requestDeactivation.mutateAsync({
-        productId: selectedProduct.id,
-        reason: DELETE_BUTTON_DEACTIVATION_REASON,
-        reasonCode: 'manual',
-      });
-      if (!res.ok) {
-        toast.error('Não foi possível pedir a desativação', {
-          description: deactivationRequestErrorMessage(res),
-        });
-        return;
-      }
-      await logAction({
-        action: 'UPDATE',
-        entityType: 'products',
-        entityId: selectedProduct.id,
-        oldValues: { sku: selectedProduct.sku, name: selectedProduct.name },
-        newValues: { deactivation_request: 'pending', reason: DELETE_BUTTON_DEACTIVATION_REASON },
-      });
-      toast.success('Pedido de desativação registrado', {
-        description: `${selectedProduct.name} aguarda aprovação em Produtos descontinuados. O produto não foi apagado.`,
-      });
-      setIsDeleteOpen(false);
-    } catch (error: unknown) {
-      logger.error('Error requesting product deactivation:', error);
-      toast.error('Erro ao pedir a desativação do produto');
-    }
-  };
+  const handleDelete = useProductDeactivationRequest(selectedProduct, setIsDeleteOpen);
 
   const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) => {
