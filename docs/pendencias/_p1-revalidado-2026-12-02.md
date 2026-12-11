@@ -1746,14 +1746,11 @@ Webhooks automaticos de orcamento, pedido e desconto nunca disparam, e o consumi
 - **Evidência:** SQL pg_trigger: a unica trigger que usa dispatch_quote_webhook_event e kit_share_tokens.trg_dispatch_webhook_kit_share; quotes, orders e discount_approval_requests nao tem nenhuma trigger de webhook (lista completa de triggers conferida). SQL cron.job: jobname='process-webhook-outbox' existe com schedule '* * * * *' mas active=false. SQL: select count(*) from public.webhook_outbox = 0. A funcao public.dispatch_quote_webhook_event ja existe e ja insere na outbox.
 - **Correção proposta:** Migration em supabase/migrations/ recriando as triggers AFTER INSERT OR UPDATE que chamam public.dispatch_quote_webhook_event em public.quotes, public.orders e public.discount_approval_requests, e reativando o job process-webhook-outbox (cron.alter_job/cron.schedule na mesma migration). Aplicar por db-apply-migration.yml. O segredo WEBHOOK_DISPATCHER_SECRET ja esta no vault, e fn_process_webhook_outbox_batch tem fallback de URL, entao nao falta segredo.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 Contagem da confirmacao destrutiva do Connections Hub consulta coluna inexistente e sempre soma 0
 
-- **Risco se ficar como está:** O admin confirma a limpeza de logs vendo '0 registros' quando ha eventos inbound antigos a apagar — decide um ato destrutivo com numero errado.
-
-- **Evidência:** src/components/admin/connections/pendingDestructiveCounts.ts:32 filtra .lt('received_at', ninetyDaysAgo) em inbound_webhook_events. SQL information_schema.columns: a tabela tem created_at, processed_at, mas NAO tem received_at. O erro e descartado e :36 faz (oldOutbound ?? 0) + (oldInbound ?? 0).
-- **Correção proposta:** Trocar 'received_at' por 'created_at' em pendingDestructiveCounts.ts:32 e deixar de ignorar o error do PostgREST (propagar ou logar), para a contagem refletir o que a limpeza vai apagar.
+- **Como foi feito:** `src/components/admin/connections/pendingDestructiveCounts.ts` passou a filtrar `inbound_webhook_events` por `created_at` (a tabela tem `created_at` e `processed_at`, nao tem `received_at`) e a propagar o erro do PostgREST em vez de somar `?? 0` — com erro, `useIntegrationsHealthCard.ts` mostra "Falha ao calcular impacto" em vez de um "0 registros" falso antes de um ato destrutivo. A mesma coluna errada estava na funcao do banco `public.cleanup_webhook_logs()`, que por isso nunca apagou nada; a correcao da funcao (e o `cron.schedule` que faltava) vai como migration na #4603. Casos cobertos por `src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx` (usa `created_at` e propaga erro).
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
