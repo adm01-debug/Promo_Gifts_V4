@@ -11,6 +11,8 @@ import {
   Pin,
   Building2,
   ArrowRight,
+  Archive,
+  ArchiveRestore,
   Scale,
 } from 'lucide-react';
 import { TruncatedTooltip } from '@/components/ui/truncated-tooltip';
@@ -56,6 +58,8 @@ interface Props {
   onDelete?: () => void;
   onToggleFavorite?: () => void;
   onTogglePin?: () => void;
+  /** L420 — manda o kit para a lixeira lógica ('archived') ou o reativa. */
+  onToggleArchive?: () => void;
   onUseTemplate?: () => void;
   isBusy?: boolean;
 
@@ -73,6 +77,7 @@ export function KitCard({
   onDelete,
   onToggleFavorite,
   onTogglePin,
+  onToggleArchive,
   onUseTemplate,
   isBusy,
   selectable,
@@ -286,6 +291,22 @@ export function KitCard({
                 >
                   <Copy className="h-4 w-4" />
                 </Button>
+                {onToggleArchive && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={onToggleArchive}
+                    aria-label={data.status === 'archived' ? 'Reativar kit' : 'Arquivar kit'}
+                    title={data.status === 'archived' ? 'Reativar kit' : 'Arquivar kit'}
+                  >
+                    {data.status === 'archived' ? (
+                      <ArchiveRestore className="h-4 w-4" />
+                    ) : (
+                      <Archive className="h-4 w-4" />
+                    )}
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="icon"

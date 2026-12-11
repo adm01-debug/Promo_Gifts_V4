@@ -119,8 +119,7 @@ export function OffscreenLayoutCapture({
         const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
 
         // Upload to storage
-        const blob = await (await fetch(dataUrl)).blob();
-        const fileName = `layout-${Date.now()}.jpg`;
+        const blob = await (await fetch(dataUrl)).blob();        const fileName = `layout-${Date.now()}.jpg`;
         const storagePath = `${request.userId}/mockup-layouts/${fileName}`;
         const { error: uploadError } = await supabase.storage
           .from('mockup-assets')
@@ -132,11 +131,10 @@ export function OffscreenLayoutCapture({
           return;
         }
 
-        const { data: urlData } = supabase.storage.from('mockup-assets').getPublicUrl(storagePath);
-
+        // L131: o banco guarda o CAMINHO; a leitura assina (bucket privado).
         // Update DB record
         const { error: updateError } = await untypedFrom('generated_mockups')
-          .update({ layout_url: urlData.publicUrl })
+          .update({ layout_url: storagePath })
           .eq('id', currentRecordId);
 
         if (updateError) {

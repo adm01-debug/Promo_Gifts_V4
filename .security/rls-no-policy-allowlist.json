@@ -136,7 +136,7 @@
     },
     {
       "table": "public._bkp_desativacao_sem_pessoa_20261209",
-      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209030000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "reason": "Deny-all intencional. Cópia das notas e do status dos 404 pedidos de desativação aprovados sem pessoa e do estado dos produtos reativados (variantes ativas, campos derivados, alertas de QA abertos) antes da migration 20261209030000., criada pela migration 20261209030000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
       "secdef_fn": null,
       "cron_job": null
     },
@@ -196,7 +196,7 @@
     },
     {
       "table": "public._bkp_locked_fields_20261209",
-      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209160000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "reason": "Deny-all intencional. Cópia do locked_fields dos produtos ativos antes da migration 20261209160000 (liberados e mantidos duvidosos por produto)., criada pela migration 20261209160000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
       "secdef_fn": null,
       "cron_job": null
     },
