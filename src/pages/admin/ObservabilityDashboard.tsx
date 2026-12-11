@@ -6,12 +6,14 @@
  *   2. Hits do kill-switch (agregados 1h/24h/7d por origem)
  *   3. Smoke tests da última execução + tendência das últimas 12
  *   4. Botão "Rodar smoke tests agora"
+ *   5. Capacidade do banco: projeção de crescimento e tamanho (fn_capacity_forecast)
  *
  * Acesso: protegido por RLS no banco — qualquer não-admin recebe array vazio.
  * Auto-refresh kill-switch: 30s. Smoke tests: sob demanda.
  */
 import { useKillSwitchObservability } from '@/hooks/admin/useKillSwitchObservability';
 import { useSmokeTests } from '@/hooks/admin/useSmokeTests';
+import { CapacityForecastCard } from '@/components/admin/CapacityForecastCard';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { SpotHealthCard } from '@/components/admin/ops/SpotHealthCard';
 import type { ReactElement } from 'react';
@@ -359,6 +361,9 @@ export default function ObservabilityDashboard(): ReactElement {
           </div>
         )}
       </section>
+
+      {/* SEÇÃO 4: Capacidade do banco */}
+      <CapacityForecastCard />
     </div>
   );
 }
