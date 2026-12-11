@@ -317,6 +317,7 @@ export function useQuoteBuilderState() {
         setDeliveryTime,
         setDeliveryMode,
         setDeliveryDate,
+        setEstimatedDeliveryDays,
         setPendingShippingTypeRestore,
         setShippingCost,
         setFreightMixMode: freightPlan.setFreightMixMode,
