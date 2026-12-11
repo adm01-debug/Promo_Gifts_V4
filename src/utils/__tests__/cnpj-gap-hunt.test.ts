@@ -199,7 +199,8 @@ describe('Property-based (5.000 iter): SSOT do CNPJ', () => {
       if (parsed.success) {
         accepted++;
         if (parsed.data !== null) {
-          expect(parsed.data).toMatch(/^\d{14}$/);
+          // IN RFB 2229: CNPJ pode conter letras A-Z além de dígitos
+          expect(parsed.data).toMatch(/^[0-9A-Z]{14}$/);
         }
       } else {
         rejected++;
