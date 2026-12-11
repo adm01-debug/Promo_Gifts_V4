@@ -930,7 +930,9 @@ export const ProductCard = memo(
                       {activeColorName || 'A partir de'}
                     </p>
                     <span className="inline-flex items-center gap-2 font-display text-xs font-black tracking-tight text-foreground sm:text-lg">
-                      {formatPrice(product.price ?? 0)}
+                      {product.price != null && product.price > 0
+                        ? formatPrice(product.price)
+                        : <span className="text-xs font-medium text-muted-foreground">Preço a consultar</span>}
                       <PriceFreshnessBadge
                         priceUpdatedAt={product.priceUpdatedAt}
                         thresholdDays={product.priceFreshnessThresholdDays}

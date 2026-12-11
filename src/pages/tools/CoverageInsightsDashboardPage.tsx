@@ -40,7 +40,10 @@ const getTrend = (values: number[]) => {
 
 export default function CoverageInsightsDashboardPage() {
   const [threshold, setThreshold] = useState(75);
-  const [snapshots, setSnapshots] = useState<CoverageSnapshot[]>(seedData);
+  // Inicia vazio — os dados de maio/2026 (seedData) eram fictícios e não devem
+  // ser exibidos como reais. Use o botão "Importar JSON" para carregar dados reais
+  // exportados pelo pipeline de CI (formato: { snapshots: [...] }).
+  const [snapshots, setSnapshots] = useState<CoverageSnapshot[]>([]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, CoverageSnapshot[]>();
@@ -147,6 +150,13 @@ export default function CoverageInsightsDashboardPage() {
               </tr>
             </thead>
             <tbody>
+              {grouped.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
+                    Nenhum dado carregado. Use o botão "Importar JSON" acima para carregar o relatório de cobertura gerado pelo CI.
+                  </td>
+                </tr>
+              )}
               {grouped.map((item) => (
                 <tr key={`${item.module}-${item.route}`} className="border-b">
                   <td className="py-2">{item.module}</td>
