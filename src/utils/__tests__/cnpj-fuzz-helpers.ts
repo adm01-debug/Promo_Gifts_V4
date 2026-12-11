@@ -47,8 +47,10 @@ export function mutate(cnpj: string, kind: MutationKind, rand: () => number): { 
   const digits = cnpj.replace(/\D/g, '');
   switch (kind) {
     case 'inject-letter': {
-      const i = Math.floor(rand() * digits.length);
-      return { value: `${digits.slice(0, i)}X${digits.slice(i)}`, expectValid: true }; // letra é limpa pelo normalize
+      // IN RFB 2229: normalizeCnpj MANTÉM letras A-Z.
+      // Injetar 'X' em i=12 (posição DV1): após truncar para 14,
+      // DV1 fica 'X' (valor 33), que nunca é DV válido (max = 9) → sempre inválido.
+      return { value: `${digits.slice(0, 12)}X${digits.slice(12)}`, expectValid: false };
     }
     case 'break-dv': {
       const last = (parseInt(digits[13], 10) + 1) % 10;

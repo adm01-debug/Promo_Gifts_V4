@@ -1,29 +1,34 @@
 /**
- * Retorna somente os dígitos do CNPJ, limitado a 14 caracteres.
+ * Retorna os 14 caracteres brutos do CNPJ (dígitos + letras A-Z maiúsculas).
  *
- * SSOT para "como armazenar" um CNPJ no formulário/estado: `normalizeCnpj`.
- * O valor renderizado em inputs/labels DEVE passar por `maskCnpj` na hora
- * do render — o estado permanece cru (`^\d{0,14}$`).
+ * A partir de julho/2026 o Brasil emite CNPJs alfanuméricos (IN RFB 2229).
+ * O estado interno permanece sem máscara: `^[0-9A-Z]{0,14}$`.
+ * Para renderização em inputs/labels use `maskCnpj`.
  */
 export function normalizeCnpj(value: string | null | undefined): string {
-  return (value ?? '').replace(/\D/g, '').slice(0, 14);
+  return (value ?? '')
+    .toUpperCase()
+    .replace(/[^0-9A-Z]/g, '')
+    .slice(0, 14);
 }
 
 /**
- * True quando o valor contém exatamente 14 dígitos (sem máscara).
+ * True quando o valor contém exatamente 14 caracteres alfanuméricos (sem máscara).
+ * Aceita tanto CNPJs numéricos (legados) quanto alfanuméricos (IN RFB 2229).
  * Não valida os DVs — para isso use `validateCnpj`.
  */
 export function isNormalizedCnpj(value: string | null | undefined): boolean {
-  return /^\d{14}$/.test(value ?? '');
+  return /^[0-9A-Z]{14}$/.test(value ?? '');
 }
 
 export function maskCnpj(value: string | null | undefined): string {
-  const digits = normalizeCnpj(value);
-  return digits
-    .replace(/^(\d{2})(\d)/, '$1.$2')
-    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1/$2')
-    .replace(/(\d{4})(\d)/, '$1-$2');
+  const raw = normalizeCnpj(value);
+  // XX.XXX.XXX/XXXX-XX  (funciona para dígitos e letras)
+  return raw
+    .replace(/^(.{2})(.)/,          '$1.$2')
+    .replace(/^(.{2}\..{3})(.)/,    '$1.$2')
+    .replace(/^(.{2}\..{3}\..{3})(.)/,  '$1/$2')
+    .replace(/^(.{2}\..{3}\..{3}\/.{4})(.)/,  '$1-$2');
 }
 
 export function maskPhone(value: string): string {
@@ -34,24 +39,35 @@ export function maskPhone(value: string): string {
   return digits.replace(/^(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2');
 }
 
-export function validateCnpj(value: string): boolean {
-  const digits = value.replace(/\D/g, '');
-  if (digits.length !== 14) return false;
-  if (/^(\d)\1{13}$/.test(digits)) return false;
+/**
+ * Converte um caractere CNPJ para seu valor numérico (IN RFB 2229):
+ *   '0'-'9' → 0-9  |  'A'-'Z' → 10-35 (charCode − 55)
+ */
+function cnpjCharValue(ch: string): number {
+  const code = ch.charCodeAt(0);
+  return code >= 65 ? code - 55 : code - 48; // A=65 → 10; '0'=48 → 0
+}
 
-  const calc = (slice: string, weights: number[]) =>
-    weights.reduce((sum, w, i) => sum + parseInt(slice[i]) * w, 0);
+export function validateCnpj(value: string): boolean {
+  const raw = normalizeCnpj(value);
+  if (raw.length !== 14) return false;
+
+  // Rejeita sequências de um único caractere repetido (ex: 00000000000000)
+  if (/^(.)\1{13}$/.test(raw)) return false;
 
   const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   const w2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
-  let remainder = calc(digits, w1) % 11;
-  const d1 = remainder < 2 ? 0 : 11 - remainder;
-  if (parseInt(digits[12]) !== d1) return false;
+  const calc = (slice: string, weights: number[]) =>
+    weights.reduce((sum, w, i) => sum + cnpjCharValue(slice[i]) * w, 0);
 
-  remainder = calc(digits, w2) % 11;
+  let remainder = calc(raw, w1) % 11;
+  const d1 = remainder < 2 ? 0 : 11 - remainder;
+  if (cnpjCharValue(raw[12]) !== d1) return false;
+
+  remainder = calc(raw, w2) % 11;
   const d2 = remainder < 2 ? 0 : 11 - remainder;
-  return parseInt(digits[13]) === d2;
+  return cnpjCharValue(raw[13]) === d2;
 }
 
 export function maskCep(value: string): string {

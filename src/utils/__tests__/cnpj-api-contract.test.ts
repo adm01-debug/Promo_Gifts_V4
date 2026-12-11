@@ -22,9 +22,11 @@ interface Case {
 }
 
 const REJECTED: Case[] = [
-  // Não-dígitos que, após normalizar, resultam em < 14 dígitos.
-  { label: 'só letras', input: 'ABCDEFGHIJKLMN', errorRegex: /14 d[ií]gitos/i },
-  { label: 'letras + dígitos < 14', input: 'abc02931668000', errorRegex: /14 d[ií]gitos/i },
+  // Entradas que, após normalizar, resultam em < 14 caracteres alfanuméricos.
+  // Nota: 14 letras maiúsculas (ex: "ABCDEFGHIJKLMN") normalizam para 14 chars e
+  // falham nos DVs (not no comprimento) — uso curto aqui para testar erro de tamanho.
+  { label: 'só letras', input: 'ABCDE', errorRegex: /14 d[ií]gitos/i },
+  { label: 'letras + dígitos < 14', input: 'abc029316', errorRegex: /14 d[ií]gitos/i },
   { label: 'símbolos + dígitos < 14', input: '###02.931.668/00', errorRegex: /14 d[ií]gitos/i },
   // Nota: 'apenas espaços' → erro "14 dígitos" (whitespace-only não é vazio; normalizeCnpj → "" → refine falha).
   // Contagem inválida.
