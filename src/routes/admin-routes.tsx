@@ -28,6 +28,7 @@ import {
   AdminTelemetriaPage,
   EmaHealthPage,
   AdminV4CallbacksPage,
+  AdminUsoCatalogoPage,
   AdminUsuariosPage,
   DiscountRequestDetailPage,
   DiscountApprovalsPage,
@@ -91,6 +92,7 @@ export const adminRoutes = (
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
       <Route path="/admin/embalagens/ferramentas" element={<AdminEmbalagensFerramentasPage />} />
+      <Route path="/admin/uso-do-catalogo" element={<AdminUsoCatalogoPage />} />
       <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
 

@@ -88,6 +88,9 @@ export const AdminProductFormPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProductFormPage'),
 );
 export const AdminTelemetriaPage = lazyWithRetry(() => import('@/pages/admin/AdminTelemetriaPage'));
+export const AdminUsoCatalogoPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminUsoCatalogoPage'),
+);
 export const EmaHealthPage = lazyWithRetry(() => import('@/pages/admin/EmaHealthPage'));
 export const AdminV4CallbacksPage = lazyWithRetry(
   () => import('@/pages/admin/AdminV4CallbacksPage'),
