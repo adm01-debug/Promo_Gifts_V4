@@ -26,9 +26,10 @@
  *
  *   node scripts/check-vercel-promotion-gate.mjs [--sha <commit>] [--repo <owner/name>]
  *
- * Env: GITHUB_TOKEN ou GH_TOKEN (OBRIGATÓRIO — o repositório é privado; sem
- * token a API responde 404 e o porteiro sairia 75 a cada build); VERCEL_GIT_COMMIT_SHA;
- * VERCEL_GIT_REPO_SLUG; GATE_VERCEL_FORCE=deploy|skip (escape operacional).
+ * Env: GITHUB_TOKEN ou GH_TOKEN (opcional — o repositório é público e a API de
+ * runs/checks responde sem autenticação; com token o limite de requisições é
+ * maior); VERCEL_GIT_COMMIT_SHA; VERCEL_GIT_REPO_SLUG;
+ * GATE_VERCEL_FORCE=deploy|skip (escape operacional).
  */
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -117,20 +118,20 @@ async function main() {
   const repo = argOf('--repo') || process.env.VERCEL_GIT_REPO_SLUG || DEFAULT_REPO;
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 
-  // O repositório é privado: sem token a API de checks responde 404 e o porteiro
-  // concluiria "constrói". Falhar aqui é o único jeito de o buraco não passar
-  // despercebido — a Vercel mostra o build como "skipped", não como publicado.
+  // O repositório é público: a API de runs e de check-runs responde 200 sem
+  // autenticação, então o token é opcional (serve só para o limite de
+  // requisições). O buraco que o token cobria é outro: se a API responder 404,
+  // a lista vem vazia e avaliar() concluiria "constrói" sem porteiro. Por isso
+  // a ausência de resposta é tratada abaixo como inconclusiva, com ou sem token.
   if (!token) {
-    console.error(
-      '[vercel-promotion-gate] inconclusivo: GITHUB_TOKEN ausente no projeto da Vercel. ' +
-        'Sem ele não há como ler o check "Gate Final - Deploy Ready" e a promoção ficaria sem porteiro. ' +
-        'Para publicar um rollback sem token, use GATE_VERCEL_FORCE=deploy.',
-    );
-    process.exit(75);
+    log('sem GITHUB_TOKEN: lendo runs e checks como repositório público');
   }
   const api = process.env.GITHUB_API_URL || 'https://api.github.com';
 
-  async function gh(pathname) {
+  // Sem token o limite é por IP (60 req/h) e os IPs de build são compartilhados:
+  // uma única retentativa cobre a janela em que o limite acabou de virar. Um 403
+  // de limite nunca libera o deploy — cai no exit 75, como antes.
+  async function gh(pathname, { retryEm403 = true } = {}) {
     const res = await fetch(`${api}${pathname}`, {
       headers: {
         accept: 'application/vnd.github+json',
@@ -139,6 +140,15 @@ async function main() {
       },
     });
     if (res.status === 404) return null;
+    if (res.status === 403 && retryEm403) {
+      const corpo = (await res.text()).slice(0, 200);
+      if (/rate limit/i.test(corpo)) {
+        log('limite de requisições do GitHub atingido; nova tentativa em 20s');
+        await new Promise((r) => setTimeout(r, 20_000));
+        return gh(pathname, { retryEm403: false });
+      }
+      throw new Error(`${pathname} → HTTP 403 ${corpo}`);
+    }
     if (!res.ok) {
       throw new Error(`${pathname} → HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
     }
@@ -146,10 +156,26 @@ async function main() {
   }
 
   try {
-    const runs = (await gh(`/repos/${repo}/actions/runs?head_sha=${sha}&per_page=100`))?.workflow_runs ?? [];
-    const runsDoGate = runs.filter((r) => (r.path || '').endsWith(GATE_WORKFLOW));
+    // 404 (null) e lista vazia são coisas diferentes: lista vazia é um commit
+    // sem run do gate; 404 é a API não respondendo pelo commit (repositório
+    // privado sem token, SHA de fork, slug errado). Tratar 404 como lista vazia
+    // promoveria um commit não avaliado.
+    const runsResp = await gh(`/repos/${repo}/actions/runs?head_sha=${sha}&per_page=100`);
+    const checksResp = await gh(`/repos/${repo}/commits/${sha}/check-runs?per_page=100`);
+    if (runsResp === null || checksResp === null) {
+      console.error(
+        '[vercel-promotion-gate] inconclusivo: a API do GitHub respondeu 404 para ' +
+          `${repo}@${sha.slice(0, 7)} (runs=${runsResp === null ? '404' : 'ok'}, ` +
+          `checks=${checksResp === null ? '404' : 'ok'}). ` +
+          'Sem ler o check "Gate Final - Deploy Ready" a promoção ficaria sem porteiro. ' +
+          'Se o repositório passou a ser privado, configure GITHUB_TOKEN no projeto da Vercel. ' +
+          'Para publicar um rollback mesmo assim, use GATE_VERCEL_FORCE=deploy.',
+      );
+      process.exit(75);
+    }
+    const runsDoGate = (runsResp.workflow_runs ?? []).filter((r) => (r.path || '').endsWith(GATE_WORKFLOW));
 
-    const checks = (await gh(`/repos/${repo}/commits/${sha}/check-runs?per_page=100`))?.check_runs ?? [];
+    const checks = checksResp.check_runs ?? [];
     const { acao, motivo } = avaliar({
       runsDoGate,
       gate: checks.find((c) => c.name === GATE_CHECK) ?? null,
