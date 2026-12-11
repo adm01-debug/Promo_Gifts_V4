@@ -4120,6 +4120,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-a1f6cf3fae88b0c1",
+      "kind": "legacy",
+      "files": [
+        "scripts/test-quote-discount-amount-threshold.sh"
+      ],
+      "manual": [
+        "sh",
+        "scripts/test-quote-discount-amount-threshold.sh"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/deploy-gates.yml. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-612b380f3652d1ab",
       "kind": "legacy",
       "files": [
