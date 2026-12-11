@@ -956,7 +956,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 65415,
+   "linhas": 65456,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -8209,7 +8209,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 58,
+   "usado_por": 59,
    "usado_por_modulos": [
     "components/admin",
     "components/audit",
@@ -8599,7 +8599,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 65,
+   "usado_por": 66,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",

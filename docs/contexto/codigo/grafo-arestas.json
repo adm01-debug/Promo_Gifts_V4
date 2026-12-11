@@ -3517,6 +3517,7 @@
    "src/components/admin/products/sections/ProductPriceSection.tsx",
    "src/components/admin/products/sections/ProductSeoSection.tsx",
    "src/components/admin/products/sections/ProductSupplierSection.tsx",
+   "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/label.tsx",
@@ -3958,6 +3959,13 @@
    "src/components/admin/products/sections/engraving/useEngravingWizard.ts",
    "src/hooks/freight/index.ts"
   ],
+  "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx": [
+   "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/switch.tsx"
+  ],
   "src/components/admin/products/sections/engraving/ProductionDaysInput.tsx": [
    "src/components/admin/products/sections/engraving/productionDays.ts",
    "src/components/ui/input.tsx",
@@ -3974,6 +3982,10 @@
    "src/components/admin/products/sections/engraving/types.ts",
    "src/lib/db/postgrest.ts",
    "src/lib/logger.ts",
+   "src/lib/security/sanitize-error.ts",
+   "src/lib/supabase-untyped.ts"
+  ],
+  "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts": [
    "src/lib/security/sanitize-error.ts",
    "src/lib/supabase-untyped.ts"
   ],

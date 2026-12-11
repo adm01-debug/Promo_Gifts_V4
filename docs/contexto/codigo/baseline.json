@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9a94f9c58be45739bcf022298c932193a15e8b01",
+  "commit": "b7745047324a4f1959c97c18d52e7cf96b87cb7b",
   "branch": "main",
-  "data_commit": "2026-12-11T01:57:07-03:00",
+  "data_commit": "2026-12-11T05:20:02Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b774504",
+    "data": "2026-12-11",
+    "assunto": "Tela das marcas de gravação no cadastro do produto: corpo cilíndrico, sublimação e parede — supersede #4534 (#4926)"
+   },
+   {
+    "sha": "61ac910",
+    "data": "2026-12-11",
+    "assunto": "fix(vercel): aponta para a equipe Vercel promo-brindes-2027 (#4792)"
+   },
    {
     "sha": "9a94f9c",
     "data": "2026-12-11",
@@ -121,23 +131,13 @@
     "sha": "9addce5",
     "data": "2026-12-10",
     "assunto": "feat(desconto): liga a fila de aprovacao de desconto do gestor em rota propria (#4694)"
-   },
-   {
-    "sha": "6e69ee3",
-    "data": "2026-12-10",
-    "assunto": "chore(security): allowlist de falsos positivos em analise-branches e graphify-out (#4542)"
-   },
-   {
-    "sha": "71843d9",
-    "data": "2026-12-10",
-    "assunto": "feat(frete): aba de cadastro incompleto em /admin/frete (#4536)"
    }
   ],
-  "arquivos_mudados_7d": 546,
+  "arquivos_mudados_7d": 549,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 409
+    "mudancas": 413
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "package.json",
@@ -226,18 +226,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
-    "mudancas": 9
-   },
-   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 8
    },
@@ -247,6 +235,18 @@
    },
    {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/ALL_IN_ONE.sql",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/migrations-snapshot/SNAPSHOT_META.json",
     "mudancas": 8
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 248
+    "commits": 250
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 46
+    "commits": 44
    },
    {
     "autor": "dependabot[bot]",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11930,
-  "arquivos_codigo": 5891,
-  "linhas_codigo": 1112297,
+  "arquivos_total": 11933,
+  "arquivos_codigo": 5894,
+  "linhas_codigo": 1112639,
   "rotas": 146,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 80,
   "modulos": 176,
-  "componentes": 1326,
-  "hooks": 672,
+  "componentes": 1327,
+  "hooks": 673,
   "edge_functions": 112,
   "tabelas": 578,
   "migrations": 3248,
   "cron_jobs": 128,
-  "testes": 2825,
+  "testes": 2826,
   "workflows": 91,
   "scripts": 293,
   "docs_md": 1705
@@ -1979,8 +1979,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1549,
-   "linhas": 300704
+   "arquivos": 1552,
+   "linhas": 301005
   },
   "src/config": {
    "arquivos": 1,
@@ -2008,7 +2008,7 @@
   },
   "src/integrations": {
    "arquivos": 11,
-   "linhas": 66760
+   "linhas": 66801
   },
   "src/lib": {
    "arquivos": 462,
@@ -2366,7 +2366,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 65415
+   "linhas": 65456
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

@@ -8,14 +8,14 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1013)",
+   "src/components (1014)",
    "src/pages (194)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
    "src/hooks (339)",
    "recovery/src-legacy (196)",
-   "src/components (80)"
+   "src/components (81)"
   ],
   "servicos_logica": [
    "src/lib (288)",
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (862)",
+   "co-localizado (__tests__) (863)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1326)"
+  ".tsx (1327)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Tela das marcas de gravação no cadastro do produto: corpo cilíndrico, sublimação e parede — supersede #4534 (#4926)",
+   "fix(vercel): aponta para a equipe Vercel promo-brindes-2027 (#4792)",
    "fix(edge): aceita prévias da equipe Vercel promo-brindes-2027 (#4830)",
    "chore(kit-builder): corrige mojibake nos comentarios dos 2 unicos arquivos afetados (#4927)",
-   "Destrava a `main` vermelha (lint 0029) + resgata 10 rollbacks e 2 migrations órfãs — supersede #4897, #4526, #4533, #4538 (#4907)",
-   "fix(infra): destrava o Supabase Linter Gate da main e traz os 6 rollbacks que faltavam (#4897)",
-   "[DDL] fix(esteira): estoque XBZ ponta a ponta Bronze -> Prata -> Ouro (Bloco 0.2) (#4913)"
+   "Destrava a `main` vermelha (lint 0029) + resgata 10 rollbacks e 2 migrations órfãs — supersede #4897, #4526, #4533, #4538 (#4907)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

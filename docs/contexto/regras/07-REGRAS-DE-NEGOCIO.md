@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9a94f9c58b` · branch `main` · 2026-12-11 05:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b774504732` · branch `main` · 2026-12-11 05:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1931,6 +1931,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Step | complete \| importing \| mapping \| preview \| upload | `src/components/admin/products/bulk-import/types.ts` |
 | CONTACT_ROLES | 'Proprietário', 'Diretor', 'Gerente', 'Vendedor', 'Financeiro', 'Compras', 'Logística', 'Suporte', 'Outro', | `src/components/admin/products/new-supplier/types.ts` |
 | WizardStep | component \| details \| list \| location \| technique | `src/components/admin/products/sections/engraving/types.ts` |
+| Parede | a_confirmar \| dupla \| simples | `src/components/admin/products/sections/engraving/useProductPrintAttributes.ts` |
 | StatusFilter | active \| all \| expired \| revoked | `src/components/admin/security/keys/useMcpKeys.ts` |
 | SortKey | created_desc \| expires_asc \| last_used_desc | `src/components/admin/security/keys/useMcpKeys.ts` |
 | AuditAction | mcp_key.auto_revoked \| mcp_key.issue_denied \| mcp_key.issue_error \| mcp_key.issued \| mcp_key.revoke_denied \| mcp_key.revoke_error \| mcp_key.revoked \| mcp_key.rotate_denied \| mcp_key.rotate_error \| mcp_key.rotated \| mcp_key.scope_escalated \| mcp_key.update_denied \| mcp_key.update_error \| mcp_key.updated \| mcp_tool.denied \| mcp_tool.error \| mcp_tool.granted | `src/components/admin/security/keys/audit/useMcpAuditFeed.ts` |
@@ -2168,8 +2169,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CnpjErrorCode | cnpj_duplicated \| cnpj_dv_invalid \| cnpj_length_invalid \| cnpj_unknown | `src/utils/cnpj-errors.ts` |
 | ImageTypeCode | ambient \| area \| box \| component \| detail \| gallery \| location \| logo \| main \| pouch \| product \| set | `src/utils/image-utils.ts` |
 | CdnVariant | card \| large \| medium \| public \| small \| thumbnail | `src/utils/image-utils.ts` |
-| ESTADOS_BR | 'AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO', | `src/utils/masks.ts` |
-| … +30 linhas — lista completa em `context.json` | | |
+| … +31 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -6829,7 +6829,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1437 linhas — lista completa em `context.json` | |
+| … +1438 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6955,7 +6955,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24873 testes em 2488 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24877 testes em 2489 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7259,7 +7259,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
 | `tests/edge-functions/integration/step-up-verify.test.ts` | 20 | step-up-verify · verificação bem-sucedida · retorna 200 com step_up_token quando OTP correto · step_up_token expira em tempo razoável (15min) … |
-| … +2188 linhas — lista completa em `context.json` | | |
+| … +2189 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9a94f9c58be45739bcf022298c932193a15e8b01",
+  "sha": "b7745047324a4f1959c97c18d52e7cf96b87cb7b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 05:00 UTC",
-  "files_total": 11862,
-  "code_files": 9619,
-  "code_lines": 1379161
+  "generated_at": "2026-12-11 05:21 UTC",
+  "files_total": 11865,
+  "code_files": 9622,
+  "code_lines": 1379462
  },
  "version": "1.3.2",
- "facts_hash": "b3ea3dba79e520a9",
+ "facts_hash": "d88ad2fc2a63fad7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3730,
-   ".ts": 3288,
-   ".tsx": 2111,
+   ".ts": 3289,
+   ".tsx": 2113,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -163519,7 +163519,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1829,
+  "components_count": 1832,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -164892,6 +164892,10 @@
    {
     "name": "useEngravingWizard",
     "file": "src/components/admin/products/sections/engraving/useEngravingWizard.ts"
+   },
+   {
+    "name": "useProductPrintAttributes",
+    "file": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts"
    },
    {
     "name": "useProductVariants",
@@ -168412,8 +168416,8 @@
   },
   {
    "module": "src/components",
-   "files": 1549,
-   "lines": 300703,
+   "files": 1552,
+   "lines": 301004,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -181509,6 +181513,11 @@
     "values": "component | details | list | location | technique"
    },
    {
+    "file": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+    "name": "Parede",
+    "values": "a_confirmar | dupla | simples"
+   },
+   {
     "file": "src/components/admin/security/keys/useMcpKeys.ts",
     "name": "StatusFilter",
     "values": "active | all | expired | revoked"
@@ -185617,6 +185626,10 @@
    {
     "file": "src/components/admin/products/sections/engraving/useEngravingWizard.ts",
     "msg": "Sem permissão para alterar esta área de gravação. Apenas administradores podem salvar."
+   },
+   {
+    "file": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+    "msg": "Salve o produto antes de marcar a gravação."
    },
    {
     "file": "src/components/admin/products/video-gallery/useProductVideoGallery.ts",
@@ -254693,6 +254706,22 @@
    {
     "file": "src/components/admin/products/sections/engraving/__tests__/useEngravingWizard.productionDays.test.tsx",
     "name": "RLS nega o update em silêncio (0 linhas, sem erro do Postgres): mostra erro, não sucesso"
+   },
+   {
+    "file": "src/components/admin/products/sections/engraving/__tests__/useProductPrintAttributes.test.tsx",
+    "name": "useProductPrintAttributes"
+   },
+   {
+    "file": "src/components/admin/products/sections/engraving/__tests__/useProductPrintAttributes.test.tsx",
+    "name": "sem linha no banco, usa o padrão (parede a confirmar, marcas desligadas)"
+   },
+   {
+    "file": "src/components/admin/products/sections/engraving/__tests__/useProductPrintAttributes.test.tsx",
+    "name": "salvar uma marca mantém as outras e grava com origem "
+   },
+   {
+    "file": "src/components/admin/products/sections/engraving/__tests__/useProductPrintAttributes.test.tsx",
+    "name": "sem produto salvo, não consulta e avisa ao tentar gravar"
    },
    {
     "file": "src/components/admin/ramos-atividade/__tests__/RamosAtividadeManager.test.tsx",
@@ -485586,7 +485615,7 @@
   },
   "src/components/admin/products/ProductFormStepContent.tsx": {
    "path": "src/components/admin/products/ProductFormStepContent.tsx",
-   "lines": 296,
+   "lines": 302,
    "exports": [
     "function ProductFormStepContent"
    ],
@@ -486787,6 +486816,14 @@
    ],
    "doc": "Campo \"Prazo (dias úteis)\" do passo Detalhes do assistente de gravação: a sugestão do campo vazio vem das faixas da tabela de preço da técnica escolhida."
   },
+  "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx": {
+   "path": "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx",
+   "lines": 124,
+   "exports": [
+    "function PrintAttributesCard"
+   ],
+   "doc": "PrintAttributesCard — marcas de gravação do produto (itens 12 e 13 do plano de padronização). Cada marca libera ou bloqueia técnicas do modelo da categoria: corpo cilíndrico → UV Digital 360° e Serigrafia UV cilíndrica preparado p/ sublimação → Sublimação parede simples → Decalque em vidro borossili …"
+  },
   "src/components/admin/products/sections/engraving/ProductionDaysInput.tsx": {
    "path": "src/components/admin/products/sections/engraving/ProductionDaysInput.tsx",
    "lines": 55,
@@ -486881,6 +486918,30 @@
     "staleTime: 10 * 60 * 1000,"
    ]
   },
+  "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts": {
+   "path": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+   "lines": 87,
+   "exports": [
+    "type Parede",
+    "interface ProductPrintAttributes",
+    "type ProductPrintAttributesPatch",
+    "const PRINT_ATTRIBUTES_DEFAULT",
+    "function useProductPrintAttributes"
+   ],
+   "errors": [
+    "Salve o produto antes de marcar a gravação."
+   ],
+   "enums": [
+    {
+     "name": "Parede",
+     "values": "a_confirmar | dupla | simples"
+    }
+   ],
+   "doc": "useProductPrintAttributes — marcas de gravação do produto (product_print_attributes). A produção marca \"corpo cilíndrico\", \"preparado para sublimação\" e \"parede simples/dupla\". Ao salvar, o gatilho trg_ppa_sync_tecnicas (migration 20261206233500) liga ou desliga no produto as técnicas do modelo da c …",
+   "hooks": [
+    "useProductPrintAttributes"
+   ]
+  },
   "src/components/admin/products/sections/engraving/__tests__/EngravingAreaCard.test.tsx": {
    "path": "src/components/admin/products/sections/engraving/__tests__/EngravingAreaCard.test.tsx",
    "lines": 88,
@@ -486922,6 +486983,18 @@
     "prazo inválido não grava nada",
     "editar o prazo de uma área salva envia só production_days",
     "RLS nega o update em silêncio (0 linhas, sem erro do Postgres): mostra erro, não sucesso"
+   ]
+  },
+  "src/components/admin/products/sections/engraving/__tests__/useProductPrintAttributes.test.tsx": {
+   "path": "src/components/admin/products/sections/engraving/__tests__/useProductPrintAttributes.test.tsx",
+   "lines": 84,
+   "is_test": true,
+   "doc": "Marcas de gravação: lê a linha do produto (ou o padrão) e grava com upsert por product_id.",
+   "tests": [
+    "useProductPrintAttributes",
+    "sem linha no banco, usa o padrão (parede a confirmar, marcas desligadas)",
+    "salvar uma marca mantém as outras e grava com origem ",
+    "sem produto salvo, não consulta e avisa ao tentar gravar"
    ]
   },
   "src/components/admin/products/video-gallery/VideoGrid.tsx": {
@@ -607354,10 +607427,34 @@
   }
  },
  "git": {
-  "sha": "9a94f9c58be45739bcf022298c932193a15e8b01",
+  "sha": "b7745047324a4f1959c97c18d52e7cf96b87cb7b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b774504",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "Tela das marcas de gravação no cadastro do produto: corpo cilíndrico, sublimação e parede — supersede #4534 (#4926)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/components/admin/products/ProductFormStepContent.tsx",
+     "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx",
+     "src/components/admin/products/sections/engraving/__tests__/useProductPrintAttributes.test.tsx",
+     "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+     "src/integrations/supabase/types.ts"
+    ]
+   },
+   {
+    "sha": "61ac910",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(vercel): aponta para a equipe Vercel promo-brindes-2027 (#4792)",
+    "files": [
+     ".vercel/project.json",
+     "scripts/probe-production-sitemap.py"
+    ]
+   },
    {
     "sha": "9a94f9c",
     "date": "2026-12-11",
@@ -607809,33 +607906,6 @@
      ".file-size-baseline.json",
      "src/components/layout/SidebarReorganized.tsx"
     ]
-   },
-   {
-    "sha": "5cf7fd1",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)",
-    "files": [
-     "scripts/check-sensitive-tables-rls.mjs",
-     "tests/scripts/check-sensitive-tables-rls.test.mjs"
-    ]
-   },
-   {
-    "sha": "db7c872",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(migrations): rollback faltante das 9 migrations da faxina de 2026-06-20 (E058) (#4857)",
-    "files": [
-     "supabase/rollbacks/20260620150000_rollback.sql",
-     "supabase/rollbacks/20260620160001_rollback.sql",
-     "supabase/rollbacks/20260620160500_rollback.sql",
-     "supabase/rollbacks/20260620170000_rollback.sql",
-     "supabase/rollbacks/20260620190000_rollback.sql",
-     "supabase/rollbacks/20260620190002_rollback.sql",
-     "supabase/rollbacks/20260620190500_rollback.sql",
-     "supabase/rollbacks/20260620191000_rollback.sql",
-     "supabase/rollbacks/20260620191500_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -607858,6 +607928,38 @@
    [
     "analise-prs/dossies/pr-4751.md",
     2
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    1
+   ],
+   [
+    "src/components/admin/products/ProductFormStepContent.tsx",
+    1
+   ],
+   [
+    "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx",
+    1
+   ],
+   [
+    "src/components/admin/products/sections/engraving/__tests__/useProductPrintAttributes.test.tsx",
+    1
+   ],
+   [
+    "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+    1
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    1
+   ],
+   [
+    ".vercel/project.json",
+    1
+   ],
+   [
+    "scripts/probe-production-sitemap.py",
+    1
    ],
    [
     "supabase/functions/_shared/cors.ts",
@@ -607885,38 +607987,6 @@
    ],
    [
     "supabase/migrations/20261210144000_policy_products_delete_documenta_drop.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261206175950_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261206185000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261210143000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261210144000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261206233000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261206233500_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261209010000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261209070000_rollback.sql",
     1
    ]
   ]

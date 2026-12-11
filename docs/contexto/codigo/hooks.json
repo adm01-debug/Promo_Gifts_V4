@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 672,
+ "total": 673,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -5106,6 +5106,28 @@
    "usado_por_arquivos": [
     "src/components/admin/products/sections/ProductEngravingSection.tsx",
     "src/components/admin/products/sections/engraving/NewAreaProductionDays.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
+   "hooks_exportados": [
+    "useProductPrintAttributes"
+   ],
+   "linhas": 87,
+   "dominio": "components/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx"
    ],
    "coberto_por_testes": 1
   },

@@ -6,7 +6,7 @@
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 80,
-  "lazy": 188
+  "lazy": 189
  },
  "urls": [
   {
@@ -3971,6 +3971,7 @@
     "useProductMeasures",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
+    "useProductPrintAttributes",
     "useProductRecommendations",
     "useProductSeoAI",
     "useProductSupplierSources",
@@ -4288,6 +4289,7 @@
     "useProductMeasures",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
+    "useProductPrintAttributes",
     "useProductRecommendations",
     "useProductSeoAI",
     "useProductSupplierSources",
@@ -4519,7 +4521,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 595
+   "arquivos_puxados": 597
   },
   {
    "protegida": true,
@@ -40212,6 +40214,7 @@
   "PriceFreshnessSettingsPage": "src/pages/admin/PriceFreshnessSettings.tsx",
   "PriceHistoryChart": "src/components/products/PriceHistoryChart.tsx",
   "PriceSimulatorPage": "src/pages/tools/PriceSimulatorPage.tsx",
+  "PrintAttributesCard": "src/components/admin/products/sections/engraving/PrintAttributesCard.tsx",
   "PrivacyPage": "src/pages/auth/PrivacyPage.tsx",
   "ProductClassificationSection": "src/components/admin/products/sections/ProductClassificationSection.tsx",
   "ProductDetail": "src/pages/products/ProductDetail.tsx",
