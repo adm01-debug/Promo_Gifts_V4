@@ -42,6 +42,7 @@ import {
   UserCheck,
   Database,
   CalendarHeart,
+  Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -271,6 +272,13 @@ const navGroups: NavGroup[] = [
         href: '/admin/vinculos-vendedor-crm',
         adminOnly: true,
         tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
+      },
+      {
+        icon: Percent,
+        label: 'Limites de Desconto',
+        href: '/admin/limites-desconto',
+        adminOnly: true,
+        tooltip: 'Defina o teto de desconto de cada vendedor e veja o impacto nas aprovações.',
       },
       {
         icon: Settings,
