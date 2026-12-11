@@ -226,6 +226,14 @@ describe('saveMockupToDb', () => {
     expect(uploadLogoToStorage).toHaveBeenCalledTimes(1);
     expect(captured.insert!.logo_url).toBe('https://storage/uploaded-logo.png');
     expect(captured.insert!.product_id).toBeNull();
+    // O retry sem vínculo não pode ser silencioso: avisa o vendedor e deixa o motivo no payload.
+    expect(toast.warning).toHaveBeenCalledWith(
+      'Mockup salvo sem vínculo com o produto',
+      expect.objectContaining({ description: expect.any(String) }),
+    );
+    const cfg = captured.insert!.area_config as Record<string, unknown>;
+    expect(cfg.product_link_warning).toEqual({ code: '23503', productId: 'ghost' });
+    expect(cfg.positionX).toBeDefined();
   });
 
   it('returns null (does not throw) when the insert fails', async () => {
