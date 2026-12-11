@@ -9,6 +9,7 @@ import {
   AdminConexoesPage,
   AdminConexoesStatusPage,
   AdminCrmSellerLinksPage,
+  AdminDatasComemorativasPage,
   AdminDescontinuadosPage,
   AdminDadosBackendPage,
   AdminDesignTokensPage,
@@ -98,6 +99,7 @@ export const adminRoutes = (
       <Route path="/admin/kit-templates" element={<KitTemplatesAdminPage />} />
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
+      <Route path="/admin/datas-comemorativas" element={<AdminDatasComemorativasPage />} />
       <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
 
