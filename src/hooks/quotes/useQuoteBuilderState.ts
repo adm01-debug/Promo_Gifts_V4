@@ -14,6 +14,7 @@ import {
   type QuoteItem,
 } from '@/hooks/quotes';
 import { useQuery } from '@tanstack/react-query';
+import { useQuoteBuilderCalcs } from '@/hooks/quotes/useQuoteBuilderCalcs';
 import { supabase } from '@/integrations/supabase/client';
 import type { ConflictInfo } from '@/hooks/quotes/useQuoteConcurrencyGuard';
 import { format } from 'date-fns';
@@ -21,7 +22,6 @@ import { toast } from 'sonner';
 import { blockIfDiscountBeyondApproval, exceedsThreshold } from './discount-approval-guard';
 import { blockIfStalePricesUnconfirmed } from './stale-price-guard';
 import { sanitizeError } from '@/lib/security/sanitize-error';
-import { formatCurrency as fmtCurrency } from '@/lib/format';
 import { validateQuoteForm, QUOTE_FIELD_LABELS } from '@/lib/validations';
 import { rascunhoRestauradoEValido } from '@/lib/quotes/quoteDraftRecovery';
 import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
@@ -569,22 +569,6 @@ export function useQuoteBuilderState() {
   }, [products]);
 
   // ── Calculations ──
-  const formatCurrency = useCallback((value: number) => {
-    return fmtCurrency(value);
-  }, []);
-
-  const calculateItemPersonalizationTotal = useCallback((item: QuoteItem) => {
-    return QuoteCalc.calculateItemPersonalizationTotal(item);
-  }, []);
-
-  const calculateItemTotal = useCallback((item: QuoteItem) => {
-    return QuoteCalc.calculateItemTotal({
-      quantity: item.quantity,
-      unitPrice: item.unit_price,
-      personalizations: item.personalizations,
-    });
-  }, []);
-
   const realSubtotal = useMemo(
     () =>
       QuoteCalc.calculateSubtotal(
@@ -613,26 +597,13 @@ export function useQuoteBuilderState() {
     return QuoteCalc.round2(baseTotal + shipping);
   }, [subtotal, discountAmount, shippingCost, shippingType]);
 
-  const realDiscountPercent = useMemo(
-    () => QuoteCalc.calculateRealDiscountPercent(realSubtotal, subtotal, discountAmount),
-    [realSubtotal, subtotal, discountAmount],
-  );
-
-  const currentMarginPercent = useMemo(
-    () =>
-      QuoteCalc.calculateRealMarginPercent(
-        items.map((item) => ({
-          quantity: item.quantity,
-          revenue: item.quantity * item.unit_price,
-          productCost: item.product_cost,
-          personalizationCost: item.personalization_cost,
-          packagingCost: item.selected_packaging_unit_cost
-            ? item.selected_packaging_unit_cost * item.quantity
-            : 0,
-        })),
-      ),
-    [items],
-  );
+  const {
+    formatCurrency,
+    calculateItemPersonalizationTotal,
+    calculateItemTotal,
+    realDiscountPercent,
+    currentMarginPercent,
+  } = useQuoteBuilderCalcs({ items, realSubtotal, subtotal, discountAmount });
 
   // BUG-032 FIX: Clamp amount-mode discount when markup decreases below discountValue.
   // FIX-E09: notify the user when the clamp actually fires so they're not surprised.

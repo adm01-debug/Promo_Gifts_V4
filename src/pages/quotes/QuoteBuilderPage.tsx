@@ -37,13 +37,14 @@ import {
   RotateCcw,
 } from 'lucide-react';
 // FIX-C01: startOfDay corrige Calendar disabled — hoje sempre era bloqueado
-import { format, addDays, startOfDay } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
 
 import { QuoteItemEditorSheet } from '@/components/quotes/QuoteItemEditorSheet';
 import { CompanyContactSelector } from '@/components/quotes/CompanyContactSelector';
 import { QuoteAutoSave, QuoteDraftRecovery } from '@/components/quotes/QuoteAutoSave';
 import { QuoteConcurrencyAlert } from '@/components/quotes/QuoteConcurrencyAlert';
 import { QuoteBuilderStepper } from '@/components/quotes/QuoteBuilderStepper';
+import { QuoteValidityDaysField } from '@/components/quotes/QuoteValidityDaysField';
 import { QuoteBuilderSummaryColumn } from '@/components/quotes/QuoteBuilderSummaryColumn';
 import { QuoteBuilderSkeleton } from '@/components/quotes/QuoteBuilderSkeleton';
 import { FreightPlanCard } from '@/components/freight-plan/FreightPlanCard';
@@ -358,31 +359,13 @@ export default function QuoteBuilderPage() {
                   <div id="quote-conditions-body" className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                       {/* Validade | Proposta */}
-                      <div className="space-y-1.5">
-                        <Label className="text-xs text-muted-foreground">
-                          <span className="mr-1">📅</span>Validade | Proposta
-                        </Label>
-                        <Select
-                          value={s.validityDays}
-                          onValueChange={(val) => {
-                            s.setValidityDays(val);
-                            s.setValidUntil(
-                              format(addDays(new Date(), parseInt(val, 10) || 1), 'yyyy-MM-dd'),
-                            );
-                          }}
-                        >
-                          <SelectTrigger className="h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none">
-                            <SelectValue placeholder="Selecione" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="1">1 dia</SelectItem>
-                            <SelectItem value="3">3 dias</SelectItem>
-                            <SelectItem value="7">7 dias</SelectItem>
-                            <SelectItem value="15">15 dias</SelectItem>
-                            <SelectItem value="30">30 dias</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <QuoteValidityDaysField
+                        value={s.validityDays}
+                        onChange={(dias, validUntil) => {
+                          s.setValidityDays(dias);
+                          s.setValidUntil(validUntil);
+                        }}
+                      />
 
                       {/* Forma | Pagamento */}
                       <div className="space-y-1.5">
