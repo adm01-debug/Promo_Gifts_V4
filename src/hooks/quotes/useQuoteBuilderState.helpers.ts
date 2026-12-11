@@ -5,7 +5,6 @@
  */
 import { useState, useMemo, useCallback, type MutableRefObject } from 'react';
 import Fuse from 'fuse.js';
-import { startOfDay } from 'date-fns';
 import { toast } from 'sonner';
 import { findKnownHex } from '@/hooks/products';
 import type { Quote, QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes';
@@ -26,18 +25,9 @@ import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFre
 import { parseStoredFreightPlan, type FreightPlan, type MixMode } from '@/lib/freight';
 import { defaultQuoteValidUntil } from '@/lib/quotes/validity';
 
-const VALIDITY_PRESETS = ['1', '3', '7', '15', '30'] as const;
+import { syncValidityDaysFromDate } from './useQuoteBuilderState.validity';
 
-export function syncValidityDaysFromDate(dateStr: string): string {
-  try {
-    const daysFromNow = Math.round(
-      (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),
-    );
-    return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? '';
-  } catch {
-    return '';
-  }
-}
+export { syncValidityDaysFromDate };
 
 export interface Product {
   id: string;

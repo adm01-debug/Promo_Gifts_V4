@@ -17,26 +17,11 @@ import {
 } from '@/hooks/quotes/quoteHelpers';
 import { sanitizeMessage } from '@/lib/security/sanitize-message';
 import { QUOTE_STATUS_CONFIG, isValidQuoteTransition } from '@/lib/quote-status-config';
-import { quoteStatusSchema, type QuoteStatus } from '@/types/quote';
-import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+import { type QuoteStatus } from '@/types/quote';
 import { logInvalidStatusTransition } from '@/lib/telemetry/quoteStatusTelemetry';
 import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
+import { sanitizeQuoteStatus } from './quoteService.status';
 
-const quoteStatusLogger = createClientLogger('quotes_service');
-
-/**
- * Sanitiza o `status` vindo do banco: se for um valor desconhecido pelo FE,
- * loga warn estruturado e faz fallback p/ 'pending' — nunca derruba a UI.
- */
-function sanitizeQuoteStatus(row: { id?: string; status?: unknown }): QuoteStatus {
-  const parsed = quoteStatusSchema.safeParse(row.status);
-  if (parsed.success) return parsed.data;
-  quoteStatusLogger.warn('quote_status_unknown', {
-    quote_id: row.id ?? null,
-    status: String(row.status),
-  });
-  return 'pending';
-}
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
 
 import { logger } from '@/lib/logger';

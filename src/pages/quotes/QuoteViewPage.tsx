@@ -8,7 +8,6 @@ import {
   Copy,
   CreditCard,
   Edit2,
-  Eye,
   History,
   Loader2,
   MoreHorizontal,
@@ -29,7 +28,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import {
   DropdownMenu,
@@ -65,23 +63,15 @@ import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
 import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
-import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
+import { statusConfig } from '@/pages/quotes/quote-view/quoteStatusBadge';
+import { QuotePdfPreviewTrigger } from '@/pages/quotes/quote-view/QuotePdfPreviewTrigger';
+import { QuoteViewLoadingState } from '@/pages/quotes/quote-view/QuoteViewLoadingState';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
 import { useFreightPlanView } from '@/pages/quotes/quote-view/useFreightPlanView';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
-
-const statusConfig = Object.fromEntries(
-  Object.entries(QUOTE_STATUS_CONFIG).map(([k, v]) => [
-    k,
-    { label: v.label, variant: v.badgeVariant },
-  ]),
-) as Record<
-  string,
-  { label: string; variant: 'default' | 'destructive' | 'outline' | 'secondary' }
->;
 
 export default function QuoteViewPage() {
   const { id } = useParams<{ id: string }>();
@@ -134,14 +124,7 @@ export default function QuoteViewPage() {
     }
   }, [id, quote?.status, getApprovalStatus]);
 
-  if (isLoadingQuote) {
-    return (
-      <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-[600px] w-full" />
-      </div>
-    );
-  }
+  if (isLoadingQuote) return <QuoteViewLoadingState />;
 
   if (!quote) {
     return (
@@ -224,17 +207,7 @@ export default function QuoteViewPage() {
                 proposalData={proposalData}
                 quoteNumber={quote.quote_number}
                 quoteStatus={quote.status}
-                trigger={
-                  <Button
-                    variant="outline"
-                    data-testid="pdf-preview-trigger"
-                    aria-label="Abrir preview da proposta para exportar PDF"
-                    className="group relative h-6 min-w-[78px] animate-[preview-breath_6s_ease-in-out_infinite] justify-center gap-1.5 overflow-hidden rounded-full border-primary/40 px-2.5 text-[11px] shadow-[0_0_6px_hsl(var(--primary)/0.2)] transition-all duration-500 before:absolute before:inset-0 before:translate-x-[-120%] before:rounded-full before:bg-[linear-gradient(110deg,transparent_30%,hsl(var(--primary)/0.35)_50%,transparent_70%)] before:transition-transform before:duration-700 before:ease-out after:absolute after:inset-0 after:animate-[preview-breath-border_6s_ease-in-out_infinite] after:rounded-full after:border after:border-primary/25 hover:animate-none hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_14px_hsl(var(--primary)/0.5)] hover:before:translate-x-[120%] hover:after:animate-none hover:after:border-primary/0 focus-visible:animate-none focus-visible:shadow-[0_0_14px_hsl(var(--primary)/0.5)] focus-visible:after:animate-none motion-reduce:animate-none after:motion-reduce:animate-none"
-                  >
-                    <Eye className="relative z-10 h-3 w-3 text-primary transition-transform duration-300 group-hover:scale-125 group-hover:drop-shadow-[0_0_4px_hsl(var(--primary))]" />
-                    <span className="relative z-10 tracking-wide">Preview</span>
-                  </Button>
-                }
+                trigger={<QuotePdfPreviewTrigger />}
               />
             )}
 
