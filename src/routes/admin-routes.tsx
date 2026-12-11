@@ -4,6 +4,7 @@ import { DevRoute } from '@/components/layout/DevRoute';
 import { DeprecatedRoute } from '@/components/layout/DeprecatedRoute';
 import {
   AdminAiUsagePage,
+  AdminAlertasPage,
   AdminClientPerformancePage,
   AdminCadastrosPage,
   AdminConexoesPage,
@@ -80,6 +81,7 @@ export const adminRoutes = (
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/produtos-sem-foto" element={<AdminProdutosSemFotoPage />} />
+      <Route path="/admin/alertas" element={<AdminAlertasPage />} />
       <Route path="/admin/descontinuados" element={<AdminDescontinuadosPage />} />
       <Route
         path="/admin/experiencia-usuario"

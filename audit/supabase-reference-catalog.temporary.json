@@ -655,6 +655,14 @@
       "occurrences": 1,
       "stage": 108,
       "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_system_alerts_list",
+      "file": "src/hooks/admin/useSystemAlerts.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC criada pela migration supabase/migrations/20261206150000_fn_system_alerts_list.sql (SECURITY DEFINER, search_path fixo, REVOKE ALL de PUBLIC e de anon, GRANT EXECUTE para authenticated, trava public.is_admin_or_above no corpo) para a tela /admin/alertas. SECURITY DEFINER porque public.v_system_alerts tem SELECT so para postgres/service_role e le o schema cron, onde authenticated nao tem USAGE. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [

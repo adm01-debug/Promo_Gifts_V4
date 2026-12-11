@@ -526,6 +526,10 @@
     {
       "fn": "public.fn_remove_orphan_color_links(p_product_id uuid, p_old_color_id uuid)",
       "reason": "2026-12-10 (migration 20261209190000, F4a): remove vínculos cor-produto órfãos quando uma cor deixa de existir, devolvendo jsonb com o que foi limpo. SECURITY DEFINER para escrever em product_color_links sob as policies do cadastro; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_system_alerts_list()",
+      "reason": "2026-12-09: SECURITY DEFINER necessaria para a tela /admin/alertas ler public.v_system_alerts, que tem SELECT so para postgres/service_role e le o schema cron (authenticated sem USAGE). Gate de papel interno public.is_admin_or_above(auth.uid()) e search_path fixo; devolve so os alertas agregados da view; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261206150000."
     }
   ]
 }
