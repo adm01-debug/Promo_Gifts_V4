@@ -198,6 +198,7 @@
     "v_kill_switch_hits_summary",
     "v_kit_component_complete",
     "v_pipeline_progress",
+    "v_product_compositions_public",
     "v_products_public",
     "v_smoke_tests_latest_run",
     "v_smoke_tests_trend",
