@@ -57,7 +57,7 @@ import { AddToCollectionModal } from '@/components/collections/AddToCollectionMo
 import { ProductQuickView } from './ProductQuickView';
 import { SharePreviewDialog } from './share/SharePreviewDialog';
 import { VariantPickerDialog, type VariantActionMode } from './VariantPickerDialog';
-import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoritesStore, type FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import { useProductSelectionStore } from '@/stores/useProductSelectionStore';
 import { useSellerCartContext } from '@/contexts/SellerCartContext';
@@ -79,6 +79,8 @@ interface ProductListItemProps {
   onFavorite?: (product: Product) => void;
   isFavorited?: boolean;
   onToggleFavorite?: (productId: string) => void;
+  /** FIX B-4: favoritar com variante pelo item de lista — ver ProductCardProps.onFavoriteAdd */
+  onFavoriteAdd?: (product: Product, variant?: FavoriteVariantInfo) => void;
   isInCompare?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
   onToggleCompare?: (productId: string) => { added: boolean; isFull: boolean } | void;
@@ -101,6 +103,7 @@ export const ProductListItem = memo(
     onShare,
     isFavorited = false,
     onToggleFavorite,
+    onFavoriteAdd,
     isInCompare = false,
     onToggleCompare,
     canAddToCompare = true,
@@ -241,7 +244,11 @@ export const ProductListItem = memo(
           : undefined;
 
         if (variantPickerMode === 'favorite') {
-          favAddFavorite(product.id, variantInfo);
+          if (onFavoriteAdd) {
+            onFavoriteAdd(product, variantInfo);
+          } else {
+            favAddFavorite(product.id, variantInfo);
+          }
           toast.success(
             `"${product.name}" favoritado${variant?.color_name ? ` — ${variant.color_name}` : ''}`,
           );
@@ -280,7 +287,7 @@ export const ProductListItem = memo(
           setShareDialogOpen(true);
         }
       },
-      [variantPickerMode, product, favAddFavorite, compAddToCompare, carts],
+      [variantPickerMode, product, favAddFavorite, onFavoriteAdd, compAddToCompare, carts],
     );
 
     const getStockColor = (status: string) => {

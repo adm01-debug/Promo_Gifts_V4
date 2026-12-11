@@ -8,6 +8,7 @@ import { ProductListItem } from './ProductListItem';
 import { ProductCardSkeleton } from '@/components/loading/ModernSkeletons';
 import { InlineFilterBar } from '@/components/filters/StickyFilterBar';
 import type { Product } from '@/hooks/products';
+import type { FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import type { ActiveColorFilter } from '@/utils/color-image-resolver';
 import { useProductsColorsBatch } from '@/hooks/products/useProductsColorsBatch';
 import { useStockVelocityPrefetch } from '@/hooks/intelligence';
@@ -21,6 +22,8 @@ interface VirtualizedProductGridProps {
   onProductClick?: (productId: string, colorName?: string) => void;
   isFavorited?: (productId: string) => boolean;
   onToggleFavorite?: (productId: string) => void;
+  /** FIX B-4: favoritar com variante pelo card — ver ProductCardProps.onFavoriteAdd */
+  onFavoriteAdd?: (product: Product, variant?: FavoriteVariantInfo) => void;
   isInCompare?: (productId: string) => boolean;
   onToggleCompare?: (productId: string) => { added: boolean; isFull: boolean };
   canAddToCompare?: boolean;
@@ -62,6 +65,7 @@ function VirtualizedProductGridInner({
   onProductClick,
   isFavorited,
   onToggleFavorite,
+  onFavoriteAdd,
   isInCompare,
   onToggleCompare,
   canAddToCompare = true,
@@ -415,6 +419,7 @@ function VirtualizedProductGridInner({
                       onClick={() => onProductClick?.(product.id)}
                       isFavorited={isFavorited?.(product.id)}
                       onToggleFavorite={onToggleFavorite}
+                      onFavoriteAdd={onFavoriteAdd}
                       isInCompare={isInCompare?.(product.id)}
                       onToggleCompare={onToggleCompare}
                       canAddToCompare={canAddToCompare}
@@ -470,6 +475,7 @@ function VirtualizedProductGridInner({
                         }
                         isFavorited={isFavorited?.(product.id)}
                         onToggleFavorite={onToggleFavorite}
+                        onFavoriteAdd={onFavoriteAdd}
                         isInCompare={isInCompare?.(product.id)}
                         onToggleCompare={onToggleCompare}
                         canAddToCompare={canAddToCompare}

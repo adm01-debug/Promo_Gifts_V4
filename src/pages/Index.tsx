@@ -158,6 +158,7 @@ export default function Index() {
           handleViewProduct={catalog.handleViewProduct}
           handleShareProduct={catalog.handleShareProduct}
           handleFavoriteProduct={catalog.handleFavoriteProduct}
+          handleFavoriteAdd={catalog.handleFavoriteAdd}
           isFavorite={catalog.isFavorite}
           toggleFavorite={catalog.toggleFavorite}
           isInCompare={catalog.isInCompare}

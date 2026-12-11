@@ -26,7 +26,7 @@ import {
 import { useProductsContext } from '@/contexts/ProductsContext';
 import { useDebounce } from '@/hooks/common/useDebounce';
 import { useSearch } from '@/hooks/common/useSearch';
-import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoritesStore, type FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import { useFavoriteQuickAdd } from '@/hooks/favorites';
 import { useFavoritePicker } from '@/hooks/favorites/useFavoritePicker';
 import { useComparisonStore } from '@/stores/useComparisonStore';
@@ -749,6 +749,21 @@ export function useCatalogState() {
     [favQuickAdd, favoritePicker],
   );
 
+  // FIX B-4 (auditoria 2026-11-28): favoritar com variante (cor/tamanho) pelo card do
+  // catálogo gravava só no navegador (useFavoritesStore local), mesmo autenticado.
+  // ProductCard/ProductListItem chamam esta função quando o usuário confirma uma
+  // variante no picker interno do card, delegando ao mesmo fluxo server-synced
+  // já usado pelo botão simples de favoritar (useFavoriteQuickAdd).
+  const handleFavoriteAdd = useCallback(
+    (product: Product, variant?: FavoriteVariantInfo) => {
+      const result = favQuickAdd.handleFavoriteClick(product, { variant });
+      if (!result.resolved && result.reason === 'picker-needed') {
+        favoritePicker.open(product);
+      }
+    },
+    [favQuickAdd, favoritePicker],
+  );
+
   // BUG-KBD-01 FIX: handleFavoriteProduct estava nas deps do keyboard useEffect.
   // Como depende de favQuickAdd/toggleFavorite/toast, era recriada com frequencia,
   // causando re-registro desnecessario do listener a cada render do catalogo.
@@ -831,6 +846,7 @@ export function useCatalogState() {
     handleViewProduct,
     handleShareProduct,
     handleFavoriteProduct,
+    handleFavoriteAdd,
     favoritePicker,
     handleSearch,
     isFavorite,
