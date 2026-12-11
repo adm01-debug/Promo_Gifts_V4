@@ -32,10 +32,11 @@ describe('contract: isolamento de dados demonstrativos', () => {
     expect(isDemoMode()).toBe(false);
   });
 
-  it('mantém o fallback de ProductMatch limitado ao build de desenvolvimento', () => {
-    expect(productMatchPage).toContain('import.meta.env.DEV ? MOCK_MATCH_PRODUCTS : []');
-    expect(productMatchPage).not.toContain(
-      'dbProducts.length > 0 ? dbProducts : MOCK_MATCH_PRODUCTS',
-    );
+  // O fallback de mock saiu junto com src/data/mock-match-products.ts (commit d2c7b80d2c,
+  // PR #5003 — "remove artefatos mortos"). A página passou a ler só o banco, então o
+  // contrato agora é a ausência do mock, não o seu confinamento a DEV.
+  it('mantém ProductMatch sem dados fictícios', () => {
+    expect(productMatchPage).not.toContain('MOCK_MATCH_PRODUCTS');
+    expect(productMatchPage).toContain('const browseProducts = dbProducts');
   });
 });
