@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { McpKeysList } from '@/components/admin/security/keys/McpKeysList';
 import { McpAuditFeed } from '@/components/admin/security/keys/audit/McpAuditFeed';
 import { StepUpAttemptsPanel } from '@/components/admin/security/keys/audit/StepUpAttemptsPanel';
+import { StepUpVerificationsPanel } from '@/components/admin/security/keys/audit/StepUpVerificationsPanel';
 import { AutoRevocationsPanel } from '@/components/admin/security/keys/audit/AutoRevocationsPanel';
 import { FullOpDiagnosticsPanel } from '@/components/admin/security/keys/diagnostics/FullOpDiagnosticsPanel';
 import { RlsAuditPanel } from '@/components/admin/security/RlsAuditPanel';
@@ -61,8 +62,9 @@ export default function AdminSegurancaChavesPage() {
           <TabsContent value="audit" className="m-0">
             <McpAuditFeed />
           </TabsContent>
-          <TabsContent value="stepup" className="m-0">
+          <TabsContent value="stepup" className="m-0 space-y-4">
             <StepUpAttemptsPanel />
+            <StepUpVerificationsPanel />
           </TabsContent>
           <TabsContent value="auto-revoke" className="m-0">
             <AutoRevocationsPanel />

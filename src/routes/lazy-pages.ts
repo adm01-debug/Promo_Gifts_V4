@@ -43,9 +43,14 @@ export const FavoritesPage = lazyWithRetry(() => import('@/pages/products/Favori
 export const SellerCartsPage = lazyWithRetry(() => import('@/pages/products/SellerCartsPage'));
 export const CartsListPage = lazyWithRetry(() => import('@/pages/products/CartsListPage'));
 export const ComparePage = lazyWithRetry(() => import('@/pages/products/ComparePage'));
-export const CollectionsPage = lazyWithRetry(() => import('@/pages/collections/CollectionsPage'));
+export const CollectionsPage = lazyWithRetry(
+  () => import('@/pages/collections/CollectionsHubPage'),
+);
 export const CollectionDetailPage = lazyWithRetry(
   () => import('@/pages/collections/CollectionDetailPage'),
+);
+export const B2bCollectionDetailPage = lazyWithRetry(
+  () => import('@/pages/collections/B2bCollectionDetailPage'),
 );
 
 // ─────────────────────────────────────────────────────────────────
@@ -119,6 +124,9 @@ export const AdminAiUsagePage = lazyWithRetry(() => import('@/pages/admin/AdminA
 export const AdminEmbalagensPage = lazyWithRetry(() => import('@/pages/admin/AdminEmbalagensPage'));
 export const AdminEmbalagensFerramentasPage = lazyWithRetry(
   () => import('@/pages/admin/AdminEmbalagensFerramentasPage'),
+);
+export const AdminDatasComemorativasPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminDatasComemorativasPage'),
 );
 export const KitTemplatesAdminPage = lazyWithRetry(
   () => import('@/pages/admin/KitTemplatesAdminPage'),

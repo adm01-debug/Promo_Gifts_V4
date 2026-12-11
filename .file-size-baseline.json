@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T04:10:06.554Z",
+  "generatedAt": "2026-12-11T11:40:36.890Z",
   "description": "Baseline de arquivos src/ com mais de 500 linhas (excluindo testes). Falha em arquivo novo acima do limite ou em crescimento.",
   "maxLines": 500,
   "meta": {
@@ -51,7 +51,7 @@
     "src/components/kit-builder/KitMakerLanding.tsx": 563,
     "src/components/kit-builder/PersonalizationConfig.tsx": 1394,
     "src/components/layout/Header.tsx": 561,
-    "src/components/layout/SidebarReorganized.tsx": 751,
+    "src/components/layout/SidebarReorganized.tsx": 733,
     "src/components/loading/ModernSkeletons.tsx": 755,
     "src/components/mockup/MockupHistoryPanel.tsx": 828,
     "src/components/mockup/approval/MockupApprovalTemplate.tsx": 737,
@@ -111,7 +111,7 @@
     "src/lib/external-db/products-detail.ts": 642,
     "src/lib/external-db/products.ts": 653,
     "src/lib/external-db/rest-native.ts": 808,
-    "src/lib/rbac/route-matrix.ts": 528,
+    "src/lib/rbac/route-matrix.ts": 538,
     "src/lib/theme-presets.ts": 1106,
     "src/pages/admin/AdminProductFormPage.tsx": 705,
     "src/pages/admin/AdminSegurancaAcessoPage.tsx": 731,

@@ -434,6 +434,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'checks estruturais apurados no banco; expõe summary_error quando o resumo falha.',
   },
   {
+    path: '/admin/datas-comemorativas',
+    label: 'Datas comemorativas (curadoria)',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above (policies cdc_admin_* e cde_admin_*)',
+    category: 'catalog',
+    notes: 'edita commemorative_date_colors e commemorative_date_exclusions; SELECT público.',
+  },
+  {
     path: '/admin/workflows',
     label: 'Workflows IA',
     guard: 'DevRoute',

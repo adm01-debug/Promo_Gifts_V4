@@ -60,6 +60,8 @@ import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
 import { ProductIntelligence } from '@/components/products/ProductIntelligence';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
+import { ProductCatalogInfoBlock } from '@/components/products/ProductCatalogInfoBlock';
+import { buildProductJsonLd } from '@/pages/products/product-detail/buildProductJsonLd';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -126,52 +128,7 @@ export default function ProductDetail() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const jsonLd = useMemo(() => {
-    if (!product) return null;
-    const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
-
-    // Ensure images are absolute URLs
-    const absoluteImages = (product.images || [])
-      .filter(Boolean)
-      .map((img) =>
-        img.startsWith('http') ? img : `${origin}${img.startsWith('/') ? '' : '/'}${img}`,
-      );
-
-    return {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: product.name,
-      description: product.description || `${product.name} - Brinde Promocional`,
-      sku: product.sku,
-      mpn: product.sku,
-      image: absoluteImages,
-      url: currentUrl,
-      brand: {
-        '@type': 'Brand',
-        name: product.supplier?.name || product.brand || 'Promo Gifts',
-      },
-      offers: {
-        '@type': 'Offer',
-        price: product.price ?? 0,
-        priceCurrency: 'BRL',
-        priceValidUntil: nextYear.toISOString().split('T')[0],
-        itemCondition: 'https://schema.org/NewCondition',
-        availability:
-          product.stockStatus === 'in-stock'
-            ? 'https://schema.org/InStock'
-            : product.stockStatus === 'out-of-stock'
-              ? 'https://schema.org/OutOfStock'
-              : 'https://schema.org/LimitedAvailability',
-        seller: { '@type': 'Organization', name: 'Promo Gifts' },
-        url: currentUrl,
-      },
-      category: product.category?.name,
-      material: product.materials?.join(', '),
-    };
-  }, [product]);
+  const jsonLd = useMemo(() => (product ? buildProductJsonLd(product) : null), [product]);
 
   useEffect(() => {
     if (product) {
@@ -378,6 +335,12 @@ export default function ProductDetail() {
             categoryName={product.category?.name}
           />
         </Suspense>
+
+        <ProductCatalogInfoBlock
+          productId={product.id}
+          categoryId={product.category_id}
+          categoryName={product.category?.name}
+        />
 
         <div className="border-t border-border/60 pt-6 xl:pt-8">
           <Suspense

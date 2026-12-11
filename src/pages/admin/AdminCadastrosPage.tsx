@@ -4,6 +4,7 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Boxes,
+  SlidersHorizontal,
   Building2,
   Package,
   Palette,
@@ -39,6 +40,10 @@ const EngravingRegistrationContent = lazyWithRetry(() =>
 
 const BadgesManager = lazyWithRetry(() =>
   import('@/components/admin/badges-manager').then((m) => ({ default: m.BadgesManager })),
+);
+
+const AttributesManager = lazyWithRetry(() =>
+  import('@/components/admin/attributes-manager').then((m) => ({ default: m.AttributesManager })),
 );
 
 const ProductVisualSearchPanel = lazyWithRetry(() =>
@@ -93,6 +98,7 @@ const VALID_TABS = [
   'personalizacao',
   'badges',
   'eco-materiais',
+  'atributos',
 ] as const;
 
 export default function AdminCadastrosPage() {
@@ -170,6 +176,10 @@ export default function AdminCadastrosPage() {
               <Leaf className="h-4 w-4" />
               Materiais ecológicos
             </TabsTrigger>
+            <TabsTrigger value="atributos" className="gap-2">
+              <SlidersHorizontal className="h-4 w-4" />
+              Atributos
+            </TabsTrigger>
             <TabsTrigger value="qualidade" className="gap-2">
               <ClipboardCheck className="h-4 w-4" />
               Qualidade
@@ -244,6 +254,11 @@ export default function AdminCadastrosPage() {
           <TabsContent value="eco-materiais">
             <Suspense fallback={<TabFallback />}>
               <EcoMaterialsManager />
+            </Suspense>
+          </TabsContent>
+          <TabsContent value="atributos">
+            <Suspense fallback={<TabFallback />}>
+              <AttributesManager />
             </Suspense>
           </TabsContent>
 

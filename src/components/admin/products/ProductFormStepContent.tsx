@@ -33,6 +33,11 @@ const ProductClassificationSection = lazyWithRetry(
 );
 const ProductMediaSection = lazyWithRetry(() => import('./sections/ProductMediaSection'));
 const ProductEngravingSection = lazyWithRetry(() => import('./sections/ProductEngravingSection'));
+const PrintAttributesCard = lazyWithRetry(() =>
+  import('./sections/engraving/PrintAttributesCard').then((m) => ({
+    default: m.PrintAttributesCard,
+  })),
+);
 const ProductKitComponentsSection = lazyWithRetry(() =>
   import('../products/kit-components/ProductKitComponentsSection').then((m) => ({
     default: m.ProductKitComponentsSection,
@@ -203,6 +208,7 @@ export function ProductFormStepContent({
       return (
         <Suspense fallback={<SectionSkeleton />}>
           {/* BUG-03: pass engravingFlushRef so AdminProductFormPage can flush local areas after creation */}
+          {isEdit && <PrintAttributesCard productId={productId} />}
           <ProductEngravingSection
             productId={productId}
             isEdit={isEdit}
