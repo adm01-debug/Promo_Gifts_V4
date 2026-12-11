@@ -17,13 +17,7 @@
     },
     {
       "table": "quotes",
-      "reason": "Orcamento com preco negociado por vendedor. Policies de isolamento em tests/p0/rls-data-integrity.test.ts:70.",
-      "anon_token_select_policies": [
-        {
-          "policy": "Public can view quotes with valid token",
-          "why": "Aprovacao publica de orcamento pelo cliente final sem login: a policy (20250103110000) so libera a linha quando o token do orcamento e valido, e a UI publica le exclusivamente por esse caminho. Restringir a authenticated quebraria o link de aprovacao enviado por e-mail/e WhatsApp."
-        }
-      ],
+      "reason": "Orcamento com preco negociado por vendedor. Policies de isolamento em tests/p0/rls-data-integrity.test.ts:70. Ate 11/12/2026 havia aqui uma declaracao de leitura anonima por token ('Public can view quotes with valid token'), mas essa policy NAO existe no banco canonico (pg_policies de public.quotes so tem quotes_select_scope, TO authenticated) e nenhum consumidor anonimo le quotes em src/ ou supabase/functions/. A 20261211140000 remove o estado fantasma da reducao por arquivo; leitura anonima de orcamento fica fechada.",
       "anon_write_policies": []
     },
     {
