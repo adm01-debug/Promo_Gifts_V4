@@ -5,7 +5,6 @@ import { formatKitLinePrice, hasKnownKitPrice } from '@/lib/kit-builder/pricing-
  */
 
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Search,
   Package,
@@ -48,6 +47,7 @@ import {
   calculateTotalItemsVolume,
   getKitItemLineId,
 } from '@/lib/kit-builder';
+import { openCommercialInquiry } from '@/lib/kit-builder/commercial-inquiry';
 import { BoxComparisonDialog } from './BoxComparisonDialog';
 import type { BoxSelectorProps, BoxSortMode, BoxViewMode } from './BoxSelector.types';
 export type { BoxSelectorProps, BoxSortMode, BoxViewMode } from './BoxSelector.types';
@@ -59,6 +59,7 @@ export function BoxSelector({
   allBoxes,
   selectedBox,
   kitItems = [],
+  kitName,
   isLoading,
   filters,
   onFiltersChange,
@@ -69,7 +70,6 @@ export function BoxSelector({
   onEditItems,
   onOpenGuide,
 }: BoxSelectorProps) {
-  const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [focusedBoxId, setFocusedBoxId] = useState<string | null>(null);
@@ -521,7 +521,7 @@ export function BoxSelector({
             variant="outline"
             size="sm"
             className="flex-shrink-0"
-            onClick={() => navigate('/orcamentos')}
+            onClick={() => openCommercialInquiry(kitName, kitItems, recommendations.length === 0)}
           >
             Falar com o comercial
           </Button>
