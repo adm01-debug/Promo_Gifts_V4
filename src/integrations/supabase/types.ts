@@ -61339,6 +61339,10 @@ export type Database = {
           value: number
         }[]
       }
+      fn_frontend_telemetry_overview: {
+        Args: { p_days?: number }
+        Returns: Json
+      }
       fn_product_market_intelligence: {
         Args: { p_days?: number; p_product_id: string }
         Returns: Json
