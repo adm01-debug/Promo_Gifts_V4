@@ -266,12 +266,21 @@ export function useKitBuilderQuote() {
               )
             : [],
           personalization_cost: personRef.box.enabled
-            ? roundMoney(
-                personRef.box.pricedQuantity === kitQuantity &&
-                  Number.isFinite(personRef.box.totalPrice)
-                  ? (personRef.box.totalPrice ?? 0)
-                  : (personRef.box.estimatedPrice ?? 0) * kitQuantity,
-              )
+            ? (() => {
+                if (
+                  typeof personRef.box.estimatedPrice !== 'number' ||
+                  !Number.isFinite(personRef.box.estimatedPrice) ||
+                  personRef.box.estimatedPrice < 0
+                ) {
+                  throw new Error('Preço de personalização da caixa indisponível para criação do orçamento');
+                }
+                return roundMoney(
+                  personRef.box.pricedQuantity === kitQuantity &&
+                    Number.isFinite(personRef.box.totalPrice)
+                    ? (personRef.box.totalPrice ?? 0)
+                    : personRef.box.estimatedPrice * kitQuantity,
+                );
+              })()
             : 0,
           personalizations: personRef.box.enabled
             ? [toPersonalizationPayload(personRef.box, kitQuantity)]
