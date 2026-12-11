@@ -6,6 +6,7 @@ import {
 import { AdminSeoCatalogoPage } from './lazy-pages';
 import { RupturePurchasePlanPage } from './lazy-pages';
 import { AdminNovidadesPipelinePage } from './lazy-pages';
+import { AdminPromessasFornecedorPage } from './lazy-pages';
   AdminAiUsagePage,
   AdminAlertasPage,
   AdminClientPerformancePage,
@@ -172,6 +173,8 @@ export const adminRoutes = (
       <Route path="/admin/plano-compra-ruptura" element={<RupturePurchasePlanPage />} />
 
       <Route path="/admin/novidades-pipeline" element={<AdminNovidadesPipelinePage />} />
+
+      <Route path="/admin/promessas-fornecedor" element={<AdminPromessasFornecedorPage />} />
 
     </Route>
   </>
