@@ -486,6 +486,46 @@
     {
       "fn": "public.fn_category_print_template_category(p_category_id uuid)",
       "reason": "2026-12-09 (migration 20261205190000, #4469): SECURITY DEFINER necessária porque é chamada por fn_apply_print_profiles (também DEFINER) e só lê categories, category_print_areas e category_area_techniques (SELECT já liberado a authenticated pelas policies cpa_select_auth/cat_select_auth); devolve apenas o id da categoria com modelo de gravação ativo (sobe até 10 níveis, sem dado sensível, sem escrita); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_admin_list_publication_holds(p_only_open boolean, p_limit integer)",
+      "reason": "2026-12-10 (migration 20261209070000): portão de publicação de produto novo — lista para o admin os produtos que ainda faltam imagem ou preço. SECURITY DEFINER com guarda is_admin_or_above e devolve só agregado (sem dado de cliente); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon, liberado a authenticated/service_role."
+    },
+    {
+      "fn": "public.fn_apply_kit_print_library(p_kit_component_id uuid)",
+      "reason": "2026-12-10 (migration 20261206185000): aplica a biblioteca de gravação de kit na peça — liga/desliga techniques de category_print_areas e category_area_techniques do próprio kit. SECURITY DEFINER necessário para escrever nas tabelas de técnica que o cliente só lê; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_archive_deleted_product_row()",
+      "reason": "2026-12-10 (migration 20261209120000): gatilho AFTER DELETE por linha que copia o produto apagado para product_archive. RETURNS trigger, portanto não é chamável diretamente pelo PostgREST; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC."
+    },
+    {
+      "fn": "public.fn_category_template_for_product(p_product_id uuid, p_model_category uuid)",
+      "reason": "2026-12-10 (migration 20261206233000): resolve o modelo de gravação da categoria para um produto (tabela de preço + locais) — LANGUAGE sql STABLE, apenas leitura. SECURITY DEFINER necessário porque é chamada por fn_apply_print_profiles (também DEFINER); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_definir_categoria_produto(p_product_id uuid, p_category_id uuid)",
+      "reason": "2026-12-10 (migration 20261208220000): define a categoria de um produto a partir da tela de cadastro, com guarda de permissão interna. SECURITY DEFINER necessário porque a escrita passa por products/categories com policies restritas; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC e liberado só a authenticated."
+    },
+    {
+      "fn": "public.fn_image_pipeline_freshness(p_days integer)",
+      "reason": "2026-12-10 (migration 20261209100000): devolve frescor do pipeline de imagens (última imagem nova, pendências, quarentena) para o watchdog/cron. SECURITY DEFINER para ler product_images e a fila sem depender de RLS de cliente; só agregado; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_kit_component_library_techniques(p_kit_component_id uuid)",
+      "reason": "2026-12-10 (migration 20261206185000): lê as técnicas de gravação da biblioteca de uma peça de kit — LANGUAGE sql STABLE, apenas leitura de tabela_preco_gravacao_oficial e category_area_techniques; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_product_body_material(p_product_id uuid)",
+      "reason": "2026-12-10 (migration 20261206233000): resolve o material do corpo do produto (type_slug/group_slug) — LANGUAGE sql STABLE, apenas leitura de products/materials; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_product_print_attributes_sync(p_product_id uuid)",
+      "reason": "2026-12-10 (migration 20261206233500): sincroniza os atributos de gravação do produto (reaplica técnicas e marcas) e é chamada pelo gatilho trg_product_print_attributes_sync. SECURITY DEFINER necessário para manter as tabelas de técnica consistentes; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_remove_orphan_color_links(p_product_id uuid, p_old_color_id uuid)",
+      "reason": "2026-12-10 (migration 20261209190000, F4a): remove vínculos cor-produto órfãos quando uma cor deixa de existir, devolvendo jsonb com o que foi limpo. SECURITY DEFINER para escrever em product_color_links sob as policies do cadastro; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
     }
   ]
 }
