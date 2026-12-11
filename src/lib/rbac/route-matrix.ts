@@ -422,6 +422,8 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'recorte por tipo de embalagem, recalculo de compatibilidades (RPC admin) e preco de fornecedor por embalagem.',
+  },
+  {
     path: '/admin/saude-banco',
     label: 'Saúde do banco',
     guard: 'DevRoute',

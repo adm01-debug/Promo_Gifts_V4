@@ -461,6 +461,8 @@ const navGroups: NavGroup[] = [
         adminOnly: true,
         tooltip:
           'Veja por qual critério a vitrine é reordenada e abra o catálogo do jeito que vende.',
+      },
+      {
         icon: Activity,
         label: 'Saúde do banco',
         href: '/admin/saude-banco',

@@ -13,6 +13,7 @@ vi.mock('@/components/admin/packaging/PackagingLinkDialog', () => ({
     produto ? createElement('div', { 'data-testid': 'dialogo-vinculo' }, produto.sku) : null,
 }));
 vi.mock('@/hooks/products/usePackagingCoverage', () => ({
+  usePackagingHealth: () => ({ data: null, isLoading: false, isError: false, error: null }),
   usePackagingCoverage: () => ({
     isLoading: false,
     isError: false,
