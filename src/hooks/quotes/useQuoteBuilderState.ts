@@ -48,6 +48,7 @@ import {
   syncValidityDaysFromDate,
   loadQuoteSearchProducts,
   useQuoteBuilderSteps,
+  firstPendingQuoteStep,
   buildSimulatorQuoteItem,
   mapCartItemsToQuoteItems,
   mapCollectionProductsToQuoteItems,
@@ -379,6 +380,24 @@ export function useQuoteBuilderState() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditMode, quoteId, fetchQuote]);
+
+  // ── Abrir no primeiro passo pendente ──
+  // Orçamento carregado ou rascunho restaurado abria sempre em "Cliente",
+  // mesmo com tudo preenchido: exigia um clique para chegar onde falta trabalho.
+  const appliedInitialStepScopeRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (isEditMode && loadingQuote) return;
+    const scope = isEditMode
+      ? `quote:${quoteId ?? ''}`
+      : draftRestoredAt !== undefined
+        ? `draft:${draftRestoredAt}`
+        : null;
+    if (!scope || appliedInitialStepScopeRef.current === scope) return;
+    appliedInitialStepScopeRef.current = scope;
+    if (completedSteps.length === 0) return;
+    const hasPersonalization = items.some((item) => (item.personalizations?.length ?? 0) > 0);
+    setCurrentStep(firstPendingQuoteStep(completedSteps, { hasPersonalization }));
+  }, [isEditMode, loadingQuote, quoteId, draftRestoredAt, completedSteps, items, setCurrentStep]);
 
   // ── Pre-fill from simulator ──
   useEffect(() => {
