@@ -777,6 +777,15 @@ export const ReceiveCrmCallbackSchemaV1 = z.object({
     .default({}),
 });
 
+// ===========================================================================
+// run-workflow
+// ===========================================================================
+// Espelha RunRequestSchema de supabase/functions/run-workflow/index.ts:43-46.
+export const RunWorkflowSchemaV1 = z.object({
+  workflow_id: z.string().uuid(),
+  input: z.string().max(4000).optional().default(""),
+});
+
 export const CONTRACTS: Record<string, ContractDefinition> = {
   "product-webhook": {
     endpoint: "product-webhook",
@@ -831,6 +840,12 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "anonymize-user",
     description: "LGPD — anonimiza PII do próprio usuário (frase de confirmação)",
     versions: { v1: AnonymizeUserSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "run-workflow": {
+    endpoint: "run-workflow",
+    description: "Executa um workflow de IA (ai_workflows) passo a passo e grava o run",
+    versions: { v1: RunWorkflowSchemaV1 },
     defaultVersion: "v1",
   },
   "word-magic": {
