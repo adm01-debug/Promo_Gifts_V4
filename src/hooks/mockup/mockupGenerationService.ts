@@ -16,6 +16,33 @@ import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 
 import { logger } from '@/lib/logger';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
+import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
+
+// P0 #5: bucket mockup-assets privado — mockup_url/layout_url/logo_url guardados no
+// banco podem ser URL pública legada (bucket era público) ou já assinada (expira).
+// Em ambos os casos o caminho é extraível; HISTORY_URL_TTL_SECONDS re-assina na
+// leitura, então nunca depende do que foi persistido continuar válido.
+const HISTORY_URL_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+/** Resolve um valor de `mockup_url`/`layout_url`/`logo_url` para uma URL assinada e
+ * fresca. Sem caminho extraível (arquivo externo) ou falha ao assinar, devolve o
+ * valor original — degradação best-effort, nunca motivo para quebrar a listagem. */
+export async function resolveMockupFieldUrl(
+  value: string | null | undefined,
+): Promise<string | null> {
+  if (!value) return null;
+  const path = extractMockupStoragePath(value);
+  if (!path) return value;
+  const { data, error } = await supabase.storage
+    .from('mockup-assets')
+    .createSignedUrl(path, HISTORY_URL_TTL_SECONDS);
+  if (error || !data?.signedUrl) {
+    logger.warn('[mockupGenerationService] Falha ao assinar URL do histórico', { path, error });
+    return value;
+  }
+  return data.signedUrl;
+}
+
 export interface Technique {
   id: string;
   name: string;
@@ -123,36 +150,44 @@ export async function fetchMockupHistory(userId?: string, limit = 200): Promise<
   const rows: MockupHistoryRow[] = Array.isArray(data)
     ? (data as unknown as MockupHistoryRow[])
     : [];
-  return rows.map((row) => {
-    const cfg = row.area_config ?? {};
-    return {
-      id: row.id,
-      product_id: row.product_id,
-      product_name: row.product_name,
-      product_sku: row.product_sku,
-      technique_id: row.technique_id,
-      technique_name: row.technique_name,
-      mockup_url: row.mockup_url,
-      layout_url: row.layout_url,
-      logo_url: row.logo_url ?? cfg.logoUrl ?? null,
-      position_x: row.position_x ?? cfg.positionX ?? null,
-      position_y: row.position_y ?? cfg.positionY ?? null,
-      logo_width_cm: row.logo_width_cm ?? cfg.logoWidth ?? null,
-      logo_height_cm: row.logo_height_cm ?? cfg.logoHeight ?? null,
-      // BUG-MISSING-COLS FIX: read logo_rotation/logo_scale from top-level columns
-      // (added migration 20260620000001), falling back to area_config for older rows.
-      logo_rotation: row.logo_rotation ?? cfg.logoRotation ?? null,
-      logo_scale: row.logo_scale ?? cfg.logoScale ?? null,
-      // BUG-CLIENT-ID FIX: client_id and client_name are now real columns
-      // (migration 20260620000001). Fall back to area_config for rows created before the migration.
-      client_id: row.client_id,
-      client_name: row.client_name ?? cfg.clientName ?? null,
-      location_name: row.area_name,
-      colors_count: cfg.colorsCount ?? null,
-      annotations: cfg.annotations ?? null,
-      created_at: row.created_at,
-    } satisfies GeneratedMockup;
-  });
+  return Promise.all(
+    rows.map(async (row) => {
+      const cfg = row.area_config ?? {};
+      const rawLogoUrl = row.logo_url ?? cfg.logoUrl ?? null;
+      const [mockupUrl, layoutUrl, logoUrl] = await Promise.all([
+        resolveMockupFieldUrl(row.mockup_url),
+        resolveMockupFieldUrl(row.layout_url),
+        resolveMockupFieldUrl(rawLogoUrl),
+      ]);
+      return {
+        id: row.id,
+        product_id: row.product_id,
+        product_name: row.product_name,
+        product_sku: row.product_sku,
+        technique_id: row.technique_id,
+        technique_name: row.technique_name,
+        mockup_url: mockupUrl ?? row.mockup_url,
+        layout_url: layoutUrl,
+        logo_url: logoUrl,
+        position_x: row.position_x ?? cfg.positionX ?? null,
+        position_y: row.position_y ?? cfg.positionY ?? null,
+        logo_width_cm: row.logo_width_cm ?? cfg.logoWidth ?? null,
+        logo_height_cm: row.logo_height_cm ?? cfg.logoHeight ?? null,
+        // BUG-MISSING-COLS FIX: read logo_rotation/logo_scale from top-level columns
+        // (added migration 20260620000001), falling back to area_config for older rows.
+        logo_rotation: row.logo_rotation ?? cfg.logoRotation ?? null,
+        logo_scale: row.logo_scale ?? cfg.logoScale ?? null,
+        // BUG-CLIENT-ID FIX: client_id and client_name are now real columns
+        // (migration 20260620000001). Fall back to area_config for rows created before the migration.
+        client_id: row.client_id,
+        client_name: row.client_name ?? cfg.clientName ?? null,
+        location_name: row.area_name,
+        colors_count: cfg.colorsCount ?? null,
+        annotations: cfg.annotations ?? null,
+        created_at: row.created_at,
+      } satisfies GeneratedMockup;
+    }),
+  );
 }
 
 export interface SaveMockupParams {
