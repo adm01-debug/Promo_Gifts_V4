@@ -239,6 +239,7 @@ export default function CollectionDetailPage() {
           quantity: 1,
           color_name: variantMap.get(p.id)?.color_name || null,
           color_hex: variantMap.get(p.id)?.color_hex || null,
+          min_quantity: p.minQuantity ?? null,
         })),
       },
     });
@@ -365,6 +366,7 @@ export default function CollectionDetailPage() {
           quantity: 1,
           color_name: variantMap.get(p.id)?.color_name || null,
           color_hex: variantMap.get(p.id)?.color_hex || null,
+          min_quantity: p.minQuantity ?? null,
         })),
       },
     });
@@ -536,7 +538,11 @@ export default function CollectionDetailPage() {
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="products" className="space-y-4" style={swatchSizeStyle(viewMode, gridColumns)}>
+            <TabsContent
+              value="products"
+              className="space-y-4"
+              style={swatchSizeStyle(viewMode, gridColumns)}
+            >
               {products.length > 0 ? (
                 filteredProducts.length > 0 ? (
                   manageMode ? (
@@ -704,7 +710,6 @@ export default function CollectionDetailPage() {
           onClose={() => setShowPresentation(false)}
         />
       )}
-
     </>
   );
 }
