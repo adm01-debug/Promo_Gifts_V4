@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 675,
+ "total": 683,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -5779,6 +5779,26 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/components/layout/sidebar/useNavShortcuts.ts",
+   "hooks_exportados": [
+    "useNavShortcuts"
+   ],
+   "linhas": 34,
+   "dominio": "components/layout",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/layout/SidebarReorganized.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/components/mockup/KeyboardShortcuts.tsx",
    "hooks_exportados": [
     "useKeyboardShortcuts"
@@ -6387,7 +6407,7 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 213,
+   "usado_por": 216,
    "usado_por_arquivos": [
     "docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx",
     "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -6575,10 +6595,11 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/hooks/useCurrentOrgId.ts",
     "recovery/src-legacy/src/hooks/useQuotes.ts",
+    "src/components/collections/B2bCollectionsTab.tsx",
     "src/components/expert/chat/useExpertChat.ts",
     "src/components/providers/AppProviders.tsx",
     "src/hooks/common/useCurrentOrgId.ts",
@@ -6858,6 +6879,38 @@
     "src/components/admin/classification-audit/ClassificationAuditManager.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useCommemorativeDateCuration.ts",
+   "hooks_exportados": [
+    "useCurationColorGroups",
+    "useCurationDateColors",
+    "useCurationDates",
+    "useCurationExclusions",
+    "useCurationMutations"
+   ],
+   "linhas": 274,
+   "dominio": "hooks/admin",
+   "tabelas": [
+    "color_groups",
+    "commemorative_date_colors",
+    "commemorative_date_exclusions",
+    "commemorative_dates",
+    "products"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/admin/AdminDatasComemorativasPage.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/admin/useCostPriceFreshness.ts",
@@ -7980,6 +8033,36 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/collections/useB2bCollections.ts",
+   "hooks_exportados": [
+    "useB2bCollectionBySlug",
+    "useB2bCollectionMutations",
+    "useB2bCollectionProducts",
+    "useB2bCollections"
+   ],
+   "linhas": 345,
+   "dominio": "hooks/collections",
+   "tabelas": [
+    "b2b_collection_products",
+    "b2b_collections"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/collections/B2bCollectionFormDialog.tsx",
+    "src/components/collections/B2bCollectionsTab.tsx",
+    "src/pages/collections/B2bCollectionDetailPage.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
    "arquivo": "src/hooks/collections/useCollections.ts",
    "hooks_exportados": [
     "useCollections"
@@ -8142,8 +8225,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
+    "src/components/admin/products/ProductSearchPicker.tsx",
     "src/components/auth/PasswordStrengthIndicator.tsx",
     "src/hooks/common/index.ts",
     "src/hooks/common/useListUrlState.ts",
@@ -11307,6 +11391,50 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/products/useCategoryAttributes.ts",
+   "hooks_exportados": [
+    "useCategoryAttributes"
+   ],
+   "linhas": 29,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "category_attributes"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/categories-manager/CategoryCatalogDetails.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/products/useCategoryColors.ts",
+   "hooks_exportados": [
+    "useCategoryColors"
+   ],
+   "linhas": 27,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "get_category_colors"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/categories-manager/CategoryCatalogDetails.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/products/useCategoryIcons.ts",
    "hooks_exportados": [
     "useCategoryIcons"
@@ -11329,6 +11457,28 @@
     "src/hooks/products/index.ts"
    ],
    "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/products/useCategoryMinQuantity.ts",
+   "hooks_exportados": [
+    "useCategoryMinQuantity"
+   ],
+   "linhas": 32,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "category_attributes"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/products/ProductCatalogInfoBlock.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/products/useColorEnrichment.ts",
@@ -11738,6 +11888,28 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/products/useProductAccessories.ts",
+   "hooks_exportados": [
+    "useProductAccessories"
+   ],
+   "linhas": 35,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "fn_get_product_accessories"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/products/ProductCatalogInfoBlock.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useProductAnalytics.ts",
    "hooks_exportados": [
     "useProductAnalytics"
@@ -11782,6 +11954,28 @@
    "usado_por_arquivos": [
     "src/components/products/ProductCard.tsx",
     "src/hooks/products/index.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/products/useProductComposition.ts",
+   "hooks_exportados": [
+    "useProductComposition"
+   ],
+   "linhas": 56,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "get_product_composition"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/products/ProductCatalogInfoBlock.tsx"
    ],
    "coberto_por_testes": 1
   },

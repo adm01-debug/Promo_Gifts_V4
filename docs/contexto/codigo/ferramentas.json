@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5412)",
+   "TypeScript (5435)",
    "SQL (3734)",
    "Markdown (1705)",
    "JavaScript (478)",
@@ -5659,7 +5659,7 @@
    },
    {
     "papel": "option",
-    "ocorrencias": 13
+    "ocorrencias": 14
    },
    {
     "papel": "img",
@@ -5698,12 +5698,12 @@
     "ocorrencias": 8
    },
    {
-    "papel": "switch",
+    "papel": "listbox",
     "ocorrencias": 8
    },
    {
-    "papel": "listbox",
-    "ocorrencias": 7
+    "papel": "switch",
+    "ocorrencias": 8
    },
    {
     "papel": "main",
@@ -5942,7 +5942,7 @@
    "src/components/layout/ProtectedRoute.tsx",
    "src/components/system/RootInteractivityGuard.tsx"
   ],
-  "rotas_protegidas": 37,
+  "rotas_protegidas": 38,
   "rotas_publicas": [
    "/",
    "/__test/alert-dialog",
@@ -5991,6 +5991,7 @@
    "/clientes/:id",
    "/colecoes",
    "/colecoes/:id",
+   "/colecoes/promo/:slug",
    "/comissoes",
    "/comparar",
    "/dashboard",

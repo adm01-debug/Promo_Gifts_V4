@@ -9832,11 +9832,11 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "b2b_collections": {
    "colunas": {},
@@ -9881,11 +9881,11 @@
    ],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "binding_colors": {
    "colunas": {
@@ -13457,11 +13457,11 @@
    ],
    "fks": [],
    "criada_em": "20260109125132_c8eb2ca4-378d-455c-b380-0f1b3b55efd6.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "color_nuances": {
    "colunas": {
@@ -13815,11 +13815,11 @@
    ],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "commemorative_date_exclusions": {
    "colunas": {},
@@ -13863,11 +13863,11 @@
    ],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "commemorative_dates": {
    "colunas": {},
@@ -13901,7 +13901,7 @@
    ],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -38146,7 +38146,7 @@
     "supplier_id->suppliers"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
-   "usada_no_front": 10,
+   "usada_no_front": 12,
    "usada_em_edges": [
     "categories-api",
     "cleanup-novelties",
@@ -54314,6 +54314,7 @@
   "ai_models",
   "avatars",
   "categories_tree_visual",
+  "category_attributes",
   "contacts",
   "customers",
   "messages",
@@ -54515,6 +54516,11 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_get_product_accessories",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_get_product_ai_context",
    "definida": true,
    "usada_em": 1
@@ -54630,6 +54636,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_category_colors",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_client_seasonality",
    "definida": true,
    "usada_em": 1
@@ -54706,6 +54717,11 @@
   },
   {
    "nome": "get_platform_failure_metrics",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "get_product_composition",
    "definida": true,
    "usada_em": 1
   },

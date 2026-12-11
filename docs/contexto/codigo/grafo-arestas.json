@@ -2415,6 +2415,7 @@
    "src/components/admin/business-calendar/BusinessCalendarManager.tsx"
   ],
   "src/components/admin/categories-manager/CategoriesManager.tsx": [
+   "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
    "src/components/admin/categories-manager/categoryMutations.ts",
    "src/components/ui/ConfirmDialog.tsx",
    "src/components/ui/button.tsx",
@@ -2424,6 +2425,12 @@
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/hooks/products/index.ts"
+  ],
+  "src/components/admin/categories-manager/CategoryCatalogDetails.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/products/useCategoryAttributes.ts",
+   "src/hooks/products/useCategoryColors.ts"
   ],
   "src/components/admin/categories-manager/categoryMutations.ts": [
    "src/lib/db/postgrest.ts"
@@ -3561,6 +3568,11 @@
    "src/components/ui/skeleton.tsx",
    "src/lib/utils.ts",
    "src/services/ramoAtividadeService.ts"
+  ],
+  "src/components/admin/products/ProductSearchPicker.tsx": [
+   "src/components/ui/input.tsx",
+   "src/hooks/common/useDebounce.ts",
+   "src/integrations/supabase/client.ts"
   ],
   "src/components/admin/products/ProductSkuTag.tsx": [
    "src/components/admin/products/FreightReadinessIndicator.tsx",
@@ -5319,6 +5331,26 @@
    "src/contexts/CollectionsContext.tsx",
    "src/hooks/collections/index.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/collections/B2bCollectionFormDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/collections/useB2bCollections.ts"
+  ],
+  "src/components/collections/B2bCollectionsTab.tsx": [
+   "src/components/collections/B2bCollectionFormDialog.tsx",
+   "src/components/common/EmptyState.tsx",
+   "src/components/ui/ConfirmDialog.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/contexts/AuthContext.tsx",
+   "src/contexts/OrganizationContext.tsx",
+   "src/hooks/collections/useB2bCollections.ts"
   ],
   "src/components/collections/CollectionDetailHeader.tsx": [
    "src/components/collections/ExportCollectionButton.tsx",
@@ -7344,6 +7376,7 @@
    "src/components/layout/sidebar/SidebarBrandHeader.tsx",
    "src/components/layout/sidebar/SidebarNavGroup.tsx",
    "src/components/layout/sidebar/pending-approval-badge.ts",
+   "src/components/layout/sidebar/useNavShortcuts.ts",
    "src/components/ui/FocusTrap.tsx",
    "src/components/ui/button.tsx",
    "src/contexts/AuthContext.tsx",
@@ -7390,6 +7423,9 @@
    "src/lib/utils.ts"
   ],
   "src/components/layout/sidebar/pending-approval-badge.ts": [
+   "src/components/layout/sidebar/SidebarNavGroup.tsx"
+  ],
+  "src/components/layout/sidebar/useNavShortcuts.ts": [
    "src/components/layout/sidebar/SidebarNavGroup.tsx"
   ],
   "src/components/loading/LoadingOverlay.tsx": [
@@ -8412,6 +8448,13 @@
    "src/utils/color-variant-carousel.ts",
    "src/utils/image-utils.ts",
    "src/utils/imageProxy.ts"
+  ],
+  "src/components/products/ProductCatalogInfoBlock.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/products/useCategoryMinQuantity.ts",
+   "src/hooks/products/useProductAccessories.ts",
+   "src/hooks/products/useProductComposition.ts"
   ],
   "src/components/products/ProductCategoryBadges.tsx": [
    "src/components/ui/CategoryIcon.tsx",
@@ -10579,6 +10622,10 @@
    "src/lib/admin/classificationAudit.ts",
    "src/lib/supabase-untyped.ts"
   ],
+  "src/hooks/admin/useCommemorativeDateCuration.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/security/sanitize-error.ts"
+  ],
   "src/hooks/admin/useCostPriceFreshness.ts": [
    "src/lib/db/postgrest.ts"
   ],
@@ -10827,6 +10874,10 @@
   "src/hooks/collections/index.ts": [
    "src/hooks/collections/useCollections.ts",
    "src/hooks/collections/useExternalCollections.ts"
+  ],
+  "src/hooks/collections/useB2bCollections.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/security/sanitize-error.ts"
   ],
   "src/hooks/collections/useCollections.ts": [
    "src/contexts/AuthContext.tsx",
@@ -11760,7 +11811,16 @@
    "src/lib/logger.ts",
    "src/lib/textUtils.ts"
   ],
+  "src/hooks/products/useCategoryAttributes.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/products/useCategoryColors.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/products/useCategoryIcons.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/products/useCategoryMinQuantity.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/products/useColorEnrichment.ts": [
@@ -11834,6 +11894,9 @@
    "src/components/products/PriceHistoryChart.tsx",
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/products/useProductAccessories.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/products/useProductAnalytics.ts": [
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
@@ -11841,6 +11904,9 @@
   ],
   "src/hooks/products/useProductBounds.ts": [
    "src/lib/product-bounds-detector.ts"
+  ],
+  "src/hooks/products/useProductComposition.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/products/useProductCustomizationOptions.ts": [
    "src/integrations/supabase/client.ts",
@@ -13325,6 +13391,9 @@
   "src/lib/quotes/templateTotal.ts": [
    "src/hooks/quotes/useQuoteTemplates.ts"
   ],
+  "src/lib/rbac/route-matrix.ts": [
+   "src/lib/rbac/route-matrix-types.ts"
+  ],
   "src/lib/routePrefetch.ts": [
    "src/pages/CustomizableDashboard.tsx",
    "src/pages/Index.tsx",
@@ -13337,7 +13406,7 @@
    "src/pages/bi/CommercialIntelligencePage.tsx",
    "src/pages/bi/TrendsPage.tsx",
    "src/pages/clients/ClientsPage.tsx",
-   "src/pages/collections/CollectionsPage.tsx",
+   "src/pages/collections/CollectionsHubPage.tsx",
    "src/pages/kit-builder/KitBuilderPage.tsx",
    "src/pages/kit-builder/KitLibraryPage.tsx",
    "src/pages/mockups/MockupGenerator.tsx",
@@ -13707,6 +13776,20 @@
    "src/components/ui/table.tsx",
    "src/hooks/admin/useCrmSellerLinks.ts",
    "src/lib/crm/seller-links.ts"
+  ],
+  "src/pages/admin/AdminDatasComemorativasPage.tsx": [
+   "src/components/admin/products/ProductSearchPicker.tsx",
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/contexts/AuthContext.tsx",
+   "src/hooks/admin/useCommemorativeDateCuration.ts"
   ],
   "src/pages/admin/AdminDescontinuadosPage.tsx": [
    "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
@@ -14503,6 +14586,15 @@
    "src/pages/clients/ClientDetailPage.tsx",
    "src/types/crm.ts"
   ],
+  "src/pages/collections/B2bCollectionDetailPage.tsx": [
+   "src/components/admin/products/ProductSearchPicker.tsx",
+   "src/components/common/EmptyState.tsx",
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/contexts/AuthContext.tsx",
+   "src/hooks/collections/useB2bCollections.ts"
+  ],
   "src/pages/collections/CollectionDetailPage.tsx": [
    "src/components/collections/CollectionDetailHeader.tsx",
    "src/components/collections/CollectionPresentationLauncher.tsx",
@@ -14527,6 +14619,11 @@
    "src/stores/useComparisonStore.ts",
    "src/stores/useFavoritesStore.ts",
    "src/utils/undoToast.tsx"
+  ],
+  "src/pages/collections/CollectionsHubPage.tsx": [
+   "src/components/collections/B2bCollectionsTab.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/pages/collections/CollectionsPage.tsx"
   ],
   "src/pages/collections/CollectionsPage.tsx": [
    "src/components/collections/CollectionFormDialog.tsx",
@@ -15334,6 +15431,7 @@
    "src/components/mobile/MobileProductActions.tsx",
    "src/components/products/FutureStockModal.tsx",
    "src/components/products/PackagingModal.tsx",
+   "src/components/products/ProductCatalogInfoBlock.tsx",
    "src/components/products/ProductEngravingSection.tsx",
    "src/components/products/ProductIntelligence.tsx",
    "src/components/products/ProductStickyHeader.tsx",
@@ -15352,6 +15450,7 @@
    "src/lib/lazyWithRetry.ts",
    "src/pages/products/product-detail/ProductDetailHero.tsx",
    "src/pages/products/product-detail/ProductPriceHistorySection.tsx",
+   "src/pages/products/product-detail/buildProductJsonLd.ts",
    "src/stores/useFavoritesStore.ts",
    "src/stores/useRecentlyViewedStore.ts",
    "src/types/product-catalog.ts",
@@ -15453,6 +15552,9 @@
    "src/lib/utils.ts",
    "src/types/product-catalog.ts",
    "src/utils/colorSorting.ts"
+  ],
+  "src/pages/products/product-detail/buildProductJsonLd.ts": [
+   "src/types/product-catalog.ts"
   ],
   "src/pages/products/product-match/MatchCards.tsx": [
    "src/components/ui/badge.tsx",
@@ -15871,7 +15973,7 @@
    "src/pages/Index.tsx",
    "src/pages/auth/Auth.tsx",
    "src/pages/clients/ClientsPage.tsx",
-   "src/pages/collections/CollectionsPage.tsx",
+   "src/pages/collections/CollectionsHubPage.tsx",
    "src/pages/mockups/MockupGenerator.tsx",
    "src/pages/products/FiltersPage.tsx",
    "src/pages/products/ProductDetail.tsx",
@@ -15906,6 +16008,7 @@
    "src/pages/admin/AdminConexoesPage.tsx",
    "src/pages/admin/AdminConexoesStatusPage.tsx",
    "src/pages/admin/AdminCrmSellerLinksPage.tsx",
+   "src/pages/admin/AdminDatasComemorativasPage.tsx",
    "src/pages/admin/AdminDescontinuadosPage.tsx",
    "src/pages/admin/AdminDesignTokensPage.tsx",
    "src/pages/admin/AdminEmbalagensPage.tsx",
@@ -15958,8 +16061,9 @@
    "src/pages/clients/ClientComparatorPage.tsx",
    "src/pages/clients/ClientDetailPage.tsx",
    "src/pages/clients/ClientsPage.tsx",
+   "src/pages/collections/B2bCollectionDetailPage.tsx",
    "src/pages/collections/CollectionDetailPage.tsx",
-   "src/pages/collections/CollectionsPage.tsx",
+   "src/pages/collections/CollectionsHubPage.tsx",
    "src/pages/freight/FreightSimulatorPage.tsx",
    "src/pages/kit-builder/KitBuilderPage.tsx",
    "src/pages/kit-builder/KitLibraryPage.tsx",

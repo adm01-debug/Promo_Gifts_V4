@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3073,
- "arestas": 12139,
+ "nos": 3091,
+ "arestas": 12207,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 691
+   "importado_por": 695
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -14,11 +14,11 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 512
+   "importado_por": 516
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 486
+   "importado_por": 494
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -34,35 +34,35 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 284
+   "importado_por": 287
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 252
+   "importado_por": 255
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 213
+   "importado_por": 218
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 161
+   "importado_por": 163
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 156
+   "importado_por": 157
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 151
+   "importado_por": 152
+  },
+  {
+   "arquivo": "src/components/seo/PageSEO.tsx",
+   "importado_por": 143
   },
   {
    "arquivo": "src/hooks/products/index.ts",
    "importado_por": 142
-  },
-  {
-   "arquivo": "src/components/seo/PageSEO.tsx",
-   "importado_por": 141
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
@@ -78,7 +78,7 @@
   },
   {
    "arquivo": "src/types/product-catalog.ts",
-   "importado_por": 96
+   "importado_por": 97
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -90,6 +90,10 @@
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
+   "importado_por": 73
+  },
+  {
+   "arquivo": "src/components/ui/textarea.tsx",
    "importado_por": 71
   },
   {
@@ -99,10 +103,6 @@
   {
    "arquivo": "src/lib/edge/safeInvokeCall.ts",
    "importado_por": 71
-  },
-  {
-   "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 70
   },
   {
    "arquivo": "src/components/ui/table.tsx",
@@ -117,32 +117,32 @@
    "importado_por": 64
   },
   {
+   "arquivo": "src/lib/security/sanitize-error.ts",
+   "importado_por": 62
+  },
+  {
    "arquivo": "src/types/magazine.ts",
    "importado_por": 62
   },
   {
-   "arquivo": "src/lib/security/sanitize-error.ts",
-   "importado_por": 60
+   "arquivo": "src/components/ui/tabs.tsx",
+   "importado_por": 57
   },
   {
    "arquivo": "src/utils/image-utils.ts",
    "importado_por": 56
   },
   {
-   "arquivo": "src/components/ui/tabs.tsx",
-   "importado_por": 55
-  },
-  {
    "arquivo": "src/components/ui/popover.tsx",
    "importado_por": 54
   },
   {
-   "arquivo": "src/lib/external-db/index.ts",
+   "arquivo": "src/components/ui/ConfirmDialog.tsx",
    "importado_por": 53
   },
   {
-   "arquivo": "src/components/ui/ConfirmDialog.tsx",
-   "importado_por": 52
+   "arquivo": "src/lib/external-db/index.ts",
+   "importado_por": 53
   },
   {
    "arquivo": "src/hooks/quotes/index.ts",
@@ -664,7 +664,7 @@
   {
    "modulo": "components/admin",
    "depende_de": 39,
-   "importado_por": 8
+   "importado_por": 9
   },
   {
    "modulo": "hooks/intelligence",

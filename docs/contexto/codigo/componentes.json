@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1329,
+ "total": 1337,
  "orfaos": 138,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -2439,10 +2439,27 @@
     "CategoriesManager"
    ],
    "export_default": null,
-   "linhas": 281,
+   "linhas": 285,
    "dominio": "components/admin",
    "hooks_locais": [
     "useExternalCategoriesQuery"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
+   "exports": [
+    "CategoryCatalogDetails"
+   ],
+   "export_default": null,
+   "linhas": 86,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useCategoryAttributes",
+    "useCategoryColors"
    ],
    "tabelas": [],
    "edges": [],
@@ -4879,6 +4896,25 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/admin/products/ProductSearchPicker.tsx",
+   "exports": [
+    "PickedProduct",
+    "ProductSearchPicker"
+   ],
+   "export_default": null,
+   "linhas": 109,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useDebounce"
+   ],
+   "tabelas": [
+    "products"
+   ],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -7584,6 +7620,39 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/collections/B2bCollectionFormDialog.tsx",
+   "exports": [
+    "B2bCollectionFormDialog"
+   ],
+   "export_default": null,
+   "linhas": 123,
+   "dominio": "components/collections",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/collections/B2bCollectionsTab.tsx",
+   "exports": [
+    "B2bCollectionsTab"
+   ],
+   "export_default": null,
+   "linhas": 231,
+   "dominio": "components/collections",
+   "hooks_locais": [
+    "useAuth",
+    "useB2bCollectionMutations",
+    "useB2bCollections",
+    "useOrganization"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/collections/CollectionDetailHeader.tsx",
    "exports": [
     "CollectionDetailHeader"
@@ -7845,7 +7914,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 16,
+   "usado_por": 18,
    "orfao": false
   },
   {
@@ -11744,7 +11813,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -11753,11 +11822,12 @@
     "SidebarReorganized"
    ],
    "export_default": null,
-   "linhas": 737,
+   "linhas": 719,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
-    "useMediaQuery"
+    "useMediaQuery",
+    "useNavShortcuts"
    ],
    "tabelas": [
     "discount_approval_requests"
@@ -14006,6 +14076,24 @@
    "linhas": 350,
    "dominio": "components/products",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/products/ProductCatalogInfoBlock.tsx",
+   "exports": [
+    "ProductCatalogInfoBlock"
+   ],
+   "export_default": null,
+   "linhas": 117,
+   "dominio": "components/products",
+   "hooks_locais": [
+    "useCategoryMinQuantity",
+    "useProductAccessories",
+    "useProductComposition"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -16545,7 +16633,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 140,
+   "usado_por": 142,
    "orfao": false
   },
   {
@@ -17165,7 +17253,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 512,
+   "usado_por": 516,
    "orfao": false
   },
   {
@@ -17200,7 +17288,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 686,
+   "usado_por": 690,
    "orfao": false
   },
   {
@@ -17352,7 +17440,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 49,
+   "usado_por": 50,
    "orfao": false
   },
   {
@@ -17424,7 +17512,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 149,
+   "usado_por": 150,
    "orfao": false
   },
   {
@@ -17583,7 +17671,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 284,
+   "usado_por": 287,
    "orfao": false
   },
   {
@@ -17611,7 +17699,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 158,
+   "usado_por": 160,
    "orfao": false
   },
   {
@@ -17783,7 +17871,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 150,
+   "usado_por": 151,
    "orfao": false
   },
   {
@@ -17891,7 +17979,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 213,
+   "usado_por": 218,
    "orfao": false
   },
   {
@@ -17965,7 +18053,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 71,
+   "usado_por": 73,
    "orfao": false
   },
   {
@@ -18004,7 +18092,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 55,
+   "usado_por": 57,
    "orfao": false
   },
   {
@@ -18019,7 +18107,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 70,
+   "usado_por": 71,
    "orfao": false
   },
   {
@@ -18175,7 +18263,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 213,
+   "usado_por": 216,
    "orfao": false
   },
   {
@@ -18278,7 +18366,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "orfao": false
   },
   {
@@ -18609,6 +18697,27 @@
     "useCrmSellerLinks",
     "useLinkCrmSeller",
     "useUnlinkCrmSeller"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/admin/AdminDatasComemorativasPage.tsx",
+   "exports": [
+    "AdminDatasComemorativasPage"
+   ],
+   "export_default": "AdminDatasComemorativasPage",
+   "linhas": 380,
+   "dominio": "pages/admin",
+   "hooks_locais": [
+    "useAuth",
+    "useCurationColorGroups",
+    "useCurationDateColors",
+    "useCurationDates",
+    "useCurationExclusions",
+    "useCurationMutations"
    ],
    "tabelas": [],
    "edges": [],
@@ -19673,6 +19782,25 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/collections/B2bCollectionDetailPage.tsx",
+   "exports": [
+    "B2bCollectionDetailPage"
+   ],
+   "export_default": "B2bCollectionDetailPage",
+   "linhas": 222,
+   "dominio": "pages/collections",
+   "hooks_locais": [
+    "useAuth",
+    "useB2bCollectionBySlug",
+    "useB2bCollectionMutations",
+    "useB2bCollectionProducts"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/collections/CollectionDetailPage.tsx",
    "exports": [
     "CollectionDetailPage"
@@ -19694,6 +19822,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/collections/CollectionsHubPage.tsx",
+   "exports": [
+    "CollectionsHubPage"
+   ],
+   "export_default": "CollectionsHubPage",
+   "linhas": 33,
+   "dominio": "pages/collections",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 3,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/collections/CollectionsPage.tsx",
    "exports": [
     "CollectionsPage"
@@ -19707,7 +19849,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -20904,7 +21046,7 @@
     "ProductDetail"
    ],
    "export_default": "ProductDetail",
-   "linhas": 501,
+   "linhas": 464,
    "dominio": "pages/products",
    "hooks_locais": [
     "useFavoritesStore",

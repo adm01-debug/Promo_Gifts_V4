@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a57b4b51fb` · branch `main` · 2026-12-11 09:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `217e849923` · branch `main` · 2026-12-11 09:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1981,6 +1981,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AI_QUOTA_SUMMARY_QUERY_KEY | 'admin-ai-quota-summary' | `src/hooks/admin/useAiQuotaSummary.ts` |
 | AuditAction | DELETE \| INSERT \| UPDATE | `src/hooks/admin/useAuditLog.ts` |
 | AuditEntityType | categories \| color_variations \| companies \| company_contacts \| material_types \| order_items \| orders \| product_images \| product_variants \| product_videos \| products \| quote_items \| quotes \| suppliers | `src/hooks/admin/useAuditLog.ts` |
+| CURATION_KEY | 'commemorative-curation' | `src/hooks/admin/useCommemorativeDateCuration.ts` |
 | CRM_SELLER_LINKS_QUERY_KEY | 'admin-crm-seller-links' | `src/hooks/admin/useCrmSellerLinks.ts` |
 | DEV_EXPECTED_TABLES | 'admin_audit_log', 'ai_usage_logs', 'ai_usage_quotas', 'bot_detection_log', 'external_connections_sync_log', 'integration_credentials', 'inbound_webhook_endpoints', 'inbound_webhook_events', 'ip_access_control', | `src/hooks/admin/useDevAccessAudit.ts` |
 | NAVIGATION_PATTERNS_QUERY_KEY | 'navigation-patterns' | `src/hooks/admin/useNavigationPatterns.ts` |
@@ -1993,6 +1994,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | StepUpAction | demote_dev \| mcp_full_escalate \| mcp_full_issue \| mcp_key_revoke \| mcp_key_rotate \| promote_dev \| secret_revoke \| secret_rotation | `src/hooks/auth/useStepUpAuth.ts` |
 | HealthTier | attention \| healthy \| risk \| unknown | `src/hooks/bi/useClientHealthScore.ts` |
 | ComparisonClassification | above \| below \| no_data \| on_par | `src/hooks/bi/useClientVsIndustry.ts` |
+| B2B_COLLECTIONS_KEY | 'b2b-collections' | `src/hooks/collections/useB2bCollections.ts` |
 | HistoryType | company \| general \| product | `src/hooks/common/useSearchHistory.ts` |
 | EmailEventType | order_created \| quote_approved \| quote_rejected \| quote_sent | `src/hooks/common/useTransactionalEmail.ts` |
 | AiApiFormat | anthropic_native \| custom \| google_native \| openai_compatible | `src/hooks/intelligence/useAiRouter.ts` |
@@ -2112,8 +2114,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | DiscountValidationKind | exceeds_limit \| idle \| invalid_negative \| invalid_over_100 \| markup_hint \| within_limit | `src/lib/quotes/discount-validation-messages.ts` |
 | DiscountValidationSeverity | error \| info \| success \| warning | `src/lib/quotes/discount-validation-messages.ts` |
 | ExpirationTone | text-amber-400 \| text-amber-500 \| text-destructive \| text-muted-foreground/80 | `src/lib/quotes/expiration.ts` |
-| RouteRole | admin \| authenticated \| dev \| public | `src/lib/rbac/route-matrix.ts` |
-| RouteGuard | AdminRoute \| DevRoute \| ProtectedRoute \| public | `src/lib/rbac/route-matrix.ts` |
+| RouteRole | admin \| authenticated \| dev \| public | `src/lib/rbac/route-matrix-types.ts` |
+| RouteGuard | AdminRoute \| DevRoute \| ProtectedRoute \| public | `src/lib/rbac/route-matrix-types.ts` |
 | BlockedAccessSeverity | atencao \| critico \| info | `src/lib/security/blockedAccess.ts` |
 | BlockedAccessPeriod | 7d \| 24h \| 30d \| tudo | `src/lib/security/blockedAccess.ts` |
 | RlsOperation | DELETE \| INSERT \| SELECT \| UPDATE | `src/lib/security/rls-denial-logger.ts` |
@@ -2167,9 +2169,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | TechniqueCategory | digital \| engraving \| impression \| other \| textile \| transfer | `src/types/domain/personalization.ts` |
 | SimulatorStep | product \| results \| techniques | `src/types/domain/simulation.ts` |
 | TipoSetup | arte_digital \| cliche \| fotolito \| matriz \| nenhum | `src/types/infrastructure/promobrind.ts` |
-| FormatoVariante | cilindrica \| patch \| plana \| textil | `src/types/infrastructure/promobrind.ts` |
-| TipoIntegracao | api_rest \| api_spot \| manual | `src/types/infrastructure/promobrind.ts` |
-| … +34 linhas — lista completa em `context.json` | | |
+| … +36 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -3261,6 +3261,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `resolvedId` | disabled, disabled | `src/components/ui/input.tsx` |
 | `resolvedId` | min, disabled, disabled | `src/components/ui/textarea.tsx` |
 | `crm-link-email` | type=email, disabled=!!correctTarget | `src/pages/admin/AdminCrmSellerLinksPage.tsx` |
+| `curation-score` | type=number, min=0, max=100 | `src/pages/admin/AdminDatasComemorativasPage.tsx` |
 | `exp` | type=datetime-local | `src/pages/admin/AdminSegurancaAcessoPage.tsx` |
 | `best-seller-threshold` | type=number, min=1, step=1, disabled=!draft.bestSeller.enabled, min | `src/pages/admin/IntelligenceBadgeSettingsPage.tsx` |
 | `tpl-price` | type=number, step=0.01 | `src/pages/admin/KitTemplatesAdminPage.tsx` |
@@ -4164,6 +4165,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **ratioScore(client: number, industry: number)** — `src/hooks/bi/useClientHealthScore.ts`
   ```
   if (!industry || industry <= 0) return client > 0 ? 60 : 0; const ratio = client / industry; if (ratio >= 1.3) return 100; if (ratio >= 1.1) return 90; if (ratio >= 0.9) return 75; if (ratio >= 0.7) return 55; if (ratio >= 0.5) return 35; return 15;
+  ```
+- **invalidate()** — `src/hooks/collections/useB2bCollections.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: [...B2B_COLLECTIONS_KEY] });
   ```
 - **shouldSkipPrefetch()** — `src/hooks/common/usePrefetchOnHover.ts`
   ```
@@ -5819,6 +5824,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `BUFFER_FORMAT_MESSAGE` | `'Use só algarismos, sem ponto nem vírgula (ex.: 2).'` | `src/components/admin/freight-settings/freightSettingsFormSchema.ts` |
 | `FACTOR_MESSAGE` | `'Use um valor entre 0,50 e 1,00, com até duas casas decimais.'` | `src/components/admin/freight-settings/freightSettingsFormSchema.ts` |
 | `COVERAGE_WARN` | `80` | `src/components/admin/products/CatalogQualityPanel.tsx` |
+| `MIN_CHARS` | `2` | `src/components/admin/products/ProductSearchPicker.tsx` |
 | `PRICE_FRESHNESS_THRESHOLD_COLUMN` | `'price_freshness_threshold_days'` | `src/components/admin/products/priceFreshnessFallback.ts` |
 | `PERMISSION_DENIED_MESSAGE` | `'Sem permissão para editar marketing deste produto'` | `src/components/admin/products/productMarketingData.ts` |
 | `MAX_ROWS` | `10` | `src/components/admin/products/bulk-import/types.ts` |
@@ -5988,6 +5994,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `THRESHOLD` | `15` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `MIN_SAMPLE` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `DAYS_WINDOW` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
+| `B2B_COLLECTION_PRODUCTS_PAGE_SIZE` | `48` | `src/hooks/collections/useB2bCollections.ts` |
 | `MAX_HISTORY` | `10` | `src/hooks/common/useSearchHistory.ts` |
 | `MAX_STACK` | `10` | `src/hooks/common/useUndoStack.ts` |
 | `TTL_MS` | `30` | `src/hooks/common/useUndoStack.ts` |
@@ -6038,9 +6045,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MOCKUP_HISTORY_PANEL_LIMIT` | `200` | `src/hooks/mockup/mockupHistoryAdapter.ts` |
 | `MAX_HISTORY_SNAPSHOTS` | `20` | `src/hooks/mockup/mockupSelectionSnapshot.ts` |
 | `MOCKUP_BUCKET` | `'mockup-assets'` | `src/hooks/mockup/useClientMockups.ts` |
-| `MOCKUP_THUMBNAIL_TTL_SECONDS` | `60` | `src/hooks/mockup/useClientMockups.ts` |
-| `DEFAULT_CLIENT_MOCKUPS_LIMIT` | `200` | `src/hooks/mockup/useClientMockups.ts` |
-| … +485 linhas — lista completa em `context.json` | | |
+| … +488 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6334,6 +6339,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `return Math.max(0, Math.floor((Date.now() - updated) / (1000 * 60 * 60 * 24)));` | `src/hooks/useReplenishments.ts` |
 | `staleTime: 2 * 60 * 1000,` | `src/hooks/useReplenishments.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/useReplenishments.ts` |
+| `staleTime: 30 * 60 * 1000,` | `src/hooks/admin/useCommemorativeDateCuration.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/admin/useCommemorativeDateCuration.ts` |
 | `return Math.floor((agora.getTime() - t) / (24 * 60 * 60 * 1000));` | `src/hooks/admin/useCostPriceFreshness.ts` |
 | `return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/admin/useCostPriceFreshness.ts` |
 | `const ipTimeout = setTimeout(() => ipCtrl.abort(), 5000);` | `src/hooks/admin/useIPValidation.ts` |
@@ -6344,9 +6351,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/auth/useLoginAttempts.ts` |
 | `const last7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/auth/useLoginAttempts.ts` |
 | `const timeout = setTimeout(() => controller.abort(), 8000);` | `src/hooks/auth/usePasswordBreachCheck.tsx` |
-| `gcTime: 10 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
-| `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
-| … +437 linhas — lista completa em `context.json` | |
+| … +446 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -6394,6 +6399,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 1 | `src/components/admin/connections/usePulseBarStatus.ts` |
 | 15 | `src/components/admin/connections/useRecentIncidents.ts` |
 | 20 | `src/components/admin/connections/useRecentIncidents.ts` |
+| 20 | `src/components/admin/products/ProductSearchPicker.tsx` |
 | 1 | `src/components/admin/products/new-supplier/useNewSupplierForm.ts` |
 | 500 | `src/components/admin/security/ActiveIpsList.tsx` |
 | 1000 | `src/components/admin/security/AnomalyCards.tsx` |
@@ -6426,6 +6432,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 50 | `src/hooks/admin/useRoleMigration.ts` |
 | 1 | `src/hooks/auth/useAccessSecurity.ts` |
 | 50 | `src/hooks/auth/useAccessSecurity.ts` |
+| 1 | `src/hooks/collections/useB2bCollections.ts` |
 | 1 | `src/hooks/collections/useCollections.ts` |
 | 100 | `src/hooks/collections/useExternalCollections.ts` |
 | 500 | `src/hooks/collections/useExternalCollections.ts` |
@@ -6830,7 +6837,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1443 linhas — lista completa em `context.json` | |
+| … +1450 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -6956,7 +6963,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (24947 testes em 2494 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (24990 testes em 2499 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7260,7 +7267,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/api/vercel-monitoring-tunnel.test.ts` | 20 | api/monitoring — túnel de envelopes · repassa o envelope para o endpoint derivado do DSN do próprio envelope · não é proxy aberto: DSN de host não liberado é recusado SEM fazer requisição · recusa método diferente de POST … |
 | `tests/components/products/ProductCard.test.tsx` | 20 | ProductCard · renders product name and price · renders with favorite state · calls onClick when clicked … |
 | `tests/edge-functions/integration/cnpj-lookup.test.ts` | 20 | cnpj-lookup · happy path · retorna 200 com dados da empresa para CNPJ válido formatado · aceita CNPJ sem formatação (somente dígitos) … |
-| … +2194 linhas — lista completa em `context.json` | | |
+| … +2199 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7583,6 +7590,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Badges de sistema (is_system) não podem ser excluídas — apenas desabilitadas. | `src/components/admin/badges-manager/BadgeTable.tsx` |
 | onde/como são usadas, regra de negócio, prioridade e configuração. | `src/components/admin/badges-manager/BadgesManager.tsx` |
 | * Aba "Feriados" de `/admin/frete`: dias em que o prazo de produção não conta | `src/components/admin/business-calendar/BusinessCalendarManager.tsx` |
+| * CategoryCatalogDetails — painel somente leitura no diálogo de edição de categoria: | `src/components/admin/categories-manager/CategoryCatalogDetails.tsx` |
 | * KPIs da trilha: os dois recortes de negócio (gaps e kits) mais conflitos e volume. */ | `src/components/admin/classification-audit/ClassificationKpis.tsx` |
 | ativos/inativos, faixa de preço e estoque mínimo, com paginação server-side | `src/components/admin/connections/BridgeProductsPreviewPanel.tsx` |
 | (limit/offset) e contagem exata para revisar o catálogo externo sem precisar | `src/components/admin/connections/BridgeProductsPreviewPanel.tsx` |
@@ -7730,5 +7738,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BUG-SF-04 FIX: threshold era 500, correto é 9999 (sentinela de "sem limite superior") | `src/components/filters/preset-utils.ts` |
 | COMERCIAL — Filtros por vendas (somente Super Filtro) — janela padronizada 90d | `src/components/filters/filter-panel/types.ts` |
 | BUG-SF-12 FIX: limite era 30 sem indicador — aumentado para 50 e adicionado | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
-| aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
-| … +1578 linhas — lista completa em `context.json` | |
+| … +1580 linhas — lista completa em `context.json` | |

@@ -3,28 +3,28 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (120)",
+   "src/pages (122)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1016)",
-   "src/pages (194)",
+   "src/components (1021)",
+   "src/pages (197)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (341)",
+   "src/hooks (348)",
    "recovery/src-legacy (196)",
-   "src/components (81)"
+   "src/components (82)"
   ],
   "servicos_logica": [
-   "src/lib (289)",
+   "src/lib (290)",
    "src/utils (35)",
    "src/services (17)"
   ],
   "testes": [
    "tests/ (1114)",
-   "co-localizado (__tests__) (868)",
+   "co-localizado (__tests__) (873)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1329)"
+  ".tsx (1337)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(catalogo-admin): resgate do trabalho órfão da PR #4723 (#4940)",
    "feat(bi): resgate do trabalho órfão da PR #4721 (#4943)",
    "docs(migrations-log): recibo E15 — aplicação de 20261207172000 (#4954)",
    "fix(migrations): opt-out transaction:none na 20261207172000 (#4952)",
-   "Painel de cobertura de gravação: 4.390 produtos ativos (55% do catálogo) sem nenhuma técnica configurada — supersede #4621 (#4925)",
-   "docs(migrations-log): recibo E15 — aplicação de 20261207092500 (#4932)"
+   "Painel de cobertura de gravação: 4.390 produtos ativos (55% do catálogo) sem nenhuma técnica configurada — supersede #4621 (#4925)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

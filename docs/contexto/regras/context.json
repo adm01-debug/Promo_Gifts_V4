@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a57b4b51fb91aa82cd9abef1ae53973e7b8c0596",
+  "sha": "217e84992305d6d49a2d42e8393a297fad780eab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 09:03 UTC",
-  "files_total": 11879,
-  "code_files": 9636,
-  "code_lines": 1381413
+  "generated_at": "2026-12-11 09:43 UTC",
+  "files_total": 11902,
+  "code_files": 9659,
+  "code_lines": 1384274
  },
  "version": "1.3.2",
- "facts_hash": "21ba2a8d53af8c84",
+ "facts_hash": "1ae3ca62ce1c10f1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1157,8 +1157,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3734,
-   ".ts": 3294,
-   ".tsx": 2118,
+   ".ts": 3304,
+   ".tsx": 2131,
    ".mjs": 471,
    ".py": 19,
    ".js": 7
@@ -162104,6 +162104,13 @@
     "file": "src/routes/admin-routes.tsx"
    },
    {
+    "path": "/admin/datas-comemorativas",
+    "component": "AdminDatasComemorativasPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/admin-routes.tsx"
+   },
+   {
     "path": "/admin/descontinuados",
     "component": "AdminDescontinuadosPage",
     "guard": "",
@@ -162631,6 +162638,13 @@
    {
     "path": "/colecoes/:id",
     "component": "CollectionDetailPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/product-routes.tsx"
+   },
+   {
+    "path": "/colecoes/promo/:slug",
+    "component": "B2bCollectionDetailPage",
     "guard": "",
     "roles": [],
     "file": "src/routes/product-routes.tsx"
@@ -163599,7 +163613,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 1837,
+  "components_count": 1844,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -165078,6 +165092,10 @@
     "file": "src/components/kit-builder/KitMakerGuideHost.tsx"
    },
    {
+    "name": "useNavShortcuts",
+    "file": "src/components/layout/sidebar/useNavShortcuts.ts"
+   },
+   {
     "name": "useKeyboardShortcuts",
     "file": "src/components/mockup/KeyboardShortcuts.tsx"
    },
@@ -165252,6 +165270,26 @@
    {
     "name": "useApplyClassificationSuggestions",
     "file": "src/hooks/admin/useClassificationAudit.ts"
+   },
+   {
+    "name": "useCurationDates",
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts"
+   },
+   {
+    "name": "useCurationColorGroups",
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts"
+   },
+   {
+    "name": "useCurationDateColors",
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts"
+   },
+   {
+    "name": "useCurationExclusions",
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts"
+   },
+   {
+    "name": "useCurationMutations",
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts"
    },
    {
     "name": "useCostPriceCoverage",
@@ -165464,6 +165502,22 @@
    {
     "name": "useSeasonalPeakNotifications",
     "file": "src/hooks/bi/useSeasonalPeakNotifications.ts"
+   },
+   {
+    "name": "useB2bCollections",
+    "file": "src/hooks/collections/useB2bCollections.ts"
+   },
+   {
+    "name": "useB2bCollectionBySlug",
+    "file": "src/hooks/collections/useB2bCollections.ts"
+   },
+   {
+    "name": "useB2bCollectionProducts",
+    "file": "src/hooks/collections/useB2bCollections.ts"
+   },
+   {
+    "name": "useB2bCollectionMutations",
+    "file": "src/hooks/collections/useB2bCollections.ts"
    },
    {
     "name": "useCollections",
@@ -166306,8 +166360,20 @@
     "file": "src/hooks/products/useCategoriesTree.ts"
    },
    {
+    "name": "useCategoryAttributes",
+    "file": "src/hooks/products/useCategoryAttributes.ts"
+   },
+   {
+    "name": "useCategoryColors",
+    "file": "src/hooks/products/useCategoryColors.ts"
+   },
+   {
     "name": "useCategoryIcons",
     "file": "src/hooks/products/useCategoryIcons.ts"
+   },
+   {
+    "name": "useCategoryMinQuantity",
+    "file": "src/hooks/products/useCategoryMinQuantity.ts"
    },
    {
     "name": "useColorEnrichment",
@@ -166446,12 +166512,20 @@
     "file": "src/hooks/products/usePriceHistory.ts"
    },
    {
+    "name": "useProductAccessories",
+    "file": "src/hooks/products/useProductAccessories.ts"
+   },
+   {
     "name": "useProductAnalytics",
     "file": "src/hooks/products/useProductAnalytics.ts"
    },
    {
     "name": "useProductBounds",
     "file": "src/hooks/products/useProductBounds.ts"
+   },
+   {
+    "name": "useProductComposition",
+    "file": "src/hooks/products/useProductComposition.ts"
    },
    {
     "name": "useProductCustomizationOptions",
@@ -168504,8 +168578,8 @@
   },
   {
    "module": "src/components",
-   "files": 1557,
-   "lines": 302308,
+   "files": 1564,
+   "lines": 303101,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -168710,6 +168784,7 @@
     "src/components/admin/business-calendar/index.ts",
     "src/components/admin/business-calendar/__tests__/BusinessCalendarManager.test.tsx",
     "src/components/admin/categories-manager/CategoriesManager.tsx",
+    "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
     "src/components/admin/categories-manager/categoryMutations.ts",
     "src/components/admin/categories-manager/index.ts",
     "src/components/admin/categories-manager/__tests__/CategoriesManager.test.tsx",
@@ -168736,8 +168811,7 @@
     "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
     "src/components/admin/connections/ConnectionTimelineDrawer.tsx",
     "src/components/admin/connections/ConnectionsIncidentStrip.tsx",
-    "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
-    "src/components/admin/connections/ConnectionsOverviewTable.tsx"
+    "src/components/admin/connections/ConnectionsOverviewFilters.tsx"
    ]
   },
   {
@@ -168868,8 +168942,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 561,
-   "lines": 100009,
+   "files": 571,
+   "lines": 101331,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -168880,12 +168954,19 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "anon_catalog_grant_audit_log",
+    "b2b_collection_products",
+    "b2b_collections",
     "cart_templates",
     "catalog_analytics",
+    "category_attributes",
     "category_icons",
     "collection_items",
     "collection_items_trash",
     "collections",
+    "color_groups",
+    "commemorative_date_colors",
+    "commemorative_date_exclusions",
+    "commemorative_dates",
     "crm_callback_events",
     "custom_kits",
     "discount_approval_requests",
@@ -168972,6 +169053,7 @@
     "useAllowedIPs.ts: useAllowedIPs",
     "useAuditLog.ts: AuditAction, AuditEntityType, useAuditLog, fetchAuditHistory, fetchAllAuditLogs",
     "useClassificationAudit.ts: CLASSIFICATION_SUMMARY_QUERY_KEY, CLASSIFICATION_SUGGESTIONS_QUERY_KEY, UseClassificationSummaryResult, UseClassificationSuggestionsResult, useClassificationSummary, useClassificationSuggestions",
+    "useCommemorativeDateCuration.ts: CURATION_KEY, CurationWriteDeniedError, CurationDate, CurationColorGroup, CurationDateColor, CurationExclusion",
     "useCostPriceFreshness.ts: CostPriceCoverage, StaleCostRow, cutoffIso, useCostPriceCoverage, useStaleCostRows, idadeEmDias",
     "useCrmSellerLinks.ts: CRM_SELLER_LINKS_QUERY_KEY, LinkCrmSellerInput, useCrmSellerLinks, useLinkCrmSeller, useUnlinkCrmSeller",
     "useDevAccessAudit.ts: DevAccessProbeResult, DEV_EXPECTED_TABLES, useDevAccessAudit",
@@ -168994,8 +169076,7 @@
     "useV4Callbacks.ts: CallbackResult, EventType, CallbackEventRow, CallbackFilters, useV4Callbacks, TimeBucket",
     "useClientBrandSignals.ts: COLUNAS_DE_COR_DA_MARCA, SinaisDaMarcaDoCliente, UseClientBrandSignalsResult, extrairHexesDaMarca, hexesDaMarcaDaEmpresa, useClientBrandSignals",
     "useSalesAssistantCandidates.ts: RPC_DE_CANDIDATOS, ErroDeRpcNaoAplicada, LIMITE_DE_CANDIDATOS, SCORE_MINIMO, MAXIMO_POR_CATEGORIA, ArgsDaRpcDeCandidatos",
-    "use2FA.ts: use2FA",
-    "useAccessSecurity.ts: IpWhitelistEntry, CountryWhitelistEntry, AccessBlockedLog, AccessSecuritySettings, useAccessSecurity"
+    "use2FA.ts: use2FA"
    ],
    "docs": [
     "useFutureStockPreference.ts: useFutureStockPreference Persiste a preferência do usuário para o toggle \"Estoque Futuro\" (ligado/desligado + janela de 7/15/30 dias) em localStorage. SSOT do storage key e dos valores válidos para a janela. Defensivo contra SSR, JSON inválido e janelas fora do conjunto permitido.",
@@ -169083,6 +169164,7 @@
     "src/hooks/admin/useAllowedIPs.ts",
     "src/hooks/admin/useAuditLog.ts",
     "src/hooks/admin/useClassificationAudit.ts",
+    "src/hooks/admin/useCommemorativeDateCuration.ts",
     "src/hooks/admin/useCostPriceFreshness.ts",
     "src/hooks/admin/useCrmSellerLinks.ts",
     "src/hooks/admin/useDevAccessAudit.ts",
@@ -169103,6 +169185,7 @@
     "src/hooks/admin/useSmokeTests.ts",
     "src/hooks/admin/useSystemSettings.ts",
     "src/hooks/admin/useV4Callbacks.ts",
+    "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
     "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
     "src/hooks/admin/__tests__/useGeoBlocking.test.ts",
     "src/hooks/admin/__tests__/useIntelligenceBadgeSettings.fuzz.test.ts",
@@ -169117,9 +169200,7 @@
     "src/hooks/auth/use2FA.ts",
     "src/hooks/auth/useAccessSecurity.ts",
     "src/hooks/auth/useAuthHydrationMetrics.ts",
-    "src/hooks/auth/useAuthMFA.ts",
-    "src/hooks/auth/useLoginAttempts.ts",
-    "src/hooks/auth/usePasswordBreachCheck.tsx"
+    "src/hooks/auth/useAuthMFA.ts"
    ]
   },
   {
@@ -169172,8 +169253,8 @@
   },
   {
    "module": "src/lib",
-   "files": 465,
-   "lines": 72272,
+   "files": 466,
+   "lines": 72286,
    "tables": [
     "...",
     "categories",
@@ -169382,8 +169463,8 @@
   },
   {
    "module": "src/pages",
-   "files": 398,
-   "lines": 90201,
+   "files": 403,
+   "lines": 90923,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -169436,6 +169517,7 @@
     "AdminConexoesPage.tsx: AdminConexoesPage",
     "AdminConexoesStatusPage.tsx: AdminConexoesStatusPage",
     "AdminCrmSellerLinksPage.tsx: AdminCrmSellerLinksPage",
+    "AdminDatasComemorativasPage.tsx: AdminDatasComemorativasPage",
     "AdminDescontinuadosPage.tsx: AdminDescontinuadosPage",
     "AdminDesignTokensPage.tsx: AdminDesignTokensPage",
     "AdminEmbalagensPage.tsx: AdminEmbalagensPage",
@@ -169451,8 +169533,7 @@
     "AdminRbacRoutesPage.tsx: AdminRbacRoutesPage",
     "AdminSegurancaAcessoPage.tsx: AdminSegurancaAcessoPage",
     "AdminSegurancaChavesPage.tsx: AdminSegurancaChavesPage",
-    "AdminSegurancaPage.tsx: AdminSegurancaPage",
-    "AdminSessionsPage.tsx: AdminSessionsPage"
+    "AdminSegurancaPage.tsx: AdminSegurancaPage"
    ],
    "docs": [
     "Index.tsx: Catálogo de Produtos - Index Page (v3 - refactored)",
@@ -169533,6 +169614,7 @@
     "src/pages/admin/AdminConexoesPage.tsx",
     "src/pages/admin/AdminConexoesStatusPage.tsx",
     "src/pages/admin/AdminCrmSellerLinksPage.tsx",
+    "src/pages/admin/AdminDatasComemorativasPage.tsx",
     "src/pages/admin/AdminDescontinuadosPage.tsx",
     "src/pages/admin/AdminDesignTokensPage.tsx",
     "src/pages/admin/AdminEmbalagensPage.tsx",
@@ -169575,21 +169657,20 @@
     "src/pages/admin/StockDashboardPage.tsx",
     "src/pages/admin/StorageTestPage.tsx",
     "src/pages/admin/engraving-schema-diff.ts",
+    "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx",
     "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
     "src/pages/admin/__tests__/AdminEmbalagensPage.test.tsx",
     "src/pages/admin/__tests__/AdminFreteSettingsPage.test.tsx",
     "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
     "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
     "src/pages/admin/__tests__/DiscountApprovalsPage.test.tsx",
-    "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx",
-    "src/pages/admin/__tests__/RolePermissionsPage.save.test.tsx",
-    "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx"
+    "src/pages/admin/__tests__/RolePermissionsPage.invalidate.test.tsx"
    ]
   },
   {
    "module": "src/routes",
    "files": 16,
-   "lines": 1497,
+   "lines": 1507,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -171094,6 +171175,31 @@
      "scripts/check-select-columns.mjs"
     ]
    },
+   "b2b_collection_products": {
+    "select": [
+     "src/hooks/collections/useB2bCollections.ts"
+    ],
+    "upsert": [
+     "src/hooks/collections/useB2bCollections.ts"
+    ],
+    "delete": [
+     "src/hooks/collections/useB2bCollections.ts"
+    ]
+   },
+   "b2b_collections": {
+    "select": [
+     "src/hooks/collections/useB2bCollections.ts"
+    ],
+    "insert": [
+     "src/hooks/collections/useB2bCollections.ts"
+    ],
+    "update": [
+     "src/hooks/collections/useB2bCollections.ts"
+    ],
+    "delete": [
+     "src/hooks/collections/useB2bCollections.ts"
+    ]
+   },
    "bitrix_clients": {
     "select": [
      "recovery/src-legacy/src/hooks/useMockupDraft.ts",
@@ -171164,6 +171270,12 @@
    "categories_tree_visual": {
     "select": [
      "supabase/functions/categories-api/index.ts"
+    ]
+   },
+   "category_attributes": {
+    "select": [
+     "src/hooks/products/useCategoryAttributes.ts",
+     "src/hooks/products/useCategoryMinQuantity.ts"
     ]
    },
    "category_icons": {
@@ -171250,14 +171362,42 @@
      "src/hooks/collections/useCollections.ts"
     ]
    },
+   "color_groups": {
+    "select": [
+     "src/hooks/admin/useCommemorativeDateCuration.ts"
+    ]
+   },
    "color_nuances": {
     "select": [
      "recovery/src-legacy/src/hooks/useColorSystem.ts"
     ]
    },
+   "commemorative_date_colors": {
+    "select": [
+     "src/hooks/admin/useCommemorativeDateCuration.ts"
+    ],
+    "upsert": [
+     "src/hooks/admin/useCommemorativeDateCuration.ts"
+    ],
+    "delete": [
+     "src/hooks/admin/useCommemorativeDateCuration.ts"
+    ]
+   },
+   "commemorative_date_exclusions": {
+    "select": [
+     "src/hooks/admin/useCommemorativeDateCuration.ts"
+    ],
+    "insert": [
+     "src/hooks/admin/useCommemorativeDateCuration.ts"
+    ],
+    "delete": [
+     "src/hooks/admin/useCommemorativeDateCuration.ts"
+    ]
+   },
    "commemorative_dates": {
     "select": [
-     "src/components/admin/products/productMarketingData.ts"
+     "src/components/admin/products/productMarketingData.ts",
+     "src/hooks/admin/useCommemorativeDateCuration.ts"
     ]
    },
    "companies": {
@@ -172436,6 +172576,8 @@
     "select": [
      "recovery/src-legacy/src/hooks/useMockupDraft.ts",
      "src/components/admin/connections/DataSourceDebugTab.tsx",
+     "src/components/admin/products/ProductSearchPicker.tsx",
+     "src/hooks/admin/useCommemorativeDateCuration.ts",
      "src/hooks/freight/useProductMeasures.ts",
      "src/integrations/supabase/__tests__/edge-request-id.test.ts",
      "src/lib/freight/columns.ts",
@@ -173576,6 +173718,16 @@
    "b": [
     "x"
    ],
+   "b2b_collection_products": [
+    "b2b_collection_id",
+    "display_order",
+    "id",
+    "product_id"
+   ],
+   "b2b_collections": [
+    "id",
+    "slug"
+   ],
    "bitrix_clients": [
     "id",
     "name"
@@ -173606,6 +173758,13 @@
     "level",
     "name",
     "parent_id"
+   ],
+   "category_attributes": [
+    "attribute_key",
+    "attribute_value",
+    "category_id",
+    "id",
+    "is_filterable"
    ],
    "category_icons": [
     "category_name",
@@ -173639,16 +173798,40 @@
     "share_token",
     "user_id"
    ],
+   "color_groups": [
+    "hex_code",
+    "id",
+    "is_active",
+    "name"
+   ],
    "color_nuances": [
     "id",
     "is_active",
     "name",
     "slug"
    ],
+   "commemorative_date_colors": [
+    "color_group_id",
+    "commemorative_date_id",
+    "id",
+    "is_primary",
+    "match_score"
+   ],
+   "commemorative_date_exclusions": [
+    "commemorative_date_id",
+    "created_at",
+    "id",
+    "product_id",
+    "reason",
+    "variant_id"
+   ],
    "commemorative_dates": [
+    "date_day",
+    "date_month",
     "id",
     "is_active",
-    "name"
+    "name",
+    "slug"
    ],
    "companies": [
     "brand_color",
@@ -176578,6 +176761,9 @@
    "fn_get_navigation_patterns": [
     "src/hooks/admin/useNavigationPatterns.ts"
    ],
+   "fn_get_product_accessories": [
+    "src/hooks/products/useProductAccessories.ts"
+   ],
    "fn_get_product_ai_context": [
     "supabase/functions/word-magic/index.ts"
    ],
@@ -176682,6 +176868,9 @@
    "get_catalog_bestseller_page": [
     "src/hooks/products/useProductsLightweight.ts"
    ],
+   "get_category_colors": [
+    "src/hooks/products/useCategoryColors.ts"
+   ],
    "get_client_seasonality": [
     "src/hooks/bi/useClientSeasonality.ts"
    ],
@@ -176734,6 +176923,9 @@
    "get_platform_failure_metrics": [
     "qa/migrations-draft/2026-06-20_revoke_secdef_from_authenticated.sql",
     "src/pages/admin/telemetry/usePlatformFailureMetrics.ts"
+   ],
+   "get_product_composition": [
+    "src/hooks/products/useProductComposition.ts"
    ],
    "get_profile_and_roles": [
     "src/services/authService.ts"
@@ -177866,8 +178058,6 @@
    "audit_trail",
    "auth_login_attempts",
    "auto_tag_rules",
-   "b2b_collection_products",
-   "b2b_collections",
    "binding_colors",
    "binding_types",
    "bitrix_sync_logs",
@@ -177876,7 +178066,6 @@
    "category_accessory_categories",
    "category_ancestors",
    "category_area_techniques",
-   "category_attributes",
    "category_colors",
    "category_commemorative_dates",
    "category_copywriting_config",
@@ -177897,12 +178086,9 @@
    "collection_products",
    "color_analysis_staging",
    "color_equivalences",
-   "color_groups",
    "color_synonym_map",
    "color_variations",
    "colors",
-   "commemorative_date_colors",
-   "commemorative_date_exclusions",
    "company_addresses",
    "company_contacts",
    "company_email_patterns",
@@ -181342,6 +181528,11 @@
     "rules": "type=email, disabled=!!correctTarget"
    },
    {
+    "file": "src/pages/admin/AdminDatasComemorativasPage.tsx",
+    "field": "curation-score",
+    "rules": "type=number, min=0, max=100"
+   },
+   {
     "file": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
     "field": "exp",
     "rules": "type=datetime-local"
@@ -181879,6 +182070,11 @@
     "values": "categories | color_variations | companies | company_contacts | material_types | order_items | orders | product_images | product_variants | product_videos | products | quote_items | quotes | suppliers"
    },
    {
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts",
+    "name": "CURATION_KEY",
+    "values": "'commemorative-curation'"
+   },
+   {
     "file": "src/hooks/admin/useCrmSellerLinks.ts",
     "name": "CRM_SELLER_LINKS_QUERY_KEY",
     "values": "'admin-crm-seller-links'"
@@ -181937,6 +182133,11 @@
     "file": "src/hooks/bi/useClientVsIndustry.ts",
     "name": "ComparisonClassification",
     "values": "above | below | no_data | on_par"
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "name": "B2B_COLLECTIONS_KEY",
+    "values": "'b2b-collections'"
    },
    {
     "file": "src/hooks/common/useSearchHistory.ts",
@@ -182534,12 +182735,12 @@
     "values": "text-amber-400 | text-amber-500 | text-destructive | text-muted-foreground/80"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix-types.ts",
     "name": "RouteRole",
     "values": "admin | authenticated | dev | public"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
+    "file": "src/lib/rbac/route-matrix-types.ts",
     "name": "RouteGuard",
     "values": "AdminRoute | DevRoute | ProtectedRoute | public"
    },
@@ -187031,6 +187232,14 @@
     "msg": "Falha ao revogar sessões. Tente novamente."
    },
    {
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts",
+    "msg": "Informe o motivo da exclusão."
+   },
+   {
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts",
+    "msg": "Operação não pôde ser concluída"
+   },
+   {
     "file": "src/hooks/admin/useCrmSellerLinks.ts",
     "msg": "Resposta inesperada do servidor ao vincular vendedor."
    },
@@ -187117,6 +187326,26 @@
    {
     "file": "src/hooks/auth/useProfileRoles.ts",
     "msg": "Erro de permissão ao carregar perfil"
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "msg": "Coleção dinâmica (sincronizada diariamente) não pode ser excluída."
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "msg": "Coleção dinâmica: os produtos são sincronizados diariamente."
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "msg": "Informe um nome válido."
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "msg": "Operação não pôde ser concluída"
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "msg": "Organização não identificada."
    },
    {
     "file": "src/hooks/collections/useExternalCollections.ts",
@@ -191051,6 +191280,10 @@
     "text": "* Aba \"Feriados\" de `/admin/frete`: dias em que o prazo de produção não conta"
    },
    {
+    "file": "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
+    "text": "* CategoryCatalogDetails — painel somente leitura no diálogo de edição de categoria:"
+   },
+   {
     "file": "src/components/admin/classification-audit/ClassificationKpis.tsx",
     "text": "* KPIs da trilha: os dois recortes de negócio (gaps e kits) mais conflitos e volume. */"
    },
@@ -193449,6 +193682,10 @@
    {
     "file": "src/hooks/products/useCatalogState.ts",
     "text": "forma inequívoca. JSON.stringify só recomputa quando uma dep muda — custo mínimo."
+   },
+   {
+    "file": "src/hooks/products/useCategoryAttributes.ts",
+    "text": "* Atributos configuráveis de uma categoria (tabela category_attributes), somente leitura. */"
    },
    {
     "file": "src/hooks/products/useColorEnrichment.ts",
@@ -219529,6 +219766,11 @@
     "value": "80"
    },
    {
+    "file": "src/components/admin/products/ProductSearchPicker.tsx",
+    "name": "MIN_CHARS",
+    "value": "2"
+   },
+   {
     "file": "src/components/admin/products/priceFreshnessFallback.ts",
     "name": "PRICE_FRESHNESS_THRESHOLD_COLUMN",
     "value": "'price_freshness_threshold_days'"
@@ -220374,6 +220616,11 @@
     "value": "180"
    },
    {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "name": "B2B_COLLECTION_PRODUCTS_PAGE_SIZE",
+    "value": "48"
+   },
+   {
     "file": "src/hooks/common/useSearchHistory.ts",
     "name": "MAX_HISTORY",
     "value": "10"
@@ -220762,6 +221009,11 @@
     "file": "src/hooks/products/usePriceHistory.ts",
     "name": "MAX_POINTS",
     "value": "90"
+   },
+   {
+    "file": "src/hooks/products/useProductComposition.ts",
+    "name": "TOLERANCE",
+    "value": "0.01"
    },
    {
     "file": "src/hooks/products/useProductImages.ts",
@@ -231903,6 +232155,12 @@
    {
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
+    "value": "admin",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
     "value": "dev",
     "kind": "escreve"
    },
@@ -237831,6 +238089,12 @@
     "body": "if (!industry || industry <= 0) return client > 0 ? 60 : 0; const ratio = client / industry; if (ratio >= 1.3) return 100; if (ratio >= 1.1) return 90; if (ratio >= 0.9) return 75; if (ratio >= 0.7) return 55; if (ratio >= 0.5) return 35; return 15;"
    },
    {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "name": "invalidate",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: [...B2B_COLLECTIONS_KEY] });"
+   },
+   {
     "file": "src/hooks/common/usePrefetchOnHover.ts",
     "name": "shouldSkipPrefetch",
     "params": "",
@@ -240917,6 +241181,14 @@
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts",
+    "line": "staleTime: 30 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/admin/useCommemorativeDateCuration.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
     "file": "src/hooks/admin/useCostPriceFreshness.ts",
     "line": "return Math.floor((agora.getTime() - t) / (24 * 60 * 60 * 1000));"
    },
@@ -240995,6 +241267,14 @@
    {
     "file": "src/hooks/bi/useIndustryTrends.ts",
     "line": "staleTime: 10 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "line": "staleTime: 2 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
    },
    {
     "file": "src/hooks/collections/useExternalCollections.ts",
@@ -241225,7 +241505,19 @@
     "line": "staleTime: 30 * 60 * 1000, // 30 min (dados estáveis)"
    },
    {
+    "file": "src/hooks/products/useCategoryAttributes.ts",
+    "line": "staleTime: 30 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/products/useCategoryColors.ts",
+    "line": "staleTime: 30 * 60 * 1000,"
+   },
+   {
     "file": "src/hooks/products/useCategoryIcons.ts",
+    "line": "staleTime: 30 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/products/useCategoryMinQuantity.ts",
     "line": "staleTime: 30 * 60 * 1000,"
    },
    {
@@ -241291,6 +241583,14 @@
    {
     "file": "src/hooks/products/usePriceHistory.ts",
     "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/products/useProductAccessories.ts",
+    "line": "staleTime: 30 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/products/useProductComposition.ts",
+    "line": "staleTime: 10 * 60 * 1000,"
    },
    {
     "file": "src/hooks/products/useProductEngravingOptions.ts",
@@ -256477,6 +256777,22 @@
     "name": "should have adequate spacing between groups to prevent overlap"
    },
    {
+    "file": "src/components/collections/__tests__/B2bCollectionsTab.test.tsx",
+    "name": "B2bCollectionsTab"
+   },
+   {
+    "file": "src/components/collections/__tests__/B2bCollectionsTab.test.tsx",
+    "name": "vendedor vê cards com destaque e contagem, sem controles de gestão"
+   },
+   {
+    "file": "src/components/collections/__tests__/B2bCollectionsTab.test.tsx",
+    "name": "admin vê ocultas e controles; coleção dinâmica não tem botão excluir"
+   },
+   {
+    "file": "src/components/collections/__tests__/B2bCollectionsTab.test.tsx",
+    "name": "estado vazio, carregando e erro"
+   },
+   {
     "file": "src/components/common/PersistentBreadcrumbs.teleport.test.tsx",
     "name": "PersistentBreadcrumbs - Teletransporte Logic"
    },
@@ -269029,6 +269345,34 @@
     "name": "builder le o teto novo depois que o admin grava outro limite"
    },
    {
+    "file": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+    "name": "clampMatchScore"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+    "name": "limita a 0..100 e arredonda"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+    "name": "useCurationMutations"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+    "name": "saveColor faz upsert pelo par data+grupo e limita o score"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+    "name": "removeColor com RLS negando (0 linhas) falha explicitamente"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+    "name": "addExclusion exige motivo e grava excluded_by"
+   },
+   {
+    "file": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+    "name": "removeExclusion apaga pelo id"
+   },
+   {
     "file": "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts",
     "name": "cutoffIso"
    },
@@ -269519,6 +269863,74 @@
    {
     "file": "src/hooks/bi/__tests__/useClientBI.test.ts",
     "name": "com pedidos reais usa os valores reais (isMock false)"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "helpers de coleções B2B"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "reconhece só as 3 coleções dinâmicas do sync diário"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "mapeia contagem de produtos e nulos"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "gera slug sem acento nem símbolo"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "useB2bCollections"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "não-admin só consulta coleções públicas, ordenadas por destaque e ordem"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "admin vê também as ocultas (sem filtro is_public)"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "propaga erro do banco"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "useB2bCollectionProducts"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "pagina, filtra produtos ativos e mapeia o card"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "não consulta sem id de coleção"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "useB2bCollectionMutations"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "bloqueia edição de produtos e exclusão nas coleções dinâmicas, sem tocar o banco"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "UPDATE negado pela RLS (0 linhas) vira erro explícito"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "cria coleção com slug e organização"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "slug repetido ganha sufixo numérico"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+    "name": "sem organização não cria"
    },
    {
     "file": "src/hooks/common/__tests__/useBulkSelection.test.ts",
@@ -272595,6 +273007,54 @@
    {
     "file": "src/hooks/products/__tests__/usePackagingCoverage.test.ts",
     "name": "ignora busca de 1 caractere"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "groupComposition"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "agrupa por parte e mantém percentuais quando fecham 100"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "omite percentuais da parte cuja soma não fecha 100"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "parte vazia vira "
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "parseMinQuantity"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "aceita inteiros positivos e rejeita o resto"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "hooks de catálogo do produto"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "useCategoryMinQuantity lê min_quantity; sem categoria não consulta"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "useProductAccessories chama a RPC com o produto"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "ProductCatalogInfoBlock"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "mostra aviso de mínimo, acessório obrigatório e composição"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+    "name": "sem nenhum dado não renderiza o bloco"
    },
    {
     "file": "src/hooks/products/__tests__/useProductIntelligenceBadges.stress.test.tsx",
@@ -285519,6 +285979,18 @@
    {
     "file": "src/pages/__tests__/SimulationPage.blocked.test.tsx",
     "name": "rejeita payload 424 incompleto antes de renderizar o relatório"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx",
+    "name": "AdminDatasComemorativasPage"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx",
+    "name": "não-admin vê as cores mas não vê botões de escrita"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx",
+    "name": "admin vê o formulário de nova cor e o botão de remover"
    },
    {
     "file": "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
@@ -381765,6 +382237,10 @@
     "limit": "20"
    },
    {
+    "file": "src/components/admin/products/ProductSearchPicker.tsx",
+    "limit": "20"
+   },
+   {
     "file": "src/components/admin/products/new-supplier/useNewSupplierForm.ts",
     "limit": "1"
    },
@@ -381891,6 +382367,10 @@
    {
     "file": "src/hooks/auth/useAccessSecurity.ts",
     "limit": "50"
+   },
+   {
+    "file": "src/hooks/collections/useB2bCollections.ts",
+    "limit": "1"
    },
    {
     "file": "src/hooks/collections/useCollections.ts",
@@ -482663,7 +483143,7 @@
   },
   "src/components/admin/categories-manager/CategoriesManager.tsx": {
    "path": "src/components/admin/categories-manager/CategoriesManager.tsx",
-   "lines": 281,
+   "lines": 285,
    "exports": [
     "function CategoriesManager"
    ],
@@ -482677,6 +483157,17 @@
     }
    ],
    "doc": "CategoriesManager — aba admin para editar (nome/pai) e desativar categorias."
+  },
+  "src/components/admin/categories-manager/CategoryCatalogDetails.tsx": {
+   "path": "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
+   "lines": 86,
+   "exports": [
+    "function CategoryCatalogDetails"
+   ],
+   "rule_comments": [
+    "* CategoryCatalogDetails — painel somente leitura no diálogo de edição de categoria:"
+   ],
+   "doc": "CategoryCatalogDetails — painel somente leitura no diálogo de edição de categoria: - Cores da categoria (RPC get_category_colors / tabela category_colors), com marca de primária. - Atributos da categoria (tabela category_attributes): quantidade mínima, filtráveis etc. A edição desses vínculos fica f …"
   },
   "src/components/admin/categories-manager/categoryMutations.ts": {
    "path": "src/components/admin/categories-manager/categoryMutations.ts",
@@ -486210,6 +486701,39 @@
    "doc": "ProductRamosSection — Seletor hierárquico de Ramos de Atividade (padrão Super Filtro) Gradientes, color dots, contadores, busca, badges removíveis",
    "temporal": [
     "staleTime: 5 * 60 * 1000,"
+   ]
+  },
+  "src/components/admin/products/ProductSearchPicker.tsx": {
+   "path": "src/components/admin/products/ProductSearchPicker.tsx",
+   "lines": 109,
+   "exports": [
+    "interface PickedProduct",
+    "function sanitizeProductSearchTerm",
+    "function ProductSearchPicker"
+   ],
+   "tables": [
+    {
+     "table": "products",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "products": [
+     "id",
+     "is_active",
+     "name",
+     "sku"
+    ]
+   },
+   "params": [
+    {
+     "name": "MIN_CHARS",
+     "value": "2"
+    }
+   ],
+   "doc": "ProductSearchPicker — busca produtos ativos por nome ou SKU e devolve o escolhido. Usado nas telas admin que vinculam produtos a coleções B2B e a exclusões de datas comemorativas.",
+   "pagination": [
+    "20"
    ]
   },
   "src/components/admin/products/ProductSkuTag.tsx": {
@@ -491635,6 +492159,25 @@
     "delay: idx * 0.03,"
    ]
   },
+  "src/components/collections/B2bCollectionFormDialog.tsx": {
+   "path": "src/components/collections/B2bCollectionFormDialog.tsx",
+   "lines": 123,
+   "exports": [
+    "function B2bCollectionFormDialog"
+   ],
+   "doc": "Diálogo de criação/edição de coleção Promo (b2b_collections) — uso owner/admin."
+  },
+  "src/components/collections/B2bCollectionsTab.tsx": {
+   "path": "src/components/collections/B2bCollectionsTab.tsx",
+   "lines": 231,
+   "exports": [
+    "function B2bCollectionsTab"
+   ],
+   "navigates": [
+    "/colecoes/promo/"
+   ],
+   "doc": "B2bCollectionsTab — aba \"Coleções Promo\" em /colecoes. Lista as coleções comerciais curadas (tabela `b2b_collections`) com selo de destaque e contagem de produtos. Owner/admin também criam, editam, destacam, ocultam e excluem coleções."
+  },
   "src/components/collections/CollectionDetailHeader.tsx": {
    "path": "src/components/collections/CollectionDetailHeader.tsx",
    "lines": 124,
@@ -491820,6 +492363,17 @@
     "function SortableProductItem"
    ],
    "doc": "SortableProductItem — Draggable product row for collection management. Extracted from CollectionDetailPage for modularity."
+  },
+  "src/components/collections/__tests__/B2bCollectionsTab.test.tsx": {
+   "path": "src/components/collections/__tests__/B2bCollectionsTab.test.tsx",
+   "lines": 107,
+   "is_test": true,
+   "tests": [
+    "B2bCollectionsTab",
+    "vendedor vê cards com destaque e contagem, sem controles de gestão",
+    "admin vê ocultas e controles; coleção dinâmica não tem botão excluir",
+    "estado vazio, carregando e erro"
+   ]
   },
   "src/components/common/BackButton.tsx": {
    "path": "src/components/common/BackButton.tsx",
@@ -497687,7 +498241,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 737,
+   "lines": 719,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -497870,6 +498424,16 @@
      "name": "PENDING_DISCOUNT_APPROVALS_QUERY_KEY",
      "values": "'pending-discount-approvals-count'"
     }
+   ]
+  },
+  "src/components/layout/sidebar/useNavShortcuts.ts": {
+   "path": "src/components/layout/sidebar/useNavShortcuts.ts",
+   "lines": 34,
+   "exports": [
+    "function useNavShortcuts"
+   ],
+   "hooks": [
+    "useNavShortcuts"
    ]
   },
   "src/components/layout/sidebar/__tests__/RestrictedRouteNotice.request-access.test.tsx": {
@@ -502173,6 +502737,14 @@
     "h3 do nome usa line-clamp-2 + overflow-hidden e alturas fixas (1.75rem mobile / 2rem sm+)",
     "nome muito longo permanece dentro do h3 truncado em 2 linhas"
    ]
+  },
+  "src/components/products/ProductCatalogInfoBlock.tsx": {
+   "path": "src/components/products/ProductCatalogInfoBlock.tsx",
+   "lines": 117,
+   "exports": [
+    "function ProductCatalogInfoBlock"
+   ],
+   "doc": "ProductCatalogInfoBlock — bloco da página de produto com 3 informações de catálogo antes sem tela: - Quantidade mínima da categoria (category_attributes.min_quantity). É aviso, não bloqueio. - Acessórios e embalagens sugeridos (RPC fn_get_product_accessories). - Composição de material por parte (RPC …"
   },
   "src/components/products/ProductCategoryBadges.test.tsx": {
    "path": "src/components/products/ProductCategoryBadges.test.tsx",
@@ -511270,6 +511842,124 @@
     "useApplyClassificationSuggestions"
    ]
   },
+  "src/hooks/admin/useCommemorativeDateCuration.ts": {
+   "path": "src/hooks/admin/useCommemorativeDateCuration.ts",
+   "lines": 274,
+   "exports": [
+    "const CURATION_KEY",
+    "class CurationWriteDeniedError",
+    "interface CurationDate",
+    "interface CurationColorGroup",
+    "interface CurationDateColor",
+    "interface CurationExclusion",
+    "function clampMatchScore",
+    "function useCurationDates",
+    "function useCurationColorGroups",
+    "function useCurationDateColors",
+    "function useCurationExclusions",
+    "function useCurationMutations"
+   ],
+   "tables": [
+    {
+     "table": "commemorative_dates",
+     "op": "select"
+    },
+    {
+     "table": "color_groups",
+     "op": "select"
+    },
+    {
+     "table": "commemorative_date_colors",
+     "op": "select"
+    },
+    {
+     "table": "color_groups",
+     "op": "select"
+    },
+    {
+     "table": "commemorative_date_exclusions",
+     "op": "select"
+    },
+    {
+     "table": "products",
+     "op": "select"
+    },
+    {
+     "table": "commemorative_date_colors",
+     "op": "select,upsert"
+    },
+    {
+     "table": "commemorative_date_colors",
+     "op": "delete,select"
+    },
+    {
+     "table": "commemorative_date_exclusions",
+     "op": "insert,select"
+    },
+    {
+     "table": "commemorative_date_exclusions",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "commemorative_dates": [
+     "date_day",
+     "date_month",
+     "id",
+     "is_active",
+     "name",
+     "slug"
+    ],
+    "color_groups": [
+     "hex_code",
+     "id",
+     "is_active",
+     "name"
+    ],
+    "commemorative_date_colors": [
+     "color_group_id",
+     "commemorative_date_id",
+     "id",
+     "is_primary",
+     "match_score"
+    ],
+    "commemorative_date_exclusions": [
+     "commemorative_date_id",
+     "created_at",
+     "id",
+     "product_id",
+     "reason",
+     "variant_id"
+    ],
+    "products": [
+     "id",
+     "name",
+     "sku"
+    ]
+   },
+   "errors": [
+    "Informe o motivo da exclusão.",
+    "Operação não pôde ser concluída"
+   ],
+   "enums": [
+    {
+     "name": "CURATION_KEY",
+     "values": "'commemorative-curation'"
+    }
+   ],
+   "doc": "Curadoria admin de datas comemorativas: - `commemorative_date_colors`: cores (color_groups) que caracterizam cada data, com is_primary e match_score. Alimentam o filtro de catálogo por data. - `commemorative_date_exclusions`: produtos tirados da associação de uma data (reason obrigatório). Permissõe …",
+   "hooks": [
+    "useCurationDates",
+    "useCurationColorGroups",
+    "useCurationDateColors",
+    "useCurationExclusions",
+    "useCurationMutations"
+   ],
+   "temporal": [
+    "staleTime: 30 * 60 * 1000,",
+    "staleTime: 5 * 60 * 1000,"
+   ]
+  },
   "src/hooks/admin/useCostPriceFreshness.ts": {
    "path": "src/hooks/admin/useCostPriceFreshness.ts",
    "lines": 186,
@@ -511875,6 +512565,20 @@
    ],
    "side_effects": [
     "invoke("
+   ]
+  },
+  "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx": {
+   "path": "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+   "lines": 121,
+   "is_test": true,
+   "tests": [
+    "clampMatchScore",
+    "limita a 0..100 e arredonda",
+    "useCurationMutations",
+    "saveColor faz upsert pelo par data+grupo e limita o score",
+    "removeColor com RLS negando (0 linhas) falha explicitamente",
+    "addExclusion exige motivo e grava excluded_by",
+    "removeExclusion apaga pelo id"
    ]
   },
   "src/hooks/admin/__tests__/useCostPriceFreshness.test.ts": {
@@ -512880,6 +513584,121 @@
    "lines": 13,
    "doc": "Barrel exports for collections hooks IMPORTANT — name clash guard (fix 2026-06-01): Both files previously exported useCollections(). To avoid last-write-wins ambiguity in bundlers, useExternalCollections.ts was refactored: - useCollections() → useExternalCollectionsManager() (external/tanstack-query …"
   },
+  "src/hooks/collections/useB2bCollections.ts": {
+   "path": "src/hooks/collections/useB2bCollections.ts",
+   "lines": 345,
+   "exports": [
+    "const B2B_COLLECTIONS_KEY",
+    "const B2B_COLLECTION_PRODUCTS_PAGE_SIZE",
+    "const DYNAMIC_B2B_COLLECTION_IDS",
+    "function isDynamicB2bCollection",
+    "class B2bWriteDeniedError",
+    "interface B2bCollection",
+    "interface B2bCollectionProduct",
+    "interface B2bCollectionProductsPage",
+    "function mapB2bCollection",
+    "function useB2bCollections",
+    "function useB2bCollectionBySlug",
+    "function useB2bCollectionProducts",
+    "function slugifyCollectionName",
+    "function pickUniqueSlug",
+    "interface B2bCollectionInput",
+    "function useB2bCollectionMutations"
+   ],
+   "tables": [
+    {
+     "table": "b2b_collections",
+     "op": "select"
+    },
+    {
+     "table": "b2b_collections",
+     "op": "select"
+    },
+    {
+     "table": "b2b_collection_products",
+     "op": "select"
+    },
+    {
+     "table": "b2b_collections",
+     "op": "select"
+    },
+    {
+     "table": "b2b_collections",
+     "op": "insert,select"
+    },
+    {
+     "table": "b2b_collections",
+     "op": "select,update"
+    },
+    {
+     "table": "b2b_collections",
+     "op": "delete,select"
+    },
+    {
+     "table": "b2b_collection_products",
+     "op": "select"
+    },
+    {
+     "table": "b2b_collection_products",
+     "op": "select,upsert"
+    },
+    {
+     "table": "b2b_collection_products",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "b2b_collections": [
+     "id",
+     "slug"
+    ],
+    "b2b_collection_products": [
+     "b2b_collection_id",
+     "display_order",
+     "id",
+     "product_id"
+    ]
+   },
+   "errors": [
+    "Coleção dinâmica (sincronizada diariamente) não pode ser excluída.",
+    "Coleção dinâmica: os produtos são sincronizados diariamente.",
+    "Informe um nome válido.",
+    "Operação não pôde ser concluída",
+    "Organização não identificada."
+   ],
+   "enums": [
+    {
+     "name": "B2B_COLLECTIONS_KEY",
+     "values": "'b2b-collections'"
+    }
+   ],
+   "params": [
+    {
+     "name": "B2B_COLLECTION_PRODUCTS_PAGE_SIZE",
+     "value": "48"
+    }
+   ],
+   "hooks": [
+    "useB2bCollections",
+    "useB2bCollectionBySlug",
+    "useB2bCollectionProducts",
+    "useB2bCollectionMutations"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: [...B2B_COLLECTIONS_KEY] });"
+    }
+   ],
+   "temporal": [
+    "staleTime: 2 * 60 * 1000,",
+    "staleTime: 5 * 60 * 1000,"
+   ],
+   "pagination": [
+    "1"
+   ]
+  },
   "src/hooks/collections/useCollections.ts": {
    "path": "src/hooks/collections/useCollections.ts",
    "lines": 735,
@@ -513010,6 +513829,30 @@
     "100",
     "500",
     "5000"
+   ]
+  },
+  "src/hooks/collections/__tests__/useB2bCollections.test.tsx": {
+   "path": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+   "lines": 265,
+   "is_test": true,
+   "tests": [
+    "helpers de coleções B2B",
+    "reconhece só as 3 coleções dinâmicas do sync diário",
+    "mapeia contagem de produtos e nulos",
+    "gera slug sem acento nem símbolo",
+    "useB2bCollections",
+    "não-admin só consulta coleções públicas, ordenadas por destaque e ordem",
+    "admin vê também as ocultas (sem filtro is_public)",
+    "propaga erro do banco",
+    "useB2bCollectionProducts",
+    "pagina, filtra produtos ativos e mapeia o card",
+    "não consulta sem id de coleção",
+    "useB2bCollectionMutations",
+    "bloqueia edição de produtos e exclusão nas coleções dinâmicas, sem tocar o banco",
+    "UPDATE negado pela RLS (0 linhas) vira erro explícito",
+    "cria coleção com slug e organização",
+    "slug repetido ganha sufixo numérico",
+    "sem organização não cria"
    ]
   },
   "src/hooks/common/index.ts": {
@@ -518897,6 +519740,57 @@
     "invoke("
    ]
   },
+  "src/hooks/products/useCategoryAttributes.ts": {
+   "path": "src/hooks/products/useCategoryAttributes.ts",
+   "lines": 29,
+   "exports": [
+    "interface CategoryAttribute",
+    "function useCategoryAttributes"
+   ],
+   "tables": [
+    {
+     "table": "category_attributes",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "category_attributes": [
+     "attribute_key",
+     "attribute_value",
+     "category_id",
+     "id",
+     "is_filterable"
+    ]
+   },
+   "rule_comments": [
+    "* Atributos configuráveis de uma categoria (tabela category_attributes), somente leitura. */"
+   ],
+   "doc": "Atributos configuráveis de uma categoria (tabela category_attributes), somente leitura.",
+   "hooks": [
+    "useCategoryAttributes"
+   ],
+   "temporal": [
+    "staleTime: 30 * 60 * 1000,"
+   ]
+  },
+  "src/hooks/products/useCategoryColors.ts": {
+   "path": "src/hooks/products/useCategoryColors.ts",
+   "lines": 27,
+   "exports": [
+    "interface CategoryColor",
+    "function useCategoryColors"
+   ],
+   "rpc": [
+    "get_category_colors"
+   ],
+   "doc": "Paleta de cores de uma categoria (RPC get_category_colors; tabela category_colors).",
+   "hooks": [
+    "useCategoryColors"
+   ],
+   "temporal": [
+    "staleTime: 30 * 60 * 1000,"
+   ]
+  },
   "src/hooks/products/useCategoryIcons.ts": {
    "path": "src/hooks/products/useCategoryIcons.ts",
    "lines": 31,
@@ -518924,6 +519818,34 @@
    ],
    "hooks": [
     "useCategoryIcons"
+   ],
+   "temporal": [
+    "staleTime: 30 * 60 * 1000,"
+   ]
+  },
+  "src/hooks/products/useCategoryMinQuantity.ts": {
+   "path": "src/hooks/products/useCategoryMinQuantity.ts",
+   "lines": 32,
+   "exports": [
+    "function parseMinQuantity",
+    "function useCategoryMinQuantity"
+   ],
+   "tables": [
+    {
+     "table": "category_attributes",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "category_attributes": [
+     "attribute_key",
+     "attribute_value",
+     "category_id"
+    ]
+   },
+   "doc": "Quantidade mínima por categoria (`category_attributes`, attribute_key = 'min_quantity'). É um aviso comercial, não um bloqueio.",
+   "hooks": [
+    "useCategoryMinQuantity"
    ],
    "temporal": [
     "staleTime: 30 * 60 * 1000,"
@@ -519551,6 +520473,25 @@
     "staleTime: 5 * 60 * 1000,"
    ]
   },
+  "src/hooks/products/useProductAccessories.ts": {
+   "path": "src/hooks/products/useProductAccessories.ts",
+   "lines": 35,
+   "exports": [
+    "interface ProductAccessory",
+    "const RELATIONSHIP_LABELS",
+    "function useProductAccessories"
+   ],
+   "rpc": [
+    "fn_get_product_accessories"
+   ],
+   "doc": "Acessórios/embalagens sugeridos para um produto (RPC fn_get_product_accessories).",
+   "hooks": [
+    "useProductAccessories"
+   ],
+   "temporal": [
+    "staleTime: 30 * 60 * 1000,"
+   ]
+  },
   "src/hooks/products/useProductAnalytics.ts": {
    "path": "src/hooks/products/useProductAnalytics.ts",
    "lines": 100,
@@ -519586,6 +520527,32 @@
    ],
    "hooks": [
     "useProductBounds"
+   ]
+  },
+  "src/hooks/products/useProductComposition.ts": {
+   "path": "src/hooks/products/useProductComposition.ts",
+   "lines": 56,
+   "exports": [
+    "interface CompositionRow",
+    "interface CompositionPart",
+    "function groupComposition",
+    "function useProductComposition"
+   ],
+   "rpc": [
+    "get_product_composition"
+   ],
+   "params": [
+    {
+     "name": "TOLERANCE",
+     "value": "0.01"
+    }
+   ],
+   "doc": "Composição de material de um produto (RPC get_product_composition), agrupada por parte.",
+   "hooks": [
+    "useProductComposition"
+   ],
+   "temporal": [
+    "staleTime: 10 * 60 * 1000,"
    ]
   },
   "src/hooks/products/useProductCustomizationOptions.ts": {
@@ -521503,6 +522470,25 @@
     "filtra produtos ativos sem caixa e limita a 50",
     "aplica a busca por código ou nome quando tem 2+ caracteres",
     "ignora busca de 1 caractere"
+   ]
+  },
+  "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx": {
+   "path": "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+   "lines": 138,
+   "is_test": true,
+   "tests": [
+    "groupComposition",
+    "agrupa por parte e mantém percentuais quando fecham 100",
+    "omite percentuais da parte cuja soma não fecha 100",
+    "parte vazia vira ",
+    "parseMinQuantity",
+    "aceita inteiros positivos e rejeita o resto",
+    "hooks de catálogo do produto",
+    "useCategoryMinQuantity lê min_quantity; sem categoria não consulta",
+    "useProductAccessories chama a RPC com o produto",
+    "ProductCatalogInfoBlock",
+    "mostra aviso de mínimo, acessório obrigatório e composição",
+    "sem nenhum dado não renderiza o bloco"
    ]
   },
   "src/hooks/products/__tests__/useProductIntelligenceBadges.stress.test.tsx": {
@@ -536879,16 +537865,13 @@
     "itemTemplateEhCalculavel separa item usável de item quebrado"
    ]
   },
-  "src/lib/rbac/route-matrix.ts": {
-   "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 517,
+  "src/lib/rbac/route-matrix-types.ts": {
+   "path": "src/lib/rbac/route-matrix-types.ts",
+   "lines": 24,
    "exports": [
     "type RouteRole",
     "type RouteGuard",
-    "interface RbacRouteEntry",
-    "const RBAC_ROUTES",
-    "function summarizeRoutes",
-    "function findInconsistencies"
+    "interface RbacRouteEntry"
    ],
    "enums": [
     {
@@ -536899,6 +537882,15 @@
      "name": "RouteGuard",
      "values": "AdminRoute | DevRoute | ProtectedRoute | public"
     }
+   ]
+  },
+  "src/lib/rbac/route-matrix.ts": {
+   "path": "src/lib/rbac/route-matrix.ts",
+   "lines": 507,
+   "exports": [
+    "const RBAC_ROUTES",
+    "function summarizeRoutes",
+    "function findInconsistencies"
    ],
    "status_values": [
     {
@@ -537109,6 +538101,11 @@
     {
      "field": "role",
      "value": "dev",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "admin",
      "kind": "escreve"
     },
     {
@@ -539941,6 +540938,20 @@
     }
    ]
   },
+  "src/pages/admin/AdminDatasComemorativasPage.tsx": {
+   "path": "src/pages/admin/AdminDatasComemorativasPage.tsx",
+   "lines": 380,
+   "exports": [
+    "function AdminDatasComemorativasPage"
+   ],
+   "html_constraints": [
+    {
+     "field": "curation-score",
+     "rules": "type=number, min=0, max=100"
+    }
+   ],
+   "doc": "AdminDatasComemorativasPage — /admin/datas-comemorativas Curadoria das datas comemorativas: cores da campanha (commemorative_date_colors) e produtos excluídos da data (commemorative_date_exclusions). Escrita só admin (RLS is_admin_or_above)."
+  },
   "src/pages/admin/AdminDescontinuadosPage.tsx": {
    "path": "src/pages/admin/AdminDescontinuadosPage.tsx",
    "lines": 223,
@@ -540915,6 +541926,16 @@
     "function buildMarkdownReport"
    ],
    "doc": "Schema esperado pelo front para as 4 tabelas de Gravação. Usado pela página AdminExternalDbPage para comparar com o schema real retornado pela edge function external-db-inspect (mode: 'columns'). Quando o usuário clica em \"Comparar tipos do front com schema atual\", cada tabela é inspecionada e geram …"
+  },
+  "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx": {
+   "path": "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx",
+   "lines": 75,
+   "is_test": true,
+   "tests": [
+    "AdminDatasComemorativasPage",
+    "não-admin vê as cores mas não vê botões de escrita",
+    "admin vê o formulário de nova cor e o botão de remover"
+   ]
   },
   "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx": {
    "path": "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx",
@@ -542254,6 +543275,17 @@
     }
    ]
   },
+  "src/pages/collections/B2bCollectionDetailPage.tsx": {
+   "path": "src/pages/collections/B2bCollectionDetailPage.tsx",
+   "lines": 222,
+   "exports": [
+    "function B2bCollectionDetailPage"
+   ],
+   "navigates": [
+    "/colecoes?aba=promo"
+   ],
+   "doc": "B2bCollectionDetailPage — /colecoes/promo/:slug Produtos de uma coleção Promo (b2b_collection_products). Owner/admin adicionam e removem produtos das coleções curadas; as 3 dinâmicas (Novidades, Liquidação, Linha Têxtil) são só leitura."
+  },
   "src/pages/collections/CollectionDetailPage.tsx": {
    "path": "src/pages/collections/CollectionDetailPage.tsx",
    "lines": 711,
@@ -542268,6 +543300,13 @@
    ],
    "errors": [
     "Não foi possível restaurar"
+   ]
+  },
+  "src/pages/collections/CollectionsHubPage.tsx": {
+   "path": "src/pages/collections/CollectionsHubPage.tsx",
+   "lines": 33,
+   "exports": [
+    "function CollectionsHubPage"
    ]
   },
   "src/pages/collections/CollectionsPage.tsx": {
@@ -545321,7 +546360,7 @@
   },
   "src/pages/products/ProductDetail.tsx": {
    "path": "src/pages/products/ProductDetail.tsx",
-   "lines": 501,
+   "lines": 464,
    "exports": [
     "function ProductDetail"
    ],
@@ -545719,6 +546758,13 @@
     "`ProductDetailHero` para manter o hero abaixo do limite de tamanho do repo e"
    ],
    "doc": "ProductStockByColor (P0 #44) Badge de frescor do estoque + seletor de estoque por cor. Extraído do `ProductDetailHero` para manter o hero abaixo do limite de tamanho do repo e concentrar a lógica de estoque num único componente."
+  },
+  "src/pages/products/product-detail/buildProductJsonLd.ts": {
+   "path": "src/pages/products/product-detail/buildProductJsonLd.ts",
+   "lines": 49,
+   "exports": [
+    "function buildProductJsonLd"
+   ]
   },
   "src/pages/products/product-match/MatchCards.tsx": {
    "path": "src/pages/products/product-match/MatchCards.tsx",
@@ -548305,7 +549351,7 @@
   },
   "src/routes/admin-routes.tsx": {
    "path": "src/routes/admin-routes.tsx",
-   "lines": 161,
+   "lines": 163,
    "exports": [
     "const adminRoutes"
    ],
@@ -548427,6 +549473,12 @@
     {
      "path": "/admin/embalagens",
      "component": "AdminEmbalagensPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/admin/datas-comemorativas",
+     "component": "AdminDatasComemorativasPage",
      "guard": "",
      "roles": []
     },
@@ -548743,7 +549795,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 251,
+   "lines": 257,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -548765,6 +549817,7 @@
     "const ComparePage",
     "const CollectionsPage",
     "const CollectionDetailPage",
+    "const B2bCollectionDetailPage",
     "const QuotesListPage",
     "const QuotesDashboardPage",
     "const QuoteBuilderPage",
@@ -548795,6 +549848,7 @@
     "const AdminVideoVariantsPage",
     "const AdminAiUsagePage",
     "const AdminEmbalagensPage",
+    "const AdminDatasComemorativasPage",
     "const KitTemplatesAdminPage",
     "const KitTemplatesMetricsPage",
     "const PriceFreshnessSettingsPage",
@@ -548802,15 +549856,13 @@
     "const AdminSegurancaAcessoPage",
     "const AdminSegurancaChavesPage",
     "const DevChallengeExamplesPage",
-    "const AdminMigracaoPapeisPage",
-    "const AdminConexoesPage",
-    "const AdminConexoesStatusPage"
+    "const AdminMigracaoPapeisPage"
    ],
    "doc": "Centralized lazy-loaded page imports. All page components are loaded via lazyWithRetry for code-splitting and resilient fetch retry on network failures. Organized by area for navigability."
   },
   "src/routes/product-routes.tsx": {
    "path": "src/routes/product-routes.tsx",
-   "lines": 45,
+   "lines": 47,
    "exports": [
     "const productRoutes"
    ],
@@ -548878,6 +549930,12 @@
     {
      "path": "/colecoes",
      "component": "CollectionsPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/colecoes/promo/:slug",
+     "component": "B2bCollectionDetailPage",
      "guard": "",
      "roles": []
     },
@@ -608190,10 +609248,52 @@
   }
  },
  "git": {
-  "sha": "a57b4b51fb91aa82cd9abef1ae53973e7b8c0596",
+  "sha": "217e84992305d6d49a2d42e8393a297fad780eab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "217e849",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(catalogo-admin): resgate do trabalho órfão da PR #4723 (#4940)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/admin/categories-manager/CategoriesManager.tsx",
+     "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
+     "src/components/admin/products/ProductSearchPicker.tsx",
+     "src/components/collections/B2bCollectionFormDialog.tsx",
+     "src/components/collections/B2bCollectionsTab.tsx",
+     "src/components/collections/__tests__/B2bCollectionsTab.test.tsx",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/components/layout/sidebar/useNavShortcuts.ts",
+     "src/components/products/ProductCatalogInfoBlock.tsx",
+     "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
+     "src/hooks/admin/useCommemorativeDateCuration.ts",
+     "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
+     "src/hooks/collections/useB2bCollections.ts",
+     "src/hooks/products/__tests__/useProductCatalogInfo.test.tsx",
+     "src/hooks/products/useCategoryAttributes.ts",
+     "src/hooks/products/useCategoryColors.ts",
+     "src/hooks/products/useCategoryMinQuantity.ts",
+     "src/hooks/products/useProductAccessories.ts",
+     "src/hooks/products/useProductComposition.ts",
+     "src/lib/rbac/route-matrix-types.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/lib/routePrefetch.ts",
+     "src/pages/admin/AdminDatasComemorativasPage.tsx",
+     "src/pages/admin/__tests__/AdminDatasComemorativasPage.test.tsx",
+     "src/pages/collections/B2bCollectionDetailPage.tsx",
+     "src/pages/collections/CollectionsHubPage.tsx",
+     "src/pages/products/ProductDetail.tsx",
+     "src/pages/products/product-detail/buildProductJsonLd.ts",
+     "src/routes/RoutePrefetcher.tsx",
+     "src/routes/admin-routes.tsx",
+     "src/routes/lazy-pages.ts",
+     "src/routes/product-routes.tsx"
+    ]
+   },
    {
     "sha": "a57b4b5",
     "date": "2026-12-11",
@@ -608583,93 +609683,6 @@
      "analise-prs/dossies/pr-4848.md",
      "analise-prs/progresso-onda1c.json"
     ]
-   },
-   {
-    "sha": "2368356",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "chore(analise-prs): relatorio onda 1b (98 PRs #4616-#4749) (#4866)",
-    "files": [
-     "analise-prs/dossies/pr-4621.md",
-     "analise-prs/dossies/pr-4627.md",
-     "analise-prs/dossies/pr-4639.md",
-     "analise-prs/dossies/pr-4641.md",
-     "analise-prs/dossies/pr-4643.md",
-     "analise-prs/dossies/pr-4646.md",
-     "analise-prs/dossies/pr-4647.md",
-     "analise-prs/dossies/pr-4650.md",
-     "analise-prs/dossies/pr-4652.md",
-     "analise-prs/dossies/pr-4653.md",
-     "analise-prs/dossies/pr-4655.md",
-     "analise-prs/dossies/pr-4656.md",
-     "analise-prs/dossies/pr-4657.md",
-     "analise-prs/dossies/pr-4658.md",
-     "analise-prs/dossies/pr-4659.md",
-     "analise-prs/dossies/pr-4660.md",
-     "analise-prs/dossies/pr-4661.md",
-     "analise-prs/dossies/pr-4662.md",
-     "analise-prs/dossies/pr-4663.md",
-     "analise-prs/dossies/pr-4665.md",
-     "analise-prs/dossies/pr-4666.md",
-     "analise-prs/dossies/pr-4667.md",
-     "analise-prs/dossies/pr-4668.md",
-     "analise-prs/dossies/pr-4669.md",
-     "analise-prs/dossies/pr-4670.md",
-     "analise-prs/dossies/pr-4673.md",
-     "analise-prs/dossies/pr-4674.md",
-     "analise-prs/dossies/pr-4675.md",
-     "analise-prs/dossies/pr-4676.md",
-     "analise-prs/dossies/pr-4677.md",
-     "analise-prs/dossies/pr-4678.md",
-     "analise-prs/dossies/pr-4680.md",
-     "analise-prs/dossies/pr-4684.md",
-     "analise-prs/dossies/pr-4685.md",
-     "analise-prs/dossies/pr-4686.md",
-     "analise-prs/dossies/pr-4687.md",
-     "analise-prs/dossies/pr-4688.md",
-     "analise-prs/dossies/pr-4693.md",
-     "analise-prs/dossies/pr-4694.md",
-     "analise-prs/dossies/pr-4695.md",
-     "analise-prs/dossies/pr-4696.md",
-     "analise-prs/dossies/pr-4697.md",
-     "analise-prs/dossies/pr-4698.md",
-     "analise-prs/dossies/pr-4700.md",
-     "analise-prs/dossies/pr-4701.md",
-     "analise-prs/dossies/pr-4702.md",
-     "analise-prs/dossies/pr-4703.md",
-     "analise-prs/dossies/pr-4704.md",
-     "analise-prs/dossies/pr-4705.md",
-     "analise-prs/dossies/pr-4706.md",
-     "analise-prs/dossies/pr-4707.md",
-     "analise-prs/dossies/pr-4709.md",
-     "analise-prs/dossies/pr-4710.md",
-     "analise-prs/dossies/pr-4711.md",
-     "analise-prs/dossies/pr-4716.md",
-     "analise-prs/dossies/pr-4717.md",
-     "analise-prs/dossies/pr-4720.md",
-     "analise-prs/dossies/pr-4722.md",
-     "analise-prs/dossies/pr-4724.md",
-     "analise-prs/dossies/pr-4725.md",
-     "analise-prs/dossies/pr-4726.md",
-     "analise-prs/dossies/pr-4727.md",
-     "analise-prs/dossies/pr-4728.md",
-     "analise-prs/dossies/pr-4729.md",
-     "analise-prs/dossies/pr-4730.md",
-     "analise-prs/dossies/pr-4731.md",
-     "analise-prs/dossies/pr-4733.md",
-     "analise-prs/dossies/pr-4734.md",
-     "analise-prs/dossies/pr-4735.md",
-     "analise-prs/dossies/pr-4736.md",
-     "analise-prs/dossies/pr-4737.md",
-     "analise-prs/dossies/pr-4738.md",
-     "analise-prs/dossies/pr-4739.md",
-     "analise-prs/dossies/pr-4741.md",
-     "analise-prs/dossies/pr-4742.md",
-     "analise-prs/dossies/pr-4744.md",
-     "analise-prs/dossies/pr-4746.md",
-     "analise-prs/dossies/pr-4749.md",
-     "analise-prs/progresso-onda1b.json"
-    ]
    }
   ],
   "hot_files": [
@@ -608679,11 +609692,11 @@
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    4
+    5
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    3
+    4
    ],
    [
     "supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql",
@@ -608710,47 +609723,47 @@
     2
    ],
    [
-    "src/components/admin/telemetry/LiveSurfacesSection.tsx",
+    "src/components/admin/categories-manager/CategoriesManager.tsx",
     1
    ],
    [
-    "src/components/admin/telemetry/NavigationPatternsCard.tsx",
+    "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
     1
    ],
    [
-    "src/components/admin/telemetry/__tests__/NavigationPatternsCard.test.tsx",
+    "src/components/admin/products/ProductSearchPicker.tsx",
     1
    ],
    [
-    "src/components/intelligence/ConversionFunnel.tsx",
+    "src/components/collections/B2bCollectionFormDialog.tsx",
     1
    ],
    [
-    "src/components/intelligence/__tests__/ConversionFunnel.test.tsx",
+    "src/components/collections/B2bCollectionsTab.tsx",
     1
    ],
    [
-    "src/hooks/admin/__tests__/useNavigationPatterns.test.ts",
+    "src/components/collections/__tests__/B2bCollectionsTab.test.tsx",
     1
    ],
    [
-    "src/hooks/admin/useNavigationPatterns.ts",
+    "src/components/layout/SidebarReorganized.tsx",
     1
    ],
    [
-    "src/lib/intelligence/__tests__/conversion-funnel.test.ts",
+    "src/components/layout/sidebar/useNavShortcuts.ts",
     1
    ],
    [
-    "src/lib/intelligence/conversion-funnel.ts",
+    "src/components/products/ProductCatalogInfoBlock.tsx",
     1
    ],
    [
-    "src/components/engraving/EngravingCoveragePanel.tsx",
+    "src/hooks/admin/__tests__/useCommemorativeDateCuration.test.tsx",
     1
    ],
    [
-    "src/components/engraving/__tests__/EngravingCoveragePanel.test.tsx",
+    "src/hooks/admin/useCommemorativeDateCuration.ts",
     1
    ]
   ]
