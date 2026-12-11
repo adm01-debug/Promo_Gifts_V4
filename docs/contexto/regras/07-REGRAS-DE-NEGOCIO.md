@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `426b927c6e` · branch `main` · 2026-12-11 02:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5876760bd2` · branch `main` · 2026-12-11 03:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -809,7 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `attribute_definitions` | `name` | obrigatório |
 | `attribute_definitions` | `slug` | obrigatório |
 | `attribute_definitions` | `display_name` | obrigatório |
-| … +3959 linhas — lista completa em `context.json` | | |
+| … +3945 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1115,7 +1115,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | update_seller_discount_limits_updated_at | BEFORE UPDATE | `seller_discount_limits` | `update_updated_at_column` |  |
 | update_discount_approval_requests_updated_at | BEFORE UPDATE | `discount_approval_requests` | `update_updated_at_column` |  |
 | validate_discount_approval_status_trigger | BEFORE INSERT OR UPDATE | `discount_approval_requests` | `validate_discount_approval_status` |  |
-| … +219 linhas — lista completa em `context.json` | | | | |
+| … +216 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_update_item_v2` | magazine_item_patch_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_item_v2` | magazine_item_patch_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_update_item_v2` | magazine_item_not_found | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +208 linhas — lista completa em `context.json` | | |
+| … +207 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -6345,7 +6345,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const timeout = setTimeout(() => controller.abort(), 8000);` | `src/hooks/auth/usePasswordBreachCheck.tsx` |
 | `gcTime: 10 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/auth/useRBAC.tsx` |
-| … +434 linhas — lista completa em `context.json` | |
+| … +435 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -7730,4 +7730,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BUG-SF-12 FIX: limite era 30 sem indicador — aumentado para 50 e adicionado | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | aviso "+X mais" quando o total filtrado excede o limite. | `src/components/filters/filter-panel/sections/SimpleFilters.tsx` |
 | de `onPlanChange` abaixo sobe o plano recém-computado no mount e não pode | `src/components/freight-plan/FreightPlanCard.tsx` |
-| … +1576 linhas — lista completa em `context.json` | |
+| … +1577 linhas — lista completa em `context.json` | |

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `426b927c6e` · branch `main` · 2026-12-11 02:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5876760bd2` · branch `main` · 2026-12-11 03:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -25,7 +25,6 @@
 | `_bkp_f4b_prod_mat_20261209200000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `_bkp_f4b_svm_20261209200000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `_bkp_f4b_svm_mudancas_20261209200000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `_bkp_gravacao_squeeze_20261206` | Copia da gravacao das garrafas antes da 20261206233000 (rollback). Sem acesso pelo app. | 12 colunas | migration |
 | `_bkp_kit_print_areas_20261206` | Copia da gravacao (kit_component_print_areas) das pecas de kit cobertas pela biblioteca, antes da 20261206185000 (rollback). Sem acesso pelo app. | 7 colunas | migration |
 | `_bkp_locked_fields_20261209` | locked_fields dos produtos ativos antes da 20261209160000 (rollback). liberados = travas que saíram; mantidos_duvidosos = travas que ficaram sem prova de edição humana. Sem acesso pelo app. | 6 colunas | migration |
 | `_bkp_material_auto2802_20261206` | Copia dos materiais dos produtos em que o "Auto" de 28/02/2026 contradiz o nome, antes da 20261206175900 (rollback). Sem acesso pelo app. | 9 colunas | migration |
@@ -99,6 +98,7 @@
 | `categories` | Árvore hierárquica de categorias (max 6 níveis, auto-referenciada via parent_id). CAMPOS CANÔNICOS: is_active (status), path (materialized path /uuid1/uuid2/), products_count (cache PCA). LEGADOS: active (= is_active), slug (UNIQUE). Dois tipos de raiz: taxonomia canônica (Bar\|Cozinha etc.) e coleções endomarketing (Brindes\|Unimed etc.). | 16 colunas | migration |
 | `category_accessory_categories` | Vincula categorias de produtos a categorias de acessórios/embalagens disponíveis. | 11 colunas | migration |
 | `category_ancestors` | Closure table (pre-computed ancestor-descendant pairs) derivada do parent_id. FKs: ON DELETE CASCADE (rows auto-removidas ao deletar categoria). Rebuild manual: SELECT * FROM fn_rebuild_category_ancestors(). Corrigido em: 2026-06-23 — FKs NO ACTION → CASCADE. | 3 colunas | migration |
+| `category_area_techniques` | Técnicas permitidas em cada local do modelo da categoria. max_width/max_height só quando a técnica tem limite próprio. | 0 colunas | migration |
 | `category_attributes` | Atributos customizados por categoria (ex: material_permitido, tamanho_minimo) | 9 colunas | migration |
 | `category_colors` | Vínculo N:N entre categorias cliente e grupos de cores | 8 colunas | migration |
 | `category_commemorative_dates` | Vincula categorias de produtos às datas comemorativas relevantes. | 10 colunas | migration |
@@ -307,7 +307,7 @@
 | `prod_audit.test_results` | Resultados de testes de auditoria de produção. Cada linha representa um teste de um lote, com categoria, severidade, resultado, valores esperados/observados, detalhes e duração; serve como evidência de validação, não como dado operacional do catálogo. | 11 colunas | migration |
 | `product_ai_content` | [fix_version:satellite_ai_20260627] Satélite 1:1 de conteúdo gerado por AI.  Colunas: ai_title, ai_description, ai_summary, ai_version, ai_model, ai_generated_at.  Colunas extras para roadmap: key_benefits[], use_cases[], ai_keywords[].  Sincronizado por trg_sync_product_ai_content. | 13 colunas | migration |
 | `product_ai_history` | Histórico de todas as gerações AI por produto. Inclui: ai_title, ai_description, ai_summary, schema_json, tokens, tempo, provedor. | 18 colunas | migration |
-| … +567 linhas — lista completa em `context.json` | | | |
+| … +565 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -718,7 +718,7 @@
 - `quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 87/537 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …
+- 87/535 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(infra): destrava o Supabase Linter Gate da main e traz os 6 rollbacks que faltavam (#4897)",
    "[DDL] fix(esteira): estoque XBZ ponta a ponta Bronze -> Prata -> Ouro (Bloco 0.2) (#4913)",
    "chore(db): registra no repo o estado vivo de produção pós-10/12 e destrava o Gate Final (#4910)",
    "infra(git): ledger de migrations usa merge=union (fim dos ~44 conflitos recorrentes entre branches) (#4894)",
-   "chore(analise-prs): relatorio da continuacao da onda 1b (2 supersede + 20 PRs) (#4870)",
-   "docs(prs): triagem read-only das 63 PRs do backlog (onda 3) (#4901)"
+   "chore(analise-prs): relatorio da continuacao da onda 1b (2 supersede + 20 PRs) (#4870)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

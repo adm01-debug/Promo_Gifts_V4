@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "426b927c6e365017b96597c4c2cbda8d38b80978",
+  "commit": "5876760bd2f6a49160930846da40ebe891ff4082",
   "branch": "main",
-  "data_commit": "2026-12-10T20:14:34-03:00",
+  "data_commit": "2026-12-10T23:05:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5876760",
+    "data": "2026-12-10",
+    "assunto": "fix(infra): destrava o Supabase Linter Gate da main e traz os 6 rollbacks que faltavam (#4897)"
+   },
    {
     "sha": "426b927",
     "data": "2026-12-10",
@@ -126,14 +131,9 @@
     "sha": "25cde39",
     "data": "2026-12-10",
     "assunto": "fix(admin): adiciona Templates de Kits e Métricas de Kits ao menu (#4852)"
-   },
-   {
-    "sha": "5cf7fd1",
-    "data": "2026-12-10",
-    "assunto": "feat(ci): check-sensitive-tables-rls lê RLS/policies do banco vivo quando há credenciais (#4855)"
    }
   ],
-  "arquivos_mudados_7d": 551,
+  "arquivos_mudados_7d": 557,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 103
+    "mudancas": 102
    },
    {
     "pasta": "src/components/inventory",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 103
+    "mudancas": 102
    },
    {
     "arquivo": "package.json",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 11918,
+  "arquivos_total": 11924,
   "arquivos_codigo": 5891,
   "linhas_codigo": 1112297,
   "rotas": 146,

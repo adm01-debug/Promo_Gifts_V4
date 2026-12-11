@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "426b927c6e365017b96597c4c2cbda8d38b80978",
+  "sha": "5876760bd2f6a49160930846da40ebe891ff4082",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-11 02:35 UTC",
-  "files_total": 11850,
-  "code_files": 9607,
-  "code_lines": 1377712
+  "generated_at": "2026-12-11 03:30 UTC",
+  "files_total": 11856,
+  "code_files": 9613,
+  "code_lines": 1378403
  },
  "version": "1.3.2",
- "facts_hash": "93b610a68bb0a5b1",
+ "facts_hash": "6e0ef1c05c55a451",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1156,7 +1156,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3718,
+   ".sql": 3724,
    ".ts": 3288,
    ".tsx": 2111,
    ".mjs": 471,
@@ -38316,98 +38316,6 @@
     "comment": "",
     "origin": "migration"
    },
-   "_bkp_gravacao_squeeze_20261206": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "\"uuid\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "product_id",
-      "type": "\"uuid\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "is_active",
-      "type": "boolean",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "max_width",
-      "type": "numeric(6,2)",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "max_height",
-      "type": "numeric(6,2)",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "is_curved",
-      "type": "boolean",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "shape",
-      "type": "\"text\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "location_name",
-      "type": "\"text\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "location_order",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "technique_order",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "notes",
-      "type": "\"text\"",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     },
-     {
-      "name": "saved_at",
-      "type": "timestamp with time zone",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/baseline/20261210160000_baseline_schema.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/baseline/20261210160000_baseline_schema.sql",
-    "comment": "Copia da gravacao das garrafas antes da 20261206233000 (rollback). Sem acesso pelo app.",
-    "origin": "migration"
-   },
    "_bkp_kit_print_areas_20261206": {
     "columns": [
      {
@@ -39102,70 +39010,6 @@
     "comment": "Trilha de edição de produto (só inserção). classe: humana = pessoa logada (auth.uid()); origem_desconhecida = escrita sem pessoa e sem origem automática conhecida (não trava); baseline = trava que já existia na migration 20261209170000 (sem prova). Gravada só pelo gatilho fn_products_capture_manual_edits.",
     "origin": "migration"
    },
-   "product_print_attributes": {
-    "columns": [
-     {
-      "name": "product_id",
-      "type": "uuid PRIMARY KEY REFERENCES public.products(id) ON DELETE CASCADE",
-      "fk": "products.id ON DELETE CASCADE",
-      "generated": "",
-      "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql"
-     },
-     {
-      "name": "corpo_cilindrico",
-      "type": "boolean NOT NULL DEFAULT false",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql"
-     },
-     {
-      "name": "preparado_sublimacao",
-      "type": "boolean NOT NULL DEFAULT false",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql"
-     },
-     {
-      "name": "parede",
-      "type": "text NOT NULL DEFAULT 'a_confirmar' CHECK (parede IN ('simples', 'dupla', 'a_confirmar'))",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql"
-     },
-     {
-      "name": "origem",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql"
-     },
-     {
-      "name": "updated_by",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql",
-    "comment": "Marcas do produto que liberam técnicas do modelo da categoria: corpo cilíndrico (gira na máquina), preparado para sublimação e tipo de parede.",
-    "origin": "migration"
-   },
    "product_publication_holds": {
     "columns": [
      {
@@ -39356,84 +39200,6 @@
     "constraints": [],
     "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
     "comment": "",
-    "origin": "migration"
-   },
-   "supplier_freshness_config": {
-    "columns": [
-     {
-      "name": "canal",
-      "type": "text PRIMARY KEY CHECK (canal IN ('catalogo','estoque','preco','site','imagem'))",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "limite_atrasado_horas",
-      "type": "integer NOT NULL CHECK (limite_atrasado_horas > 0)",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "limite_parado_horas",
-      "type": "integer NOT NULL CHECK (limite_parado_horas >= limite_atrasado_horas)",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "limite_falhas",
-      "type": "integer CHECK (limite_falhas IS NULL OR limite_falhas > 0)",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "severidade_parado",
-      "type": "text NOT NULL DEFAULT 'warning' CHECK (severidade_parado IN ('critical','warning'))",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "honesto_desde",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "ignorar_fornecedores",
-      "type": "uuid[] NOT NULL DEFAULT '{}'",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "ativo",
-      "type": "boolean NOT NULL DEFAULT true",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "observacao",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     },
-     {
-      "name": "atualizado_em",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
-    "comment": "Limites de frescor por canal usados por v_supplier_freshness. honesto_desde: carimbos de variant_supplier_sources.last_synced_at anteriores a esta data foram gravados sem checar mudanca e nao contam como dado novo. ignorar_fornecedores: fornecedores sem rotina naquele canal.",
     "origin": "migration"
    },
    "supplier_products_raw_history_archive": {
@@ -44708,6 +44474,15 @@
     "constraints": [],
     "src": "supabase/migrations/20261209030000_desativacao_so_com_aprovacao_humana.sql",
     "comment": "",
+    "origin": "migration"
+   },
+   "category_area_techniques": {
+    "columns": [],
+    "constraints": [
+     "constraint uq_category_area_techniques UNIQUE (category_print_area_id, tabela_preco_id)"
+    ],
+    "src": "supabase/rollbacks/20261206233000_rollback.sql",
+    "comment": "Técnicas permitidas em cada local do modelo da categoria. max_width/max_height só quando a técnica tem limite próprio.",
     "origin": "migration"
    },
    "webhook_configs": {
@@ -57857,33 +57632,6 @@
     "src": "supabase/migrations/20261209030000_desativacao_so_com_aprovacao_humana.sql"
    },
    {
-    "name": "trg_a0_product_publication_hold",
-    "when": "BEFORE INSERT",
-    "table": "products",
-    "function": "fn_product_publication_hold_on_insert",
-    "condition": "NEW.is_active IS TRUE",
-    "each": "row",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql"
-   },
-   {
-    "name": "trg_zz_product_publication_release",
-    "when": "BEFORE UPDATE",
-    "table": "products",
-    "function": "fn_product_publication_release",
-    "condition": "OLD.is_active IS NOT TRUE",
-    "each": "row",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql"
-   },
-   {
-    "name": "trg_a_vss_last_synced_at_honesto",
-    "when": "BEFORE UPDATE",
-    "table": "variant_supplier_sources",
-    "function": "fn_vss_last_synced_at_honesto",
-    "condition": "NEW.last_synced_at IS DISTINCT FROM OLD.last_synced_at",
-    "each": "row",
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-   },
-   {
     "name": "trg_product_data_archive_imutavel",
     "when": "BEFORE UPDATE OR DELETE",
     "table": "product_data_archive",
@@ -61220,14 +60968,16 @@
     "args": "p_limit integer DEFAULT 200, p_dry_run boolean DEFAULT true",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql",
+    "src": "supabase/rollbacks/20261206233000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_applied integer := 0; v_areas integer := 0; v_skipped integer := 0; v_prod RECORD; v_template uuid; v_conf numeric; v_n integer; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior'; END IF; FOR v_prod IN SELECT p.id, p.category_id FROM public.products p WHERE p.is_active AND p.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.print_area_techniques pat WHERE pat.product_id = p.id) ORDER BY p.created_at DESC LIMIT p_limit LOOP WITH fp AS ( SELECT pat.product_id, string_agg(DISTINCT pat.location_code||'|'||pat.tabela_preco_id::text, ';' ORDER BY pat.location_code||'|'||pa …",
+    "body": "DECLARE v_applied integer := 0; v_areas integer := 0; v_skipped integer := 0; v_prod RECORD; v_template uuid; v_conf numeric; v_n integer; v_model_cat uuid; v_por_modelo integer := 0; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior'; END IF; FOR v_prod IN SELECT p.id, p.category_id FROM public.products p WHERE p.is_active AND p.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.print_area_techniques pat WHERE pat.product_id = p.id) ORDER BY p.created_at DESC LIMIT p_limit LOOP v_model_cat := public.fn_category_print_template_category(v_prod.category_id); IF v_model_cat IS NOT …",
     "raises": [
      "Acesso negado: requer perfil admin ou superior"
     ],
     "tables": [
+     "category_area_techniques",
+     "category_print_areas",
      "fp",
      "modal",
      "print_area_techniques",
@@ -62322,14 +62072,13 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
+    "src": "supabase/rollbacks/20261209070000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_approved text := COALESCE(current_setting('app.deactivation_approved', true), 'false'); v_src text := COALESCE(current_setting('app.write_source', true), 'ui'); v_auth_row product_deactivation_tokens%ROWTYPE; BEGIN IF TG_OP = 'INSERT' AND NEW.is_active = false THEN IF v_src = 'pipeline' THEN IF EXISTS (SELECT 1 FROM product_publication_holds h WHERE h.product_id = NEW.id AND h.released_at IS NULL) THEN RETURN NEW; END IF; END IF; IF v_approved <> 'true' THEN NEW.is_active := true; RAISE NOTICE '[DEACTIVATION BLOCKED INSERT] Produto % criado como ativo.', COALESCE(NEW.supplier_reference, NEW.sku, 'sem-ref'); END IF; RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND (OLD.is_active = true A …",
+    "body": "DECLARE v_approved text := COALESCE(current_setting('app.deactivation_approved', true), 'false'); v_src text := COALESCE(current_setting('app.write_source', true), 'ui'); v_auth_row product_deactivation_tokens%ROWTYPE; BEGIN IF TG_OP = 'INSERT' AND NEW.is_active = false THEN IF v_approved <> 'true' THEN NEW.is_active := true; RAISE NOTICE '[DEACTIVATION BLOCKED INSERT] Produto % criado como ativo.', COALESCE(NEW.supplier_reference, NEW.sku, 'sem-ref'); END IF; RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND (OLD.is_active = true AND NEW.is_active = false) THEN IF v_approved = 'true' THEN PERFORM set_config('app.deactivation_approved', 'false', false); RAISE NOTICE '[DEACTIVATION ALLOWED] Produto …",
     "raises": [],
     "tables": [
      "product_deactivation_tokens",
-     "product_publication_holds",
      "v_auth_row"
     ]
    },
@@ -64955,24 +64704,6 @@
     "raises": [],
     "tables": []
    },
-   "fn_admin_list_publication_holds": {
-    "args": "p_only_open boolean DEFAULT true, p_limit integer DEFAULT 200",
-    "returns": "TABLE (\n  product_id         uuid,\n  product_name       text,\n  sku                text,\n  supplier_reference text,\n  supplier_name      text,\n  reasons            text[],\n  created_at         timestamptz,\n  released_at        timestamptz\n)",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501'; END IF; IF NOT public.is_admin_or_above(auth.uid()) THEN RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT h.product_id, p.name::text, p.sku::text, p.supplier_reference::text, s.name::text, h.reasons, h.created_at, h.released_at FROM public.product_publication_holds h LEFT JOIN public.products p ON p.id = h.product_id LEFT JOIN public.suppliers s ON s.id = p.supplier_id WHERE (NOT COALESCE(p_only_open, true) OR h.released_at IS NULL) ORDER BY h.created_at DESC LIMIT LEAST(GREATEST(COALESCE(p_limit, 200), 1), 1000); END;",
-    "raises": [
-     "Autenticacao obrigatoria.",
-     "Acesso restrito a administradores."
-    ],
-    "tables": [
-     "product_publication_holds",
-     "products",
-     "suppliers"
-    ]
-   },
    "fn_alerta_estoque_spot_parado": {
     "args": "p_horas numeric DEFAULT 3",
     "returns": "jsonb",
@@ -65046,24 +64777,6 @@
      "produto não se apaga: use pedido de desativação"
     ],
     "tables": []
-   },
-   "fn_category_template_for_product": {
-    "args": "p_product_id uuid, p_model_category uuid",
-    "returns": "TABLE(tabela_preco_id uuid, location_code text, location_name text, location_order integer,\n               max_width numeric, max_height numeric, is_curved boolean, shape text,\n               technique_order integer, min_quantidade integer)",
-    "lang": "sql",
-    "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "WITH mat AS (SELECT * FROM public.fn_product_body_material(p_product_id)), attr AS (SELECT a.* FROM public.product_print_attributes a WHERE a.product_id = p_product_id) SELECT cat.tabela_preco_id, cpa.location_code, cpa.location_name, cpa.location_order, COALESCE(cat.max_width, cpa.max_width), COALESCE(cat.max_height, cpa.max_height), cpa.is_curved, cpa.shape, cat.technique_order, cat.min_quantidade FROM public.category_print_areas cpa JOIN public.category_area_techniques cat ON cat.category_print_area_id = cpa.id WHERE cpa.category_id = p_model_category AND cpa.ativo AND cpa.deleted_at IS NULL AND cat.ativo AND cat.deleted_at IS NULL AND (cat.materiais IS NULL OR EXISTS (SELECT 1 FROM mat W …",
-    "raises": [],
-    "tables": [
-     "attr",
-     "category_area_techniques",
-     "category_print_areas",
-     "fn_product_body_material",
-     "mat",
-     "product_print_attributes"
-    ]
    },
    "fn_definir_categoria_produto": {
     "args": "p_product_id uuid, p_category_id uuid",
@@ -71657,14 +71370,12 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209170000_product_edit_audit_trilha_de_edicao_humana.sql",
-    "security_definer": true,
+    "src": "supabase/rollbacks/20261209170000_rollback.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_src text := public.fn_write_source_efetiva(); v_uid uuid := auth.uid(); v_automaticas CONSTANT text[] := ARRAY[ 'pipeline','pipeline_stock','pipeline_cleanup','reconcile','migration', 'sync_estoque','sync_imagem','derivado','enriquecimento' ]; v_campos text[] := ARRAY[ 'name','description','short_description','sku','cost_price','sale_price','suggested_price', 'primary_image_url','images','ncm_code','weight_g','height_cm','width_cm','length_cm', 'dimensions_display','box_length_cm','box_width_cm','box_height_cm','box_weight_kg','box_volume_cm3', 'box_quantity','box_inner_quantity','brand','packing_type','repacking_type','capacities','capacity_ml', 'min_quantity','stock_quantity','is …",
+    "body": "DECLARE v_src text; v_automaticas CONSTANT text[] := ARRAY[ 'pipeline','pipeline_stock','pipeline_cleanup','reconcile','migration', 'sync_estoque','sync_imagem','derivado','enriquecimento' ]; v_campos text[] := ARRAY[ 'name','description','short_description','sku','cost_price','sale_price','suggested_price', 'primary_image_url','images','ncm_code','weight_g','height_cm','width_cm','length_cm', 'dimensions_display','box_length_cm','box_width_cm','box_height_cm','box_weight_kg','box_volume_cm3', 'box_quantity','box_inner_quantity','brand','packing_type','repacking_type','capacities','capacity_ml', 'min_quantity','stock_quantity','is_active','warranty_months','ipi_rate','engraving_type','colors …",
     "raises": [],
-    "tables": [
-     "product_edit_audit"
-    ]
+    "tables": []
    },
    "fn_promote_padronizacao": {
     "args": "\"p_id\" \"uuid\"",
@@ -73259,19 +72970,15 @@
     "args": "p_keep_days integer DEFAULT 90",
     "returns": "integer",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209010000_historico_bronze_arquiva_em_vez_de_apagar.sql",
+    "src": "supabase/rollbacks/20261209010000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_cutoff timestamptz := now() - make_interval(days => GREATEST(p_keep_days, 30)); v_lote constant integer := 10000; v_max constant integer := 250000; v_movidas integer := 0; v_n integer; r RECORD; v_m date; v_nome text; BEGIN IF NOT (session_user IN ('postgres', 'supabase_admin') OR COALESCE((SELECT auth.role()), '') = 'service_role') THEN RAISE EXCEPTION 'fn_purge_spr_history: só o cron (postgres) ou service_role' USING ERRCODE = '42501'; END IF; FOR r IN SELECT c.oid::regclass::text AS part, (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \\(''([^'']+)''\\)'))[1]::timestamptz AS ub FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid WHERE i.inhparent = 'public.supplier_pro …",
-    "raises": [
-     "fn_purge_spr_history: só o cron (postgres) ou service_role"
-    ],
+    "body": "DECLARE v_cutoff timestamptz := now() - make_interval(days => GREATEST(p_keep_days, 30)); v_deleted integer := 0; v_n integer; r RECORD; v_m date; v_nome text; BEGIN FOR r IN SELECT c.oid::regclass::text AS part, (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \\(''([^'']+)''\\)'))[1]::timestamptz AS ub FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid WHERE i.inhparent = 'public.supplier_products_raw_history'::regclass LOOP IF r.ub IS NOT NULL AND r.ub <= v_cutoff THEN EXECUTE format('DROP TABLE %s', r.part); END IF; END LOOP; IF to_regclass('archive.supplier_products_raw_history_legacy') IS NOT NULL THEN IF (SELECT max(captured_at) FROM archive.supplier_products_raw_history_lega …",
+    "raises": [],
     "tables": [
-     "copiadas",
-     "lote",
+     "archive",
      "pg_class",
-     "pg_inherits",
-     "supplier_products_raw_history_archive"
+     "pg_inherits"
     ]
    },
    "check_auth_config_status": {
@@ -77139,57 +76846,6 @@
      "product_kit_components"
     ]
    },
-   "fn_product_body_material": {
-    "args": "p_product_id uuid",
-    "returns": "TABLE(type_slug text, group_slug text)",
-    "lang": "sql",
-    "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "SELECT mt.slug::text, mg.slug::text FROM public.product_materials pm JOIN public.material_types mt ON mt.id = pm.material_id LEFT JOIN public.material_groups mg ON mg.id = mt.group_id WHERE pm.product_id = p_product_id AND COALESCE(pm.is_active, true) ORDER BY (pm.part = 'corpo') DESC NULLS LAST, pm.sort_order NULLS LAST, pm.created_at LIMIT 1;",
-    "raises": [],
-    "tables": [
-     "material_groups",
-     "material_types",
-     "product_materials"
-    ]
-   },
-   "fn_product_print_attributes_sync": {
-    "args": "p_product_id uuid",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_cat uuid; v_model uuid; v_lig integer := 0; v_desl integer := 0; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Sem permissao para mudar as marcas de gravacao' USING ERRCODE = '42501'; END IF; SELECT p.category_id INTO v_cat FROM public.products p WHERE p.id = p_product_id; IF v_cat IS NULL THEN RETURN jsonb_build_object('modelo', false); END IF; v_model := public.fn_category_print_template_category(v_cat); IF v_model IS NULL THEN RETURN jsonb_build_object('modelo', false); END IF; CREATE TEMP TABLE IF NOT EXISTS _ppa_req (tabela_preco_id uuid, location_code text, location_name text, location_order integer, max_width nume …",
-    "raises": [
-     "Sem permissao para mudar as marcas de gravacao"
-    ],
-    "tables": [
-     "SET",
-     "_ppa_req",
-     "category_area_techniques",
-     "category_print_areas",
-     "fn_category_template_for_product",
-     "fn_product_body_material",
-     "print_area_techniques",
-     "products",
-     "v_cat"
-    ]
-   },
-   "trg_product_print_attributes_sync": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF TG_OP = 'INSERT' OR NEW.corpo_cilindrico IS DISTINCT FROM OLD.corpo_cilindrico OR NEW.preparado_sublimacao IS DISTINCT FROM OLD.preparado_sublimacao OR NEW.parede IS DISTINCT FROM OLD.parede THEN PERFORM public.fn_product_print_attributes_sync(NEW.product_id); END IF; RETURN NEW; END",
-    "raises": [],
-    "tables": [
-     "OLD"
-    ]
-   },
    "fn_quote_assert_personalization_price": {
     "args": "_items jsonb",
     "returns": "void",
@@ -77251,91 +76907,18 @@
      "v_uid"
     ]
    },
-   "fn_product_publication_missing": {
-    "args": "p_product_id uuid, p_primary_image_url text, p_images jsonb, p_sale_price numeric, p_cost_price numeric",
-    "returns": "text[]",
-    "lang": "sql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "SELECT array_remove(ARRAY[ CASE WHEN NOT ( COALESCE(p_primary_image_url, '') <> '' OR (jsonb_typeof(p_images) = 'array' AND jsonb_array_length(p_images) > 0) OR EXISTS (SELECT 1 FROM public.product_images pi WHERE pi.product_id = p_product_id AND pi.is_active = true) ) THEN 'sem_imagem' END, CASE WHEN NOT (COALESCE(p_sale_price, 0) > 0 OR COALESCE(p_cost_price, 0) > 0) THEN 'sem_preco' END ], NULL)::text[];",
-    "raises": [],
-    "tables": [
-     "product_images"
-    ]
-   },
-   "fn_product_publication_hold_on_insert": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_missing text[]; BEGIN IF TG_OP <> 'INSERT' OR TG_TABLE_NAME <> 'products' THEN RETURN NEW; END IF; IF COALESCE(current_setting('app.write_source', true), '') <> 'pipeline' OR NEW.is_active IS DISTINCT FROM true THEN RETURN NEW; END IF; v_missing := public.fn_product_publication_missing( NEW.id, NEW.primary_image_url, NEW.images, NEW.sale_price, NEW.cost_price); IF cardinality(v_missing) > 0 THEN INSERT INTO public.product_publication_holds (product_id, reasons) VALUES (NEW.id, v_missing) ON CONFLICT (product_id) DO NOTHING; NEW.is_active := false; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "product_publication_holds",
-     "true"
-    ]
-   },
-   "fn_product_publication_release": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_reasons text[]; v_missing text[]; BEGIN IF TG_OP <> 'UPDATE' OR TG_TABLE_NAME <> 'products' OR OLD.is_active IS TRUE THEN RETURN NEW; END IF; SELECT h.reasons INTO v_reasons FROM public.product_publication_holds h WHERE h.product_id = NEW.id AND h.released_at IS NULL; IF NOT FOUND THEN RETURN NEW; END IF; IF COALESCE(NEW.is_deleted, false) THEN RETURN NEW; END IF; v_missing := public.fn_product_publication_missing( NEW.id, NEW.primary_image_url, NEW.images, NEW.sale_price, NEW.cost_price); IF cardinality(v_missing) = 0 THEN NEW.is_active := true; UPDATE public.product_publication_holds SET released_at = now(), reasons = '{}'::text[] WHERE product_id = NEW.id AND released_at IS NULL …",
-    "raises": [],
-    "tables": [
-     "product_publication_holds",
-     "v_reasons"
-    ]
-   },
-   "fn_vss_last_synced_at_honesto": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "BEGIN IF NEW.last_synced_at IS DISTINCT FROM OLD.last_synced_at AND (to_jsonb(NEW) - 'last_synced_at' - 'updated_at' - 'sync_status') IS NOT DISTINCT FROM (to_jsonb(OLD) - 'last_synced_at' - 'updated_at' - 'sync_status') THEN NEW.last_synced_at := OLD.last_synced_at; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "OLD"
-    ]
-   },
-   "fn_supplier_freshness_check": {
-    "args": "",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE r record; v_abertos int := 0; v_mantidos int := 0; v_resolv int := 0; v_novo boolean; BEGIN IF COALESCE(auth.role(), '') <> 'service_role' AND session_user NOT IN ('postgres', 'supabase_admin') THEN RAISE EXCEPTION 'fn_supplier_freshness_check: acesso negado' USING ERRCODE = '42501'; END IF; FOR r IN SELECT * FROM public.v_supplier_freshness WHERE situacao = 'parado' LOOP INSERT INTO public.supplier_freshness_alert_log (supplier_id, canal, situacao, severidade, mensagem, ultimo_dado_novo_em, atraso_horas, falhas) VALUES (r.supplier_id, r.canal, r.situacao, r.severidade_parado, 'Fornecedor \"' || r.supplier_name || '\": canal ' || r.canal || ' parado, sem dado novo ha ' || COALESCE(r.at …",
-    "raises": [
-     "fn_supplier_freshness_check: acesso negado"
-    ],
-    "tables": [
-     "SET",
-     "supplier_freshness_alert_log",
-     "v_novo",
-     "v_supplier_freshness"
-    ]
-   },
    "fn_spot_health_check": {
     "args": "",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
+    "src": "supabase/rollbacks/20261209090000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v json; v_score int; v_notes text[] := ARRAY[]::text[]; v_pen int := 0; r record; BEGIN SELECT row_to_json(h.*) INTO v FROM vw_spot_cf_health h; v_score := (v->>'health_score_pct')::int; FOR r IN SELECT canal, situacao, atraso_dias FROM public.v_supplier_freshness WHERE supplier_code = 'STRICKER' AND canal IN ('catalogo', 'estoque') AND situacao <> 'ok' LOOP v_pen := v_pen + CASE r.situacao WHEN 'parado' THEN 40 ELSE 15 END; v_notes := v_notes || ('⛔ ' || r.canal || ' ' || r.situacao || ': sem dado novo ha ' || COALESCE(r.atraso_dias::text, '?') || ' dia(s)'); END LOOP; v_score := GREATEST(0, v_score - v_pen); IF (v->>'stuck')::int > 0 THEN v_notes := v_notes || ('⚠️ ' || (v->>'stuck …",
+    "body": "DECLARE v json; v_score int; v_notes text[] := ARRAY[]::text[]; BEGIN SELECT row_to_json(h.*) INTO v FROM vw_spot_cf_health h; v_score := (v->>'health_score_pct')::int; IF (v->>'stuck')::int > 0 THEN v_notes := v_notes || ('⚠️ ' || (v->>'stuck') || ' vídeo(s) preso(s) em downloading >30min'); END IF; IF (v->>'missing_cf_id')::int > 0 THEN v_notes := v_notes || ('⚠️ ' || (v->>'missing_cf_id') || ' imagens sem CF ID'); END IF; IF (v->>'main_images')::int < (v->>'active_products')::int THEN v_notes := v_notes || ('⚠️ ' || ((v->>'active_products')::int - (v->>'main_images')::int) || ' produtos sem imagem main'); END IF; IF (v->>'cf_error')::int > 0 AND (v->>'cf_error')::int < 10 THEN v_notes := …",
     "raises": [],
     "tables": [
      "spot_health_log",
      "v",
-     "v_supplier_freshness",
      "vw_spot_cf_health"
     ]
    },
@@ -99057,8 +98640,14 @@
    "supabase/rollbacks/20261205160000_rollback.sql",
    "supabase/rollbacks/20261205180000_rollback.sql",
    "supabase/rollbacks/20261205190000_rollback.sql",
+   "supabase/rollbacks/20261206233000_rollback.sql",
+   "supabase/rollbacks/20261206233500_rollback.sql",
    "supabase/rollbacks/20261208120000_rollback.sql",
    "supabase/rollbacks/20261208210000_rollback.sql",
+   "supabase/rollbacks/20261209010000_rollback.sql",
+   "supabase/rollbacks/20261209070000_rollback.sql",
+   "supabase/rollbacks/20261209090000_rollback.sql",
+   "supabase/rollbacks/20261209170000_rollback.sql",
    "supabase/rollbacks/20261220080000_rollback.sql",
    "supabase/rollbacks/20261220100000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -151788,6 +151377,14 @@
    },
    {
     "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_block_unauthorized_product_deactivation",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/rollbacks/20261209070000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_xbz_stock_fast_sync_v3",
     "objkind": "function",
@@ -154129,11 +153726,6 @@
     "src": "supabase/migrations/20261208233000_depara_cobertura.sql"
    },
    {
-    "function": "fn_purge_spr_history",
-    "msg": "fn_purge_spr_history: só o cron (postgres) ou service_role",
-    "src": "supabase/migrations/20261209010000_historico_bronze_arquiva_em_vez_de_apagar.sql"
-   },
-   {
     "function": "fn_block_products_delete",
     "msg": "produto não se apaga: use pedido de desativação",
     "src": "supabase/migrations/20261209020000_products_bloqueia_delete.sql"
@@ -154591,7 +154183,7 @@
    {
     "function": "fn_apply_print_profiles",
     "msg": "Acesso negado: requer perfil admin ou superior",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
+    "src": "supabase/rollbacks/20261206233000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -170984,8 +170576,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 233,
-   "lines": 10085,
+   "files": 239,
+   "lines": 10776,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -177944,7 +177536,6 @@
     "supplier_stricker.customization_options",
     "supplier_stricker.optionals",
     "user_favorites",
-    "product_print_attributes",
     "product_reviews",
     "product_specifications",
     "product_seo"
@@ -178295,7 +177886,6 @@
    "_bkp_f4b_prod_mat_20261209200000",
    "_bkp_f4b_svm_20261209200000",
    "_bkp_f4b_svm_mudancas_20261209200000",
-   "_bkp_gravacao_squeeze_20261206",
    "_bkp_kit_print_areas_20261206",
    "_bkp_locked_fields_20261209",
    "_bkp_material_auto2802_20261206",
@@ -178349,6 +177939,7 @@
    "canceled_products",
    "category_accessory_categories",
    "category_ancestors",
+   "category_area_techniques",
    "category_attributes",
    "category_colors",
    "category_commemorative_dates",
@@ -178508,7 +178099,6 @@
    "product_packaging_compatibility",
    "product_packagings",
    "product_physical",
-   "product_print_attributes",
    "product_print_positions",
    "product_properties",
    "product_publication_holds",
@@ -178587,7 +178177,6 @@
    "supplier_field_mappings",
    "supplier_field_priority",
    "supplier_freshness_alert_log",
-   "supplier_freshness_config",
    "supplier_import_batches",
    "supplier_materials",
    "supplier_packagings",
@@ -198179,6 +197768,10 @@
     "text": ") DESC LIMIT 1"
    },
    {
+    "file": "supabase/rollbacks/20261206233000_rollback.sql",
+    "text": ") DESC LIMIT 1"
+   },
+   {
     "file": "supabase/rollbacks/20261220100000_rollback.sql",
     "text": "'^#[0-9a-f]{6}$' LIMIT 1);"
    },
@@ -217196,36 +216789,6 @@
     "rule": "default now()"
    },
    {
-    "table": "product_print_attributes",
-    "column": "product_id",
-    "rule": "PK; FK → products.id ON DELETE CASCADE"
-   },
-   {
-    "table": "product_print_attributes",
-    "column": "corpo_cilindrico",
-    "rule": "default false"
-   },
-   {
-    "table": "product_print_attributes",
-    "column": "preparado_sublimacao",
-    "rule": "default false"
-   },
-   {
-    "table": "product_print_attributes",
-    "column": "parede",
-    "rule": "default 'a_confirmar'; CHECK parede IN ('simples', 'dupla', 'a_confirmar')"
-   },
-   {
-    "table": "product_print_attributes",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "product_print_attributes",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
     "table": "product_publication_holds",
     "column": "product_id",
     "rule": "PK"
@@ -217308,51 +216871,6 @@
    {
     "table": "supplier_freshness_alert_log",
     "column": "ultima_confirmacao_em",
-    "rule": "default now()"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "canal",
-    "rule": "PK; CHECK canal IN ('catalogo','estoque','preco','site','imagem')"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "limite_atrasado_horas",
-    "rule": "obrigatório; CHECK limite_atrasado_horas > 0"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "limite_parado_horas",
-    "rule": "obrigatório; CHECK limite_parado_horas >= limite_atrasado_horas"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "limite_falhas",
-    "rule": "CHECK limite_falhas IS NULL OR limite_falhas > 0"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "severidade_parado",
-    "rule": "default 'warning'; CHECK severidade_parado IN ('critical','warning')"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "honesto_desde",
-    "rule": "default now()"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "ignorar_fornecedores",
-    "rule": "default '{}'"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "ativo",
-    "rule": "default true"
-   },
-   {
-    "table": "supplier_freshness_config",
-    "column": "atualizado_em",
     "rule": "default now()"
    },
    {
@@ -219579,6 +219097,11 @@
     "table": "_pp",
     "column": "copia_id",
     "rule": "PK"
+   },
+   {
+    "table": "category_area_techniques",
+    "column": "(tabela)",
+    "rule": "constraint uq_category_area_techniques UNIQUE (category_print_area_id, tabela_preco_id)"
    },
    {
     "table": "webhook_configs",
@@ -243213,6 +242736,10 @@
    {
     "file": "supabase/rollbacks/20260928213000_rollback.sql",
     "line": "AND updated_at < :'apply_ts'::timestamptz + interval '2 minutes';"
+   },
+   {
+    "file": "supabase/rollbacks/20261209010000_rollback.sql",
+    "line": "v_nome, v_m, (v_m + interval '1 month')::date);"
    },
    {
     "file": "tests/sql/wave1_forward_only_migrations_test.sql",
@@ -357395,33 +356922,6 @@
     "src": "supabase/migrations/20261209030000_desativacao_so_com_aprovacao_humana.sql"
    },
    {
-    "name": "trg_a0_product_publication_hold",
-    "when": "BEFORE INSERT",
-    "table": "products",
-    "function": "fn_product_publication_hold_on_insert",
-    "condition": "NEW.is_active IS TRUE",
-    "each": "row",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql"
-   },
-   {
-    "name": "trg_zz_product_publication_release",
-    "when": "BEFORE UPDATE",
-    "table": "products",
-    "function": "fn_product_publication_release",
-    "condition": "OLD.is_active IS NOT TRUE",
-    "each": "row",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql"
-   },
-   {
-    "name": "trg_a_vss_last_synced_at_honesto",
-    "when": "BEFORE UPDATE",
-    "table": "variant_supplier_sources",
-    "function": "fn_vss_last_synced_at_honesto",
-    "condition": "NEW.last_synced_at IS DISTINCT FROM OLD.last_synced_at",
-    "each": "row",
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql"
-   },
-   {
     "name": "trg_product_data_archive_imutavel",
     "when": "BEFORE UPDATE OR DELETE",
     "table": "product_data_archive",
@@ -360758,14 +360258,16 @@
     "args": "p_limit integer DEFAULT 200, p_dry_run boolean DEFAULT true",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql",
+    "src": "supabase/rollbacks/20261206233000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_applied integer := 0; v_areas integer := 0; v_skipped integer := 0; v_prod RECORD; v_template uuid; v_conf numeric; v_n integer; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior'; END IF; FOR v_prod IN SELECT p.id, p.category_id FROM public.products p WHERE p.is_active AND p.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.print_area_techniques pat WHERE pat.product_id = p.id) ORDER BY p.created_at DESC LIMIT p_limit LOOP WITH fp AS ( SELECT pat.product_id, string_agg(DISTINCT pat.location_code||'|'||pat.tabela_preco_id::text, ';' ORDER BY pat.location_code||'|'||pa …",
+    "body": "DECLARE v_applied integer := 0; v_areas integer := 0; v_skipped integer := 0; v_prod RECORD; v_template uuid; v_conf numeric; v_n integer; v_model_cat uuid; v_por_modelo integer := 0; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior'; END IF; FOR v_prod IN SELECT p.id, p.category_id FROM public.products p WHERE p.is_active AND p.category_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.print_area_techniques pat WHERE pat.product_id = p.id) ORDER BY p.created_at DESC LIMIT p_limit LOOP v_model_cat := public.fn_category_print_template_category(v_prod.category_id); IF v_model_cat IS NOT …",
     "raises": [
      "Acesso negado: requer perfil admin ou superior"
     ],
     "tables": [
+     "category_area_techniques",
+     "category_print_areas",
      "fp",
      "modal",
      "print_area_techniques",
@@ -361860,14 +361362,13 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
+    "src": "supabase/rollbacks/20261209070000_rollback.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_approved text := COALESCE(current_setting('app.deactivation_approved', true), 'false'); v_src text := COALESCE(current_setting('app.write_source', true), 'ui'); v_auth_row product_deactivation_tokens%ROWTYPE; BEGIN IF TG_OP = 'INSERT' AND NEW.is_active = false THEN IF v_src = 'pipeline' THEN IF EXISTS (SELECT 1 FROM product_publication_holds h WHERE h.product_id = NEW.id AND h.released_at IS NULL) THEN RETURN NEW; END IF; END IF; IF v_approved <> 'true' THEN NEW.is_active := true; RAISE NOTICE '[DEACTIVATION BLOCKED INSERT] Produto % criado como ativo.', COALESCE(NEW.supplier_reference, NEW.sku, 'sem-ref'); END IF; RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND (OLD.is_active = true A …",
+    "body": "DECLARE v_approved text := COALESCE(current_setting('app.deactivation_approved', true), 'false'); v_src text := COALESCE(current_setting('app.write_source', true), 'ui'); v_auth_row product_deactivation_tokens%ROWTYPE; BEGIN IF TG_OP = 'INSERT' AND NEW.is_active = false THEN IF v_approved <> 'true' THEN NEW.is_active := true; RAISE NOTICE '[DEACTIVATION BLOCKED INSERT] Produto % criado como ativo.', COALESCE(NEW.supplier_reference, NEW.sku, 'sem-ref'); END IF; RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND (OLD.is_active = true AND NEW.is_active = false) THEN IF v_approved = 'true' THEN PERFORM set_config('app.deactivation_approved', 'false', false); RAISE NOTICE '[DEACTIVATION ALLOWED] Produto …",
     "raises": [],
     "tables": [
      "product_deactivation_tokens",
-     "product_publication_holds",
      "v_auth_row"
     ]
    },
@@ -364493,24 +363994,6 @@
     "raises": [],
     "tables": []
    },
-   "fn_admin_list_publication_holds": {
-    "args": "p_only_open boolean DEFAULT true, p_limit integer DEFAULT 200",
-    "returns": "TABLE (\n  product_id         uuid,\n  product_name       text,\n  sku                text,\n  supplier_reference text,\n  supplier_name      text,\n  reasons            text[],\n  created_at         timestamptz,\n  released_at        timestamptz\n)",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Autenticacao obrigatoria.' USING ERRCODE = '42501'; END IF; IF NOT public.is_admin_or_above(auth.uid()) THEN RAISE EXCEPTION 'Acesso restrito a administradores.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT h.product_id, p.name::text, p.sku::text, p.supplier_reference::text, s.name::text, h.reasons, h.created_at, h.released_at FROM public.product_publication_holds h LEFT JOIN public.products p ON p.id = h.product_id LEFT JOIN public.suppliers s ON s.id = p.supplier_id WHERE (NOT COALESCE(p_only_open, true) OR h.released_at IS NULL) ORDER BY h.created_at DESC LIMIT LEAST(GREATEST(COALESCE(p_limit, 200), 1), 1000); END;",
-    "raises": [
-     "Autenticacao obrigatoria.",
-     "Acesso restrito a administradores."
-    ],
-    "tables": [
-     "product_publication_holds",
-     "products",
-     "suppliers"
-    ]
-   },
    "fn_alerta_estoque_spot_parado": {
     "args": "p_horas numeric DEFAULT 3",
     "returns": "jsonb",
@@ -364584,24 +364067,6 @@
      "produto não se apaga: use pedido de desativação"
     ],
     "tables": []
-   },
-   "fn_category_template_for_product": {
-    "args": "p_product_id uuid, p_model_category uuid",
-    "returns": "TABLE(tabela_preco_id uuid, location_code text, location_name text, location_order integer,\n               max_width numeric, max_height numeric, is_curved boolean, shape text,\n               technique_order integer, min_quantidade integer)",
-    "lang": "sql",
-    "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "WITH mat AS (SELECT * FROM public.fn_product_body_material(p_product_id)), attr AS (SELECT a.* FROM public.product_print_attributes a WHERE a.product_id = p_product_id) SELECT cat.tabela_preco_id, cpa.location_code, cpa.location_name, cpa.location_order, COALESCE(cat.max_width, cpa.max_width), COALESCE(cat.max_height, cpa.max_height), cpa.is_curved, cpa.shape, cat.technique_order, cat.min_quantidade FROM public.category_print_areas cpa JOIN public.category_area_techniques cat ON cat.category_print_area_id = cpa.id WHERE cpa.category_id = p_model_category AND cpa.ativo AND cpa.deleted_at IS NULL AND cat.ativo AND cat.deleted_at IS NULL AND (cat.materiais IS NULL OR EXISTS (SELECT 1 FROM mat W …",
-    "raises": [],
-    "tables": [
-     "attr",
-     "category_area_techniques",
-     "category_print_areas",
-     "fn_product_body_material",
-     "mat",
-     "product_print_attributes"
-    ]
    },
    "fn_definir_categoria_produto": {
     "args": "p_product_id uuid, p_category_id uuid",
@@ -371195,14 +370660,12 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209170000_product_edit_audit_trilha_de_edicao_humana.sql",
-    "security_definer": true,
+    "src": "supabase/rollbacks/20261209170000_rollback.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_src text := public.fn_write_source_efetiva(); v_uid uuid := auth.uid(); v_automaticas CONSTANT text[] := ARRAY[ 'pipeline','pipeline_stock','pipeline_cleanup','reconcile','migration', 'sync_estoque','sync_imagem','derivado','enriquecimento' ]; v_campos text[] := ARRAY[ 'name','description','short_description','sku','cost_price','sale_price','suggested_price', 'primary_image_url','images','ncm_code','weight_g','height_cm','width_cm','length_cm', 'dimensions_display','box_length_cm','box_width_cm','box_height_cm','box_weight_kg','box_volume_cm3', 'box_quantity','box_inner_quantity','brand','packing_type','repacking_type','capacities','capacity_ml', 'min_quantity','stock_quantity','is …",
+    "body": "DECLARE v_src text; v_automaticas CONSTANT text[] := ARRAY[ 'pipeline','pipeline_stock','pipeline_cleanup','reconcile','migration', 'sync_estoque','sync_imagem','derivado','enriquecimento' ]; v_campos text[] := ARRAY[ 'name','description','short_description','sku','cost_price','sale_price','suggested_price', 'primary_image_url','images','ncm_code','weight_g','height_cm','width_cm','length_cm', 'dimensions_display','box_length_cm','box_width_cm','box_height_cm','box_weight_kg','box_volume_cm3', 'box_quantity','box_inner_quantity','brand','packing_type','repacking_type','capacities','capacity_ml', 'min_quantity','stock_quantity','is_active','warranty_months','ipi_rate','engraving_type','colors …",
     "raises": [],
-    "tables": [
-     "product_edit_audit"
-    ]
+    "tables": []
    },
    "fn_promote_padronizacao": {
     "args": "\"p_id\" \"uuid\"",
@@ -372797,19 +372260,15 @@
     "args": "p_keep_days integer DEFAULT 90",
     "returns": "integer",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209010000_historico_bronze_arquiva_em_vez_de_apagar.sql",
+    "src": "supabase/rollbacks/20261209010000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_cutoff timestamptz := now() - make_interval(days => GREATEST(p_keep_days, 30)); v_lote constant integer := 10000; v_max constant integer := 250000; v_movidas integer := 0; v_n integer; r RECORD; v_m date; v_nome text; BEGIN IF NOT (session_user IN ('postgres', 'supabase_admin') OR COALESCE((SELECT auth.role()), '') = 'service_role') THEN RAISE EXCEPTION 'fn_purge_spr_history: só o cron (postgres) ou service_role' USING ERRCODE = '42501'; END IF; FOR r IN SELECT c.oid::regclass::text AS part, (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \\(''([^'']+)''\\)'))[1]::timestamptz AS ub FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid WHERE i.inhparent = 'public.supplier_pro …",
-    "raises": [
-     "fn_purge_spr_history: só o cron (postgres) ou service_role"
-    ],
+    "body": "DECLARE v_cutoff timestamptz := now() - make_interval(days => GREATEST(p_keep_days, 30)); v_deleted integer := 0; v_n integer; r RECORD; v_m date; v_nome text; BEGIN FOR r IN SELECT c.oid::regclass::text AS part, (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \\(''([^'']+)''\\)'))[1]::timestamptz AS ub FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid WHERE i.inhparent = 'public.supplier_products_raw_history'::regclass LOOP IF r.ub IS NOT NULL AND r.ub <= v_cutoff THEN EXECUTE format('DROP TABLE %s', r.part); END IF; END LOOP; IF to_regclass('archive.supplier_products_raw_history_legacy') IS NOT NULL THEN IF (SELECT max(captured_at) FROM archive.supplier_products_raw_history_lega …",
+    "raises": [],
     "tables": [
-     "copiadas",
-     "lote",
+     "archive",
      "pg_class",
-     "pg_inherits",
-     "supplier_products_raw_history_archive"
+     "pg_inherits"
     ]
    },
    "check_auth_config_status": {
@@ -376677,57 +376136,6 @@
      "product_kit_components"
     ]
    },
-   "fn_product_body_material": {
-    "args": "p_product_id uuid",
-    "returns": "TABLE(type_slug text, group_slug text)",
-    "lang": "sql",
-    "src": "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "SELECT mt.slug::text, mg.slug::text FROM public.product_materials pm JOIN public.material_types mt ON mt.id = pm.material_id LEFT JOIN public.material_groups mg ON mg.id = mt.group_id WHERE pm.product_id = p_product_id AND COALESCE(pm.is_active, true) ORDER BY (pm.part = 'corpo') DESC NULLS LAST, pm.sort_order NULLS LAST, pm.created_at LIMIT 1;",
-    "raises": [],
-    "tables": [
-     "material_groups",
-     "material_types",
-     "product_materials"
-    ]
-   },
-   "fn_product_print_attributes_sync": {
-    "args": "p_product_id uuid",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_cat uuid; v_model uuid; v_lig integer := 0; v_desl integer := 0; BEGIN IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN RAISE EXCEPTION 'Sem permissao para mudar as marcas de gravacao' USING ERRCODE = '42501'; END IF; SELECT p.category_id INTO v_cat FROM public.products p WHERE p.id = p_product_id; IF v_cat IS NULL THEN RETURN jsonb_build_object('modelo', false); END IF; v_model := public.fn_category_print_template_category(v_cat); IF v_model IS NULL THEN RETURN jsonb_build_object('modelo', false); END IF; CREATE TEMP TABLE IF NOT EXISTS _ppa_req (tabela_preco_id uuid, location_code text, location_name text, location_order integer, max_width nume …",
-    "raises": [
-     "Sem permissao para mudar as marcas de gravacao"
-    ],
-    "tables": [
-     "SET",
-     "_ppa_req",
-     "category_area_techniques",
-     "category_print_areas",
-     "fn_category_template_for_product",
-     "fn_product_body_material",
-     "print_area_techniques",
-     "products",
-     "v_cat"
-    ]
-   },
-   "trg_product_print_attributes_sync": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF TG_OP = 'INSERT' OR NEW.corpo_cilindrico IS DISTINCT FROM OLD.corpo_cilindrico OR NEW.preparado_sublimacao IS DISTINCT FROM OLD.preparado_sublimacao OR NEW.parede IS DISTINCT FROM OLD.parede THEN PERFORM public.fn_product_print_attributes_sync(NEW.product_id); END IF; RETURN NEW; END",
-    "raises": [],
-    "tables": [
-     "OLD"
-    ]
-   },
    "fn_quote_assert_personalization_price": {
     "args": "_items jsonb",
     "returns": "void",
@@ -376789,91 +376197,18 @@
      "v_uid"
     ]
    },
-   "fn_product_publication_missing": {
-    "args": "p_product_id uuid, p_primary_image_url text, p_images jsonb, p_sale_price numeric, p_cost_price numeric",
-    "returns": "text[]",
-    "lang": "sql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "SELECT array_remove(ARRAY[ CASE WHEN NOT ( COALESCE(p_primary_image_url, '') <> '' OR (jsonb_typeof(p_images) = 'array' AND jsonb_array_length(p_images) > 0) OR EXISTS (SELECT 1 FROM public.product_images pi WHERE pi.product_id = p_product_id AND pi.is_active = true) ) THEN 'sem_imagem' END, CASE WHEN NOT (COALESCE(p_sale_price, 0) > 0 OR COALESCE(p_cost_price, 0) > 0) THEN 'sem_preco' END ], NULL)::text[];",
-    "raises": [],
-    "tables": [
-     "product_images"
-    ]
-   },
-   "fn_product_publication_hold_on_insert": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_missing text[]; BEGIN IF TG_OP <> 'INSERT' OR TG_TABLE_NAME <> 'products' THEN RETURN NEW; END IF; IF COALESCE(current_setting('app.write_source', true), '') <> 'pipeline' OR NEW.is_active IS DISTINCT FROM true THEN RETURN NEW; END IF; v_missing := public.fn_product_publication_missing( NEW.id, NEW.primary_image_url, NEW.images, NEW.sale_price, NEW.cost_price); IF cardinality(v_missing) > 0 THEN INSERT INTO public.product_publication_holds (product_id, reasons) VALUES (NEW.id, v_missing) ON CONFLICT (product_id) DO NOTHING; NEW.is_active := false; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "product_publication_holds",
-     "true"
-    ]
-   },
-   "fn_product_publication_release": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209070000_portao_publicacao_produto_novo.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_reasons text[]; v_missing text[]; BEGIN IF TG_OP <> 'UPDATE' OR TG_TABLE_NAME <> 'products' OR OLD.is_active IS TRUE THEN RETURN NEW; END IF; SELECT h.reasons INTO v_reasons FROM public.product_publication_holds h WHERE h.product_id = NEW.id AND h.released_at IS NULL; IF NOT FOUND THEN RETURN NEW; END IF; IF COALESCE(NEW.is_deleted, false) THEN RETURN NEW; END IF; v_missing := public.fn_product_publication_missing( NEW.id, NEW.primary_image_url, NEW.images, NEW.sale_price, NEW.cost_price); IF cardinality(v_missing) = 0 THEN NEW.is_active := true; UPDATE public.product_publication_holds SET released_at = now(), reasons = '{}'::text[] WHERE product_id = NEW.id AND released_at IS NULL …",
-    "raises": [],
-    "tables": [
-     "product_publication_holds",
-     "v_reasons"
-    ]
-   },
-   "fn_vss_last_synced_at_honesto": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "BEGIN IF NEW.last_synced_at IS DISTINCT FROM OLD.last_synced_at AND (to_jsonb(NEW) - 'last_synced_at' - 'updated_at' - 'sync_status') IS NOT DISTINCT FROM (to_jsonb(OLD) - 'last_synced_at' - 'updated_at' - 'sync_status') THEN NEW.last_synced_at := OLD.last_synced_at; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "OLD"
-    ]
-   },
-   "fn_supplier_freshness_check": {
-    "args": "",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE r record; v_abertos int := 0; v_mantidos int := 0; v_resolv int := 0; v_novo boolean; BEGIN IF COALESCE(auth.role(), '') <> 'service_role' AND session_user NOT IN ('postgres', 'supabase_admin') THEN RAISE EXCEPTION 'fn_supplier_freshness_check: acesso negado' USING ERRCODE = '42501'; END IF; FOR r IN SELECT * FROM public.v_supplier_freshness WHERE situacao = 'parado' LOOP INSERT INTO public.supplier_freshness_alert_log (supplier_id, canal, situacao, severidade, mensagem, ultimo_dado_novo_em, atraso_horas, falhas) VALUES (r.supplier_id, r.canal, r.situacao, r.severidade_parado, 'Fornecedor \"' || r.supplier_name || '\": canal ' || r.canal || ' parado, sem dado novo ha ' || COALESCE(r.at …",
-    "raises": [
-     "fn_supplier_freshness_check: acesso negado"
-    ],
-    "tables": [
-     "SET",
-     "supplier_freshness_alert_log",
-     "v_novo",
-     "v_supplier_freshness"
-    ]
-   },
    "fn_spot_health_check": {
     "args": "",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
+    "src": "supabase/rollbacks/20261209090000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v json; v_score int; v_notes text[] := ARRAY[]::text[]; v_pen int := 0; r record; BEGIN SELECT row_to_json(h.*) INTO v FROM vw_spot_cf_health h; v_score := (v->>'health_score_pct')::int; FOR r IN SELECT canal, situacao, atraso_dias FROM public.v_supplier_freshness WHERE supplier_code = 'STRICKER' AND canal IN ('catalogo', 'estoque') AND situacao <> 'ok' LOOP v_pen := v_pen + CASE r.situacao WHEN 'parado' THEN 40 ELSE 15 END; v_notes := v_notes || ('⛔ ' || r.canal || ' ' || r.situacao || ': sem dado novo ha ' || COALESCE(r.atraso_dias::text, '?') || ' dia(s)'); END LOOP; v_score := GREATEST(0, v_score - v_pen); IF (v->>'stuck')::int > 0 THEN v_notes := v_notes || ('⚠️ ' || (v->>'stuck …",
+    "body": "DECLARE v json; v_score int; v_notes text[] := ARRAY[]::text[]; BEGIN SELECT row_to_json(h.*) INTO v FROM vw_spot_cf_health h; v_score := (v->>'health_score_pct')::int; IF (v->>'stuck')::int > 0 THEN v_notes := v_notes || ('⚠️ ' || (v->>'stuck') || ' vídeo(s) preso(s) em downloading >30min'); END IF; IF (v->>'missing_cf_id')::int > 0 THEN v_notes := v_notes || ('⚠️ ' || (v->>'missing_cf_id') || ' imagens sem CF ID'); END IF; IF (v->>'main_images')::int < (v->>'active_products')::int THEN v_notes := v_notes || ('⚠️ ' || ((v->>'active_products')::int - (v->>'main_images')::int) || ' produtos sem imagem main'); END IF; IF (v->>'cf_error')::int > 0 AND (v->>'cf_error')::int < 10 THEN v_notes := …",
     "raises": [],
     "tables": [
      "spot_health_log",
      "v",
-     "v_supplier_freshness",
      "vw_spot_cf_health"
     ]
    },
@@ -380579,11 +379914,6 @@
     "src": "supabase/migrations/20261208233000_depara_cobertura.sql"
    },
    {
-    "function": "fn_purge_spr_history",
-    "msg": "fn_purge_spr_history: só o cron (postgres) ou service_role",
-    "src": "supabase/migrations/20261209010000_historico_bronze_arquiva_em_vez_de_apagar.sql"
-   },
-   {
     "function": "fn_block_products_delete",
     "msg": "produto não se apaga: use pedido de desativação",
     "src": "supabase/migrations/20261209020000_products_bloqueia_delete.sql"
@@ -381041,7 +380371,7 @@
    {
     "function": "fn_apply_print_profiles",
     "msg": "Acesso negado: requer perfil admin ou superior",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
+    "src": "supabase/rollbacks/20261206233000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -386374,13 +385704,6 @@
     "UPDATE": [],
     "DELETE": []
    },
-   "_bkp_gravacao_squeeze_20261206": {
-    "rls": "enabled",
-    "SELECT": [],
-    "INSERT": [],
-    "UPDATE": [],
-    "DELETE": []
-   },
    "_bkp_kit_print_areas_20261206": {
     "rls": "enabled",
     "SELECT": [],
@@ -387132,6 +386455,24 @@
      "service_role: true"
     ],
     "UPDATE": [
+     "service_role: true"
+    ],
+    "DELETE": [
+     "service_role: true"
+    ]
+   },
+   "category_area_techniques": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: deleted_at IS NULL",
+     "service_role: true"
+    ],
+    "INSERT": [
+     "authenticated: public.is_admin_or_above((SELECT auth.uid()))",
+     "service_role: true"
+    ],
+    "UPDATE": [
+     "authenticated: public.is_admin_or_above((SELECT auth.uid()))",
      "service_role: true"
     ],
     "DELETE": [
@@ -389805,24 +389146,6 @@
      "authenticated: has_role((SELECT auth.uid()), 'admin'::app_role)"
     ]
    },
-   "product_print_attributes": {
-    "rls": "enabled",
-    "SELECT": [
-     "authenticated: true",
-     "service_role: true"
-    ],
-    "INSERT": [
-     "authenticated: public.is_admin_or_above((SELECT auth.uid()))",
-     "service_role: true"
-    ],
-    "UPDATE": [
-     "authenticated: public.is_admin_or_above((SELECT auth.uid()))",
-     "service_role: true"
-    ],
-    "DELETE": [
-     "service_role: true"
-    ]
-   },
    "product_print_positions": {
     "rls": "enabled",
     "SELECT": [
@@ -390914,22 +390237,6 @@
     "DELETE": []
    },
    "supplier_freshness_alert_log": {
-    "rls": "enabled",
-    "SELECT": [
-     "service_role: true",
-     "authenticated: public.is_admin_or_above((SELECT auth.uid()))"
-    ],
-    "INSERT": [
-     "service_role: true"
-    ],
-    "UPDATE": [
-     "service_role: true"
-    ],
-    "DELETE": [
-     "service_role: true"
-    ]
-   },
-   "supplier_freshness_config": {
     "rls": "enabled",
     "SELECT": [
      "service_role: true",
@@ -393265,6 +392572,8 @@
    "supabase/rollbacks/20261202143000_rollback.sql",
    "supabase/rollbacks/20261205013000_rollback.sql",
    "supabase/rollbacks/20261205180000_rollback.sql",
+   "supabase/rollbacks/20261209010000_rollback.sql",
+   "supabase/rollbacks/20261209170000_rollback.sql",
    "supabase/rollbacks/20261220100000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
@@ -393419,7 +392728,6 @@
    "execute_role_migration_batch",
    "expire_stale_password_reset_requests",
    "fill_integration_credential_metadata",
-   "fn_admin_list_publication_holds",
    "fn_admin_sync_external_connections",
    "fn_aggregate_stock_daily",
    "fn_ai_quota_summary",
@@ -393484,7 +392792,6 @@
    "fn_cascade_deactivate_vss",
    "fn_cascade_product_deactivation",
    "fn_categories_default_organization",
-   "fn_category_template_for_product",
    "fn_cf_collect_sm_legacy_dispatch",
    "fn_cf_collect_sm_legacy_harvest",
    "fn_cf_recon_collect",
@@ -393625,12 +392932,7 @@
    "fn_process_raw_v2",
    "fn_process_webhook_outbox_batch",
    "fn_product_active_for_rls",
-   "fn_product_body_material",
    "fn_product_images_health_check",
-   "fn_product_print_attributes_sync",
-   "fn_product_publication_hold_on_insert",
-   "fn_product_publication_release",
-   "fn_products_capture_manual_edits",
    "fn_products_quality_dashboard",
    "fn_products_vincular_padronizacao",
    "fn_promote_customization_to_gold",
@@ -393729,7 +393031,6 @@
    "fn_super_filtro_opcoes",
    "fn_super_filtro_price_range",
    "fn_super_filtro_product_ids",
-   "fn_supplier_freshness_check",
    "fn_sync_ai_usage_logs_total_tokens",
    "fn_sync_all_is_new",
    "fn_sync_asia_colors",
@@ -393960,7 +393261,6 @@
    "tg_ip_access_control_set_updated_at",
    "tg_order_items_set_updated_at",
    "trg_auto_revoke_mcp_on_role_loss",
-   "trg_product_print_attributes_sync",
    "trg_sync_external_connections",
    "trg_user_roles_sync_profile_role",
    "trim_connection_test_history",
@@ -446106,6 +445406,14 @@
    },
    {
     "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_block_unauthorized_product_deactivation",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/rollbacks/20261209070000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_xbz_stock_fast_sync_v3",
     "objkind": "function",
@@ -447097,10 +446405,6 @@
     "is_active"
    ],
    [
-    "_bkp_gravacao_squeeze_20261206",
-    "is_active"
-   ],
-   [
     "_bkp_kit_print_areas_20261206",
     "is_active"
    ],
@@ -447123,10 +446427,6 @@
    [
     "kit_component_print_library",
     "is_active"
-   ],
-   [
-    "supplier_freshness_config",
-    "ativo"
    ],
    [
     "supplier_products_raw_history_archive",
@@ -448478,7 +447778,6 @@
    "_bkp_f4b_svm_mudancas_20261209200000": [
     "criado_em"
    ],
-   "_bkp_gravacao_squeeze_20261206": [],
    "_bkp_kit_print_areas_20261206": [],
    "_bkp_locked_fields_20261209": [],
    "_bkp_material_auto2802_20261206": [],
@@ -448498,11 +447797,6 @@
    "product_edit_audit": [
     "created_at"
    ],
-   "product_print_attributes": [
-    "created_at",
-    "updated_at",
-    "updated_by"
-   ],
    "product_publication_holds": [
     "created_at"
    ],
@@ -448510,9 +447804,6 @@
     "criado_em"
    ],
    "supplier_freshness_alert_log": [],
-   "supplier_freshness_config": [
-    "atualizado_em"
-   ],
    "supplier_products_raw_history_archive": [],
    "entity_versions": [],
    "user_sessions": [],
@@ -448715,6 +448006,7 @@
    "_alvo_cat": [],
    "_pp": [],
    "_sem_pessoa": [],
+   "category_area_techniques": [],
    "webhook_configs": [
     "created_at"
    ],
@@ -452411,7 +451703,7 @@
    "`quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "87/537 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …",
+   "87/535 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `magazine_public_view_events_2027_03`, `user_allowed_ips`, `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `admin_audit_log_y2025m12`, `admin_audit_log_y2026m01`, `admin_audit_log_y2026m02`, `admin_audit_log_y2026m03`, `admin_audit_log_y2026m04`, `admin_audit_log_y2026m05`, `admin_audit_log_y2026m06` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -581994,6 +581286,17 @@
     ") DESC LIMIT 1"
    ]
   },
+  "supabase/rollbacks/20261206233000_rollback.sql": {
+   "path": "supabase/rollbacks/20261206233000_rollback.sql",
+   "lines": 134,
+   "rule_comments": [
+    ") DESC LIMIT 1"
+   ]
+  },
+  "supabase/rollbacks/20261206233500_rollback.sql": {
+   "path": "supabase/rollbacks/20261206233500_rollback.sql",
+   "lines": 7
+  },
   "supabase/rollbacks/20261208120000_rollback.sql": {
    "path": "supabase/rollbacks/20261208120000_rollback.sql",
    "lines": 6
@@ -582001,6 +581304,27 @@
   "supabase/rollbacks/20261208210000_rollback.sql": {
    "path": "supabase/rollbacks/20261208210000_rollback.sql",
    "lines": 175
+  },
+  "supabase/rollbacks/20261209010000_rollback.sql": {
+   "path": "supabase/rollbacks/20261209010000_rollback.sql",
+   "lines": 104,
+   "temporal": [
+    "v_nome, v_m, (v_m + interval '1 month')::date);"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/rollbacks/20261209070000_rollback.sql": {
+   "path": "supabase/rollbacks/20261209070000_rollback.sql",
+   "lines": 94
+  },
+  "supabase/rollbacks/20261209090000_rollback.sql": {
+   "path": "supabase/rollbacks/20261209090000_rollback.sql",
+   "lines": 278
+  },
+  "supabase/rollbacks/20261209170000_rollback.sql": {
+   "path": "supabase/rollbacks/20261209170000_rollback.sql",
+   "lines": 74,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20261220080000_rollback.sql": {
    "path": "supabase/rollbacks/20261220080000_rollback.sql",
@@ -608280,10 +607604,25 @@
   }
  },
  "git": {
-  "sha": "426b927c6e365017b96597c4c2cbda8d38b80978",
+  "sha": "5876760bd2f6a49160930846da40ebe891ff4082",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5876760",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(infra): destrava o Supabase Linter Gate da main e traz os 6 rollbacks que faltavam (#4897)",
+    "files": [
+     ".security/lint-0029-allowlist.json",
+     "supabase/rollbacks/20261206233000_rollback.sql",
+     "supabase/rollbacks/20261206233500_rollback.sql",
+     "supabase/rollbacks/20261209010000_rollback.sql",
+     "supabase/rollbacks/20261209070000_rollback.sql",
+     "supabase/rollbacks/20261209090000_rollback.sql",
+     "supabase/rollbacks/20261209170000_rollback.sql"
+    ]
+   },
    {
     "sha": "426b927",
     "date": "2026-12-10",
@@ -608741,22 +608080,16 @@
      "src/services/__tests__/magazineService.listOverview.test.ts",
      "src/services/magazineService.ts"
     ]
-   },
-   {
-    "sha": "23fbddc",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): primeiro salvamento do bloqueio geografico cria a linha (#4644)",
-    "files": [
-     "src/hooks/admin/__tests__/useGeoBlocking.test.ts",
-     "src/hooks/admin/useGeoBlocking.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     4
+   ],
+   [
+    ".security/lint-0029-allowlist.json",
+    2
    ],
    [
     "analise-prs/RELATORIO_ONDA2.md",
@@ -608773,6 +608106,30 @@
    [
     ".file-size-baseline.json",
     2
+   ],
+   [
+    "supabase/rollbacks/20261206233000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261206233500_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261209010000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261209070000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261209090000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261209170000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
@@ -608804,34 +608161,6 @@
    ],
    [
     "supabase/baseline/20261210160000_cron_jobs.json",
-    1
-   ],
-   [
-    "supabase/baseline/20261210160000_event_triggers.json",
-    1
-   ],
-   [
-    "supabase/baseline/20261210160000_ledger_versions.json",
-    1
-   ],
-   [
-    "supabase/migrations/20261206170000_tabelas_a_confirmar_squeeze.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261206175000_material_borossilicato_pelo_texto.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261206175900_material_desfaz_auto_2802_contradiz_nome.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261206175950_material_auto_2802_incertos_pesquisados.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
     1
    ]
   ]
