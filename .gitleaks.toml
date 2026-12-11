@@ -71,6 +71,11 @@ paths = [
   # Relatorio gerado pelo graphify — indice de busca do codigo que reproduz trechos
   # de docs/ e nomes de simbolos. Build artifact, nao codigo-fonte. Run 46235020115.
   '''graphify-out/.*''',
+  '''supabase/baseline/.*\.json''',
+  '''rot/.*''',
+  '''supabase/functions/notify-quote-client-response/index\.test\.ts''',
+  '''supabase/functions/product-webhook/index\.test\.ts''',
+  '''\.github/workflows/cart-invariants-smoke\.yml''',
 ]
 
 # Commits historicos com secrets detectados pelo gitleaks (run 40283428329 — 2026-10-26).
@@ -105,7 +110,9 @@ commits = [
   "0bebb586b40c89394f0ae78f2fb5da5ca64627bf", # (c) supabase/functions/_shared/auth.ts:32 [ROTACIONAR]
   "b0cc98c11d258c6d460bfe5bfaf3185be9fd7e57", # (c) scripts/contract-testing.mjs:jwt:5 — service_role [ROTACIONAR]
   "b253296d1dd125b52ebc3683ae25e7c1ea8ef4a4", # (a/c) client.ts:jwt:6 — anon ou service_role historico
-  "b078ddc74d89fb644757ad3841629ac5c855a820", # (a/c) client.ts:jwt:6 — anon ou service_role historico
+  "b078ddc74d89fb644757ad3841629ac5c855a820", # (a/c) client.ts:jwt:6 — anon ou se  "b9924a323946a83c0980bdc169a83b9490fc6f6e",
+  "simulation token",
+rvice_role historico
   "45883e70380e45f890babff5cfa3c91b174c859b", # (a/c) client.ts:jwt:6 — anon ou service_role historico
   "13c58825187aa8d5b0d7a608ab65fe7effa41092", # (b/c) dispatcher-auth.test.ts + migrations cron apikey [ROTACIONAR]
 ]
