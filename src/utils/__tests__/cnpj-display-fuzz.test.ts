@@ -19,7 +19,7 @@ describe('B4.P1 — maskCnpj é total (nunca lança) [500 runs]', () => {
         expect(typeof out).toBe('string');
         expect(out).not.toMatch(/undefined|null|NaN/);
       }),
-      { numRuns: 500, seed: 0xC0FFEE },
+      { numRuns: 500, seed: 0xc0ffee },
     );
   });
 });
@@ -30,9 +30,9 @@ describe('B4.P2 — dígitos da máscara ≡ normalizeCnpj (não inventa) [500 r
       fc.property(fc.string(), (s) => {
         const masked = maskCnpj(s);
         const normalized = normalizeCnpj(s);
-        expect(masked.replace(/\D/g, '')).toBe(normalized);
+        expect(masked.replace(/[^0-9A-Z]/g, '')).toBe(normalized);
       }),
-      { numRuns: 500, seed: 0xC0FFEE + 1 },
+      { numRuns: 500, seed: 0xc0ffee + 1 },
     );
   });
 });
@@ -43,16 +43,35 @@ describe('B4.P3 — saída sempre ≤ 18 chars [500 runs]', () => {
       fc.property(fc.string(), (s) => {
         expect(maskCnpj(s).length).toBeLessThanOrEqual(18);
       }),
-      { numRuns: 500, seed: 0xC0FFEE + 2 },
+      { numRuns: 500, seed: 0xc0ffee + 2 },
     );
   });
 });
 
 describe('B4.P4 — Unicode adversarial (NBSP/ZWSP/RTL/emoji) [500 runs]', () => {
   const CHARS = [
-    '0','1','2','3','4','5','6','7','8','9',
-    '.', '-', '/', ' ',
-    '\u00A0', '\u200B', '\u200D', '\u202E', '💥', 'a', 'X', '#',
+    '0',
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '.',
+    '-',
+    '/',
+    ' ',
+    '\u00A0',
+    '\u200B',
+    '\u200D',
+    '\u202E',
+    '💥',
+    'a',
+    'X',
+    '#',
   ];
   const adversarial = fc
     .array(fc.constantFrom(...CHARS), { maxLength: 32 })
@@ -63,9 +82,9 @@ describe('B4.P4 — Unicode adversarial (NBSP/ZWSP/RTL/emoji) [500 runs]', () =>
         const out = maskCnpj(s);
         expect(typeof out).toBe('string');
         expect(out.length).toBeLessThanOrEqual(18);
-        expect(out.replace(/\D/g, '')).toBe(normalizeCnpj(s));
+        expect(out.replace(/[^0-9A-Z]/g, '')).toBe(normalizeCnpj(s));
       }),
-      { numRuns: 500, seed: 0xC0FFEE + 3 },
+      { numRuns: 500, seed: 0xc0ffee + 3 },
     );
   });
 });

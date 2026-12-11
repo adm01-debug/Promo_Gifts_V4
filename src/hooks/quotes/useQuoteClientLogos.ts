@@ -5,6 +5,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { selectCrm } from '@/lib/crm-db';
+import { normalizeCnpj } from '@/utils/masks';
 
 interface CrmCompanyLogoRow {
   cnpj: string | null;
@@ -12,8 +13,6 @@ interface CrmCompanyLogoRow {
 }
 
 export type LogoByCnpj = Record<string, string | null>;
-
-const normalizeCnpj = (v?: string | null): string => (v ?? '').replace(/\D/g, '');
 
 export function useQuoteClientLogos(cnpjs: Array<string | null | undefined>) {
   const normalized = Array.from(
@@ -44,7 +43,6 @@ export function useQuoteClientLogos(cnpjs: Array<string | null | undefined>) {
       }
       return map;
     },
-
   });
 }
 
