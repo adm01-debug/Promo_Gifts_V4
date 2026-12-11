@@ -14,7 +14,7 @@ const routeImportMap: Record<string, () => Promise<unknown>> = {
   '/favoritos': () => import('@/pages/products/FavoritesPage'),
   '/comparar': () => import('@/pages/products/ComparePage'),
   '/carrinhos': () => import('@/pages/products/SellerCartsPage'),
-  '/colecoes': () => import('@/pages/collections/CollectionsPage'),
+  '/colecoes': () => import('@/pages/collections/CollectionsHubPage'),
   '/orcamentos': () => import('@/pages/quotes/QuotesListPage'),
   '/orcamentos/novo': () => import('@/pages/quotes/QuoteBuilderPage'),
   '/orcamentos/kanban': () => import('@/pages/quotes/QuotesKanbanPage'),
