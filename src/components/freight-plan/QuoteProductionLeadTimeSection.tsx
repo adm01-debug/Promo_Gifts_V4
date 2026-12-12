@@ -3,8 +3,9 @@
  *
  * Reaproveita o mesmo card e o mesmo motor do builder — nada de recálculo
  * paralelo. A diferença é só a origem: aqui os itens vêm do que foi persistido
- * e o prazo em dias vem do seletor do builder (`21_dias`), não de um campo
- * editável, porque em leitura ninguém digita prazo.
+ * e o prazo em dias é o que o vendedor gravou (`quotes.estimated_delivery_days`),
+ * com o seletor de `delivery_time` (`21_dias`) apenas como reserva, porque em
+ * leitura ninguém digita prazo.
  */
 import { useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -73,7 +74,7 @@ export function QuoteProductionLeadTimeSection({ quote }: QuoteProductionLeadTim
             deliveryMode={snapshot.mode}
             requestedDate={snapshot.requestedDate}
             readOnly
-            estimatedDeliveryDays={snapshot.estimatedDeliveryDays ?? quote.estimated_delivery_days ?? null}
+            estimatedDeliveryDays={quote.estimated_delivery_days ?? snapshot.estimatedDeliveryDays ?? null}
             onEstimatedDeliveryDaysChange={NOOP}
           />
         )}
