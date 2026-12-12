@@ -32,6 +32,9 @@ const mockUseKitBuilderPageState = vi.fn();
 
 vi.mock("@/hooks/kit-builder", () => ({
   useKitBuilderPageState: () => mockUseKitBuilderPageState(),
+  // SimilarKitsWidget (montado pela página) lê useSimilarKits deste índice —
+  // sem a entrada aqui o mock derruba o render inteiro.
+  useSimilarKits: () => ({ data: [], isLoading: false }),
 }));
 
 vi.mock("@/components/ui/card", () => ({
