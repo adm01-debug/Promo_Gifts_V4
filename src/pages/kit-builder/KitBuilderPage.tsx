@@ -480,12 +480,7 @@ export default function KitBuilderPage() {
                 <div className="space-y-6 lg:col-span-1">
                   {heroPricing}
                   <SimilarKitsWidget
-                    currentSkus={state.kitState.items
-                      .map(
-                        (it) =>
-                          state.allAvailableItems.find((c) => c.id === it.product_id)?.sku ?? '',
-                      )
-                      .filter(Boolean)}
+                    currentSkus={state.kitState.items.map((it) => it.sku).filter(Boolean)}
                     excludeId={state.currentKitId ?? undefined}
                   />
                   <Suspense

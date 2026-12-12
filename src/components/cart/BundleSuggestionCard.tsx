@@ -12,7 +12,7 @@ import { Sparkles, Plus } from 'lucide-react';
 import { m as motion } from 'framer-motion';
 
 import { logger } from '@/lib/logger';
-type BundleSuggestion =
+export type BundleSuggestion =
   Database['public']['Functions']['get_bundle_suggestions']['Returns'][number];
 
 interface BundleSuggestionCardProps {
