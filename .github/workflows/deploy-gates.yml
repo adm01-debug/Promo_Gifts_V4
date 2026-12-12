@@ -591,6 +591,8 @@ jobs:
 
       - name: Validate discount approval, grants and trigger races on PG17
         run: scripts/test-approved-plan-database.sh
+      - name: Validate discount amount threshold on PG17 (L95)
+        run: scripts/test-quote-discount-amount-threshold.sh
       - name: Validate guarded quote RPC proposals on pinned isolated PG17
         run: npm run test:quote-rpc:postgres
       # Suspenso em 2026-11-17 (#3761) porque 2 das 55 assercoes reprovavam no CI

@@ -115,7 +115,7 @@ export function useEngravingCoverage(): UseEngravingCoverageResult {
 
       return {
         cobertura: cobertura.data ?? [],
-        grupos: grupos.data ?? [],
+        grupos: (grupos.data ?? []) as unknown as GrupoRow[],
         paradoxos: linhasParadoxo,
         totalParadoxos: total,
         truncado: total > linhasParadoxo.length,

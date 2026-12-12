@@ -48,7 +48,15 @@ export default function SellerDiscountLimitsAdminPage() {
   const qc = useQueryClient();
   const { isAdmin, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
   const [edits, setEdits] = useState<
-    Record<string, { percent?: number; approvalAbove?: number | null; notes?: string }>
+    Record<
+      string,
+      {
+        percent?: number;
+        approvalAbove?: number | null;
+        approvalAboveAmount?: number | null;
+        notes?: string;
+      }
+    >
   >({});
 
   // ---------- Vendedores + limites ----------

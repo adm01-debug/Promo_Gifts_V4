@@ -200,4 +200,17 @@ describe('QuoteViewPage — plano de volumes em leitura (etapa 66)', () => {
     expect(card.getAttribute('data-days')).toBe('18');
     expect(card.getAttribute('data-items')).toBe('2');
   });
+
+  it('prazo salvo vence o seletor de delivery_time quando os dois divergem', async () => {
+    fetchQuote.mockResolvedValue({
+      ...makeQuote(null, [{ product_id: 'caderneta', product_name: 'Caderneta A5' }]),
+      delivery_time: '21_dias',
+      estimated_delivery_days: 14,
+    });
+
+    render(<QuoteViewPage />);
+
+    const card = await screen.findByTestId('lead-time-card');
+    expect(card.getAttribute('data-days')).toBe('14');
+  });
 });
