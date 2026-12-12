@@ -58,9 +58,11 @@ import { areaFaceLabel, deriveAreaFace } from '@/lib/kit-builder/area-face';
 import {
   buildKitMockupRequest,
   medidasAutoritativas,
+  percentNaFace,
   recusaPorMedidasAusentes,
   type MedidasProdutoCm,
 } from '@/components/kit-builder/kitMockupDimensions';
+import { ArtPositionPicker } from '@/components/kit-builder/ArtPositionPicker';
 
 /**
  * Switching the print area is independent of the technique grid, but a technique
@@ -167,6 +169,10 @@ export function reconcilePersonalizationForTechnique(
       ? (clampConfiguredDimension(personalization.height, technique.efetiva_altura_max) ??
         technique.efetiva_altura_max)
       : undefined,
+    // A posicao escolhida vale para a area anterior; a nova area pode ter outro
+    // ponto de gravacao, entao volta ao centro ate o vendedor escolher de novo.
+    artPositionX: undefined,
+    artPositionY: undefined,
     estimatedPrice: undefined,
     pricedQuantity: undefined,
     setupCost: undefined,
@@ -187,6 +193,8 @@ function kitMockupInputFingerprint(
   personalization: KitItemPersonalization,
 ): string {
   return JSON.stringify({
+    artPositionX: personalization.artPositionX ?? null,
+    artPositionY: personalization.artPositionY ?? null,
     artworkColors: personalization.artworkColors ?? [],
     artworkUrl: personalization.artworkUrl ?? null,
     displayName,
@@ -813,6 +821,8 @@ function ItemPersonalizationCard({
                   dimensoes={dimensoes}
                   personalization={personalization}
                   onChange={onChange}
+                  maxWidthCm={currentTech?.efetiva_largura_max}
+                  maxHeightCm={currentTech?.efetiva_altura_max}
                 />
               )}
             </div>
@@ -893,6 +903,9 @@ interface PersonalizationPreviewProps {
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   savedArtworkUrls?: string[];
+  /** Medidas máximas da área de gravação (cm), quando a técnica as informa. */
+  maxWidthCm?: number | null;
+  maxHeightCm?: number | null;
 }
 
 export function PersonalizationPreview({
@@ -902,6 +915,8 @@ export function PersonalizationPreview({
   personalization,
   onChange,
   savedArtworkUrls = [],
+  maxWidthCm,
+  maxHeightCm,
 }: PersonalizationPreviewProps) {
   const areaFace = useMemo(
     () =>
@@ -1000,7 +1015,14 @@ export function PersonalizationPreview({
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/55 via-transparent to-transparent" />
         {!personalization.generatedMockupUrl && personalization.artworkUrl && side === 'front' ? (
-          <div className="absolute inset-x-[22%] top-[35%] flex aspect-square items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]">
+          <div
+            className="absolute flex aspect-square w-[42%] items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]"
+            style={{
+              left: `${percentNaFace(personalization.artPositionX)}%`,
+              top: `${percentNaFace(personalization.artPositionY)}%`,
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
             {/* personalization-images é bucket privado: a URL devolvida pelo
                 upload responde 400. StorageImage assina no render. */}
             <StorageImage
@@ -1010,7 +1032,14 @@ export function PersonalizationPreview({
             />
           </div>
         ) : !personalization.generatedMockupUrl && side === 'front' ? (
-          <div className="absolute inset-x-[12%] top-[39%] rounded border border-dashed border-primary/50 bg-background/70 px-2 py-3 text-center text-xs font-medium text-muted-foreground backdrop-blur-sm">
+          <div
+            className="absolute w-[60%] rounded border border-dashed border-primary/50 bg-background/70 px-2 py-3 text-center text-xs font-medium text-muted-foreground backdrop-blur-sm"
+            style={{
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
             Envie ou reutilize uma arte
           </div>
         ) : null}
@@ -1111,6 +1140,22 @@ export function PersonalizationPreview({
           </Button>
         </div>
       </div>
+
+      <ArtPositionPicker
+        x={personalization.artPositionX}
+        y={personalization.artPositionY}
+        positionName={personalization.positionName}
+        maxWidthCm={maxWidthCm}
+        maxHeightCm={maxHeightCm}
+        onChange={(x, y) =>
+          onChange({
+            ...personalization,
+            artPositionX: x,
+            artPositionY: y,
+            generatedMockupUrl: undefined,
+          })
+        }
+      />
 
       <MockupSwitchNotice />
 
