@@ -69,7 +69,8 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
         // Antes começava sempre em 1 (mesmo para produtos com mínimo de 50/100),
         // permitindo enviar orçamento com quantidade inviável. Adicionar via busca
         // passa a iniciar no mínimo; cliques subsequentes incrementam de 1 em 1.
-        const initialQuantity = Math.max(1, Math.floor(product.minQuantity ?? 1));
+        const minQty = product.minQuantity ? Math.max(1, Math.floor(product.minQuantity)) : 1;
+        const initialQuantity = minQty;
         const newItems = [
           ...prev,
           {
