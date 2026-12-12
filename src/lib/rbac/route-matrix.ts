@@ -275,7 +275,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'authenticated',
     mfaAal2: false,
     category: 'admin',
-    notes: 'Preferência visual local (localStorage). Disponível para qualquer usuário autenticado.',
+    notes: 'Preferência visual local (localStorage); qualquer usuário autenticado.',
   },
   {
     path: '/admin/kit-templates',
@@ -399,6 +399,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
     notes:
       'cria/corrige/desfaz o mapeamento auth.users -> vendedor do CRM consumido pelo crm-db-bridge.',
+  },
+  {
+    path: '/admin/limites-desconto',
+    label: 'Limites de desconto',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above em seller_discount_limits',
+    category: 'admin',
+    notes: 'teto de desconto por vendedor; alimenta as aprovações de desconto.',
   },
   {
     path: '/admin/sessoes',
