@@ -174,10 +174,6 @@ export default function QuoteViewPage() {
           <QuoteValidityBanner validUntil={quote.valid_until ?? undefined} status={quote.status} />
         </div>
 
-        <div className="print:hidden">
-          <QuoteValidityBanner validUntil={quote.valid_until} status={quote.status} />
-        </div>
-
         {/* Header */}
         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center print:hidden">
           <div className="flex items-center gap-2.5">
