@@ -217,8 +217,9 @@ export default function MagazineEditorPage() {
       STEPS.map((s) => s.id),
     );
     if (target !== 'identity') setStep(target);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [magazine?.id, magazine?.title, magazine?.items?.length]);
+    // `initialStepAppliedRef` ja garante uma aplicacao por montagem, entao as deps
+    // podem ser as reais (sem suprimir a regra): re-execucao e no-op.
+  }, [magazine, searchParams, setStep]);
 
   // ── CORREÇÃO React #310 (2026-07-16) ──────────────────────────────
   // `publishable` e `useMagazinePublish` PRECISAM rodar incondicionalmente.
