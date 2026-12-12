@@ -5,7 +5,7 @@
  * Garante acesso a painéis de negócio e bloqueio estrito a áreas técnicas.
  */
 import { test, expect } from "./fixtures/test-base";
-import { loginAs, logout } from "./helpers/auth";
+import { loginAs, logout, LOGIN_URL_RE } from "./helpers/auth";
 import { gotoAndSettle } from "./helpers/nav";
 
 test.describe("Editor (Manager) Permissions Suite", () => {
@@ -27,7 +27,7 @@ test.describe("Editor (Manager) Permissions Suite", () => {
 
       for (const route of allowedRoutes) {
         await gotoAndSettle(page, route);
-        await expect(page).not.toHaveURL(/\/login/);
+        await expect(page).not.toHaveURL(LOGIN_URL_RE);
         
         // Verifica integridade da página (deve carregar sem crash e sem o overlay de acesso negado)
         await expect(page.locator("text=Acesso restrito")).not.toBeVisible();
@@ -175,7 +175,7 @@ test.describe("Editor (Manager) Permissions Suite", () => {
       
       // 6. Clica no botão de login da página 401
       await page.locator('button:has-text("Ir para o Login")').click();
-      await expect(page).toHaveURL(/\/login/);
+      await expect(page).toHaveURL(LOGIN_URL_RE);
       
       // 7. Faz o login e verifica se volta para targetPath (Deep Linking via unauthorized page)
       await loginAs(page, "editor");

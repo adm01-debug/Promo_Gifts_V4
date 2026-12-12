@@ -344,6 +344,14 @@ const navGroups: NavGroup[] = [
           'Veja os relatórios de saúde que o banco já calcula: catálogo, infraestrutura e permissões.',
       },
       {
+        icon: Activity,
+        label: 'Saúde do EMA',
+        href: '/admin/ema-health',
+        devOnly: true,
+        tooltip:
+          'Acompanhe o pipeline de imagens e enriquecimento: o que travou, o que está em fila e o que já terminou.',
+      },
+      {
         icon: Plug,
         label: 'Conexões',
         href: '/admin/conexoes',

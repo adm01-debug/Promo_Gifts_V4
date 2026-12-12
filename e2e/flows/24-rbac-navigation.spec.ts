@@ -16,7 +16,7 @@
 import { test, expect, requireAuth, requireAdmin } from "../fixtures/test-base";
 import { gotoAndSettle, expectOnRoute } from "../helpers/nav";
 import { Sel } from "../fixtures/selectors";
-import { loginViaUI, logout } from "../helpers/auth";
+import { loginViaUI, logout, LOGIN_URL_RE } from "../helpers/auth";
 
 test.describe("Navigation & RBAC Integrity", () => {
 
@@ -27,7 +27,7 @@ test.describe("Navigation & RBAC Integrity", () => {
       const protectedRoutes = ["/dashboard", "/produtos", "/orcamentos", "/admin/usuarios"];
       for (const route of protectedRoutes) {
         await page.goto(route);
-        await expect(page).toHaveURL(/\/login/);
+        await expect(page).toHaveURL(LOGIN_URL_RE);
       }
     });
 
@@ -35,7 +35,7 @@ test.describe("Navigation & RBAC Integrity", () => {
       const publicRoutes = ["/login", "/reset-password"];
       for (const route of publicRoutes) {
         await page.goto(route);
-        await expect(page).not.toHaveURL(/\/login/);
+        await expect(page).not.toHaveURL(LOGIN_URL_RE);
         await expect(page.locator("body")).toBeVisible();
       }
     });

@@ -122,6 +122,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
   },
   {
+    path: '/calendario-comemorativo',
+    label: 'Calendário comemorativo',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    category: 'catalog',
+    notes:
+      'useCommemorativeCalendar + useProductsByCommemorativeDate + useCampaignHighlights; somente leitura do catálogo.',
+  },
+  {
     path: '/orcamentos',
     label: 'Orçamentos',
     guard: 'ProtectedRoute',
@@ -362,6 +372,25 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'telemetry',
   },
   {
+    path: '/admin/diagnosticos',
+    label: 'Diagnósticos do sistema',
+    guard: 'DevRoute',
+    role: 'dev',
+    mfaAal2: true,
+    category: 'telemetry',
+    notes:
+      'relatórios do registro em src/lib/diagnostics/registry.ts; cada RPC aplica o próprio guard, somente leitura, nenhuma RPC nova.',
+  },
+  {
+    path: '/admin/ema-health',
+    label: 'Saúde do pipeline EMA',
+    guard: 'DevRoute',
+    role: 'dev',
+    mfaAal2: true,
+    category: 'telemetry',
+    notes: 'useEmaPipelineHealth; somente leitura do estado do pipeline.',
+  },
+  {
     path: '/admin/external-db',
     label: 'External DB',
     guard: 'DevRoute',
@@ -452,6 +481,25 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
+  },
+  {
+    path: '/admin/uso-do-catalogo',
+    label: 'Uso do catálogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    category: 'catalog',
+    notes: 'useCatalogUsageAnalytics; somente leitura, agregados de uso do catálogo.',
+  },
+  {
+    path: '/admin/datas-comemorativas',
+    label: 'Datas comemorativas (curadoria)',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    category: 'catalog',
+    notes:
+      'useCurationDates/useCurationDateColors/useCurationColorGroups/useCurationExclusions — curadoria das datas que alimentam /calendario-comemorativo.',
   },
   {
     path: '/admin/saude-banco',
