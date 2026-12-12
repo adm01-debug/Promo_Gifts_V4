@@ -173,7 +173,18 @@ vi.mock("@/hooks/products/useCatalogState", () => ({
     handleShareProduct: vi.fn(),
     handleFavoriteProduct: vi.fn(),
     handleFavoriteAdd: vi.fn(),
-    favoritePicker: { open: false, product: null, close: vi.fn() },
+    // Index.tsx:244-247 repassa lists/existingListIds/pick/createAndPick ao
+    // QuickListPicker; sem eles, lists sai undefined e QuickListPicker.tsx:92
+    // (lists.map, avaliado ao montar o PopoverContent) derruba o render.
+    favoritePicker: {
+      open: false,
+      product: null,
+      close: vi.fn(),
+      lists: [],
+      existingListIds: new Set<string>(),
+      pick: vi.fn(),
+      createAndPick: vi.fn(),
+    },
     shareProduct: null,
     setShareProduct: vi.fn(),
     isFavorite: vi.fn().mockReturnValue(false),
