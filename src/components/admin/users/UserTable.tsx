@@ -8,29 +8,10 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserAvatar } from '@/components/users/UserAvatar';
 import { Loader2, Pencil, Trash2, ArrowUpCircle } from 'lucide-react';
 import { RoleBadge } from '@/components/RoleBadge';
-import { useSignedAvatarUrl } from '@/hooks/storage/useSignedAvatarUrl';
 import { type UserWithRole } from './types';
-
-export function UserAvatar({
-  avatarPath,
-  fullName,
-}: {
-  avatarPath: string | null;
-  fullName: string | null;
-}) {
-  const { signedUrl } = useSignedAvatarUrl(avatarPath);
-  return (
-    <Avatar className="h-8 w-8">
-      <AvatarImage src={signedUrl || undefined} alt={fullName || ''} />
-      <AvatarFallback className="bg-muted text-xs">
-        {(fullName || '?').charAt(0).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  );
-}
 
 interface UserTableProps {
   users: UserWithRole[];
@@ -70,7 +51,12 @@ export function UserTable({
             <TableRow key={userItem.id}>
               <TableCell className="font-medium">
                 <div className="flex items-center gap-3">
-                  <UserAvatar avatarPath={userItem.avatar_url} fullName={userItem.full_name} />
+                  <UserAvatar
+                    avatarPath={userItem.avatar_path}
+                    avatarUrl={userItem.avatar_url}
+                    name={userItem.full_name}
+                    className="h-8 w-8"
+                  />
                   <div className="flex items-center gap-2">
                     {userItem.full_name || 'Sem nome'}
                     {userItem.user_id === currentUserId && (
