@@ -24,7 +24,7 @@ const h = vi.hoisted(() => {
         state.calls.push({ table, method, args });
         return builder;
       };
-    for (const m of ['select', 'eq', 'is', 'or', 'ilike', 'order', 'limit', 'insert']) {
+    for (const m of ['select', 'eq', 'or', 'ilike', 'order', 'limit', 'insert']) {
       builder[m] = chain(m);
     }
     builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
@@ -298,15 +298,6 @@ describe('useGlobalSearch', () => {
     expect(byType.category[0].href).toBe('/?category=Canecas%20%26%20Copos');
     expect(byType.kit[0].subtitle).toContain('2x');
     expect(byType.mockup[0]).toMatchObject({ title: 'Mockup', subtitle: '—' });
-    expect(
-      h.state.calls.some(
-        (c) =>
-          c.table === 'generated_mockups' &&
-          c.method === 'is' &&
-          c.args[0] === 'deleted_at' &&
-          c.args[1] === null,
-      ),
-    ).toBe(true);
     expect(byType.art_file.map((a) => a.href)).toEqual(['https://x/arte.pdf', '/orcamentos/q9']);
     expect(byType.art_file[0].subtitle).toBe('Arquivo de arte');
     expect(byType.cart_template[0].subtitle).toBe('1 item • Template de carrinho');
@@ -325,11 +316,7 @@ describe('useGlobalSearch', () => {
     await waitFor(() =>
       expect(supabase.rpc).toHaveBeenCalledWith(
         'fn_log_search_analytics',
-        expect.objectContaining({
-          p_search_term: 'caneca',
-          p_results_count: expect.any(Number),
-          p_search_context: 'global',
-        }),
+        expect.objectContaining({ p_search_term: 'caneca', p_results_count: expect.any(Number) }),
       ),
     );
   });

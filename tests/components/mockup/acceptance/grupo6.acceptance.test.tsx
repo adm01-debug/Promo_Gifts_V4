@@ -72,7 +72,13 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/edge/safeInvokeCall', () => ({ invokeEdge: mocks.invokeEdge, newIdempotencyKey: mocks.newIdempotencyKey }));
-vi.mock('@/lib/mockup-storage', () => ({ uploadLogoToStorage: mocks.uploadLogoToStorage, downloadImageAsPdfFromUrl: mocks.downloadImageAsPdfFromUrl }));
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
+});
+vi.mock('@/lib/mockup-storage', () => ({
+  extractMockupStoragePath: () => null,
+  resolveMockupAssetUrl: vi.fn(async (v) => v), uploadLogoToStorage: mocks.uploadLogoToStorage, downloadImageAsPdfFromUrl: mocks.downloadImageAsPdfFromUrl }));
 vi.mock('@/lib/supabase-untyped', () => ({ untypedFrom: mocks.untypedFrom }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: vi.fn(), storage: { from: () => ({ remove: vi.fn(async () => ({ error: null })) }) }, functions: { invoke: vi.fn() } },

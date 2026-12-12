@@ -26,7 +26,6 @@ import {
   type SeoProductRow,
   type SeoStatusCode,
 } from '@/hooks/admin/useSeoCatalog';
-import { sanitizeError } from '@/lib/security/sanitize-error';
 
 const FILTROS: { code: SeoStatusCode | null; label: string }[] = [
   { code: null, label: 'Todos' },
@@ -133,7 +132,7 @@ export default function AdminSeoCatalogoPage() {
         );
       },
       onError: (e: unknown) => {
-        toast.error('Não foi possível recalcular.', { description: sanitizeError(e) });
+        toast.error(e instanceof Error ? e.message : 'Não foi possível recalcular.');
       },
     });
   }
@@ -169,8 +168,8 @@ export default function AdminSeoCatalogoPage() {
             <CardContent className="py-4 text-sm">
               <p className="font-medium text-destructive">Não foi possível ler o estado de SEO.</p>
               <p className="mt-1 text-muted-foreground">
-                {sanitizeError(erro)} As funções de leitura entram em produção com a migration{' '}
-                <code>20261206163000_fix_seo_score_e_rpcs</code>.
+                {erro instanceof Error ? erro.message : 'Erro desconhecido.'} As funções de leitura
+                entram em produção com a migration <code>20261206163000_fix_seo_score_e_rpcs</code>.
               </p>
             </CardContent>
           </Card>

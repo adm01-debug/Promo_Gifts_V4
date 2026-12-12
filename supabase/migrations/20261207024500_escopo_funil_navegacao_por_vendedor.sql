@@ -20,7 +20,7 @@ CREATE OR REPLACE FUNCTION public.fn_get_conversion_funnel(p_user_id uuid DEFAUL
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO public, pg_temp
+ SET search_path TO 'public'
 AS $function$
 DECLARE
   v_since          timestamptz;
@@ -143,7 +143,7 @@ CREATE OR REPLACE FUNCTION public.fn_get_navigation_patterns(p_user_id uuid DEFA
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO public, pg_temp
+ SET search_path TO 'public'
 AS $function$
 DECLARE
   v_since   timestamptz;
@@ -222,13 +222,8 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $function$;
 
--- Hardening (gate check-security-definer-hardening): anon nunca executa estas funcoes.
--- CREATE OR REPLACE preserva a ACL atual (anon ja nao tem EXECUTE); o REVOKE explicito e idempotente.
-REVOKE EXECUTE ON FUNCTION public.fn_get_conversion_funnel(uuid, integer) FROM anon;
-REVOKE EXECUTE ON FUNCTION public.fn_get_navigation_patterns(uuid, integer) FROM anon;
-
 -- Conferencia pos-aplicacao: as duas funcoes seguem SECURITY DEFINER, com
--- search_path fixo (public, pg_temp), sem EXECUTE para anon, e com o novo escopo no corpo.
+-- search_path fixo, sem EXECUTE para anon, e com o novo escopo no corpo.
 DO $$
 DECLARE
   v_falta text := '';
@@ -241,7 +236,7 @@ BEGIN
       AND (
         NOT p.prosecdef
         OR p.proconfig IS NULL
-        OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=public%')
+        OR NOT (p.proconfig @> ARRAY['search_path=public'])
         OR p.prosrc NOT LIKE '%IF p_user_id IS NULL AND NOT is_manager_or_admin()%'
         OR has_function_privilege('anon', p.oid, 'EXECUTE')
       )

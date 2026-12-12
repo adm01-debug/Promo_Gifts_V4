@@ -154,7 +154,7 @@ export function RestockForecastPanel() {
           <CalendarClock className="h-4 w-4 text-muted-foreground" />
           Disponibilidade e previsão de reposição
           <span className="text-[11px] font-normal text-muted-foreground">
-            estoque atual e próximas remessas de cada variante
+            estoque atual e as próximas remessas de cada variante
           </span>
         </CardTitle>
       </CardHeader>

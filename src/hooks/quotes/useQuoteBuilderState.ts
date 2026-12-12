@@ -423,6 +423,7 @@ export function useQuoteBuilderState() {
         unit_price: number;
         color_name?: string;
         color_hex?: string;
+        min_quantity?: number;
       }>;
     } | null;
     if (!state?.fromCart || !state.items?.length) return;
@@ -472,6 +473,7 @@ export function useQuoteBuilderState() {
         quantity: number;
         color_name?: string | null;
         color_hex?: string | null;
+        min_quantity?: number | null;
       }>;
     } | null;
     if (!state?.fromCollection || !state.preloadProducts?.length) return;

@@ -115,6 +115,7 @@ export const AdminClientPerformancePage = lazyWithRetry(
 export const AdminCrmSellerLinksPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCrmSellerLinksPage'),
 );
+export const AdminCurvaAbcPage = lazyWithRetry(() => import('@/pages/admin/AdminCurvaAbcPage'));
 export const AdminDesignTokensPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDesignTokensPage'),
 );
@@ -233,8 +234,15 @@ export const MagazineEditorPage = lazyWithRetry(
   () => import('@/pages/magazine/MagazineEditorPage'),
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
+export const QuoteApprovalPage = lazyWithRetry(
+  () => import('@/pages/public/QuoteApprovalPage'),
+);
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
+);
+// N02 — portal público de aprovação de orçamento (sem login).
+export const PublicQuoteApprovalPage = lazyWithRetry(
+  () => import('@/pages/quotes/PublicQuoteApprovalPage'),
 );
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
@@ -310,6 +318,10 @@ export const AdminSaudeFiscalPage = lazyWithRetry(
 
 export const AdminPromessasFornecedorPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPromessasFornecedorPage'),
+);
+
+export const AdminFilaImagensAsiaPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
 );
 
 export const AdminCategoriaRevisarPage = lazyWithRetry(

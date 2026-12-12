@@ -18,7 +18,7 @@
 // failed) com step_results por etapa. Acesso restrito a admin/supervisor/dev.
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { z } from 'npm:zod@3.23.8';
-import { authorize } from '../_shared/authorize.ts';
+import { authenticateRequest, authErrorResponse, requireRole } from '../_shared/auth.ts';
 import { safeJson, extractAndParseAIJSON } from '../_shared/json-parser.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
@@ -113,11 +113,15 @@ Deno.serve(async (req) => {
   const killResponse = await assertSwitchEnabled('edge_run_workflow', req, corsHeaders);
   if (killResponse) return killResponse;
 
-  // SSOT: _shared/authorize.ts (gate 1.12 — E031 exige o helper em edges supervisor).
-  const auth = await authorize(req, { requireRole: 'supervisor', enforceServerSide: true });
-  if (!auth.ok) return auth.response;
+  let auth;
+  try {
+    auth = await authenticateRequest(req);
+    requireRole(auth, 'admin');
+  } catch (authErr) {
+    return authErrorResponse(authErr, corsHeaders);
+  }
 
-  const rl = await applyRateLimit(req, rateLimiters.ai, () => auth.user.id);
+  const rl = await applyRateLimit(req, rateLimiters.ai, () => auth.userId);
   if (rl) {
     const headers = new Headers(rl.headers);
     Object.entries(corsHeaders).forEach(([k, v]) => headers.set(k, v));
@@ -136,7 +140,7 @@ Deno.serve(async (req) => {
     );
   }
   const { workflow_id, input } = parsed.data;
-  const db = auth.supabaseAdmin;
+  const db = auth.localServiceClient;
 
   const { data: workflow, error: wfError } = await db
     .from('ai_workflows')
@@ -185,7 +189,7 @@ Deno.serve(async (req) => {
   const startedAt = Date.now();
   const { data: run, error: runError } = await db
     .from('ai_workflow_runs')
-    .insert({ workflow_id, status: 'running', input_text: input, triggered_by: auth.user.id })
+    .insert({ workflow_id, status: 'running', input_text: input, triggered_by: auth.userId })
     .select('id')
     .single<{ id: string }>();
 
@@ -210,7 +214,7 @@ Deno.serve(async (req) => {
         const prompt = (step.prompt || '').trim() ||
           `Execute a etapa "${step.name}" do workflow "${workflow.name}". ${step.description ?? ''}`.trim();
         const response = await runStepWithTimeout(callAiWithTracking({
-          userId: auth.user.id,
+          userId: auth.userId,
           functionName: 'run-workflow',
           model,
           apiKey: LOVABLE_API_KEY ?? '',
@@ -227,7 +231,7 @@ Deno.serve(async (req) => {
       } else if (step.type === 'condition') {
         const rule = (step.prompt || '').trim() || step.description || 'O resultado anterior atende ao objetivo do workflow?';
         const response = await runStepWithTimeout(callAiWithTracking({
-          userId: auth.user.id,
+          userId: auth.userId,
           functionName: 'run-workflow',
           model,
           apiKey: LOVABLE_API_KEY ?? '',

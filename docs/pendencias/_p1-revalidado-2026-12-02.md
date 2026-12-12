@@ -361,11 +361,14 @@ O ranking de caixas recomendadas ignora peso e estoque da embalagem, e a regra n
 - **Evidência:** src/lib/kit-builder/box-recommendations.ts:100-112 ordena so por status, distancia de 70% de ocupacao, preco e nome; grep -i 'weight|stock|version' no arquivo = 0.
 - **Correção proposta:** Incluir maxWeight/peso dos itens e estoque da caixa (useKitStockValidation.ts ja consulta estoque) nos criterios de rankBoxesForItems, documentar o desempate e gravar a versao da regra na recomendacao; teste de empate. Depende do item do maxWeight para o peso valer algo.
 
-### `RESOLVIDO` · tamanho pequeno
+### `PENDENTE-CODIGO` · tamanho pequeno
 
 O placeholder 'Cliente a definir' e gravado no orcamento como se fosse o nome do cliente
 
-- **Como foi feito:** `src/pages/kit-builder/useKitBuilderQuote.ts` grava `client_name: client.client_name?.trim() || ''` (string vazia, nao o placeholder) e avisa no momento do salvamento ("Orcamento salvo sem cliente definido. Edite o orcamento para associar um cliente."). O vazio nao vira texto falso na leitura: `QuoteCard.tsx:58` e `QuoteKanbanBoard.tsx:151` so renderizam o nome quando ele existe, `QuoteListCellRenderer.tsx:29-30` usa `hasClient` e cai no nome da empresa, e o PDF (`src/components/pdf/proposal/ProposalClientBar.tsx:5`) usa `client.company || client.name` — cliente vazio sai em branco, sem placeholder. Casos cobertos por `src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx` (5 testes: nao grava o placeholder, avisa com nome em branco, avisa com espacos). `quotes.client_name` e `NOT NULL` no banco (SQL information_schema), entao gravar NULL exigiria DDL — a string vazia resolve sem migration.
+- **Risco se ficar como está:** A lista de orcamentos enche de linhas chamadas 'Cliente a definir', indistinguiveis entre si, e o PDF sai com esse texto no lugar do cliente.
+
+- **Evidência:** src/pages/kit-builder/useKitBuilderQuote.ts:221 - client_name: client.client_name?.trim() || 'Cliente a definir'. Ha um aviso pos-criacao (:473-477) mas o valor fica gravado em quotes.client_name.
+- **Correção proposta:** Gravar NULL em client_name quando nao houver cliente e tratar o vazio na listagem/PDF de orcamentos, ou exigir cliente antes de criar. Tocar useKitBuilderQuote.ts:221 e os consumidores de quotes.client_name.
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
@@ -432,11 +435,12 @@ As telas /admin/kit-templates e /admin/kit-templates/metricas nao tem link em ne
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
-### `RESOLVIDO` · tamanho pequeno
-
 Largura/altura da gravacao sao cortadas em silencio quando passam do maximo da tecnica
 
-- **Como foi feito:** `PersonalizationConfig` guarda o texto digitado em vez de cortar com `Math.min`. Acima do maximo da tecnica o campo mostra o que o vendedor digitou e um aviso ("passa do maximo de X cm desta tecnica/area"), aceita virgula como decimal (`src/lib/kit-builder/dimension-input.ts`) e grava `dimensionIssue` na personalizacao. `getKitValidationIssues` transforma isso na pendencia `personalization_dimension_exceeded`, que reprova `kitState.isValid` e impede avancar a revisao e criar o orcamento. O valor enviado ao calculo de preco continua limitado ao maximo, para o preco nao sair de uma medida impossivel. Regressao em `src/lib/kit-builder/__tests__/dimension-input.test.ts` e `validate-composition.test.ts`.
+- **Risco se ficar como está:** O vendedor digita 20 cm, o campo mostra 8 cm sem avisar, e ele acredita que pediu 20. O preco e o mockup saem da medida errada.
+
+- **Evidência:** src/components/kit-builder/PersonalizationConfig.tsx:130-132 clampConfiguredDimension = Math.min(value, maximum); :641 e :671 fazem Math.min(value, currentTech.efetiva_largura_max / efetiva_altura_max) no onChange do input, sem mensagem de erro no campo. Nada impede concluir a etapa com a arte fora da area.
+- **Correção proposta:** Em PersonalizationConfig.tsx, guardar o valor digitado, exibir erro junto ao campo ('maximo X cm para esta tecnica/area') e bloquear o avanco no wizard (src/hooks/kit-builder/wizard-navigation.ts / personalization-review.ts) enquanto estiver fora do limite; aceitar virgula sem truncar.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
@@ -1749,7 +1753,7 @@ Webhooks automaticos de orcamento, pedido e desconto nunca disparam, e o consumi
 
 Contagem da confirmacao destrutiva do Connections Hub consulta coluna inexistente e sempre soma 0
 
-- **Como foi feito:** `src/components/admin/connections/pendingDestructiveCounts.ts` passou a filtrar `inbound_webhook_events` por `created_at` (a tabela tem `created_at` e `processed_at`, nao tem `received_at`) e a propagar o erro do PostgREST em vez de somar `?? 0` — com erro, `useIntegrationsHealthCard.ts` mostra "Falha ao calcular impacto" em vez de um "0 registros" falso antes de um ato destrutivo. A mesma coluna errada estava na funcao do banco `public.cleanup_webhook_logs()`, que por isso nunca apagou nada; a correcao da funcao (e o `cron.schedule` que faltava) vai como migration na #4603. Casos cobertos por `src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx` (usa `created_at` e propaga erro).
+- **Como foi feito:** `src/components/admin/connections/pendingDestructiveCounts.ts` passou a filtrar `inbound_webhook_events` por `created_at` (a tabela tem `created_at` e `processed_at`, nao tem `received_at`) e a propagar o erro do PostgREST em vez de somar `?? 0` — com erro, `useIntegrationsHealthCard.ts` mostra "Falha ao calcular impacto" em vez de um "0 registros" falso antes de um ato destrutivo. A mesma coluna errada estava na funcao do banco `public.cleanup_webhook_logs()`, que por isso nunca apagou nada; a correcao da funcao foi junto como migration (`supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql`), junto do `cron.schedule` que faltava. Casos cobertos por `src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx` (usa `created_at` e propaga erro).
 
 ### `RESOLVIDO` · tamanho pequeno
 

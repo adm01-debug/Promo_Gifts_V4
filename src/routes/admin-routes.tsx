@@ -71,6 +71,8 @@ import {
   AdminNovidadesPipelinePage,
   AdminSaudeFiscalPage,
   AdminPromessasFornecedorPage,
+  AdminCurvaAbcPage,
+  AdminFilaImagensAsiaPage,
   AdminCategoriaRevisarPage,
 } from './lazy-pages';
 

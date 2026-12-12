@@ -115,7 +115,17 @@ async function main() {
     process.exit(75);
   }
 
-  const repo = argOf('--repo') || process.env.VERCEL_GIT_REPO_SLUG || DEFAULT_REPO;
+  // VERCEL_GIT_REPO_SLUG é só o nome do repositório ("Promo_Gifts_V4"); o dono
+  // vem em VERCEL_GIT_REPO_OWNER. Usar o slug sozinho monta /repos/<nome>/… e a
+  // API responde 404 para tudo, o que derrubava toda promoção de produção.
+  const slugDoAmbiente = process.env.VERCEL_GIT_REPO_SLUG || '';
+  const ownerDoAmbiente = process.env.VERCEL_GIT_REPO_OWNER || '';
+  const repoDoAmbiente = slugDoAmbiente.includes('/')
+    ? slugDoAmbiente
+    : ownerDoAmbiente && slugDoAmbiente
+      ? `${ownerDoAmbiente}/${slugDoAmbiente}`
+      : '';
+  const repo = argOf('--repo') || repoDoAmbiente || DEFAULT_REPO;
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 
   // O repositório é público: a API de runs e de check-runs responde 200 sem

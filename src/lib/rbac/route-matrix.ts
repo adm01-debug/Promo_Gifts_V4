@@ -285,7 +285,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'authenticated',
     mfaAal2: false,
     category: 'admin',
-    notes: 'Preferência visual local (localStorage). Disponível para qualquer usuário autenticado.',
+    notes: 'Preferência visual local (localStorage); qualquer usuário autenticado.',
   },
   {
     path: '/admin/kit-templates',
@@ -411,6 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'cria/corrige/desfaz o mapeamento auth.users -> vendedor do CRM consumido pelo crm-db-bridge.',
   },
   {
+    path: '/admin/limites-desconto',
+    label: 'Limites de desconto',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above em seller_discount_limits',
+    category: 'admin',
+    notes: 'teto de desconto por vendedor; alimenta as aprovações de desconto.',
+  },
+  {
     path: '/admin/sessoes',
     label: 'Sessões ativas',
     guard: 'DevRoute',
@@ -500,6 +510,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: true,
     category: 'audit',
     notes: 'Esta página.',
+  },
+  {
+    path: '/admin/experiencia-usuario',
+    label: 'Experiência do usuário',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'admin',
+    notes:
+      'frontend_telemetry: policy frontend_telemetry_admin_read (SELECT) e RPC fn_frontend_telemetry_overview (SECURITY INVOKER).',
   },
 ];
 
