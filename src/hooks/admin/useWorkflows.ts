@@ -9,6 +9,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import {
   addStepToDraft,
@@ -45,14 +46,16 @@ export interface WorkflowRun {
   finished_at: string | null;
 }
 
-interface WorkflowRow {
+// Espelha exatamente o que a query .select() devolve. status e steps sao
+// estreitados em normalizeRow, nao aqui.
+type WorkflowRow = {
   id: string;
   name: string;
   description: string;
-  status: WorkflowDefinition['status'];
-  steps: unknown;
+  status: string;
+  steps: Json;
   updated_at: string;
-}
+};
 
 const WORKFLOWS_KEY = ['ai-workflows'] as const;
 
@@ -61,8 +64,8 @@ function normalizeRow(row: WorkflowRow): WorkflowDefinition {
     id: row.id,
     name: row.name,
     description: row.description,
-    status: row.status,
-    steps: Array.isArray(row.steps) ? (row.steps as WorkflowStep[]) : [],
+    status: row.status as WorkflowDefinition['status'],
+    steps: Array.isArray(row.steps) ? (row.steps as unknown as WorkflowStep[]) : [],
     updatedAt: row.updated_at,
   };
 }
@@ -79,7 +82,7 @@ export function useWorkflows() {
         .is('deleted_at', null)
         .order('updated_at', { ascending: false });
       if (error) throw error;
-      return ((data ?? []) as WorkflowRow[]).map(normalizeRow);
+      return (data ?? []).map(normalizeRow);
     },
   });
 
@@ -97,34 +100,34 @@ export function useWorkflows() {
       const userId = userData.user?.id ?? null;
       if (!workflow.id) {
         const { data, error } = await supabase
-          .from('ai_workflows' as never)
+          .from('ai_workflows')
           .insert({
             name: workflow.name,
             description: workflow.description,
             status: workflow.status,
-            steps: workflow.steps as never,
+            steps: workflow.steps as unknown as never,
             created_by: userId,
             updated_by: userId,
-          } as never)
+          })
           .select('id, name, description, status, steps, updated_at')
           .single();
         if (error) throw error;
-        return normalizeRow(data as unknown as WorkflowRow);
+        return normalizeRow(data);
       }
       const { data, error } = await supabase
-        .from('ai_workflows' as never)
+        .from('ai_workflows')
         .update({
           name: workflow.name,
           description: workflow.description,
           status: workflow.status,
-          steps: workflow.steps as never,
+          steps: workflow.steps as unknown as never,
           updated_by: userId,
-        } as never)
+        })
         .eq('id', workflow.id)
         .select('id, name, description, status, steps, updated_at')
         .single();
       if (error) throw error;
-      return normalizeRow(data as unknown as WorkflowRow);
+      return normalizeRow(data);
     },
     onSuccess: (saved) => {
       setDraft(saved);
@@ -141,8 +144,8 @@ export function useWorkflows() {
       // Soft-delete (política docs/db/POLITICA_SOFT_DELETE.md): o histórico de
       // execuções continua no banco para auditoria.
       const { error } = await supabase
-        .from('ai_workflows' as never)
-        .update({ deleted_at: new Date().toISOString() } as never)
+        .from('ai_workflows')
+        .update({ deleted_at: new Date().toISOString() })
         .eq('id', id);
       if (error) throw error;
       return id;
@@ -167,7 +170,7 @@ export function useWorkflows() {
         .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;
-      return (data ?? []) as unknown as WorkflowRun[];
+      return data ?? [];
     },
   });
 
@@ -221,7 +224,7 @@ export function useWorkflows() {
         throw new Error(payload?.error ?? error.message);
       }
       if (payload?.error) throw new Error(payload.error);
-      return payload as unknown as { run_id: string; status: string; output: string | null };
+      return payload;
     },
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: [...WORKFLOWS_KEY, selected.id, 'runs'] });
@@ -249,7 +252,7 @@ export function useWorkflows() {
     selected,
     isLoading: listQuery.isLoading,
     isError: listQuery.isError,
-    error: listQuery.error as Error | null,
+    error: listQuery.error,
     refetch: listQuery.refetch,
     isDirty,
     save: () => persist.mutate(selected),

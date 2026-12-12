@@ -126,6 +126,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
 
   // ---------------- Supervisor (admin) ----------------
   "bitrix-sync": { category: "supervisor", rationale: "Sync no CRM externo — admin/dev", enforcedBy: "shared-authorize" },
+  "run-workflow": { category: "supervisor", rationale: "Executor de workflows multiagente de /admin/workflows — requireRole(auth, admin) inline via _shared/auth", enforcedBy: "shared-authorize" },
   "manage-users": { category: "supervisor", rationale: "Gestão de usuários via has_role inline", enforcedBy: "custom" },
   "block-ip-temporarily": { category: "supervisor", rationale: "Bloqueio de IP — has_role inline", enforcedBy: "custom" },
   "ownership-repair": { category: "supervisor", rationale: "Reparo de órfãos — has_role(admin|dev) dentro da RPC repair_ownership_orphans + JWT exigido no handler", enforcedBy: "custom", roleCheckInRpc: true },
@@ -163,6 +164,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "test-inventory-orchestrator": { category: "dev", rationale: "Teste de inventario — authorize(dev), oráculo fechado (E027)" },
   "load-test": { category: "dev", rationale: "Load testing utility — sem auth no caller; uso dev/CI only", enforcedBy: "custom" },
 
+  "app-vitals-ingest": { category: "authenticated", rationale: "Coletor de Web Vitals — JWT Bearer obrigatório (verify_jwt: true); user_id vem do JWT", enforcedBy: "jwt" },
   "verify-2fa-token": { category: "authenticated", rationale: "Verificação TOTP server-side — JWT Bearer obrigatório (verify_jwt: true)", enforcedBy: "jwt" },
 
   // ---------------- Scoped (auth custom) ----------------

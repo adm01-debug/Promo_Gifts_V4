@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { fetchAllPages } from '@/lib/db/fetch-all-pages';
+import { AVATARS_BUCKET, resolveStorageAssetUrls } from '@/lib/storage-assets';
 import type { Tables } from '@/integrations/supabase/types';
 
 export const QUOTE_COMMENT_MAX_LENGTH = 5000;
@@ -12,7 +13,6 @@ type QuoteCommentRow = Tables<'quote_comments'>;
 export interface QuoteComment extends QuoteCommentRow {
   author_name: string | null;
   author_avatar: string | null;
-  author_avatar_path?: string | null;
   replies?: QuoteComment[];
 }
 
@@ -69,22 +69,26 @@ export function useQuoteComments(quoteId: string | undefined) {
           .in('user_id', userIds);
         if (profileError) logger.warn('Could not load comment author profiles', profileError);
         for (const profile of profiles ?? []) {
-          if (profile.user_id) {
-            profileMap.set(profile.user_id, {
-              full_name: profile.full_name,
-              avatar_url: profile.avatar_url,
-              avatar_path: profile.avatar_path ?? null,
-            });
-          }
+          if (profile.user_id) profileMap.set(profile.user_id, profile);
         }
       }
+
+      // Bucket `avatars` é privado: assina todos os avatares numa chamada só.
+      const authorAvatarUrls = await resolveStorageAssetUrls(
+        userIds.map((id) => {
+          const profile = profileMap.get(id);
+          return profile?.avatar_path
+            ? { path: profile.avatar_path }
+            : { url: profile?.avatar_url ?? null };
+        }),
+        AVATARS_BUCKET,
+      );
+      const authorAvatarByUserId = new Map(userIds.map((id, i) => [id, authorAvatarUrls[i] ?? null]));
 
       const enriched: QuoteComment[] = rows.map((row) => ({
         ...row,
         author_name: profileMap.get(row.user_id)?.full_name || 'Usuário',
-        author_avatar: profileMap.get(row.user_id)?.avatar_url ?? null,
-        // Bucket privado (20261206080000): foto de outro autor pode não abrir direto.
-        author_avatar_path: profileMap.get(row.user_id)?.avatar_path ?? null,
+        author_avatar: authorAvatarByUserId.get(row.user_id) ?? null,
         replies: [],
       }));
       const byId = new Map(enriched.map((comment) => [comment.id, comment]));

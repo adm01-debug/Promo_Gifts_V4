@@ -10,12 +10,17 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 // BUG-014 FIX: import resolveCredential for SSOT credential resolution.
 import { resolveCredential } from '../_shared/credentials.ts';
 
+// CNPJ alfanumérico (Receita, jul/2026): 12 primeiras posições 0-9A-Z, DVs
+// numéricos. A CNPJÁ aceita o documento nesse formato.
 const CnpjBodySchema = z.object({
   cnpj: z
     .string()
     .min(1, 'CNPJ é obrigatório')
-    .transform((v) => v.replace(/\D/g, ''))
-    .refine((v) => v.length === 14, 'CNPJ deve ter 14 dígitos'),
+    .transform((v) => v.toUpperCase().replace(/[^0-9A-Z]/g, ''))
+    .refine(
+      (v) => /^[0-9A-Z]{12}[0-9]{2}$/.test(v),
+      'CNPJ deve ter 14 caracteres (2 últimos numéricos)',
+    ),
 });
 
 Deno.serve(async (req) => {

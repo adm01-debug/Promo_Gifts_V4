@@ -34,6 +34,7 @@ import {
 import type { MagazineTemplateFamily } from '@/types/magazine';
 import { TemplateCard } from './TemplateCard';
 import { TemplatePreviewDialog } from './TemplatePreviewDialog';
+import { UserTemplatesSection } from './UserTemplatesSection';
 import { parseReturnTo } from './safeReturn';
 import { useFavoriteTemplate } from './useFavoriteTemplate';
 import { useBluePremiumTheme } from '../hooks/useBluePremiumTheme';
@@ -348,6 +349,8 @@ export default function MagazineTemplatesGalleryPage() {
             </div>
           )}
         </main>
+
+        {user && <UserTemplatesSection userId={user.id} />}
       </div>
 
       <TemplatePreviewDialog

@@ -5,6 +5,8 @@
  * itens, valor, data de atualização. Clique na linha → /carrinhos/:cartId.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { splitCartItemsByAvailability, buildCartUnavailableMessage } from '@/lib/products/cart-availability';
+import { fetchInactiveProductIds } from '@/services/productAvailabilityService';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus,
@@ -142,27 +144,49 @@ function CartsListContent() {
   const { carts, isLoading, deleteCart, duplicateCart, restoreCart } = useSellerCartContext();
 
   const handleGenerateQuote = useCallback(
-    (cart: SellerCart) => {
+    async (cart: SellerCart) => {
       if (!cart.items || cart.items.length === 0) {
         toast.error('Carrinho vazio', {
           description: 'Adicione ao menos um produto antes de gerar o orçamento.',
         });
         return;
       }
+
+      // Produto fora de linha não entra no orçamento: o cliente aprovaria um
+      // preço que a fábrica não consegue atender.
+      let inactiveProductIds = new Set<string>();
+      try {
+        inactiveProductIds = await fetchInactiveProductIds(
+          cart.items.map((item) => item.product_id),
+        );
+      } catch {
+        toast.warning('Não deu para conferir se os produtos estão ativos', {
+          description: 'O orçamento vai ser gerado mesmo assim. Confira os itens antes de enviar.',
+        });
+      }
+      const { available: quoteItems, unavailable } = splitCartItemsByAvailability(
+        cart.items.map((item) => ({ ...item, productId: item.product_id, productName: item.product_name })),
+        inactiveProductIds,
+      );
+      const unavailableMessage = buildCartUnavailableMessage(unavailable, quoteItems.length);
+      if (unavailableMessage) {
+        toast.warning(unavailableMessage.title, { description: unavailableMessage.description });
+      }
+      if (quoteItems.length === 0) return;
       // Ordem determinística: started ANTES do finalized. Este handler não
       // usa diálogo de confirmação, então os dois eventos saem em sequência.
       trackCartCheckoutStarted({
         cartId: cart.id,
         companyId: cart.company_id ?? null,
         companyName: cart.company_name ?? null,
-        itemCount: cart.items.length,
+        itemCount: quoteItems.length,
         source: 'carts_list_page',
       });
       trackQuoteFinalizedFromCart({
         cartId: cart.id,
         companyId: cart.company_id ?? null,
         companyName: cart.company_name ?? null,
-        itemCount: cart.items.length,
+        itemCount: quoteItems.length,
       });
       navigate('/orcamentos/novo', {
         state: {
@@ -170,7 +194,7 @@ function CartsListContent() {
           companyId: cart.company_id,
           companyName: cart.company_name,
           companyLocation: cart.company_location || undefined,
-          items: cart.items.map((i) => ({
+          items: quoteItems.map((i) => ({
             product_id: i.product_id,
             product_name: i.product_name,
             product_sku: i.product_sku || undefined,

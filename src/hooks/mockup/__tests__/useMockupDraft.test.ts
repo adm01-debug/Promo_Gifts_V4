@@ -65,9 +65,30 @@ vi.mock('@/integrations/supabase/client', () => ({
 const { mockUploadLogo } = vi.hoisted(() => ({ mockUploadLogo: vi.fn() }));
 vi.mock('@/lib/mockup-storage', () => ({
   uploadLogoToStorage: mockUploadLogo,
-  // O hook assina o caminho devolvido pelo upload para exibir a logo.
-  getMockupAssetSignedUrl: (path: string | null) => Promise.resolve(path),
+  extractMockupStoragePath: (v: string | null) => {
+    if (!v) return null;
+    const m = /\/mockup-assets\/(.+)$/.exec(v.split('?')[0] ?? '');
+    return m?.[1] ?? (v.includes('/') && !/^[a-z]+:/i.test(v) ? v : null);
+  },
+  signMockupAssetPaths: () => Promise.resolve(new Map<string, string>()),
+  resolveMockupAssetUrl: (v: string | null) =>
+    Promise.resolve(v && !/^[a-z]+:/i.test(v) ? `https://storage.test/mockup-assets/${v}` : v),
+  MOCKUP_ASSETS_BUCKET: 'mockup-assets',
+  MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS: 604800,
 }));
+
+// Caminho de volta para URL https: é o que a tela recebe ao reabrir o rascunho.
+// Caminho de volta para URL https: é o que a tela recebe ao reabrir o rascunho.
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return {
+    ...actual,
+    refreshMockupLogoPreviews: (values: Array<string | null | undefined>) =>
+      Promise.resolve(
+        values.map((v) => (v && !/^[a-z]+:/i.test(v) ? `https://storage.test/mockup-assets/${v}` : v)),
+      ),
+  };
+});
 
 vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn() },
@@ -449,6 +470,8 @@ describe('clearDraft', () => {
 describe('logo do rascunho', () => {
   const DATA_URL = 'data:image/png;base64,iVBORw0KGgo=';
   const STORAGE_URL = 'https://storage.test/mockup-assets/u/logos/logo.png';
+  // L131: o rascunho grava o CAMINHO no bucket privado, não a URL (a assinatura vence).
+  const STORAGE_PATH = 'u/logos/logo.png';
 
   function draftWithLogo(logo: string | null, updatedAt = T_NEW): MockupDraftData {
     const d = makeDraft(updatedAt);
@@ -472,15 +495,15 @@ describe('logo do rascunho', () => {
     return (mockUpsert.mock.calls[i] as unknown[])[0] as Record<string, unknown>;
   }
 
-  it('sobe a data: URL ao storage e grava a URL http no rascunho do backend', async () => {
+  it('sobe a data: URL ao storage e grava o caminho no rascunho do backend', async () => {
     await saveAndFlush(draftWithLogo(DATA_URL));
 
     expect(mockUploadLogo).toHaveBeenCalledTimes(1);
     expect(mockUploadLogo).toHaveBeenCalledWith('user-test-001', DATA_URL, expect.any(String));
     const payload = firstPayload();
     const areas = payload.personalization_areas as Array<{ logoPreview: string | null }>;
-    expect(areas[0].logoPreview).toBe(STORAGE_URL);
-    expect(payload.logo_data).toBe(STORAGE_URL);
+    expect(areas[0].logoPreview).toBe(STORAGE_PATH);
+    expect(payload.logo_data).toBe(STORAGE_PATH);
     expect(JSON.stringify(payload)).not.toContain('data:image');
   });
 
@@ -496,6 +519,7 @@ describe('logo do rascunho', () => {
     await act(async () => {
       draft = await result.current.loadDraft();
     });
+    // O caminho gravado volta assinado (URL utilizável) para a tela.
     expect((draft as MockupDraftData | null)?.personalizationAreas[0].logoPreview).toBe(
       STORAGE_URL,
     );
@@ -565,7 +589,7 @@ describe('logo do rascunho', () => {
     const d = draftWithLogo(null);
     d.personalizationAreas.push({ ...d.personalizationAreas[0], id: 'a2', logoPreview: DATA_URL });
     await saveAndFlush(d);
-    expect(JSON.stringify(firstPayload().personalization_areas)).toContain(STORAGE_URL);
+    expect(JSON.stringify(firstPayload().personalization_areas)).toContain(STORAGE_PATH);
     expect(firstPayload().logo_data).toBeNull();
   });
 
@@ -606,7 +630,7 @@ describe('logo do rascunho', () => {
       await vi.runAllTimersAsync();
     });
     expect(mockUploadLogo).toHaveBeenCalledTimes(2);
-    expect(firstPayload(1).logo_data).toBe(STORAGE_URL);
+    expect(firstPayload(1).logo_data).toBe(STORAGE_PATH);
     expect(result.current.error).toBeNull();
   });
 

@@ -49,11 +49,8 @@ import {
   useQuotes,
 } from '@/hooks/quotes';
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
-
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
-
 import { QuoteVersionHistory } from '@/components/quotes/QuoteVersionHistory';
-
 import { QuoteClientInfo } from '@/components/quotes/QuoteClientInfo';
 import { QuoteItemsTable } from '@/components/quotes/QuoteItemsTable';
 import { QuoteTotalsSummary } from '@/components/quotes/QuoteTotalsSummary';
@@ -61,10 +58,9 @@ import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
-import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
-import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
 import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
 import { parseStoredFreightPlan } from '@/lib/freight';
+import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
@@ -88,6 +84,7 @@ export default function QuoteViewPage() {
   const { getApprovalStatus } = useDiscountApproval();
   const [approvalRequest, setApprovalRequest] = useState<DiscountApprovalRequest | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [approvalOpen, setApprovalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -101,7 +98,6 @@ export default function QuoteViewPage() {
     isSyncing,
     syncingTarget,
     proposalData,
-    leadTimeSnapshot,
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
@@ -177,7 +173,6 @@ export default function QuoteViewPage() {
         noIndex
       />
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-2.5 px-3 py-2.5 pb-24 sm:space-y-3 sm:px-4 sm:py-3 md:pb-5 lg:px-6 xl:px-8 print:max-w-none print:px-0 print:py-0">
-        {/* Status Timeline (topo da página, sem moldura) */}
         <div className="w-full print:hidden">
           <QuoteStatusTimeline
             status={quote.status}
@@ -188,14 +183,6 @@ export default function QuoteViewPage() {
           />
         </div>
 
-        {/* Validade da proposta: quanto tempo ainda vale o preço enviado ao cliente. */}
-        {quote.valid_until && (
-          <div className="print:hidden">
-            <QuoteValidityBanner validUntil={quote.valid_until} status={quote.status} />
-          </div>
-        )}
-
-        {/* Header */}
         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center print:hidden">
           <div className="flex items-center gap-2.5">
             <Button
@@ -448,6 +435,9 @@ export default function QuoteViewPage() {
               clientEmail={quote.client_email}
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
+              quoteId={quote.id}
+              quoteNumber={quote.quote_number}
+              quoteStatus={quote.status}
             />
             <Separator />
             <QuoteItemsTable items={displayItems as never} />
@@ -537,22 +527,6 @@ export default function QuoteViewPage() {
               </>
             )}
 
-            {leadTimeSnapshot && leadTimeSnapshot.items.length > 0 && (
-              <>
-                <Separator />
-                <QuoteProductionLeadTimeSection
-                  quote={{
-                    delivery_time: quote.delivery_time,
-                    items: quote.items,
-                    // quotes não tem coluna de aprovação do cliente; o carimbo
-                    // existente é client_response_at (resposta em
-                    // QuoteStatusTimeline). Null aqui = prazo começa hoje.
-                    approved_on: quote.client_response_at?.slice(0, 10) ?? null,
-                  }}
-                />
-              </>
-            )}
-
             {quote.notes && (
               <>
                 <Separator />
@@ -582,6 +556,12 @@ export default function QuoteViewPage() {
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
+      />
+
+      <QuoteApprovalLinkDialog
+        quoteId={quote?.id ?? null}
+        open={approvalOpen}
+        onOpenChange={setApprovalOpen}
       />
 
       <ConfirmDialog

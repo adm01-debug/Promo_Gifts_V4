@@ -337,13 +337,34 @@ async function main() {
     candidateCount: candidates.length,
   };
 
+  // E076: policy/cron fora de migration é checado SEMPRE, mesmo sem drift de
+  // tabela/coluna — é o caso normal (a maior parte das rodadas não tem drift de
+  // schema_signature_drift_log) e era exatamente o que o early return abaixo
+  // pulava antes desta correção: uma policy RLS ou um cron.job criado direto no
+  // banco nunca era comparado ao baseline enquanto nenhuma tabela/coluna mudasse.
+  const [policiesDrift, cronDrift] = await Promise.all([fetchPoliciesDrift(), fetchCronJobsDrift()]);
+  const earlyOutOfBand = [...(policiesDrift.drift ?? []), ...(cronDrift.drift ?? [])];
+
   if (candidates.length === 0) {
-    const report = { ...baseReport, outOfBand: [] };
+    const report = {
+      ...baseReport,
+      outOfBand: earlyOutOfBand,
+      policiesDriftSkipped: policiesDrift.skipped ? policiesDrift.reason : false,
+      cronDriftSkipped: cronDrift.skipped ? cronDrift.reason : false,
+    };
     if (OUT_PATH) writeFileSync(OUT_PATH, JSON.stringify(report, null, 2));
+    if (earlyOutOfBand.length > 0) {
+      return concludeCheck({
+        check: 'ddl-out-of-band',
+        status: CHECK_RESULT_STATUS.FAILED,
+        summary: `0 diferenças de tabela/coluna, mas ${earlyOutOfBand.length} objeto(s) fora de migration (policies: ${(policiesDrift.drift ?? []).length}, cron: ${(cronDrift.drift ?? []).length})`,
+        details: { objects: earlyOutOfBand.map((o) => o.object) },
+      });
+    }
     return concludeCheck({
       check: 'ddl-out-of-band',
       status: CHECK_RESULT_STATUS.PASSED,
-      summary: `0 diferenças na última rodada de schema_signature_drift_log (id=${row.id}, ${row.ran_at})`,
+      summary: `0 diferenças na última rodada de schema_signature_drift_log (id=${row.id}, ${row.ran_at}) e 0 policy/cron fora de migration`,
       details: report,
     });
   }
@@ -397,8 +418,8 @@ async function main() {
         : excerpt || '(sem dados)';
   }
 
-  // E076: checagem adicional de policies e cron.job fora de migration.
-  const [policiesDrift, cronDrift] = await Promise.all([fetchPoliciesDrift(), fetchCronJobsDrift()]);
+  // E076: policiesDrift/cronDrift já foram calculados acima (linha ~345), antes do
+  // early return — reaproveita em vez de consultar a Management API de novo.
   const extendedOutOfBand = [
     ...outOfBand,
     ...(policiesDrift.drift ?? []),

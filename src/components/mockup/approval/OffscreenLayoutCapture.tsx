@@ -132,17 +132,22 @@ export function OffscreenLayoutCapture({
           return;
         }
 
-        // Bucket privado (20261206080000): o caminho vai para `layout_asset_path`
-        // (fonte da verdade) e `layout_url` recebe uma URL assinada de 7 dias só
-        // para os registros antigos e telas legadas continuarem abrindo.
-        const { data: urlData } = await supabase.storage
+        // P0 #5: bucket mockup-assets privado — getPublicUrl() não seria fetchable.
+        // A exibição posterior sempre re-assina a partir do caminho.
+        const { data: urlData, error: signError } = await supabase.storage
           .from('mockup-assets')
-          .createSignedUrl(storagePath, 60 * 60 * 24 * 7);
-        const signedLayoutUrl = urlData?.signedUrl ?? null;
+          .createSignedUrl(storagePath, 7 * 24 * 60 * 60);
+
+        if (signError || !urlData?.signedUrl) {
+          logger.error('Layout auto-capture sign url error:', signError);
+          if (mountedRef.current)
+            onFailed?.(currentRecordId, `sign: ${signError?.message ?? 'unknown'}`);
+          return;
+        }
 
         // Update DB record
         const { error: updateError } = await untypedFrom('generated_mockups')
-          .update({ layout_url: signedLayoutUrl, layout_asset_path: storagePath })
+          .update({ layout_url: urlData.signedUrl })
           .eq('id', currentRecordId);
 
         if (updateError) {

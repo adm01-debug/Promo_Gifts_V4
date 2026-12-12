@@ -201,6 +201,7 @@ FOR EACH ROW EXECUTE FUNCTION public.test_dar_events();
 -- os cenários de optimistic locking abaixo exigem estas definições.
 \ir ../../supabase/migrations/20261005124500_discount_approval_requests_version.sql
 \ir ../../supabase/migrations/20261005124503_discount_approval_expected_version.sql
+\ir ../../supabase/migrations/20261205190000_dar_expected_version_required.sql
 
 INSERT INTO public.user_roles(user_id,role) VALUES
  ('10000000-0000-4000-8000-000000000010','admin');
@@ -422,14 +423,15 @@ END $$;
 -- Aprovação e retry idempotente (mesmo autor E mesmas notas) não duplicam
 -- evento/histórico; retry com notas divergentes é conflito (40001).
 SELECT set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000010',false);
-SELECT (public.respond_discount_approval_transactional(:'request_id',true,'ok')).status;
-SELECT (public.respond_discount_approval_transactional(:'request_id',true,'ok')).status;
+SELECT (public.respond_discount_approval_transactional(:'request_id',true,'ok', (SELECT version FROM discount_approval_requests WHERE id=:'request_id'))).status;
+SELECT (public.respond_discount_approval_transactional(:'request_id',true,'ok', (SELECT version FROM discount_approval_requests WHERE id=:'request_id'))).status;
 DO $$
 DECLARE _conflicted boolean := false;
 BEGIN
   BEGIN
     PERFORM public.respond_discount_approval_transactional(
-      current_setting('app.test.request_id')::uuid,true,'retry');
+      current_setting('app.test.request_id')::uuid,true,'retry',
+      (SELECT version FROM discount_approval_requests WHERE id=current_setting('app.test.request_id')::uuid));
   EXCEPTION WHEN serialization_failure THEN _conflicted := true; END;
   IF NOT _conflicted THEN
     RAISE EXCEPTION 'divergent retry did not raise 40001';
@@ -548,7 +550,8 @@ SELECT (public.request_discount_approval_transactional(
 COMMIT;
 SELECT set_config('app.test.reject_id', :'reject_id', false);
 SELECT set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000010',false);
-SELECT (public.respond_discount_approval_transactional(:'reject_id',false,'acima da política')).status;
+SELECT (public.respond_discount_approval_transactional(:'reject_id',false,'acima da política',
+  (SELECT version FROM discount_approval_requests WHERE id=:'reject_id'))).status;
 
 DO $$ BEGIN
   IF (SELECT status FROM quotes WHERE id='30000000-0000-4000-8000-000000000003') <> 'draft' THEN
@@ -566,7 +569,8 @@ SELECT set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001'
 DO $$ BEGIN
   BEGIN
     PERFORM public.respond_discount_approval_transactional(
-      current_setting('app.test.request_id')::uuid,false,'forged');
+      current_setting('app.test.request_id')::uuid,false,'forged',
+      (SELECT version FROM discount_approval_requests WHERE id=current_setting('app.test.request_id')::uuid));
     RAISE EXCEPTION 'seller decision should fail';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
@@ -574,7 +578,8 @@ SELECT set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000010'
 DO $$ BEGIN
   BEGIN
     PERFORM public.respond_discount_approval_transactional(
-      current_setting('app.test.request_id')::uuid,false,'conflict');
+      current_setting('app.test.request_id')::uuid,false,'conflict',
+      (SELECT version FROM discount_approval_requests WHERE id=current_setting('app.test.request_id')::uuid));
     RAISE EXCEPTION 'conflicting terminal decision should fail';
   EXCEPTION WHEN check_violation THEN NULL; END;
 END $$;
@@ -654,6 +659,35 @@ DO $$ BEGIN
   IF (SELECT status FROM discount_approval_requests
       WHERE id=current_setting('app.test.vreq2_id')::uuid) <> 'approved' THEN
     RAISE EXCEPTION 'decision with correct expected_version did not approve';
+  END IF;
+END $$;
+
+-- (e) L632: decisao sem a versao lida e recusada com 40001 (o contrato
+-- deixou de tolerar NULL) e nada e gravado.
+SELECT set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+SELECT (public.create_quote_with_discount_approval_transactional(
+  jsonb_build_object(
+    'id','30000000-0000-4000-8000-000000000032',
+    'quote_number','Q-VERSION3','organization_id','20000000-0000-4000-8000-000000000001',
+    'status','pending_approval','subtotal',100,'total',80,
+    'discount_percent',20,'real_discount_percent',20
+  ),'[]'::jsonb,'version required')).id;
+SELECT id AS vreq3_id FROM discount_approval_requests
+  WHERE quote_id='30000000-0000-4000-8000-000000000032' AND status='pending' \gset
+SELECT set_config('app.test.vreq3_id', :'vreq3_id', false);
+
+SELECT set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000010',false);
+DO $$ BEGIN
+  BEGIN
+    PERFORM public.respond_discount_approval_transactional(
+      current_setting('app.test.vreq3_id')::uuid, true, 'ok');
+    RAISE EXCEPTION 'decision without expected_version should fail';
+  EXCEPTION WHEN serialization_failure THEN NULL; END;
+END $$;
+DO $$ BEGIN
+  IF (SELECT status FROM discount_approval_requests
+      WHERE id=current_setting('app.test.vreq3_id')::uuid) <> 'pending' THEN
+    RAISE EXCEPTION 'decision without expected_version changed the request';
   END IF;
 END $$;
 

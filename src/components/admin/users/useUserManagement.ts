@@ -244,7 +244,8 @@ export function useUserManagement() {
           body: {
             action: 'update_profile',
             user_id: userId,
-            avatar_url: publicUrl,
+            // URL assinada expira em 1h: persistir só o caminho (fonte da verdade).
+            avatar_url: null,
             avatar_path: filePath,
           },
         },
@@ -253,7 +254,7 @@ export function useUserManagement() {
       if (profileData?.error) throw new Error(profileData.error);
       setUsers((prev) =>
         prev.map((u) =>
-          u.user_id === userId ? { ...u, avatar_url: publicUrl, avatar_path: filePath } : u,
+          u.user_id === userId ? { ...u, avatar_url: null, avatar_path: filePath } : u,
         ),
       );
       toast.success('Foto atualizada com sucesso');
