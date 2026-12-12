@@ -18,8 +18,15 @@ import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts'
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { resolveCredentials } from '../_shared/credentials.ts';
+import { parseBodyWithSchema } from '../_shared/zod-validate.ts';
+import { z } from '../_shared/contracts/_zod.ts';
 
 const FN = 'dp-colaboradores-bridge';
+
+const RequestSchema = z.object({
+  action: z.enum(['list', 'by_email']).optional(),
+  email: z.string().trim().email().optional(),
+});
 
 interface ColaboradorPublico {
   nome: string;
@@ -66,16 +73,10 @@ Deno.serve(async (req) => {
     return json({ error: 'token_invalido' }, 401, corsHeaders);
   }
 
-  let body: { action?: string; email?: string } = {};
-  try {
-    body = await req.json();
-  } catch {
-    return json({ error: 'json_invalido' }, 400, corsHeaders);
-  }
-  const action = body.action ?? 'list';
-  if (action !== 'list' && action !== 'by_email') {
-    return json({ error: 'acao_invalida' }, 400, corsHeaders);
-  }
+  const parsed = await parseBodyWithSchema(req, RequestSchema, corsHeaders);
+  if ('error' in parsed) return parsed.error;
+  const { action, email: emailNoBody } = parsed.data;
+  const actionResolved = action ?? 'list';
 
   // --- Credenciais do DP ------------------------------------------------
   const creds = await resolveCredentials([
@@ -106,8 +107,8 @@ Deno.serve(async (req) => {
   const todos = (Array.isArray(data) ? data : []) as ColaboradorPublico[];
   const active = todos.filter((c) => c.status !== 'desligado');
 
-  if (action === 'by_email') {
-    const email = (body.email ?? userData.user.email ?? '').trim().toLowerCase();
+  if (actionResolved === 'by_email') {
+    const email = (emailNoBody ?? userData.user.email ?? '').trim().toLowerCase();
     if (!email) return json({ colaborador: null }, 200, corsHeaders);
     const encontrado = active.find((c) => (c.email ?? '').toLowerCase() === email) ?? null;
     return json({ colaborador: encontrado }, 200, corsHeaders);

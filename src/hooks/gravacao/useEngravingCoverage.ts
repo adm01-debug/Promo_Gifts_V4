@@ -97,7 +97,11 @@ export function useEngravingCoverage(): UseEngravingCoverageResult {
           .from('v_gravacao_cobertura')
           .select(COBERTURA_COLUMNS)
           .order('produtos_configurados', { ascending: false, nullsFirst: false }),
-        supabase.from('v_audit_cobertura_tecnicas').select(GRUPOS_COLUMNS).order('grupo'),
+        supabase
+          .from('v_audit_cobertura_tecnicas')
+          .select(GRUPOS_COLUMNS)
+          .order('grupo')
+          .returns<GrupoRow[]>(),
         supabase
           .from('v_audit_paradoxos_gravacao')
           .select(PARADOXOS_COLUMNS, { count: 'exact' })
@@ -115,7 +119,7 @@ export function useEngravingCoverage(): UseEngravingCoverageResult {
 
       return {
         cobertura: cobertura.data ?? [],
-        grupos: (grupos.data ?? []) as unknown as GrupoRow[],
+        grupos: grupos.data ?? [],
         paradoxos: linhasParadoxo,
         totalParadoxos: total,
         truncado: total > linhasParadoxo.length,
