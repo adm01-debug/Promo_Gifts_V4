@@ -2,6 +2,7 @@
  * Hook to manage QuoteViewPage state and data fetching.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useQuotes, type Quote } from '@/hooks/quotes';
@@ -169,7 +170,7 @@ export function useQuoteViewData(id: string | undefined) {
         : '',
       validUntil: quote.valid_until
         ? format(parseISO(quote.valid_until), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-        : '30 dias',
+        : `${DEFAULT_QUOTE_VALIDITY_DAYS} dias`,
       client: {
         name: quote.client_company || quote.client_name || 'Não especificado',
         phone: quote.client_phone || undefined,
@@ -373,7 +374,8 @@ export function useQuoteViewData(id: string | undefined) {
     syncingTarget,
     proposalData,
     leadTimeSnapshot,
-    issuerCompany,    approvalLink,
+    issuerCompany,
+    approvalLink,
     // Actions
     handleDownloadPDF,
     handleWhatsAppShare,
