@@ -67,7 +67,7 @@ export default function AdminExperienciaUsuarioPage() {
   const handoffs = dados?.handoffs.reduce((acc, h) => acc + h.total, 0) ?? 0;
 
   return (
-    <div className="container mx-auto space-y-6 px-4 py-6">
+    <div className="container mx-auto max-w-7xl space-y-6 px-4 py-6">
       <PageSEO title="Experiência do usuário" noIndex />
 
       <header className="space-y-1">

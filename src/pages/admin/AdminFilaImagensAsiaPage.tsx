@@ -12,10 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  useAsiaImageQueue,
-  useAsiaImageQueueRequeue,
-} from '@/hooks/admin/useAsiaImageQueue';
+import { useAsiaImageQueue, useAsiaImageQueueRequeue } from '@/hooks/admin/useAsiaImageQueue';
 
 const STATUS_LABELS: Record<string, string> = {
   error: 'Com erro',
@@ -48,7 +45,7 @@ export default function AdminFilaImagensAsiaPage() {
   const dados = query.data;
 
   return (
-    <div className="container mx-auto space-y-6 px-4 py-6">
+    <div className="container mx-auto max-w-7xl space-y-6 px-4 py-6">
       <PageSEO title="Fila de imagens Asia" noIndex />
 
       <header className="space-y-1">
@@ -136,7 +133,8 @@ export default function AdminFilaImagensAsiaPage() {
                   {dados.travados.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-sm text-muted-foreground">
-                        Nenhum item preso: toda foto do fornecedor já foi copiada para o nosso servidor.
+                        Nenhum item preso: toda foto do fornecedor já foi copiada para o nosso
+                        servidor.
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -198,9 +196,7 @@ export default function AdminFilaImagensAsiaPage() {
             </p>
           )}
 
-          <p className="text-xs text-muted-foreground">
-            Apurado em {quando(dados.generated_at)}.
-          </p>
+          <p className="text-xs text-muted-foreground">Apurado em {quando(dados.generated_at)}.</p>
         </>
       )}
     </div>
