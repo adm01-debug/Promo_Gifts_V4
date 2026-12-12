@@ -15,11 +15,26 @@
 --                                    (SELECT, role authenticated, USING true) existe
 --                                    sem o GRANT correspondente — politica morta.
 --
--- Por que suppliers entra aqui: as duas views sao `security_invoker=true`, logo
--- rodam com os privilegios de quem chama. Sem SELECT em `suppliers` o GRANT nas
--- views nao resolve nada — a consulta falha na tabela base. O GRANT abaixo apenas
--- habilita a politica de leitura que o proprio banco ja declara para
--- `authenticated`; a RLS continua valendo e filtrando as linhas.
+-- Por que suppliers NAO entra aqui (correcao de 2026-12-12): as duas views sao
+-- `security_invoker=true`, logo precisam de SELECT na tabela base — mas SO nas
+-- colunas que elas leem. As duas usam exclusivamente `s.id` e `s.name`
+-- (dump de producao supabase/baseline/20261210160000_baseline_schema.sql:94310-94341
+-- e :95762-95810), e `authenticated` JA tem SELECT nessas duas colunas
+-- (mesmo dump, :122382 `GRANT SELECT("id")` e :122386 `GRANT SELECT("name")`).
+--
+-- A versao anterior desta migration trazia `GRANT SELECT ON public.suppliers TO
+-- authenticated`, um GRANT de tabela inteira. Ele cobriria TODAS as colunas,
+-- inclusive `suppliers.api_credentials`, desfazendo
+-- 20261107180000_security_fix_suppliers_authenticated_credential_leak_v2.sql
+-- (que trocou o GRANT de tabela por GRANT por coluna nas 41 colunas nao-secretas)
+-- e 20260611001048_security_fix_suppliers_authenticated_credential_leak.sql.
+-- Seria a terceira reincidencia do mesmo vazamento. A migration nao estava
+-- aplicada em producao quando isto foi corrigido
+-- (supabase/baseline/20261210160000_ledger_versions.json nao tem 20261207175000),
+-- entao nada vazou.
+--
+-- A politica `suppliers_authenticated_read` continua restrita ao que o GRANT por
+-- coluna permite; a RLS continua valendo e filtrando as linhas.
 --
 -- `products` (a outra base) ja tem SELECT para authenticated, com RLS e 5 politicas.
 --
@@ -31,8 +46,26 @@
 
 BEGIN;
 
-GRANT SELECT ON public.suppliers TO authenticated;
 GRANT SELECT ON public.v_products_dimensions_audit TO authenticated;
 GRANT SELECT ON public.v_dimensions_source_divergence TO authenticated;
+
+-- Pos-condicao: falha a migration se api_credentials estiver legivel por
+-- anon/authenticated. Mesma guarda de
+-- 20261107180000_security_fix_suppliers_authenticated_credential_leak_v2.sql,
+-- repetida aqui para travar a reincidencia no apply desta migration.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.column_privileges
+    WHERE table_schema = 'public'
+      AND table_name = 'suppliers'
+      AND column_name = 'api_credentials'
+      AND privilege_type = 'SELECT'
+      AND grantee IN ('anon', 'authenticated')
+  ) THEN
+    RAISE EXCEPTION 'api_credentials legivel por anon/authenticated: GRANT de tabela em public.suppliers reincidiu';
+  END IF;
+END $$;
 
 COMMIT;
