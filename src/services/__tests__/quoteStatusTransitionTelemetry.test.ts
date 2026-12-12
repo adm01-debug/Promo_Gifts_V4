@@ -36,9 +36,14 @@ function mockSelectSingle(data: unknown, error: unknown = null) {
   };
 }
 
-function mockUpdate(error: unknown = null) {
+function mockUpdate(
+  error: unknown = null,
+  rows: { id: string }[] = [{ id: 'row-1' }],
+) {
   return {
-    update: () => ({ eq: () => Promise.resolve({ error }) }),
+    update: () => ({
+      eq: () => ({ eq: () => ({ select: () => Promise.resolve({ data: rows, error }) }) }),
+    }),
   };
 }
 
@@ -114,6 +119,39 @@ describe('quoteService.updateQuoteStatus — telemetria de transições inválid
         reason: 'db_check_violation',
         source: 'db',
         db_error: expect.objectContaining({ code: '23514', constraint: 'valid_quote_status' }),
+      }),
+    );
+  });
+
+  it('trata 0 linhas afetadas como conflito (CAS perdido entre leitura e escrita)', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const fromMock = supabase.from as any;
+    fromMock.mockReturnValueOnce(
+      mockSelectSingle({
+        status: 'draft',
+        client_email: null,
+        client_name: null,
+        quote_number: '001/26',
+        total: 0,
+        valid_until: null,
+      }),
+    );
+    // CAS: nenhuma linha casou com `status = 'draft'`.
+    fromMock.mockReturnValueOnce(mockUpdate(null, []));
+
+    await expect(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      quoteService.updateQuoteStatus('q-cas', 'pending' as any),
+    ).rejects.toThrow(/mudou enquanto você editava/);
+
+    expect(warnMock).toHaveBeenCalledWith(
+      'quote_status_transition_blocked',
+      expect.objectContaining({
+        quote_id: 'q-cas',
+        from_status: 'draft',
+        to_status: 'pending',
+        reason: 'concurrent_change',
+        source: 'db',
       }),
     );
   });

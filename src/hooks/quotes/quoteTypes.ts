@@ -57,12 +57,19 @@ export interface QuoteItem {
    * "Agrupar por categoria" no card Resumo. */
   product_category_id?: string | null;
   product_category_name?: string | null;
+  /** Runtime-only (não persistido em quote_items). Custo unitário do produto
+   * vindo de `products.cost_price`, usado para a margem real no resumo. */
+  product_cost?: number | null;
   /** ISO timestamp da última atualização do preço no catálogo externo (SSOT). Usado pelo badge "preço pode estar defasado". */
   price_updated_at?: string | null;
   /** Janela (em dias) configurada por produto para alertar preço defasado. Default 60. */
   price_freshness_threshold_days?: number | null;
   /** Timestamp em que o vendedor confirmou o preço com o fornecedor durante a montagem do orçamento. Quando preenchido, o badge de preço defasado é suprimido neste item. */
   price_confirmed_at?: string | null;
+  /** Runtime-only (não persistido em quote_items). Quantidade mínima de venda do
+   * fornecedor para este produto/variante; hidratado nos prefills e no seletor de
+   * produto. Usado para bloquear a avanço do builder com qty abaixo do mínimo. */
+  min_quantity?: number | null;
   selected_packaging_id?: string | null;
   selected_packaging_name?: string | null;
   selected_packaging_unit_cost?: number | null;
@@ -98,6 +105,8 @@ export interface Quote {
   freight_mix_mode?: string | null;
   /** true = o bloco de volumes aparece para o cliente no PDF/proposta. */
   show_freight_plan_to_client?: boolean;
+  /** Prazo de produção em dias úteis: calculado pelo card "Prazo de produção" ou ajustado pelo vendedor. */
+  estimated_delivery_days?: number | null;
   /** Margem de negociação interna 0–50% (default 0). Infla o subtotal apresentado para criar margem psicológica de desconto. NUNCA exposto ao cliente. */
   negotiation_markup_percent?: number;
   /** Subtotal real (sem markup). Calculado pelo trigger; somente leitura. */

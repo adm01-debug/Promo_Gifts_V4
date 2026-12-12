@@ -14,20 +14,25 @@ import {
   type QuoteItem,
 } from '@/hooks/quotes';
 import { useQuery } from '@tanstack/react-query';
+import { useQuoteBuilderCalcs } from '@/hooks/quotes/useQuoteBuilderCalcs';
 import { supabase } from '@/integrations/supabase/client';
 import type { ConflictInfo } from '@/hooks/quotes/useQuoteConcurrencyGuard';
-import { format, addDays } from 'date-fns';
 import { toast } from 'sonner';
 import { blockIfDiscountBeyondApproval, exceedsThreshold } from './discount-approval-guard';
 import { blockIfStalePricesUnconfirmed } from './stale-price-guard';
 import { sanitizeError } from '@/lib/security/sanitize-error';
-import { formatCurrency as fmtCurrency } from '@/lib/format';
-import { validateQuoteForm, QUOTE_FIELD_LABELS } from '@/lib/validations';
+import {
+  validateQuoteForm,
+  QUOTE_FIELD_LABELS,
+  findItemsBelowMinQuantity,
+  formatMinQuantityViolations,
+} from '@/lib/validations';
 import { rascunhoRestauradoEValido } from '@/lib/quotes/quoteDraftRecovery';
 import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
 import { toStoredFreightPlan } from '@/lib/freight/planSchema';
 import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
+import { DEFAULT_QUOTE_VALIDITY_DAYS, defaultQuoteValidUntil } from '@/lib/quotes/validity';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
 import { useDebounce } from '@/hooks/common';
@@ -37,16 +42,19 @@ import type {
 } from '@/components/quotes/CompanyContactSelector';
 import { getPriceFreshness } from '@/utils/price-freshness';
 import * as QuoteCalc from '@/logic/quotes/calculations';
+import { calculateMarkedSubtotal } from './quoteHelpers';
 import { isValidQuoteTransition, getQuoteStatusLabel } from '@/lib/quote-status-config';
 import type { QuoteStatus } from '@/types/quote';
 
 import { logger } from '@/lib/logger';
 import { trackQuoteHandoff } from '@/lib/telemetry/quoteHandoffTelemetry';
+import { useQuoteDeliveryHandlers } from './useQuoteDeliveryHandlers';
 
 import {
   syncValidityDaysFromDate,
   loadQuoteSearchProducts,
   useQuoteBuilderSteps,
+  firstPendingQuoteStep,
   buildSimulatorQuoteItem,
   mapCartItemsToQuoteItems,
   mapCollectionProductsToQuoteItems,
@@ -85,8 +93,8 @@ export function useQuoteBuilderState() {
   const [conflictInfo, setConflictInfo] = useState<ConflictInfo | null>(null);
   const pendingSaveStatusRef = useRef<'draft' | 'pending_approval' | 'pending'>('draft');
   const pendingSellerNotesRef = useRef<string | undefined>(undefined);
-  const [validityDays, setValidityDays] = useState('7');
-  const [validUntil, setValidUntil] = useState(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
+  const [validityDays, setValidityDays] = useState(String(DEFAULT_QUOTE_VALIDITY_DAYS));
+  const [validUntil, setValidUntil] = useState(defaultQuoteValidUntil);
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('percent');
   const [discountValue, setDiscountValue] = useState(0);
   const [negotiationMarkup, setNegotiationMarkup] = useState(0);
@@ -104,6 +112,7 @@ export function useQuoteBuilderState() {
     updateItemPrice,
     removeItem,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     confirmItemPrice,
   } = useQuoteItems();
 
@@ -114,10 +123,8 @@ export function useQuoteBuilderState() {
   const [paymentTerms, setPaymentTerms] = useState('');
   const [deliveryTime, setDeliveryTime] = useState('');
   const [deliveryMode, setDeliveryMode] = useState<'data' | 'prazo'>('prazo');
-  // Prazo de producao em dias uteis (quotes.estimated_delivery_days), preenchido
-  // pelo card "Prazo de producao" e editavel pelo vendedor.
-  const [estimatedDeliveryDays, setEstimatedDeliveryDays] = useState<number | null>(null);
   const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
+  const [estimatedDeliveryDays, setEstimatedDeliveryDays] = useState<number | null>(null);
   const [shippingType, setShippingType] = useState('');
   const [shippingCost, setShippingCost] = useState(0);
   const freightPlan = useFreightPlanOptions();
@@ -151,47 +158,15 @@ export function useQuoteBuilderState() {
     };
   }, [pendingShippingTypeRestore]);
 
-  const handleDeliveryModeChange = useCallback((mode: 'data' | 'prazo') => {
-    setDeliveryMode(mode);
-    setDeliveryTime('');
-    setDeliveryDate(undefined);
-  }, []);
-
-  const handleDeliveryDateChange = useCallback((date: Date | undefined) => {
-    if (date) {
-      // FIX-E07: normalize to LOCAL noon to prevent UTC-midnight dates (returned by some
-      // Calendar implementations) from shifting the day in UTC-3 (Brazil) timezone.
-      // Without this, a UTC midnight date like 2026-07-15T00:00:00Z would format as
-      // July 14 with date-fns (local time), silently storing the wrong day.
-      const normalized = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
-      setDeliveryDate(normalized);
-      setDeliveryTime(`date:${format(normalized, 'yyyy-MM-dd')}`);
-    } else {
-      setDeliveryDate(undefined);
-      setDeliveryTime('');
-    }
-  }, []);
-
-  const handleShippingTypeChange = useCallback(
-    (value: string) => {
-      setShippingType(value);
-      if (value !== 'fob_pre' && shippingCost !== 0) {
-        setShippingCost(0);
-      }
-      toast.success(
-        `Frete alterado para: ${
-          value === 'cif' ? 'CIF' : value === 'fob' ? 'FOB' : 'FOB Pré-negociado'
-        }`,
-        {
-          description:
-            value === 'fob_pre'
-              ? 'Lembre-se de informar o valor acordado.'
-              : 'O custo será zerado no orçamento.',
-        },
-      );
-    },
-    [shippingCost],
-  );
+  const { handleDeliveryModeChange, handleDeliveryDateChange, handleShippingTypeChange } =
+    useQuoteDeliveryHandlers({
+      setDeliveryMode,
+      setDeliveryTime,
+      setDeliveryDate,
+      setShippingType,
+      setShippingCost,
+      shippingCost,
+    });
 
   const [productSearchOpen, setProductSearchOpen] = useState(false);
   const [productSearch, setProductSearch] = useState('');
@@ -287,7 +262,6 @@ export function useQuoteBuilderState() {
       paymentMethod,
       paymentTerms,
       deliveryTime,
-      estimatedDeliveryDays,
       shippingType,
       shippingCost,
       freightMixMode,
@@ -317,7 +291,6 @@ export function useQuoteBuilderState() {
         setDeliveryTime,
         setDeliveryMode,
         setDeliveryDate,
-        setEstimatedDeliveryDays,
         setPendingShippingTypeRestore,
         setShippingCost,
         setFreightMixMode: freightPlan.setFreightMixMode,
@@ -382,6 +355,24 @@ export function useQuoteBuilderState() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditMode, quoteId, fetchQuote]);
 
+  // ── Abrir no primeiro passo pendente ──
+  // Orçamento carregado ou rascunho restaurado abria sempre em "Cliente",
+  // mesmo com tudo preenchido: exigia um clique para chegar onde falta trabalho.
+  const appliedInitialStepScopeRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (isEditMode && loadingQuote) return;
+    const scope = isEditMode
+      ? `quote:${quoteId ?? ''}`
+      : draftRestoredAt !== undefined
+        ? `draft:${draftRestoredAt}`
+        : null;
+    if (!scope || appliedInitialStepScopeRef.current === scope) return;
+    appliedInitialStepScopeRef.current = scope;
+    if (completedSteps.length === 0) return;
+    const hasPersonalization = items.some((item) => (item.personalizations?.length ?? 0) > 0);
+    setCurrentStep(firstPendingQuoteStep(completedSteps, { hasPersonalization }));
+  }, [isEditMode, loadingQuote, quoteId, draftRestoredAt, completedSteps, items, setCurrentStep]);
+
   // ── Pre-fill from simulator ──
   useEffect(() => {
     const state = location.state as {
@@ -437,6 +428,7 @@ export function useQuoteBuilderState() {
         unit_price: number;
         color_name?: string;
         color_hex?: string;
+        min_quantity?: number;
       }>;
     } | null;
     if (!state?.fromCart || !state.items?.length) return;
@@ -486,6 +478,7 @@ export function useQuoteBuilderState() {
         quantity: number;
         color_name?: string | null;
         color_hex?: string | null;
+        min_quantity?: number | null;
       }>;
     } | null;
     if (!state?.fromCollection || !state.preloadProducts?.length) return;
@@ -571,22 +564,6 @@ export function useQuoteBuilderState() {
   }, [products]);
 
   // ── Calculations ──
-  const formatCurrency = useCallback((value: number) => {
-    return fmtCurrency(value);
-  }, []);
-
-  const calculateItemPersonalizationTotal = useCallback((item: QuoteItem) => {
-    return QuoteCalc.calculateItemPersonalizationTotal(item);
-  }, []);
-
-  const calculateItemTotal = useCallback((item: QuoteItem) => {
-    return QuoteCalc.calculateItemTotal({
-      quantity: item.quantity,
-      unitPrice: item.unit_price,
-      personalizations: item.personalizations,
-    });
-  }, []);
-
   const realSubtotal = useMemo(
     () =>
       QuoteCalc.calculateSubtotal(
@@ -600,8 +577,12 @@ export function useQuoteBuilderState() {
   );
 
   const subtotal = useMemo(
-    () => QuoteCalc.applyMarkup(realSubtotal, negotiationMarkup),
-    [realSubtotal, negotiationMarkup],
+    // ACH-091: com markup, soma por linha (mesma regra de calculateQuoteTotals).
+    () =>
+      negotiationMarkup > 0
+        ? calculateMarkedSubtotal(items, negotiationMarkup)
+        : QuoteCalc.applyMarkup(realSubtotal, negotiationMarkup),
+    [items, realSubtotal, negotiationMarkup],
   );
 
   const discountAmount = useMemo(
@@ -615,10 +596,14 @@ export function useQuoteBuilderState() {
     return QuoteCalc.round2(baseTotal + shipping);
   }, [subtotal, discountAmount, shippingCost, shippingType]);
 
-  const realDiscountPercent = useMemo(
-    () => QuoteCalc.calculateRealDiscountPercent(realSubtotal, subtotal, discountAmount),
-    [realSubtotal, subtotal, discountAmount],
-  );
+  const {
+    formatCurrency,
+    calculateItemPersonalizationTotal,
+    calculateItemTotal,
+    realDiscountPercent,
+    currentMarginPercent,
+  } = useQuoteBuilderCalcs({ items, realSubtotal, subtotal, discountAmount });
+
 
   // BUG-032 FIX: Clamp amount-mode discount when markup decreases below discountValue.
   // FIX-E09: notify the user when the clamp actually fires so they're not surprised.
@@ -735,11 +720,20 @@ export function useQuoteBuilderState() {
           return;
         }
 
+        // MOQ: o fornecedor não produz abaixo do mínimo — bloquear o envio (não o rascunho).
+        if (status !== 'draft') {
+          const belowMin = findItemsBelowMinQuantity(items);
+          if (belowMin.length > 0) {
+            toast.error(
+              `Quantidade mínima do fornecedor não atendida: ${formatMinQuantityViolations(belowMin)}`,
+            );
+            return;
+          }
+        }
+
         // BUG-Q FIX: require validUntil for non-draft saves (empty was silently ignored)
         // BUG-015 FIX: Block sending with past validity date
-        // FIX-C04: usar T23:59:59 (hora local) para não bloquear no mesmo dia da validade.
-        // new Date('yyyy-MM-dd') = midnight UTC = 21h BRT do dia anterior — causava
-        // bloqueio indevido quando o usuário tentava enviar no próprio dia da validade.
+        // FIX-C04: T23:59:59 local — new Date('yyyy-MM-dd') é midnight UTC (21h BRT do dia anterior) e bloqueava o envio no próprio dia.
         if (status !== 'draft') {
           if (!validUntil) {
             toast.error('Informe a data de validade da proposta antes de finalizar.');
@@ -794,7 +788,7 @@ export function useQuoteBuilderState() {
           payment_method: paymentMethod || undefined,
           payment_terms: paymentTerms || undefined,
           delivery_time: deliveryTime || undefined,
-          estimated_delivery_days: estimatedDeliveryDays,
+          estimated_delivery_days: estimatedDeliveryDays ?? null,
           shipping_type: shippingType || undefined,
           shipping_cost: shippingType === 'fob_pre' ? shippingCost || 0 : 0,
           freight_plan: freightPlanValue ? toStoredFreightPlan(freightPlanValue) : null,
@@ -877,6 +871,7 @@ export function useQuoteBuilderState() {
       isDraftValid,
       isFormValid,
       validationErrors,
+      estimatedDeliveryDays,
       clientId,
       contactId,
       contactInfo,
@@ -890,7 +885,6 @@ export function useQuoteBuilderState() {
       paymentMethod,
       paymentTerms,
       deliveryTime,
-      estimatedDeliveryDays,
       shippingType,
       shippingCost,
       freightMixMode,
@@ -935,7 +929,6 @@ export function useQuoteBuilderState() {
     setDeliveryTime('');
     setDeliveryMode('prazo');
     setDeliveryDate(undefined);
-    setEstimatedDeliveryDays(null);
     setShippingType('');
     setShippingCost(0);
     resetFreightPlanOptions();
@@ -943,8 +936,8 @@ export function useQuoteBuilderState() {
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
-    setValidityDays('7');
-    setValidUntil(format(addDays(new Date(), 7), 'yyyy-MM-dd'));
+    setValidityDays(String(DEFAULT_QUOTE_VALIDITY_DAYS));
+    setValidUntil(defaultQuoteValidUntil());
     setActiveItemIndex(0);
     setExpandedItems(new Set());
     setProductSearch('');
@@ -1012,10 +1005,10 @@ export function useQuoteBuilderState() {
     setDeliveryTime,
     deliveryMode,
     handleDeliveryModeChange,
-    deliveryDate,
-    handleDeliveryDateChange,
     estimatedDeliveryDays,
     setEstimatedDeliveryDays,
+    deliveryDate,
+    handleDeliveryDateChange,
     shippingType,
     setShippingType: handleShippingTypeChange,
     shippingCost,
@@ -1041,6 +1034,7 @@ export function useQuoteBuilderState() {
     discountAmount,
     total,
     realDiscountPercent,
+    currentMarginPercent,
     validationErrors,
     isFormValid,
     isDraftValid,
@@ -1058,6 +1052,7 @@ export function useQuoteBuilderState() {
     calculateItemTotal,
     toggleExpanded,
     handlePersonalizationsChange,
+    handleMockupUrlsChange,
     handleProductClick,
     addProductWithColor,
     updateItemQuantity,

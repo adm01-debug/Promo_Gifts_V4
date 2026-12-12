@@ -1,0 +1,1 @@
+export { AutoTagRulesManager } from './AutoTagRulesManager';

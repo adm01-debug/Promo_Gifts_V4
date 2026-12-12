@@ -14,19 +14,15 @@ import {
   type StockVelocity,
   type ProductIntelligenceData,
 } from '@/hooks/intelligence/useStockHistory';
+import { useStockCostHistory } from '@/hooks/intelligence/useStockCostHistory';
 import { useSupplierNames } from '@/hooks/products/useSupplierNames';
 import {
   safeVelocityTrend,
   safeNumber,
-  generateMockStockData,
-  generateMockVelocities,
-  generateMockIntelligence,
-  generateMockSupplierNames,
   formatVelocityTrendCommercial,
   safeParseDateForChart,
   isRealIntelligence,
   safePriceChanges,
-  type MockIntelligenceData,
 } from '@/lib/stock-chart-utils';
 
 export function useStockChartData(productId: string) {
@@ -54,27 +50,25 @@ export function useStockChartData(productId: string) {
   } = useProductIntelligenceData(productId);
   const intelligence = _intelligence as ProductIntelligenceData | null | undefined;
 
+  // Custo de compra: desde a migration 20261207012000 ele não vem mais em
+  // `stock_daily_summary` (SELECT de cost_price_* revogado para `authenticated`).
+  // Só supervisor+ recebe a série, pela RPC com guard de papel.
+  const { porData: custoPorData, disponivel: podeVerCusto } = useStockCostHistory(
+    productId,
+    days,
+    selectedSupplier === 'all' ? undefined : selectedSupplier,
+  );
+
   const hasData = !!summaries?.length;
   const hasError = !!(summaryError || velocityError || intelligenceError);
-  const isDemo = !hasData && !hasError;
-
-  // Mock data
-  const mockVelocities = useMemo(() => generateMockVelocities(productId), [productId]);
-  const mockIntel = useMemo(() => generateMockIntelligence(productId), [productId]);
-  const mockSupplierNames = useMemo(() => generateMockSupplierNames(productId), [productId]);
 
   // Supplier names
   const supplierIds = useMemo(
-    () =>
-      hasData
-        ? extractUniqueSupplierIds(summaries ?? [])
-        : isDemo
-          ? mockVelocities.map((v) => v.supplier_id)
-          : [],
-    [summaries, hasData, isDemo, mockVelocities],
+    () => (hasData ? extractUniqueSupplierIds(summaries ?? []) : []),
+    [summaries, hasData],
   );
   const { data: realSupplierNamesMap } = useSupplierNames(hasData ? supplierIds : []);
-  const supplierNamesMap = hasData ? realSupplierNamesMap : isDemo ? mockSupplierNames : undefined;
+  const supplierNamesMap = hasData ? realSupplierNamesMap : undefined;
 
   const supplierOptions = useMemo(() => {
     if (supplierIds.length <= 1) return [];
@@ -84,11 +78,8 @@ export function useStockChartData(productId: string) {
     }));
   }, [supplierIds, supplierNamesMap]);
 
-  // Chart data
-  const mockChartData = useMemo(() => generateMockStockData(productId, days), [days, productId]);
-
   const chartData = useMemo(() => {
-    if (!hasData) return mockChartData;
+    if (!hasData) return [];
     const supplierId = selectedSupplier === 'all' ? undefined : selectedSupplier;
     const aggregated = aggregateDailySummaryByDate(summaries ?? [], supplierId);
     // BUG-CHART-CUTOFF: new Date('YYYY-MM-DD') is parsed as UTC midnight; comparing
@@ -115,16 +106,18 @@ export function useStockChartData(productId: string) {
         }>
       >((acc, d) => {
         const parsed = safeParseDateForChart(d.date);
-        if (parsed) acc.push({ ...d, ...parsed });
+        // O custo vem da RPC com guard de papel; para quem não é supervisor+ o
+        // Map é vazio e costPriceClose fica null, então o gráfico não mostra nada.
+        if (parsed) acc.push({ ...d, costPriceClose: custoPorData.get(d.date) ?? null, ...parsed });
         return acc;
       }, []);
-  }, [summaries, days, hasData, mockChartData, selectedSupplier]);
+  }, [summaries, days, hasData, selectedSupplier, custoPorData]);
 
   // Effective data
-  const effectiveIntelligence = intelligence ?? (isDemo ? mockIntel : null);
+  const effectiveIntelligence = intelligence ?? null;
   const effectiveVelocities = useMemo(
-    () => (velocity?.length ? velocity : isDemo ? mockVelocities : []),
-    [velocity, isDemo, mockVelocities],
+    () => (velocity?.length ? velocity : []),
+    [velocity],
   );
 
   const bestVelocity = useMemo(() => {
@@ -146,18 +139,8 @@ export function useStockChartData(productId: string) {
 
   const flags = useMemo(() => {
     if (!effectiveIntelligence) return [];
-    if (isRealIntelligence(effectiveIntelligence)) {
-      return getActiveFlags(effectiveIntelligence);
-    }
-    const mock = effectiveIntelligence as MockIntelligenceData;
-    const result: IntelligenceFlag[] = [];
-    if (mock.is_hot_product) result.push('hot-product');
-    if (mock.is_stockout_risk) result.push('stockout-risk');
-    if (mock.is_stagnant) result.push('stagnant');
-    if (mock.is_negotiation_opportunity) result.push('negotiation-opportunity');
-    if (mock.has_frequent_restock) result.push('frequent-restock');
-    if (mock.abc_classification === 'A') result.push('class-a');
-    return result;
+    if (!isRealIntelligence(effectiveIntelligence)) return [];
+    return getActiveFlags(effectiveIntelligence);
   }, [effectiveIntelligence]);
 
   // Derived commercial insights
@@ -207,8 +190,10 @@ export function useStockChartData(productId: string) {
     // State
     period,
     setPeriod,
-    showCost,
+    // `showCost` só pode ficar ligado se existir série de custo para este papel.
+    showCost: showCost && podeVerCusto,
     setShowCost,
+    podeVerCusto,
     selectedSupplier,
     setSelectedSupplier,
     days,
@@ -217,7 +202,6 @@ export function useStockChartData(productId: string) {
     loadingSummary,
     hasData,
     hasError,
-    isDemo,
 
     // Data
     chartData,

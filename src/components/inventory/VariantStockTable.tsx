@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Package, Truck, ShoppingCart, Search, X, Copy, Building2, Tag } from 'lucide-react';
+import { Package, Truck, Search, X, Building2, Tag } from 'lucide-react';
 import { getSupplierColors, getSupplierBadgeClasses } from '@/lib/supplier-colors';
 import { toast } from 'sonner';
 import { useStockSelection, buildQuoteParam, fetchQuoteSalePrices } from './useStockSelection';
@@ -23,6 +23,8 @@ import { cn } from '@/lib/utils';
 import { type ProductStockSummary, type VariantStock, type StockStatus } from '@/types/stock';
 import { VariantThumb, RichColorSwatch, StockStatusChip } from './VariantStockVisuals';
 import { QuickViewThumb } from '@/components/products/QuickViewThumb';
+import { VariantStockRowActions } from './VariantStockRowActions';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { computeRuptureRisk } from '@/lib/inventory/rupture-risk';
 import { useRuptureHorizon } from '@/hooks/stock/useRuptureHorizon';
 import { useRuptureAlerts, type RuptureAlertRow } from '@/hooks/stock/useRuptureAlerts';
@@ -301,28 +303,9 @@ function FlatVariantRow({
           </TableCell>
         )}
         <TableCell className="hidden sm:table-cell">
-          <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={() => {
-                void navigator.clipboard?.writeText(variant.variantSku).catch(() => {});
-              }}
-              aria-label={`Copiar SKU ${variant.variantSku}`}
-            >
-              <Copy className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={handleAddToQuote}
-              aria-label={`Criar orçamento para ${product.productName} ${variant.colorName ?? ''}`}
-            >
-              <ShoppingCart className="h-3 w-3" />
-            </Button>
-          </div>
+          <TooltipProvider delayDuration={200}>
+            <VariantStockRowActions product={product} variant={variant} />
+          </TooltipProvider>
         </TableCell>
       </TableRow>
       {collectionOpen && (

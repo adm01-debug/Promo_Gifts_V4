@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   checkTable,
+  classifyLiveRoles,
+  compareStates,
   parsePolicyRole,
   reduceSchema,
   runGate,
+  stateFromLive,
   statementEnd,
   stripLineComments,
 } from "../../scripts/check-sensitive-tables-rls.mjs";
@@ -217,5 +220,103 @@ CREATE POLICY r2 ON public.quotes FOR SELECT TO authenticated USING (true);`,
       },
     ]);
     expect(checkTable(fixed, { table: "profiles" }).violations).toEqual([]);
+  });
+});
+
+// ─── Fonte viva (pg_policies + pg_class) ────────────────────────────────────
+// Linhas copiadas do banco canonico em 2026-12-08 (projeto doufsxqlfjyuvxuezpln).
+
+const LIVE_RELATIONS = [
+  { table_name: "companies", rls_on: true },
+  { table_name: "orders", rls_on: true },
+  { table_name: "profiles", rls_on: true },
+  { table_name: "quotes", rls_on: true },
+  { table_name: "user_roles", rls_on: true },
+];
+
+const LIVE_POLICIES = [
+  { tablename: "companies", policyname: "companies_select_authenticated", cmd: "SELECT", roles: "{authenticated}" },
+  { tablename: "orders", policyname: "orders_select", cmd: "SELECT", roles: "{authenticated}" },
+  { tablename: "orders", policyname: "orders_insert", cmd: "INSERT", roles: "{authenticated}" },
+  { tablename: "profiles", policyname: "profiles_select", cmd: "SELECT", roles: "{authenticated}" },
+  { tablename: "quotes", policyname: "quotes_select_scope", cmd: "SELECT", roles: "{authenticated}" },
+  { tablename: "user_roles", policyname: "Users read own roles", cmd: "SELECT", roles: "{authenticated}" },
+];
+
+const liveConfig = {
+  sensitiveTables: [
+    { table: "orders", anon_token_select_policies: [], anon_write_policies: [] },
+    { table: "companies", anon_token_select_policies: [], anon_write_policies: [] },
+    { table: "profiles", anon_token_select_policies: [], anon_write_policies: [] },
+    {
+      table: "quotes",
+      anon_token_select_policies: [{ policy: "Public can view quotes with valid token", why: "token" }],
+      anon_write_policies: [],
+    },
+    { table: "user_roles", anon_token_select_policies: [], anon_write_policies: [] },
+  ],
+};
+
+describe("fonte viva", () => {
+  it("classifica roles do pg_policies como o parser de migration", () => {
+    expect(classifyLiveRoles("{authenticated}")).toBe("authenticated");
+    expect(classifyLiveRoles("{service_role,authenticated}")).toBe("authenticated");
+    expect(classifyLiveRoles("{anon,authenticated}")).toBe("anon");
+    expect(classifyLiveRoles("{public}")).toBe("anon");
+    expect(classifyLiveRoles("{}")).toBe("public");
+  });
+
+  it("gate com estado vivo passa sem exigir declaracao morta", () => {
+    const state = stateFromLive({ relations: LIVE_RELATIONS, policies: LIVE_POLICIES });
+    const result = runGate({ files: [], config: liveConfig, state, strictDeclarations: false });
+    expect(result.violations).toEqual([]);
+    expect(result.ok).toBe(true);
+  });
+
+  it("sem strictDeclarations a declaracao morta vira drift, nao violacao", () => {
+    const state = stateFromLive({ relations: LIVE_RELATIONS, policies: LIVE_POLICIES });
+    const strict = runGate({ files: [], config: liveConfig, state, strictDeclarations: true });
+    expect(strict.ok).toBe(false);
+    expect(strict.violations.join(" ").toLowerCase()).toContain("public can view quotes with valid token");
+
+    const repoState = reduceSchema([
+      {
+        file: "001.sql",
+        sql: `ALTER TABLE public.quotes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public can view quotes with valid token" ON public.quotes FOR SELECT USING (approval_token IS NOT NULL);`,
+      },
+    ]);
+    const drift = compareStates(repoState, state, [{ table: "quotes" }]);
+    expect(drift.join(" ")).toContain("existe nas migrations e nao no banco");
+  });
+
+  it("tabela fantasma (nas migrations, ausente no banco) e violacao", () => {
+    const state = stateFromLive({ relations: LIVE_RELATIONS, policies: LIVE_POLICIES });
+    const result = runGate({
+      files: [],
+      config: { sensitiveTables: [{ table: "company_contacts", anon_token_select_policies: [], anon_write_policies: [] }] },
+      state,
+      strictDeclarations: false,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.violations.join(" ")).toContain("company_contacts");
+  });
+
+  it("policy de escrita alcancavel por anon vinda do banco reprova", () => {
+    const state = stateFromLive({
+      relations: [{ table_name: "orders", rls_on: true }],
+      policies: [
+        { tablename: "orders", policyname: "anon_insert", cmd: "INSERT", roles: "{anon}" },
+        { tablename: "orders", policyname: "orders_select", cmd: "SELECT", roles: "{authenticated}" },
+      ],
+    });
+    const result = runGate({
+      files: [],
+      config: { sensitiveTables: [{ table: "orders", anon_token_select_policies: [], anon_write_policies: [] }] },
+      state,
+      strictDeclarations: false,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.violations.join(" ")).toContain("anon_insert");
   });
 });

@@ -26,6 +26,7 @@ import {
   type MagicUpCopyPack,
   type MagicUpCreativeControls,
   type MagicUpCurationStatus,
+  type MagicUpGenerationResult,
   type MagicUpQualityDiagnosis,
   type MagicUpQualityScore,
   type MagicUpRefinement,
@@ -35,6 +36,9 @@ import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { logger } from '@/lib/logger';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 const toJson = (value: unknown): Json => value as Json;
+const GENERATION_BLOCKED_MESSAGE =
+  'Geração indisponível no momento — verifique limites de uso e tente de novo.';
+const MISSING_PRODUCT_OR_LOGO_MESSAGE = 'Selecione o produto e envie o logo antes de gerar.';
 const toJsonRecord = (value: Json | null | undefined): Record<string, Json> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, Json>)
@@ -97,24 +101,25 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
       const log = createClientLogger('magicUp.score');
       log.info('score_start', { channel: variantBrief.channel });
       try {
-        const { data, error } = await supabase.functions.invoke<MagicUpQualityDiagnosis>(
-          'magic-up-score',
-          {
-            body: {
-              imageUrl,
-              productName: deps.selectedProduct?.name,
-              clientName: deps.selectedClient?.name || deps.activeCampaign?.clientName,
-              campaignBrief: variantBrief,
-              brandKit: deps.brandKit,
-              creativeControls: variantControls,
-              promptText: deps.fullPromptPreview || deps.effectivePrompt,
-              channel: variantBrief.channel,
-              aspectRatio: variantControls.aspectRatio,
-            },
-            headers: log.headers(),
+        // E-4/L1155: sem timeout a tela ficava em "gerando" para sempre quando a
+        // edge de score pendurava, com a imagem já paga e invisível para o vendedor.
+        const { data, error } = await invokeEdge<MagicUpQualityDiagnosis>('magic-up-score', {
+          body: {
+            imageUrl,
+            productName: deps.selectedProduct?.name,
+            clientName: deps.selectedClient?.name || deps.activeCampaign?.clientName,
+            campaignBrief: variantBrief,
+            brandKit: deps.brandKit,
+            creativeControls: variantControls,
+            promptText: deps.fullPromptPreview || deps.effectivePrompt,
+            channel: variantBrief.channel,
+            aspectRatio: variantControls.aspectRatio,
           },
-        );
-        if (error || !data) throw error || new Error('Score indisponível');
+          headers: log.headers(),
+          timeoutMs: 15_000,
+          maxRetries: 1,
+        });
+        if (error || !data) throw new Error(error?.message || 'Score indisponível');
         log.info('score_ok', { total: data.total, source: data.source });
         return { ...data, source: data.source || 'ai' };
       } catch (error) {
@@ -126,11 +131,13 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
   );
 
   const handleGenerate = useCallback(
-    async (batchVariant?: MagicUpBatchVariant) => {
-      if (!canGenerate) return;
+    async (batchVariant?: MagicUpBatchVariant): Promise<MagicUpGenerationResult> => {
+      if (!canGenerate) return { ok: false, error: GENERATION_BLOCKED_MESSAGE };
       const selectedProduct = deps.selectedProduct;
       const logoPreview = deps.logoPreview;
-      if (!selectedProduct || !logoPreview) return;
+      if (!selectedProduct || !logoPreview) {
+        return { ok: false, error: MISSING_PRODUCT_OR_LOGO_MESSAGE };
+      }
 
       setGenerating(true);
       const log = createClientLogger('magicUp.generate', {
@@ -282,12 +289,13 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
           });
           log.info('generate_ok', { qualityScore: diagnosis.total, hasGenId: !!genId });
           toast.success('🎉 Imagem publicitária gerada com sucesso!');
-        } else {
-          throw new Error(data?.error || 'Nenhuma imagem retornada');
+          return { ok: true };
         }
+        throw new Error(data?.error || 'Nenhuma imagem retornada');
       } catch (err: unknown) {
         log.error('generate_failed', { err });
         toast.error('Erro ao gerar imagem', { description: sanitizeError(err) });
+        return { ok: false, error: sanitizeError(err) };
       } finally {
         setGenerating(false);
       }

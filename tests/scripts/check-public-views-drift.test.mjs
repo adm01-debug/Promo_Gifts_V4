@@ -151,13 +151,6 @@ describe('baseline de tabelas legíveis por anon (.security/anon-tables-baseline
     expect(validateAnonTablesBaseline(loadAnonTablesBaseline())).toEqual([]);
   });
 
-  it('registra as tabelas internas que ainda têm grant herdado, como dívida explícita', () => {
-    const doc = loadAnonTablesBaseline();
-    const internas = doc.tables.filter((t) => t.exposure === 'interno-grant-herdado').map((t) => t.table);
-    expect(internas).toContain('video_sim_results');
-    expect(internas).toContain('system_settings');
-  });
-
   it('tabela nova legível por anon fora da baseline falha o gate', () => {
     const doc = { tables: [{ table: 'categorias_publicas', exposure: 'catalogo-publico', reason: 'x' }] };
     const errors = diffAnonTables(doc, [

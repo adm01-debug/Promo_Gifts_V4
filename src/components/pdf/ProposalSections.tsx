@@ -16,6 +16,7 @@ import {
 } from './ProposalStyles';
 import { getTotalsColorTokens } from '@/lib/pdf/totalsColorScheme';
 import { maskCnpj } from '@/utils/masks';
+import { ProposalIssuerLine } from './proposal/ProposalIssuerLine';
 import { getProposalImageUrl } from '@/utils/image-utils';
 import {
   formatPaymentTerms,
@@ -466,7 +467,6 @@ export function TotalsSection({ data }: { data: ProposalTemplateData }) {
             {fmt(data.total)}
           </strong>
         </div>
-
       </div>
     </div>
   );
@@ -492,12 +492,12 @@ export function NotesSection({ data }: { data: ProposalTemplateData }) {
       <div style={{ fontWeight: 700, fontSize: '13px', color: '#333', marginBottom: '8px' }}>
         Informações Relevantes:
       </div>
-      
+
       {methodLabel && <div>- 💳 Forma de Pagamento: {methodLabel}.</div>}
       {termsLabel && <div>- 💵 Prazo de Pagamento: {termsLabel}.</div>}
       {deliveryLabel && <div>- 📦 Prazo de Entrega: {deliveryLabel}.</div>}
       {data.shippingType && <div>- 🚚 Frete: {shippingLabel}.</div>}
-      
+
       {data.validUntil && <div>- 📅 Validade da Proposta: {data.validUntil}.</div>}
     </div>
   );
@@ -598,6 +598,7 @@ export function FooterSection({ data }: { data: ProposalTemplateData }) {
           />
           <div style={{ fontSize: '11px', color: '#666' }}>Executivo de Vendas</div>
         </div>
+        <ProposalIssuerLine data={data} variant="print" />
       </div>
     </div>
   );

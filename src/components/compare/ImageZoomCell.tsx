@@ -4,6 +4,7 @@
 import { useRef, useState } from 'react';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { getProxiedImageUrl } from '@/utils/imageProxy';
+import { cn } from '@/lib/utils';
 
 interface Props {
   src: string;
@@ -12,9 +13,17 @@ interface Props {
   urlOriginal?: string | null;
   className?: string;
   zoomLevel?: number;
+  onClick?: () => void;
 }
 
-export function ImageZoomCell({ src, alt, urlOriginal, className = '', zoomLevel = 2 }: Props) {
+export function ImageZoomCell({
+  src,
+  alt,
+  urlOriginal,
+  className = '',
+  zoomLevel = 2,
+  onClick,
+}: Props) {
   const [show, setShow] = useState(false);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const ref = useRef<HTMLDivElement>(null);
@@ -34,11 +43,12 @@ export function ImageZoomCell({ src, alt, urlOriginal, className = '', zoomLevel
       onMouseEnter={() => setShow(true)}
       onMouseLeave={() => setShow(false)}
       onMouseMove={onMove}
+      onClick={onClick}
     >
       <OptimizedImage
         src={src}
         alt={alt}
-        className="object-contain"
+        className={cn('object-contain', className)}
         containerClassName="h-full w-full"
         urlOriginal={urlOriginal ?? getProxiedImageUrl(src) ?? null}
       />

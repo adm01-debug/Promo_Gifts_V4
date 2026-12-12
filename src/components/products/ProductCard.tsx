@@ -10,7 +10,6 @@ import {
   memo,
   forwardRef,
   useCallback,
-  lazy,
   Suspense,
 } from 'react';
 import { GenderBadge } from './GenderBadge';
@@ -26,18 +25,9 @@ import {
   useExternalVariantStock,
   type ExternalVariantStock,
 } from '@/hooks/products/useExternalVariantStock';
-import type { Product } from '@/types/product-catalog';
 import { toast } from 'sonner';
-// ── Lazy dialog imports — carregados apenas na primeira abertura ──────────────
-const AddToCollectionModal = lazy(() =>
-  import('@/components/collections/AddToCollectionModal').then((m) => ({
-    default: m.AddToCollectionModal,
-  })),
-);
-const ProductQuickView = lazy(() =>
-  import('./ProductQuickView').then((m) => ({ default: m.ProductQuickView })),
-);
 import { ProductCategoryBadges } from './ProductCategoryBadges';
+import type { Product } from '@/types/product-catalog';
 import { useLeafCategory } from '@/hooks/products/useProductLeafCategories';
 import { showUndoToast, showErrorToast } from '@/utils/undoToast';
 import { getSupplierColors } from '@/lib/supplier-colors';
@@ -50,22 +40,8 @@ import {
 import { resolveAllMatchingColors } from '@/utils/color-variant-carousel';
 import { ProductSales90dButton } from './ProductSales90dButton';
 import type { VariantActionMode } from './VariantPickerDialog';
-const VariantPickerDialog = lazy(() =>
-  import('./VariantPickerDialog').then((m) => ({ default: m.VariantPickerDialog })),
-);
-const CartSelectorDialog = lazy(() =>
-  import('@/components/cart/CartSelectorDialog').then((m) => ({ default: m.CartSelectorDialog })),
-);
-const CartCompanyPickerDialog = lazy(() =>
-  import('@/components/cart/CartCompanyPickerDialog').then((m) => ({
-    default: m.CartCompanyPickerDialog,
-  })),
-);
-import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoritesStore, type FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import { useComparisonStore } from '@/stores/useComparisonStore';
-const SharePreviewDialog = lazy(() =>
-  import('./share/SharePreviewDialog').then((m) => ({ default: m.SharePreviewDialog })),
-);
 import { ProductCardImage } from './ProductCardImage';
 import { ProductCardActions } from './ProductCardActions';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
@@ -85,23 +61,15 @@ import { useProductSelectionStore } from '@/stores/useProductSelectionStore';
 import { useSellerCartContext } from '@/contexts/SellerCartContext';
 import { useWordMagic } from '@/hooks/word-magic/useWordMagic';
 import { WordMagicBadge } from '@/components/word-magic/WordMagicBadge';
-
-const priceFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const formatPrice = (price: number) => priceFormatter.format(price);
-
-const STOCK_STATUS_COLOR: Record<string, string> = {
-  'in-stock': 'in-stock',
-  'low-stock': 'low-stock',
-  'out-of-stock': 'out-of-stock',
-};
-const getStockStatusColor = (status: string) => STOCK_STATUS_COLOR[status] ?? 'in-stock';
-
-const STOCK_STATUS_LABEL: Record<string, string> = {
-  'in-stock': 'Em estoque',
-  'low-stock': 'Estoque baixo',
-  'out-of-stock': 'Estoque zerado',
-};
-const getStockStatusLabel = (status: string) => STOCK_STATUS_LABEL[status] ?? 'Em estoque';
+import { formatPrice, getStockStatusColor, getStockStatusLabel } from './product-card-format';
+import {
+  AddToCollectionModal,
+  CartCompanyPickerDialog,
+  CartSelectorDialog,
+  ProductQuickView,
+  SharePreviewDialog,
+  VariantPickerDialog,
+} from './product-card-lazy';
 
 export interface ProductCardProps {
   product: Product;
@@ -112,6 +80,14 @@ export interface ProductCardProps {
   highlightColors?: string[];
   isFavorited?: boolean;
   onToggleFavorite?: (productId: string) => void;
+  /**
+   * FIX B-4 (auditoria 2026-11-28): favoritar com variante (cor/tamanho) pelo card
+   * gravava só no localStorage via useFavoritesStore, mesmo com sessão autenticada.
+   * Quando fornecida, esta callback delega para o fluxo server-synced
+   * (useFavoriteQuickAdd.handleFavoriteClick, já usado pelo botão simples do catálogo).
+   * Sem este prop, mantém o fallback local de sempre (compat com os demais callers).
+   */
+  onFavoriteAdd?: (product: Product, variant?: FavoriteVariantInfo) => void;
   isInCompare?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
   onToggleCompare?: (productId: string) => { added: boolean; isFull: boolean } | void;
@@ -143,6 +119,7 @@ export const ProductCard = memo(
         highlightColors,
         isFavorited = false,
         onToggleFavorite,
+        onFavoriteAdd,
         isInCompare = false,
         onToggleCompare,
         canAddToCompare = true,
@@ -404,7 +381,11 @@ export const ProductCard = memo(
             : undefined;
 
           if (variantPickerMode === 'favorite') {
-            addFavorite(product.id, variantInfo);
+            if (onFavoriteAdd) {
+              onFavoriteAdd(product, variantInfo);
+            } else {
+              addFavorite(product.id, variantInfo);
+            }
             feedback.light();
             toast.success(
               `"${product.name}" favoritado${variant?.color_name ? ` — ${variant.color_name}` : ''}`,
@@ -445,7 +426,7 @@ export const ProductCard = memo(
             setShareDialogOpen(true);
           }
         },
-        [variantPickerMode, product, addFavorite, addToCompare, carts],
+        [variantPickerMode, product, addFavorite, onFavoriteAdd, addToCompare, carts],
       );
 
       const markBusy = () => {
@@ -917,7 +898,13 @@ export const ProductCard = memo(
                       {activeColorName || 'A partir de'}
                     </p>
                     <span className="inline-flex items-center gap-2 font-display text-xs font-black tracking-tight text-foreground sm:text-lg">
-                      {formatPrice(product.price ?? 0)}
+                      {(product.price ?? 0) > 0 ? (
+                        formatPrice(product.price)
+                      ) : (
+                        <span className="text-xs font-medium text-muted-foreground">
+                          Preço a consultar
+                        </span>
+                      )}
                       <PriceFreshnessBadge
                         priceUpdatedAt={product.priceUpdatedAt}
                         thresholdDays={product.priceFreshnessThresholdDays}

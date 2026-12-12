@@ -10,17 +10,24 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { z } from "npm:zod@3.23.8";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
+import { renderNotificationTemplate } from "./template.ts";
 
 const NotificationSchema = z.object({
   user_id: z.string().uuid(),
-  title: z.string().min(1).max(500),
-  message: z.string().min(1).max(5000),
+  // title/message prontos OU template_code (+ variables) renderizado de notification_templates.
+  title: z.string().min(1).max(500).optional(),
+  message: z.string().min(1).max(5000).optional(),
+  template_code: z.string().min(1).max(100).optional(),
+  variables: z.record(z.union([z.string().max(1000), z.number(), z.boolean()])).optional(),
   type: z.string().max(50).optional().default('info'),
   category: z.string().max(50).optional().default('system'),
   action_url: z.string().max(2000).optional().nullable(),
   metadata: z.record(z.unknown()).optional().nullable(),
   // P08: chave determinística para deduplicação em retry
   idempotency_key: z.string().max(128).optional().nullable(),
+}).refine((v) => v.template_code || (v.title && v.message), {
+  message: 'Informe template_code ou title + message',
+  path: ['template_code'],
 });
 
 function jsonRes(corsHeaders: Record<string, string>, body: unknown, status = 200) {
@@ -61,6 +68,28 @@ Deno.serve(async (req) => {
 
     const payload = parsed.data;
 
+    // Template: busca ativo via service_role e renderiza; title/message explícitos têm precedência.
+    let title = payload.title;
+    let message = payload.message;
+    if (payload.template_code) {
+      const { data: tpl, error: tplError } = await supabase
+        .from('notification_templates')
+        .select('subject, body_template')
+        .eq('code', payload.template_code)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (tplError) throw tplError;
+      if (!tpl) {
+        return jsonRes(corsHeaders, { error: 'template_not_found', template_code: payload.template_code }, 400);
+      }
+      const rendered = renderNotificationTemplate(tpl, payload.variables ?? {});
+      if (!rendered.ok) {
+        return jsonRes(corsHeaders, { error: 'missing_variables', missing: rendered.missing }, 400);
+      }
+      title = title ?? rendered.title;
+      message = message ?? rendered.message;
+    }
+
     // BUG-NOTIF-003 FIX: Passa p_user_id explicitamente à RPC is_dnd_active.
     // Sem isso, a RPC dependia de auth.uid() que é NULL ao usar service_role_key,
     // fazendo o DND nunca funcionar corretamente (always returning null/false).
@@ -81,8 +110,8 @@ Deno.serve(async (req) => {
     // P08: upsert com idempotency_key — ON CONFLICT DO NOTHING quando key presente
     const row = {
       user_id: payload.user_id,
-      title: payload.title,
-      message: payload.message,
+      title,
+      message,
       type: payload.type,
       category: payload.category,
       action_url: payload.action_url || null,

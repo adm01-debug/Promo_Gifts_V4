@@ -15,6 +15,7 @@ export const initialState: SimulatorWizardState = {
   engravingSpecs: { colors: 1, width: 5, height: 5 },
   comparisonResults: [],
   selectedComparison: null,
+  clientCompanyId: null,
   isCalculating: false,
   error: null,
 };
@@ -26,6 +27,9 @@ export function wizardReducer(
   switch (action.type) {
     case 'SET_STEP':
       return { ...state, currentStep: action.payload };
+
+    case 'SET_CLIENT_COMPANY':
+      return { ...state, clientCompanyId: action.payload };
 
     case 'SELECT_PRODUCT':
       return {
