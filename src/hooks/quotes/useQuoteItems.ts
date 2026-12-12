@@ -96,7 +96,6 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
                 : null,
             product_category_id: product.categoryId ?? null,
             product_category_name: product.categoryName ?? null,
-            min_quantity: minQty > 1 ? minQty : null,
             personalizations: [],
           },
         ];
