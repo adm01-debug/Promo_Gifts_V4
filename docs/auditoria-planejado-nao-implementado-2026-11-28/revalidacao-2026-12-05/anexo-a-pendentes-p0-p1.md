@@ -332,12 +332,12 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 
 ## mockup-magicup-ia (`dominios/mockup-magicup-ia.md`)
 
-- **P1 · linha 1 · nao_iniciado · codigo** — Compartilhamento do mockup usa URL pública em vez de PDF com link assinado de 7 dias. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+- **P1 · linha 1 · implementado · codigo** — Compartilhamento do mockup nunca usa URL pública: o link é assinado de novo no ato de compartilhar/baixar. Feito: o link compartilhado é reemitido como URL assinada antes de copiar, enviar no WhatsApp e baixar PNG (`freshShareUrl` -> `resolveMockupAssetUrl`) — `src/components/mockup/ShareMenu.tsx:36-37`, usado em `:41`, `:51` e `:72`.
 - **P1 · linha 10 · implementado · codigo** — Botão WhatsApp do Magic Up não envia imagem. Feito: `ShareMenu.tsx:107` emite a URL assinada antes de abrir o WhatsApp (`freshShareUrl`), entao o link da imagem vai na mensagem.
 - **P1 · linha 11 · parcial · dono** — Geração de mockup com área real sem execução/teste autorizado. Falta: Ninguém rodou a geração real de mockup em ambiente autorizado; os testes e2e só checam login.
 - **P1 · linha 12 · parcial · decisao** — Magic Up: defeitos E-4/E-8/F-18 e 6 decisões de negócio. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 - **P1 · linha 13 · parcial · codigo** — Mídia XBZ: worker de galeria (17.709 imagens). Falta: O importador de imagens XBZ é só um esqueleto ('not_implemented') e a tabela que ele lê não existe no banco; as 17.709 imagens não são processadas.
-- **P1 · linha 14 · parcial · codigo** — Mockup ainda usa URL pública (getPublicUrl). Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+- **P1 · linha 14 · implementado · codigo** — Mockup lê asset por URL assinada, não pública. Feito: a leitura assina o caminho do bucket (`createSignedUrl`) em vez de montar URL pública — `src/hooks/mockup/useClientMockups.ts:82` e `src/hooks/mockup/mockupSignedUrls.ts:22`.
 - **P1 · linha 15 · implementado · codigo** — Mockup salva product_id nulo no retry. Feito: quando o `product_id` viola a FK o salvamento repete com `null` e avisa o vendedor com `toast.warning('Mockup salvo sem vínculo com o produto')` — `src/hooks/mockup/mockupGenerationService.ts:266-284`.
 - **P1 · linha 16 · parcial · dono** — R22 #24/#25 aplicar 3 migrations prontas. Falta: A parte de mockup foi resolvida por outra migration, mas as duas de produtos (20260928212000 e 20260928213000) seguem esperando o disparo do workflow pelo dono.
 - **P1 · linha 17 · implementado_errado · decisao** — Workflows de IA (/admin/workflows) sem persistência nem execução. Falta: A tela de workflows existe no menu de dev mas não salva nem executa nada; o dono precisa decidir entre implementar ou retirar.
@@ -351,7 +351,7 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 - **P1 · linha 8 · nao_iniciado · dono** — Não existe staging real para provar mockup/IA ponta a ponta. Falta: Não há ambiente de teste nem conta de teste para provar a geração e o custo de IA antes da produção; depende do dono liberar.
 - **P1 · linha 9 · implementado · codigo** — Assistente de IA do mockup (Matheus) não ligado à edge. Feito: `AIMockupAssistant.tsx:115` chama a edge `mockup-assistant` via `invokeEdge`; `AIMockupAssistant.test.tsx` guarda o contrato.
 
-> Estado do bloco em 2026-12-13 (`main` a5329054bb): 4 linhas reclassificadas como `implementado` (2, 3, 4 e 15) com arquivo e linha na evidência. As linhas 1, 5, 6, 7, 13, 14 e 18 seguem `nao_iniciado`/`parcial` porque dependem de bucket privado, cancelamento de geração paga e área real de impressão (migration/regra 8).
+> Estado do bloco em 2026-12-13 (`main` d4d598af): 6 linhas reclassificadas como `implementado` (1, 2, 3, 4, 14 e 15) com arquivo e linha na evidência. As linhas 5, 6, 7, 13 e 18 seguem `nao_iniciado`/`parcial` porque dependem de bucket privado, cancelamento de geração paga e área real de impressão (migration/regra 8).
 
 ## notificacoes-comunicacao (`dominios/notificacoes-comunicacao.md`)
 
