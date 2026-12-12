@@ -360,6 +360,13 @@ export const adminGroup: NavGroup = {
     // mergeadas (#4756, #4758, #4759, #4761, #4497): a pagina existia e nao
     // havia como chegar nela.
     {
+      icon: Gauge,
+      label: 'Cobertura por rota',
+      href: '/ferramentas/cobertura',
+      devOnly: true,
+      tooltip: 'Importe o relatório de cobertura do CI e veja quais módulos estão abaixo do limiar.',
+    },
+    {
       icon: TrendingUp,
       label: 'SEO do catálogo',
       href: '/admin/seo-catalogo',
