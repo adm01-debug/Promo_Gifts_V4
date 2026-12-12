@@ -33,6 +33,7 @@ import {
   SlidersHorizontal,
   ClipboardCheck,
   Boxes,
+  Briefcase,
   PackageX,
   ImagePlus,
   BarChart3,
@@ -292,6 +293,13 @@ const navGroups: NavGroup[] = [
         badgeKey: 'pending-discount-approvals',
         adminOnly: true,
         tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
+      },
+      {
+        icon: Briefcase,
+        label: 'Colaboradores',
+        href: '/admin/colaboradores',
+        adminOnly: true,
+        tooltip: 'Veja quem trabalha na Promo Brindes, em qual cargo e quem é o gestor.',
       },
       {
         icon: UserCheck,
