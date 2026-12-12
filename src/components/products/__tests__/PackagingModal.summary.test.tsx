@@ -1,23 +1,38 @@
+/**
+ * Contrato do PackagingModal: ele e a unica porta das duas secoes de embalagem,
+ * e a consulta so acontece com o modal aberto.
+ *
+ * Este arquivo cobria o componente `PackagingSummarySections` (hook unico
+ * `useProductPackagingSummary`). O modal passou a montar `IncludedPackagingsSection`
+ * + `CompatiblePackagingsList` (PackagingModal.tsx:196,198), cada um com o seu
+ * proprio hook, e o teste ficou para tras: mockava um hook que o modal nao chama
+ * mais e procurava textos que ele nao renderiza mais.
+ *
+ * O conteudo das secoes (selos, folga, ajuste, preco oculto para vendedor, vazio,
+ * carregando, erro com nova tentativa) ja tem cobertura dedicada em
+ * `IncludedPackagingsSection.test.tsx` e `CompatiblePackagingsList.test.tsx`.
+ * Aqui fica o que so o modal decide: quais secoes monta, com que productId e
+ * com `enabled` seguindo `isOpen`.
+ */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const mocks = vi.hoisted(() => ({
-  query: {
-    data: undefined as unknown,
-    isLoading: false,
-    isError: false,
-    refetch: vi.fn(),
-  },
-  enabledArgs: [] as boolean[],
+  included: [] as { productId: string; enabled: boolean }[],
+  compatible: [] as { productId: string; enabled: boolean }[],
 }));
 
-vi.mock('@/hooks/products/useProductPackagingSummary', () => ({
-  useProductPackagingSummary: (_id: string, enabled: boolean) => {
-    mocks.enabledArgs.push(enabled);
-    return mocks.query;
+vi.mock('@/components/products/IncludedPackagingsSection', () => ({
+  IncludedPackagingsSection: (props: { productId: string; enabled: boolean }) => {
+    mocks.included.push(props);
+    return createElement('div', { 'data-testid': 'embalagem-inclusa-secao' });
+  },
+}));
+vi.mock('@/components/products/CompatiblePackagingsList', () => ({
+  CompatiblePackagingsList: (props: { productId: string; enabled: boolean }) => {
+    mocks.compatible.push(props);
+    return createElement('div', { 'data-testid': 'embalagens-compativeis' });
   },
 }));
 
@@ -36,114 +51,43 @@ const BASE = {
   boxVolumeCm3: null,
 };
 
-const RESUMO = {
-  included: [
-    {
-      id: 'i1',
-      name: 'Estojo metálico',
-      material: 'Metal',
-      color: 'Preto',
-      can_customize: true,
-      can_disable: true,
-      has_cradle: true,
-      dims_internal: { h: 2, w: 3, l: 15 },
-      areas_count: 2,
-      techniques: ['Laser'],
-    },
-  ],
-  compatible: [
-    {
-      packaging_id: 'k1',
-      sku: 'CX1',
-      name: 'Caixa kraft',
-      fit_rating: 'good',
-      gap_min_mm: 4,
-      recommended: true,
-      same_supplier: true,
-      supplier: 'Asia',
-      price: 2.5,
-    },
-    {
-      packaging_id: 'k2',
-      sku: 'CX2',
-      name: 'Caixa sem preço',
-      fit_rating: 'tight',
-      gap_min_mm: 1,
-      recommended: false,
-      same_supplier: false,
-      supplier: null,
-      price: null,
-    },
-  ],
-  has_packaging: true,
-  has_options: true,
-};
-
 function renderModal(props: Record<string, unknown> = {}) {
-  // O modal monta CompatiblePackagingsList, que usa react-query de verdade.
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    createElement(
-      QueryClientProvider,
-      { client },
-      createElement(PackagingModal, { ...BASE, productId: 'p1', ...props }),
-    ),
-  );
+  return render(createElement(PackagingModal, { ...BASE, productId: 'p1', ...props }));
 }
 
 beforeEach(() => {
-  mocks.query = { data: undefined, isLoading: false, isError: false, refetch: vi.fn() };
-  mocks.enabledArgs = [];
+  mocks.included = [];
+  mocks.compatible = [];
 });
 
-describe('PackagingModal — resumo de embalagens', () => {
-  it('mostra a embalagem inclusa e as compatíveis, escondendo preço nulo', () => {
-    mocks.query.data = RESUMO;
+describe('PackagingModal — secoes de embalagem', () => {
+  it('monta as duas secoes com o productId do produto aberto', () => {
     renderModal();
-    expect(screen.getByText('Embalagem inclusa')).toBeInTheDocument();
-    expect(screen.getByText('personalizável')).toBeInTheDocument();
-    expect(screen.getByText('removível')).toBeInTheDocument();
-    expect(screen.getByText('berço interno')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Interno 2 × 3 × 15 cm · 2 áreas de gravação · 1 técnica/),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Embalagens compatíveis')).toBeInTheDocument();
-    expect(screen.getAllByTestId('packaging-compatible')[0].children).toHaveLength(2);
-    expect(screen.getByText('recomendada')).toBeInTheDocument();
-    expect(screen.getByText('Encaixe bom')).toBeInTheDocument();
-    expect(screen.getByText('Encaixe justo')).toBeInTheDocument();
-    expect(screen.getByText(/R\$\s*2,50/)).toBeInTheDocument();
-    expect(screen.getAllByText(/\/un/)).toHaveLength(1);
-    expect(screen.getByText(/folga 4 mm/)).toBeInTheDocument();
+    expect(screen.getByTestId('embalagem-inclusa-secao')).toBeInTheDocument();
+    expect(screen.getByTestId('embalagens-compativeis')).toBeInTheDocument();
+    expect(mocks.included.map((p) => p.productId)).toContain('p1');
+    expect(mocks.compatible.map((p) => p.productId)).toContain('p1');
   });
 
-  it('mostra vazio quando não há embalagem inclusa nem opção', () => {
-    mocks.query.data = { included: [], compatible: [], has_packaging: false, has_options: false };
-    renderModal();
-    expect(screen.getByText('Sem embalagem cadastrada.')).toBeInTheDocument();
-  });
-
-  it('mostra erro com nova tentativa', async () => {
-    mocks.query.isError = true;
-    const user = userEvent.setup();
-    renderModal();
-    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
-    expect(mocks.query.refetch).toHaveBeenCalled();
-  });
-
-  it('mostra esqueleto enquanto carrega e só consulta com o modal aberto', () => {
-    mocks.query.isLoading = true;
+  it('so consulta com o modal aberto', () => {
     renderModal({ isOpen: false });
-    expect(mocks.enabledArgs.every((e) => !e)).toBe(true);
-    mocks.enabledArgs = [];
+    expect(mocks.included.every((p) => !p.enabled)).toBe(true);
+    expect(mocks.compatible.every((p) => !p.enabled)).toBe(true);
+
+    mocks.included = [];
+    mocks.compatible = [];
     renderModal({ isOpen: true });
-    expect(screen.getByTestId('packaging-summary-loading')).toBeInTheDocument();
-    expect(mocks.enabledArgs.every((e) => e)).toBe(true);
+    expect(mocks.included.length).toBeGreaterThan(0);
+    expect(mocks.compatible.length).toBeGreaterThan(0);
+    expect(mocks.included.every((p) => p.enabled)).toBe(true);
+    expect(mocks.compatible.every((p) => p.enabled)).toBe(true);
   });
 
-  it('sem productId o modal não renderiza o resumo', () => {
-    mocks.query.data = RESUMO;
+  it('sem productId o modal nao monta secao nenhuma', () => {
     renderModal({ productId: undefined });
-    expect(screen.queryByTestId('packaging-summary')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('embalagem-inclusa-secao')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('embalagens-compativeis')).not.toBeInTheDocument();
+    expect(mocks.included).toHaveLength(0);
+    expect(mocks.compatible).toHaveLength(0);
   });
 });
