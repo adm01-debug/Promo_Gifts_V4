@@ -1,3 +1,6 @@
+-- Renumerada de 20261208120000 para 20261222120000 em 2026-12-12: a versao 20261208120000 ja pertence a outra
+-- migration (colisao de nome que reprovava scripts/check-migration-filename-contract.mjs).
+-- Conteudo inalterado, fora este cabecalho e o proprio carimbo de versao.
 -- Corrige a limpeza de logs de webhook do Connections Hub.
 --
 -- Causa: public.cleanup_webhook_logs() (criada em
