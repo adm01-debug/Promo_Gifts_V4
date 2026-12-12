@@ -116,7 +116,7 @@ export function useSeoAuditSnapshot(limit = SEO_AUDIT_LIMIT): UseSeoAuditSnapsho
 
       if (rowsResponse.error) throw new Error(rowsResponse.error.message);
 
-      const rows = (rowsResponse.data ?? []) as SeoAuditRow[];
+      const rows: SeoAuditRow[] = rowsResponse.data ?? [];
 
       return {
         rows,

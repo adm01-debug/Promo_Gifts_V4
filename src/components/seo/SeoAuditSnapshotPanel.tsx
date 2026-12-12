@@ -61,12 +61,14 @@ export interface TituloDaLinha {
 }
 
 export function tituloDaLinha(row: SeoAuditRow): TituloDaLinha {
-  const snapshot =
-    typeof row.meta_snapshot === 'object' && row.meta_snapshot !== null
-      ? (row.meta_snapshot as Record<string, unknown>)
-      : {};
-  const metaTitle = typeof snapshot.meta_title === 'string' ? snapshot.meta_title : null;
-  const slug = typeof snapshot.slug === 'string' ? snapshot.slug : null;
+  const snapshot = row.meta_snapshot;
+  const campo = (nome: string): string | null => {
+    if (typeof snapshot !== 'object' || snapshot === null || Array.isArray(snapshot)) return null;
+    const valor = Object.entries(snapshot).find(([chave]) => chave === nome)?.[1];
+    return typeof valor === 'string' ? valor : null;
+  };
+  const metaTitle = campo('meta_title');
+  const slug = campo('slug');
 
   return { titulo: metaTitle ?? slug ?? row.entity_id, slug };
 }
