@@ -16,9 +16,10 @@ describe('maskCnpj', () => {
     expect(maskCnpj('1122233300011')).toBe('11.222.333/0001-1');
   });
 
-  it('strips non-digit characters', () => {
+  it('strips punctuation, mantendo letras (IN RFB 2229)', () => {
     expect(maskCnpj('11.222.333/0001-81')).toBe('11.222.333/0001-81');
-    expect(maskCnpj('ab11cd222ef')).toBe('11.222');
+    // Letras entram no CNPJ alfanumerico; so a pontuacao e descartada.
+    expect(maskCnpj('ab11cd222ef')).toBe('AB.11C.D22/2EF');
   });
 
   it('truncates to 14 digits', () => {

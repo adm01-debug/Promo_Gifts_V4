@@ -7,7 +7,8 @@
  */
 import { dbInvoke, dbInvokeDelete } from '@/lib/db/postgrest';
 import { untypedFrom } from '@/lib/supabase-untyped';
-import type { KitComponent, PrintArea } from './types';
+import { supabase } from '@/integrations/supabase/client';
+import type { ComponentFormData, KitComponent, PrintArea } from './types';
 
 export async function fetchKitComponents(productId: string): Promise<KitComponent[]> {
   const { records } = await dbInvoke<KitComponent>({
@@ -20,9 +21,98 @@ export async function fetchKitComponents(productId: string): Promise<KitComponen
   return records;
 }
 
-export async function createComponent(payload: Record<string, unknown>): Promise<void> {
-  const { error } = await untypedFrom('product_kit_components').insert(payload);
+/** Cria o componente e devolve o id (necessario para enriquecer logo em seguida). */
+export async function createComponent(payload: Record<string, unknown>): Promise<string | null> {
+  const { data, error } = await untypedFrom<{ id: string }>('product_kit_components')
+    .insert(payload)
+    .select('id')
+    .single();
   if (error) throw new Error(error.message || 'Erro ao criar componente');
+  return data?.id ?? null;
+}
+
+type EnrichMeasures = Pick<
+  ComponentFormData,
+  | 'diameter_mm'
+  | 'height_mm'
+  | 'length_mm'
+  | 'pkg_ext_height_mm'
+  | 'pkg_ext_length_mm'
+  | 'pkg_ext_width_mm'
+  | 'pkg_int_height_mm'
+  | 'pkg_int_length_mm'
+  | 'pkg_int_width_mm'
+  | 'pkg_material'
+  | 'weight_g'
+  | 'width_mm'
+>;
+
+const ENRICH_NUMERIC_KEYS = [
+  'length_mm',
+  'width_mm',
+  'height_mm',
+  'diameter_mm',
+  'weight_g',
+  'pkg_ext_length_mm',
+  'pkg_ext_width_mm',
+  'pkg_ext_height_mm',
+  'pkg_int_length_mm',
+  'pkg_int_width_mm',
+  'pkg_int_height_mm',
+] as const;
+
+/** A RPC espera inteiros (mm e g); valor nulo, negativo ou nao finito nao e enviado. */
+function toPositiveInt(value: number | null): number | undefined {
+  if (value === null || !Number.isFinite(value) || value <= 0) return undefined;
+  return Math.round(value);
+}
+
+/** So chama a esteira quando ha ao menos uma medida preenchida. */
+export function hasEnrichableMeasures(form: EnrichMeasures): boolean {
+  return ENRICH_NUMERIC_KEYS.some((k) => toPositiveInt(form[k]) !== undefined);
+}
+
+export interface EnrichKitComponentResult {
+  ok: boolean;
+  enrichmentStatus: string | null;
+  error: string | null;
+}
+
+/**
+ * Grava medidas/peso/embalagem pelo fluxo bronze -> prata -> ouro (rpc_enrich_kit_component) e
+ * devolve o enrichment_status (missing | partial | complete). Admin ou acima (guarda no banco).
+ */
+export async function enrichKitComponent(
+  componentId: string,
+  form: EnrichMeasures,
+): Promise<EnrichKitComponentResult> {
+  const { data, error } = await supabase.rpc('rpc_enrich_kit_component', {
+    p_kit_component_id: componentId,
+    p_source: 'manual_admin',
+    p_length_mm: toPositiveInt(form.length_mm),
+    p_width_mm: toPositiveInt(form.width_mm),
+    p_height_mm: toPositiveInt(form.height_mm),
+    p_diameter_mm: toPositiveInt(form.diameter_mm),
+    p_weight_g: toPositiveInt(form.weight_g),
+    p_pkg_ext_length_mm: toPositiveInt(form.pkg_ext_length_mm),
+    p_pkg_ext_width_mm: toPositiveInt(form.pkg_ext_width_mm),
+    p_pkg_ext_height_mm: toPositiveInt(form.pkg_ext_height_mm),
+    p_pkg_int_length_mm: toPositiveInt(form.pkg_int_length_mm),
+    p_pkg_int_width_mm: toPositiveInt(form.pkg_int_width_mm),
+    p_pkg_int_height_mm: toPositiveInt(form.pkg_int_height_mm),
+    p_pkg_material: form.pkg_material.trim() || undefined,
+  });
+  if (error) throw new Error(error.message || 'Erro ao enriquecer componente');
+  const r = data !== null && typeof data === 'object' && !Array.isArray(data) ? data : null;
+  if (r?.ok !== true) {
+    const msg = typeof r?.error === 'string' ? r.error : 'resposta_invalida';
+    return { ok: false, enrichmentStatus: null, error: msg };
+  }
+  return {
+    ok: true,
+    enrichmentStatus: typeof r.enrichment_status === 'string' ? r.enrichment_status : null,
+    error: null,
+  };
 }
 
 export async function updateComponent(id: string, payload: Record<string, unknown>): Promise<void> {

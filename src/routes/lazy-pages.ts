@@ -43,9 +43,14 @@ export const FavoritesPage = lazyWithRetry(() => import('@/pages/products/Favori
 export const SellerCartsPage = lazyWithRetry(() => import('@/pages/products/SellerCartsPage'));
 export const CartsListPage = lazyWithRetry(() => import('@/pages/products/CartsListPage'));
 export const ComparePage = lazyWithRetry(() => import('@/pages/products/ComparePage'));
-export const CollectionsPage = lazyWithRetry(() => import('@/pages/collections/CollectionsPage'));
+export const CollectionsPage = lazyWithRetry(
+  () => import('@/pages/collections/CollectionsHubPage'),
+);
 export const CollectionDetailPage = lazyWithRetry(
   () => import('@/pages/collections/CollectionDetailPage'),
+);
+export const B2bCollectionDetailPage = lazyWithRetry(
+  () => import('@/pages/collections/B2bCollectionDetailPage'),
 );
 
 // ─────────────────────────────────────────────────────────────────
@@ -58,8 +63,10 @@ export const QuotesDashboardPage = lazyWithRetry(
 );
 export const QuoteBuilderPage = lazyWithRetry(() => import('@/pages/quotes/QuoteBuilderPage'));
 export const QuoteViewPage = lazyWithRetry(() => import('@/pages/quotes/QuoteViewPage'));
+export const OrderViewPage = lazyWithRetry(() => import('@/pages/orders/OrderViewPage'));
 export const QuotesKanbanPage = lazyWithRetry(() => import('@/pages/quotes/QuotesKanbanPage'));
 export const QuoteTemplatesPage = lazyWithRetry(() => import('@/pages/quotes/QuoteTemplatesPage'));
+export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUpsPage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Admin (supervisor + dev)
@@ -72,6 +79,13 @@ export const DiscountRequestDetailPage = lazyWithRetry(
 export const AdminProdutosSemFotoPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProdutosSemFotoPage'),
 );
+export const AdminTagsAutomaticasPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminTagsAutomaticasPage'),
+);
+export const AdminGruposSimilaresPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminGruposSimilaresPage'),
+);
+export const AdminFaqsPage = lazyWithRetry(() => import('@/pages/admin/AdminFaqsPage'));
 export const AdminPromoverUsuarioPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPromoverUsuarioPage'),
 );
@@ -88,6 +102,9 @@ export const AdminProductFormPage = lazyWithRetry(
   () => import('@/pages/admin/AdminProductFormPage'),
 );
 export const AdminTelemetriaPage = lazyWithRetry(() => import('@/pages/admin/AdminTelemetriaPage'));
+export const AdminUsoCatalogoPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminUsoCatalogoPage'),
+);
 export const EmaHealthPage = lazyWithRetry(() => import('@/pages/admin/EmaHealthPage'));
 export const AdminV4CallbacksPage = lazyWithRetry(
   () => import('@/pages/admin/AdminV4CallbacksPage'),
@@ -99,9 +116,7 @@ export const AdminClientPerformancePage = lazyWithRetry(
 export const AdminCrmSellerLinksPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCrmSellerLinksPage'),
 );
-export const AdminColaboradoresPage = lazyWithRetry(
-  () => import('@/pages/admin/AdminColaboradoresPage'),
-);
+export const AdminCurvaAbcPage = lazyWithRetry(() => import('@/pages/admin/AdminCurvaAbcPage'));
 export const AdminDesignTokensPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDesignTokensPage'),
 );
@@ -111,13 +126,23 @@ export const AdminLoginAttemptsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminLoginAttemptsPage'),
 );
 export const AdminSessionsPage = lazyWithRetry(() => import('@/pages/admin/AdminSessionsPage'));
+export const AdminDiagnosticosPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminDiagnosticosPage'),
+);
+export const AdminDadosBackendPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminDadosBackendPage'),
+);
 export const AdminExternalDbPage = lazyWithRetry(() => import('@/pages/admin/AdminExternalDbPage'));
 export const AdminVideoVariantsPage = lazyWithRetry(
   () => import('@/pages/admin/AdminVideoVariantsPage'),
 );
 export const AdminAiUsagePage = lazyWithRetry(() => import('@/pages/admin/AdminAiUsagePage'));
-export const AdminEmbalagensPage = lazyWithRetry(
-  () => import('@/pages/admin/AdminEmbalagensPage'),
+export const AdminEmbalagensPage = lazyWithRetry(() => import('@/pages/admin/AdminEmbalagensPage'));
+export const AdminEmbalagensFerramentasPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminEmbalagensFerramentasPage'),
+);
+export const AdminDatasComemorativasPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminDatasComemorativasPage'),
 );
 export const KitTemplatesAdminPage = lazyWithRetry(
   () => import('@/pages/admin/KitTemplatesAdminPage'),
@@ -155,6 +180,9 @@ export const AdminRbacRoutesPage = lazyWithRetry(() => import('@/pages/admin/Adm
 export const SellerDiscountLimitsAdminPage = lazyWithRetry(
   () => import('@/pages/admin/SellerDiscountLimitsAdminPage'),
 );
+export const DiscountApprovalsPage = lazyWithRetry(
+  () => import('@/pages/admin/DiscountApprovalsPage'),
+);
 export const RlsDenialsAdminPage = lazyWithRetry(() => import('@/pages/admin/RlsDenialsAdminPage'));
 export const OwnershipAuditAdminPage = lazyWithRetry(
   () => import('@/pages/admin/OwnershipAuditAdminPage'),
@@ -163,6 +191,7 @@ export const StorageTestPage = lazyWithRetry(() => import('@/pages/admin/Storage
 export const AdminCloudflareImagesPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCloudflareImagesPage'),
 );
+export const AdminSaudeBancoPage = lazyWithRetry(() => import('@/pages/admin/AdminSaudeBancoPage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Tools
@@ -207,11 +236,14 @@ export const MagazineEditorPage = lazyWithRetry(
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
 export const QuoteApprovalPage = lazyWithRetry(
-  () => import('@/pages/quotes/QuoteApprovalPage'),
-  'QuoteApprovalPage',
+  () => import('@/pages/public/QuoteApprovalPage'),
 );
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
+);
+// N02 — portal público de aprovação de orçamento (sem login).
+export const PublicQuoteApprovalPage = lazyWithRetry(
+  () => import('@/pages/quotes/PublicQuoteApprovalPage'),
 );
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
@@ -252,3 +284,45 @@ export const RolePermissionsPage = lazyWithRetry(() => import('@/pages/admin/Rol
 export const QAPage = lazyWithRetry(() => import('@/pages/QAPage'));
 export const SidebarQAPage = lazyWithRetry(() => import('@/pages/SidebarQAPage'));
 export const AuditSuitePage = lazyWithRetry(() => import('@/components/audit/AuditReport'));
+
+export const CommemorativeCalendarPage = lazyWithRetry(
+  () => import('@/pages/CommemorativeCalendarPage'),
+);
+
+// ─────────────────────────────────────────────────────────────────
+// Admin (supervisor + dev)
+// ─────────────────────────────────────────────────────────────────
+
+export const AdminAlertasPage = lazyWithRetry(() => import('@/pages/admin/AdminAlertasPage'));
+
+export const AdminExperienciaUsuarioPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminExperienciaUsuarioPage'),
+);
+
+export const AdminSeoCatalogoPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminSeoCatalogoPage'),
+);
+
+export const RupturePurchasePlanPage = lazyWithRetry(
+  () => import('@/pages/admin/RupturePurchasePlanPage'),
+);
+
+export const AdminNovidadesPipelinePage = lazyWithRetry(
+  () => import('@/pages/admin/AdminNovidadesPipelinePage'),
+);
+
+export const AdminSaudeFiscalPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminSaudeFiscalPage'),
+);
+
+export const AdminPromessasFornecedorPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminPromessasFornecedorPage'),
+);
+
+export const AdminFilaImagensAsiaPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
+);
+
+export const AdminCategoriaRevisarPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminCategoriaRevisarPage'),
+);

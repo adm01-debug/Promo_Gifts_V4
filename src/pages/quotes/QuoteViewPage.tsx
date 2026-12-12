@@ -49,11 +49,9 @@ import {
   useQuotes,
 } from '@/hooks/quotes';
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
-
+import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
-
 import { QuoteVersionHistory } from '@/components/quotes/QuoteVersionHistory';
-
 import { QuoteClientInfo } from '@/components/quotes/QuoteClientInfo';
 import { QuoteItemsTable } from '@/components/quotes/QuoteItemsTable';
 import { QuoteTotalsSummary } from '@/components/quotes/QuoteTotalsSummary';
@@ -176,7 +174,6 @@ export default function QuoteViewPage() {
         noIndex
       />
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-2.5 px-3 py-2.5 pb-24 sm:space-y-3 sm:px-4 sm:py-3 md:pb-5 lg:px-6 xl:px-8 print:max-w-none print:px-0 print:py-0">
-        {/* Status Timeline (topo da página, sem moldura) */}
         <div className="w-full print:hidden">
           <QuoteStatusTimeline
             status={quote.status}
@@ -185,9 +182,10 @@ export default function QuoteViewPage() {
             clientResponseAt={quote.client_response_at}
             isSyncing={isSyncing}
           />
+          {/* Avisa expiração/expira em N dias (RN-05) */}
+          <QuoteValidityBanner validUntil={quote.valid_until ?? undefined} status={quote.status} />
         </div>
 
-        {/* Header */}
         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center print:hidden">
           <div className="flex items-center gap-2.5">
             <Button
@@ -440,6 +438,9 @@ export default function QuoteViewPage() {
               clientEmail={quote.client_email}
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
+              quoteId={quote.id}
+              quoteNumber={quote.quote_number}
+              quoteStatus={quote.status}
             />
             <Separator />
             <QuoteItemsTable items={displayItems as never} />

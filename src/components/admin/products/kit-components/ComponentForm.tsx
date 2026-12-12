@@ -1,12 +1,30 @@
-﻿import { useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { Save, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { kitCategoryLabel, useKitComponentTypes } from '@/hooks/admin/useKitComponentTypes';
 import { toast } from 'sonner';
 import type { ComponentFormData } from './types';
+
+const NO_TYPE = '__none__';
+
+/** Campo numerico opcional (mm/g) do formulario: vazio vira null. */
+function numberOrNull(raw: string): number | null {
+  return raw ? parseFloat(raw) : null;
+}
 
 interface Props {
   initial: ComponentFormData;
@@ -17,9 +35,42 @@ interface Props {
 
 export function ComponentForm({ initial, onSave, onCancel, isSaving }: Props) {
   const [form, setForm] = useState<ComponentFormData>(initial);
+  const types = useKitComponentTypes();
+  const typesData = types.data;
+
+  const typeGroups = useMemo(() => {
+    const groups = new Map<string, NonNullable<typeof typesData>>();
+    for (const t of typesData ?? []) {
+      const label = kitCategoryLabel(t.category);
+      groups.set(label, [...(groups.get(label) ?? []), t]);
+    }
+    return Array.from(groups.entries());
+  }, [typesData]);
+  const knownTypes = typesData ?? [];
+  const typeIsUnknown =
+    form.component_type_code !== '' &&
+    types.isSuccess &&
+    !knownTypes.some((t) => t.code === form.component_type_code);
 
   const set = <K extends keyof ComponentFormData>(field: K, value: ComponentFormData[K]) =>
     setForm((prev) => ({ ...prev, [field]: value }));
+
+  // Ao escolher o tipo, medidas e peso tipicos entram so onde o campo esta vazio.
+  const handleTypeChange = (value: string) => {
+    if (value === NO_TYPE) {
+      set('component_type_code', '');
+      return;
+    }
+    const type = knownTypes.find((t) => t.code === value);
+    setForm((prev) => ({
+      ...prev,
+      component_type_code: value,
+      length_mm: prev.length_mm ?? type?.typicalLengthMm ?? null,
+      width_mm: prev.width_mm ?? type?.typicalWidthMm ?? null,
+      height_mm: prev.height_mm ?? type?.typicalHeightMm ?? null,
+      weight_g: prev.weight_g ?? type?.typicalWeightG ?? null,
+    }));
+  };
 
   const handleSave = () => {
     if (!form.component_name.trim()) {
@@ -43,12 +94,67 @@ export function ComponentForm({ initial, onSave, onCancel, isSaving }: Props) {
         </div>
         <div className="space-y-1">
           <Label className="text-xs">Tipo</Label>
-          <Input
-            value={form.component_type_code}
-            onChange={(e) => set('component_type_code', e.target.value)}
-            placeholder="Ex: TABUA"
-            className="h-8 font-mono text-sm uppercase"
-          />
+          {types.isLoading ? (
+            <Skeleton className="h-8 w-full" data-testid="kit-type-loading" />
+          ) : types.isError ? (
+            <>
+              <Input
+                value={form.component_type_code}
+                onChange={(e) => set('component_type_code', e.target.value)}
+                placeholder="Ex: TABUA"
+                className="h-8 font-mono text-sm uppercase"
+                data-testid="kit-type-fallback"
+              />
+              <p className="text-[10px] text-destructive">
+                Lista de tipos indisponível; digite o código.{' '}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => types.refetch()}
+                  data-testid="kit-type-retry"
+                >
+                  Tentar de novo
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
+              <Select value={form.component_type_code || NO_TYPE} onValueChange={handleTypeChange}>
+                <SelectTrigger className="h-8 text-sm" data-testid="kit-type-select">
+                  <SelectValue placeholder="Escolha o tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_TYPE}>Sem tipo</SelectItem>
+                  {typeIsUnknown && (
+                    <SelectItem value={form.component_type_code}>
+                      {form.component_type_code} (fora do dicionário)
+                    </SelectItem>
+                  )}
+                  {typeGroups.map(([label, list]) => (
+                    <SelectGroup key={label}>
+                      <SelectLabel>{label}</SelectLabel>
+                      {list.map((t) => (
+                        <SelectItem key={t.code} value={t.code}>
+                          {t.name} ({t.code})
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  ))}
+                </SelectContent>
+              </Select>
+              {typeIsUnknown ? (
+                <p className="text-[10px] text-destructive" data-testid="kit-type-unknown">
+                  Tipo fora do dicionário: o banco recusa ao salvar. Escolha um da lista.
+                </p>
+              ) : (
+                form.component_type_code && (
+                  <p className="text-[10px] text-muted-foreground">
+                    Material e personalização virão do tipo.
+                  </p>
+                )
+              )}
+            </>
+          )}
         </div>
         <div className="space-y-1">
           <Label className="text-xs">Código</Label>
@@ -123,43 +229,64 @@ export function ComponentForm({ initial, onSave, onCancel, isSaving }: Props) {
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-3">
-        <div className="space-y-1">
-          <Label className="text-xs">Altura (mm)</Label>
-          <Input
-            type="number"
-            value={form.height_mm ?? ''}
-            onChange={(e) => set('height_mm', e.target.value ? parseFloat(e.target.value) : null)}
-            className="h-8 text-sm"
-          />
+      <div className="space-y-2" data-testid="kit-measures-block">
+        <p className="text-xs font-medium text-muted-foreground">Medidas e embalagem</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {(
+            [
+              ['height_mm', 'Altura (mm)'],
+              ['width_mm', 'Largura (mm)'],
+              ['length_mm', 'Comp. (mm)'],
+              ['diameter_mm', 'Diâmetro (mm)'],
+              ['weight_g', 'Peso (g)'],
+            ] as const
+          ).map(([key, label]) => (
+            <div key={key} className="space-y-1">
+              <Label className="text-xs">{label}</Label>
+              <Input
+                type="number"
+                value={form[key] ?? ''}
+                onChange={(e) => set(key, numberOrNull(e.target.value))}
+                className="h-8 text-sm"
+              />
+            </div>
+          ))}
         </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Largura (mm)</Label>
-          <Input
-            type="number"
-            value={form.width_mm ?? ''}
-            onChange={(e) => set('width_mm', e.target.value ? parseFloat(e.target.value) : null)}
-            className="h-8 text-sm"
-          />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Comp. (mm)</Label>
-          <Input
-            type="number"
-            value={form.length_mm ?? ''}
-            onChange={(e) => set('length_mm', e.target.value ? parseFloat(e.target.value) : null)}
-            className="h-8 text-sm"
-          />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Peso (g)</Label>
-          <Input
-            type="number"
-            value={form.weight_g ?? ''}
-            onChange={(e) => set('weight_g', e.target.value ? parseFloat(e.target.value) : null)}
-            className="h-8 text-sm"
-          />
-        </div>
+        {form.is_packaging && (
+          <div className="space-y-2" data-testid="kit-packaging-block">
+            <div className="grid grid-cols-3 gap-3">
+              {(
+                [
+                  ['pkg_ext_length_mm', 'Ext. comp. (mm)'],
+                  ['pkg_ext_width_mm', 'Ext. larg. (mm)'],
+                  ['pkg_ext_height_mm', 'Ext. alt. (mm)'],
+                  ['pkg_int_length_mm', 'Int. comp. (mm)'],
+                  ['pkg_int_width_mm', 'Int. larg. (mm)'],
+                  ['pkg_int_height_mm', 'Int. alt. (mm)'],
+                ] as const
+              ).map(([key, label]) => (
+                <div key={key} className="space-y-1">
+                  <Label className="text-xs">{label}</Label>
+                  <Input
+                    type="number"
+                    value={form[key] ?? ''}
+                    onChange={(e) => set(key, numberOrNull(e.target.value))}
+                    className="h-8 text-sm"
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Material da embalagem</Label>
+              <Input
+                value={form.pkg_material}
+                onChange={(e) => set('pkg_material', e.target.value)}
+                placeholder="Ex: Papelão kraft"
+                className="h-8 text-sm"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -429,6 +429,46 @@ describe('useCatalogFiltering — FIX-21/FIX-22 error guard parity', () => {
     );
     expect(result.current).toHaveLength(catalog.length);
   });
+
+  it('filtra pelo Set de técnica server-side (fn_products_by_technique)', () => {
+    const { result } = renderHook(() =>
+      useCatalogFiltering({
+        ...baseArgs,
+        filters: { ...defaultFilters, techniques: ['uuid-sublimacao'] },
+        hasTechniqueFilter: true,
+        techniqueFilteredProductIds: new Set(['p2']),
+        isLoadingTechniqueFilter: false,
+      }),
+    );
+    expect(result.current.map((p) => p.id)).toEqual(['p2']);
+  });
+
+  it('retorna [] quando técnica server-side tem 0 resultados sem erro', () => {
+    const { result } = renderHook(() =>
+      useCatalogFiltering({
+        ...baseArgs,
+        filters: { ...defaultFilters, techniques: ['uuid-x'] },
+        hasTechniqueFilter: true,
+        techniqueFilteredProductIds: new Set(),
+        isLoadingTechniqueFilter: false,
+      }),
+    );
+    expect(result.current).toHaveLength(0);
+  });
+
+  it('preserva grade quando techniqueFilterError ocorre', () => {
+    const { result } = renderHook(() =>
+      useCatalogFiltering({
+        ...baseArgs,
+        filters: { ...defaultFilters, techniques: ['uuid-x'] },
+        hasTechniqueFilter: true,
+        techniqueFilteredProductIds: new Set(),
+        isLoadingTechniqueFilter: false,
+        techniqueFilterError: new Error('fn_products_by_technique falhou'),
+      }),
+    );
+    expect(result.current).toHaveLength(catalog.length);
+  });
 });
 
 // FIX-PRICE / FIX-INSTOCK / FIX-MINSTOCK parity

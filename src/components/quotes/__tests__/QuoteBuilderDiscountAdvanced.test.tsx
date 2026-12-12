@@ -2,6 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QuoteBuilderSummaryColumn } from '../QuoteBuilderSummaryColumn';
+
+vi.mock('@/components/quotes/MarginInsightBadge', () => ({
+  MarginInsightBadge: () => null,
+}));
 import type { QuoteItem } from '@/hooks/quotes';
 
 describe('QuoteBuilderSummaryColumn Advanced Discount Scenarios', () => {

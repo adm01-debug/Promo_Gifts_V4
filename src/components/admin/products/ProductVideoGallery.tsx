@@ -20,7 +20,8 @@ import { useProductVideoGallery } from './video-gallery/useProductVideoGallery';
 import { VideoGrid } from './video-gallery/VideoGrid';
 import { VideoUploadArea } from './video-gallery/VideoUploadArea';
 import { ConfirmDeleteDialog } from './image-gallery/ConfirmDeleteDialog';
-import { VIDEO_TYPES, formatBytes } from './video-gallery/types';
+import { formatBytes } from './video-gallery/types';
+import { withLegacyCodes } from '@/hooks/admin/useVideoTypes';
 
 interface ProductVideoGalleryProps {
   productId?: string;
@@ -52,7 +53,10 @@ export function ProductVideoGallery({ productId }: ProductVideoGalleryProps) {
               <SelectItem value="all" className="text-xs">
                 Todos os tipos
               </SelectItem>
-              {VIDEO_TYPES.map((t) => (
+              {withLegacyCodes(
+                g.videoTypes,
+                g.videos.map((v) => v.video_type),
+              ).map((t) => (
                 <SelectItem key={t.value} value={t.value} className="text-xs">
                   <span className="flex items-center gap-1.5">
                     <t.icon className={`h-3 w-3 ${t.color}`} />
@@ -62,6 +66,18 @@ export function ProductVideoGallery({ productId }: ProductVideoGalleryProps) {
               ))}
             </SelectContent>
           </Select>
+          {g.validationMap.size > 0 && (
+            <Button
+              type="button"
+              variant={g.onlyRejected ? 'secondary' : 'ghost'}
+              size="sm"
+              aria-pressed={g.onlyRejected}
+              className="h-7 text-[10px]"
+              onClick={() => g.setOnlyRejected(!g.onlyRejected)}
+            >
+              Só reprovados
+            </Button>
+          )}
           {g.variants.length > 0 && (
             <Select value={g.filterVariant} onValueChange={g.setFilterVariant}>
               <SelectTrigger className="h-7 w-[160px] text-[11px]">
@@ -103,6 +119,7 @@ export function ProductVideoGallery({ productId }: ProductVideoGalleryProps) {
               onClick={() => {
                 g.setFilterVariant('all');
                 g.setFilterType('all');
+                g.setOnlyRejected(false);
               }}
             >
               Limpar filtros
@@ -145,6 +162,7 @@ export function ProductVideoGallery({ productId }: ProductVideoGalleryProps) {
           filteredVideos={g.filteredVideos}
           videoLinksMap={g.videoLinksMap}
           variantMap={g.variantMap}
+          validationMap={g.validationMap}
           variants={g.variants}
           linkingVideoId={g.linkingVideoId}
           setLinkingVideoId={g.setLinkingVideoId}
@@ -234,7 +252,7 @@ export function ProductVideoGallery({ productId }: ProductVideoGalleryProps) {
                 )}
                 {g.previewVideo.video_type && (
                   <Badge variant="secondary" className="text-[10px]">
-                    {VIDEO_TYPES.find((t) => t.value === g.previewVideo?.video_type)?.label ||
+                    {g.videoTypes.find((t) => t.value === g.previewVideo?.video_type)?.label ||
                       g.previewVideo.video_type}
                   </Badge>
                 )}

@@ -9,6 +9,8 @@ import { Separator } from '@/components/ui/separator';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { IncludedPackagingsSection } from './IncludedPackagingsSection';
+import { CompatiblePackagingsList } from './CompatiblePackagingsList';
 
 type PackagingContext = 'always' | 'with_customization' | 'without_customization' | null;
 
@@ -24,6 +26,8 @@ interface PackagingModalProps {
   boxWeightKg: number | null;
   boxQuantity: number | null;
   boxVolumeCm3: number | null;
+  /** Produto aberto: habilita embalagem inclusa e caixas compatíveis. */
+  productId?: string;
 }
 
 // Mapeamento de contexto para texto
@@ -45,6 +49,7 @@ export function PackagingModal({
   boxWeightKg,
   boxQuantity,
   boxVolumeCm3,
+  productId,
 }: PackagingModalProps) {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -183,6 +188,14 @@ export function PackagingModal({
                   )}
                 </div>
               </div>
+            </>
+          )}
+
+          {productId && (
+            <>
+              <IncludedPackagingsSection productId={productId} enabled={isOpen} />
+              <Separator className="bg-border/50" />
+              <CompatiblePackagingsList productId={productId} enabled={isOpen} />
             </>
           )}
 

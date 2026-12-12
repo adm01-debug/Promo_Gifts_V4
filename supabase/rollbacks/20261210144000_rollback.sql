@@ -1,0 +1,11 @@
+-- Rollback: 20261210144000_policy_products_delete_documenta_drop
+--
+-- A migration apenas registra no repositorio um DROP que ja havia sido feito
+-- em producao fora do fluxo de migrations.
+--
+-- Rollback INTENCIONALMENTE no-op: recriar `products_delete` (DELETE,
+-- PERMISSIVE, roles={public}) devolveria a qualquer visitante anonimo a
+-- capacidade de apagar linhas de `public.products`. Se for preciso reverter
+-- algo, reverta a policy especifica que se quer recriar com o desenho de RLS
+-- correto (admin/service_role), nao esta.
+SELECT 1;

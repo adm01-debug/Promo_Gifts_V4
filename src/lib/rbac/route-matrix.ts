@@ -233,6 +233,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
   },
   {
+    path: '/admin/categoria-a-revisar',
+    label: 'Categoria a revisar',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'catalog',
+    notes: 'fila pela RPC fn_produtos_categoria_a_revisar; grava products.category_id.',
+  },
+  {
     path: '/admin/frete',
     label: 'Parâmetros de frete',
     guard: 'AdminRoute',
@@ -275,7 +285,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'authenticated',
     mfaAal2: false,
     category: 'admin',
-    notes: 'Preferência visual local (localStorage). Disponível para qualquer usuário autenticado.',
+    notes: 'Preferência visual local (localStorage); qualquer usuário autenticado.',
   },
   {
     path: '/admin/kit-templates',
@@ -401,6 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'cria/corrige/desfaz o mapeamento auth.users -> vendedor do CRM consumido pelo crm-db-bridge.',
   },
   {
+    path: '/admin/limites-desconto',
+    label: 'Limites de desconto',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above em seller_discount_limits',
+    category: 'admin',
+    notes: 'teto de desconto por vendedor; alimenta as aprovações de desconto.',
+  },
+  {
     path: '/admin/sessoes',
     label: 'Sessões ativas',
     guard: 'DevRoute',
@@ -409,6 +429,18 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     rlsHelper: 'admin_active_sessions (RPC, admin/supervisor/dev)',
     category: 'audit',
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
+  },
+  {
+    path: '/admin/dados-backend',
+    label: 'Dados do backend',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      'RLS de cada tabela decide as linhas; leitura apenas, colunas sensíveis filtradas no cliente',
+    category: 'admin',
+    notes:
+      'viewer somente leitura de tabelas de apoio sem tela própria (src/lib/backend-data/groups); nenhuma RPC nova.',
   },
   {
     path: '/admin/embalagens',
@@ -420,6 +452,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
+  },
+  {
+    path: '/admin/saude-banco',
+    label: 'Saúde do banco',
+    guard: 'DevRoute',
+    role: 'dev',
+    mfaAal2: true,
+    rlsHelper: 'fn_system_health_overview (RPC SECURITY DEFINER, admin+)',
+    category: 'audit',
+    notes: 'checks estruturais apurados no banco; expõe summary_error quando o resumo falha.',
   },
   {
     path: '/admin/workflows',
@@ -478,6 +520,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: true,
     category: 'audit',
     notes: 'Esta página.',
+  },
+  {
+    path: '/admin/experiencia-usuario',
+    label: 'Experiência do usuário',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'admin',
+    notes:
+      'frontend_telemetry: policy frontend_telemetry_admin_read (SELECT) e RPC fn_frontend_telemetry_overview (SECURITY INVOKER).',
   },
 ];
 

@@ -66,7 +66,20 @@ vi.mock('@/pages/kit-builder/useKitBuilderQuote', () => ({
 }));
 vi.mock('@/lib/db/postgrest', () => ({ dbInvoke: m.invoke }));
 vi.mock('@/lib/external-db', async () => await import('@/lib/external-db/product-types'));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn() } }));
+// O hook passou a buscar o kit salvo em `custom_kits`
+// (useKitBuilderPageState.ts:276-280). O mock antigo devolvia undefined de
+// from(), e o efeito quebrava em `.select`. Cadeia neutra: nenhum kit salvo.
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: vi.fn(() => ({
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({
+          maybeSingle: vi.fn(() => Promise.resolve({ data: null, error: null })),
+        })),
+      })),
+    })),
+  },
+}));
 const box = {
   id: 'actual-box',
   name: 'Caixa real',

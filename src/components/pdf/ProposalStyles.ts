@@ -20,6 +20,8 @@ export const PDF_TOKENS = {
   labelOnGreen: '#555',
   /** Texto padrão em células de conteúdo. */
   textBody: '#333',
+  /** Texto secundário/discreto (ex.: razão social e CNPJ da empresa emissora no rodapé impresso). DD-133 (decisão do dono, 08/12/2026). */
+  textMuted: '#666',
   /** Fundo do swatch de cor quando `colorHex` está ausente. */
   swatchFallback: '#ccc',
   /** Borda do swatch — reforçada para contrastar com texto preto adjacente. */
@@ -37,7 +39,6 @@ export const PDF_TOKENS = {
  * aplicada em 2026-07 sobre a largura anterior (288px/304px).
  */
 export const TOTALS_BLOCK_WIDTH_PX = 276;
-
 
 export function fmt(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

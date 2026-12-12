@@ -1,7 +1,7 @@
 /**
  * useCatalogState — all catalog page state & logic extracted from Index.tsx
  */
-import { useState, useMemo, useEffect, useRef, useCallback, type MouseEvent } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useCatalogRealStats } from '@/hooks/products/useCatalogRealStats';
 import { useColorEnrichment } from '@/hooks/products/useColorEnrichment';
 import { useExternalCategoriesQuery } from '@/hooks/products/useExternalCategoriesQuery';
@@ -11,6 +11,7 @@ import { useProductsByMaterial } from '@/hooks/products/useProductsByMaterial';
 import { useProductsByColor } from '@/hooks/products/useProductsByColor';
 import { useProductsByMetadata } from '@/hooks/products/useProductsByMetadata';
 import { useProductsBySize } from '@/hooks/products/useProductsBySize';
+import { useProductsByTechnique } from '@/hooks/products/useProductsByTechnique';
 import { useProductsCatalog } from '@/hooks/products/useProductsLightweight';
 import { useSupplierSalesRanking } from '@/hooks/products/useSupplierSalesRanking';
 import type { Product } from '@/types/product-catalog';
@@ -27,8 +28,8 @@ import { useDebounce } from '@/hooks/common/useDebounce';
 import { useSearch } from '@/hooks/common/useSearch';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { useFavoriteQuickAdd } from '@/hooks/favorites';
+import { useCatalogFavoriteHandlers } from '@/hooks/products/useCatalogFavoriteHandlers';
 import { useComparisonStore } from '@/stores/useComparisonStore';
-import { useToast } from '@/hooks/ui/use-toast';
 import { usePromoSalesRanking } from '@/hooks/intelligence/usePromoSalesRanking';
 import { usePromoSales90dByProduct } from '@/hooks/intelligence/usePromoSales90dByProduct';
 import { useCatalogFiltering } from '@/hooks/products/useCatalogFiltering';
@@ -64,7 +65,6 @@ export function useCatalogState() {
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { toast } = useToast();
   const isFavorite = useFavoritesStore((s) => s.isFavorite);
   const baseToggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
   const favoriteCount = useFavoritesStore((s) => s.favoriteCount);
@@ -390,6 +390,15 @@ export function useCatalogState() {
     error: sizeFilterError,
   } = useProductsBySize(filters.sizes || []);
 
+  // Técnicas server-side (fn_products_by_technique): o catálogo leve não traz
+  // técnicas no produto. Mesmo padrão de material/tamanho (Set de IDs).
+  const {
+    productIds: techniqueFilteredProductIds,
+    hasFilter: hasTechniqueFilter,
+    isLoading: isLoadingTechniqueFilter,
+    error: techniqueFilterError,
+  } = useProductsByTechnique(filters.techniques || []);
+
   useExternalCategoriesQuery();
   const { data: realStats } = useCatalogRealStats();
 
@@ -399,7 +408,8 @@ export function useCatalogState() {
     isLoadingCategoryFilter ||
     isLoadingColorFilter ||
     isLoadingMetadataFilter ||
-    isLoadingSizeFilter;
+    isLoadingSizeFilter ||
+    isLoadingTechniqueFilter;
   const isInitialCatalogLoad =
     (isLoadingProducts || isFetchingProducts) && realProducts.length === 0;
 
@@ -493,6 +503,10 @@ export function useCatalogState() {
     sizeFilteredProductIds,
     isLoadingSizeFilter,
     sizeFilterError,
+    hasTechniqueFilter,
+    techniqueFilteredProductIds,
+    isLoadingTechniqueFilter,
+    techniqueFilterError,
     promoSalesMap,
     promoSales90dMap,
     supplierSalesMap,
@@ -722,33 +736,8 @@ export function useCatalogState() {
     setShareProduct(product);
   }, []);
 
-  const handleFavoriteProduct = useCallback(
-    (product: Product, e?: MouseEvent) => {
-      const result = favQuickAdd.handleFavoriteClick(product, { shiftKey: e?.shiftKey });
-      if (!result.resolved && result.reason === 'picker-needed') {
-        const target = favQuickAdd.defaultList;
-        if (target) {
-          void favQuickAdd.addToList(target.id, product);
-          toast({
-            title: 'Adicionado aos Favoritos',
-            description: `Salvo em "${target.name}". Use Shift+clique para confirmar a lista padrao sem confirmacao.`,
-          });
-        } else {
-          toggleFavorite(product.id);
-        }
-      }
-    },
-    [favQuickAdd, toggleFavorite, toast],
-  );
-
-  // BUG-KBD-01 FIX: handleFavoriteProduct estava nas deps do keyboard useEffect.
-  // Como depende de favQuickAdd/toggleFavorite/toast, era recriada com frequencia,
-  // causando re-registro desnecessario do listener a cada render do catalogo.
-  // Solucao: capturar a versao mais recente em ref sem adicionar deps instaveis.
-  const handleFavoriteProductRef = useRef(handleFavoriteProduct);
-  useEffect(() => {
-    handleFavoriteProductRef.current = handleFavoriteProduct;
-  }, [handleFavoriteProduct]);
+  const { favoritePicker, handleFavoriteProduct, handleFavoriteAdd, handleFavoriteProductRef } =
+    useCatalogFavoriteHandlers(favQuickAdd);
 
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // FIX: cleanup searchDebounceRef no unmount
@@ -783,8 +772,9 @@ export function useCatalogState() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // BUG-KBD-01 FIX: handleFavoriteProduct removido das deps — era instavel.
-    // handleFavoriteProductRef.current e sempre atual sem triggerar re-registro.
-  }, [activeProductId, paginatedProducts, navigate, selectionMode]);
+    // handleFavoriteProductRef.current e sempre atual sem triggerar re-registro
+    // (o objeto do ref vem de useCatalogFavoriteHandlers e tem identidade estavel).
+  }, [activeProductId, paginatedProducts, navigate, selectionMode, handleFavoriteProductRef]);
 
   return {
     filters,
@@ -823,6 +813,8 @@ export function useCatalogState() {
     handleViewProduct,
     handleShareProduct,
     handleFavoriteProduct,
+    handleFavoriteAdd,
+    favoritePicker,
     handleSearch,
     isFavorite,
     toggleFavorite,

@@ -40,10 +40,10 @@ import { ComparisonDuelView } from '@/components/compare/ComparisonDuelView';
 import { ComparisonMobileView } from '@/components/compare/ComparisonMobileView';
 import { ComparisonPresentationLauncher } from '@/components/compare/ComparisonPresentationLauncher';
 import { SimilarProductsRail } from '@/components/compare/SimilarProductsRail';
-import { CompareEmptyStateSmart } from '@/components/compare/CompareEmptyStateSmart';
-import { RecentComparisonsSidebar } from '@/components/compare/RecentComparisonsSidebar';
 import { FocusModeToggle } from '@/components/compare/FocusModeToggle';
 import { ComparisonShortcutsCheatsheet } from '@/components/compare/ComparisonShortcutsCheatsheet';
+import { CompareEmptyStateSmart } from '@/components/compare/CompareEmptyStateSmart';
+import { RecentComparisonsSidebar } from '@/components/compare/RecentComparisonsSidebar';
 import { ImageZoomCell } from '@/components/compare/ImageZoomCell';
 import { HistoricalPriceOverlay } from '@/components/compare/HistoricalPriceOverlay';
 import { FavoritesClientPicker } from '@/components/favorites/FavoritesClientPicker';
@@ -247,8 +247,6 @@ export default function ComparePage() {
               </PopoverContent>
             </Popover>
             <RecentComparisonsSidebar />
-            <FocusModeToggle />
-            <ComparisonShortcutsCheatsheet />
             <Button
               variant={differencesOnly ? 'default' : 'outline'}
               size="sm"
@@ -266,6 +264,8 @@ export default function ComparePage() {
             </Button>
             <ComparisonPresentationLauncher products={products} formatCurrency={formatCurrency} />
             <ExportComparisonButton products={products} formatCurrency={formatCurrency} />
+            <FocusModeToggle />
+            <ComparisonShortcutsCheatsheet />
             <Button
               variant="outline"
               size="sm"
@@ -361,7 +361,7 @@ export default function ComparePage() {
                                 {formatCurrency(entry.product.price)}
                               </span>
                               <HistoricalPriceOverlay
-                                productId={String(entry.variant?.id ?? entry.product.id)}
+                                productId={String(entry.variant?.variant_id ?? entry.product.id)}
                                 currentPrice={entry.product.price}
                                 formatCurrency={formatCurrency}
                               />

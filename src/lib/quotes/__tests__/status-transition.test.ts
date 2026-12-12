@@ -37,10 +37,15 @@ function selectReturning(status: string) {
   };
 }
 
-function updateReturning(error: unknown = null) {
-  const eq = vi.fn(() => Promise.resolve({ error }));
-  const update = vi.fn(() => ({ eq }));
-  return { update, eq };
+function updateReturning(
+  error: unknown = null,
+  rows: { id: string }[] = [{ id: 'row-1' }],
+) {
+  const select = vi.fn(() => Promise.resolve({ data: rows, error }));
+  const eqStatus = vi.fn(() => ({ select }));
+  const eqId = vi.fn(() => ({ eq: eqStatus }));
+  const update = vi.fn(() => ({ eq: eqId }));
+  return { update, eq: eqId, eqStatus, select };
 }
 
 const from = (supabaseMock as unknown as FromMock).from;
@@ -89,6 +94,26 @@ describe('updateQuoteStatusSafely', () => {
     vi.resetAllMocks();
   });
 
+  it('trata 0 linhas afetadas como conflito (outra sessão mudou o status)', async () => {
+    const updateSpy = updateReturning(null, []);
+    from.mockReturnValueOnce({ update: updateSpy.update });
+
+    await expect(
+      updateQuoteStatusSafely({ quoteId: 'q-cas', from: 'draft', to: 'sent' }),
+    ).rejects.toThrow(/mudou enquanto você editava/);
+
+    expect(warnMock).toHaveBeenCalledWith(
+      'quote_status_transition_blocked',
+      expect.objectContaining({
+        quote_id: 'q-cas',
+        from_status: 'draft',
+        to_status: 'sent',
+        reason: 'concurrent_change',
+        source: 'db',
+      }),
+    );
+  });
+
   it('escreve no banco quando o par é permitido e o status de origem é informado', async () => {
     const updateSpy = updateReturning(null);
     from.mockReturnValueOnce({ update: updateSpy.update });
@@ -102,6 +127,8 @@ describe('updateQuoteStatusSafely', () => {
     expect(result).toEqual({ fromStatus: 'draft', toStatus: 'sent', unchanged: false });
     expect(updateSpy.update).toHaveBeenCalledWith({ status: 'sent' });
     expect(updateSpy.eq).toHaveBeenCalledWith('id', 'q-1');
+    // CAS: o UPDATE carrega o status de origem, não só o id.
+    expect(updateSpy.eqStatus).toHaveBeenCalledWith('status', 'draft');
   });
 
   it('não escreve no banco quando o par é proibido', async () => {
