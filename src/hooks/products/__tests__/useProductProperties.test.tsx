@@ -31,7 +31,11 @@ describe('useProductProperties', () => {
     const { result } = renderHook(() => useProductProperties('p1'), { wrapper: wrap });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(rpc).toHaveBeenCalledWith('fn_get_product_properties', { p_product_id: 'p1' });
-    expect(result.current.data?.[0]).toMatchObject({ code: 'bluetooth', iconCode: 'bluetooth' });
+    expect(result.current.data?.[0]).toMatchObject({
+      category: 'feature',
+      label: 'Funcionalidades',
+      items: [{ code: 'bluetooth', label: 'Bluetooth', iconCode: 'bluetooth', isThermal: false }],
+    });
   });
 
   it('propaga erro da RPC', async () => {

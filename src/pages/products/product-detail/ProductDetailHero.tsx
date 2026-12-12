@@ -17,7 +17,6 @@ import { PackagingBadge } from '@/components/products/PackagingBadge';
 import { ProductAccessoriesSuggestions } from '@/components/products/ProductAccessoriesSuggestions';
 import { ProductPackagingFlags } from '@/components/products/ProductPackagingFlags';
 import { ProductDimensions } from '@/components/products/ProductDimensions';
-import { ProductPropertiesChips } from '@/components/products/ProductPropertiesChips';
 import { QuickAddToQuote } from '@/components/products/QuickAddToQuote';
 import { BulkVariantWizard } from '@/components/catalog/BulkVariantWizard';
 import { DynamicTrustBadges, type SupplierTrustData } from '@/components/common/SocialProof';
@@ -484,7 +483,6 @@ export function ProductDetailHero({
                 </div>
               )}
               <ProductDimensions dimensions={product.dimensions} compact />
-              <ProductPropertiesChips productId={product.id} />
             </div>
           </div>
 
