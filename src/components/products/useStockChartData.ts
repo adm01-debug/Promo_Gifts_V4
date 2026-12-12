@@ -10,7 +10,6 @@ import {
   aggregateDailySummaryByDate,
   extractUniqueSupplierIds,
   getActiveFlags,
-  type IntelligenceFlag,
   type StockVelocity,
   type ProductIntelligenceData,
 } from '@/hooks/intelligence/useStockHistory';
