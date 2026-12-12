@@ -38032,6 +38032,7 @@ export type Database = {
       seller_discount_limits: {
         Row: {
           approval_required_above: number | null
+          approval_required_above_amount: number | null
           created_at: string
           id: string
           max_discount_percent: number
@@ -38042,6 +38043,7 @@ export type Database = {
         }
         Insert: {
           approval_required_above?: number | null
+          approval_required_above_amount?: number | null
           created_at?: string
           id?: string
           max_discount_percent?: number
@@ -38052,6 +38054,7 @@ export type Database = {
         }
         Update: {
           approval_required_above?: number | null
+          approval_required_above_amount?: number | null
           created_at?: string
           id?: string
           max_discount_percent?: number
