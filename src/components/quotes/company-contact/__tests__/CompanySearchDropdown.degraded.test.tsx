@@ -112,7 +112,10 @@ describe('CompanySearchDropdown — degradação do CRM externo', () => {
   });
 
   it('o botão "Tentar novamente" dispara o refetch', async () => {
-    const refetch = vi.fn();
+    // `mockResolvedValue` e nao `vi.fn()` seco: o `refetch` do react-query devolve
+    // Promise e o botao faz `refetchCompanies().catch(...)` — com undefined o clique
+    // estourava um Unhandled Error depois do fim do teste.
+    const refetch = vi.fn().mockResolvedValue(undefined);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (useQuery as any).mockReturnValue({
       data: undefined,
