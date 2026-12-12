@@ -452,6 +452,8 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
+  },
+  {
     path: '/admin/saude-banco',
     label: 'Saúde do banco',
     guard: 'DevRoute',
