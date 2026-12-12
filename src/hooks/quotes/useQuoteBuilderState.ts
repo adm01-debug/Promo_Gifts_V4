@@ -599,21 +599,6 @@ export function useQuoteBuilderState() {
     currentMarginPercent,
   } = useQuoteBuilderCalcs({ items, realSubtotal, subtotal, discountAmount });
 
-  const currentMarginPercent = useMemo(
-    () =>
-      QuoteCalc.calculateRealMarginPercent(
-        items.map((item) => ({
-          quantity: item.quantity,
-          revenue: item.quantity * item.unit_price,
-          productCost: item.product_cost,
-          personalizationCost: item.personalization_cost,
-          packagingCost: item.selected_packaging_unit_cost
-            ? item.selected_packaging_unit_cost * item.quantity
-            : 0,
-        })),
-      ),
-    [items],
-  );
 
   // BUG-032 FIX: Clamp amount-mode discount when markup decreases below discountValue.
   // FIX-E09: notify the user when the clamp actually fires so they're not surprised.
