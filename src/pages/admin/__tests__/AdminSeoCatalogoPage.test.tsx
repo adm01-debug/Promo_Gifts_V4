@@ -157,4 +157,14 @@ describe('AdminSeoCatalogoPage', () => {
     expect(screen.getByText(/Não foi possível ler o estado de SEO/)).toBeInTheDocument();
     expect(screen.getByText(/20261206163000_fix_seo_score_e_rpcs/)).toBeInTheDocument();
   });
+
+  it('nao vaza a mensagem crua do banco no card de erro', () => {
+    produtosState.error = new Error(
+      'permission denied for function fn_seo_dashboard_overview (policy seo_admin_read)',
+    );
+    montar();
+    expect(screen.queryByText(/fn_seo_dashboard_overview/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/seo_admin_read/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Não foi possível ler o estado de SEO/)).toBeInTheDocument();
+  });
 });
