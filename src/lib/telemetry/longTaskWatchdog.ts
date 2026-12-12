@@ -46,6 +46,12 @@ const MIN_DURATION_MS = 80;
 const RECENT_COMPLETION_WINDOW_MS = 50;
 
 const events: LongTaskEvent[] = [];
+/**
+ * Copia imutavel do buffer, para `useSyncExternalStore`: devolver `events`
+ * direto daria sempre a mesma referencia e o React nunca re-renderizaria o
+ * card. Mesmo padrao do `snapshot` em bridgeCallMetrics.
+ */
+let snapshot: readonly LongTaskEvent[] = [];
 const listeners = new Set<() => void>();
 let nextId = 1;
 let observer: PerformanceObserver | null = null;
@@ -124,7 +130,10 @@ export function startLongTaskWatchdog(): void {
         pushed = true;
       }
       if (events.length > MAX_EVENTS) events.splice(0, events.length - MAX_EVENTS);
-      if (pushed) emit();
+      if (pushed) {
+        snapshot = [...events];
+        emit();
+      }
     });
     observer.observe({ entryTypes: ['longtask'] });
     started = true;
@@ -151,7 +160,7 @@ subscribeInstrumentationPaused(() => {
 });
 
 export function getLongTaskEvents(): readonly LongTaskEvent[] {
-  return events;
+  return snapshot;
 }
 
 export function subscribeLongTasks(listener: () => void): () => void {
@@ -167,6 +176,7 @@ export function subscribeLongTasks(listener: () => void): () => void {
 
 export function clearLongTaskEvents(): void {
   events.length = 0;
+  snapshot = [];
   emit();
 }
 
