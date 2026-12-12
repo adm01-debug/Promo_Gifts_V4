@@ -813,6 +813,21 @@ export const AppVitalsIngestSchemaV1 = z.object({
     .max(20),
 });
 
+// ===========================================================================
+// dp-colaboradores-bridge (ponte de leitura do Departamento Pessoal externo)
+// ===========================================================================
+export const DpColaboradoresBridgeSchemaV1 = z.object({
+  action: z.enum(["list", "by_email"]).optional().default("list"),
+  email: z.string().max(320).optional(),
+});
+
+// ===========================================================================
+// notify-quote-client-response (avisa o Promo Champions da resposta do cliente)
+// ===========================================================================
+export const NotifyQuoteClientResponseSchemaV1 = z.object({
+  token: z.string().min(8).max(256),
+});
+
 export const CONTRACTS: Record<string, ContractDefinition> = {
   "run-workflow": {
     endpoint: "run-workflow",
@@ -868,6 +883,18 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "check-login",
     description: "Pre-authentication check — verifica se email/IP pode logar",
     versions: { v1: CheckLoginSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "dp-colaboradores-bridge": {
+    endpoint: "dp-colaboradores-bridge",
+    description: "Ponte de leitura dos colaboradores do DP externo (list | by_email)",
+    versions: { v1: DpColaboradoresBridgeSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "notify-quote-client-response": {
+    endpoint: "notify-quote-client-response",
+    description: "Avisa o Promo Champions que o cliente aprovou/recusou o orcamento",
+    versions: { v1: NotifyQuoteClientResponseSchemaV1 },
     defaultVersion: "v1",
   },
   "app-vitals-ingest": {
