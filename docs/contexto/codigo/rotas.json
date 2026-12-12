@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 171,
+  "urls": 172,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 101,
-  "lazy": 220
+  "lazy": 222
  },
  "urls": [
   {
@@ -813,7 +813,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 580
+   "arquivos_puxados": 581
   },
   {
    "protegida": false,
@@ -4989,6 +4989,66 @@
     "menu"
    ],
    "arquivos_puxados": 28
+  },
+  {
+   "protegida": true,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/colaboradores",
+   "componente": "AdminColaboradoresPage",
+   "arquivo": "src/pages/admin/AdminColaboradoresPage.tsx",
+   "definida_em": "src/routes/admin-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAuth",
+    "useAuthMFA",
+    "useCallback",
+    "useColaboradorLogado",
+    "useContext",
+    "useDpColaboradores",
+    "useEffect",
+    "useId",
+    "useLayoutEffect",
+    "useMemo",
+    "useOverlayInteractivity",
+    "useProductsColorsBatch",
+    "useProfileRoles",
+    "useQuery",
+    "useRef",
+    "useState",
+    "useTheme"
+   ],
+   "hooks_locais": [
+    "useAuth",
+    "useAuthMFA",
+    "useColaboradorLogado",
+    "useDpColaboradores",
+    "useOverlayInteractivity",
+    "useProductsColorsBatch",
+    "useProfileRoles",
+    "useTheme"
+   ],
+   "tabelas": [
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_profile_and_roles",
+    "log_user_logout"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alertdialog",
+    "dialog",
+    "listbox",
+    "menu"
+   ],
+   "arquivos_puxados": 44
   },
   {
    "protegida": false,
@@ -11221,7 +11281,7 @@
     "menu",
     "region"
    ],
-   "arquivos_puxados": 115
+   "arquivos_puxados": 117
   },
   {
    "protegida": true,
@@ -16099,7 +16159,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 464
+   "arquivos_puxados": 465
   },
   {
    "protegida": false,
@@ -19091,6 +19151,7 @@
     "catalog_analytics",
     "categories",
     "category_icons",
+    "companies",
     "expert_conversations",
     "expert_messages",
     "external_connections",
@@ -19177,7 +19238,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 468
+   "arquivos_puxados": 469
   },
   {
    "protegida": false,
@@ -28144,7 +28205,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 117
+   "arquivos_puxados": 118
   },
   {
    "protegida": false,
@@ -36298,6 +36359,7 @@
     "useCategoryById",
     "useCategoryDescendants",
     "useCategoryIcons",
+    "useCategoryMinQuantity",
     "useCategoryRanking",
     "useCategorySelection",
     "useClientFuzzySearch",
@@ -36457,6 +36519,7 @@
     "useProductAccessories",
     "useProductAnalytics",
     "useProductBounds",
+    "useProductComposition",
     "useProductCustomizationOptions",
     "useProductCustomizationOptionsForMockup",
     "useProductEngravingOptions",
@@ -36647,6 +36710,7 @@
     "useCategoryById",
     "useCategoryDescendants",
     "useCategoryIcons",
+    "useCategoryMinQuantity",
     "useCategoryRanking",
     "useCategorySelection",
     "useClientFuzzySearch",
@@ -36792,6 +36856,7 @@
     "useProductAccessories",
     "useProductAnalytics",
     "useProductBounds",
+    "useProductComposition",
     "useProductCustomizationOptions",
     "useProductCustomizationOptionsForMockup",
     "useProductEngravingOptions",
@@ -36947,6 +37012,7 @@
     "cart_templates",
     "catalog_analytics",
     "categories",
+    "category_attributes",
     "category_icons",
     "expert_conversations",
     "expert_messages",
@@ -37007,6 +37073,7 @@
     "get_bundle_suggestions",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
+    "get_product_composition",
     "get_profile_and_roles",
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
@@ -37054,7 +37121,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 581
+   "arquivos_puxados": 584
   },
   {
    "protegida": false,
@@ -39757,6 +39824,7 @@
    "flags": [],
    "papeis": [
     "OFFSET",
+    "alert",
     "alertdialog",
     "dialog",
     "group",
@@ -39764,7 +39832,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 184
+   "arquivos_puxados": 186
   },
   {
    "protegida": false,
@@ -42439,7 +42507,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminCategoriaRevisarPage.tsx"
   },
   {
@@ -42468,6 +42536,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminCloudflareImagesPage.tsx"
+  },
+  {
+   "rotulo": "Colaboradores",
+   "destino": "/admin/colaboradores",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": "src/pages/admin/AdminColaboradoresPage.tsx"
   },
   {
    "rotulo": "Coleções",
@@ -42556,7 +42633,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/intelligenceGroup.ts",
    "resolve_para": "src/pages/admin/AdminCurvaAbcPage.tsx"
   },
   {
@@ -42565,7 +42642,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminDadosBackendPage.tsx"
   },
   {
@@ -42574,7 +42651,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminDatasComemorativasPage.tsx"
   },
   {
@@ -42601,7 +42678,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminDiagnosticosPage.tsx"
   },
   {
@@ -42619,7 +42696,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminNovidadesPipelinePage.tsx"
   },
   {
@@ -42630,15 +42707,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/SidebarReorganized.tsx",
    "resolve_para": "src/pages/admin/StockDashboardPage.tsx"
-  },
-  {
-   "rotulo": "Experiência do usuário",
-   "destino": "/admin/experiencia-usuario",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
-   "resolve_para": "src/pages/admin/AdminExperienciaUsuarioPage.tsx"
   },
   {
    "rotulo": "FAQ dos produtos",
@@ -42664,7 +42732,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminFilaImagensAsiaPage.tsx"
   },
   {
@@ -42808,7 +42876,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
   },
   {
@@ -42844,7 +42912,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/KitTemplatesMetricsPage.tsx"
   },
   {
@@ -42916,7 +42984,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/RupturePurchasePlanPage.tsx"
   },
   {
@@ -42979,7 +43047,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminPromessasFornecedorPage.tsx"
   },
   {
@@ -43042,7 +43110,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminSaudeBancoPage.tsx"
   },
   {
@@ -43051,7 +43119,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/EmaHealthPage.tsx"
   },
   {
@@ -43060,7 +43128,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminSaudeFiscalPage.tsx"
   },
   {
@@ -43078,7 +43146,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminSeoCatalogoPage.tsx"
   },
   {
@@ -43159,7 +43227,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/KitTemplatesAdminPage.tsx"
   },
   {
@@ -43177,7 +43245,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminUsoCatalogoPage.tsx"
   },
   {
@@ -43226,6 +43294,7 @@
   "AdminCategoriaRevisarPage": "src/pages/admin/AdminCategoriaRevisarPage.tsx",
   "AdminClientPerformancePage": "src/pages/admin/AdminClientPerformancePage.tsx",
   "AdminCloudflareImagesPage": "src/pages/admin/AdminCloudflareImagesPage.tsx",
+  "AdminColaboradoresPage": "src/pages/admin/AdminColaboradoresPage.tsx",
   "AdminConexoesPage": "src/pages/admin/AdminConexoesPage.tsx",
   "AdminConexoesStatusPage": "src/pages/admin/AdminConexoesStatusPage.tsx",
   "AdminCrmSellerLinksPage": "src/pages/admin/AdminCrmSellerLinksPage.tsx",
@@ -43331,6 +43400,7 @@
   "LazyVoiceOverlay": "src/components/search/VoiceSearchOverlayConnected.tsx",
   "LiveSurfacesSection": "src/components/admin/telemetry/LiveSurfacesSection.tsx",
   "LogoPositionEditor": "src/components/mockup/LogoPositionEditor.tsx",
+  "LongTaskWatchdogCard": "src/components/admin/telemetry/LongTaskWatchdogCard.tsx",
   "MagazineEditorPage": "src/pages/magazine/MagazineEditorPage.tsx",
   "MagazineListPage": "src/pages/magazine/MagazineListPage.tsx",
   "MagazinePrintPage": "src/pages/magazine/MagazinePrintPage.tsx",

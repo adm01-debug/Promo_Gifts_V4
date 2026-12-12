@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1aed675df4` · branch `main` · 2026-12-12 12:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf5458086e` · branch `main` · 2026-12-12 15:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -378,9 +378,9 @@
 | status | valor `incomplete` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/freight/useKitFreightPlan.ts`<br>`compara:src/lib/freight/fromKit.ts`<br>`compara:src/lib/freight/planFreight.ts`<br>`compara:src/lib/freight/readiness.ts` |
 | status | valor `violations` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitFitsValidation.ts`<br>`escreve:src/hooks/kit-builder/useKitMinQuantityValidation.ts` |
 | status | valor `changed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/kit-builder/revalidation-messages.ts`<br>`compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitPriceValidation.ts` |
+| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/quotes/useQuotePublicPortal.ts`<br>`compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts`<br>`compara:src/lib/quotes/quote-lifecycle-errors.ts` |
 | status | valor `APPLIED` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/theme-presets-css-vars-patch.ts` |
 | status | valor `volumes_demais` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/freight/planFreight.ts`<br>`escreve:src/lib/freight/packSingleProduct.ts` |
-| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts`<br>`compara:src/lib/quotes/quote-lifecycle-errors.ts`<br>`compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `found` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/pricing/supplierCostTier.ts` |
 | status | valor `WARNING` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `confirming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/auth/SSOCallbackPage.tsx` |
@@ -519,6 +519,7 @@
 | coluna | coluna `updated_at` usada no código não existe no schema de `quote_item_personalizations` |  |
 | coluna | coluna `permission_id` usada no código não existe no schema de `role_permissions` |  |
 | coluna | coluna `approval_required_above` usada no código não existe no schema de `seller_discount_limits` |  |
+| coluna | coluna `approval_required_above_amount` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `id` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `notes` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `component_name` usada no código não existe no schema de `product_kit_components` |  |
@@ -647,8 +648,7 @@
 | tabela | tabela `literal` usada no código não existe nas migrations/types do repo | `scripts/check-select-columns.mjs` |
 | tabela | tabela `messages` usada no código não existe nas migrations/types do repo | `recovery/RealtimeMessagesExample.tsx` |
 | tabela | tabela `payments` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `pg_class` usada no código não existe nas migrations/types do repo | `tests/security/rls-validation.test.ts` |
-| … +227 linhas — lista completa em `context.json` | | |
+| … +231 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

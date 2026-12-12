@@ -10693,7 +10693,7 @@
    "hooks_exportados": [
     "useTabelasPrecoOficiais"
    ],
-   "linhas": 112,
+   "linhas": 114,
    "dominio": "hooks/gravacao",
    "tabelas": [
     "v_tabela_preco_gravacao_oficial_public"
@@ -13232,7 +13232,7 @@
    "hooks_exportados": [
     "useDimensionQuality"
    ],
-   "linhas": 190,
+   "linhas": 194,
    "dominio": "hooks/products",
    "tabelas": [
     "v_dimensions_source_divergence",
@@ -13862,7 +13862,7 @@
    "hooks_exportados": [
     "useProductCompositions"
    ],
-   "linhas": 142,
+   "linhas": 168,
    "dominio": "hooks/products",
    "tabelas": [
     "v_product_compositions_public"
@@ -14179,10 +14179,8 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/products/PackagingSummarySections.tsx"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 1
   },
   {
@@ -15753,7 +15751,7 @@
    "hooks_exportados": [
     "useQuotePublicPortal"
    ],
-   "linhas": 137,
+   "linhas": 157,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [
@@ -16625,7 +16623,7 @@
    "hooks_exportados": [
     "useRestockForecast"
    ],
-   "linhas": 127,
+   "linhas": 131,
    "dominio": "hooks/stock",
    "tabelas": [
     "vw_product_availability"
@@ -18635,7 +18633,7 @@
    "hooks_exportados": [
     "useSellerCartsPage"
    ],
-   "linhas": 612,
+   "linhas": 624,
    "dominio": "pages/products",
    "tabelas": [
     "products"

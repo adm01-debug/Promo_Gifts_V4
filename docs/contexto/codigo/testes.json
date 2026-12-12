@@ -5,22 +5,22 @@
   "vitest",
   "playwright"
  ],
- "total": 3051,
+ "total": 3055,
  "por_tipo": {
   "contrato": 74,
   "e2e": 680,
-  "pytest": 11,
+  "pytest": 12,
   "qa": 17,
-  "unit": 2269
+  "unit": 2272
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1124
+   "arquivos": 1127
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1073
+   "arquivos": 1074
   },
   {
    "padrao": "e2e/",
@@ -5656,7 +5656,7 @@
   {
    "arquivo": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
    "tipo": "unit",
-   "linhas": 467,
+   "linhas": 468,
    "testa": [
     "src/components/admin/shipping-boxes/ShippingBoxesManager.tsx",
     "src/pages/admin/AdminCadastrosPage.tsx",
@@ -6998,7 +6998,7 @@
   {
    "arquivo": "src/components/layout/__tests__/SidebarReorganized.kitTemplates.test.ts",
    "tipo": "unit",
-   "linhas": 32,
+   "linhas": 36,
    "testa": [],
    "casos": 2
   },
@@ -7880,11 +7880,11 @@
   {
    "arquivo": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 94,
    "testa": [
     "src/components/products/PackagingModal.tsx"
    ],
-   "casos": 5
+   "casos": 3
   },
   {
    "arquivo": "src/components/products/__tests__/ProductAccessoriesSuggestions.test.tsx",
@@ -8729,7 +8729,7 @@
   {
    "arquivo": "src/components/quotes/company-contact/__tests__/CompanySearchDropdown.degraded.test.tsx",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 153,
    "testa": [
     "src/components/quotes/company-contact/CompanySearchDropdown.tsx",
     "src/hooks/common/index.ts"
@@ -9020,6 +9020,15 @@
     "src/components/shared/EdgeFallback.tsx"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+   "tipo": "unit",
+   "linhas": 39,
+   "testa": [
+    "src/components/simulator/StockAlert.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/simulator/wizard/__tests__/TecnicaRecomendadaCard.test.tsx",
@@ -13766,11 +13775,11 @@
   {
    "arquivo": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
    "tipo": "unit",
-   "linhas": 119,
+   "linhas": 153,
    "testa": [
     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
    ],
-   "casos": 3
+   "casos": 6
   },
   {
    "arquivo": "src/pages/admin/ai-usage/__tests__/AiOrphanPanels.test.tsx",
@@ -14217,12 +14226,12 @@
   {
    "arquivo": "src/pages/magazine/utils/__tests__/resolveInitialStep.test.ts",
    "tipo": "unit",
-   "linhas": 32,
+   "linhas": 40,
    "testa": [
     "src/pages/magazine/utils/stepValidation.ts",
     "src/types/magazine.ts"
    ],
-   "casos": 3
+   "casos": 4
   },
   {
    "arquivo": "src/pages/mockups/__tests__/MockupHistoryPage.test.tsx",
@@ -14394,7 +14403,7 @@
   {
    "arquivo": "src/pages/products/product-detail/__tests__/ProductDetailExtras.test.tsx",
    "tipo": "unit",
-   "linhas": 70,
+   "linhas": 76,
    "testa": [
     "src/pages/products/product-detail/ProductDetailExtras.tsx"
    ],
@@ -14828,13 +14837,13 @@
   {
    "arquivo": "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx",
    "tipo": "unit",
-   "linhas": 204,
+   "linhas": 217,
    "testa": [
     "src/integrations/supabase/types.ts",
     "src/lib/freight/index.ts",
     "src/pages/quotes/QuoteViewPage.tsx"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/pages/quotes/__tests__/QuoteViewPage.preview-breath.test.tsx",
@@ -15475,7 +15484,7 @@
   {
    "arquivo": "src/tests/CatalogSortingIntegration.test.tsx",
    "tipo": "unit",
-   "linhas": 189,
+   "linhas": 196,
    "testa": [
     "src/components/ui/tooltip.tsx",
     "src/pages/Index.tsx"
@@ -17582,7 +17591,7 @@
   {
    "arquivo": "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
    "tipo": "unit",
-   "linhas": 123,
+   "linhas": 132,
    "testa": [
     "src/components/kit-builder/KitSummary.tsx",
     "src/lib/kit-builder/index.ts"
@@ -18154,7 +18163,7 @@
   {
    "arquivo": "tests/components/pages/Index.test.tsx",
    "tipo": "unit",
-   "linhas": 199,
+   "linhas": 210,
    "testa": [
     "src/pages/Index.tsx"
    ],
@@ -18163,7 +18172,7 @@
   {
    "arquivo": "tests/components/pages/KitBuilderPage.test.tsx",
    "tipo": "unit",
-   "linhas": 468,
+   "linhas": 471,
    "testa": [
     "src/pages/kit-builder/KitBuilderPage.tsx"
    ],
@@ -20051,6 +20060,13 @@
    "casos": 0
   },
   {
+   "arquivo": "tests/edge-functions/live/dp-colaboradores-bridge.test.ts",
+   "tipo": "unit",
+   "linhas": 10,
+   "testa": [],
+   "casos": 0
+  },
+  {
    "arquivo": "tests/edge-functions/live/dropbox-list.test.ts",
    "tipo": "unit",
    "linhas": 10,
@@ -20346,6 +20362,13 @@
   },
   {
    "arquivo": "tests/edge-functions/live/mockup-assistant.test.ts",
+   "tipo": "unit",
+   "linhas": 10,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "tests/edge-functions/live/notify-quote-client-response.test.ts",
    "tipo": "unit",
    "linhas": 10,
    "testa": [],
@@ -22456,7 +22479,7 @@
   {
    "arquivo": "tests/integration/discountApprovalFlow.test.ts",
    "tipo": "unit",
-   "linhas": 434,
+   "linhas": 436,
    "testa": [
     "src/hooks/quotes/index.ts"
    ],
@@ -25522,6 +25545,13 @@
    "casos": 3
   },
   {
+   "arquivo": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+   "tipo": "pytest",
+   "linhas": 362,
+   "testa": [],
+   "casos": 0
+  },
+  {
    "arquivo": "tests/sql/custom-kits-rls/run-tests.py",
    "tipo": "pytest",
    "linhas": 380,
@@ -26887,6 +26917,7 @@
   "src/components/shared/CompanyListAvatar.tsx": 1,
   "src/components/shared/EdgeFallback.tsx": 1,
   "src/components/simulator/SimulationPriceSourceBadge.tsx": 1,
+  "src/components/simulator/StockAlert.tsx": 1,
   "src/components/simulator/TechniqueCard.tsx": 1,
   "src/components/simulator/wizard/TecnicaRecomendadaCard.tsx": 1,
   "src/components/system/AutomationStatsCard.tsx": 1,
@@ -27769,6 +27800,7 @@
    "src/pages/admin/AdminAiUsagePage.tsx",
    "src/pages/admin/AdminClientPerformancePage.tsx",
    "src/pages/admin/AdminCloudflareImagesPage.tsx",
+   "src/pages/admin/AdminColaboradoresPage.tsx",
    "src/pages/admin/AdminCrmSellerLinksPage.tsx",
    "src/pages/admin/AdminDesignTokensPage.tsx",
    "src/pages/admin/AdminExternalDbPage.tsx",
@@ -28311,9 +28343,7 @@
    "src/stores/useSearchStore.ts",
    "src/stores/useWordMagicStore.ts"
   ],
-  "edges": [
-   "dp-colaboradores-bridge"
-  ],
+  "edges": [],
   "servicos": [
    "src/services/magazineService.errors.ts",
    "src/services/notificationPreferenceService.ts",

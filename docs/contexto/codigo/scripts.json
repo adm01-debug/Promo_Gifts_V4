@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 293,
+ "total": 294,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -3317,6 +3317,15 @@
    "arquivo": "scripts/test-magazine-sql-contracts.sh",
    "descricao": null,
    "linhas": 36,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/test-quote-discount-amount-threshold.sh",
+   "descricao": "L95: prova a alcada de desconto por valor aplicando a migration real num Postgres descartavel.",
+   "linhas": 41,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

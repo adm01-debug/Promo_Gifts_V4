@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1aed675df4` · branch `main` · 2026-12-12 12:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf5458086e` · branch `main` · 2026-12-12 15:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `save_custom_kit_atomic` | items_data must be an array and personalization_data must be an object | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
 | `save_custom_kit_atomic` | kit quantity, prices and volume usage must be non-negative (quantity >= 1) | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
 | `save_custom_kit_atomic` | Kit save accepts only draft or ready status | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
-| … +296 linhas — lista completa em `context.json` | | |
+| … +301 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1776,7 +1776,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `archived` | compara, escreve | `src/components/kit-library/KitCard.tsx`<br>`src/lib/kit-builder/persistence.ts`<br>`src/pages/kit-builder/KitLibraryPage.tsx`<br>`src/pages/magazine/MagazineEditorPage.tsx`<br>`src/pages/magazine/pg.ts`<br>… +2 |
 | `status` | `available` | compara | `src/components/kit-builder/KitSummary.tsx` |
 | `status` | `blocked` | compara, escreve | `src/pages/Simulation.tsx`<br>`src/pages/admin/telemetry/useOptimizationQueue.ts`<br>`supabase/functions/simulation-orchestrator/index.ts` |
-| `status` | `cancelled` | compara, escreve | `src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`src/components/common/StatusTimeline.tsx`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>… +8 |
+| `status` | `cancelled` | compara, escreve | `src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`src/components/common/StatusTimeline.tsx`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>… +9 |
 | `status` | `changed` | compara, escreve | `src/hooks/kit-builder/useKitPriceValidation.ts`<br>`src/lib/kit-builder/revalidation-messages.ts`<br>`src/pages/kit-builder/useKitBuilderQuote.ts` |
 | `status` | `client-only` | escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `compatible` | compara | `src/components/kit-builder/BoxComparisonDialog.tsx`<br>`src/components/kit-builder/BoxSelector.tsx`<br>`src/lib/kit-builder/ai-composition.ts` |
@@ -5814,7 +5814,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `return Array.from({ length: barCount }).map(() => rand() * 0.25);` | `src/components/search/voice/VoiceVisualEffects.tsx` |
 | `transition={{ duration: 2.5 + w * 0.6, repeat: Infinity, ease: 'easeInOut' }}` | `src/components/search/voice/VoiceVisualEffects.tsx` |
 | `transition={{ duration: 0.2, delay: i * 0.03 }}` | `src/components/settings/theme/PresetCard.tsx` |
-| `const reserved = Math.floor(baseStock * 0.1);` | `src/components/simulator/StockAlert.tsx` |
 | `transition={{ delay: idx * 0.08 }}` | `src/components/simulator/wizard/StepComparison.tsx` |
 | `transition={{ delay: idx * 0.04 }}` | `src/components/simulator/wizard/StepLocation.tsx` |
 | `* they cover >=90% of the viewport, have a transparent background, and contain` | `src/components/system/RootInteractivityGuard.tsx` |
@@ -6089,6 +6088,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `POLL_MS` | `15` | `src/components/admin/telemetry/BreakerStatusCard.tsx` |
 | `RECENT_LIMIT` | `20` | `src/components/admin/telemetry/BridgesLiveCard.tsx` |
 | `POLL_MS` | `30` | `src/components/admin/telemetry/ColdVsWarmCrmCard.tsx` |
+| `VISIBLE` | `12` | `src/components/admin/telemetry/LongTaskWatchdogCard.tsx` |
 | `TITULO_DO_CARD` | `'Encaixe do Cliente'` | `src/components/assistant/SalesAssistantCard.tsx` |
 | `ID_DO_TITULO` | `'encaixe-do-cliente-titulo'` | `src/components/assistant/SalesAssistantCard.tsx` |
 | `SCORE_MAXIMO` | `110` | `src/components/assistant/SalesAssistantProductRow.tsx` |
@@ -6202,6 +6202,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `ATRASO_MS` | `500` | `src/components/search/voiceFilterDispatch.ts` |
 | `CONNECTION_DIST` | `120` | `src/components/search/voice/FloatingParticles.tsx` |
 | `SIZE` | `220` | `src/components/search/voice/VoiceOrb.tsx` |
+| `LOW_STOCK_THRESHOLD` | `100` | `src/components/simulator/StockAlert.tsx` |
 | `ITEM_HEIGHT` | `100` | `src/components/simulator/wizard/StepProduct.tsx` |
 | `ROW_GAP` | `12` | `src/components/simulator/wizard/StepProduct.tsx` |
 | `COLUMNS` | `3` | `src/components/simulator/wizard/StepProduct.tsx` |
@@ -6274,9 +6275,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `FREIGHT_STALE_TIME_MS` | `10` | `src/hooks/freight/keys.ts` |
 | `PRODUCT_MEASURES_STALE_TIME_MS` | `5` | `src/hooks/freight/keys.ts` |
 | `LEAD_TIME_STALE_TIME_MS` | `24` | `src/hooks/freight/keys.ts` |
-| `SUPPLIER_LEAD_TIME_STALE_TIME_MS` | `60` | `src/hooks/freight/keys.ts` |
-| `PRODUCT_MEASURES_BATCH_SIZE` | `100` | `src/hooks/freight/useProductMeasures.ts` |
-| … +589 linhas — lista completa em `context.json` | | |
+| … +592 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6582,7 +6581,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `return Math.floor((agora.getTime() - t) / (24 * 60 * 60 * 1000));` | `src/hooks/admin/useCostPriceFreshness.ts` |
 | `return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/admin/useCostPriceFreshness.ts` |
 | `const ipTimeout = setTimeout(() => ipCtrl.abort(), 5000);` | `src/hooks/admin/useIPValidation.ts` |
-| … +543 linhas — lista completa em `context.json` | |
+| … +550 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -7083,7 +7082,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém duplicatas | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém valor vazio/não textual | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1587 linhas — lista completa em `context.json` | |
+| … +1592 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7213,7 +7212,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (26897 testes em 2710 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (26906 testes em 2711 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7517,7 +7516,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx` | 20 | useAutomationStats · chama get_automation_stats com o fornecedor e pivota as linhas · sem fornecedor chama sem argumento (todos) · propaga o erro da RPC … |
 | `src/lib/analytics/__tests__/mfaNavigationAnalytics.test.ts` | 20 | inferGoBackOrigin · idx > 0 → internal · rota lembrada presente → internal mesmo com idx 0 · referrer da mesma origem → internal … |
 | `src/lib/assistant/__tests__/ramoAliases.test.ts` | 20 | normalizeRamo · os 22 nomes do catálogo (confiança alta) · reconhece os 22 nomes exatos e resolve o ID pelo catálogo · sem catálogo, traduz o nome mas devolve ramoPaiId null … |
-| … +2410 linhas — lista completa em `context.json` | | |
+| … +2411 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7641,6 +7640,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `notifyRemoteDisabled` | `src/pages/magazine/hooks/useMagazineReaderState.ts` |
 | `.add('ring-2'` | `src/pages/mockups/MockupGenerator.tsx` |
 | `publish(` | `src/services/magazineService.ts` |
+| `notify` | `supabase/functions/_shared/edge-authz-manifest.ts` |
 | `invoke(` | `supabase/functions/bitrix-sync/handler_characterization_test.ts` |
 | `notifyAdmins` | `supabase/functions/connections-health-check/index.ts` |
 | `enqueue(` | `supabase/functions/mcp-server/request_scope_test.ts` |
@@ -7994,4 +7994,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Filtro: mostrar apenas items com queda de preço */ | `src/components/favorites/FavoritesSortBar.tsx` |
 | acima do limite do gate de tamanho de arquivo; PresentationMode e um overlay | `src/components/favorites/FavoritesViewHeader.tsx` |
 | VERSÃO COMPACTA (apenas swatches inline) | `src/components/filters/ColorGroupFilter.tsx` |
-| … +1729 linhas — lista completa em `context.json` | |
+| … +1735 linhas — lista completa em `context.json` | |

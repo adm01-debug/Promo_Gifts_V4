@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5982)",
-   "SQL (3969)",
-   "Markdown (1714)",
+   "TypeScript (5985)",
+   "SQL (3985)",
+   "Markdown (1715)",
    "JavaScript (476)",
    "JSON (164)",
    "YAML (121)",
-   "Shell (28)",
-   "Python (21)"
+   "Shell (29)",
+   "Python (22)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -268,6 +268,7 @@
    "ssot:schema:publish": "node scripts/publish-ssot-schema.mjs",
    "ssot:validate": "node scripts/validate-supabase-config.mjs",
    "test": "TZ=America/Sao_Paulo vitest run",
+   "test:anon-codigo-fornecedor:postgres": "python3 tests/sql/anon-codigo-fornecedor/run-tests.py --output-dir work/anon-codigo-fornecedor-sql",
    "test:auth:stability": "npx playwright test e2e/auth-stability.spec.ts",
    "test:cart-header": "TZ=America/Sao_Paulo vitest run src/pages/products/__tests__/CartShippingDeadlineLayout.test.ts src/pages/products/__tests__/CartHeaderExhaustiveFuzz.test.ts src/pages/products/__tests__/CartHeaderEdgeCases.test.ts",
    "test:cart-header:report": "node scripts/qa/cart-header-fuzz-report.mjs",
@@ -6041,7 +6042,7 @@
    "src/components/layout/ProtectedRoute.tsx",
    "src/components/system/RootInteractivityGuard.tsx"
   ],
-  "rotas_protegidas": 55,
+  "rotas_protegidas": 56,
   "rotas_publicas": [
    "/",
    "/__test/alert-dialog",
@@ -6150,6 +6151,7 @@
   "tabelas_sem_rls": [
    "_backup_quotes_orgid_null_20260614",
    "_bkp_asia_raw_pre_fix_referencia",
+   "_bkp_products_padronizacao_id_20261221",
    "_bkp_profiles_org_20261206",
    "binding_colors",
    "binding_types",

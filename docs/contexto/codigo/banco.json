@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3350,
+ "migrations": 3353,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -508,6 +508,7 @@
   "fn_admin_webhook_outbox_overview",
   "fn_admin_webhook_outbox_requeue",
   "fn_aggregate_stock_daily",
+  "fn_alerta_estoque_fornecedor_parado",
   "fn_alerta_estoque_spot_parado",
   "fn_analyze_dictionaries",
   "fn_anon_access_audit",
@@ -957,6 +958,7 @@
   "fn_quotes_recalc_subtotal_from_items",
   "fn_quotes_sync_seller",
   "fn_quotes_validate_discount",
+  "fn_quotes_validate_discount_amount",
   "fn_reactivate_valid_novelties",
   "fn_rebuild_category_ancestors",
   "fn_rebuild_color_swatches",
@@ -3562,6 +3564,13 @@
    "funcao": "fn_notify_champions_on_quote_status"
   },
   {
+   "nome": "trg_quotes_validate_discount_amount",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "quotes",
+   "funcao": "fn_quotes_validate_discount_amount"
+  },
+  {
    "nome": "trg_quotes_version",
    "quando": "before",
    "evento": "update",
@@ -4170,7 +4179,7 @@
   {
    "nome": "cleanup-webhook-logs-daily",
    "agenda": "10 4 * * *",
-   "migration": "20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
+   "migration": "20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql"
   },
   {
    "nome": "collections-watcher",
@@ -4601,7 +4610,7 @@
   {
    "nome": "retry-failed-webhook-deliveries-10min",
    "agenda": "*/10 * * * *",
-   "migration": "20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
+   "migration": "20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql"
   },
   {
    "nome": "revoke-truncate-daily",
@@ -4701,6 +4710,11 @@
    "nome": "snapshot-hardening-daily",
    "agenda": "5 4 * * *",
    "migration": "20260419125044_030d3b11-a20a-4092-8fd3-f30da17ff7e8.sql"
+  },
+  {
+   "nome": "somarcas-estoque-parado-alerta",
+   "agenda": "6,36 * * * *",
+   "migration": "20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
   },
   {
    "nome": "spot-estoque-parado-alerta",
@@ -4882,6 +4896,11 @@
    "nome": "xbz-enrich-gold-extractors",
    "agenda": "6,16,26,36,46,56 * * * *",
    "migration": "20260623172515_fix15_eliminar_colisoes_07_37.sql"
+  },
+  {
+   "nome": "xbz-estoque-parado-alerta",
+   "agenda": "3,33 * * * *",
+   "migration": "20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
   },
   {
    "nome": "xbz-image-cycle",
@@ -5706,6 +5725,19 @@
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_products_padronizacao_id_20261221": {
+   "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": true,
    "nao_usada": true
   },
   "_bkp_profiles_org_20261206": {
@@ -44228,6 +44260,7 @@
     "trg_quotes_block_delete_protected",
     "trg_quotes_increment_version",
     "trg_quotes_notify_champions",
+    "trg_quotes_validate_discount_amount",
     "trg_quotes_version",
     "trg_set_quote_sent_at",
     "trg_set_seller_id_default_quotes",
@@ -47151,6 +47184,13 @@
   },
   "seller_discount_limits": {
    "colunas": {
+    "approval_required_above_amount": {
+     "tipo": "numeric(14,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -56025,7 +56065,7 @@
     },
     {
      "nome": "idx_workspace_notifications_undispatched",
-     "colunas": "created_at ASC",
+     "colunas": "created_at",
      "unico": false
     },
     {

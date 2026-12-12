@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1aed675df429ac74acb3f039d412deeb76d2d996",
+  "sha": "cf5458086ec39b107f718b085d72031adb19d5e5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-12 12:26 UTC",
-  "files_total": 12697,
-  "code_files": 10441,
-  "code_lines": 1491493
+  "generated_at": "2026-12-12 15:04 UTC",
+  "files_total": 12719,
+  "code_files": 10461,
+  "code_lines": 1494185
  },
  "version": "1.3.2",
- "facts_hash": "378675b0d464fcef",
+ "facts_hash": "d6017ce40665e006",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -196,6 +196,7 @@
    "test:quote-transitions:postgres": "python3 tests/sql/quote-status-transitions/run-tests.py --output-dir work/quote-status-transitions-sql",
    "test:quote-discount-invariant:postgres": "python3 tests/sql/quote-discount-invariant/run-tests.py --output-dir work/quote-discount-invariant-sql",
    "test:promo-code:postgres": "python3 tests/sql/promo-code/run-tests.py --output-dir work/promo-code-sql",
+   "test:anon-codigo-fornecedor:postgres": "python3 tests/sql/anon-codigo-fornecedor/run-tests.py --output-dir work/anon-codigo-fornecedor-sql",
    "check:quote-rpc:canonical": "node scripts/check-quote-rpc-canonical-readiness.mjs",
    "test:quality": "TZ=America/Sao_Paulo vitest run --exclude 'tests/hooks/**'",
    "test:ci-core": "TZ=America/Sao_Paulo STRICT_TEST_SIDE_EFFECTS=1 vitest run tests/contracts/migrated-endpoints.contract.test.ts src/lib/theme-presets.test.ts tests/components/products/ProductSparkline.labels.test.tsx src/pages/filters/__tests__/FiltersPage.sorting.test.tsx src/components/products/__tests__/ProductSortAccessibility.test.tsx tests/unit/supabase-schema-contract.test.ts tests/unit/favorites-migration.test.ts tests/unit/trending-score.test.ts tests/unit/variant-matching.test.ts tests/unit/text-utils.test.ts tests/unit/print-area-grouping.test.ts tests/unit/format.test.ts tests/unit/to-error-message.test.ts tests/unit/catalog-stock-status.test.ts tests/unit/masked-suffix.test.ts tests/unit/forecast.test.ts tests/unit/stock-chart-utils.test.ts tests/unit/novelty-dates.test.ts tests/unit/sensitive-masking.test.ts tests/unit/error-kind-inference.test.ts tests/unit/connection-error-copy.test.ts tests/unit/roles.test.ts tests/unit/supplier-colors.test.ts tests/unit/date-utils.test.ts tests/unit/format-utils.test.ts tests/unit/quote-status-config.test.ts tests/config/vitest-config-smoke.test.ts tests/config/e2e-http-status.test.ts tests/scripts/check-supabase-reference-catalog.test.mjs tests/scripts/check-migration-filename-contract.test.mjs tests/scripts/check-schema-reference-drift.test.mjs tests/scripts/check-result-contract.test.mjs tests/scripts/check-production-harnesses.test.mjs tests/scripts/check-dependency-audit.test.mjs tests/scripts/e2e-relevance.test.mjs tests/scripts/check-types-inventory-drift.test.mjs tests/scripts/check-pptx-image-parser-exposure.test.mjs tests/scripts/contexto-produtores.test.mjs tests/scripts/rpc-live-evidence-contract.test.mjs tests/scripts/check-service-role-rpc-consumers.test.mjs tests/scripts/strict-test-side-effects-contract.test.mjs tests/security/lint-0011-drift.test.ts tests/security/lint-0029-drift.test.ts tests/security/secdef-anon-drift.test.ts tests/security/security-definer-acl-gate.test.ts src/components/mockup/logo-editor/__tests__/LogoControls.test.tsx src/hooks/mockup/__tests__/mockupAreas.preserve.test.ts src/hooks/mockup/__tests__/mockupBatch.partial.test.ts src/hooks/mockup/__tests__/mockupDimensions.guard.test.ts src/hooks/mockup/__tests__/mockupEntry.params.test.ts src/hooks/mockup/__tests__/mockupGeneration.abort.test.ts src/hooks/mockup/__tests__/mockupRestore.selection.test.ts src/hooks/mockup/__tests__/useMockupGenerator.techniques.test.ts tests/components/mockup/acceptance/grupo1.acceptance.test.tsx tests/components/mockup/acceptance/grupo3.acceptance.test.tsx tests/components/mockup/acceptance/grupo4.acceptance.test.tsx tests/components/mockup/acceptance/grupo5.acceptance.test.tsx tests/components/mockup/acceptance/grupo6.acceptance.test.tsx tests/components/mockup/acceptance/grupo7.acceptance.test.tsx src/hooks/simulation/__tests__/useLogoColorAnalysis.test.ts src/components/mockup/__tests__/mockupA11y.slice2.test.tsx src/hooks/mockup/__tests__/mockupSelectionSnapshot.test.ts src/components/mockup/__tests__/MockupResultCard.states.test.tsx src/components/mockup/__tests__/MockupResultCard.preserved.test.tsx src/hooks/mockup/__tests__/mockupProjectSaved.test.ts src/pages/mockups/mockup-generator/__tests__/fichaDaAreaDaImagem.test.ts src/hooks/mockup/__tests__/trocaDeProjeto.test.ts tests/edge-functions/mockup-assistant.test.ts tests/security/crm-db-bridge-ownership.test.ts",
@@ -1175,11 +1176,11 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3969,
-   ".ts": 3605,
+   ".sql": 3985,
+   ".ts": 3608,
    ".tsx": 2377,
    ".mjs": 469,
-   ".py": 21,
+   ".py": 22,
    ".js": 7
   },
   "monorepo_packages": [],
@@ -59803,7 +59804,7 @@
     "args": "",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql",
+    "src": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_deleted_outbound int; v_deleted_inbound int; v_deleted_metrics int; BEGIN WITH del AS ( DELETE FROM public.webhook_deliveries WHERE delivered_at < now() - interval '90 days' RETURNING 1 ) SELECT count(*) INTO v_deleted_outbound FROM del; WITH del AS ( DELETE FROM public.inbound_webhook_events WHERE created_at < now() - interval '90 days' RETURNING 1 ) SELECT count(*) INTO v_deleted_inbound FROM del; WITH del AS ( DELETE FROM public.webhook_delivery_metrics WHERE occurred_at < now() - interval '90 days' RETURNING 1 ) SELECT count(*) INTO v_deleted_metrics FROM del; RETURN jsonb_build_object( 'ok', true, 'deleted_outbound', v_deleted_outbound, 'deleted_inbound', v_deleted_inbound, 'd …",
@@ -71127,7 +71128,7 @@
     "args": "\"p_id\" \"uuid\"",
     "returns": "?",
     "lang": "",
-    "src": "supabase/rollbacks/20261209200000_rollback.sql",
+    "src": "supabase/rollbacks/20261221090000_rollback.sql",
     "security_definer": true,
     "search_path": false,
     "body": "DECLARE s public.produtos_padronizacao%ROWTYPE; v_pid uuid; v_org uuid; v_locked text[]; v_is_new boolean := false; v_cat_id uuid := NULL; v_existing_cat uuid := NULL; v_min_qty integer := NULL; v_display_name text; v_tec text := NULL; v_mat_ids uuid[] := NULL; v_mat_origem text := NULL; BEGIN SELECT * INTO s FROM public.produtos_padronizacao WHERE id = p_id FOR UPDATE; IF NOT FOUND THEN RETURN jsonb_build_object('success', false, 'error', 'padronizacao_nao_encontrada', 'id', p_id); END IF; IF s.status <> 'standardized' THEN RETURN jsonb_build_object('success', false, 'error', 'status_invalido', 'status', s.status); END IF; PERFORM set_config('app.write_source', 'pipeline', true); PERFORM se …",
@@ -76467,7 +76468,7 @@
     "args": "_request_id uuid, _approved boolean, _admin_notes text DEFAULT NULL::text, _expected_version integer DEFAULT NULL::integer",
     "returns": "discount_approval_requests",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _uid uuid := auth.uid(); _quote_id uuid; _q public.quotes; _request public.discount_approval_requests; _decision text := CASE WHEN _approved THEN 'approved' ELSE 'rejected' END; _snapshot text; BEGIN IF _uid IS NULL OR NOT public.is_supervisor_or_above(_uid) THEN RAISE EXCEPTION 'Apenas coordenador ou superior pode decidir aprovação.' USING ERRCODE = '42501'; END IF; SELECT quote_id INTO _quote_id FROM public.discount_approval_requests WHERE id = _request_id; IF NOT FOUND THEN RAISE EXCEPTION 'Solicitação não encontrada.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO _q FROM public.quotes WHERE id = _quote_id FOR UPDATE; SELECT * INTO _request FROM public.discount_approval_requests …",
@@ -76573,53 +76574,6 @@
      "rv",
      "supplier_products_raw",
      "variant_supplier_sources"
-    ]
-   },
-   "get_quote_public_by_token": {
-    "args": "_token text",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE _t public.quote_approval_tokens; _q public.quotes; BEGIN SELECT * INTO _t FROM public.quote_approval_tokens qat WHERE qat.token = _token AND (qat.expires_at IS NULL OR qat.expires_at > pg_catalog.now()) LIMIT 1; IF NOT FOUND THEN RETURN NULL; END IF; SELECT * INTO _q FROM public.quotes WHERE quotes.id::text = _t.quote_id; IF NOT FOUND THEN RETURN NULL; END IF; RETURN jsonb_build_object( 'token', jsonb_build_object( 'status', _t.status, 'expires_at', _t.expires_at, 'client_name', _t.client_name, 'viewed_at', _t.viewed_at, 'responded_at', _t.responded_at, 'response', _t.response, 'response_notes', _t.response_notes, 'signer_name', _t.signer_name, 'signed_at', _t.signed_at ), 'quote', j …",
-    "raises": [],
-    "tables": [
-     "_q",
-     "_t",
-     "quote_approval_tokens",
-     "quote_items",
-     "quotes"
-    ]
-   },
-   "sign_quote_public": {
-    "args": "_token text, _signer_name text, _signer_document text, _signature_hash text, _user_agent text DEFAULT NULL",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF _signer_name IS NULL OR pg_catalog.btrim(_signer_name) = '' THEN RAISE EXCEPTION 'signer_name obrigatorio' USING ERRCODE = '22023'; END IF; IF _signer_document IS NULL OR pg_catalog.length(pg_catalog.regexp_replace(_signer_document, '\\D', '', 'g')) < 11 THEN RAISE EXCEPTION 'signer_document invalido' USING ERRCODE = '22023'; END IF; IF _signature_hash IS NULL OR pg_catalog.length(_signature_hash) < 32 THEN RAISE EXCEPTION 'signature_hash invalido' USING ERRCODE = '22023'; END IF; UPDATE public.quote_approval_tokens SET signer_name = pg_catalog.btrim(_signer_name), signer_document = pg_catalog.regexp_replace(_signer_document, '\\D', '', 'g'), signature_hash = _signature_hash, signer_u …",
-    "raises": [
-     "signer_name obrigatorio",
-     "signer_document invalido",
-     "signature_hash invalido"
-    ],
-    "tables": [
-     "quote_approval_tokens"
-    ]
-   },
-   "mark_quote_viewed": {
-    "args": "_token text",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF _token IS NULL OR pg_catalog.length(_token) < 8 THEN RETURN false; END IF; UPDATE public.quote_approval_tokens SET viewed_at = pg_catalog.now(), updated_at = pg_catalog.now() WHERE token = _token AND viewed_at IS NULL AND (expires_at IS NULL OR expires_at > pg_catalog.now()); RETURN FOUND; END;",
-    "raises": [],
-    "tables": [
-     "quote_approval_tokens"
     ]
    },
    "fn_rupture_by_level": {
@@ -77995,56 +77949,6 @@
     "tables": [
      "mockup_credits",
      "v_afetados"
-    ]
-   },
-   "get_quote_public_portal": {
-    "args": "_token text",
-    "returns": "jsonb",
-    "lang": "sql",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "SELECT jsonb_build_object( 'token', jsonb_build_object( 'status', qat.status, 'expires_at', qat.expires_at, 'client_name', qat.client_name, 'responded_at', qat.responded_at, 'response', qat.response, 'response_notes', qat.response_notes, 'signer_name', qat.signer_name, 'signed_at', qat.signed_at ), 'quote', jsonb_build_object( 'quote_number', q.quote_number, 'client_name', q.client_name, 'status', q.status, 'subtotal', q.subtotal, 'discount_amount', q.discount_amount, 'shipping_cost', q.shipping_cost, 'total', q.total, 'valid_until', q.valid_until, 'payment_terms', q.payment_terms, 'notes', q.notes ), 'items', COALESCE(( SELECT jsonb_agg( jsonb_build_object( 'product_name', qi.product_name, …",
-    "raises": [],
-    "tables": [
-     "quote_approval_tokens",
-     "quote_items",
-     "quotes"
-    ]
-   },
-   "sign_quote_response": {
-    "args": "_token text, _response text, _response_notes text DEFAULT NULL, _signer_name text DEFAULT NULL, _signer_document text DEFAULT NULL, _signature_hash text DEFAULT NULL",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_headers jsonb := '{}'::jsonb; v_quote_id text; v_signer_ip text; v_signer_ua text; BEGIN IF _response IS NULL OR _response NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'Invalid response value'; END IF; IF _response = 'approved' THEN IF coalesce(length(btrim(_signer_name)), 0) < 3 THEN RAISE EXCEPTION 'Signer name required'; END IF; IF coalesce(length(btrim(_signer_document)), 0) < 11 THEN RAISE EXCEPTION 'Signer document required'; END IF; IF coalesce(length(btrim(_signature_hash)), 0) < 32 THEN RAISE EXCEPTION 'Signature hash required'; END IF; END IF; BEGIN v_headers := coalesce(nullif(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb); EXCEPTION WHEN othe …",
-    "raises": [
-     "Invalid response value",
-     "Signer name required",
-     "Signer document required",
-     "Signature hash required"
-    ],
-    "tables": [
-     "quote_approval_tokens",
-     "quotes",
-     "v_quote_id"
-    ]
-   },
-   "mark_quote_token_viewed": {
-    "args": "_token text",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_quote_id text; BEGIN UPDATE public.quote_approval_tokens SET viewed_at = pg_catalog.now(), updated_at = pg_catalog.now() WHERE token = _token AND viewed_at IS NULL AND status IN ('active', 'responded') AND (expires_at IS NULL OR expires_at > pg_catalog.now()) RETURNING quote_id INTO v_quote_id; IF v_quote_id IS NULL THEN RETURN; END IF; UPDATE public.quotes q SET viewed_at = coalesce(q.viewed_at, pg_catalog.now()), view_count = coalesce(q.view_count, 0) + 1, status = CASE WHEN q.status = 'sent' AND (q.valid_until IS NULL OR q.valid_until >= pg_catalog.current_date) THEN 'viewed' ELSE q.status END, updated_at = pg_catalog.now() WHERE q.id::text = v_quote_id; END;",
-    "raises": [],
-    "tables": [
-     "quote_approval_tokens",
-     "quotes",
-     "v_quote_id"
     ]
    },
    "admin_revoke_user_sessions": {
@@ -92509,14 +92413,6 @@
    {
     "name": "idx_workspace_notifications_undispatched",
     "table": "workspace_notifications",
-    "columns": "created_at",
-    "unique": false,
-    "where": "WHERE dispatched_at IS NULL",
-    "src": "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql"
-   },
-   {
-    "name": "idx_workspace_notifications_undispatched",
-    "table": "workspace_notifications",
     "columns": "created_at ASC",
     "unique": false,
     "where": "WHERE dispatched_at IS NULL",
@@ -92737,6 +92633,14 @@
     "unique": false,
     "where": "WHERE stock_synced_at IS NOT NULL",
     "src": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql"
+   },
+   {
+    "name": "idx_workspace_notifications_undispatched",
+    "table": "workspace_notifications",
+    "columns": "created_at",
+    "unique": false,
+    "where": "WHERE dispatched_at IS NULL",
+    "src": "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql"
    },
    {
     "name": "idx_user_organizations_user",
@@ -94212,7 +94116,7 @@
     "job": "cleanup-webhook-logs-daily",
     "schedule": "10 4 * * *",
     "body": "SELECT public.cleanup_webhook_logs()",
-    "src": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
+    "src": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql"
    },
    {
     "job": "process-webhook-outbox",
@@ -98425,9 +98329,7 @@
    "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
    "supabase/migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql",
    "supabase/migrations/20261205170000_fn_products_by_technique.sql",
-   "supabase/migrations/20261205180000_cnpj_alfanumerico_checks.sql",
    "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
-   "supabase/migrations/20261205190000_dar_expected_version_required.sql",
    "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
    "supabase/migrations/20261205200000_kit_comments_realtime.sql",
    "supabase/migrations/20261206030000_alcada_maxima_desconto_no_servidor.sql",
@@ -98448,7 +98350,6 @@
    "supabase/migrations/20261206175000_material_borossilicato_pelo_texto.sql",
    "supabase/migrations/20261206175900_material_desfaz_auto_2802_contradiz_nome.sql",
    "supabase/migrations/20261206175950_material_auto_2802_incertos_pesquisados.sql",
-   "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql",
    "supabase/migrations/20261206180000_quote_approval_propaga_status.sql",
    "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql",
    "supabase/migrations/20261206190000_fn_novidades_pipeline.sql",
@@ -98465,8 +98366,6 @@
    "supabase/migrations/20261207042000_corrige_views_sem_leitura_logada.sql",
    "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql",
    "supabase/migrations/20261207120000_backfill_supplier_external_id_recorrente.sql",
-   "supabase/migrations/20261207120000_public_quote_portal.sql",
-   "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql",
    "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql",
    "supabase/migrations/20261207160000_reforca_alcada_desconto_no_servidor.sql",
    "supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql",
@@ -98475,7 +98374,6 @@
    "supabase/migrations/20261207180000_spot_harvest_grava_bronze.sql",
    "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql",
    "supabase/migrations/20261207200000_notification_queue_lease_state.sql",
-   "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql",
    "supabase/migrations/20261208120000_fn_products_by_technique.sql",
    "supabase/migrations/20261208160000_categorias_etapa4_aplicar.sql",
    "supabase/migrations/20261208170000_policies_select_catalogo_por_organizacao.sql",
@@ -98536,8 +98434,6 @@
    "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql",
    "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
    "supabase/migrations/20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
-   "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
-   "supabase/migrations/20261209210000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql",
    "supabase/migrations/20261209210000_fila_otimizacao_gatilho_updated_at.sql",
    "supabase/migrations/20261209210001_infra_ops_index_usage_ingestion_health.sql",
    "supabase/migrations/20261209210002_app_vitals_tabela_web_vitals.sql",
@@ -98571,8 +98467,19 @@
    "supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql",
    "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
    "supabase/migrations/20261220130000_medallion_0_1_estoque_spot_bronze_prata_ouro.sql",
+   "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql",
    "supabase/migrations/20261220160000_medallion_1_2_lock_e_limite_promote_supplier_process_pending.sql",
    "supabase/migrations/20261220180000_medallion_2_7_crons_kit_e_videos_asia_embutidos.sql",
+   "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
+   "supabase/migrations/20261221100000_alcada_desconto_por_valor.sql",
+   "supabase/migrations/20261222100000_cnpj_alfanumerico_checks.sql",
+   "supabase/migrations/20261222110000_dar_expected_version_required.sql",
+   "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
+   "supabase/migrations/20261222130000_quote_public_approval_portal.sql",
+   "supabase/migrations/20261222140000_public_quote_portal.sql",
+   "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql",
+   "supabase/migrations/20261222160000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql",
+   "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -98821,7 +98728,6 @@
    "supabase/rollbacks/20261206175000_rollback.sql",
    "supabase/rollbacks/20261206175900_rollback.sql",
    "supabase/rollbacks/20261206175950_rollback.sql",
-   "supabase/rollbacks/20261206180000_rollback.sql",
    "supabase/rollbacks/20261206185000_rollback.sql",
    "supabase/rollbacks/20261206190000_rollback.sql",
    "supabase/rollbacks/20261206210000_rollback.sql",
@@ -98931,8 +98837,20 @@
    "supabase/rollbacks/20261220110000_rollback.sql",
    "supabase/rollbacks/20261220120000_rollback.sql",
    "supabase/rollbacks/20261220130000_rollback.sql",
+   "supabase/rollbacks/20261220150000_rollback.sql",
    "supabase/rollbacks/20261220160000_rollback.sql",
    "supabase/rollbacks/20261220180000_rollback.sql",
+   "supabase/rollbacks/20261221090000_rollback.sql",
+   "supabase/rollbacks/20261221100000_rollback.sql",
+   "supabase/rollbacks/20261222100000_rollback.sql",
+   "supabase/rollbacks/20261222110000_rollback.sql",
+   "supabase/rollbacks/20261222120000_rollback.sql",
+   "supabase/rollbacks/20261222130000_rollback.sql",
+   "supabase/rollbacks/20261222140000_rollback.sql",
+   "supabase/rollbacks/20261222150000_restaura_claim_confirm_notificacoes.sql",
+   "supabase/rollbacks/20261222150000_rollback.sql",
+   "supabase/rollbacks/20261222160000_rollback.sql",
+   "supabase/rollbacks/20261222170000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -149933,38 +149851,6 @@
    {
     "kind": "revoke",
     "privs": "all",
-    "object": "fn_rupture_gap_purchase",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_rupture_gap_purchase",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_rupture_confidence_audit",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_rupture_confidence_audit",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
     "object": "submit_quote_response",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -150317,86 +150203,6 @@
    {
     "kind": "revoke",
     "privs": "execute",
-    "object": "get_quote_public_by_token",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "get_quote_public_by_token",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "get_quote_public_by_token",
-    "objkind": "function",
-    "roles": "anon, service_role",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "sign_quote_public",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "sign_quote_public",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sign_quote_public",
-    "objkind": "function",
-    "roles": "anon, service_role",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "mark_quote_viewed",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "mark_quote_viewed",
-    "objkind": "function",
-    "roles": "anon, service_role",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "process_notifications_queue",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "confirm_notifications_dispatched",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
     "object": "quote_discount_approval_threshold",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -150521,22 +150327,6 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261207200000_notification_queue_lease_state.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "cleanup_webhook_logs",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "cleanup_webhook_logs",
-    "objkind": "function",
-    "roles": "postgres, service_role",
-    "src": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
    },
    {
     "kind": "revoke",
@@ -152205,54 +151995,6 @@
    {
     "kind": "revoke",
     "privs": "all",
-    "object": "get_quote_public_portal",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "mark_quote_token_viewed",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "sign_quote_response",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "get_quote_public_portal",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "mark_quote_token_viewed",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sign_quote_response",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
     "object": "fn_dev_index_usage_report",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -152785,6 +152527,198 @@
     "objkind": "table",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_products_public",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_catalog_bestseller_page",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_promote_padronizacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_promote_padronizacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cleanup_webhook_logs",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cleanup_webhook_logs",
+    "objkind": "function",
+    "roles": "postgres, service_role",
+    "src": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_quote_public_portal",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mark_quote_token_viewed",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_public_portal",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_token_viewed",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_quote_public_by_token",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_quote_public_by_token",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_public_by_token",
+    "objkind": "function",
+    "roles": "anon, service_role",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "sign_quote_public",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "sign_quote_public",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_public",
+    "objkind": "function",
+    "roles": "anon, service_role",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "mark_quote_viewed",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_viewed",
+    "objkind": "function",
+    "roles": "anon, service_role",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "process_notifications_queue",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "confirm_notifications_dispatched",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_alerta_estoque_fornecedor_parado",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_alerta_estoque_fornecedor_parado",
+    "objkind": "function",
+    "roles": "service_role, postgres",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
    },
    {
     "kind": "revoke",
@@ -155067,6 +155001,46 @@
     "src": "supabase/rollbacks/20261220130000_rollback.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_products_public",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261220150000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_products_public",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261220150000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_catalog_bestseller_page",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261220150000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_promote_padronizacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/rollbacks/20261221090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_promote_padronizacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20261221090000_rollback.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete",
     "object": "ai_insights_cache",
@@ -157233,21 +157207,6 @@
     "src": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql"
    },
    {
-    "function": "sign_quote_public",
-    "msg": "signer_name obrigatorio",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "function": "sign_quote_public",
-    "msg": "signer_document invalido",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "function": "sign_quote_public",
-    "msg": "signature_hash invalido",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
     "function": "fn_quote_assert_personalization_price",
     "msg": "Gravacao \"%\" nao pode ser precificada pelo servidor: %.",
     "src": "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql"
@@ -157588,26 +157547,6 @@
     "src": "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql"
    },
    {
-    "function": "sign_quote_response",
-    "msg": "Invalid response value",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "function": "sign_quote_response",
-    "msg": "Signer name required",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "function": "sign_quote_response",
-    "msg": "Signer document required",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "function": "sign_quote_response",
-    "msg": "Signature hash required",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
     "function": "fn_dev_index_usage_report",
     "msg": "forbidden: requer papel dev",
     "src": "supabase/migrations/20261209210001_infra_ops_index_usage_ingestion_health.sql"
@@ -157788,6 +157727,66 @@
     "src": "supabase/migrations/20261220130000_medallion_0_1_estoque_spot_bronze_prata_ouro.sql"
    },
    {
+    "function": "fn_quotes_validate_discount_amount",
+    "msg": "Desconto de R$ % acima da alcada por valor de R$ % deste vendedor. Solicite aprovacao ao coordenador antes de salvar.",
+    "src": "supabase/migrations/20261221100000_alcada_desconto_por_valor.sql"
+   },
+   {
+    "function": "sign_quote_response",
+    "msg": "Invalid response value",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "function": "sign_quote_response",
+    "msg": "Signer name required",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "function": "sign_quote_response",
+    "msg": "Signer document required",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "function": "sign_quote_response",
+    "msg": "Signature hash required",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "function": "sign_quote_public",
+    "msg": "signer_name obrigatorio",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "function": "sign_quote_public",
+    "msg": "signer_document invalido",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "function": "sign_quote_public",
+    "msg": "signature_hash invalido",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "function": "fn_alerta_estoque_fornecedor_parado",
+    "msg": "fn_alerta_estoque_fornecedor_parado: acesso negado",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "function": "fn_alerta_estoque_fornecedor_parado",
+    "msg": "fn_alerta_estoque_fornecedor_parado: fornecedor % nao suportado (use XBZ ou SOMARCAS; a SPOT tem fn_alerta_estoque_spot_parado)",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "function": "fn_alerta_estoque_fornecedor_parado",
+    "msg": "fn_alerta_estoque_fornecedor_parado: p_horas deve ser > 0",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "function": "fn_alerta_estoque_fornecedor_parado",
+    "msg": "fn_alerta_estoque_fornecedor_parado: fornecedor % nao encontrado em suppliers",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -157911,46 +157910,6 @@
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
     "src": "supabase/rollbacks/20261201060002_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Apenas coordenador ou superior pode decidir aprovação.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Solicitação não encontrada.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Solicitação mudou durante a decisão.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Solicitação mudou após a decisão (versão esperada %, atual %). Recarregue e decida de novo.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Decisão concorrente divergente: solicitação já está % decidida por outro gestor ou com notas diferentes.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Decisão terminal conflitante: solicitação já está %.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Solicitação mudou desde a leitura (versão esperada %, atual %). Recarregue e decida de novo.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Snapshot ou percentual mudou; solicite nova aprovação.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
    },
    {
     "function": "fn_apply_print_profiles",
@@ -158296,6 +158255,46 @@
     "function": "fn_promote_supplier",
     "msg": "sweep_falhou:%",
     "src": "supabase/rollbacks/20261220160000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Apenas coordenador ou superior pode decidir aprovação.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Solicitação não encontrada.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Solicitação mudou durante a decisão.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Solicitação mudou após a decisão (versão esperada %, atual %). Recarregue e decida de novo.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Decisão concorrente divergente: solicitação já está % decidida por outro gestor ou com notas diferentes.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Decisão terminal conflitante: solicitação já está %.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Solicitação mudou desde a leitura (versão esperada %, atual %). Recarregue e decida de novo.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Snapshot ou percentual mudou; solicite nova aprovação.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -160187,8 +160186,8 @@
    "function:fn_match_supplier_color": "Resolve supplier_colors.id por fornecedor com fallback api_id>code>name>hex. Base da equivalência de cor na silver.",
    "function:fn_match_canonical_color": "Resolve color_variations.id (cor canônica global) por nome>hex. NULL se não casar. Espelha a lógica de resolução de cor do pipeline legado.",
    "function:check_webhook_dedup": "Retorna TRUE se a entrega pode prosseguir (sem duplicata na janela). ",
-   "function:process_notifications_queue": "Claim de notificacoes nao despachadas com lease de 15 min. NAO altera is_read ",
-   "function:confirm_notifications_dispatched": "Confirma entrega apos o process-queue: grava dispatched_at e limpa o lease. ",
+   "function:process_notifications_queue": "Reivindica notificacoes nao despachadas com lease de 15 min. NAO marca como lida. Chamar confirm_notifications_dispatched() apos entrega.",
+   "function:confirm_notifications_dispatched": "Grava dispatched_at apos entrega confirmada. Nao altera is_read. Idempotente.",
    "function:claim_webhook_delivery": "Atomic check-and-claim for webhook deduplication. Deletes stale locks, checks ",
    "function:release_webhook_delivery_lock": "Releases a delivery lock after the full retry cycle. Idempotent. Must be called ",
    "function:fn_extract_color_from_title": "Extrai cor do título (vocabulário + normalização de gênero) p/ fornecedores sem campo de cor (Só Marcas). NULL quando não há cor.",
@@ -160307,6 +160306,7 @@
    "column:color_variations.promo_abbr": "R1: abreviação de 3 letras da cor Promo, única por organização. Carga na PR 2.",
    "column:produtos_padronizacao_variantes.stock_synced_at": "Quando o estoque desta variante foi gravado na Prata a partir do Bronze (fn_xbz_stock_fast_sync_v3). Só avança quando o valor muda.",
    "column:variant_supplier_sources.stock_synced_at": "Quando o estoque desta fonte foi gravado a partir da Prata (fn_xbz_stock_fast_sync_v3). Só avança quando o valor muda.",
+   "column:seller_discount_limits.approval_required_above_amount": "INERTE (rollback de 20261221100000): nenhum trigger le esta coluna.",
    "table:_bkp_product_data_archive_20261209120000": "Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar."
   },
   "types_file": ""
@@ -161413,7 +161413,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 392
+    "deps_count": 393
    },
    {
     "path": "/admin/permissoes",
@@ -161862,6 +161862,7 @@
      "cart_templates",
      "catalog_analytics",
      "category_icons",
+     "companies",
      "frontend_telemetry",
      "order_items",
      "orders",
@@ -161900,7 +161901,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 239
+    "deps_count": 240
    },
    {
     "path": "/dashboard",
@@ -162934,7 +162935,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 199
+    "deps_count": 201
    },
    {
     "path": "/simulador-precos",
@@ -166467,6 +166468,13 @@
     "file": "src/routes/admin-routes.tsx"
    },
    {
+    "path": "/admin/colaboradores",
+    "component": "AdminColaboradoresPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/admin-routes.tsx"
+   },
+   {
     "path": "/admin/comissoes",
     "component": "DeprecatedRoute",
     "guard": "",
@@ -168199,7 +168207,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2040,
+  "components_count": 2041,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -173916,8 +173924,8 @@
   },
   {
    "module": "src/components",
-   "files": 1759,
-   "lines": 331767,
+   "files": 1760,
+   "lines": 331500,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -174279,7 +174287,7 @@
   {
    "module": "src/hooks",
    "files": 735,
-   "lines": 120723,
+   "lines": 120779,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -174642,7 +174650,7 @@
   {
    "module": "src/lib",
    "files": 553,
-   "lines": 80599,
+   "lines": 80640,
    "tables": [
     "...",
     "categories",
@@ -174854,7 +174862,7 @@
   {
    "module": "src/pages",
    "files": 475,
-   "lines": 102517,
+   "lines": 102677,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -175059,7 +175067,7 @@
   {
    "module": "src/routes",
    "files": 16,
-   "lines": 1655,
+   "lines": 1660,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -175320,7 +175328,7 @@
   {
    "module": "src/tests",
    "files": 35,
-   "lines": 5358,
+   "lines": 5365,
    "tables": [
     "products",
     "v_products_public",
@@ -175401,7 +175409,7 @@
   {
    "module": "src/types",
    "files": 30,
-   "lines": 4635,
+   "lines": 4637,
    "tables": [],
    "exports": [
     "advancedFilters.ts: ColorOption, CategoryOption, TechniqueOption, SupplierOption, MaterialOption, StockFilterOption",
@@ -175637,7 +175645,7 @@
   {
    "module": "supabase/functions",
    "files": 293,
-   "lines": 54663,
+   "lines": 54665,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -175887,8 +175895,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3348,
-   "lines": 274415,
+   "files": 3351,
+   "lines": 275104,
    "tables": [
     "...",
     "admin_audit_log",
@@ -175987,8 +175995,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 361,
-   "lines": 29457,
+   "files": 372,
+   "lines": 29964,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -176163,8 +176171,8 @@
   },
   {
    "module": "tests",
-   "files": 1162,
-   "lines": 186393,
+   "files": 1167,
+   "lines": 187883,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -180820,6 +180828,7 @@
    ],
    "seller_discount_limits": [
     "approval_required_above",
+    "approval_required_above_amount",
     "id",
     "max_discount_percent",
     "notes",
@@ -181305,6 +181314,7 @@
     "src/lib/inventory/__tests__/stock-filter.perf.test.ts",
     "tests/config/playwright-config-smoke.test.ts",
     "tests/config/playwright-trace-secrets.test.ts",
+    "tests/sql/anon-codigo-fornecedor/run-tests.py",
     "tests/sql/custom-kits-rls/run-tests.py",
     "tests/sql/depara-categoria/run-tests.py",
     "tests/sql/device-trust/run-tests.py",
@@ -181722,6 +181732,7 @@
     "scripts/e2e-smoke-summary.mjs",
     "scripts/kit-enrichment/asia-dims-batch.py",
     "scripts/kit-enrichment/xbz-dims-batch.py",
+    "tests/sql/anon-codigo-fornecedor/run-tests.py",
     "tests/sql/custom-kits-rls/run-tests.py",
     "tests/sql/depara-categoria/run-tests.py",
     "tests/sql/device-trust/run-tests.py",
@@ -182045,6 +182056,7 @@
    "REQUIRE_LIVE": [
     "scripts/kit-enrichment/asia-dims-batch.py",
     "scripts/kit-enrichment/xbz-dims-batch.py",
+    "tests/sql/anon-codigo-fornecedor/run-tests.py",
     "tests/sql/custom-kits-rls/run-tests.py",
     "tests/sql/depara-categoria/run-tests.py",
     "tests/sql/device-trust/run-tests.py",
@@ -185057,6 +185069,10 @@
    {
     "table": "seller_discount_limits",
     "column": "approval_required_above"
+   },
+   {
+    "table": "seller_discount_limits",
+    "column": "approval_required_above_amount"
    },
    {
     "table": "seller_discount_limits",
@@ -197492,6 +197508,26 @@
     "msg": "Exact preserved historical XML fixture is required"
    },
    {
+    "file": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+    "msg": "Dono do container nao confirmado; nada foi removido."
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+    "msg": "Imagem/daemon do PostgreSQL 17 indisponivel: "
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+    "msg": "Nao removeu o container descartavel: "
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+    "msg": "PostgreSQL descartavel nao iniciou em 60 s."
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+    "msg": "fixture falhou: "
+   },
+   {
     "file": "tests/sql/custom-kits-rls/run-tests.py",
     "msg": "Concurrency session did not start."
    },
@@ -199485,11 +199521,15 @@
    },
    {
     "file": "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
-    "text": "e o prazo em dias vem do seletor do builder (`21_dias`), não de um campo"
+    "text": "e o prazo em dias é o que o vendedor gravou (`quotes.estimated_delivery_days`),"
    },
    {
     "file": "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
-    "text": "editável, porque em leitura ninguém digita prazo."
+    "text": "com o seletor de `delivery_time` (`21_dias`) apenas como reserva, porque em"
+   },
+   {
+    "file": "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
+    "text": "leitura ninguém digita prazo."
    },
    {
     "file": "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
@@ -199721,7 +199761,7 @@
    },
    {
     "file": "src/components/layout/sidebar/intelligenceGroup.ts",
-    "text": "para respeitar o limite de 500 linhas do gate de tamanho de arquivo."
+    "text": "do limite de 500 linhas exigido pelo gate `check-file-size-baseline.mjs`."
    },
    {
     "file": "src/components/magic-up/MagicUpVariationComparator.tsx",
@@ -200434,6 +200474,10 @@
    {
     "file": "src/components/shared/ColorSwatch.tsx",
     "text": "(c) a marcação visual de ESGOTADO (apenas risco diagonal — MANTÉM a cor da bolinha),"
+   },
+   {
+    "file": "src/components/simulator/StockAlert.tsx",
+    "text": "* Mínimo que o alerta precisa — serve tanto SelectedProduct quanto o card da busca. */"
    },
    {
     "file": "src/components/simulator/wizard/ConfirmedSummary.tsx",
@@ -204284,6 +204328,10 @@
     "text": "Validação + feedback inline ao alterar qtd"
    },
    {
+    "file": "src/pages/products/product-detail/ProductDetailExtras.tsx",
+    "text": "* Nome da categoria, so para o aviso de quantidade minima (\"minimo da categoria X\"). */"
+   },
+   {
     "file": "src/pages/products/product-detail/ProductStockByColor.tsx",
     "text": "`ProductDetailHero` para manter o hero abaixo do limite de tamanho do repo e"
    },
@@ -204322,6 +204370,10 @@
    {
     "file": "src/pages/products/seller-carts/useSellerCartsPage.ts",
     "text": "Non-UUID IDs (legacy) bypass server validation — fail-open."
+   },
+   {
+    "file": "src/pages/products/seller-carts/useSellerCartsPage.ts",
+    "text": "desativado também não pode virar orçamento (pickInactiveProducts)."
    },
    {
     "file": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
@@ -206310,6 +206362,14 @@
    {
     "file": "tests/p0/_mocks.ts",
     "text": "entre testes. Importe apenas o que precisar — os mocks refletem o contrato"
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+    "text": "colunas que identificam o fornecedor / custo / fiscal: anon nao pode ler nenhuma"
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+    "text": "na view', 'SELECT * FROM public.v_products_public LIMIT 1', 'anon')"
    },
    {
     "file": "tests/sql/quote-discount-invariant/run-tests.py",
@@ -228254,6 +228314,11 @@
     "value": "30"
    },
    {
+    "file": "src/components/admin/telemetry/LongTaskWatchdogCard.tsx",
+    "name": "VISIBLE",
+    "value": "12"
+   },
+   {
     "file": "src/components/assistant/SalesAssistantCard.tsx",
     "name": "TITULO_DO_CARD",
     "value": "'Encaixe do Cliente'"
@@ -228817,6 +228882,11 @@
     "file": "src/components/search/voice/VoiceOrb.tsx",
     "name": "SIZE",
     "value": "220"
+   },
+   {
+    "file": "src/components/simulator/StockAlert.tsx",
+    "name": "LOW_STOCK_THRESHOLD",
+    "value": "100"
    },
    {
     "file": "src/components/simulator/wizard/StepProduct.tsx",
@@ -231282,6 +231352,11 @@
     "file": "src/pages/magazine/templates-gallery/useFavoriteTemplate.ts",
     "name": "MAX_FAVORITES",
     "value": "24"
+   },
+   {
+    "file": "src/pages/magazine/utils/stepValidation.ts",
+    "name": "DEFAULT_MAGAZINE_TITLE",
+    "value": "'Nova Revista'"
    },
    {
     "file": "src/pages/mockups/mockup-generator/ClientMockupsMenu.tsx",
@@ -237228,6 +237303,12 @@
    {
     "file": "src/components/quotes/QuoteViewActionsMenu.tsx",
     "field": "status",
+    "value": "cancelled",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/quotes/QuoteViewActionsMenu.tsx",
+    "field": "status",
     "value": "sent",
     "kind": "compara"
    },
@@ -239416,6 +239497,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/quotes/useQuotePublicPortal.ts",
+    "field": "status",
+    "value": "string",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/quotes/useQuoteVersions.ts",
     "field": "status",
     "value": "draft",
@@ -241284,6 +241371,12 @@
    {
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
+    "value": "admin",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
     "value": "authenticated",
     "kind": "escreve"
    },
@@ -241387,6 +241480,12 @@
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
     "value": "dev",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
+    "value": "admin",
     "kind": "escreve"
    },
    {
@@ -252884,10 +252983,6 @@
     "line": "AND started_at < now() - interval '60 minutes';"
    },
    {
-    "file": "supabase/migrations/20261205190000_dar_expected_version_required.sql",
-    "line": "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
-   },
-   {
     "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
     "line": "SELECT cron.schedule('anon-insert-rate-purge', '1,16,31,46 * * * *', $cron$DELETE FROM public.anon_insert_rate WHERE window_start < now() - interval '2 hours'$c …"
    },
@@ -252914,18 +253009,6 @@
    {
     "file": "supabase/migrations/20261207180000_spot_harvest_grava_bronze.sql",
     "line": "AND started_at < now() - interval '60 minutes';"
-   },
-   {
-    "file": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql",
-    "line": "WHERE created_at < now() - interval '90 days'"
-   },
-   {
-    "file": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql",
-    "line": "WHERE delivered_at < now() - interval '90 days'"
-   },
-   {
-    "file": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql",
-    "line": "WHERE occurred_at < now() - interval '90 days'"
    },
    {
     "file": "supabase/migrations/20261209000001_step_up_fecha_escrita_direta.sql",
@@ -253040,6 +253123,26 @@
     "line": "IF clock_timestamp() - v_t0 > interval '270 seconds' THEN"
    },
    {
+    "file": "supabase/migrations/20261222110000_dar_expected_version_required.sql",
+    "line": "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
+   },
+   {
+    "file": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
+    "line": "WHERE created_at < now() - interval '90 days'"
+   },
+   {
+    "file": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
+    "line": "WHERE delivered_at < now() - interval '90 days'"
+   },
+   {
+    "file": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
+    "line": "WHERE occurred_at < now() - interval '90 days'"
+   },
+   {
+    "file": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql",
+    "line": "v_parado := v_ultimo IS NULL OR v_ultimo < now() - v_horas * interval '1 hour';"
+   },
+   {
     "file": "supabase/rollbacks/20260917100000_rollback.sql",
     "line": "WHERE status='processing' AND locked_at < now() - interval '1 hour' AND attempts >= max_attempts;"
    },
@@ -253112,8 +253215,32 @@
     "line": "IF v_bronze_at IS NULL OR v_bronze_at < now() - interval '6 hours' THEN"
    },
    {
+    "file": "supabase/rollbacks/20261222110000_rollback.sql",
+    "line": "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
+   },
+   {
+    "file": "tests/sql/quote_discount_amount_threshold_test.sql",
+    "line": "VALUES ('50000000-0000-4000-8000-0000000000d1', 'approved', now() - interval '1 day',"
+   },
+   {
+    "file": "tests/sql/quote_discount_amount_threshold_test.sql",
+    "line": "VALUES ('50000000-0000-4000-8000-0000000000e1', 'approved', now() + interval '1 day',"
+   },
+   {
     "file": "tests/sql/wave1_forward_only_migrations_test.sql",
     "line": "_approved_quote, 'approved', now() + interval '1 day', 20,"
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/fixture.sql",
+    "line": "CASE WHEN (SELECT COUNT(*) FROM product_views WHERE created_at > now()-interval '90 days') > 0"
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/fixture.sql",
+    "line": "WHERE created_at > now()-interval '90 days')::text || ' views 90d)'"
+   },
+   {
+    "file": "tests/sql/anon-codigo-fornecedor/fixture.sql",
+    "line": "WHERE start_time > now()-interval '1 hour' AND status='succeeded') > 0"
    },
    {
     "file": "tests/sql/custom-kits-rls/run-tests.py",
@@ -253712,10 +253839,6 @@
    {
     "file": "src/components/settings/theme/PresetCard.tsx",
     "line": "transition={{ duration: 0.2, delay: i * 0.03 }}"
-   },
-   {
-    "file": "src/components/simulator/StockAlert.tsx",
-    "line": "const reserved = Math.floor(baseStock * 0.1);"
    },
    {
     "file": "src/components/simulator/wizard/StepComparison.tsx",
@@ -276213,27 +276336,19 @@
    },
    {
     "file": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
-    "name": "PackagingModal — resumo de embalagens"
+    "name": "PackagingModal — secoes de embalagem"
    },
    {
     "file": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
-    "name": "mostra a embalagem inclusa e as compatíveis, escondendo preço nulo"
+    "name": "monta as duas secoes com o productId do produto aberto"
    },
    {
     "file": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
-    "name": "mostra vazio quando não há embalagem inclusa nem opção"
+    "name": "so consulta com o modal aberto"
    },
    {
     "file": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
-    "name": "mostra erro com nova tentativa"
-   },
-   {
-    "file": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
-    "name": "mostra esqueleto enquanto carrega e só consulta com o modal aberto"
-   },
-   {
-    "file": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
-    "name": "sem productId o modal não renderiza o resumo"
+    "name": "sem productId o modal nao monta secao nenhuma"
    },
    {
     "file": "src/components/products/__tests__/ProductAccessoriesSuggestions.test.tsx",
@@ -280434,6 +280549,30 @@
    {
     "file": "src/components/shared/__tests__/EdgeFallback.test.tsx",
     "name": "variante loading tem role=status e é polite"
+   },
+   {
+    "file": "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+    "name": "getStockInfo"
+   },
+   {
+    "file": "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+    "name": "sem produto, status desconhecido"
+   },
+   {
+    "file": "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+    "name": "produto sem estoque informado não vira alerta"
+   },
+   {
+    "file": "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+    "name": "zero ou negativo é estoque esgotado"
+   },
+   {
+    "file": "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+    "name": "abaixo do limite é estoque baixo; no limite já é normal"
+   },
+   {
+    "file": "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+    "name": "fração do banco é truncada, não arredondada para cima"
    },
    {
     "file": "src/components/simulator/wizard/__tests__/TecnicaRecomendadaCard.test.tsx",
@@ -303536,6 +303675,18 @@
     "name": "envia approval_required_above = null quando o campo é esvaziado"
    },
    {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "mostra a alçada em reais com o valor gravado no banco"
+   },
+   {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "salva a alçada em reais junto com o limite percentual"
+   },
+   {
+    "file": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
+    "name": "envia approval_required_above_amount = null quando o campo em reais é esvaziado"
+   },
+   {
     "file": "src/pages/admin/ai-usage/__tests__/AiOrphanPanels.test.tsx",
     "name": "AiDescriptionCoveragePanel"
    },
@@ -305521,6 +305672,10 @@
    },
    {
     "file": "src/pages/magazine/utils/__tests__/resolveInitialStep.test.ts",
+    "name": "revista com o título padrão abre em Identidade, para ganhar nome"
+   },
+   {
+    "file": "src/pages/magazine/utils/__tests__/resolveInitialStep.test.ts",
     "name": "revista completa abre em Layout & Gerar"
    },
    {
@@ -307458,6 +307613,10 @@
    {
     "file": "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx",
     "name": "prazo de produção aparece em leitura, com o prazo salvo e os itens do orçamento"
+   },
+   {
+    "file": "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx",
+    "name": "prazo salvo vence o seletor de delivery_time quando os dois divergem"
    },
    {
     "file": "src/pages/quotes/__tests__/QuoteViewPage.preview-breath.test.tsx",
@@ -362380,6 +362539,10 @@
     "call": "publish("
    },
    {
+    "file": "supabase/functions/_shared/edge-authz-manifest.ts",
+    "call": "notify"
+   },
+   {
     "file": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
     "call": "invoke("
    },
@@ -377776,7 +377939,7 @@
     "args": "",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql",
+    "src": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_deleted_outbound int; v_deleted_inbound int; v_deleted_metrics int; BEGIN WITH del AS ( DELETE FROM public.webhook_deliveries WHERE delivered_at < now() - interval '90 days' RETURNING 1 ) SELECT count(*) INTO v_deleted_outbound FROM del; WITH del AS ( DELETE FROM public.inbound_webhook_events WHERE created_at < now() - interval '90 days' RETURNING 1 ) SELECT count(*) INTO v_deleted_inbound FROM del; WITH del AS ( DELETE FROM public.webhook_delivery_metrics WHERE occurred_at < now() - interval '90 days' RETURNING 1 ) SELECT count(*) INTO v_deleted_metrics FROM del; RETURN jsonb_build_object( 'ok', true, 'deleted_outbound', v_deleted_outbound, 'deleted_inbound', v_deleted_inbound, 'd …",
@@ -389100,7 +389263,7 @@
     "args": "\"p_id\" \"uuid\"",
     "returns": "?",
     "lang": "",
-    "src": "supabase/rollbacks/20261209200000_rollback.sql",
+    "src": "supabase/rollbacks/20261221090000_rollback.sql",
     "security_definer": true,
     "search_path": false,
     "body": "DECLARE s public.produtos_padronizacao%ROWTYPE; v_pid uuid; v_org uuid; v_locked text[]; v_is_new boolean := false; v_cat_id uuid := NULL; v_existing_cat uuid := NULL; v_min_qty integer := NULL; v_display_name text; v_tec text := NULL; v_mat_ids uuid[] := NULL; v_mat_origem text := NULL; BEGIN SELECT * INTO s FROM public.produtos_padronizacao WHERE id = p_id FOR UPDATE; IF NOT FOUND THEN RETURN jsonb_build_object('success', false, 'error', 'padronizacao_nao_encontrada', 'id', p_id); END IF; IF s.status <> 'standardized' THEN RETURN jsonb_build_object('success', false, 'error', 'status_invalido', 'status', s.status); END IF; PERFORM set_config('app.write_source', 'pipeline', true); PERFORM se …",
@@ -394440,7 +394603,7 @@
     "args": "_request_id uuid, _approved boolean, _admin_notes text DEFAULT NULL::text, _expected_version integer DEFAULT NULL::integer",
     "returns": "discount_approval_requests",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _uid uuid := auth.uid(); _quote_id uuid; _q public.quotes; _request public.discount_approval_requests; _decision text := CASE WHEN _approved THEN 'approved' ELSE 'rejected' END; _snapshot text; BEGIN IF _uid IS NULL OR NOT public.is_supervisor_or_above(_uid) THEN RAISE EXCEPTION 'Apenas coordenador ou superior pode decidir aprovação.' USING ERRCODE = '42501'; END IF; SELECT quote_id INTO _quote_id FROM public.discount_approval_requests WHERE id = _request_id; IF NOT FOUND THEN RAISE EXCEPTION 'Solicitação não encontrada.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO _q FROM public.quotes WHERE id = _quote_id FOR UPDATE; SELECT * INTO _request FROM public.discount_approval_requests …",
@@ -394546,53 +394709,6 @@
      "rv",
      "supplier_products_raw",
      "variant_supplier_sources"
-    ]
-   },
-   "get_quote_public_by_token": {
-    "args": "_token text",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE _t public.quote_approval_tokens; _q public.quotes; BEGIN SELECT * INTO _t FROM public.quote_approval_tokens qat WHERE qat.token = _token AND (qat.expires_at IS NULL OR qat.expires_at > pg_catalog.now()) LIMIT 1; IF NOT FOUND THEN RETURN NULL; END IF; SELECT * INTO _q FROM public.quotes WHERE quotes.id::text = _t.quote_id; IF NOT FOUND THEN RETURN NULL; END IF; RETURN jsonb_build_object( 'token', jsonb_build_object( 'status', _t.status, 'expires_at', _t.expires_at, 'client_name', _t.client_name, 'viewed_at', _t.viewed_at, 'responded_at', _t.responded_at, 'response', _t.response, 'response_notes', _t.response_notes, 'signer_name', _t.signer_name, 'signed_at', _t.signed_at ), 'quote', j …",
-    "raises": [],
-    "tables": [
-     "_q",
-     "_t",
-     "quote_approval_tokens",
-     "quote_items",
-     "quotes"
-    ]
-   },
-   "sign_quote_public": {
-    "args": "_token text, _signer_name text, _signer_document text, _signature_hash text, _user_agent text DEFAULT NULL",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF _signer_name IS NULL OR pg_catalog.btrim(_signer_name) = '' THEN RAISE EXCEPTION 'signer_name obrigatorio' USING ERRCODE = '22023'; END IF; IF _signer_document IS NULL OR pg_catalog.length(pg_catalog.regexp_replace(_signer_document, '\\D', '', 'g')) < 11 THEN RAISE EXCEPTION 'signer_document invalido' USING ERRCODE = '22023'; END IF; IF _signature_hash IS NULL OR pg_catalog.length(_signature_hash) < 32 THEN RAISE EXCEPTION 'signature_hash invalido' USING ERRCODE = '22023'; END IF; UPDATE public.quote_approval_tokens SET signer_name = pg_catalog.btrim(_signer_name), signer_document = pg_catalog.regexp_replace(_signer_document, '\\D', '', 'g'), signature_hash = _signature_hash, signer_u …",
-    "raises": [
-     "signer_name obrigatorio",
-     "signer_document invalido",
-     "signature_hash invalido"
-    ],
-    "tables": [
-     "quote_approval_tokens"
-    ]
-   },
-   "mark_quote_viewed": {
-    "args": "_token text",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF _token IS NULL OR pg_catalog.length(_token) < 8 THEN RETURN false; END IF; UPDATE public.quote_approval_tokens SET viewed_at = pg_catalog.now(), updated_at = pg_catalog.now() WHERE token = _token AND viewed_at IS NULL AND (expires_at IS NULL OR expires_at > pg_catalog.now()); RETURN FOUND; END;",
-    "raises": [],
-    "tables": [
-     "quote_approval_tokens"
     ]
    },
    "fn_rupture_by_level": {
@@ -395968,56 +396084,6 @@
     "tables": [
      "mockup_credits",
      "v_afetados"
-    ]
-   },
-   "get_quote_public_portal": {
-    "args": "_token text",
-    "returns": "jsonb",
-    "lang": "sql",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "SELECT jsonb_build_object( 'token', jsonb_build_object( 'status', qat.status, 'expires_at', qat.expires_at, 'client_name', qat.client_name, 'responded_at', qat.responded_at, 'response', qat.response, 'response_notes', qat.response_notes, 'signer_name', qat.signer_name, 'signed_at', qat.signed_at ), 'quote', jsonb_build_object( 'quote_number', q.quote_number, 'client_name', q.client_name, 'status', q.status, 'subtotal', q.subtotal, 'discount_amount', q.discount_amount, 'shipping_cost', q.shipping_cost, 'total', q.total, 'valid_until', q.valid_until, 'payment_terms', q.payment_terms, 'notes', q.notes ), 'items', COALESCE(( SELECT jsonb_agg( jsonb_build_object( 'product_name', qi.product_name, …",
-    "raises": [],
-    "tables": [
-     "quote_approval_tokens",
-     "quote_items",
-     "quotes"
-    ]
-   },
-   "sign_quote_response": {
-    "args": "_token text, _response text, _response_notes text DEFAULT NULL, _signer_name text DEFAULT NULL, _signer_document text DEFAULT NULL, _signature_hash text DEFAULT NULL",
-    "returns": "boolean",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_headers jsonb := '{}'::jsonb; v_quote_id text; v_signer_ip text; v_signer_ua text; BEGIN IF _response IS NULL OR _response NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'Invalid response value'; END IF; IF _response = 'approved' THEN IF coalesce(length(btrim(_signer_name)), 0) < 3 THEN RAISE EXCEPTION 'Signer name required'; END IF; IF coalesce(length(btrim(_signer_document)), 0) < 11 THEN RAISE EXCEPTION 'Signer document required'; END IF; IF coalesce(length(btrim(_signature_hash)), 0) < 32 THEN RAISE EXCEPTION 'Signature hash required'; END IF; END IF; BEGIN v_headers := coalesce(nullif(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb); EXCEPTION WHEN othe …",
-    "raises": [
-     "Invalid response value",
-     "Signer name required",
-     "Signer document required",
-     "Signature hash required"
-    ],
-    "tables": [
-     "quote_approval_tokens",
-     "quotes",
-     "v_quote_id"
-    ]
-   },
-   "mark_quote_token_viewed": {
-    "args": "_token text",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_quote_id text; BEGIN UPDATE public.quote_approval_tokens SET viewed_at = pg_catalog.now(), updated_at = pg_catalog.now() WHERE token = _token AND viewed_at IS NULL AND status IN ('active', 'responded') AND (expires_at IS NULL OR expires_at > pg_catalog.now()) RETURNING quote_id INTO v_quote_id; IF v_quote_id IS NULL THEN RETURN; END IF; UPDATE public.quotes q SET viewed_at = coalesce(q.viewed_at, pg_catalog.now()), view_count = coalesce(q.view_count, 0) + 1, status = CASE WHEN q.status = 'sent' AND (q.valid_until IS NULL OR q.valid_until >= pg_catalog.current_date) THEN 'viewed' ELSE q.status END, updated_at = pg_catalog.now() WHERE q.id::text = v_quote_id; END;",
-    "raises": [],
-    "tables": [
-     "quote_approval_tokens",
-     "quotes",
-     "v_quote_id"
     ]
    },
    "admin_revoke_user_sessions": {
@@ -398316,21 +398382,6 @@
     "src": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql"
    },
    {
-    "function": "sign_quote_public",
-    "msg": "signer_name obrigatorio",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "function": "sign_quote_public",
-    "msg": "signer_document invalido",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "function": "sign_quote_public",
-    "msg": "signature_hash invalido",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
     "function": "fn_quote_assert_personalization_price",
     "msg": "Gravacao \"%\" nao pode ser precificada pelo servidor: %.",
     "src": "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql"
@@ -398671,26 +398722,6 @@
     "src": "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql"
    },
    {
-    "function": "sign_quote_response",
-    "msg": "Invalid response value",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "function": "sign_quote_response",
-    "msg": "Signer name required",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "function": "sign_quote_response",
-    "msg": "Signer document required",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "function": "sign_quote_response",
-    "msg": "Signature hash required",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
     "function": "fn_dev_index_usage_report",
     "msg": "forbidden: requer papel dev",
     "src": "supabase/migrations/20261209210001_infra_ops_index_usage_ingestion_health.sql"
@@ -398871,6 +398902,66 @@
     "src": "supabase/migrations/20261220130000_medallion_0_1_estoque_spot_bronze_prata_ouro.sql"
    },
    {
+    "function": "fn_quotes_validate_discount_amount",
+    "msg": "Desconto de R$ % acima da alcada por valor de R$ % deste vendedor. Solicite aprovacao ao coordenador antes de salvar.",
+    "src": "supabase/migrations/20261221100000_alcada_desconto_por_valor.sql"
+   },
+   {
+    "function": "sign_quote_response",
+    "msg": "Invalid response value",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "function": "sign_quote_response",
+    "msg": "Signer name required",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "function": "sign_quote_response",
+    "msg": "Signer document required",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "function": "sign_quote_response",
+    "msg": "Signature hash required",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "function": "sign_quote_public",
+    "msg": "signer_name obrigatorio",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "function": "sign_quote_public",
+    "msg": "signer_document invalido",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "function": "sign_quote_public",
+    "msg": "signature_hash invalido",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "function": "fn_alerta_estoque_fornecedor_parado",
+    "msg": "fn_alerta_estoque_fornecedor_parado: acesso negado",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "function": "fn_alerta_estoque_fornecedor_parado",
+    "msg": "fn_alerta_estoque_fornecedor_parado: fornecedor % nao suportado (use XBZ ou SOMARCAS; a SPOT tem fn_alerta_estoque_spot_parado)",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "function": "fn_alerta_estoque_fornecedor_parado",
+    "msg": "fn_alerta_estoque_fornecedor_parado: p_horas deve ser > 0",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "function": "fn_alerta_estoque_fornecedor_parado",
+    "msg": "fn_alerta_estoque_fornecedor_parado: fornecedor % nao encontrado em suppliers",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -398994,46 +399085,6 @@
     "function": "create_kit_quote_transactional",
     "msg": "Kit Maker quote lineage could not match exactly one quote item (sort order %, product %)",
     "src": "supabase/rollbacks/20261201060002_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Apenas coordenador ou superior pode decidir aprovação.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Solicitação não encontrada.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Solicitação mudou durante a decisão.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Solicitação mudou após a decisão (versão esperada %, atual %). Recarregue e decida de novo.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Decisão concorrente divergente: solicitação já está % decidida por outro gestor ou com notas diferentes.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Decisão terminal conflitante: solicitação já está %.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Solicitação mudou desde a leitura (versão esperada %, atual %). Recarregue e decida de novo.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
-   },
-   {
-    "function": "respond_discount_approval_transactional",
-    "msg": "Snapshot ou percentual mudou; solicite nova aprovação.",
-    "src": "supabase/rollbacks/20261205190000_rollback.sql"
    },
    {
     "function": "fn_apply_print_profiles",
@@ -399379,6 +399430,46 @@
     "function": "fn_promote_supplier",
     "msg": "sweep_falhou:%",
     "src": "supabase/rollbacks/20261220160000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Apenas coordenador ou superior pode decidir aprovação.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Solicitação não encontrada.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Solicitação mudou durante a decisão.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Solicitação mudou após a decisão (versão esperada %, atual %). Recarregue e decida de novo.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Decisão concorrente divergente: solicitação já está % decidida por outro gestor ou com notas diferentes.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Decisão terminal conflitante: solicitação já está %.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Solicitação mudou desde a leitura (versão esperada %, atual %). Recarregue e decida de novo.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "respond_discount_approval_transactional",
+    "msg": "Snapshot ou percentual mudou; solicite nova aprovação.",
+    "src": "supabase/rollbacks/20261222110000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -403624,6 +403715,7 @@
       "compara:src/lib/inventory/future-stock-stats.ts",
       "compara:src/pages/admin/DevChallengeExamplesPage.tsx",
       "compara:src/pages/quotes/quote-view/QuoteBitrixSync.ts",
+      "escreve:src/components/quotes/QuoteViewActionsMenu.tsx",
       "escreve:src/lib/auth/invoke-full-scope.ts",
       "escreve:src/pages/admin/DevChallengeExamplesPage.tsx",
       "escreve:src/types/stock.ts"
@@ -403964,6 +404056,13 @@
      "em_separacao": [
       "escreve:src/hooks/products/useSellerCarts.ts"
      ],
+     "string": [
+      "compara:src/hooks/quotes/useQuotePublicPortal.ts",
+      "compara:src/lib/ops/capacity-forecast.ts",
+      "compara:src/lib/products/stock-status.ts",
+      "compara:src/lib/quotes/quote-lifecycle-errors.ts",
+      "compara:src/lib/system/pipeline-observability.ts"
+     ],
      "confirmed": [
       "compara:src/lib/inventory/future-stock-stats.ts",
       "compara:src/pages/auth/SSOCallbackPage.tsx",
@@ -404001,12 +404100,6 @@
      "partial": [
       "compara:src/lib/inventory/future-stock-stats.ts",
       "escreve:supabase/functions/anonymize-user/index.ts"
-     ],
-     "string": [
-      "compara:src/lib/ops/capacity-forecast.ts",
-      "compara:src/lib/products/stock-status.ts",
-      "compara:src/lib/quotes/quote-lifecycle-errors.ts",
-      "compara:src/lib/system/pipeline-observability.ts"
      ],
      "aborted_rate_limit": [
       "compara:src/lib/ops/infra-diagnostics.ts"
@@ -411975,15 +412068,12 @@
    "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
    "supabase/migrations/20261207012000_fecha_custo_fornecedor_para_vendedor.sql",
    "supabase/migrations/20261207042000_corrige_views_sem_leitura_logada.sql",
-   "supabase/migrations/20261207120000_public_quote_portal.sql",
-   "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql",
    "supabase/migrations/20261207160000_reforca_alcada_desconto_no_servidor.sql",
    "supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql",
    "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql",
    "supabase/migrations/20261207180000_spot_harvest_grava_bronze.sql",
    "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql",
    "supabase/migrations/20261207200000_notification_queue_lease_state.sql",
-   "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql",
    "supabase/migrations/20261208120000_fn_products_by_technique.sql",
    "supabase/migrations/20261208180000_asia_pede_desativacao_copias_pp.sql",
    "supabase/migrations/20261208230000_depara_xbz_asia_spot.sql",
@@ -412028,7 +412118,6 @@
    "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql",
    "supabase/migrations/20261209190000_f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql",
    "supabase/migrations/20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql",
-   "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
    "supabase/migrations/20261209210001_infra_ops_index_usage_ingestion_health.sql",
    "supabase/migrations/20261209210002_app_vitals_tabela_web_vitals.sql",
    "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
@@ -412049,7 +412138,15 @@
    "supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql",
    "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
    "supabase/migrations/20261220130000_medallion_0_1_estoque_spot_bronze_prata_ouro.sql",
+   "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql",
    "supabase/migrations/20261220160000_medallion_1_2_lock_e_limite_promote_supplier_process_pending.sql",
+   "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
+   "supabase/migrations/20261221100000_alcada_desconto_por_valor.sql",
+   "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
+   "supabase/migrations/20261222130000_quote_public_approval_portal.sql",
+   "supabase/migrations/20261222140000_public_quote_portal.sql",
+   "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql",
+   "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -412098,6 +412195,7 @@
    "supabase/rollbacks/20261220100000_rollback.sql",
    "supabase/rollbacks/20261220120000_rollback.sql",
    "supabase/rollbacks/20261220130000_rollback.sql",
+   "supabase/rollbacks/20261221090000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -412160,6 +412258,8 @@
    "tests/security/secdef-search-path-safety.test.ts",
    "tests/security/security-definer-acl.test.ts",
    "tests/security/supabase-read-only-query.test.ts",
+   "tests/sql/anon-codigo-fornecedor/fixture.sql",
+   "tests/sql/anon-codigo-fornecedor/run-tests.py",
    "tests/sql/approved_plan_execution_test.sql",
    "tests/sql/contract_smoke_schema.sql",
    "tests/sql/custom-kits-rls/fixture.sql",
@@ -412174,6 +412274,7 @@
    "tests/sql/quote-rpc-fixture.sql",
    "tests/sql/quote-status-transitions/fixture.sql",
    "tests/sql/quote-status-transitions/run-tests.py",
+   "tests/sql/quote_discount_amount_threshold_test.sql",
    "tests/sql/wave1_forward_only_migrations_test.sql",
    "tests/ssot/ssot-gates.fuzz.test.ts"
   ],
@@ -412659,8 +412760,6 @@
    "get_promo_sales_90d_by_product",
    "get_promo_sales_ranking",
    "get_public_schema_signatures",
-   "get_quote_public_by_token",
-   "get_quote_public_portal",
    "get_quote_token_by_value",
    "get_quote_token_public",
    "get_sitemap_public",
@@ -412733,8 +412832,6 @@
    "maintain_webhook_metrics",
    "mark_all_notifications_read",
    "mark_notification_read",
-   "mark_quote_token_viewed",
-   "mark_quote_viewed",
    "mcp_audit_actor",
    "move_collection_item_to_trash",
    "move_favorite_to_trash",
@@ -412785,8 +412882,6 @@
    "seed_discount_test_users",
    "set_connection_failure_window_minutes",
    "set_connections_auto_test_interval",
-   "sign_quote_public",
-   "sign_quote_response",
    "sincronizar_estoque_spot",
    "snapshot_hardening_status",
    "soft_delete_record",
@@ -463201,38 +463296,6 @@
    {
     "kind": "revoke",
     "privs": "all",
-    "object": "fn_rupture_gap_purchase",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_rupture_gap_purchase",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_rupture_confidence_audit",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_rupture_confidence_audit",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
     "object": "submit_quote_response",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -463585,86 +463648,6 @@
    {
     "kind": "revoke",
     "privs": "execute",
-    "object": "get_quote_public_by_token",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "get_quote_public_by_token",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "get_quote_public_by_token",
-    "objkind": "function",
-    "roles": "anon, service_role",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "sign_quote_public",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "sign_quote_public",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sign_quote_public",
-    "objkind": "function",
-    "roles": "anon, service_role",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "mark_quote_viewed",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "mark_quote_viewed",
-    "objkind": "function",
-    "roles": "anon, service_role",
-    "src": "supabase/migrations/20261207120000_public_quote_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "process_notifications_queue",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "confirm_notifications_dispatched",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
     "object": "quote_discount_approval_threshold",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -463789,22 +463772,6 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261207200000_notification_queue_lease_state.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "cleanup_webhook_logs",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "cleanup_webhook_logs",
-    "objkind": "function",
-    "roles": "postgres, service_role",
-    "src": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
    },
    {
     "kind": "revoke",
@@ -465473,54 +465440,6 @@
    {
     "kind": "revoke",
     "privs": "all",
-    "object": "get_quote_public_portal",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "mark_quote_token_viewed",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "sign_quote_response",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "get_quote_public_portal",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "mark_quote_token_viewed",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sign_quote_response",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261209200000_quote_public_approval_portal.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
     "object": "fn_dev_index_usage_report",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -466053,6 +465972,198 @@
     "objkind": "table",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_products_public",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_catalog_bestseller_page",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_promote_padronizacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_promote_padronizacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cleanup_webhook_logs",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cleanup_webhook_logs",
+    "objkind": "function",
+    "roles": "postgres, service_role",
+    "src": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_quote_public_portal",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "mark_quote_token_viewed",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_public_portal",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_token_viewed",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261222130000_quote_public_approval_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_quote_public_by_token",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "get_quote_public_by_token",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_quote_public_by_token",
+    "objkind": "function",
+    "roles": "anon, service_role",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "sign_quote_public",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "sign_quote_public",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_public",
+    "objkind": "function",
+    "roles": "anon, service_role",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "mark_quote_viewed",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "mark_quote_viewed",
+    "objkind": "function",
+    "roles": "anon, service_role",
+    "src": "supabase/migrations/20261222140000_public_quote_portal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "process_notifications_queue",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "confirm_notifications_dispatched",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_alerta_estoque_fornecedor_parado",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_alerta_estoque_fornecedor_parado",
+    "objkind": "function",
+    "roles": "service_role, postgres",
+    "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
    },
    {
     "kind": "revoke",
@@ -468333,6 +468444,46 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/rollbacks/20261220130000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "select",
+    "object": "v_products_public",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261220150000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_products_public",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261220150000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_catalog_bestseller_page",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261220150000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_promote_padronizacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/rollbacks/20261221090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_promote_padronizacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20261221090000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -471902,6 +472053,16 @@
    },
    {
     "kind": "status",
+    "msg": "valor `string` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/hooks/quotes/useQuotePublicPortal.ts",
+     "compara:src/lib/ops/capacity-forecast.ts",
+     "compara:src/lib/products/stock-status.ts",
+     "compara:src/lib/quotes/quote-lifecycle-errors.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `APPLIED` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/lib/theme-presets-css-vars-patch.ts"
@@ -471913,16 +472074,6 @@
     "where": [
      "compara:src/lib/freight/planFreight.ts",
      "escreve:src/lib/freight/packSingleProduct.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `string` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/lib/ops/capacity-forecast.ts",
-     "compara:src/lib/products/stock-status.ts",
-     "compara:src/lib/quotes/quote-lifecycle-errors.ts",
-     "compara:src/lib/system/pipeline-observability.ts"
     ]
    },
    {
@@ -472734,6 +472885,11 @@
    {
     "kind": "coluna",
     "msg": "coluna `approval_required_above` usada no código não existe no schema de `seller_discount_limits`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `approval_required_above_amount` usada no código não existe no schema de `seller_discount_limits`",
     "where": []
    },
    {
@@ -474495,9 +474651,23 @@
    },
    {
     "kind": "rpc",
+    "msg": "RPC `get_quote_public_portal` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/quotes/useQuotePublicPortal.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
     "msg": "RPC `ghost_rpc` chamada mas não definida nas migrations/types",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `mark_quote_token_viewed` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/quotes/useQuotePublicPortal.ts"
     ]
    },
    {
@@ -474547,6 +474717,13 @@
     "msg": "RPC `send_digest_notification` chamada mas não definida nas migrations/types",
     "where": [
      "supabase/functions/send-digest/index.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `sign_quote_response` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/quotes/useQuotePublicPortal.ts"
     ]
    },
    {
@@ -475015,7 +475192,7 @@
     "kind": "segurança",
     "msg": "função `fn_promote_padronizacao` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
     "where": [
-     "supabase/rollbacks/20261209200000_rollback.sql"
+     "supabase/rollbacks/20261221090000_rollback.sql"
     ]
    },
    {
@@ -513933,7 +514110,7 @@
   },
   "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx": {
    "path": "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
-   "lines": 467,
+   "lines": 468,
    "is_test": true,
    "errors": [
     ")).not.toBeInTheDocument();\n  });\n});\n\ndescribe(",
@@ -514321,7 +514498,7 @@
   },
   "src/components/admin/telemetry/LiveSurfacesSection.tsx": {
    "path": "src/components/admin/telemetry/LiveSurfacesSection.tsx",
-   "lines": 107,
+   "lines": 121,
    "exports": [
     "function LiveSurfacesSection"
    ],
@@ -514329,6 +514506,20 @@
     "`AdminTelemetriaPage.tsx` já está acima do limite de 500 linhas do",
     "`check-file-size-baseline` e não pode crescer: montar os dois cards novos de"
    ]
+  },
+  "src/components/admin/telemetry/LongTaskWatchdogCard.tsx": {
+   "path": "src/components/admin/telemetry/LongTaskWatchdogCard.tsx",
+   "lines": 105,
+   "exports": [
+    "function LongTaskWatchdogCard"
+   ],
+   "params": [
+    {
+     "name": "VISIBLE",
+     "value": "12"
+    }
+   ],
+   "doc": "Card das travadas da interface (long tasks) no /admin/telemetria. `src/lib/telemetry/longTaskWatchdog.ts` já estava completo na main — PerformanceObserver('longtask'), correlação de cada bloqueio com as chamadas de bridge em voo e `describeLongTask` — e nenhuma tela o consumia, embora o tooltip do ` …"
   },
   "src/components/admin/telemetry/NavigationPatternsCard.tsx": {
    "path": "src/components/admin/telemetry/NavigationPatternsCard.tsx",
@@ -517447,7 +517638,7 @@
   },
   "src/components/compare/ExportComparisonButton.tsx": {
    "path": "src/components/compare/ExportComparisonButton.tsx",
-   "lines": 161,
+   "lines": 136,
    "exports": [
     "function ExportComparisonButton"
    ],
@@ -519435,18 +519626,19 @@
   },
   "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx": {
    "path": "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
-   "lines": 83,
+   "lines": 84,
    "exports": [
     "function QuoteProductionLeadTimeSection"
    ],
    "rule_comments": [
     "* Prazo de produção de um orçamento já salvo (tela de leitura).",
-    "e o prazo em dias vem do seletor do builder (`21_dias`), não de um campo",
-    "editável, porque em leitura ninguém digita prazo.",
+    "e o prazo em dias é o que o vendedor gravou (`quotes.estimated_delivery_days`),",
+    "com o seletor de `delivery_time` (`21_dias`) apenas como reserva, porque em",
+    "leitura ninguém digita prazo.",
     "* Dia da aprovação (`AAAA-MM-DD`); null = o prazo começa hoje. */",
     "* Prazo em dias que o vendedor escolheu no builder; só leitura. */"
    ],
-   "doc": "Prazo de produção de um orçamento já salvo (tela de leitura). Reaproveita o mesmo card e o mesmo motor do builder — nada de recálculo paralelo. A diferença é só a origem: aqui os itens vêm do que foi persistido e o prazo em dias vem do seletor do builder (`21_dias`), não de um campo editável, porque …"
+   "doc": "Prazo de produção de um orçamento já salvo (tela de leitura). Reaproveita o mesmo card e o mesmo motor do builder — nada de recálculo paralelo. A diferença é só a origem: aqui os itens vêm do que foi persistido e o prazo em dias é o que o vendedor gravou (`quotes.estimated_delivery_days`), com o sel …"
   },
   "src/components/freight-plan/index.ts": {
    "path": "src/components/freight-plan/index.ts",
@@ -523197,7 +523389,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 881,
+   "lines": 475,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -523320,7 +523512,7 @@
   },
   "src/components/layout/__tests__/SidebarReorganized.kitTemplates.test.ts": {
    "path": "src/components/layout/__tests__/SidebarReorganized.kitTemplates.test.ts",
-   "lines": 32,
+   "lines": 36,
    "is_test": true,
    "doc": "As telas de kits prontos (`/admin/kit-templates` e as métricas) existiam com rota registrada e nenhum link em menu — ninguém chegava nelas. Regressão: ambas precisam continuar listadas na sidebar, com tooltip comercial.",
    "tests": [
@@ -523380,7 +523572,7 @@
   },
   "src/components/layout/sidebar/adminGroup.ts": {
    "path": "src/components/layout/sidebar/adminGroup.ts",
-   "lines": 239,
+   "lines": 406,
    "exports": [
     "const adminGroup"
    ],
@@ -523400,12 +523592,12 @@
   },
   "src/components/layout/sidebar/intelligenceGroup.ts": {
    "path": "src/components/layout/sidebar/intelligenceGroup.ts",
-   "lines": 31,
+   "lines": 45,
    "exports": [
     "const intelligenceGroup"
    ],
    "rule_comments": [
-    "para respeitar o limite de 500 linhas do gate de tamanho de arquivo."
+    "do limite de 500 linhas exigido pelo gate `check-file-size-baseline.mjs`."
    ]
   },
   "src/components/layout/sidebar/pending-approval-badge.ts": {
@@ -527579,13 +527771,6 @@
    ],
    "doc": "PackagingModal - Modal com detalhes da embalagem especial do produto"
   },
-  "src/components/products/PackagingSummarySections.tsx": {
-   "path": "src/components/products/PackagingSummarySections.tsx",
-   "lines": 146,
-   "exports": [
-    "function PackagingSummarySections"
-   ]
-  },
   "src/components/products/PriceFreshnessBadge.snapshots.test.tsx": {
    "path": "src/components/products/PriceFreshnessBadge.snapshots.test.tsx",
    "lines": 91,
@@ -529029,15 +529214,13 @@
   },
   "src/components/products/__tests__/PackagingModal.summary.test.tsx": {
    "path": "src/components/products/__tests__/PackagingModal.summary.test.tsx",
-   "lines": 150,
+   "lines": 94,
    "is_test": true,
    "tests": [
-    "PackagingModal — resumo de embalagens",
-    "mostra a embalagem inclusa e as compatíveis, escondendo preço nulo",
-    "mostra vazio quando não há embalagem inclusa nem opção",
-    "mostra erro com nova tentativa",
-    "mostra esqueleto enquanto carrega e só consulta com o modal aberto",
-    "sem productId o modal não renderiza o resumo"
+    "PackagingModal — secoes de embalagem",
+    "monta as duas secoes com o productId do produto aberto",
+    "so consulta com o modal aberto",
+    "sem productId o modal nao monta secao nenhuma"
    ]
   },
   "src/components/products/__tests__/ProductAccessoriesSuggestions.test.tsx": {
@@ -531293,7 +531476,7 @@
   },
   "src/components/quotes/QuoteViewActionsMenu.tsx": {
    "path": "src/components/quotes/QuoteViewActionsMenu.tsx",
-   "lines": 165,
+   "lines": 173,
    "exports": [
     "function QuoteViewActionsMenu"
    ],
@@ -531309,6 +531492,11 @@
     {
      "field": "status",
      "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "cancelled",
      "kind": "escreve"
     },
     {
@@ -532506,7 +532694,7 @@
   },
   "src/components/quotes/company-contact/__tests__/CompanySearchDropdown.degraded.test.tsx": {
    "path": "src/components/quotes/company-contact/__tests__/CompanySearchDropdown.degraded.test.tsx",
-   "lines": 150,
+   "lines": 153,
    "is_test": true,
    "rule_comments": [
     "não pode afirmar \"Nenhuma empresa encontrada\" (mentira: o CRM caiu) e"
@@ -534709,11 +534897,20 @@
    "path": "src/components/simulator/StockAlert.tsx",
    "lines": 181,
    "exports": [
+    "interface StockAwareProduct",
+    "const LOW_STOCK_THRESHOLD",
+    "function getStockInfo",
     "function StockAlert",
     "function StockBadge"
    ],
    "errors": [
     ";\nimport { Badge } from "
+   ],
+   "params": [
+    {
+     "name": "LOW_STOCK_THRESHOLD",
+     "value": "100"
+    }
    ],
    "status_values": [
     {
@@ -534757,10 +534954,10 @@
      "kind": "compara"
     }
    ],
-   "doc": "src/components/simulator/StockAlert.tsx Melhoria #7: Alertas de estoque/disponibilidade",
-   "percents": [
-    "const reserved = Math.floor(baseStock * 0.1);"
-   ]
+   "rule_comments": [
+    "* Mínimo que o alerta precisa — serve tanto SelectedProduct quanto o card da busca. */"
+   ],
+   "doc": "src/components/simulator/StockAlert.tsx Alertas de estoque/disponibilidade do simulador. O estoque vem de `products.stock_quantity` do catálogo (o mesmo campo que `useExternalProductSearch` já traz em PRODUCT_SELECT), carregado no produto do wizard em StepProduct. Sem esse número o status é 'unknown …"
   },
   "src/components/simulator/TechniqueCard.tsx": {
    "path": "src/components/simulator/TechniqueCard.tsx",
@@ -534781,6 +534978,19 @@
     "function TechniquePreview"
    ],
    "doc": "TechniqueCard helpers — Constantes, estilos e sub-componentes extraídos"
+  },
+  "src/components/simulator/__tests__/StockAlert.stock-info.test.ts": {
+   "path": "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+   "lines": 39,
+   "is_test": true,
+   "tests": [
+    "getStockInfo",
+    "sem produto, status desconhecido",
+    "produto sem estoque informado não vira alerta",
+    "zero ou negativo é estoque esgotado",
+    "abaixo do limite é estoque baixo; no limite já é normal",
+    "fração do banco é truncada, não arredondada para cima"
+   ]
   },
   "src/components/simulator/wizard/ComparisonCard.tsx": {
    "path": "src/components/simulator/wizard/ComparisonCard.tsx",
@@ -534886,7 +535096,7 @@
   },
   "src/components/simulator/wizard/StepComparison.tsx": {
    "path": "src/components/simulator/wizard/StepComparison.tsx",
-   "lines": 309,
+   "lines": 313,
    "exports": [
     "function StepComparison"
    ],
@@ -534914,7 +535124,7 @@
   },
   "src/components/simulator/wizard/StepProduct.tsx": {
    "path": "src/components/simulator/wizard/StepProduct.tsx",
-   "lines": 396,
+   "lines": 398,
    "exports": [
     "function StepProduct"
    ],
@@ -534956,7 +535166,7 @@
   },
   "src/components/simulator/wizard/WizardContextBar.tsx": {
    "path": "src/components/simulator/wizard/WizardContextBar.tsx",
-   "lines": 149,
+   "lines": 153,
    "exports": [
     "function WizardContextBar"
    ],
@@ -543893,7 +544103,7 @@
   },
   "src/hooks/gravacao/useTabelasPrecoOficiais.ts": {
    "path": "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
-   "lines": 112,
+   "lines": 114,
    "exports": [
     "const TABELAS_GRAVACAO_QUERY_KEY",
     "const TABELAS_GRAVACAO_LIMIT",
@@ -548797,7 +549007,7 @@
   },
   "src/hooks/products/useDimensionQuality.ts": {
    "path": "src/hooks/products/useDimensionQuality.ts",
-   "lines": 190,
+   "lines": 194,
    "exports": [
     "const DIMENSION_QUALITY_QUERY_KEY",
     "const DIMENSION_QUALITY_LIMIT",
@@ -549788,7 +549998,7 @@
   },
   "src/hooks/products/useProductCompositions.ts": {
    "path": "src/hooks/products/useProductCompositions.ts",
-   "lines": 142,
+   "lines": 168,
    "exports": [
     "const PRODUCT_COMPOSITIONS_QUERY_KEY",
     "const PRODUCT_COMPOSITIONS_LIMIT",
@@ -554425,7 +554635,7 @@
   },
   "src/hooks/quotes/useQuotePublicPortal.ts": {
    "path": "src/hooks/quotes/useQuotePublicPortal.ts",
-   "lines": 137,
+   "lines": 157,
    "exports": [
     "interface QuotePublicPortalToken",
     "interface QuotePublicPortalQuote",
@@ -554440,6 +554650,13 @@
     "get_quote_public_portal",
     "mark_quote_token_viewed",
     "sign_quote_response"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "string",
+     "kind": "compara"
+    }
    ],
    "doc": "useQuotePublicPortal — dados do portal público de aprovação (/aprovar/:token). O cliente abre o link sem sessão; a leitura passa pela RPC SECURITY DEFINER `get_quote_public_portal`, única fonte de dados do portal (a tabela `quote_approval_tokens` não tem acesso anon). A resposta/assinatura vai por ` …",
    "hooks": [
@@ -556669,7 +556886,7 @@
   },
   "src/hooks/stock/useRestockForecast.ts": {
    "path": "src/hooks/stock/useRestockForecast.ts",
-   "lines": 127,
+   "lines": 131,
    "exports": [
     "const RESTOCK_FORECAST_QUERY_KEY",
     "const RESTOCK_FORECAST_LIMIT",
@@ -567395,7 +567612,7 @@
   },
   "src/lib/kit-library/duplicateCustomKit.ts": {
    "path": "src/lib/kit-library/duplicateCustomKit.ts",
-   "lines": 53,
+   "lines": 62,
    "exports": [
     "function buildDuplicateKitPayload",
     "function duplicateCustomKit"
@@ -570146,7 +570363,7 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 720,
+   "lines": 742,
    "exports": [
     "type RouteRole",
     "type RouteGuard",
@@ -570318,6 +570535,11 @@
     },
     {
      "field": "role",
+     "value": "admin",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
      "value": "authenticated",
      "kind": "escreve"
     },
@@ -570404,6 +570626,11 @@
     {
      "field": "role",
      "value": "dev",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "admin",
      "kind": "escreve"
     },
     {
@@ -572223,7 +572450,7 @@
   },
   "src/lib/telemetry/longTaskWatchdog.ts": {
    "path": "src/lib/telemetry/longTaskWatchdog.ts",
-   "lines": 185,
+   "lines": 195,
    "exports": [
     "type LongTaskAttribution",
     "interface LongTaskEvent",
@@ -573179,7 +573406,7 @@
   },
   "src/pages/Index.tsx": {
    "path": "src/pages/Index.tsx",
-   "lines": 237,
+   "lines": 255,
    "exports": [
     "function Index"
    ],
@@ -574760,11 +574987,11 @@
    "exports": [
     "function RupturePurchasePlanPage"
    ],
-   "doc": "/admin/plano-compra-ruptura — quanto dinheiro falta em cada fornecedor. A soma por fornecedor × nível existe em `public.vw_rupture_gap_purchase` e não aparecia em tela nenhuma. A tela /estoque mostra item a item; aqui é o total. Leitura pelas RPCs de `supabase/migrations/20261206180000_fn_rupture_pl …"
+   "doc": "/admin/plano-compra-ruptura — quanto dinheiro falta em cada fornecedor. A soma por fornecedor × nível existe em `public.vw_rupture_gap_purchase` e não aparecia em tela nenhuma. A tela /estoque mostra item a item; aqui é o total. Leitura pelas RPCs de `supabase/migrations/20261216094516_fn_rupture_pl …"
   },
   "src/pages/admin/SellerDiscountLimitRow.tsx": {
    "path": "src/pages/admin/SellerDiscountLimitRow.tsx",
-   "lines": 168,
+   "lines": 191,
    "exports": [
     "interface SellerRow",
     "interface ImpactRow",
@@ -574780,7 +575007,7 @@
   },
   "src/pages/admin/SellerDiscountLimitsAdminPage.tsx": {
    "path": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-   "lines": 467,
+   "lines": 489,
    "exports": [
     "function SellerDiscountLimitsAdminPage"
    ],
@@ -574824,6 +575051,7 @@
     ],
     "seller_discount_limits": [
      "approval_required_above",
+     "approval_required_above_amount",
      "max_discount_percent",
      "notes",
      "user_id"
@@ -575370,7 +575598,7 @@
   },
   "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx": {
    "path": "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx",
-   "lines": 119,
+   "lines": 153,
    "is_test": true,
    "rule_comments": [
     "Cobre: o campo aparece com o valor do banco, é salvo junto com o limite e é",
@@ -575381,7 +575609,10 @@
     "SellerDiscountLimitsAdminPage — alçada máxima (P0 #56)",
     "mostra o campo de alçada máxima com o valor gravado no banco",
     "salva a alçada máxima junto com o limite",
-    "envia approval_required_above = null quando o campo é esvaziado"
+    "envia approval_required_above = null quando o campo é esvaziado",
+    "mostra a alçada em reais com o valor gravado no banco",
+    "salva a alçada em reais junto com o limite percentual",
+    "envia approval_required_above_amount = null quando o campo em reais é esvaziado"
    ]
   },
   "src/pages/admin/ai-usage/AiCharts.tsx": {
@@ -577155,7 +577386,7 @@
   },
   "src/pages/kit-builder/KitLibraryPage.tsx": {
    "path": "src/pages/kit-builder/KitLibraryPage.tsx",
-   "lines": 790,
+   "lines": 785,
    "exports": [
     "function fetchOwnKits",
     "function deleteOwnKit",
@@ -579256,9 +579487,10 @@
   },
   "src/pages/magazine/utils/stepValidation.ts": {
    "path": "src/pages/magazine/utils/stepValidation.ts",
-   "lines": 89,
+   "lines": 99,
    "exports": [
     "type StepId",
+    "const DEFAULT_MAGAZINE_TITLE",
     "interface StepValidation",
     "function validateStep",
     "function canPublish",
@@ -579269,6 +579501,12 @@
     {
      "name": "StepId",
      "values": "content | design | identity | layout | products"
+    }
+   ],
+   "params": [
+    {
+     "name": "DEFAULT_MAGAZINE_TITLE",
+     "value": "'Nova Revista'"
     }
    ],
    "status_values": [
@@ -579316,12 +579554,13 @@
   },
   "src/pages/magazine/utils/__tests__/resolveInitialStep.test.ts": {
    "path": "src/pages/magazine/utils/__tests__/resolveInitialStep.test.ts",
-   "lines": 32,
+   "lines": 40,
    "is_test": true,
    "tests": [
     "resolveInitialStep",
     "revista vazia abre em Identidade",
     "sem produtos abre em Produtos",
+    "revista com o título padrão abre em Identidade, para ganhar nome",
     "revista completa abre em Layout & Gerar"
    ]
   },
@@ -579843,7 +580082,7 @@
   },
   "src/pages/products/ComparePage.tsx": {
    "path": "src/pages/products/ComparePage.tsx",
-   "lines": 459,
+   "lines": 463,
    "exports": [
     "function ComparePage"
    ],
@@ -579927,7 +580166,7 @@
   },
   "src/pages/products/ProductDetail.tsx": {
    "path": "src/pages/products/ProductDetail.tsx",
-   "lines": 532,
+   "lines": 536,
    "exports": [
     "function ProductDetail"
    ],
@@ -580265,9 +580504,12 @@
   },
   "src/pages/products/product-detail/ProductDetailExtras.tsx": {
    "path": "src/pages/products/product-detail/ProductDetailExtras.tsx",
-   "lines": 18,
+   "lines": 29,
    "exports": [
     "function ProductDetailExtras"
+   ],
+   "rule_comments": [
+    "* Nome da categoria, so para o aviso de quantidade minima (\"minimo da categoria X\"). */"
    ]
   },
   "src/pages/products/product-detail/ProductDetailHero.tsx": {
@@ -580350,7 +580592,7 @@
   },
   "src/pages/products/product-detail/__tests__/ProductDetailExtras.test.tsx": {
    "path": "src/pages/products/product-detail/__tests__/ProductDetailExtras.test.tsx",
-   "lines": 70,
+   "lines": 76,
    "is_test": true,
    "tests": [
     "ProductDetailExtras",
@@ -580631,7 +580873,7 @@
   },
   "src/pages/products/seller-carts/useSellerCartsPage.ts": {
    "path": "src/pages/products/seller-carts/useSellerCartsPage.ts",
-   "lines": 612,
+   "lines": 624,
    "exports": [
     "function useSellerCartsPage"
    ],
@@ -580643,7 +580885,8 @@
    ],
    "table_cols": {
     "products": [
-     "id"
+     "id",
+     "is_active"
     ]
    },
    "navigates": [
@@ -580675,7 +580918,8 @@
    "rule_comments": [
     "* useSellerCartsPage — Business logic hook for SellerCartsPage",
     "Prazo p/ envio (shipping_deadline)",
-    "Non-UUID IDs (legacy) bypass server validation — fail-open."
+    "Non-UUID IDs (legacy) bypass server validation — fail-open.",
+    "desativado também não pode virar orçamento (pickInactiveProducts)."
    ],
    "doc": "useSellerCartsPage — Business logic hook for SellerCartsPage Extracted to follow Page → Hook → Service pattern.",
    "hooks": [
@@ -581592,7 +581836,7 @@
   },
   "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx": {
    "path": "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx",
-   "lines": 204,
+   "lines": 217,
    "is_test": true,
    "params": [
     {
@@ -581610,7 +581854,8 @@
     "freight_plan ok → painel ",
     "freight_plan inválido/null → painel NÃO aparece",
     "freight_plan ok sem quote.items → painel renderiza sem rótulos",
-    "prazo de produção aparece em leitura, com o prazo salvo e os itens do orçamento"
+    "prazo de produção aparece em leitura, com o prazo salvo e os itens do orçamento",
+    "prazo salvo vence o seletor de delivery_time quando os dois divergem"
    ]
   },
   "src/pages/quotes/__tests__/QuoteViewPage.preview-breath.test.tsx": {
@@ -583106,7 +583351,7 @@
   },
   "src/routes/admin-routes.tsx": {
    "path": "src/routes/admin-routes.tsx",
-   "lines": 225,
+   "lines": 227,
    "exports": [
     "const adminRoutes"
    ],
@@ -583162,6 +583407,12 @@
     {
      "path": "/admin/cadastros",
      "component": "AdminCadastrosPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/admin/colaboradores",
+     "component": "AdminColaboradoresPage",
      "guard": "",
      "roles": []
     },
@@ -583718,7 +583969,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 329,
+   "lines": 332,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -583758,6 +584009,7 @@
     "const AdminPromoverUsuarioPage",
     "const AdminSegurancaPage",
     "const AdminCadastrosPage",
+    "const AdminColaboradoresPage",
     "const AdminDescontinuadosPage",
     "const AdminFreteSettingsPage",
     "const AdminPromptsIAPage",
@@ -583778,8 +584030,7 @@
     "const AdminDadosBackendPage",
     "const AdminExternalDbPage",
     "const AdminVideoVariantsPage",
-    "const AdminAiUsagePage",
-    "const AdminEmbalagensPage"
+    "const AdminAiUsagePage"
    ],
    "doc": "Centralized lazy-loaded page imports. All page components are loaded via lazyWithRetry for code-splitting and resilient fetch retry on network failures. Organized by area for navigability."
   },
@@ -586307,7 +586558,7 @@
   },
   "src/tests/CatalogSortingIntegration.test.tsx": {
    "path": "src/tests/CatalogSortingIntegration.test.tsx",
-   "lines": 189,
+   "lines": 196,
    "is_test": true,
    "tests": [
     "Catalog Sorting E2E Integration",
@@ -587408,7 +587659,7 @@
   },
   "src/types/domain/simulator-wizard.ts": {
    "path": "src/types/domain/simulator-wizard.ts",
-   "lines": 335,
+   "lines": 337,
    "exports": [
     "type WizardStep",
     "const WIZARD_STEPS",
@@ -590046,7 +590297,7 @@
   },
   "supabase/functions/_shared/edge-authz-manifest.ts": {
    "path": "supabase/functions/_shared/edge-authz-manifest.ts",
-   "lines": 193,
+   "lines": 195,
    "exports": [
     "type AuthzCategory",
     "interface AuthzEntry",
@@ -590062,6 +590313,9 @@
     "Cada edge function deployada deve aparecer aqui com sua categoria",
     "\"custom\" = implementação própria legítima (validação inline de",
     "Magazine pública: token público de alta entropia + validação in-function."
+   ],
+   "side_effects": [
+    "notify"
    ],
    "uses_service_role": true
   },
@@ -616278,21 +616532,10 @@
    "lines": 106,
    "uses_service_role": true
   },
-  "supabase/migrations/20261205180000_cnpj_alfanumerico_checks.sql": {
-   "path": "supabase/migrations/20261205180000_cnpj_alfanumerico_checks.sql",
-   "lines": 19
-  },
   "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql": {
    "path": "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
    "lines": 414,
    "uses_service_role": true
-  },
-  "supabase/migrations/20261205190000_dar_expected_version_required.sql": {
-   "path": "supabase/migrations/20261205190000_dar_expected_version_required.sql",
-   "lines": 140,
-   "temporal": [
-    "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
-   ]
   },
   "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql": {
    "path": "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
@@ -616396,10 +616639,6 @@
    "lines": 169,
    "uses_service_role": true
   },
-  "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql": {
-   "path": "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql",
-   "lines": 111
-  },
   "supabase/migrations/20261206180000_quote_approval_propaga_status.sql": {
    "path": "supabase/migrations/20261206180000_quote_approval_propaga_status.sql",
    "lines": 83
@@ -616487,16 +616726,6 @@
    "path": "supabase/migrations/20261207120000_backfill_supplier_external_id_recorrente.sql",
    "lines": 111
   },
-  "supabase/migrations/20261207120000_public_quote_portal.sql": {
-   "path": "supabase/migrations/20261207120000_public_quote_portal.sql",
-   "lines": 210,
-   "uses_service_role": true
-  },
-  "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql": {
-   "path": "supabase/migrations/20261207150000_restaura_claim_confirm_notificacoes.sql",
-   "lines": 128,
-   "uses_service_role": true
-  },
   "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql": {
    "path": "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql",
    "lines": 216,
@@ -616544,16 +616773,6 @@
   "supabase/migrations/20261207200000_notification_queue_lease_state.sql": {
    "path": "supabase/migrations/20261207200000_notification_queue_lease_state.sql",
    "lines": 162,
-   "uses_service_role": true
-  },
-  "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql": {
-   "path": "supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql",
-   "lines": 82,
-   "temporal": [
-    "WHERE created_at < now() - interval '90 days'",
-    "WHERE delivered_at < now() - interval '90 days'",
-    "WHERE occurred_at < now() - interval '90 days'"
-   ],
    "uses_service_role": true
   },
   "supabase/migrations/20261208120000_fn_products_by_technique.sql": {
@@ -616920,15 +617139,6 @@
    "lines": 438,
    "uses_service_role": true
   },
-  "supabase/migrations/20261209200000_quote_public_approval_portal.sql": {
-   "path": "supabase/migrations/20261209200000_quote_public_approval_portal.sql",
-   "lines": 223,
-   "uses_service_role": true
-  },
-  "supabase/migrations/20261209210000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql": {
-   "path": "supabase/migrations/20261209210000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql",
-   "lines": 104
-  },
   "supabase/migrations/20261209210000_fila_otimizacao_gatilho_updated_at.sql": {
    "path": "supabase/migrations/20261209210000_fila_otimizacao_gatilho_updated_at.sql",
    "lines": 24
@@ -617120,6 +617330,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql": {
+   "path": "supabase/migrations/20261220150000_anon_esconde_codigo_fornecedor_v_products_public.sql",
+   "lines": 250,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261220160000_medallion_1_2_lock_e_limite_promote_supplier_process_pending.sql": {
    "path": "supabase/migrations/20261220160000_medallion_1_2_lock_e_limite_promote_supplier_process_pending.sql",
    "lines": 277,
@@ -617134,6 +617349,64 @@
   "supabase/migrations/20261220180000_medallion_2_7_crons_kit_e_videos_asia_embutidos.sql": {
    "path": "supabase/migrations/20261220180000_medallion_2_7_crons_kit_e_videos_asia_embutidos.sql",
    "lines": 120
+  },
+  "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql": {
+   "path": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
+   "lines": 245,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261221100000_alcada_desconto_por_valor.sql": {
+   "path": "supabase/migrations/20261221100000_alcada_desconto_por_valor.sql",
+   "lines": 71,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261222100000_cnpj_alfanumerico_checks.sql": {
+   "path": "supabase/migrations/20261222100000_cnpj_alfanumerico_checks.sql",
+   "lines": 23
+  },
+  "supabase/migrations/20261222110000_dar_expected_version_required.sql": {
+   "path": "supabase/migrations/20261222110000_dar_expected_version_required.sql",
+   "lines": 144,
+   "temporal": [
+    "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
+   ]
+  },
+  "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql": {
+   "path": "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
+   "lines": 85,
+   "temporal": [
+    "WHERE created_at < now() - interval '90 days'",
+    "WHERE delivered_at < now() - interval '90 days'",
+    "WHERE occurred_at < now() - interval '90 days'"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261222130000_quote_public_approval_portal.sql": {
+   "path": "supabase/migrations/20261222130000_quote_public_approval_portal.sql",
+   "lines": 226,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261222140000_public_quote_portal.sql": {
+   "path": "supabase/migrations/20261222140000_public_quote_portal.sql",
+   "lines": 216,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql": {
+   "path": "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql",
+   "lines": 131,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261222160000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql": {
+   "path": "supabase/migrations/20261222160000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql",
+   "lines": 109
+  },
+  "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql": {
+   "path": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql",
+   "lines": 206,
+   "temporal": [
+    "v_parado := v_ultimo IS NULL OR v_ultimo < now() - v_horas * interval '1 hour';"
+   ],
+   "uses_service_role": true
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
@@ -618176,10 +618449,6 @@
    "path": "supabase/rollbacks/20261206175950_rollback.sql",
    "lines": 19
   },
-  "supabase/rollbacks/20261206180000_rollback.sql": {
-   "path": "supabase/rollbacks/20261206180000_rollback.sql",
-   "lines": 4
-  },
   "supabase/rollbacks/20261206185000_rollback.sql": {
    "path": "supabase/rollbacks/20261206185000_rollback.sql",
    "lines": 15
@@ -618691,6 +618960,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/rollbacks/20261220150000_rollback.sql": {
+   "path": "supabase/rollbacks/20261220150000_rollback.sql",
+   "lines": 91
+  },
   "supabase/rollbacks/20261220160000_rollback.sql": {
    "path": "supabase/rollbacks/20261220160000_rollback.sql",
    "lines": 221
@@ -618698,6 +618971,54 @@
   "supabase/rollbacks/20261220180000_rollback.sql": {
    "path": "supabase/rollbacks/20261220180000_rollback.sql",
    "lines": 41
+  },
+  "supabase/rollbacks/20261221090000_rollback.sql": {
+   "path": "supabase/rollbacks/20261221090000_rollback.sql",
+   "lines": 188,
+   "uses_service_role": true
+  },
+  "supabase/rollbacks/20261221100000_rollback.sql": {
+   "path": "supabase/rollbacks/20261221100000_rollback.sql",
+   "lines": 9
+  },
+  "supabase/rollbacks/20261222100000_rollback.sql": {
+   "path": "supabase/rollbacks/20261222100000_rollback.sql",
+   "lines": 16
+  },
+  "supabase/rollbacks/20261222110000_rollback.sql": {
+   "path": "supabase/rollbacks/20261222110000_rollback.sql",
+   "lines": 123,
+   "temporal": [
+    "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
+   ]
+  },
+  "supabase/rollbacks/20261222120000_rollback.sql": {
+   "path": "supabase/rollbacks/20261222120000_rollback.sql",
+   "lines": 9
+  },
+  "supabase/rollbacks/20261222130000_rollback.sql": {
+   "path": "supabase/rollbacks/20261222130000_rollback.sql",
+   "lines": 7
+  },
+  "supabase/rollbacks/20261222140000_rollback.sql": {
+   "path": "supabase/rollbacks/20261222140000_rollback.sql",
+   "lines": 7
+  },
+  "supabase/rollbacks/20261222150000_restaura_claim_confirm_notificacoes.sql": {
+   "path": "supabase/rollbacks/20261222150000_restaura_claim_confirm_notificacoes.sql",
+   "lines": 12
+  },
+  "supabase/rollbacks/20261222150000_rollback.sql": {
+   "path": "supabase/rollbacks/20261222150000_rollback.sql",
+   "lines": 12
+  },
+  "supabase/rollbacks/20261222160000_rollback.sql": {
+   "path": "supabase/rollbacks/20261222160000_rollback.sql",
+   "lines": 25
+  },
+  "supabase/rollbacks/20261222170000_rollback.sql": {
+   "path": "supabase/rollbacks/20261222170000_rollback.sql",
+   "lines": 12
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -623156,7 +623477,7 @@
   },
   "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx": {
    "path": "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx",
-   "lines": 123,
+   "lines": 132,
    "is_test": true,
    "tests": [
     "KitSummary - simulador de margem (P0 #51)",
@@ -623880,7 +624201,7 @@
   },
   "tests/components/pages/Index.test.tsx": {
    "path": "tests/components/pages/Index.test.tsx",
-   "lines": 199,
+   "lines": 210,
    "is_test": true,
    "rule_comments": [
     "\"Cannot read properties of undefined (reading 'trim')\". Aqui estao apenas as"
@@ -623893,7 +624214,7 @@
   },
   "tests/components/pages/KitBuilderPage.test.tsx": {
    "path": "tests/components/pages/KitBuilderPage.test.tsx",
-   "lines": 468,
+   "lines": 471,
    "is_test": true,
    "errors": [
     "${name}.${prop} não foi passado",
@@ -629343,6 +629664,12 @@
    "is_test": true,
    "doc": "Integração LIVE — detect-new-device Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
+  "tests/edge-functions/live/dp-colaboradores-bridge.test.ts": {
+   "path": "tests/edge-functions/live/dp-colaboradores-bridge.test.ts",
+   "lines": 10,
+   "is_test": true,
+   "doc": "Integração LIVE — dp-colaboradores-bridge Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
+  },
   "tests/edge-functions/live/dropbox-list.test.ts": {
    "path": "tests/edge-functions/live/dropbox-list.test.ts",
    "lines": 10,
@@ -629625,6 +629952,15 @@
    "lines": 10,
    "is_test": true,
    "doc": "Integração LIVE — mockup-assistant Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
+  },
+  "tests/edge-functions/live/notify-quote-client-response.test.ts": {
+   "path": "tests/edge-functions/live/notify-quote-client-response.test.ts",
+   "lines": 10,
+   "is_test": true,
+   "doc": "Integração LIVE — notify-quote-client-response Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim).",
+   "side_effects": [
+    "notify"
+   ]
   },
   "tests/edge-functions/live/ownership-audit.test.ts": {
    "path": "tests/edge-functions/live/ownership-audit.test.ts",
@@ -633526,7 +633862,7 @@
   },
   "tests/integration/discountApprovalFlow.test.ts": {
    "path": "tests/integration/discountApprovalFlow.test.ts",
-   "lines": 434,
+   "lines": 436,
    "is_test": true,
    "tables": [
     {
@@ -642581,6 +642917,15 @@
    "lines": 545,
    "uses_service_role": true
   },
+  "tests/sql/quote_discount_amount_threshold_test.sql": {
+   "path": "tests/sql/quote_discount_amount_threshold_test.sql",
+   "lines": 134,
+   "temporal": [
+    "VALUES ('50000000-0000-4000-8000-0000000000d1', 'approved', now() - interval '1 day',",
+    "VALUES ('50000000-0000-4000-8000-0000000000e1', 'approved', now() + interval '1 day',"
+   ],
+   "uses_service_role": true
+  },
   "tests/sql/signup-migration-after.sql": {
    "path": "tests/sql/signup-migration-after.sql",
    "lines": 45
@@ -642599,6 +642944,47 @@
    "temporal": [
     "_approved_quote, 'approved', now() + interval '1 day', 20,"
    ],
+   "uses_service_role": true
+  },
+  "tests/sql/anon-codigo-fornecedor/fixture.sql": {
+   "path": "tests/sql/anon-codigo-fornecedor/fixture.sql",
+   "lines": 949,
+   "temporal": [
+    "CASE WHEN (SELECT COUNT(*) FROM product_views WHERE created_at > now()-interval '90 days') > 0",
+    "WHERE created_at > now()-interval '90 days')::text || ' views 90d)'",
+    "WHERE start_time > now()-interval '1 hour' AND status='succeeded') > 0"
+   ],
+   "uses_service_role": true
+  },
+  "tests/sql/anon-codigo-fornecedor/run-tests.py": {
+   "path": "tests/sql/anon-codigo-fornecedor/run-tests.py",
+   "lines": 362,
+   "exports": [
+    "def missing_prerequisite",
+    "def docker",
+    "class DockerServer",
+    "class LocalServer",
+    "class Runner",
+    "def privileges",
+    "def main"
+   ],
+   "env": [
+    "CI",
+    "GITHUB_ACTIONS",
+    "REQUIRE_LIVE"
+   ],
+   "errors": [
+    "Dono do container nao confirmado; nada foi removido.",
+    "Imagem/daemon do PostgreSQL 17 indisponivel: ",
+    "Nao removeu o container descartavel: ",
+    "PostgreSQL descartavel nao iniciou em 60 s.",
+    "fixture falhou: "
+   ],
+   "rule_comments": [
+    "colunas que identificam o fornecedor / custo / fiscal: anon nao pode ler nenhuma",
+    "na view', 'SELECT * FROM public.v_products_public LIMIT 1', 'anon')"
+   ],
+   "doc": "!/usr/bin/env python3",
    "uses_service_role": true
   },
   "tests/sql/custom-kits-rls/fixture.sql": {
@@ -645240,484 +645626,405 @@
   }
  },
  "git": {
-  "sha": "1aed675df429ac74acb3f039d412deeb76d2d996",
+  "sha": "cf5458086ec39b107f718b085d72031adb19d5e5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
    {
-    "sha": "1aed675",
+    "sha": "cf54580",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "fix(revista): adota useInitialEditorStep e zera a regressão do ratchet (#5082)",
+    "subject": "fix(hooks): fecha os 7 erros de tipo herdados nas views do Supabase (#5128)",
     "files": [
-     "src/pages/magazine/MagazineEditorPage.tsx",
-     "src/pages/magazine/hooks/useInitialEditorStep.ts"
+     "src/hooks/gravacao/useEngravingCoverage.ts",
+     "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
+     "src/hooks/products/useCatalogTags.ts",
+     "src/hooks/products/useDimensionQuality.ts",
+     "src/hooks/products/useProductCompositions.ts",
+     "src/hooks/stock/useRestockForecast.ts"
     ]
    },
    {
-    "sha": "f59625f",
+    "sha": "3bc0a73",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "feat(painéis): monta as verificações step-up e o preenchimento de atributos (#5080)",
+    "subject": "chore(testes): devolve o harness SQL da alcada de desconto por valor, perdido na consolidacao (#5112)",
     "files": [
-     "src/components/admin/products/CatalogQualityPanel.tsx",
-     "src/components/admin/products/__tests__/CatalogQualityPanel.test.tsx",
-     "src/pages/admin/AdminSegurancaChavesPage.tsx"
+     ".github/workflows/deploy-gates.yml",
+     "scripts/test-quote-discount-amount-threshold.sh",
+     "tests/sql/quote_discount_amount_threshold_test.sql"
     ]
    },
    {
-    "sha": "38fe02d",
+    "sha": "d33baf4",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "feat(orcamento): liga o pedido gerado no orçamento e o botão de conversão (#5079)",
+    "subject": "fix(migrations): remove a copia duplicada do plano de compra da ruptura (#5120)",
     "files": [
-     "src/lib/rbac/route-matrix.ts",
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "src/routes/quote-routes.tsx"
+     "src/hooks/stock/useRupturePurchasePlan.ts",
+     "src/pages/admin/RupturePurchasePlanPage.tsx",
+     "src/pages/admin/__tests__/RupturePurchasePlanPage.test.tsx",
+     "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql",
+     "supabase/rollbacks/20261206180000_rollback.sql"
     ]
    },
    {
-    "sha": "ed6465c",
+    "sha": "3bc23c0",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "chore(tipos): tira 14 casts `as unknown as` e `as Tipo` nas bordas de RPC e jsonb (#5077)",
+    "subject": "fix(quotes): prazo gravado volta a vencer o seletor de texto na tela de leitura (#5118)",
     "files": [
-     "src/components/admin/connections/CredentialsChangedBanner.tsx",
-     "src/components/kit-builder/KitComparisonDialog.tsx",
-     "src/hooks/admin/useWorkflows.ts",
-     "src/hooks/gravacao/useEngravingAuditLog.ts",
-     "src/hooks/products/useCategoryHealth.ts",
-     "src/hooks/products/useCategoryReviewQueue.ts",
-     "src/hooks/products/useDeparaCobertura.ts",
-     "src/hooks/products/useNotebookSpecs.ts",
-     "src/hooks/quotes/usePublicQuoteApproval.ts",
-     "src/hooks/quotes/useQuoteApprovalPublic.ts",
-     "src/lib/device/deviceInfo.ts",
-     "src/pages/quotes/QuoteBuilderPage.tsx"
+     "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
+     "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx"
     ]
    },
    {
-    "sha": "916e434",
+    "sha": "2b6e325",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "feat(orcamento): liga \"Cancelar orcamento\" no menu de acoes da leitura (#5075)",
+    "subject": "fix(test): include do teste SQL aponta a migration que existe (#5119)",
+    "files": [
+     "tests/sql/approved_plan_execution_test.sql"
+    ]
+   },
+   {
+    "sha": "6ed39be",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(test): cobre a alcada de desconto em reais na tela de limites (#5122)",
+    "files": [
+     "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx"
+    ]
+   },
+   {
+    "sha": "59a43f0",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(descontos): completa o tipo de edicao da alcada em reais (#5121)",
+    "files": [
+     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
+    ]
+   },
+   {
+    "sha": "8b06db6",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(test): restaura o contrato do PackagingModal (PR #5088) (#5117)",
+    "files": [
+     "src/components/products/__tests__/PackagingModal.summary.test.tsx"
+    ]
+   },
+   {
+    "sha": "7508a06",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(rbac): matriz auditavel volta a listar a rota de ferramentas de embalagem (#5115)",
+    "files": [
+     "src/lib/rbac/route-matrix.ts"
+    ]
+   },
+   {
+    "sha": "0e11e5c",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(testes): devolve o harness SQL do codigo de fornecedor oculto para anon (#5113)",
+    "files": [
+     "package.json",
+     "tests/sql/anon-codigo-fornecedor/fixture.sql",
+     "tests/sql/anon-codigo-fornecedor/run-tests.py"
+    ]
+   },
+   {
+    "sha": "03b95a8",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(descontos): devolve a UI da alcada de desconto em reais, perdida na consolidacao (#5111)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "src/pages/admin/SellerDiscountLimitRow.tsx",
+     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
+    ]
+   },
+   {
+    "sha": "6694d14",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(catalogo): atualiza o catalogo de referencias Supabase com o dump de producao de 2026-12-10 (#5110)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json"
+    ]
+   },
+   {
+    "sha": "7e6a459",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(edge): declara autorização e teste LIVE das 2 edges que faltavam (#5104)",
+    "files": [
+     "supabase/functions/_shared/edge-authz-manifest.ts",
+     "tests/edge-functions/live/dp-colaboradores-bridge.test.ts",
+     "tests/edge-functions/live/notify-quote-client-response.test.ts"
+    ]
+   },
+   {
+    "sha": "4a70ff8",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(baseline): snapshot de cron volta ao contrato de 3 colunas ordenadas (#5107)",
+    "files": [
+     "supabase/baseline/20261210160000_cron_jobs.json"
+    ]
+   },
+   {
+    "sha": "970b279",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(tests): completa mock de frete no simulador de margem do kit (#5106)",
+    "files": [
+     "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx"
+    ]
+   },
+   {
+    "sha": "cc7ee88",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(tests): completa mocks que derrubavam o render de Index e KitBuilder (#5105)",
+    "files": [
+     "tests/components/pages/Index.test.tsx",
+     "tests/components/pages/KitBuilderPage.test.tsx"
+    ]
+   },
+   {
+    "sha": "70ee1ae",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(log-migrations): restaura o log da #5098 e aplica o delta real da #5052 (#5116)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/MIGRATIONS_SYNC_LOG_SUPERADOS.md"
+    ]
+   },
+   {
+    "sha": "07c6066",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(log-migrations): recibo de 20261130011644 aplicado e nota de consolidacao (#5114)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/MIGRATIONS_SYNC_LOG_SUPERADOS.md"
+    ]
+   },
+   {
+    "sha": "b84de69",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(types): zera os ratchets de `as Tipo` e `as unknown as` nas bordas de RPC (#5089)",
+    "files": [
+     "src/hooks/gravacao/useEngravingCoverage.ts",
+     "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
+     "src/hooks/products/useCatalogTags.ts",
+     "src/hooks/products/useDimensionQuality.ts",
+     "src/hooks/products/useProductCompositions.ts",
+     "src/hooks/quotes/useQuotePublicPortal.ts",
+     "src/hooks/stock/useRestockForecast.ts",
+     "src/lib/kit-library/duplicateCustomKit.ts"
+    ]
+   },
+   {
+    "sha": "11763fb",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(kit): deixa o vendedor escolher quais kits comparar (#5090)",
+    "files": [
+     "src/pages/kit-builder/KitLibraryPage.tsx"
+    ]
+   },
+   {
+    "sha": "050818f",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(telemetria): mostra as travadas da interface (#5091)",
+    "files": [
+     "src/components/admin/telemetry/LiveSurfacesSection.tsx",
+     "src/components/admin/telemetry/LongTaskWatchdogCard.tsx",
+     "src/lib/telemetry/longTaskWatchdog.ts"
+    ]
+   },
+   {
+    "sha": "a72b449",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(compare): PDF da comparação sai com a marca do cliente escolhido (#5100)",
+    "files": [
+     "src/components/compare/ExportComparisonButton.tsx",
+     "src/pages/products/ComparePage.tsx"
+    ]
+   },
+   {
+    "sha": "b45be59",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(simulator): alerta de estoque do simulador com dado real do catálogo (#5099)",
+    "files": [
+     "src/components/simulator/StockAlert.tsx",
+     "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
+     "src/components/simulator/wizard/StepComparison.tsx",
+     "src/components/simulator/wizard/StepProduct.tsx",
+     "src/components/simulator/wizard/WizardContextBar.tsx",
+     "src/types/domain/simulator-wizard.ts"
+    ]
+   },
+   {
+    "sha": "9e730a6",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(carrinho): produto desativado não entra no orçamento (#5097)",
+    "files": [
+     "src/pages/products/seller-carts/useSellerCartsPage.ts"
+    ]
+   },
+   {
+    "sha": "b1338e8",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): tela do orçamento reflete o cancelamento sem recarregar (#5083)",
     "files": [
      "src/components/quotes/QuoteViewActionsMenu.tsx"
     ]
    },
    {
-    "sha": "d969aad",
+    "sha": "704b1cf",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "fix(teste): contrato de alinhamento do orcamento le o arquivo que tem o markup (#5074)",
+    "subject": "feat(catalog): mostra na página do produto os 3 dados de catálogo sem tela (#5086)",
     "files": [
-     "src/pages/quotes/__tests__/QuoteConditions.left-align.test.ts"
+     "src/pages/products/ProductDetail.tsx",
+     "src/pages/products/product-detail/ProductDetailExtras.tsx",
+     "src/pages/products/product-detail/__tests__/ProductDetailExtras.test.tsx"
     ]
    },
    {
-    "sha": "fc14424",
+    "sha": "1abf73b",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "feat(admin): liga Diagnósticos/Reprocessar catálogo, Padrões de navegação/Comandos de voz e as abas Materiais ecológicos/Atributos (#5073)",
+    "subject": "feat(admin): dá rota, RBAC e menu à tela de Colaboradores (#5109)",
     "files": [
-     "src/pages/admin/AdminCadastrosPage.tsx",
-     "src/pages/admin/AdminInfraOpsPage.tsx",
-     "src/pages/admin/AdminTelemetriaPage.tsx",
-     "src/pages/admin/__tests__/AdminInfraOpsPage.test.tsx",
-     "src/pages/admin/telemetry/TelemetryStatsSection.tsx"
-    ]
-   },
-   {
-    "sha": "792f5a4",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(rbac+admin): registra 5 rotas reais no RBAC, menu de Saúde do EMA e helper de login no e2e (#5069)",
-    "files": [
-     "e2e/deep-linking.spec.ts",
-     "e2e/editor-permissions.spec.ts",
-     "e2e/flows/20-all-features-smoke.spec.ts",
-     "e2e/flows/24-rbac-navigation.spec.ts",
-     "e2e/flows/27-logout-flow.spec.ts",
-     "e2e/flows/p0/06-auth-lifecycle.spec.ts",
-     "e2e/flows/p0/08-password-recovery.spec.ts",
-     "e2e/flows/p0/09-auth-session-expiration.spec.ts",
-     "e2e/helpers/auth.ts",
-     "e2e/rbac-crud-uploads.spec.ts",
-     "e2e/rbac-navigation.spec.ts",
-     "src/components/layout/SidebarReorganized.tsx",
+     "src/components/layout/sidebar/adminGroup.ts",
      "src/lib/rbac/route-matrix.ts",
-     "src/pages/admin/__tests__/AdminDescontinuadosPage.test.tsx"
-    ]
-   },
-   {
-    "sha": "fcf8434",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat: seletor da empresa emissora na leitura do orcamento (#5063)",
-    "files": [
-     "src/components/quotes/QuoteClientInfo.tsx",
-     "src/pages/quotes/QuoteViewPage.tsx"
-    ]
-   },
-   {
-    "sha": "4aa2d2c",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: resgate de itens parciais — confiança da ruptura, SEO e comparação de kits (#5061)",
-    "files": [
-     "src/components/kit-library/KitCard.tsx",
-     "src/components/seo/SeoAuditSnapshotPanel.tsx",
-     "src/hooks/kit-builder/useKitOpenRevalidation.ts",
-     "src/hooks/products/useSeoAuditSnapshot.ts",
-     "src/hooks/stock/useRuptureConfidence.ts"
-    ]
-   },
-   {
-    "sha": "033f293",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: devolve 8 rotas de admin a matriz de RBAC (#5049)",
-    "files": [
-     "src/lib/rbac/route-matrix.ts"
-    ]
-   },
-   {
-    "sha": "77ed559",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: nao vaza erro tecnico nas novidades, descarta linha sem product_id e mostra CNPJ alfanumerico (#5035)",
-    "files": [
-     "src/hooks/admin/__tests__/useNoveltiesPipeline.test.ts",
-     "src/hooks/admin/useNoveltiesPipeline.ts",
-     "src/hooks/products/__tests__/useDimensionQuality.test.tsx",
-     "src/hooks/products/useDimensionQuality.ts",
-     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-     "src/tests/orphan-mounts.test.ts"
-    ]
-   },
-   {
-    "sha": "a325cd1",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: menu devolve 4 telas, rotulo de busca e prazo de producao na leitura (#5060)",
-    "files": [
-     "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
-     "src/components/inventory/VariantStockTable.tsx",
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/pages/admin/AdminPromoverUsuarioPage.tsx",
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx"
-    ]
-   },
-   {
-    "sha": "cef376e",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(mockup): grava o caminho do bucket privado em asset_path (#5056)",
-    "files": [
-     "src/components/mockup/approval/OffscreenLayoutCapture.tsx",
-     "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
-     "src/hooks/mockup/mockupGenerationService.ts"
-    ]
-   },
-   {
-    "sha": "d7a01e9",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(carrinhos): tabs ricas e sugestao de kit no produto (#4520)",
-    "files": [
-     "src/components/cart/BundleSuggestionCard.tsx",
-     "src/pages/kit-builder/KitBuilderPage.tsx",
-     "src/pages/kit-builder/KitLibraryPage.tsx",
-     "src/pages/products/ProductDetail.tsx"
-    ]
-   },
-   {
-    "sha": "522996a",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: painel de saúde do banco para de reportar PASS com o resumo quebrado + tela /admin/saude-banco (#4499)",
-    "files": [
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/lib/rbac/route-matrix.ts"
-    ]
-   },
-   {
-    "sha": "372b50e",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "Destrava o gate ACH-013: camada estatica le a ultima definicao da policy, nao a migration historica (#5031)",
-    "files": [
-     "src/components/layout/SidebarReorganized.tsx",
-     "tests/security/rls-ach013-tautologia.test.ts"
-    ]
-   },
-   {
-    "sha": "7aaab6b",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(contratos): fecha RunWorkflowSchemaV1 e registra os 2 contratos que faltavam (#5036)",
-    "files": [
-     "tests/contracts/webhook-schemas.ts"
-    ]
-   },
-   {
-    "sha": "1efad33",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(main): restaura 10 rotas admin perdidas e desfaz merges duplicados (#5037)",
-    "files": [
-     "src/components/products/useStockChartData.ts",
-     "src/hooks/products/__tests__/useProductProperties.hook.test.tsx",
-     "src/routes/admin-routes.tsx"
-    ]
-   },
-   {
-    "sha": "7dd7e53",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore: trem 3 — recupera 13 branches fix-pr* da PR #4931 fechada (CSV sem injecao, aviso de preco no kit, follow-ups) (#5034)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "docs/pendencias/_p1-revalidado-2026-12-02.md",
-     "src/pages/admin/AdminExperienciaUsuarioPage.tsx",
-     "src/pages/admin/AdminFilaImagensAsiaPage.tsx",
-     "src/routes/lazy-pages.ts",
-     "src/tests/orphan-mounts.test.ts"
-    ]
-   },
-   {
-    "sha": "5c74b3e",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore: trem 2 — consolida 8 PRs em conflito (MOQ no envio, arquivar kit, menu de limites de desconto) (#5033)",
-    "files": [
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "src/tests/orphan-mounts.test.ts",
-     "tests/lib/personalization/adapters/price-response.adapter.test.ts"
-    ]
-   },
-   {
-    "sha": "aff494e",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "Destrava o push do repositório, religa 9 telas de admin e consolida 6 PRs (#5023)",
-    "files": [
-     "docs/security/ALLOWLISTS_MEMORY.md",
-     "src/components/admin/FreightDataGapsPanel.tsx",
-     "src/components/admin/shipping-boxes/__tests__/ShippingBoxesManager.test.tsx",
-     "src/components/cart/cartCompanyCnpj.ts",
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/hooks/admin/__tests__/useProductDimensionGaps.test.ts",
-     "src/hooks/admin/useProductDimensionGaps.ts",
-     "src/hooks/intelligence/useMagicUpGeneration.ts",
-     "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
-     "src/pages/__tests__/Index.favorite-picker.test.ts",
-     "src/pages/admin/AdminDiagnosticosPage.tsx",
-     "src/pages/admin/__tests__/AdminInfraOpsPage.test.tsx",
      "src/routes/admin-routes.tsx",
-     "src/tests/quotePersistence.test.ts",
-     "supabase/functions/generate-ad-prompt/index.timeout.test.ts",
-     "supabase/functions/run-workflow/index.ts",
-     "tests/components/QuoteCommentsSection.test.tsx",
-     "tests/components/pages/Index.test.tsx",
-     "tests/contracts/demo-data-isolation.contract.test.ts",
-     "tests/contracts/webhook-schemas.ts",
-     "tests/edge-functions/integration/generate-mockup.handler.test.ts",
-     "tests/edge-functions/live/run-workflow.test.ts",
-     "tests/hooks/useKitBuilderPageState.legacy.test.tsx",
-     "tests/pages/quote-view/root-quote-helpers.test.ts",
-     "tests/utils/masks.test.ts"
+     "src/routes/lazy-pages.ts"
     ]
    },
    {
-    "sha": "5e1c739",
+    "sha": "7870208",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "fix(rest-native): erro tipado para escrita com escopo array-vazio (#537) (#4561)",
-    "files": []
-   },
-   {
-    "sha": "aceacea",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "Prazo de producao calculado dentro do orcamento (#4593)",
+    "subject": "chore(components): adota os módulos adminGroup e intelligenceGroup na sidebar (#5070)",
     "files": [
-     "docs/pendencias/_p1-revalidado-2026-12-02.md",
-     "src/hooks/quotes/useQuoteBuilderState.ts",
-     "src/lib/quotes/__tests__/estimatedDeliveryDays.test.ts",
-     "src/lib/quotes/applyRestoredDraft.ts",
-     "src/pages/quotes/QuoteBuilderPage.tsx",
-     "src/types/quote.ts"
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/components/layout/__tests__/SidebarReorganized.kitTemplates.test.ts",
+     "src/components/layout/sidebar/adminGroup.ts",
+     "src/components/layout/sidebar/intelligenceGroup.ts"
     ]
    },
    {
-    "sha": "470f9a0",
+    "sha": "d17aa04",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "chore(estoque): remove dados fictícios do gráfico de mercado e do risco (supera #4474) (#4745)",
+    "subject": "fix(products): remove resumo de embalagens superado e seu teste vermelho (#5102)",
     "files": [
-     "src/components/inventory/__tests__/product-risk-detail.test.tsx",
-     "src/components/inventory/risk/ProductRiskDetail.tsx",
-     "src/components/inventory/risk/__tests__/ProductRiskDetail.test.tsx",
-     "src/components/products/StockHistoryChart.tsx",
-     "src/components/products/__tests__/StockHistoryChart.test.tsx",
-     "src/components/products/useStockChartData.ts",
-     "src/lib/stock-chart-utils.ts",
-     "tests/unit/stock-chart-utils.test.ts"
+     "src/components/products/PackagingSummarySections.tsx",
+     "src/components/products/__tests__/PackagingModal.summary.test.tsx"
     ]
    },
    {
-    "sha": "e6f7871",
+    "sha": "ffe4d22",
     "date": "2026-12-12",
     "author": "adm01-debug",
-    "subject": "fix(quotes): bloqueia envio de orçamento com itens abaixo do MOQ do fornecedor (#5005)",
+    "subject": "fix(test): completa o mock de favoritos no teste de ordenacao do catalogo (#5093)",
     "files": [
-     "src/hooks/quotes/__tests__/moq-prefill.hook.test.tsx",
-     "src/hooks/quotes/useQuoteItems.ts"
-    ]
-   },
-   {
-    "sha": "32ad9e9",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: bloqueia orçamento com quantidade abaixo do MOQ do fornecedor (#4605)",
-    "files": [
-     "docs/pendencias/_p1-revalidado-2026-12-02.md",
-     "src/hooks/quotes/__tests__/useQuoteBuilderState.moq.test.tsx",
-     "src/hooks/quotes/__tests__/useQuoteItems.test.ts",
-     "src/hooks/quotes/quoteTypes.ts",
-     "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
-     "src/hooks/quotes/useQuoteBuilderState.ts",
-     "src/hooks/quotes/useQuoteItems.ts",
-     "src/lib/validations/__tests__/quoteSchema.minQuantity.test.ts",
-     "src/lib/validations/index.ts",
-     "src/lib/validations/quoteSchema.ts"
-    ]
-   },
-   {
-    "sha": "50e4591",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(quotes): validade, prazo de produção e margem real — supersede #4492 (#4985)",
-    "files": [
-     "src/components/quotes/QuoteBuilderSummaryColumn.tsx",
-     "src/components/quotes/QuoteStalePriceFilter.tsx",
-     "src/components/quotes/QuoteValidityDaysField.tsx",
-     "src/components/quotes/QuoteViewActionsMenu.tsx",
-     "src/hooks/quotes/useQuoteBuilderCalcs.ts",
-     "src/hooks/quotes/useQuoteBuilderState.ts",
-     "src/pages/quotes/QuoteBuilderPage.tsx",
-     "src/services/quote-items-insert.ts",
-     "src/services/quoteService.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "0471555",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: validade padrão da proposta passa a seguir a regra vigente (7 dias, não 30) (#4997)",
-    "files": []
-   },
-   {
-    "sha": "4e56b01",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "infra(storage): fecha buckets de mockup e avatar e passa a assinar URL [regra 8 — DDL] (#4493)",
-    "files": [
-     "src/components/mockup/MockupCompareDialog.tsx",
-     "src/components/mockup/MockupHistoryPanel.tsx",
-     "src/components/mockup/MockupLightbox.tsx",
-     "src/hooks/mockup/__tests__/mockupGeneration.abort.test.ts",
-     "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
-     "src/hooks/mockup/useMockupImageUrl.ts",
-     "supabase/migrations/20261205170000_fn_products_by_technique.sql",
-     "supabase/migrations/20261206080000_close_public_mockup_avatar_buckets.sql",
-     "supabase/rollbacks/20261205170000_rollback.sql",
-     "supabase/rollbacks/20261206080000_rollback.sql"
+     "src/tests/CatalogSortingIntegration.test.tsx"
     ]
    }
   ],
   "hot_files": [
    [
-    "src/components/layout/SidebarReorganized.tsx",
-    5
+    "src/hooks/gravacao/useEngravingCoverage.ts",
+    2
+   ],
+   [
+    "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
+    2
+   ],
+   [
+    "src/hooks/products/useCatalogTags.ts",
+    2
+   ],
+   [
+    "src/hooks/products/useDimensionQuality.ts",
+    2
+   ],
+   [
+    "src/hooks/products/useProductCompositions.ts",
+    2
+   ],
+   [
+    "src/hooks/stock/useRestockForecast.ts",
+    2
+   ],
+   [
+    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
+    2
+   ],
+   [
+    "src/components/products/__tests__/PackagingModal.summary.test.tsx",
+    2
    ],
    [
     "src/lib/rbac/route-matrix.ts",
-    4
-   ],
-   [
-    "src/pages/quotes/QuoteViewPage.tsx",
-    4
-   ],
-   [
-    "src/pages/quotes/QuoteBuilderPage.tsx",
-    3
-   ],
-   [
-    "src/tests/orphan-mounts.test.ts",
-    3
-   ],
-   [
-    "docs/pendencias/_p1-revalidado-2026-12-02.md",
-    3
-   ],
-   [
-    "src/hooks/quotes/useQuoteBuilderState.ts",
-    3
-   ],
-   [
-    "src/components/quotes/QuoteViewActionsMenu.tsx",
     2
    ],
    [
-    "src/pages/admin/__tests__/AdminInfraOpsPage.test.tsx",
+    "supabase/MIGRATIONS_SYNC_LOG.md",
     2
    ],
    [
-    "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
+    "supabase/MIGRATIONS_SYNC_LOG_SUPERADOS.md",
     2
    ],
    [
-    "tests/contracts/webhook-schemas.ts",
+    "src/components/layout/sidebar/adminGroup.ts",
     2
    ],
    [
-    "src/components/products/useStockChartData.ts",
-    2
-   ],
-   [
-    "src/routes/admin-routes.tsx",
-    2
-   ],
-   [
-    "src/hooks/quotes/useQuoteItems.ts",
-    2
-   ],
-   [
-    "src/pages/magazine/MagazineEditorPage.tsx",
+    ".github/workflows/deploy-gates.yml",
     1
    ],
    [
-    "src/pages/magazine/hooks/useInitialEditorStep.ts",
+    "scripts/test-quote-discount-amount-threshold.sh",
     1
    ],
    [
-    "src/components/admin/products/CatalogQualityPanel.tsx",
+    "tests/sql/quote_discount_amount_threshold_test.sql",
     1
    ],
    [
-    "src/components/admin/products/__tests__/CatalogQualityPanel.test.tsx",
+    "src/hooks/stock/useRupturePurchasePlan.ts",
     1
    ],
    [
-    "src/pages/admin/AdminSegurancaChavesPage.tsx",
+    "src/pages/admin/RupturePurchasePlanPage.tsx",
     1
    ],
    [
-    "src/routes/quote-routes.tsx",
+    "src/pages/admin/__tests__/RupturePurchasePlanPage.test.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261206180000_rollback.sql",
     1
    ]
   ]

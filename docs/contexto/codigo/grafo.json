@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3423,
- "arestas": 13487,
+ "arestas": 13495,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 452
+   "importado_por": 453
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 299
+   "importado_por": 298
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
@@ -106,7 +106,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 77
+   "importado_por": 76
   },
   {
    "arquivo": "src/lib/edge/safeInvokeCall.ts",
@@ -154,7 +154,7 @@
   },
   {
    "arquivo": "src/lib/format.ts",
-   "importado_por": 53
+   "importado_por": 52
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -607,7 +607,6 @@
   "src/components/dev/DevOnlyBridgeOverlay.tsx",
   "src/components/effects/index.ts",
   "src/components/expert/ExpertChatButton.tsx",
-  "src/components/favorites/QuickListPicker.tsx",
   "src/components/filters/FilterSection.tsx",
   "src/components/filters/index.ts",
   "src/components/freight-plan/index.ts",
@@ -618,9 +617,10 @@
   "src/components/kit-builder/KitTemplates.tsx",
   "src/components/kit-builder/SavedArtworkThumbnail.tsx",
   "src/components/kit-builder/useDimensionDrafts.ts",
-  "src/components/kit-library/KitCompareBar.tsx",
   "src/components/layout/Header.types.ts",
-  "src/components/layout/PageHeader.tsx"
+  "src/components/layout/PageHeader.tsx",
+  "src/components/layout/index.ts",
+  "src/components/layout/sidebar/cadastros-nav-items.ts"
  ],
  "modulos_mais_acoplados": [
   {
@@ -680,7 +680,7 @@
   },
   {
    "modulo": "pages/products",
-   "depende_de": 40,
+   "depende_de": 41,
    "importado_por": 5
   },
   {

@@ -3,7 +3,7 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (144)",
+   "src/pages (145)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
@@ -23,8 +23,8 @@
    "src/services (24)"
   ],
   "testes": [
-   "tests/ (1124)",
-   "co-localizado (__tests__) (1073)",
+   "tests/ (1127)",
+   "co-localizado (__tests__) (1074)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(revista): adota useInitialEditorStep e zera a regressão do ratchet (#5082)",
-   "feat(painéis): monta as verificações step-up e o preenchimento de atributos (#5080)",
-   "feat(orcamento): liga o pedido gerado no orçamento e o botão de conversão (#5079)",
-   "chore(tipos): tira 14 casts `as unknown as` e `as Tipo` nas bordas de RPC e jsonb (#5077)",
-   "feat(orcamento): liga \"Cancelar orcamento\" no menu de acoes da leitura (#5075)"
+   "fix(hooks): fecha os 7 erros de tipo herdados nas views do Supabase (#5128)",
+   "chore(testes): devolve o harness SQL da alcada de desconto por valor, perdido na consolidacao (#5112)",
+   "fix(migrations): remove a copia duplicada do plano de compra da ruptura (#5120)",
+   "fix(quotes): prazo gravado volta a vencer o seletor de texto na tela de leitura (#5118)",
+   "fix(test): include do teste SQL aponta a migration que existe (#5119)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
