@@ -385,9 +385,11 @@ Variantes comercializaveis (cor/tamanho/SKU) nunca sao carregadas nem exigidas a
 - **Evidência:** src/hooks/kit-builder/useKitBuilderQueries.ts:42 (KIT_ITEM_SELECT) nao pede allowed_variant_ids; pior, a coluna nao existe: SELECT count(*) FROM information_schema.columns WHERE table_name='products' AND column_name='allowed_variant_ids' = 0, logo src/hooks/kit-builder/useKitBuilderTransformers.ts:162-164 le campo inexistente e allowedVariantIds e sempre undefined. Ha 21.063 linhas em product_variants cobrindo 8.092 produtos. updateItemColor segue orfao (git grep: so a definicao em src/hooks/kit-builder/useKitBuilder.ts).
 - **Correção proposta:** Decidir a fonte das variantes elegiveis (product_variants por product_id, ou nova coluna/visao), incluir no KIT_ITEM_SELECT, popular allowedVariantIds no transformer, exigir escolha no ItemSelector/SelectedItemsBadges antes de permitir avancar e ligar updateItemColor a essa escolha. A RPC ja valida que product_variant_id pertence ao produto.
 
-### `PENDENTE-CODIGO` · tamanho medio
+### `RESOLVIDO` · tamanho medio
 
 Abrir um kit salvo depende da lista ja carregada, da um unico erro para 'nao existe' e 'sem acesso', e nao revalida preco/estoque
+
+- **Como foi feito:** busca direta por id com escopo de usuario e mensagens separadas para 404/403 em `useKitBuilderPageState.ts` (PR #4580); revalidacao de preco e estoque na abertura via `useKitOpenRevalidation` (PR #4585), avisando sem bloquear a edicao.
 
 - **Risco se ficar como está:** Kit reaberto semanas depois mostra precos antigos como se fossem atuais; e quando o kit nao abre, o vendedor nao sabe se foi apagado ou se perdeu acesso.
 
