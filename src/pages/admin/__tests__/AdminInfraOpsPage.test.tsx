@@ -18,6 +18,9 @@ vi.mock('@/components/admin/ops/ConnectionHealthCard', () => ({
 vi.mock('@/components/admin/infra-ops/ReprocessCatalogSection', () => ({
   ReprocessCatalogSection: () => null,
 }));
+vi.mock('@/components/admin/infra-ops/InfraOpsDiagnostics', () => ({
+  InfraOpsDiagnostics: () => null,
+}));
 
 import AdminInfraOpsPage from '../AdminInfraOpsPage';
 
