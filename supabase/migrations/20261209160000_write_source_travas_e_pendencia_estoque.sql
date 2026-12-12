@@ -10,14 +10,21 @@
 --     derivado, enriquecimento. Ausente, vazia, 'ui' ou qualquer valor desconhecido continua valendo como edição
 --     humana (na dúvida, trava).
 --
--- (2) 78 funções que escrevem em products/product_variants sem marcar a origem passam a declará-la com
---     ALTER FUNCTION ... SET app.write_source = '<origem>' (vale só durante a chamada da função e volta ao valor
---     anterior na saída; não mexe no corpo, por isso não conflita com a captura de corpos da #4676, que roda antes
---     desta). ATENÇÃO: um CREATE OR REPLACE posterior de uma dessas funções, sem o SET, tira a marca. Funções de
---     ação humana (deactivate_products, fn_approve_product_deactivation, soft_delete_product, restore_product,
---     insert_or_update_product, fn_kit_from_ficha, classify_product_origin) e de categoria (fn_backfill_product_categories,
---     reprocess_all_products, fn_sync_main_category_from_pca) ficam SEM marca, de propósito (continuam travando).
---     Funções que já marcavam (fn_promote_*, fn_recalcular_markup, fn_reconcile_stock_gold, fn_sm_stock_guard...) ficam como estão.
+-- (2) 78 funções que escrevem em products/product_variants sem marcar a origem passam a ter a origem declarada
+--     num mapa função -> origem, dentro de public.fn_write_source_efetiva(). Quando app.write_source está vazio, a
+--     função descobre a origem pela pilha de chamadas (GET DIAGNOSTICS ... PG_CONTEXT): vale a origem da função mapeada
+--     mais interna que está na pilha, ou seja, só durante a chamada dela. set_config('app.write_source', ...) explícito
+--     continua tendo prioridade. Não usa ALTER FUNCTION ... SET app.write_source: em produção a migration roda como
+--     `postgres`, que não é superusuário, e ALTER FUNCTION SET de parâmetro customizado exige superusuário (ou GRANT SET
+--     ON PARAMETER): "42501 permission denied to set parameter app.write_source" (comprovado em produção em 10/12).
+--     Nenhum corpo de função é tocado (não conflita com a captura de corpos da #4676) e um CREATE OR REPLACE posterior
+--     de uma função mapeada NÃO perde a marca (o mapa fica em fn_write_source_efetiva). Para incluir uma função nova:
+--     CREATE OR REPLACE de fn_write_source_efetiva com a entrada a mais. Funções de ação humana (deactivate_products,
+--     fn_approve_product_deactivation, soft_delete_product, restore_product, insert_or_update_product, fn_kit_from_ficha,
+--     classify_product_origin) e de categoria (fn_backfill_product_categories, reprocess_all_products,
+--     fn_sync_main_category_from_pca) ficam FORA do mapa, de propósito (continuam travando). Funções que já marcavam
+--     (fn_promote_*, fn_recalcular_markup, fn_reconcile_stock_gold, fn_sm_stock_guard...) ficam como estão.
+--     Quem lê a origem (fn_products_capture_manual_edits aqui e a versão da 20261209170000) chama fn_write_source_efetiva().
 --
 -- (3) Recalcula locked_fields dos produtos ativos. Não existe trilha de edição humana de produto (audit_log tem
 --     0 linhas, admin_audit_log não tem recurso de produto, price_history.changed_by é sempre NULL; conferido na
@@ -37,6 +44,60 @@
 --
 -- Rollback: supabase/rollbacks/20261209160000_rollback.sql
 
+-- ── (2a) origem efetiva da escrita: app.write_source ou, se vazio, a função de origem na pilha ──
+-- SECURITY INVOKER de propósito: só lê app.write_source e a pilha da própria sessão, não acessa tabela nem dado.
+CREATE OR REPLACE FUNCTION public.fn_write_source_efetiva()
+ RETURNS text
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_src  text := NULLIF(btrim(current_setting('app.write_source', true)), '');
+  v_ctx  text;
+  v_nome text;
+  v_orig text;
+  v_mapa jsonb;
+BEGIN
+  -- set_config explícito (pipeline, migration, ui...) tem prioridade sobre o mapa.
+  IF v_src IS NOT NULL THEN
+    RETURN v_src;
+  END IF;
+
+  GET DIAGNOSTICS v_ctx = PG_CONTEXT;
+
+  -- GUARD (fix_version=2026-12-10_write_source_pela_pilha): função -> origem. Origens válidas: as automáticas de
+  -- fn_products_capture_manual_edits. Ver o cabeçalho da migration 20261209160000 (por que não é ALTER FUNCTION SET).
+  -- ANTI-REGRESSÃO: NÃO REMOVER; ao incluir função, manter as já listadas.
+  v_mapa := '{
+    "fn_asia_stock_fast_sync":"sync_estoque", "fn_import_stock_from_spot":"sync_estoque", "fn_import_stock_xbz":"sync_estoque", "fn_recalculate_all_stock":"sync_estoque", "consolidate_variant_stock":"sync_estoque", "fn_spot_direct_stock_gold":"sync_estoque", "fn_spot_stock_fast_sync":"sync_estoque", "fn_sync_is_stockout_all":"sync_estoque", "fn_sync_product_stock_cache":"sync_estoque", "fn_sync_stock_bronze_to_gold_spot":"sync_estoque", "fn_sync_vss_to_variant":"sync_estoque", "fn_xbz_stock_fast_sync":"sync_estoque", "fn_xbz_stock_fast_sync_v2":"sync_estoque", "fn_xbz_stock_fast_sync_v3":"sync_estoque", "sincronizar_estoque_spot":"sync_estoque", "registrar_entrada_estoque":"sync_estoque", "registrar_saida_estoque":"sync_estoque", "fn_sm_variant_coherence_guard":"sync_estoque",
+    "fn_asia_complete_image_upload":"sync_imagem", "fn_asia_complete_image_upload_batch":"sync_imagem", "fn_asia_fix_multi_main_images":"sync_imagem", "fn_asia_harvest_queue_batch":"sync_imagem", "fn_link_cf_image":"sync_imagem", "fn_resync_product_image_urls":"sync_imagem", "fn_resync_product_media":"sync_imagem", "fn_spot_relink_family_images":"sync_imagem", "fn_xbz_harvest_image_batch":"sync_imagem", "fn_xbz_populate_images_from_site":"sync_imagem", "fn_sync_product_images_to_products":"sync_imagem", "fn_sync_set_image_url":"sync_imagem", "fn_trigger_rebuild_swatches_on_image":"sync_imagem", "fn_asia_link_video":"sync_imagem", "fn_sm_link_video":"sync_imagem", "fn_spot_link_video":"sync_imagem", "fn_xbz_link_video":"sync_imagem", "fn_sm_populate_videos_from_site":"sync_imagem", "fn_xbz_populate_videos_from_site":"sync_imagem", "fn_sync_products_videos_cache":"sync_imagem",
+    "fn_auto_link_feminine_color":"derivado", "fn_auto_link_feminino":"derivado", "fn_backfill_feminine_links":"derivado", "fn_expire_novelties_with_stats":"derivado", "fn_pn_sync_products_is_new":"derivado", "fn_populate_all_products_seo":"derivado", "fn_populate_novelties_from_supplier":"derivado", "fn_propagar_atualizacao_cor":"derivado", "fn_reactivate_valid_novelties":"derivado", "fn_recalc_has_optional_packaging":"derivado", "fn_sync_all_is_new":"derivado", "fn_sync_all_product_colors":"derivado", "fn_sync_derived_product_flags":"derivado", "fn_sync_is_new_expires_at":"derivado", "fn_sync_novelty_to_product":"derivado", "fn_sync_product_colors_from_variants":"derivado", "fn_sync_product_has_sizes":"derivado", "fn_sync_product_materials_to_jsonb":"derivado", "fn_sync_product_view_count":"derivado", "fn_sync_variant_to_product":"derivado", "fn_trigger_propagate_category_min":"derivado", "fn_propagate_category_min_quantity":"derivado", "fn_trigger_rebuild_swatches_on_variant":"derivado", "fn_update_all_seo_scores":"derivado", "trg_update_is_thermal":"derivado", "fn_recalculate_all_sale_prices":"derivado", "fn_normalize_product_dimensions":"derivado", "fn_update_product_dimensions":"derivado", "fn_sync_single_product_dimensions":"derivado", "fn_link_asia_colors_from_bronze":"derivado", "fn_link_sm_colors_from_title":"derivado", "fn_reprocessar_variantes_sem_cor":"derivado",
+    "fn_enrich_commercial_xbz":"enriquecimento", "fn_sm_site_promote":"enriquecimento", "fn_asia_site_promote_to_gold":"enriquecimento", "fn_spot_gold_enrich":"enriquecimento", "fn_promote_packaging_to_gold":"enriquecimento", "fn_save_ai_enrichment_results":"enriquecimento", "fn_backfill_product_attributes_safe":"enriquecimento", "fn_batch_populate_packing":"enriquecimento"
+  }'::jsonb;
+
+  -- A pilha vem da chamada mais interna para a mais externa; a primeira função mapeada decide.
+  -- PL/pgSQL: "PL/pgSQL function nome(args) line N ..." (com "public." se o esquema não estava no search_path);
+  -- SQL: "SQL function "nome" statement N".
+  FOR v_nome IN
+    SELECT m[1]
+      FROM regexp_split_to_table(v_ctx, E'\n') WITH ORDINALITY AS l(linha, n)
+     CROSS JOIN LATERAL regexp_match(l.linha, '^(?:PL/pgSQL function (?:public\.)?|SQL function ")([a-z0-9_]+)') AS m
+     WHERE m IS NOT NULL
+     ORDER BY l.n
+  LOOP
+    v_orig := v_mapa ->> v_nome;
+    IF v_orig IS NOT NULL THEN
+      RETURN v_orig;
+    END IF;
+  END LOOP;
+
+  RETURN NULL;
+END;
+$function$;
+
+COMMENT ON FUNCTION public.fn_write_source_efetiva() IS
+  'Origem da escrita: app.write_source se preenchido; senão a origem da função automática mais interna na pilha (mapa interno); senão NULL (= edição humana). Usada por fn_products_capture_manual_edits.';
+
 -- ── (1) gatilho de captura de edição manual ─────────────────────────────────
 CREATE OR REPLACE FUNCTION public.fn_products_capture_manual_edits()
  RETURNS trigger
@@ -44,7 +105,7 @@ CREATE OR REPLACE FUNCTION public.fn_products_capture_manual_edits()
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  v_src text := NULLIF(btrim(current_setting('app.write_source', true)), '');
+  v_src text;
   -- GUARD (fix_version=2026-12-09_write_source_origens): origens automáticas conhecidas. Qualquer outro valor,
   -- inclusive ausente e 'ui', conta como edição humana. ANTI-REGRESSÃO: NÃO REMOVER.
   v_automaticas CONSTANT text[] := ARRAY[
@@ -63,45 +124,23 @@ DECLARE
   v_old jsonb := to_jsonb(OLD);
   v_new jsonb := to_jsonb(NEW);
 BEGIN
-  IF TG_OP = 'UPDATE' AND NOT (COALESCE(v_src, 'ui') = ANY (v_automaticas)) THEN
-    FOREACH v_campo IN ARRAY v_campos LOOP
-      IF (v_old -> v_campo) IS DISTINCT FROM (v_new -> v_campo) THEN
-        IF NOT (v_campo = ANY(NEW.locked_fields)) THEN
-          NEW.locked_fields := array_append(NEW.locked_fields, v_campo);
+  IF TG_OP = 'UPDATE' THEN
+    -- GUARD (fix_version=2026-12-10_write_source_pela_pilha): origem = app.write_source ou, se vazio, a função
+    -- automática mapeada na pilha de chamadas. ANTI-REGRESSÃO: NÃO REMOVER.
+    v_src := public.fn_write_source_efetiva();
+    IF NOT (COALESCE(v_src, 'ui') = ANY (v_automaticas)) THEN
+      FOREACH v_campo IN ARRAY v_campos LOOP
+        IF (v_old -> v_campo) IS DISTINCT FROM (v_new -> v_campo) THEN
+          IF NOT (v_campo = ANY(NEW.locked_fields)) THEN
+            NEW.locked_fields := array_append(NEW.locked_fields, v_campo);
+          END IF;
         END IF;
-      END IF;
-    END LOOP;
+      END LOOP;
+    END IF;
   END IF;
   RETURN NEW;
 END;
 $function$;
-
--- ── (2) rotinas automáticas declaram a origem ───────────────────────────────
-DO $marca$
-DECLARE
-  g record; n text; r record; v_total int := 0; v_ausentes text[] := '{}';
-BEGIN
-  FOR g IN SELECT * FROM (VALUES
-    ('sync_estoque', ARRAY['fn_asia_stock_fast_sync', 'fn_import_stock_from_spot', 'fn_import_stock_xbz', 'fn_recalculate_all_stock', 'consolidate_variant_stock', 'fn_spot_direct_stock_gold', 'fn_spot_stock_fast_sync', 'fn_sync_is_stockout_all', 'fn_sync_product_stock_cache', 'fn_sync_stock_bronze_to_gold_spot', 'fn_sync_vss_to_variant', 'fn_xbz_stock_fast_sync', 'fn_xbz_stock_fast_sync_v2', 'fn_xbz_stock_fast_sync_v3', 'sincronizar_estoque_spot', 'registrar_entrada_estoque', 'registrar_saida_estoque', 'fn_sm_variant_coherence_guard']),
-    ('sync_imagem', ARRAY['fn_asia_complete_image_upload', 'fn_asia_complete_image_upload_batch', 'fn_asia_fix_multi_main_images', 'fn_asia_harvest_queue_batch', 'fn_link_cf_image', 'fn_resync_product_image_urls', 'fn_resync_product_media', 'fn_spot_relink_family_images', 'fn_xbz_harvest_image_batch', 'fn_xbz_populate_images_from_site', 'fn_sync_product_images_to_products', 'fn_sync_set_image_url', 'fn_trigger_rebuild_swatches_on_image', 'fn_asia_link_video', 'fn_sm_link_video', 'fn_spot_link_video', 'fn_xbz_link_video', 'fn_sm_populate_videos_from_site', 'fn_xbz_populate_videos_from_site', 'fn_sync_products_videos_cache']),
-    ('derivado', ARRAY['fn_auto_link_feminine_color', 'fn_auto_link_feminino', 'fn_backfill_feminine_links', 'fn_expire_novelties_with_stats', 'fn_pn_sync_products_is_new', 'fn_populate_all_products_seo', 'fn_populate_novelties_from_supplier', 'fn_propagar_atualizacao_cor', 'fn_reactivate_valid_novelties', 'fn_recalc_has_optional_packaging', 'fn_sync_all_is_new', 'fn_sync_all_product_colors', 'fn_sync_derived_product_flags', 'fn_sync_is_new_expires_at', 'fn_sync_novelty_to_product', 'fn_sync_product_colors_from_variants', 'fn_sync_product_has_sizes', 'fn_sync_product_materials_to_jsonb', 'fn_sync_product_view_count', 'fn_sync_variant_to_product', 'fn_trigger_propagate_category_min', 'fn_propagate_category_min_quantity', 'fn_trigger_rebuild_swatches_on_variant', 'fn_update_all_seo_scores', 'trg_update_is_thermal', 'fn_recalculate_all_sale_prices', 'fn_normalize_product_dimensions', 'fn_update_product_dimensions', 'fn_sync_single_product_dimensions', 'fn_link_asia_colors_from_bronze', 'fn_link_sm_colors_from_title', 'fn_reprocessar_variantes_sem_cor']),
-    ('enriquecimento', ARRAY['fn_enrich_commercial_xbz', 'fn_sm_site_promote', 'fn_asia_site_promote_to_gold', 'fn_spot_gold_enrich', 'fn_promote_packaging_to_gold', 'fn_save_ai_enrichment_results', 'fn_backfill_product_attributes_safe', 'fn_batch_populate_packing'])
-  ) AS t(origem, nomes) LOOP
-    FOREACH n IN ARRAY g.nomes LOOP
-      IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname = n AND prokind = 'f') THEN
-        v_ausentes := v_ausentes || n;     -- função que não existe neste banco: nada a marcar
-        CONTINUE;
-      END IF;
-      FOR r IN SELECT p.oid::regprocedure AS assinatura FROM pg_proc p
-                WHERE p.pronamespace = 'public'::regnamespace AND p.proname = n AND p.prokind = 'f' LOOP
-        EXECUTE format('ALTER FUNCTION %s SET app.write_source = %L', r.assinatura, g.origem);
-        v_total := v_total + 1;
-      END LOOP;
-    END LOOP;
-  END LOOP;
-  RAISE NOTICE 'write_source: % funções marcadas; ausentes neste banco: %', v_total, v_ausentes;
-END
-$marca$;
 
 -- ── (4) fn_spr_before_write: pendência de cadastro não some quando chega estoque ──
 CREATE OR REPLACE FUNCTION public.fn_spr_before_write()

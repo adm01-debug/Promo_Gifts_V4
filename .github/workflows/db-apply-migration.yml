@@ -337,7 +337,7 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.RECIBO_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -389,7 +389,7 @@ jobs:
           git config --local credential.helper '!f() { test "$1" = get || exit 0; echo username=x-access-token; echo "password=${GIT_PUSH_TOKEN}"; }; f'
       - name: Abre PR com o recibo
         env:
-          GIT_PUSH_TOKEN: ${{ github.token }}
+          GIT_PUSH_TOKEN: ${{ secrets.RECIBO_TOKEN || github.token }}
           APPROVED_BY: ${{ inputs.approved_by }}
           HUSKY: "0"
         run: |

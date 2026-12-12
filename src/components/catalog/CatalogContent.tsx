@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { CatalogBulkModals } from './CatalogBulkModals';
 import { useCatalogSelection } from './useCatalogSelection';
 import type { Product } from '@/types/product-catalog';
+import type { FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import type { ViewMode } from '@/hooks/products/useCatalogState';
 import type { ColumnCount } from '@/components/products/ColumnSelector';
 import { SparklineSalesProvider } from '@/hooks/intelligence/useSparklineSales';
@@ -36,6 +37,8 @@ interface CatalogContentProps {
   handleViewProduct: (p: Product) => void;
   handleShareProduct: (p: Product) => void;
   handleFavoriteProduct: (p: Product) => void;
+  /** FIX B-4: favoritar com variante pelo card — ver useCatalogState.handleFavoriteAdd */
+  handleFavoriteAdd?: (p: Product, variant?: FavoriteVariantInfo) => void;
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => void;
   isInCompare: (id: string) => boolean;
@@ -81,6 +84,7 @@ export const CatalogContent = memo(
     handleViewProduct: _handleViewProduct,
     handleShareProduct,
     handleFavoriteProduct: _handleFavoriteProduct,
+    handleFavoriteAdd,
     isFavorite,
     toggleFavorite,
     isInCompare,
@@ -205,6 +209,7 @@ export const CatalogContent = memo(
                 onProductClick={handleProductClick}
                 isFavorited={isFavorite}
                 onToggleFavorite={toggleFavorite}
+                onFavoriteAdd={handleFavoriteAdd}
                 isInCompare={isInCompare}
                 onToggleCompare={onToggleCompare}
                 canAddToCompare={canAddToCompare}
@@ -252,6 +257,7 @@ export const CatalogContent = memo(
                 onShareProduct={handleShareProduct}
                 isFavorite={isFavorite}
                 onToggleFavorite={toggleFavorite}
+                onFavoriteAdd={handleFavoriteAdd}
                 isInCompare={isInCompare}
                 onToggleCompare={onToggleCompare}
                 canAddToCompare={canAddToCompare}

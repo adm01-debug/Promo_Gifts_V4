@@ -73,6 +73,11 @@ interface KitAIPromptDialogProps {
     composition: KitAIComposition,
     requestedQuantity?: number,
   ) => void;
+  /**
+   * Adds the suggestion to the kit that already exists. Without it the only
+   * option is replacing the whole composition.
+   */
+  onAppend?: (suggestion: Suggestion, composition: KitAIComposition) => void;
 }
 
 const AUDIENCES = ['Colaboradores', 'Clientes', 'Evento', 'Clientes VIP'];
@@ -158,6 +163,7 @@ export function KitAIPromptDialog({
   catalogBoxes = [],
   hasExistingItems = false,
   onApply,
+  onAppend,
 }: KitAIPromptDialogProps) {
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
@@ -265,6 +271,13 @@ export function KitAIPromptDialog({
     setOpen(false);
     clearForm();
     toast.success('Composição aplicada — revise variantes, estoque e valores antes de continuar.');
+  };
+
+  const handleAppend = () => {
+    if (!suggestion || !activeAlternative || !onAppend) return;
+    onAppend(suggestion, activeAlternative);
+    setOpen(false);
+    clearForm();
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -513,12 +526,25 @@ export function KitAIPromptDialog({
                       </p>
                       {hasExistingItems && (
                         <p className="mb-2 text-xs font-medium text-warning">
-                          ⚠ Isso substituirá a composição atual do kit.
+                          ⚠ O kit atual tem itens: escolha acrescentar ou substituir tudo.
                         </p>
                       )}
-                      <Button onClick={handleApply} className="w-full">
-                        {hasExistingItems ? 'Substituir e usar esta composição' : 'Usar esta composição'}
-                      </Button>
+                      {hasExistingItems && onAppend ? (
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <Button onClick={handleAppend} className="w-full">
+                            Adicionar ao kit atual
+                          </Button>
+                          <Button onClick={handleApply} variant="outline" className="w-full">
+                            Substituir tudo
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button onClick={handleApply} className="w-full">
+                          {hasExistingItems
+                            ? 'Substituir e usar esta composição'
+                            : 'Usar esta composição'}
+                        </Button>
+                      )}
                     </div>
                   </>
                 ) : (

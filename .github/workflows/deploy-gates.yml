@@ -281,6 +281,15 @@ jobs:
         env:
           GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+      # Anexo A linha 18 (revalidação 2026-12-12) — o script existe desde
+      # antes mas nunca estava wired em nenhum workflow nem no package.json;
+      # um commit que trunca um arquivo gerado (ex.: types.ts do Supabase)
+      # entrava sem aviso. fetch-depth: 0 já garantido pelo checkout do job.
+      - name: Gate 1.9 — Arquivos gerados protegidos contra truncamento (bloqueante)
+        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+        run: node scripts/check-generated-files-protected.mjs --gate
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       # E55 — Detecta arquivos texto encodados acidentalmente em base64.
       # Heurística: linha ≥ 200 chars de alfabeto base64 puro em arquivo texto.
       # Integrado ao gate para bloquear via "Gate Final - Deploy Ready".
@@ -592,6 +601,10 @@ jobs:
       # e so entao sonda com `SELECT 1`. Reativado aqui.
       - name: Validate device-trust contract on isolated PG17
         run: npm run test:device-trust:postgres
+      # De-para de categoria da importacao (20261208210000/230000/233000): extracao dos 4 formatos,
+      # destino mais fundo, codigos ignorados, nunca rebaixa, locked_fields, WARNING em erro e painel.
+      - name: Validate category de-para engine on isolated PG17
+        run: npm run test:depara-categoria:postgres
       - name: Block frontend promotion until canonical quote RPC contract is live
         run: npm run check:quote-rpc:canonical -- --require-live
         env:

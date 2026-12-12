@@ -3,11 +3,6 @@
  *
  * Handles uploading logos and mockup assets to the storage bucket
  * instead of storing base64 in the database.
- *
- * Balde privado (L131): `mockup-assets` não é público. Toda leitura passa por URL
- * assinada — `extractMockupStoragePath` aceita URL legada pública e caminho, e
- * `resolveMockupAssetUrl` devolve URL assinada. O banco guarda o CAMINHO
- * (`{uid}/logos/…`, `{uid}/mockup-layouts/…`), nunca a URL assinada, que expira.
  */
 
 import { supabase } from '@/integrations/supabase/client';
@@ -88,11 +83,13 @@ export async function resolveMockupAssetUrl(
   const signed = await signMockupAssetPaths([path], ttlSeconds);
   return signed.get(path) ?? value;
 }
+/** P0 #5: bucket mockup-assets privado — a URL assinada cobre o uso imediato;
+ * a exibição posterior sempre re-assina a partir do caminho (extractMockupStoragePath). */
+const LOGO_SIGNED_URL_TTL_SECONDS = MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS;
 
 /**
  * Upload a base64 image to the mockup-assets bucket.
- * Returns a signed URL of the uploaded file — persist `extractMockupStoragePath(url)`,
- * not the URL, because the signature expires.
+ * Returns a signed URL (7 days) of the uploaded file.
  */
 export async function uploadLogoToStorage(
   userId: string,
@@ -129,16 +126,16 @@ export async function uploadLogoToStorage(
       return null;
     }
 
-    const { data: signed, error: signError } = await supabase.storage
-      .from(MOCKUP_ASSETS_BUCKET)
-      .createSignedUrl(filePath, MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS);
+    const { data: urlData, error: signError } = await supabase.storage
+      .from('mockup-assets')
+      .createSignedUrl(filePath, LOGO_SIGNED_URL_TTL_SECONDS);
 
-    if (signError || !signed?.signedUrl) {
-      logger.error('[mockup-storage] Signed URL error:', signError);
+    if (signError || !urlData?.signedUrl) {
+      logger.error('[mockup-storage] Sign URL error:', signError);
       return null;
     }
 
-    return signed.signedUrl;
+    return urlData.signedUrl;
   } catch (err) {
     logger.error('[mockup-storage] Exception during upload:', err);
     return null;

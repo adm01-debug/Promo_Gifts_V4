@@ -22,6 +22,9 @@ import { getBreaker } from "../_shared/circuit-breaker.ts";
 // QA Etapa 043 (ACH-009): url-allowlist conectada em modo observador.
 // Registra would-block sem bloquear. Etapa 044 liga o bloqueio efetivo.
 import { validateExternalUrl } from "../_shared/url-allowlist.ts";
+// Métrica por tentativa → webhook_delivery_metrics (painel "Saúde da Aplicação").
+import { endpointHost, recordDeliveryMetric } from "../_shared/delivery-metrics.ts";
+import { getOrCreateRequestId } from "../_shared/request-id.ts";
 
 const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 
@@ -62,6 +65,8 @@ Deno.serve(async (req) => {
       });
     }
   }
+
+  const requestId = getOrCreateRequestId(req);
 
   try {
     // Validação de contrato (v1 default, v2 via accept-version).
@@ -296,8 +301,18 @@ Deno.serve(async (req) => {
       try { breakerHost = new URL(hook.url).host; } catch { /* url malformada — cai no fetch e falha */ }
       const breaker = getBreaker(`webhook:${breakerHost}`);
 
+      const metricEndpoint = endpointHost(hook.url);
+      const bodyBytes = new TextEncoder().encode(bodyJson).length;
+      // Uma linha de métrica por tentativa (não lança; ver _shared/delivery-metrics.ts).
+      const track = (m: { http_status?: number | null; duration_ms?: number | null; success: boolean; error_class?: string; error_message?: string }) =>
+        recordDeliveryMetric(supabase, {
+          request_id: requestId, direction: "outbound", source: "webhook-dispatcher",
+          event_type: event, endpoint: metricEndpoint, attempt, payload_bytes: bodyBytes, ...m,
+        });
+
       while (attempt < max && !success) {
         attempt++;
+        let metricRecorded = false;
 
         // Se o circuito está aberto para este host, não tenta a chamada HTTP:
         // registramos falha "circuit_open" na tabela de deliveries e saímos do
@@ -308,6 +323,7 @@ Deno.serve(async (req) => {
             status_code: null, response_body_truncated: "circuit_open",
             attempt, success: false, error_message: `circuit_open:${breakerHost}`,
           });
+          await track({ success: false, error_class: "CircuitOpen", error_message: `circuit_open:${breakerHost}` });
           break;
         }
 
@@ -340,14 +356,21 @@ Deno.serve(async (req) => {
               attempt, success: false,
               error_message: `allowlist_blocked: host '${_host}' não está na allowlist. Adicione-o para habilitar entregas.`,
             });
+            await track({ success: false, error_class: "AllowlistBlocked", error_message: `allowlist_blocked:${_host}` });
             break; // não tenta retry — a URL é a causa, não a rede
           } else {
             console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
               host: _host, webhook_id: hook.id }));
           }
 
+          const fetchStartedAt = performance.now();
           const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson });
           const respText = (await res.text()).slice(0, 4000);
+          metricRecorded = true;
+          await track({
+            http_status: res.status, duration_ms: performance.now() - fetchStartedAt, success: res.ok,
+            error_class: res.ok ? undefined : "HttpError", error_message: res.ok ? undefined : `HTTP ${res.status}`,
+          });
 
           const { error: insertErr } = await supabase.from("webhook_deliveries").insert({
             webhook_id: hook.id,
@@ -396,6 +419,9 @@ Deno.serve(async (req) => {
             status_code: null, response_body_truncated: msg.slice(0, 4000),
             attempt, success: false, error_message: msg,
           });
+          if (!metricRecorded) {
+            await track({ success: false, error_class: err instanceof Error ? err.name : "Error", error_message: msg });
+          }
           if (attempt < max) {
             const delay = (backoff[attempt - 1] ?? 30) * 1000;
             await new Promise((r) => setTimeout(r, delay));

@@ -17,6 +17,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
+// A pagina passou a montar o SeoAuditSnapshotPanel, que consulta
+// `seo_audit_log` via React Query. Aqui interessa so a lista de produtos sem
+// foto; o painel novo tem teste proprio.
+vi.mock('@/components/seo/SeoAuditSnapshotPanel', () => ({
+  SeoAuditSnapshotPanel: () => null,
+}));
 
 vi.mock('@/hooks/products/useImagelessProducts', () => ({
   useImagelessProducts: () => ({
@@ -30,9 +36,8 @@ vi.mock('@/hooks/products/useImagelessProducts', () => ({
   }),
 }));
 
-const { default: AdminProdutosSemFotoPage } = await import(
-  '@/pages/admin/AdminProdutosSemFotoPage'
-);
+const { default: AdminProdutosSemFotoPage } =
+  await import('@/pages/admin/AdminProdutosSemFotoPage');
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -20,12 +20,12 @@ import { KitHeroPricingCard } from '@/components/kit-builder/KitHeroPricingCard'
 import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog';
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
-import { useKitMakerGuide } from '@/components/kit-builder/KitMakerGuideHost';
-import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
+import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
 import type { FreightPlan } from '@/lib/freight';
+import type { KitMakerGuideChapterId } from '@/lib/kit-builder';
 
 const KitIsometricPreview = lazy(() =>
   import('@/components/kit-builder/KitIsometricPreview').then((m) => ({
@@ -37,10 +37,12 @@ export default function KitBuilderPage() {
   const { state, actions, meta } = useKitBuilderPageState();
   const { handleSaveKit, redo, undo } = actions;
   const [tourOpen, setTourOpen] = useState(false);
-  const { openGuide, guideDialog } = useKitMakerGuide();
-
-  // L355: trocar a embalagem apaga a técnica/área/preço cotados para a anterior.
-  const { handleSelectBox, confirmDialog } = useKitBoxSwapConfirm(state.kitState, actions.selectBox);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [guideChapter, setGuideChapter] = useState<KitMakerGuideChapterId>('items');
+  const openGuide = (chapter: KitMakerGuideChapterId) => {
+    setGuideChapter(chapter);
+    setGuideOpen(true);
+  };
 
   const isSummary = state.wizardState.currentStep === 'summary';
   const usesFullWorkspace = ['items', 'personalization', 'summary'].includes(
@@ -244,8 +246,11 @@ export default function KitBuilderPage() {
       />
       {!state.isLanding && <KitShortcutsDialog />}
       <KitOnboardingTour open={tourOpen} onOpenChange={setTourOpen} />
-      {guideDialog}
-      {confirmDialog}
+      <KitMakerGuideDialog
+        open={guideOpen}
+        onOpenChange={setGuideOpen}
+        initialChapter={guideChapter}
+      />
 
       {state.isLanding ? (
         <KitMakerLanding
@@ -346,7 +351,8 @@ export default function KitBuilderPage() {
                       <BoxSelector
                         selectedBox={state.kitState.box}
                         kitItems={state.kitState.items}
-                        onSelect={handleSelectBox}
+                        kitName={state.kitState.name}
+                        onSelect={actions.selectBox}
                         onClear={actions.clearBox}
                         boxes={state.availableBoxes}
                         allBoxes={state.allAvailableBoxes}

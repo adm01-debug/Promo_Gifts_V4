@@ -22,6 +22,9 @@ import { reportSilentEmpty } from './silent-empty-report';
 import { recordBridgeCall, estimatePayloadBytes } from '@/lib/telemetry/bridgeCallMetrics';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import type { InvokeOptions, InvokeResult } from './bridge';
+import { EmptyWriteScopeError } from './rest-native-errors';
+
+export { EmptyWriteScopeError };
 
 // ── Read whitelist ────────────────────────────────────────────────────────────
 const REST_NATIVE_SAFE_TABLES = new Set<string>([
@@ -730,11 +733,7 @@ export async function executeRestNativeWrite<T>(options: InvokeOptions): Promise
     const emptyKey = Object.entries(options.filters).find(
       ([, v]) => Array.isArray(v) && (v as unknown[]).length === 0,
     )?.[0];
-    if (emptyKey) {
-      throw new Error(
-        `rest-native: ${options.operation} on '${table}' with empty-array filter '${emptyKey}' — zero rows would be affected; fix the call-site.`,
-      );
-    }
+    if (emptyKey) throw new EmptyWriteScopeError(table, options.operation, emptyKey);
   }
   const client = supabase as unknown as RestWriteClient;
   const tbl = client.from(table);
