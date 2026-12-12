@@ -5,6 +5,7 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { FloatingCompareBar } from '@/components/compare/FloatingCompareBar';
 import { SharePreviewDialog } from '@/components/products/share/SharePreviewDialog';
 import { VariantPickerDialog } from '@/components/products/VariantPickerDialog';
+import { QuickListPicker } from '@/components/favorites/QuickListPicker';
 import { CatalogHeader } from '@/components/catalog/CatalogHeader';
 import { CatalogToolbar } from '@/components/catalog/CatalogToolbar';
 import { CatalogActiveFilters } from '@/components/catalog/CatalogActiveFilters';
@@ -231,6 +232,25 @@ export default function Index() {
           }
         />
       )}
+
+      {/* Favoritar no catalogo com 2+ listas abre este seletor (useFavoritePicker ->
+          handleFavoriteProduct/handleFavoriteAdd em useCatalogFavoriteHandlers).
+          O QuickListPicker e um Popover e precisa de um gatilho: ProductCard chama
+          onFavorite(product) sem o MouseEvent, entao nao ha o coracao clicado para
+          ancorar - usamos um ponto fixo no topo da viewport. */}
+      <QuickListPicker
+        open={!!catalog.favoritePicker.product}
+        onOpenChange={(open) => {
+          if (!open) catalog.favoritePicker.close();
+        }}
+        lists={catalog.favoritePicker.lists}
+        existingListIds={catalog.favoritePicker.existingListIds}
+        onPick={catalog.favoritePicker.pick}
+        onCreateAndPick={catalog.favoritePicker.createAndPick}
+        productName={catalog.favoritePicker.product?.name}
+      >
+        <span aria-hidden className="pointer-events-none fixed left-1/2 top-16 h-0 w-0" />
+      </QuickListPicker>
     </>
   );
 }
