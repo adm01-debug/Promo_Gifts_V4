@@ -64,6 +64,27 @@ interface PortalState {
 
 const EMPTY: PortalState = { data: null, loading: false, error: null, notFound: false };
 
+/**
+ * Guard do retorno da RPC, que e `jsonb`. Checa a estrutura e os dois campos
+ * obrigatorios do contrato (`token.status` e `quote.status`); os demais sao
+ * anulaveis por contrato. Payload malformado cai em `notFound` em vez de
+ * renderizar um portal pela metade.
+ */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isQuotePublicPortalData(value: unknown): value is QuotePublicPortalData {
+  if (!isRecord(value)) return false;
+  const temStatus = (v: unknown) => isRecord(v) && typeof v.status === 'string';
+  return (
+    temStatus(value.token) &&
+    temStatus(value.quote) &&
+    Array.isArray(value.items) &&
+    value.items.every((i) => isRecord(i))
+  );
+}
+
 export function useQuotePublicPortal(token: string | undefined) {
   const [state, setState] = useState<PortalState>({ ...EMPTY, loading: Boolean(token) });
 
@@ -82,12 +103,11 @@ export function useQuotePublicPortal(token: string | undefined) {
       setState({ data: null, loading: false, error: null, notFound: true });
       return;
     }
-    setState({
-      data: data as unknown as QuotePublicPortalData,
-      loading: false,
-      error: null,
-      notFound: false,
-    });
+    if (!isQuotePublicPortalData(data)) {
+      setState({ data: null, loading: false, error: null, notFound: true });
+      return;
+    }
+    setState({ data, loading: false, error: null, notFound: false });
 
     // Primeira abertura do link: alimenta o funil "Visualizado" do vendedor.
     // Fire-and-forget — o portal não depende dessa gravação para funcionar.

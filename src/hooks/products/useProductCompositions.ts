@@ -57,19 +57,41 @@ export interface UseProductCompositionsResult extends ProductCompositionsData {
   truncada: boolean;
 }
 
+/**
+ * Guard de `CompositionMaterial`. Todos os campos sao opcionais, entao o que ha
+ * para checar e o tipo de cada um que vier preenchido: assim um item malformado
+ * do `json[]` e descartado em vez de virar material com `percentage` esquisito.
+ */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isCompositionMaterial(value: unknown): value is CompositionMaterial {
+  if (!isRecord(value)) return false;
+  const texto = (v: unknown) => v === undefined || v === null || typeof v === 'string';
+  const numerico = (v: unknown) =>
+    v === undefined || v === null || typeof v === 'string' || typeof v === 'number';
+  return (
+    texto(value.material_id) &&
+    texto(value.material_name) &&
+    texto(value.group_name) &&
+    texto(value.part) &&
+    numerico(value.percentage)
+  );
+}
+
 /** Normaliza um item de `materials_detail`, que pode vir como string JSON. */
 export function lerMaterial(item: unknown): CompositionMaterial | null {
   if (item === null || item === undefined) return null;
   if (typeof item === 'string') {
     try {
       const parsed: unknown = JSON.parse(item);
-      return typeof parsed === 'object' && parsed !== null ? (parsed as CompositionMaterial) : null;
+      return isCompositionMaterial(parsed) ? parsed : null;
     } catch {
       return null;
     }
   }
-  if (typeof item === 'object') return item as CompositionMaterial;
-  return null;
+  return isCompositionMaterial(item) ? item : null;
 }
 
 export function useProductCompositions(
@@ -108,7 +130,11 @@ export function useProductCompositions(
       if (somaCorretaResponse.error) throw new Error(somaCorretaResponse.error.message);
       if (semMaterialResponse.error) throw new Error(semMaterialResponse.error.message);
 
-      const rows = (rowsResponse.data ?? []) as unknown as ProductCompositionRow[];
+      // `product_id` e a chave da view e nunca vem nula; o filtro deixa isso
+      // explicito em vez de forcar o tipo com um cast.
+      const rows: ProductCompositionRow[] = (rowsResponse.data ?? []).filter(
+        (r) => typeof r.product_id === 'string' && r.product_id.length > 0,
+      );
 
       return {
         rows,
