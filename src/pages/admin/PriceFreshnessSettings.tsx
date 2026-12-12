@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/select';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { CostPriceFreshnessPanel } from '@/components/admin/CostPriceFreshnessPanel';
+import { EngravingAuditLogPanel } from '@/components/engraving/EngravingAuditLogPanel';
 import {
   useAllFreshnessOverrides,
   useDeleteFreshnessOverride,
@@ -211,6 +212,9 @@ export default function PriceFreshnessSettings() {
         </div>
 
         <CostPriceFreshnessPanel thresholdDias={Number(globalDefault) || 60} />
+
+        {/* Historico de precos de gravacao (audit_log_gravacao) */}
+        <EngravingAuditLogPanel />
       </div>
     </>
   );

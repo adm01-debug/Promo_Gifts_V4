@@ -82,6 +82,16 @@ vi.mock('sonner', () => ({
   toast: { error: vi.fn(), info: vi.fn(), success: vi.fn() },
 }));
 
+// Sem isto, createSignedUrl real dispara contra o cliente Supabase do
+// harness (sem rede) e o <img> nunca aparece — os testes abaixo continuam
+// verificando o comportamento de PersonalizationPreview, não a assinatura.
+vi.mock('@/hooks/storage/useSignedPersonalizationImageUrl', () => ({
+  useSignedPersonalizationImageUrl: (value: string | null | undefined) => ({
+    signedUrl: value ?? null,
+    isLoading: false,
+  }),
+}));
+
 // Sem isto, o hook real dispara dbInvoke contra localhost neste harness — o
 // QueryClientProvider sozinho não basta, ele só evita o crash do useQuery.
 // Espiável (vi.fn) para provar o gate needsPrintAreaFallback — ver testes

@@ -63,6 +63,7 @@ vi.mock('../mockMagazine', () => ({
 }));
 
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
+vi.mock('../UserTemplatesSection', () => ({ UserTemplatesSection: () => null }));
 
 // Toasts (hoisted-safe: usa vi.hoisted)
 const toastMock = vi.hoisted(() => ({

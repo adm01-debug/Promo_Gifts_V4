@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const mocks = vi.hoisted(() => ({
   query: {
@@ -79,7 +80,15 @@ const RESUMO = {
 };
 
 function renderModal(props: Record<string, unknown> = {}) {
-  return render(createElement(PackagingModal, { ...BASE, productId: 'p1', ...props }));
+  // O modal monta CompatiblePackagingsList, que usa react-query de verdade.
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    createElement(
+      QueryClientProvider,
+      { client },
+      createElement(PackagingModal, { ...BASE, productId: 'p1', ...props }),
+    ),
+  );
 }
 
 beforeEach(() => {

@@ -20,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { PackagingHealthPanel } from '@/components/admin/packaging/PackagingHealthPanel';
 import { usePackagingCoverage, usePackagingGaps } from '@/hooks/products/usePackagingCoverage';
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
@@ -74,6 +75,9 @@ export default function AdminEmbalagensPage() {
           não há caixa definida. Sem embalagem definida, o frete e a cubagem do orçamento saem por
           estimativa.
         </p>
+        <Button asChild size="sm" variant="outline" className="mt-2">
+          <Link to="/admin/embalagens/ferramentas">Ferramentas de embalagem</Link>
+        </Button>
       </header>
 
       {cobertura.isLoading && (
@@ -125,6 +129,8 @@ export default function AdminEmbalagensPage() {
               hint="impede calcular a caixa"
             />
           </div>
+
+          <PackagingHealthPanel />
 
           <Card>
             <CardHeader>

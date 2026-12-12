@@ -120,6 +120,8 @@ interface KitBuilderHeaderProps {
     composition: KitAIComposition,
     requestedQuantity?: number,
   ) => void;
+  /** Adds the AI suggestion to the kit that is already built. */
+  onAIAppend?: (suggestion: KitAISuggestionBrief, composition: KitAIComposition) => void;
   /** Full kit state — used by admin "Save as system template" snapshot. */
   kitState?: KitState;
   /** Quantidade escolhida no builder, usada ao salvar uma variante (P/M/G). */
@@ -151,6 +153,7 @@ export function KitBuilderHeader({
   onRedo,
   onReset,
   onAIApply,
+  onAIAppend,
   aiCatalogItems,
   aiCatalogBoxes,
   kitState,
@@ -445,6 +448,7 @@ export function KitBuilderHeader({
                 catalogBoxes={aiCatalogBoxes}
                 hasExistingItems={hasContent}
                 onApply={onAIApply}
+                onAppend={onAIAppend}
               />
             </div>
           </div>

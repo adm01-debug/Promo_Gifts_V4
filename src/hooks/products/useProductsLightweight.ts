@@ -42,7 +42,7 @@ function mapLightweight(p: LightweightProduct): ProductLightweight {
     stock: p.stock_quantity ?? 0,
     brand: p.brand,
     category_id: p.category_id || p.main_category_id,
-    is_active: p.is_active || p.active,
+    is_active: p.is_active,
   };
 }
 
@@ -96,7 +96,7 @@ export function mapLightweightToProduct(
     materials: [],
     supplier_reference: p.supplier_reference ?? null,
     brand: p.brand,
-    is_active: p.is_active || p.active,
+    is_active: p.is_active,
     minQuantity: p.min_quantity || 1,
     stockStatus: getStockStatus(stock, p.min_quantity),
     // Espelha product-mapper.ts: featured = is_featured OR is_bestseller.
@@ -169,7 +169,7 @@ export const PRODUCT_SELECT_LIGHTWEIGHT =
   // para ~7153/7154, o fix é defensivo mas elimina o risco para produtos recém-ativados
   // antes do primeiro ciclo do backfill (cada 5 min).
   'sale_price, cost_price, primary_image_url, primary_image_fallback_url, set_image_url, ' +
-  'supplier_id, category_id, main_category_id, brand, is_active, active, ' +
+  'supplier_id, category_id, main_category_id, brand, is_active, ' +
   'stock_quantity, min_quantity, is_kit, is_new, ' +
   'is_featured, is_bestseller, is_on_sale, allows_personalization, has_commercial_packaging, ' +
   'created_at, gender, price_updated_at, ' +

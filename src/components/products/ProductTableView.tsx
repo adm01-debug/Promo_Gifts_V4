@@ -8,14 +8,13 @@
  * ✅ PERFORMANCE 10/10: Virtualização implementada para suportar 15.000+ itens.
  */
 import { memo, useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { ArrowUpDown, ArrowUp, ArrowDown, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ProductTableRow } from './table-view/ProductTableRow';
 import { type ActiveColorFilter } from '@/utils/color-image-resolver';
 import { useNavigate } from 'react-router-dom';
 
-import { cn } from '@/lib/utils';
 // FIX: import direto em vez do barrel @/hooks/products — evita dependência circular (TDZ)
 import type { ExternalVariantStock } from '@/hooks/products/useExternalVariantStock';
 import type { Product } from '@/types/product-catalog';
@@ -32,12 +31,13 @@ import { VariantPickerDialog, type VariantActionMode } from './VariantPickerDial
 import { AddToCollectionModal } from '@/components/collections/AddToCollectionModal';
 import { ProductQuickView } from './ProductQuickView';
 import { SharePreviewDialog } from './share/SharePreviewDialog';
-import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoritesStore, type FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/utils/undoToast';
 // FIX(catalog-table-cores): hidratacao de cores client-side — mesmo SSOT do grid/lista.
 import { useProductsColorsBatch } from '@/hooks/products/useProductsColorsBatch';
+import { SortHeader, type SortCol, type SortDir } from './ProductTableSortHeader';
 
 interface ProductTableViewProps {
   products: Product[];
@@ -45,6 +45,8 @@ interface ProductTableViewProps {
   onProductClick?: (productId: string) => void;
   isFavorite?: (id: string) => boolean;
   onToggleFavorite?: (id: string) => void;
+  /** FIX B-4: favoritar com variante pela tabela — ver useCatalogState.handleFavoriteAdd */
+  onFavoriteAdd?: (product: Product, variant?: FavoriteVariantInfo) => void;
   isInCompare?: (id: string) => boolean;
   onToggleCompare?: (id: string) => { added: boolean; isFull: boolean };
   canAddToCompare?: boolean;
@@ -67,50 +69,8 @@ interface ProductTableViewProps {
   scrollResetKey?: string;
 }
 
-type SortCol = 'name' | 'price' | 'sku' | 'stock' | 'supplier';
-type SortDir = 'asc' | 'desc';
-
 const CONTAINER_CLASS =
   'h-[calc(100vh-200px)] min-h-[550px] overflow-y-auto rounded-xl border border-border/40 bg-background scrollbar-products shadow-sm';
-
-function SortHeader({
-  label,
-  col,
-  activeCol,
-  activeDir,
-  onSort,
-  className,
-}: {
-  label: string;
-  col: SortCol;
-  activeCol: SortCol;
-  activeDir: SortDir;
-  onSort: (col: SortCol) => void;
-  className?: string;
-}) {
-  const isActive = activeCol === col;
-  return (
-    <button
-      className={cn(
-        'flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground',
-        isActive && 'text-primary',
-        className,
-      )}
-      onClick={() => onSort(col)}
-    >
-      {label}
-      {isActive ? (
-        activeDir === 'asc' ? (
-          <ArrowUp className="h-3 w-3" />
-        ) : (
-          <ArrowDown className="h-3 w-3" />
-        )
-      ) : (
-        <ArrowUpDown className="h-3 w-3 opacity-40" />
-      )}
-    </button>
-  );
-}
 
 export const ProductTableView = memo(
   ({
@@ -119,6 +79,7 @@ export const ProductTableView = memo(
     onProductClick,
     isFavorite,
     onToggleFavorite,
+    onFavoriteAdd,
     isInCompare,
     onToggleCompare,
     canAddToCompare = true,
@@ -200,16 +161,19 @@ export const ProductTableView = memo(
       },
       [setSelectedColor, setSelectedVariant],
     );
-    const clearSelectedColor = useCallback((productId: string) => {
-      clearSelectedColorInStore(productId);
-      if (typeof window === 'undefined') return;
-      const url = new URL(window.location.href);
-      if (url.searchParams.get('pid') === productId) {
-        url.searchParams.delete('cor');
-        url.searchParams.delete('pid');
-        window.history.replaceState({}, '', url.toString());
-      }
-    }, [clearSelectedColorInStore]);
+    const clearSelectedColor = useCallback(
+      (productId: string) => {
+        clearSelectedColorInStore(productId);
+        if (typeof window === 'undefined') return;
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('pid') === productId) {
+          url.searchParams.delete('cor');
+          url.searchParams.delete('pid');
+          window.history.replaceState({}, '', url.toString());
+        }
+      },
+      [clearSelectedColorInStore],
+    );
 
     // FIX(catalog-table-cores): o fetch lightweight do catalogo NAO traz `colors`
     // (chega `[]`), entao a tabela caia no placeholder "–". Grid/Lista ja hidratam
@@ -254,9 +218,10 @@ export const ProductTableView = memo(
 
     const sorted = useMemo(() => {
       if (isLoading && products.length === 0) {
-        return Array.from({ length: 12 }).map(
-          (_, i): SkeletonRow => ({ id: `skeleton-${i}`, isSkeleton: true }),
-        );
+        return Array.from({ length: 12 }).map((_, i): SkeletonRow => ({
+          id: `skeleton-${i}`,
+          isSkeleton: true,
+        }));
       }
       return [...hydratedProducts].sort((a, b) => {
         const dir = sortDir === 'asc' ? 1 : -1;
@@ -335,7 +300,11 @@ export const ProductTableView = memo(
           : undefined;
 
         if (variantPickerMode === 'favorite') {
-          favStore.addFavorite(variantPickerProduct.id, variantInfo);
+          if (onFavoriteAdd) {
+            onFavoriteAdd(variantPickerProduct, variantInfo);
+          } else {
+            favStore.addFavorite(variantPickerProduct.id, variantInfo);
+          }
           toast.success(
             `"${variantPickerProduct.name}" favoritado${variant?.color_name ? ` — ${variant.color_name}` : ''}`,
           );
@@ -375,7 +344,7 @@ export const ProductTableView = memo(
           setShareDialogOpen(true);
         }
       },
-      [variantPickerMode, variantPickerProduct, favStore, compStore, navigate],
+      [variantPickerMode, variantPickerProduct, favStore, onFavoriteAdd, compStore, navigate],
     );
 
     return (

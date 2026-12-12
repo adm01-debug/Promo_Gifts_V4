@@ -50,16 +50,15 @@ import {
 import type { ProductForRecommendation } from '@/hooks/intelligence';
 import { useToast } from '@/hooks/ui';
 import type { Product, ProductVariation } from '@/types/product-catalog';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { useProductViewCount } from '@/hooks/products/useProductViewCount';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FloatingCompareBar } from '@/components/compare/FloatingCompareBar';
 import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
-import { ProductIntelligence } from '@/components/products/ProductIntelligence';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
+import { ProductDetailExtras } from '@/pages/products/product-detail/ProductDetailExtras';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -103,28 +102,7 @@ export default function ProductDetail() {
     [similarItems, product?.category?.name],
   );
 
-  // FIX BUG-VW-01 (2026-06-21): product_views SELECT RLS limits non-admin users to
-  // only their own rows → regular users always saw their own visit count (1–5),
-  // not the global total. products.view_count is maintained by a SECURITY DEFINER
-  // trigger (fn_sync_product_view_count) which bypasses RLS and always reflects
-  // the correct all-user all-time total. Reading from products is both correct and
-  // one round-trip cheaper (no COUNT over N rows, just a single column read).
-  const { data: viewCount = 0 } = useQuery({
-    queryKey: ['product-view-count', id],
-    queryFn: async () => {
-      const { data: row } = await supabase
-        .from('products')
-        .select('view_count')
-        .eq('id', id ?? '')
-        .maybeSingle();
-      // TS2339: view_count exists in the DB (migration 20250103080000, maintained by
-      // fn_sync_product_view_count trigger) but types.ts is stale and lacks the column.
-      // Type assertion bridges the gap until types are regenerated.
-      return (row as { view_count: number | null } | null)?.view_count ?? 0;
-    },
-    enabled: !!id,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: viewCount = 0 } = useProductViewCount(id);
 
   const jsonLd = useMemo(() => {
     if (!product) return null;
@@ -424,8 +402,9 @@ export default function ProductDetail() {
           </Suspense>
         </div>
 
-        <ProductIntelligence productId={product.id} productSku={product.sku} />
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
+
+        <ProductDetailExtras productId={product.id} categoryId={product.category_id ?? null} />
 
         <Suspense fallback={<ModalSkeleton />}>
           <SupplierComparisonModal
@@ -465,6 +444,7 @@ export default function ProductDetail() {
             boxWeightKg={product.boxWeightKg ?? null}
             boxQuantity={product.boxQuantity ?? null}
             boxVolumeCm3={product.boxVolumeCm3 ?? null}
+            productId={product.id}
           />
         </Suspense>
       </div>

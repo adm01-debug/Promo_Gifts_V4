@@ -31,9 +31,25 @@ import { runBaselineGate, walkSrc } from './lib/baseline-gate.mjs';
 // History as HistoryIcon } from '...'`, `export { Foo as Bar } from
 // '...'`) — `as` aqui é rename de módulo, não type assertion; confirmado
 // em 79+125 arquivos reais do repo.
-const AS_RE =
-  /\bas[ \t]+(?!const\b|unknown\b|any\b)[A-Za-z_$]|\bas\s+(?=[A-Z])(?!const\b|unknown\b|any\b)[A-Za-z_$]/g;
+// Em minúscula, só contam os tipos que uma asserção pode realmente nomear:
+// o script remove comentários, strings e cláusulas de import/export, mas NÃO
+// texto JSX, e `as` é preposição em português. Medido no repo: das ~90
+// ocorrências `as <minúscula>` fora desta lista, TODAS são prosa pt-BR em
+// texto JSX ou em template literal ("Cruza as medidas", "Todas as ações",
+// "carregar as entregas"), nenhuma é cast. As asserções reais em minúscula
+// usam string (229), never (59), number (58), keyof (28), typeof (13),
+// boolean (9), readonly (9) e object (2).
+const LOWERCASE_TYPE_NAMES =
+  'string|number|boolean|bigint|symbol|object|null|undefined|never|void|this|readonly|keyof|typeof';
+const AS_RE = new RegExp(
+  `\\bas[ \\t]+(?:${LOWERCASE_TYPE_NAMES})\\b|\\bas\\s+(?=[A-Z])(?!const\\b|unknown\\b|any\\b)[A-Za-z_$]`,
+  'g',
+);
 const IMPORT_EXPORT_FROM_RE = /\b(?:import|export)\b[^;]*?\bfrom\s*['"][^'"]*['"]/g;
+// Alias em lista de named imports/exports SEM `from` (`export {
+// resetBreakersForTests as __resetBreakers };` em safeAuthCall.ts:109 e
+// degradationSink.ts:108) — rename, não type assertion.
+const IMPORT_EXPORT_BRACES_RE = /\b(?:import|export)\s*(?:type\s*)?\{[^}]*\}/g;
 
 function scanAsAssertions(root) {
   const counts = new Map();
@@ -42,6 +58,7 @@ function scanAsAssertions(root) {
       .replace(/\/\*[\s\S]*?\*\//g, ' ')
       .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1')
       .replace(IMPORT_EXPORT_FROM_RE, '')
+      .replace(IMPORT_EXPORT_BRACES_RE, '')
       .replace(/"(?:[^"\\\n]|\\.)*"/g, '""')
       .replace(/'(?:[^'\\\n]|\\.)*'/g, "''");
     const matches = text.match(AS_RE);
