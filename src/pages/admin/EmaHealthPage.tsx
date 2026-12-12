@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Activity, RefreshCw, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 import { useEmaPipelineHealth } from '@/hooks/stock/useEmaPipelineHealth';
+import { RuptureConfidencePanel } from '@/components/inventory/RuptureConfidencePanel';
 import { useQueryClient } from '@tanstack/react-query';
 
 function StatusBadge({ status }: { status: string }) {
@@ -71,8 +72,8 @@ export default function EmaHealthPage() {
               Saúde do Pipeline EMA
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Status dos crons noturnos, mat.view e ETL do motor preditivo de ruptura
-              (banco canônico).
+              Status dos crons noturnos, mat.view e ETL do motor preditivo de ruptura (banco
+              canônico).
             </p>
           </div>
           <Button
@@ -91,8 +92,8 @@ export default function EmaHealthPage() {
           <CardHeader>
             <CardTitle className="text-base">Componentes do pipeline</CardTitle>
             <CardDescription>
-              Refresh automático a cada 60 segundos. Dados via{' '}
-              <code>fn_ema_pipeline_health()</code>.
+              Refresh automático a cada 60 segundos. Dados via <code>fn_ema_pipeline_health()</code>
+              .
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -151,6 +152,9 @@ export default function EmaHealthPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* Confianca do alerta de ruptura (vw_rupture_confidence_audit + vw_rupture_live_divergence) */}
+        <RuptureConfidencePanel />
       </div>
     </>
   );

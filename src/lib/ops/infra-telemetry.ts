@@ -49,6 +49,29 @@ export interface OpsPgssSummary {
   total_exec_time: number;
 }
 
+/** Linha de pg_stat_user_tables das tabelas do cron vacuum-high-dead-tuples. */
+export interface OpsDeadTuplesRow {
+  tabela: string;
+  n_live_tup: number | null;
+  n_dead_tup: number | null;
+  last_autovacuum: string | null;
+  last_vacuum: string | null;
+}
+
+/** Tabela de log/lixeira com limpeza agendada: acúmulo e última execução do job. */
+export interface OpsRetentionRow {
+  tabela: string;
+  janela: string | null;
+  job: string | null;
+  registros: number | null;
+  mais_antigo: string | null;
+  vencidos: number | null;
+  agenda: string | null;
+  ativo: boolean | null;
+  ultima_execucao: string | null;
+  ultimo_status: string | null;
+}
+
 export interface OpsInfraTelemetry {
   window_days: number;
   captured_at: {
@@ -60,6 +83,8 @@ export interface OpsInfraTelemetry {
   pgss_summary: OpsPgssSummary;
   pgss_top: OpsPgssRow[];
   wraparound: OpsWraparoundRow[];
+  dead_tuples: OpsDeadTuplesRow[];
+  retention: OpsRetentionRow[];
 }
 
 /** Estado de saúde de uma métrica: verde, atenção, crítico ou sem dado. */
@@ -76,6 +101,10 @@ export const PCT_CRITICAL = 90;
 /** Retenção de WAL de replication slot sem percentual: 1 GiB crítico, 256 MiB atenção. */
 export const RETAINED_WARN_BYTES = 256 * 1024 * 1024;
 export const RETAINED_CRITICAL_BYTES = 1024 * 1024 * 1024;
+
+/** Fração de tuplas mortas: > 20% atenção, > 50% crítico (regra do cron vacuum-high-dead-tuples). */
+export const DEAD_TUPLES_WARN_RATIO = 0.2;
+export const DEAD_TUPLES_CRITICAL_RATIO = 0.5;
 
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
 
@@ -172,6 +201,54 @@ export function wraparoundStatus(row: OpsWraparoundRow): InfraStatus {
   return 'unknown';
 }
 
+/** Fração de tuplas mortas sobre vivas + mortas (null quando a tabela está vazia ou sem dado). */
+export function deadTupleRatio(
+  row: Pick<OpsDeadTuplesRow, 'n_dead_tup' | 'n_live_tup'>,
+): number | null {
+  const live = row.n_live_tup;
+  const dead = row.n_dead_tup;
+  if (live === null || live === undefined || dead === null || dead === undefined) return null;
+  if (!Number.isFinite(live) || !Number.isFinite(dead)) return null;
+  const total = live + dead;
+  return total > 0 ? dead / total : null;
+}
+
+/** Saúde de uma tabela pelo percentual de tuplas mortas. */
+export function deadTupleStatus(
+  row: Pick<OpsDeadTuplesRow, 'n_dead_tup' | 'n_live_tup'>,
+): InfraStatus {
+  const ratio = deadTupleRatio(row);
+  if (ratio === null) return 'unknown';
+  if (ratio > DEAD_TUPLES_CRITICAL_RATIO) return 'critical';
+  if (ratio > DEAD_TUPLES_WARN_RATIO) return 'warn';
+  return 'ok';
+}
+
+/** Última passada de vacuum (manual ou autovacuum) da tabela, a mais recente das duas. */
+export function lastVacuumAt(
+  row: Pick<OpsDeadTuplesRow, 'last_autovacuum' | 'last_vacuum'>,
+): string | null {
+  const times = [row.last_autovacuum, row.last_vacuum]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => ({ value, ms: new Date(value).getTime() }))
+    .filter((item) => !Number.isNaN(item.ms));
+  if (times.length === 0) return null;
+  return times.reduce((latest, item) => (item.ms > latest.ms ? item : latest)).value;
+}
+
+/**
+ * Saúde de uma limpeza agendada: sem job = crítico (nada apaga o acúmulo), job desligado ou
+ * última execução com falha = crítico, backlog vencido sem execução recente = atenção.
+ */
+export function retentionStatus(row: OpsRetentionRow): InfraStatus {
+  if (!row.job || row.agenda === null || row.agenda === undefined) return 'critical';
+  if (row.ativo === false) return 'critical';
+  // cron.job_run_details.status também é 'starting'/'running' durante a execução: só 'failed' é falha.
+  if (row.ultimo_status === 'failed') return 'critical';
+  if (!row.ultima_execucao) return (row.vencidos ?? 0) > 0 ? 'warn' : 'unknown';
+  return 'ok';
+}
+
 /** Contagem de métricas por estado, para os KPIs do topo da tela. */
 export function countWraparoundStatus(rows: OpsWraparoundRow[]): Record<InfraStatus, number> {
   const tally: Record<InfraStatus, number> = { ok: 0, warn: 0, critical: 0, unknown: 0 };
@@ -208,6 +285,8 @@ export function parseOpsInfraTelemetry(raw: unknown): OpsInfraTelemetry {
     },
     pgss_top: toRows<OpsPgssRow>(payload.pgss_top, 'label'),
     wraparound: toRows<OpsWraparoundRow>(payload.wraparound, 'metric'),
+    dead_tuples: toRows<OpsDeadTuplesRow>(payload.dead_tuples, 'tabela'),
+    retention: toRows<OpsRetentionRow>(payload.retention, 'tabela'),
   };
 }
 

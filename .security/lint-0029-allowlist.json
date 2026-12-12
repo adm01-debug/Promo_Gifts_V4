@@ -12,6 +12,10 @@
       "reason": "2026-11-12: wrapper da tela /admin/seguranca/migracao-papeis — guarda has_role(auth.uid(), 'dev') + claim JWT aal=aal2 (espelha DevRoute + mfaAal2) e só então repassa para execute_role_migration_batch, que segue restrita a service_role (SEC P1-2) e grava a trilha em admin_audit_log com o auth.uid() real; owner postgres; EXECUTE revogado de PUBLIC/anon."
     },
     {
+      "fn": "public.admin_health_check_gravacao()",
+      "reason": "2026-12-09: wrapper admin de fn_health_check_gravacao (que só tem EXECUTE para service_role); SECURITY DEFINER necessario para a original executar como dono. Guarda interna is_admin_or_above(auth.uid()) com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon. Migration 20261209100000."
+    },
+    {
       "fn": "public.admin_revoke_user_sessions(_user_id uuid)",
       "reason": "E099 (2026-10-21): função admin para revogar sessões de usuário — SECURITY DEFINER necessário para manipular auth.sessions via service_role; parâmetro uuid previne injection; restrita a admins."
     },
@@ -64,12 +68,24 @@
       "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
+      "fn": "public.fn_admin_discover_packagings(p_min_fit_rating text, p_config_type text, p_only_missing boolean)",
+      "reason": "2026-12-09: wrapper admin da tela /admin/embalagens/ferramentas. SECURITY DEFINER necessaria porque product_packaging_compatibility so tem policy de SELECT e a funcao original (fn_auto_discover_all_compatible_packagings) e INVOKER: sem isso nem admin consegue gravar. Guarda is_admin_or_above(auth.uid()) dentro da funcao (42501 sem sessao ou sem papel), parametros validados (22023); owner postgres; EXECUTE so authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209163000."
+    },
+    {
       "fn": "public.fn_admin_link_crm_seller(_crm_seller_id bigint, _auth_user_id uuid, _email text)",
       "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
       "fn": "public.fn_admin_list_crm_seller_links(_search text, _limit integer)",
       "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_list_publication_holds(p_only_open boolean, p_limit integer)",
+      "reason": "2026-12-10 (migration 20261209070000): portão de publicação de produto novo — lista para o admin os produtos que ainda faltam imagem ou preço. SECURITY DEFINER com guarda is_admin_or_above e devolve só agregado (sem dado de cliente); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon, liberado a authenticated/service_role."
+    },
+    {
+      "fn": "public.fn_admin_reapply_product_tags(p_limit integer, p_after_id uuid, p_only_empty boolean)",
+      "reason": "2026-12-09: tela /admin/tags-automaticas (botao Reaplicar tags): SECURITY DEFINER necessario porque fn_backfill_all_product_tags e fn_tag_product_complete sao exclusivas de service_role e gravam em product_tags sem policy de escrita para o front. Guarda interna is_admin_or_above(auth.uid()) com RAISE 42501, search_path fixo com pg_temp, lote limitado a 1000; so adiciona tags (ON CONFLICT DO NOTHING). EXECUTE revogado de PUBLIC e anon. Migration 20261209040001."
     },
     {
       "fn": "public.fn_admin_run_smoke_tests()",
@@ -80,6 +96,22 @@
       "reason": "Dashboard de smoke tests (/admin/observabilidade) — 20261112120100: SECURITY DEFINER; exige is_admin_or_above(auth.uid()) (42501 caso contrário); devolve só {latest, trend} de v_smoke_tests_latest_run/v_smoke_tests_trend, que seguem revogadas para authenticated."
     },
     {
+      "fn": "public.fn_admin_spot_customization_status()",
+      "reason": "2026-12-09: SECURITY DEFINER necessaria porque webhook_outbox e supplier_customization_raw nao tem SELECT/GRANT para authenticated; guarda is_admin_or_above(auth.uid()) DENTRO da funcao (RAISE 42501 sem admin), devolve so agregados/itens sem payload; EXECUTE revogado de PUBLIC/anon e concedido so a authenticated. Migration 20261209111500."
+    },
+    {
+      "fn": "public.fn_admin_spot_removed_list(p_limit integer)",
+      "reason": "Lista das variantes SPOT marcadas como removidas para /admin/descontinuados — 20261209060001: SECURITY DEFINER de leitura; exige is_admin_or_above(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_spot_removed_revert(p_source_ids uuid[])",
+      "reason": "Reversão manual de variantes SPOT marcadas como removidas — 20261209060001: SECURITY DEFINER; exige is_admin_or_above(auth.uid()) e levanta 42501 para os demais; só altera linhas do fornecedor SPOT/Stricker hoje removidas; grava trilha em product_sync_logs; search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_admin_spot_removed_sweep(p_dry_run boolean, p_window_hours integer)",
+      "reason": "Varredura de variantes SPOT removidas da API (tela /admin/descontinuados) — 20261209060001: SECURITY DEFINER; exige is_admin_or_above(auth.uid()) e levanta 42501 para os demais; delega a fn_mark_removed_from_spot (invoker, só service_role) que aborta com lista vazia ou cobertura < 80%; search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
       "fn": "public.fn_admin_sync_external_connections()",
       "reason": "connections-sync (2026-11-12): wrapper SECURITY DEFINER com SET search_path = pg_catalog, pg_temp cujo corpo exige public.is_dev((SELECT auth.uid())) OR public.has_role((SELECT auth.uid()), 'admin') (a tela fica em DevRoute) e levanta 42501 ('forbidden') para os demais. EXECUTE para authenticated é intencional: é o único caminho do front para o sync manual (/admin/conexoes > LastSyncRunPanel -> src/integrations/supabase/gold.ts rpcAdminSyncExternalConnections). A função interna public.sync_external_connections_from_credentials (as 2 sobrecargas) segue sem EXECUTE para anon/authenticated (só service_role). Criado em 20260611183200, revogado por engano em 20260716131209 (SEC P1-2) e devolvido em supabase/migrations/20261112120700_fix_grant_fn_admin_sync_external_connections.sql."
     },
@@ -88,24 +120,72 @@
       "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
     },
     {
+      "fn": "public.fn_admin_webhook_outbox_overview(_status text, _limit integer)",
+      "reason": "2026-12-09: SECURITY DEFINER necessaria porque webhook_outbox e supplier_customization_raw nao tem SELECT/GRANT para authenticated; guarda is_admin_or_above(auth.uid()) DENTRO da funcao (RAISE 42501 sem admin), devolve so agregados/itens sem payload; EXECUTE revogado de PUBLIC/anon e concedido so a authenticated. Migration 20261209111500."
+    },
+    {
+      "fn": "public.fn_admin_webhook_outbox_requeue(_id uuid)",
+      "reason": "2026-12-09: SECURITY DEFINER necessaria porque webhook_outbox e supplier_customization_raw nao tem SELECT/GRANT para authenticated; guarda is_admin_or_above(auth.uid()) DENTRO da funcao (RAISE 42501 sem admin), devolve so agregados/itens sem payload; EXECUTE revogado de PUBLIC/anon e concedido so a authenticated. Migration 20261209111500."
+    },
+    {
       "fn": "public.fn_anon_catalog_grant_audit_run()",
       "reason": "E18 (2026-09-17): job de auditoria interna (cron) — chama fn_verify_anon_catalog_grants() e grava o resultado em anon_catalog_grant_audit_log; não recebe input do chamador nem retorna dado sensível. Sem auth.uid() por ser rotina de sistema; pior caso de chamada por authenticated é spam de linhas no log de auditoria, não exposição/corrupção de dado de negócio."
+    },
+    {
+      "fn": "public.fn_apply_kit_print_library(p_kit_component_id uuid)",
+      "reason": "2026-12-10 (migration 20261206185000): aplica a biblioteca de gravação de kit na peça — liga/desliga techniques de category_print_areas e category_area_techniques do próprio kit. SECURITY DEFINER necessário para escrever nas tabelas de técnica que o cliente só lê; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
     },
     {
       "fn": "public.fn_approve_product_deactivation(p_request_id uuid, p_notes text)",
       "reason": "E18 (2026-09-17): gate 'IF v_uid IS NOT NULL AND NOT is_admin_or_above(v_uid) THEN nega' — bloqueia não-admin com sessão válida. Nota para hardening futuro (baixa prioridade): se auth.uid() retornasse NULL a checagem seria pulada; não deveria ocorrer para authenticated com JWT válido (sub sempre populado), mas o padrão seria mais estrito exigindo v_uid IS NOT NULL primeiro."
     },
     {
+      "fn": "public.fn_archive_deleted_product_row()",
+      "reason": "2026-12-10 (migration 20261209120000): gatilho AFTER DELETE por linha que copia o produto apagado para product_archive. RETURNS trigger, portanto não é chamável diretamente pelo PostgREST; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC."
+    },
+    {
       "fn": "public.fn_batch_update_cart_item_sort_order(p_updates jsonb)",
       "reason": "E18 (2026-09-17): RAISE EXCEPTION se auth.uid() IS NULL; UPDATE restrito via EXISTS (seller_carts.seller_id = auth.uid()) — só atualiza itens do próprio carrinho do chamador."
+    },
+    {
+      "fn": "public.fn_bulk_request_deactivation(p_product_ids uuid[], p_reason text, p_reason_code text, p_notes text)",
+      "reason": "2026-12-09: pedido de desativação em massa da tela /admin/descontinuados. SECURITY DEFINER para ler products e gravar product_deactivation_requests em nome do solicitante; guarda dentro da função: exige auth.uid() e public.is_admin_or_above (mesmo papel de fn_approve_product_deactivation), teto de 500 ids, motivo obrigatório. Só cria pedido PENDENTE: nada é desativado sem aprovação humana. EXECUTE restrito a authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209140001."
+    },
+    {
+      "fn": "public.fn_category_print_template_category(p_category_id uuid)",
+      "reason": "2026-12-09 (migration 20261205190000, #4469): SECURITY DEFINER necessária porque é chamada por fn_apply_print_profiles (também DEFINER) e só lê categories, category_print_areas e category_area_techniques (SELECT já liberado a authenticated pelas policies cpa_select_auth/cat_select_auth); devolve apenas o id da categoria com modelo de gravação ativo (sobe até 10 níveis, sem dado sensível, sem escrita); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_category_template_for_product(p_product_id uuid, p_model_category uuid)",
+      "reason": "2026-12-10 (migration 20261206233000): resolve o modelo de gravação da categoria para um produto (tabela de preço + locais) — LANGUAGE sql STABLE, apenas leitura. SECURITY DEFINER necessário porque é chamada por fn_apply_print_profiles (também DEFINER); search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_definir_categoria_produto(p_product_id uuid, p_category_id uuid)",
+      "reason": "2026-12-10 (migration 20261208220000): define a categoria de um produto a partir da tela de cadastro, com guarda de permissão interna. SECURITY DEFINER necessário porque a escrita passa por products/categories com policies restritas; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC e liberado só a authenticated."
     },
     {
       "fn": "public.fn_dev_medallion_health()",
       "reason": "Saúde do pipeline medallion (UI dev) — 20261112120300: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; as tabelas subjacentes seguem sem grant para authenticated."
     },
     {
+      "fn": "public.fn_dev_ops_connection_health(_minutes integer)",
+      "reason": "20261209050001: uso de conexões do banco (db_connection_snapshots) para /admin/infra-ops; SECURITY DEFINER de leitura com guarda interna is_dev(auth.uid()) e 42501 para os demais, search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
       "fn": "public.fn_dev_ops_infra_telemetry(_days integer, _top integer)",
       "reason": "E099 (2026-11-29): telemetria de infraestrutura para Dev Ops; SECURITY DEFINER para agregar logs/metricas sem SELECT direto. Guarda interna public.is_dev() e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_dev_supplier_pipeline_health()",
+      "reason": "20261209050002: saúde da raspagem XBZ/Só Marcas para /system/status; SECURITY DEFINER é necessário porque fn_site_pipeline_health e fn_sm_pipeline_health (esta lê vault.decrypted_secrets) são service_role-only; guarda interna is_dev(auth.uid()) com 42501 para os demais, search_path fixo; só devolve presença de segredo, nunca o valor; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_dev_pipeline_health_history(p_limit integer)",
+      "reason": "Histórico do health check do pipeline (UI dev em /admin/status) — 20261209060000: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon; pipeline_health_log segue service_role-only."
+    },
+    {
+      "fn": "public.fn_dev_pipeline_known_issues(p_status text)",
+      "reason": "Bugs conhecidos do pipeline (UI dev em /admin/status) — 20261209060000: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; search_path fixo; EXECUTE revogado de PUBLIC e anon; pipeline_known_issues segue deny-all para authenticated."
     },
     {
       "fn": "public.fn_ema_coverage_stats()",
@@ -208,8 +288,16 @@
       "reason": "E18 (2026-09-17): busca pública no catálogo (produtos/coleções/etc.), EXECUTE também concedido a anon; auth.uid() usado internamente sem gate de acesso (mesma classe de fn_super_filtro, já revisado no E17)."
     },
     {
+      "fn": "public.fn_image_pipeline_freshness(p_days integer)",
+      "reason": "2026-12-10 (migration 20261209100000): devolve frescor do pipeline de imagens (última imagem nova, pendências, quarentena) para o watchdog/cron. SECURITY DEFINER para ler product_images e a fila sem depender de RLS de cliente; só agregado; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
       "fn": "public.fn_insights_cache_count(p_function_name text, p_since timestamp with time zone)",
       "reason": "20261112120400 (2026-11-12): contagem agregada de dashboard_insights_cache para /admin/consumo-ia; levanta 42501 se nao for can_view_telemetry() (dev/supervisor+); devolve so bigint, nunca payload. REVOKE de PUBLIC/anon na mesma migration."
+    },
+    {
+      "fn": "public.fn_kit_component_library_techniques(p_kit_component_id uuid)",
+      "reason": "2026-12-10 (migration 20261206185000): lê as técnicas de gravação da biblioteca de uma peça de kit — LANGUAGE sql STABLE, apenas leitura de tabela_preco_gravacao_oficial e category_area_techniques; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
     },
     {
       "fn": "public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)",
@@ -228,6 +316,18 @@
       "reason": "E18 (2026-09-17): helper de RLS (checa só is_active/is_deleted de um produto), sem PII, EXECUTE também concedido a anon por ser usado em policy de catálogo público."
     },
     {
+      "fn": "public.fn_product_body_material(p_product_id uuid)",
+      "reason": "2026-12-10 (migration 20261206233000): resolve o material do corpo do produto (type_slug/group_slug) — LANGUAGE sql STABLE, apenas leitura de products/materials; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_product_print_attributes_sync(p_product_id uuid)",
+      "reason": "2026-12-10 (migration 20261206233500): sincroniza os atributos de gravação do produto (reaplica técnicas e marcas) e é chamada pelo gatilho trg_product_print_attributes_sync. SECURITY DEFINER necessário para manter as tabelas de técnica consistentes; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
+    },
+    {
+      "fn": "public.fn_products_by_technique(p_tecnicas text[])",
+      "reason": "2026-12-09 (gate 0029 vermelho na main): RPC de vitrine usada pelo filtro por tecnica (FilterPanel/useProductsByTechnique) para devolver os produtos ativos de uma lista de tecnicas em uma consulta. SECURITY DEFINER para ler public.products sem abrir SELECT amplo; search_path fixo (public, pg_temp), guarda is_active/is_deleted dentro da funcao, EXECUTE revogado de PUBLIC e anon (authenticated mantido). Nao expoe custo nem PII: devolve apenas colunas publicas do catalogo."
+    },
+    {
       "fn": "public.fn_products_quality_dashboard()",
       "reason": "E18 (2026-09-17): agregado de dashboard de qualidade de catálogo (contagens por fornecedor), sem PII."
     },
@@ -240,12 +340,20 @@
       "reason": "E18 (2026-09-17): escreve (auto-resolve + insere alertas via ON CONFLICT DO NOTHING, idempotente) sem checagem de auth.uid(). Risco de negócio baixo — housekeeping de QA sem input do chamador nem exposição de PII; candidato a hardening futuro de baixa prioridade, não elevado a REQUER-PO nesta rodada."
     },
     {
+      "fn": "public.fn_quote_assert_personalization_price(_items jsonb)",
+      "reason": "2026-12-09 (gate 0029 vermelho na main): valida no servidor o preco de personalizacao dos itens de orcamento contra spot_precos_gravacao/catalogo antes de gravar, espelhando fn_quote_assert_server_price. SECURITY DEFINER para ler as tabelas de preco sem SELECT amplo; search_path fixo (pg_catalog, public, pg_temp), nao devolve dado (so levanta 23514 quando o payload divergir), EXECUTE revogado de PUBLIC e anon (authenticated mantido)."
+    },
+    {
       "fn": "public.fn_quote_assert_server_price(_items jsonb)",
       "reason": "E099/P0 #61 (2026-12-02): valida no servidor o unit_price dos itens de orcamento normal (nao-kit) contra products.sale_price; SECURITY DEFINER para ler public.products (preco ja publico no catalogo) sem SELECT amplo, mesmo padrao de fn_kit_quote_assert_server_price. Nao devolve dado: so levanta 23514 quando o payload divergir do catalogo. EXECUTE revogado de PUBLIC e anon; authenticated e service_role mantidos."
     },
     {
       "fn": "public.fn_reject_product_deactivation(p_request_id uuid, p_rejection_reason text)",
       "reason": "E18 (2026-09-17): mesmo gate condicional de fn_approve_product_deactivation ('IF v_uid IS NOT NULL AND NOT is_admin_or_above'); mesma nota de hardening futuro de baixa prioridade."
+    },
+    {
+      "fn": "public.fn_remove_orphan_color_links(p_product_id uuid, p_old_color_id uuid)",
+      "reason": "2026-12-10 (migration 20261209190000, F4a): remove vínculos cor-produto órfãos quando uma cor deixa de existir, devolvendo jsonb com o que foi limpo. SECURITY DEFINER para escrever em product_color_links sob as policies do cadastro; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon."
     },
     {
       "fn": "public.fn_request_product_deactivation(p_product_id uuid, p_reason text, p_reason_code text, p_notes text)",
@@ -266,6 +374,14 @@
     {
       "fn": "public.fn_rupture_by_level(p_nivel text, p_limit integer, p_offset integer, p_preferred boolean)",
       "reason": "E18 (2026-09-17): leitura de dashboard operacional (ruptura de estoque por nível), sem PII."
+    },
+    {
+      "fn": "public.fn_rupture_confidence_audit()",
+      "reason": "PR #4516 (2026-12-16, migration 20261216094516): auditoria admin da confiança do sinal de demanda da ruptura; SECURITY DEFINER necessário porque vw_rupture_confidence_audit lê mv_stock_rupture_alert, cujo SELECT foi revogado de authenticated de propósito. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon, concedido só a authenticated."
+    },
+    {
+      "fn": "public.fn_rupture_gap_purchase()",
+      "reason": "PR #4516 (2026-12-16, migration 20261216094516): plano de compra da ruptura por fornecedor; SECURITY DEFINER necessário porque vw_rupture_gap_purchase lê mv_stock_rupture_alert, cujo SELECT foi revogado de authenticated de propósito. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon, concedido só a authenticated."
     },
     {
       "fn": "public.fn_rupture_quick_stats()",
@@ -298,6 +414,10 @@
     {
       "fn": "public.fn_variant_sparkline(p_variant_id uuid, p_days integer)",
       "reason": "E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon."
+    },
+    {
+      "fn": "public.fn_variant_stock_freshness(p_variant_ids uuid[])",
+      "reason": "2026-12-05: SECURITY DEFINER necessaria para o badge de frescor de estoque (P0 #44) ler o bronze de fornecedor (supplier_products_raw) e o catalogo de variantes numa unica ida ao banco, sem expor linhas brutas ao cliente. Filtra por p_variant_ids recebidos e devolve apenas agregado (ultima sincronizacao / idade do dado); owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261204150000."
     },
     {
       "fn": "public.fn_verify_anon_catalog_grants()",
@@ -376,10 +496,6 @@
       "reason": "E050 (2026-10-18): migrado de supabase-linter-baseline.json (2026-07-13). Revisão individual pendente — SECURITY DEFINER precisa de audit antes de decidir REVOKE EXECUTE."
     },
     {
-      "fn": "public.magazine_add_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_items jsonb)",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, revista draft, CAS de updated_at, validação do payload e search_path fixo; anon/PUBLIC revogados."
-    },
-    {
       "fn": "public.magazine_add_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_items jsonb)",
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, revista draft, lock + CAS monotônico, validação/deduplicação de itens e search_path fixo; anon/PUBLIC revogados."
     },
@@ -392,20 +508,12 @@
       "reason": "RPC Magazine v2: auth.uid obrigatório, organização validada, campos limitados e nova revista atribuída ao ator como draft; anon/PUBLIC revogados."
     },
     {
-      "fn": "public.magazine_duplicate_atomic(p_source_magazine_id uuid, p_title text)",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, cópia sempre atribuída ao ator como draft e search_path fixo; anon/PUBLIC revogados."
-    },
-    {
       "fn": "public.magazine_duplicate_v2(p_source_magazine_id uuid, p_expected_edit_version bigint, p_idempotency_key text, p_title text)",
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, CAS, chave idempotente vinculada ao payload/ator e cópia atribuída ao ator como draft; anon/PUBLIC revogados."
     },
     {
       "fn": "public.magazine_import_local_v2(p_idempotency_key text, p_payload jsonb)",
       "reason": "Importação Magazine v2: auth.uid obrigatório, payload validado/limitado, idempotência por ator e gravação somente de revistas pertencentes ao ator; anon/PUBLIC revogados."
-    },
-    {
-      "fn": "public.magazine_publish_atomic(p_magazine_id uuid)",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, lock, validação de título/itens e confirmação do token emitido pelo trigger na mesma transação; anon/PUBLIC revogados."
     },
     {
       "fn": "public.magazine_publish_v2(p_magazine_id uuid, p_expected_edit_version bigint)",
@@ -416,16 +524,8 @@
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, lock + CAS e reativação controlada para draft; anon/PUBLIC revogados."
     },
     {
-      "fn": "public.magazine_remove_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_item_ids uuid[])",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, revista draft, CAS de updated_at, escopo por magazine_id e search_path fixo; anon/PUBLIC revogados."
-    },
-    {
       "fn": "public.magazine_remove_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_item_ids uuid[])",
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, revista draft, lock + CAS e remoção restrita aos IDs da revista; anon/PUBLIC revogados."
-    },
-    {
-      "fn": "public.magazine_reorder_items_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_ordered_item_ids uuid[])",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, revista draft, CAS, conjunto completo sem duplicatas e search_path fixo; anon/PUBLIC revogados."
     },
     {
       "fn": "public.magazine_reorder_items_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_ordered_item_ids uuid[])",
@@ -446,10 +546,6 @@
     {
       "fn": "public.magazine_update_item_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_item_id uuid, p_patch jsonb)",
       "reason": "RPC Magazine v2: auth.uid obrigatório, owner/admin, revista draft, lock + CAS, whitelist de patch e item limitado à revista; anon/PUBLIC revogados."
-    },
-    {
-      "fn": "public.magazine_update_metadata_atomic(p_magazine_id uuid, p_expected_updated_at timestamp with time zone, p_patch jsonb)",
-      "reason": "RPC transacional de Magazine (2026-09-09): SECURITY DEFINER deliberado com auth.uid obrigatório, autorização owner/admin, revista draft, CAS, whitelist/validação null-safe do patch e search_path fixo; anon/PUBLIC revogados."
     },
     {
       "fn": "public.magazine_update_metadata_v2(p_magazine_id uuid, p_expected_edit_version bigint, p_patch jsonb)",
@@ -484,6 +580,10 @@
       "reason": "Restauração do próprio carrinho (auth.uid())"
     },
     {
+      "fn": "public.rpc_enrich_kit_component(p_kit_component_id uuid, p_source character varying, p_shape_type character varying, p_length_mm integer, p_width_mm integer, p_height_mm integer, p_diameter_mm integer, p_weight_g integer, p_pkg_ext_length_mm integer, p_pkg_ext_width_mm integer, p_pkg_ext_height_mm integer, p_pkg_int_length_mm integer, p_pkg_int_width_mm integer, p_pkg_int_height_mm integer, p_pkg_material character varying, p_pkg_color character varying, p_pkg_finish character varying, p_notes text)",
+      "reason": "2026-12-09: enriquecimento manual de componente de kit pela esteira bronze->prata->ouro, chamado pelo ComponentForm do cadastro de produto. SECURITY DEFINER necessário para gravar em kit_component_enrichment_raw, kit_component_padronizacao e product_kit_components; guarda dentro da função: auth.role()='service_role' ou public.is_admin_or_above(auth.uid()), senão 42501. EXECUTE restrito a authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209140002."
+    },
+    {
       "fn": "public.start_step_up_challenge(_action text, _target_ref text)",
       "reason": "E18 (2026-09-17): RAISE EXCEPTION se auth.uid() IS NULL; challenge sempre criado com user_id=auth.uid()."
     },
@@ -502,6 +602,10 @@
     {
       "fn": "public.fn_variant_stock_freshness(p_variant_ids uuid[])",
       "reason": "2026-12-05: SECURITY DEFINER necessaria para o badge de frescor de estoque (P0 #44) ler o bronze de fornecedor (supplier_products_raw) e o catalogo de variantes numa unica ida ao banco, sem expor linhas brutas ao cliente. Filtra por p_variant_ids recebidos e devolve apenas agregado (ultima sincronizacao / idade do dado); owner postgres; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261204150000."
+    },
+    {
+      "fn": "public.fn_admin_discover_packagings(p_min_fit_rating text, p_config_type text, p_only_missing boolean)",
+      "reason": "2026-12-09: wrapper admin da tela /admin/embalagens/ferramentas. SECURITY DEFINER necessaria porque product_packaging_compatibility so tem policy de SELECT e a funcao original (fn_auto_discover_all_compatible_packagings) e INVOKER: sem isso nem admin consegue gravar. Guarda is_admin_or_above(auth.uid()) dentro da funcao (42501 sem sessao ou sem papel), parametros validados (22023); owner postgres; EXECUTE so authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209163000."
     }
   ]
 }

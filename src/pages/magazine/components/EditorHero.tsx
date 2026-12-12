@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import type { Magazine, MagazineTemplateId } from '@/types/magazine';
 import { getTemplate, listTemplates } from './templates/TemplateRegistry';
 import { PG_BTN_OUTLINE, PG_ICON_BOX, PG_OVERLINE } from '../pg';
+import { SaveAsTemplateDialog } from './SaveAsTemplateDialog';
 
 interface Props {
   magazine: Magazine;
@@ -196,6 +197,8 @@ export function EditorHero({ magazine, onChangeTemplate, onLeave, readOnly = fal
             </div>
           </PopoverContent>
         </Popover>
+
+        <SaveAsTemplateDialog magazine={magazine} disabled={readOnly} />
       </div>
     </section>
   );

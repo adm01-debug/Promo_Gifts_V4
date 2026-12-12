@@ -777,7 +777,47 @@ export const ReceiveCrmCallbackSchemaV1 = z.object({
     .default({}),
 });
 
+// ===========================================================================
+// run-workflow (motor de execucao de workflows de agentes)
+// ===========================================================================
+export const RunWorkflowStepSchemaV1 = z.object({
+  id: z.string(),
+  name: z.string().default(""),
+  type: z.enum(["agent", "condition", "output", "tool"]),
+  description: z.string().optional().default(""),
+  agentModel: z.string().optional().nullable(),
+  prompt: z.string().optional().nullable(),
+  config: z.record(z.unknown()).optional().default({}),
+});
+
+export const RunWorkflowSchemaV1 = z.object({
+  workflow_id: z.string().uuid(),
+  input: z.string().max(4000).optional().default(""),
+// app-vitals-ingest — lote de Web Vitals (supabase/functions/app-vitals-ingest/index.ts)
+// ===========================================================================
+export const AppVitalsIngestSchemaV1 = z.object({
+  metrics: z
+    .array(
+      z.object({
+        name: z.enum(["cls", "inp_approx", "lcp", "ttfb"]),
+        value: z.number().finite().min(0).max(1_000_000),
+        rating: z.enum(["good", "needs-improvement", "poor"]).optional(),
+        route: z.string().max(512).optional(),
+        request_id: z.string().max(128).optional(),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+
 export const CONTRACTS: Record<string, ContractDefinition> = {
+  "run-workflow": {
+    endpoint: "run-workflow",
+    description: "Executa um workflow de agentes (steps agent/condition/output/tool)",
+    versions: { v1: RunWorkflowSchemaV1 },
+    defaultVersion: "v1",
+  },
+
   "product-webhook": {
     endpoint: "product-webhook",
     description: "Sync product catalog from n8n / external ERP",
@@ -825,6 +865,12 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "check-login",
     description: "Pre-authentication check — verifica se email/IP pode logar",
     versions: { v1: CheckLoginSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "app-vitals-ingest": {
+    endpoint: "app-vitals-ingest",
+    description: "Lote de Web Vitals reais (cls/inp_approx/lcp/ttfb) gravado em public.app_vitals",
+    versions: { v1: AppVitalsIngestSchemaV1 },
     defaultVersion: "v1",
   },
   "anonymize-user": {
