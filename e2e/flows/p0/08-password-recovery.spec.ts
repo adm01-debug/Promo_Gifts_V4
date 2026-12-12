@@ -17,6 +17,7 @@
  * (teste 95) — vide `mem://testing/e2e-smoke-tag-isolation.md`.
  */
 import { test, expect } from "../../fixtures/test-base";
+import { LOGIN_URL_RE } from "../../helpers/auth";
 import { waitRouteReady } from "../../routes/_shared";
 
 test.describe("P0 — Password recovery", () => {
@@ -47,7 +48,7 @@ test.describe("P0 — Password recovery", () => {
       .first()
       .isVisible()
       .catch(() => false);
-    const redirected = /\/login/.test(page.url());
+    const redirected = LOGIN_URL_RE.test(page.url());
 
     // Pelo menos UMA das defesas precisa estar ativa.
     expect(hasInvalidMsg || redirected, "sem token, recovery não pode habilitar update").toBeTruthy();
