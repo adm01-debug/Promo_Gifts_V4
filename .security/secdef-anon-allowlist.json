@@ -45,6 +45,18 @@
     {
       "fn": "public.request_password_reset(p_email text)",
       "reason": "Pedido de reset de senha na tela de login (pré-autenticação) — 20261112120900: só grava pedido pendente em password_reset_requests, sem leitura de dados nem retorno de PII; rate limit por IP e por e-mail (trg_password_reset_rate_limit, trg_anon_rate_guard); search_path fixo; parâmetro tipado, sem SQL dinâmico."
+    },
+    {
+      "fn": "public.get_quote_public_portal(_token text)",
+      "reason": "SECDEF necessario: devolve o cabecalho/itens do orcamento ao cliente que abre o link publico /aprovar/:token, lendo tabelas (quotes, quote_items, products) que anon nao pode consultar direto via RLS. anon precisa de EXECUTE: o portal e o link enviado ao cliente, sem sessao. search_path fixo em pg_catalog, unico parametro tipado (_token text) e toda a filtragem e por igualdade no token aleatorio de 32 bytes; nao devolve PII do vendedor. Introduzido junto com o portal em 2026-12-09."
+    },
+    {
+      "fn": "public.sign_quote_response(_token text, _response text, _response_notes text, _signer_name text, _signer_document text, _signature_hash text)",
+      "reason": "SECDEF necessario: grava a resposta/assinatura eletronica do cliente em quote_approval_tokens e espelha quotes.approved_at, tabelas que anon nao escreve. anon precisa de EXECUTE: o cliente aprova/recusa sem login. search_path vazio (''), parametros tipados, sem SQL dinamico; valida nome/documento/hash apenas em 'approved', so atua em token ativo e nao expirado (guard no WHERE) e retorna boolean. Ip/User-Agent vem de request.headers com EXCEPTION WHEN others. Introduzido em 2026-12-09."
+    },
+    {
+      "fn": "public.mark_quote_token_viewed(_token text)",
+      "reason": "SECDEF necessario: carimba quote_approval_tokens.viewed_at e quotes.view_count, colunas que anon nao pode atualizar via RLS. anon precisa de EXECUTE: e chamada quando o cliente abre o link publico de aprovacao. search_path vazio, unico parametro tipado (_token text), efeito idempotente (so grava na primeira abertura com viewed_at IS NULL) e nao devolve dados. Introduzido em 2026-12-09."
     }
   ]
 }
