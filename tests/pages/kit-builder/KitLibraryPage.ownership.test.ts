@@ -20,9 +20,9 @@ vi.mock('@/integrations/supabase/client', () => ({
           eq: (column: string, value: string) => {
             calls.filters.push([column, value]);
             return {
-              eq: async (ownerColumn: string, ownerId: string) => {
+              eq: (ownerColumn: string, ownerId: string) => {
                 calls.filters.push([ownerColumn, ownerId]);
-                return { error: null };
+                return { select: async () => ({ data: [{ id: value }], error: null }) };
               },
             };
           },
@@ -31,9 +31,9 @@ vi.mock('@/integrations/supabase/client', () => ({
           eq: (column: string, value: string) => {
             calls.filters.push([column, value]);
             return {
-              eq: async (ownerColumn: string, ownerId: string) => {
+              eq: (ownerColumn: string, ownerId: string) => {
                 calls.filters.push([ownerColumn, ownerId]);
-                return { error: null };
+                return { select: async () => ({ data: [{ id: value }], error: null }) };
               },
             };
           },
