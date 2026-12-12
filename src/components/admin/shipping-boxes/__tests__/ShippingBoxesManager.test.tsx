@@ -458,6 +458,7 @@ describe('aba Caixas de transporte em /admin/cadastros', () => {
       'Materiais ecológicos',
       'Atributos',
       'Qualidade',
+      'Cadernos',
       'Busca por foto',
     ]);
     expect(await screen.findByTestId('admin-row-box-p')).toBeInTheDocument();
