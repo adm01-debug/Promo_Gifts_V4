@@ -233,16 +233,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
   },
   {
-    path: '/admin/categoria-a-revisar',
-    label: 'Categoria a revisar',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above',
-    category: 'catalog',
-    notes: 'fila pela RPC fn_produtos_categoria_a_revisar; grava products.category_id.',
-  },
-  {
     path: '/admin/frete',
     label: 'Parâmetros de frete',
     guard: 'AdminRoute',
@@ -421,16 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
-    path: '/admin/diagnosticos',
-    label: 'Diagnósticos do sistema',
-    guard: 'DevRoute',
-    role: 'dev',
+    path: '/admin/dados-backend',
+    label: 'Dados do backend',
+    guard: 'AdminRoute',
+    role: 'admin',
     mfaAal2: true,
     rlsHelper:
-      'RPCs STABLE sem argumento obrigatório; cada uma aplica o próprio guard (is_dev/is_admin_or_above) ou lê só catálogo',
-    category: 'ops',
+      'RLS de cada tabela decide as linhas; leitura apenas, colunas sensíveis filtradas no cliente',
+    category: 'admin',
     notes:
-      'relatórios que o banco já calculava sem tela (src/lib/diagnostics/registry.ts); somente leitura, nenhuma RPC nova.',
+      'viewer somente leitura de tabelas de apoio sem tela própria (src/lib/backend-data/groups); nenhuma RPC nova.',
   },
   {
     path: '/admin/embalagens',
