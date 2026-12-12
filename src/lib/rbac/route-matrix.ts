@@ -440,6 +440,15 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
+    path: '/admin/alertas',
+    label: 'Alertas do Sistema',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'ops',
+  },
+  {
     path: '/admin/diagnosticos',
     label: 'Diagnósticos do sistema',
     guard: 'DevRoute',

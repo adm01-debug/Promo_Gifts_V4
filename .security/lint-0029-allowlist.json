@@ -606,6 +606,10 @@
     {
       "fn": "public.fn_admin_discover_packagings(p_min_fit_rating text, p_config_type text, p_only_missing boolean)",
       "reason": "2026-12-09: wrapper admin da tela /admin/embalagens/ferramentas. SECURITY DEFINER necessaria porque product_packaging_compatibility so tem policy de SELECT e a funcao original (fn_auto_discover_all_compatible_packagings) e INVOKER: sem isso nem admin consegue gravar. Guarda is_admin_or_above(auth.uid()) dentro da funcao (42501 sem sessao ou sem papel), parametros validados (22023); owner postgres; EXECUTE so authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209163000."
+    },
+    {
+      "fn": "public.fn_system_alerts_list()",
+      "reason": "2026-12-09: SECURITY DEFINER necessaria para a tela /admin/alertas ler public.v_system_alerts, que tem SELECT so para postgres/service_role e le o schema cron (authenticated sem USAGE). Gate de papel interno public.is_admin_or_above(auth.uid()) e search_path fixo; devolve so os alertas agregados da view; EXECUTE restrito a authenticated (revogado de PUBLIC/anon). Migration 20261206150000."
     }
   ]
 }
