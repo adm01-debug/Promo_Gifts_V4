@@ -49,24 +49,27 @@ export function createRespondToApproval({
 }: ResponderDeps): RespondToApproval {
   return async (requestId, approved, adminNotes, expectedVersion) => {
     if (!user) return false;
+    // L632: decidir sem a versão lida é a janela do duplo clique/duas abas —
+    // o segundo gestor grava decisão sobre decisão. A RPC recusa sem versão;
+    // aqui barramos antes da viagem e explicamos o que fazer.
+    if (expectedVersion === undefined || !Number.isFinite(expectedVersion)) {
+      toast.error(
+        'Recarregue a fila de aprovações antes de decidir: a solicitação precisa ser relida.',
+        { duration: 8000 },
+      );
+      return false;
+    }
     try {
       if (typeof supabase.rpc === 'function') {
+        // A versão lida vai SEMPRE: é ela que fecha a corrida entre dois
+        // gestores (ver L632).
         const rpcArgs = {
           _request_id: requestId,
           _approved: approved,
           _admin_notes: adminNotes?.trim() || undefined,
+          _expected_version: expectedVersion,
         };
-        // Só envia quando a linha lida tem version — antes do apply da
-        // migration o 4º arg não existe na assinatura e a chamada
-        // quebraria; sem ele a RPC segue o caminho retrocompatível.
-        // (types.ts ainda não lista _expected_version — Object.assign
-        // evita excess-property check até o types ser regerado.)
-        const { error } = await supabase.rpc(
-          'respond_discount_approval_transactional',
-          expectedVersion === undefined
-            ? rpcArgs
-            : Object.assign(rpcArgs, { _expected_version: expectedVersion }),
-        );
+        const { error } = await supabase.rpc('respond_discount_approval_transactional', rpcArgs);
         if (error) {
           await logRlsDenial(error, {
             table: 'discount_approval_requests',
@@ -108,9 +111,7 @@ export function createRespondToApproval({
       // divergência de version → PGRST116 em .single() → erro.
       // .filter aceita coluna não presente nos types gerados (version
       // só entra no types.ts após o apply da migration).
-      if (expectedVersion !== undefined) {
-        fallbackQuery = fallbackQuery.filter('version', 'eq', expectedVersion);
-      }
+      fallbackQuery = fallbackQuery.filter('version', 'eq', expectedVersion);
       const { data: request, error: updateError } = await fallbackQuery.select().single();
       if (updateError) {
         await logRlsDenial(updateError, {

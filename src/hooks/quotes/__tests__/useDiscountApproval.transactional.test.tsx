@@ -61,7 +61,7 @@ describe('useDiscountApproval transactional RPCs', () => {
 
     let ok = false;
     await act(async () => {
-      ok = await result.current.respondToApproval('dar-1', false, ' ajustar preço ');
+      ok = await result.current.respondToApproval('dar-1', false, ' ajustar preço ', 7);
     });
 
     expect(ok).toBe(true);
@@ -69,8 +69,26 @@ describe('useDiscountApproval transactional RPCs', () => {
       _request_id: 'dar-1',
       _approved: false,
       _admin_notes: 'ajustar preço',
+      _expected_version: 7,
     });
     expect(supabase.from).not.toHaveBeenCalled();
+  });
+
+  it('recusa decidir sem a versão lida (L632) e não chama a RPC', async () => {
+    const { result } = renderHook(() => useDiscountApproval(), { wrapper });
+
+    let ok = true;
+    await act(async () => {
+      ok = await result.current.respondToApproval('dar-sem-versao', true, 'ok');
+    });
+
+    expect(ok).toBe(false);
+    expect(supabase.rpc).not.toHaveBeenCalled();
+    expect(supabase.from).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(
+      'Recarregue a fila de aprovações antes de decidir: a solicitação precisa ser relida.',
+      { duration: 8000 },
+    );
   });
 
   it('traduz conflito de snapshot em orientação acionável e segura', async () => {
@@ -85,7 +103,7 @@ describe('useDiscountApproval transactional RPCs', () => {
 
     let ok = true;
     await act(async () => {
-      ok = await result.current.respondToApproval('dar-stale', true);
+      ok = await result.current.respondToApproval('dar-stale', true, undefined, 3);
     });
 
     expect(ok).toBe(false);
