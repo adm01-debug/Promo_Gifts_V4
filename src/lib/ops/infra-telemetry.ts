@@ -243,13 +243,8 @@ export function lastVacuumAt(
 export function retentionStatus(row: OpsRetentionRow): InfraStatus {
   if (!row.job || row.agenda === null || row.agenda === undefined) return 'critical';
   if (row.ativo === false) return 'critical';
-  if (
-    row.ultimo_status !== null &&
-    row.ultimo_status !== undefined &&
-    row.ultimo_status !== 'succeeded'
-  ) {
-    return 'critical';
-  }
+  // cron.job_run_details.status também é 'starting'/'running' durante a execução: só 'failed' é falha.
+  if (row.ultimo_status === 'failed') return 'critical';
   if (!row.ultima_execucao) return (row.vencidos ?? 0) > 0 ? 'warn' : 'unknown';
   return 'ok';
 }

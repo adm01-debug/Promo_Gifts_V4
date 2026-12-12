@@ -238,6 +238,10 @@ describe('retenção de dados', () => {
     expect(retentionStatus({ ...ativa, ultimo_status: 'failed' })).toBe('critical');
   });
 
+  it('execução em andamento (running) não conta como falha', () => {
+    expect(retentionStatus({ ...ativa, ultimo_status: 'running' })).toBe('ok');
+  });
+
   it('agendado e ainda sem execução: atenção se há vencidos, sem dado se não há', () => {
     expect(retentionStatus({ ...ativa, ultima_execucao: null, ultimo_status: null })).toBe('warn');
     expect(
