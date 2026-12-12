@@ -1745,7 +1745,7 @@
   {
    "arquivo": "scripts/check-vercel-promotion-gate.mjs",
    "descricao": "* check-vercel-promotion-gate.mjs (P0 #38)",
-   "linhas": 198,
+   "linhas": 208,
    "env": [
     "GATE_VERCEL_FORCE",
     "GH_TOKEN",
@@ -1754,6 +1754,7 @@
     "GITHUB_TOKEN",
     "VERCEL_GIT_COMMIT_REF",
     "VERCEL_GIT_COMMIT_SHA",
+    "VERCEL_GIT_REPO_OWNER",
     "VERCEL_GIT_REPO_SLUG"
    ],
    "npm_scripts": [
@@ -3262,7 +3263,7 @@
   {
    "arquivo": "scripts/test-approved-plan-database.sh",
    "descricao": null,
-   "linhas": 108,
+   "linhas": 113,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

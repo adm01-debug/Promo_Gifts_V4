@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 792,
+ "total": 799,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -5928,8 +5928,10 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/layout/SidebarReorganized.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -6200,7 +6202,7 @@
    "hooks_exportados": [
     "useStockChartData"
    ],
-   "linhas": 259,
+   "linhas": 228,
    "dominio": "components/products",
    "tabelas": [],
    "rpcs": [],
@@ -6449,8 +6451,10 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/simulator/wizard/StepComparison.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -6563,7 +6567,7 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 235,
+   "usado_por": 236,
    "usado_por_arquivos": [
     "docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx",
     "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -6841,7 +6845,7 @@
     "useSellerCarts"
    ],
    "canais_realtime": [],
-   "usado_por": 15,
+   "usado_por": 16,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/pages/seller-carts/useSellerCartsPage.ts",
     "src/components/cart/CartCompanyPicker.tsx",
@@ -6856,6 +6860,7 @@
     "src/components/products/QuickAddToQuote.tsx",
     "src/components/products/table-view/TableRowActions.tsx",
     "src/pages/products/CartsListPage.tsx",
+    "src/pages/products/ProductDetail.tsx",
     "src/pages/products/seller-carts/SellerCartTabsBar.tsx",
     "src/pages/products/seller-carts/useSellerCartsPage.ts"
    ],
@@ -7484,6 +7489,29 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/admin/useDpColaboradores.ts",
+   "hooks_exportados": [
+    "useColaboradorLogado",
+    "useDpColaboradores"
+   ],
+   "linhas": 76,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/admin/users/UserTable.tsx",
+    "src/pages/admin/AdminColaboradoresPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/admin/useEcoMaterialConfig.ts",
    "hooks_exportados": [
     "useBackfillEcoLinks",
@@ -7803,7 +7831,7 @@
     "useNoveltyHealth",
     "useNoveltySetFlags"
    ],
-   "linhas": 297,
+   "linhas": 298,
    "dominio": "hooks/admin",
    "tabelas": [],
    "rpcs": [],
@@ -7886,7 +7914,7 @@
     "useDimensionCoverage",
     "useProductsMissingDimensions"
    ],
-   "linhas": 169,
+   "linhas": 161,
    "dominio": "hooks/admin",
    "tabelas": [],
    "rpcs": [],
@@ -8444,7 +8472,7 @@
    "hooks_exportados": [
     "useWorkflows"
    ],
-   "linhas": 275,
+   "linhas": 313,
    "dominio": "hooks/admin",
    "tabelas": [
     "ai_workflow_runs",
@@ -9740,15 +9768,16 @@
   {
    "arquivo": "src/hooks/common/useTransactionalEmail.ts",
    "hooks_exportados": [],
-   "linhas": 33,
+   "linhas": 34,
    "dominio": "hooks/common",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
     "src/hooks/common/index.ts",
     "src/services/quoteService.ts"
    ],
@@ -9979,9 +10008,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/cart/CartHeaderButton.tsx",
+    "src/components/simulator/wizard/StepComparison.tsx",
     "src/hooks/assistant/useClientBrandSignals.ts",
     "src/hooks/crm/index.ts",
     "src/pages/products/CartsListPage.tsx",
@@ -10599,7 +10629,7 @@
     "useEngravingAuditEntry",
     "useEngravingAuditLog"
    ],
-   "linhas": 175,
+   "linhas": 182,
    "dominio": "hooks/gravacao",
    "tabelas": [
     "audit_log_gravacao"
@@ -10704,6 +10734,29 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/intelligence/useAiGenerationStats.ts",
+   "hooks_exportados": [
+    "useAiGenerationStats"
+   ],
+   "linhas": 22,
+   "dominio": "hooks/intelligence",
+   "tabelas": [],
+   "rpcs": [
+    "get_ai_generation_stats"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/hooks/intelligence/index.ts",
+    "src/pages/admin/ai-usage/AiDescriptionCoveragePanel.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/intelligence/useAIRecommendations.ts",
    "hooks_exportados": [
     "useAIRecommendations"
@@ -10755,6 +10808,30 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/hooks/intelligence/index.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/intelligence/useAiRoutingDecisions.ts",
+   "hooks_exportados": [
+    "useAiRoutingDecisions"
+   ],
+   "linhas": 54,
+   "dominio": "hooks/intelligence",
+   "tabelas": [
+    "ai_models",
+    "ai_routing_decisions"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/hooks/intelligence/index.ts",
+    "src/pages/admin/ai-usage/AiRoutingDecisionsPanel.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -11138,7 +11215,7 @@
    "hooks_exportados": [
     "useMagicUpGeneration"
    ],
-   "linhas": 585,
+   "linhas": 591,
    "dominio": "hooks/intelligence",
    "tabelas": [
     "magic_up_generations"
@@ -12018,13 +12095,14 @@
    "hooks_exportados": [
     "useKitOpenRevalidation"
    ],
-   "linhas": 61,
+   "linhas": 64,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
-    "useEffect"
+    "useEffect",
+    "useRef"
    ],
    "canais_realtime": [],
    "usado_por": 1,
@@ -12310,7 +12388,7 @@
    "hooks_exportados": [
     "useMockupDraft"
    ],
-   "linhas": 489,
+   "linhas": 480,
    "dominio": "hooks/mockup",
    "tabelas": [
     "mockup_drafts"
@@ -12325,10 +12403,11 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/hooks/mockup/index.ts",
-    "src/hooks/mockup/useMockupGenerator.ts"
+    "src/hooks/mockup/useMockupGenerator.ts",
+    "src/lib/mockup-draft-logos.ts"
    ],
    "coberto_por_testes": 9
   },
@@ -12388,6 +12467,28 @@
     "src/hooks/mockup/index.ts"
    ],
    "coberto_por_testes": 11
+  },
+  {
+   "arquivo": "src/hooks/mockup/useMockupImageUrl.ts",
+   "hooks_exportados": [
+    "useMockupImageUrl"
+   ],
+   "linhas": 63,
+   "dominio": "hooks/mockup",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/mockup/MockupCompareDialog.tsx",
+    "src/components/mockup/MockupHistoryPanel.tsx",
+    "src/components/mockup/MockupLightbox.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/mockup/useMockupTechniques.ts",
@@ -13111,7 +13212,7 @@
     "useCodigosSemMapeamento",
     "useDeparaCobertura"
    ],
-   "linhas": 116,
+   "linhas": 118,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
@@ -13131,7 +13232,7 @@
    "hooks_exportados": [
     "useDimensionQuality"
    ],
-   "linhas": 185,
+   "linhas": 190,
    "dominio": "hooks/products",
    "tabelas": [
     "v_dimensions_source_divergence",
@@ -13147,7 +13248,7 @@
    "usado_por_arquivos": [
     "src/components/admin/DimensionQualityPanel.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/products/useDiscontinuedProducts.ts",
@@ -13457,7 +13558,7 @@
    "hooks_exportados": [
     "useNotebookSpecs"
    ],
-   "linhas": 100,
+   "linhas": 79,
    "dominio": "hooks/products",
    "tabelas": [
     "vw_product_notebook_complete"
@@ -14109,7 +14210,7 @@
    "hooks_exportados": [
     "useProductProperties"
    ],
-   "linhas": 83,
+   "linhas": 91,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [
@@ -14124,7 +14225,7 @@
    "usado_por_arquivos": [
     "src/pages/products/product-detail/ProductPropertiesSection.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/products/useProductRecommendations.ts",
@@ -14829,6 +14930,28 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/products/useSuggestProductMaterials.ts",
+   "hooks_exportados": [
+    "useSuggestProductMaterials"
+   ],
+   "linhas": 93,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [
+    "extract_product_material"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/ProductMaterialsSection.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useSupplierComparison.ts",
    "hooks_exportados": [
     "useSupplierComparison"
@@ -15283,7 +15406,7 @@
     "useRespondPublicQuote",
     "useSignPublicQuote"
    ],
-   "linhas": 158,
+   "linhas": 159,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -15301,11 +15424,56 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/quotes/useQuoteApprovalPublic.ts",
+   "hooks_exportados": [
+    "useQuoteApproval"
+   ],
+   "linhas": 97,
+   "dominio": "hooks/quotes",
+   "tabelas": [],
+   "rpcs": [
+    "submit_quote_response"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/quotes/QuoteApprovalPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/quotes/useQuoteBuilderCalcs.ts",
+   "hooks_exportados": [
+    "useQuoteBuilderCalcs"
+   ],
+   "linhas": 70,
+   "dominio": "hooks/quotes",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useMemo"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/quotes/useQuoteBuilderState.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
    "hooks_exportados": [
     "useQuoteBuilderSteps"
    ],
-   "linhas": 632,
+   "linhas": 633,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -15321,14 +15489,14 @@
     "src/hooks/quotes/useQuoteBuilderState.ts",
     "src/pages/freight/FreightSimulatorPage.tsx"
    ],
-   "coberto_por_testes": 6
+   "coberto_por_testes": 7
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
    "hooks_exportados": [
     "useQuoteBuilderState"
    ],
-   "linhas": 1113,
+   "linhas": 1104,
    "dominio": "hooks/quotes",
    "tabelas": [
     "quotes"
@@ -15347,6 +15515,7 @@
     "useNavigate",
     "useParams",
     "useQuery",
+    "useQuoteBuilderCalcs",
     "useQuoteBuilderSteps",
     "useQuoteDeliveryHandlers",
     "useQuoteItems",
@@ -15362,7 +15531,7 @@
     "src/hooks/quotes/index.ts",
     "src/hooks/quotes/quoteDraftApply.ts"
    ],
-   "coberto_por_testes": 12
+   "coberto_por_testes": 13
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.validity.ts",
@@ -15538,7 +15707,7 @@
    "hooks_exportados": [
     "useQuoteItems"
    ],
-   "linhas": 189,
+   "linhas": 194,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -16237,7 +16406,7 @@
    "hooks_exportados": [
     "useSimulatorWizard"
    ],
-   "linhas": 364,
+   "linhas": 370,
    "dominio": "hooks/simulator",
    "tabelas": [],
    "rpcs": [],
@@ -16368,7 +16537,7 @@
    "hooks_exportados": [
     "useWizardPricing"
    ],
-   "linhas": 342,
+   "linhas": 345,
    "dominio": "hooks/simulator",
    "tabelas": [],
    "rpcs": [],
@@ -16523,7 +16692,7 @@
    "hooks_exportados": [
     "useRuptureConfidence"
    ],
-   "linhas": 112,
+   "linhas": 115,
    "dominio": "hooks/stock",
    "tabelas": [
     "vw_rupture_confidence_audit",
@@ -17904,10 +18073,11 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/admin/telemetry/RecurringErrorsCard.tsx",
     "src/pages/admin/AdminTelemetriaPage.tsx",
+    "src/pages/admin/telemetry/TelemetryStatsSection.tsx",
     "src/pages/admin/telemetry/exportHelpers.ts"
    ],
    "coberto_por_testes": 0
@@ -18116,7 +18286,7 @@
    "hooks_exportados": [
     "useInitialEditorStep"
    ],
-   "linhas": 28,
+   "linhas": 29,
    "dominio": "pages/magazine",
    "tabelas": [],
    "rpcs": [],
@@ -18126,8 +18296,10 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/magazine/MagazineEditorPage.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -18530,8 +18702,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/quotes/QuoteViewActionsMenu.tsx",
     "src/pages/quotes/QuoteViewPage.tsx"
    ],
    "coberto_por_testes": 1

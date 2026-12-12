@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 114,
+ "total": 116,
  "verify_jwt_false": [
   "ai-recommendations",
   "asia-ingestion",
@@ -1126,6 +1126,38 @@
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 2
+  },
+  {
+   "nome": "dp-colaboradores-bridge",
+   "entrada": "supabase/functions/dp-colaboradores-bridge/index.ts",
+   "arquivos": 1,
+   "linhas": 119,
+   "verify_jwt": true,
+   "metodos": [
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [
+    "promo_colaboradores_publicos"
+   ],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "credentials.ts",
+    "request-id.ts",
+    "structured-logger.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 0
   },
   {
    "nome": "dropbox-list",
@@ -2613,6 +2645,40 @@
    "testes": 4
   },
   {
+   "nome": "notify-quote-client-response",
+   "entrada": "supabase/functions/notify-quote-client-response/index.ts",
+   "arquivos": 1,
+   "linhas": 118,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "quote_approval_tokens",
+    "quotes"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "receive-quote-sync"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "credentials.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
+  },
+  {
    "nome": "ownership-audit",
    "entrada": "supabase/functions/ownership-audit/index.ts",
    "arquivos": 1,
@@ -3094,7 +3160,7 @@
    "nome": "run-workflow",
    "entrada": "supabase/functions/run-workflow/index.ts",
    "arquivos": 1,
-   "linhas": 317,
+   "linhas": 315,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3110,7 +3176,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "ai-usage.ts",
-    "auth.ts",
+    "authorize.ts",
     "cors.ts",
     "credentials.ts",
     "json-parser.ts",
@@ -3124,13 +3190,13 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "secrets-manager",
    "entrada": "supabase/functions/secrets-manager/index.ts",
    "arquivos": 1,
-   "linhas": 433,
+   "linhas": 437,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3341,8 +3407,8 @@
   {
    "nome": "send-transactional-email",
    "entrada": "supabase/functions/send-transactional-email/index.ts",
-   "arquivos": 1,
-   "linhas": 175,
+   "arquivos": 2,
+   "linhas": 222,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3358,7 +3424,8 @@
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [
-    "api.resend.com"
+    "api.resend.com",
+    "app.promo.com"
    ],
    "usa_shared": [
     "auth.ts",
@@ -4069,6 +4136,7 @@
   }
  ],
  "chamadas_sem_pasta": [
+  "receive-quote-sync",
   "receive-quote-webhook"
  ]
 }

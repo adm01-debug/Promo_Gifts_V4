@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fc5ee960e0` · branch `main` · 2026-12-12 08:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1aed675df4` · branch `main` · 2026-12-12 12:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -27,6 +27,7 @@
 | `_bkp_pad_categoria_decidida_20261209140000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `_bkp_pad_tecnica_material_20261209180000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `_bkp_padvar_color_origem_20261209180000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
+| `_bkp_pdr_f4c_20261209210000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | migration |
 | `_bkp_ppv_cor_requeue_20261220` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `_bkp_product_data_archive_20261209120000` | Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar. | 8 colunas | migration |
 | `_bkp_products_padronizacao_id_20261209150000` | F2.3: produtos que receberam products.padronizacao_id no backfill da migration 20261209150000 (valor anterior: sempre NULL). Usada so pelo rollback. | 3 colunas | migration |
@@ -183,7 +184,7 @@
 | `freight_settings` | Parâmetros globais do cálculo de frete (linha única). Lidos pelo motor em src/lib/freight; alterados só por admin em /admin/frete. | 9 colunas | migration |
 | `frontend_telemetry` | ATENCAO: Auditoria 20260602 - user_id = NULL em 100% dos registros. Bug de instrumentacao no frontend. | 10 colunas | migration |
 | `future_stock_entries` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
-| `generated_mockups` | Resultados individuais de geração de mockup, com imagem, parâmetros de produto/área/técnica, custo, qualidade e estado de aprovação. | 20 colunas | migration |
+| `generated_mockups` | Resultados individuais de geração de mockup, com imagem, parâmetros de produto/área/técnica, custo, qualidade e estado de aprovação. | 21 colunas | migration |
 | `geo_allowed_countries` | Lista de países permitidos para regras de controle geográfico, identificados por código ISO e com estado ativo/inativo. | 6 colunas | migration |
 | `hardening_health_snapshots` | Snapshots do resultado de verificações de hardening, com pontuação, falhas e detalhes JSON para acompanhar a postura de segurança ao longo do tempo. | 7 colunas | migration |
 | `image_backfill_queue` | Fila de backfill de metadados (blurhash, hash, dims, file_size, reupload). 2026-06-17 — Claude. | 14 colunas | migration |
@@ -259,6 +260,7 @@
 | `mockup_prompt_configs` | Configurações versionadas de prompts de mockup por config_key, com modelo, técnica opcional e estado ativo. | 10 colunas | migration |
 | `mockup_prompt_history` | Histórico de alterações de prompts, preservando conteúdo anterior/novo, modelo, versão, autor e observações. | 10 colunas | migration |
 | `mockup_templates` | Modelos reutilizáveis de mockup por produto, com áreas, técnica padrão, cores e estado de publicação. | 14 colunas | migration |
+| `mockups` | _(sem COMMENT ON TABLE — significado não documentado)_ | 0 colunas | migration |
 | `navigation_analytics` | Eventos de navegação registrados para análise de uso, com usuário opcional, tipo do evento, payload JSON e timestamp. | 5 colunas | migration |
 | `ncm_codes` | Tabela de referência NCM (Nomenclatura Comum do Mercosul) - códigos fiscais válidos com descrição e hierarquia | 18 colunas | migration |
 | `notebook_features` | Catálogo de features e acessórios possíveis para cadernos; public.product_notebook_features associa as features confirmadas aos produtos. | 8 colunas | migration |
@@ -305,9 +307,7 @@
 | `prod_audit.product_features` | Projeção de auditoria de sinais textuais por produto. Armazena tokens, materiais, cores, flags de características e categorias atuais derivados do catálogo para análise/classificação; não substitui public.products nem suas tabelas relacionais canônicas. | 14 colunas | migration |
 | `prod_audit.test_results` | Resultados de testes de auditoria de produção. Cada linha representa um teste de um lote, com categoria, severidade, resultado, valores esperados/observados, detalhes e duração; serve como evidência de validação, não como dado operacional do catálogo. | 11 colunas | migration |
 | `product_ai_content` | [fix_version:satellite_ai_20260627] Satélite 1:1 de conteúdo gerado por AI.  Colunas: ai_title, ai_description, ai_summary, ai_version, ai_model, ai_generated_at.  Colunas extras para roadmap: key_benefits[], use_cases[], ai_keywords[].  Sincronizado por trg_sync_product_ai_content. | 13 colunas | migration |
-| `product_ai_history` | Histórico de todas as gerações AI por produto. Inclui: ai_title, ai_description, ai_summary, schema_json, tokens, tempo, provedor. | 18 colunas | migration |
-| `product_attributes` | Atributos estruturados por produto Gold — material, capacidade, BPA free, etc.  | 16 colunas | migration |
-| … +643 linhas — lista completa em `context.json` | | | |
+| … +647 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -387,6 +387,7 @@
 | status | valor `already_applied` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `quote_not_found` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `reprocessed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
+| status | valor `desligado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/dp-colaboradores-bridge/index.ts` |
 | status | valor `pass` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/full-op-diagnostics/index.ts`<br>`escreve:supabase/functions/full-op-diagnostics/index.ts` |
 | status | valor `unhealthy` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/health-check/index.ts`<br>`escreve:supabase/functions/health-check/index.ts` |
 | status | valor `duplicate_ignored` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/receive-crm-callback/index.ts` |
@@ -501,6 +502,7 @@
 | coluna | coluna `images` usada no código não existe no schema de `products` |  |
 | coluna | coluna `lead_time_days` usada no código não existe no schema de `products` |  |
 | coluna | coluna `locked_fields` usada no código não existe no schema de `products` |  |
+| coluna | coluna `min_quantity` usada no código não existe no schema de `products` |  |
 | coluna | coluna `name` usada no código não existe no schema de `products` |  |
 | coluna | coluna `ncm_code` usada no código não existe no schema de `products` |  |
 | coluna | coluna `nome` usada no código não existe no schema de `products` |  |
@@ -646,9 +648,7 @@
 | tabela | tabela `messages` usada no código não existe nas migrations/types do repo | `recovery/RealtimeMessagesExample.tsx` |
 | tabela | tabela `payments` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `pg_class` usada no código não existe nas migrations/types do repo | `tests/security/rls-validation.test.ts` |
-| tabela | tabela `pg_policies` usada no código não existe nas migrations/types do repo | `tests/security/rls-ach013-tautologia.test.ts` |
-| tabela | tabela `product_endomarketing` usada no código não existe nas migrations/types do repo | `src/components/admin/products/productMarketingData.ts` |
-| … +223 linhas — lista completa em `context.json` | | |
+| … +227 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
@@ -717,7 +717,7 @@
 - `quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 92/534 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000`, `_bkp_f4b_svm_mudancas_20261209200000` …
+- 94/535 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000`, `_bkp_f4b_svm_mudancas_20261209200000` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5947)",
-   "SQL (3952)",
-   "Markdown (1713)",
+   "TypeScript (5982)",
+   "SQL (3969)",
+   "Markdown (1714)",
    "JavaScript (476)",
    "JSON (164)",
    "YAML (121)",
@@ -3711,6 +3711,11 @@
    "linhas": 265
   },
   {
+   "arquivo": "docs/ARQUITETURA_ECOSSISTEMA_PROMO.md",
+   "titulo": "Arquitetura do ecossistema Promo Brindes",
+   "linhas": 97
+  },
+  {
    "arquivo": "docs/AUDITORIA-BACKEND-2026-05-25.md",
    "titulo": "Auditoria de Arquitetura Back-End — promo-gifts-v4",
    "linhas": 381
@@ -4905,6 +4910,10 @@
     "arquivos": 7
    },
    {
+    "host": "x.supabase.co",
+    "arquivos": 7
+   },
+   {
     "host": "ai.gateway.lovable.dev",
     "arquivos": 6
    },
@@ -4914,10 +4923,6 @@
    },
    {
     "host": "edge.local",
-    "arquivos": 6
-   },
-   {
-    "host": "x.supabase.co",
     "arquivos": 6
    },
    {
@@ -5045,6 +5050,10 @@
     "arquivos": 2
    },
    {
+    "host": "fake-project.supabase.co",
+    "arquivos": 2
+   },
+   {
     "host": "imagedelivery.net.evil.com",
     "arquivos": 2
    },
@@ -5066,6 +5075,10 @@
    },
    {
     "host": "pqpdolkaeqlyzpdpbizo.supabase.co",
+    "arquivos": 2
+   },
+   {
+    "host": "rapjswienfhkobhlamxb.supabase.co",
     "arquivos": 2
    },
    {
@@ -5141,6 +5154,10 @@
     "arquivos": 1
    },
    {
+    "host": "app.promo.com",
+    "arquivos": 1
+   },
+   {
     "host": "app.test",
     "arquivos": 1
    },
@@ -5194,6 +5211,10 @@
    },
    {
     "host": "cdn.net",
+    "arquivos": 1
+   },
+   {
+    "host": "cdn.outro.com",
     "arquivos": 1
    },
    {
@@ -5258,10 +5279,6 @@
    },
    {
     "host": "fake-crm.supabase.co",
-    "arquivos": 1
-   },
-   {
-    "host": "fake-project.supabase.co",
     "arquivos": 1
    },
    {
@@ -5708,7 +5725,7 @@
    },
    {
     "papel": "supervisor",
-    "ocorrencias": 25
+    "ocorrencias": 26
    },
    {
     "papel": "dialog",
@@ -6024,7 +6041,7 @@
    "src/components/layout/ProtectedRoute.tsx",
    "src/components/system/RootInteractivityGuard.tsx"
   ],
-  "rotas_protegidas": 46,
+  "rotas_protegidas": 55,
   "rotas_publicas": [
    "/",
    "/__test/alert-dialog",
@@ -6056,6 +6073,7 @@
    "/admin/performance",
    "/admin/performance-comercial",
    "/admin/permissoes",
+   "/admin/plano-compra-ruptura",
    "/admin/qa",
    "/admin/qa/sidebar",
    "/admin/rate-limit",
@@ -6112,6 +6130,7 @@
    "/orcamentos/lista",
    "/orcamentos/novo",
    "/orcamentos/templates",
+   "/pedidos/:id",
    "/privacidade",
    "/produto/:id",
    "/produtos",

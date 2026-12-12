@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3344,
+ "migrations": 3350,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -8230,11 +8230,11 @@
     "user_id->auth"
    ],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "ai_usage_events": {
    "colunas": {
@@ -20695,6 +20695,13 @@
      "default": null,
      "ref": null
     },
+    "asset_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "client_feedback": {
      "tipo": "text",
      "nn": false,
@@ -20779,6 +20786,13 @@
      "default": null,
      "ref": null
     },
+    "layout_asset_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "layout_url": {
      "tipo": "text",
      "nn": false,
@@ -20787,6 +20801,13 @@
      "ref": null
     },
     "location_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "logo_asset_path": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -27882,6 +27903,41 @@
    ],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "mockups": {
+   "colunas": {
+    "asset_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "layout_asset_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "logo_asset_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "mv_product_images_audit": {
    "colunas": {},
@@ -39948,7 +40004,7 @@
     "supplier_id->suppliers"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
-   "usada_no_front": 19,
+   "usada_no_front": 20,
    "usada_em_edges": [
     "categories-api",
     "cleanup-novelties",
@@ -42149,7 +42205,9 @@
    ],
    "criada_em": "20260522113314_lote_a_04_quote_approval_tokens.sql",
    "usada_no_front": 2,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "notify-quote-client-response"
+   ],
    "triggers": [
     "trg_generate_secure_approval_token",
     "trg_invalidate_used_approval_token",
@@ -42652,7 +42710,7 @@
     "technique_id->personalization_techniques"
    ],
    "criada_em": "20251214194907_a5a0f44d-0504-411d-842a-cb07597b6ed5.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -43041,7 +43099,7 @@
     "selected_packaging_id->products"
    ],
    "criada_em": "20250103080000_complete_schema.sql",
-   "usada_no_front": 18,
+   "usada_no_front": 19,
    "usada_em_edges": [
     "e2e-cleanup",
     "quote-sync",
@@ -44153,6 +44211,7 @@
     "expert-chat",
     "market-intelligence-insights",
     "mcp-server",
+    "notify-quote-client-response",
     "process-scheduled-reports",
     "quote-followup-reminders",
     "quote-sync",
@@ -49304,6 +49363,12 @@
     },
     {
      "nome": "avatars_select_authenticated",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "mockup_assets_owner_select",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -56322,6 +56387,11 @@
    "usada_em": 1
   },
   {
+   "nome": "extract_product_material",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_add_packaging_compatibility",
    "definida": true,
    "usada_em": 1
@@ -56598,6 +56668,11 @@
   },
   {
    "nome": "get_active_commemorative_dates",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "get_ai_generation_stats",
    "definida": true,
    "usada_em": 1
   },
@@ -56942,6 +57017,11 @@
    "usada_em": 1
   },
   {
+   "nome": "promo_colaboradores_publicos",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "record_app_vital",
    "definida": true,
    "usada_em": 1
@@ -57063,6 +57143,11 @@
   },
   {
    "nome": "soft_delete_quote",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "submit_quote_response",
    "definida": true,
    "usada_em": 1
   },

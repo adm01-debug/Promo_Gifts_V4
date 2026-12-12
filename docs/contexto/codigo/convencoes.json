@@ -3,28 +3,28 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (133)",
+   "src/pages (144)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1108)",
-   "src/pages (230)",
+   "src/components (1112)",
+   "src/pages (235)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (443)",
+   "src/hooks (450)",
    "recovery/src-legacy (196)",
    "src/components (89)"
   ],
   "servicos_logica": [
-   "src/lib (338)",
+   "src/lib (341)",
    "src/utils (35)",
-   "src/services (23)"
+   "src/services (24)"
   ],
   "testes": [
-   "tests/ (1123)",
-   "co-localizado (__tests__) (1064)",
+   "tests/ (1124)",
+   "co-localizado (__tests__) (1073)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -35,7 +35,7 @@
    "scripts/graphify (4)"
   ],
   "docs": [
-   "docs (151)",
+   "docs (152)",
    "(raiz) (14)",
    ".github (4)"
   ]
@@ -43,13 +43,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (96%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (50%)",
+  "servicos": "camelCase (49%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1457)"
+  ".tsx (1466)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(quotes): portal público de aprovação de orçamento (/aprovar/:token) (#4698)",
-   "feat(orcamento): aviso de validade da proposta na visualizacao (RN-05) (#4696)",
-   "feat(storage): recupera e finaliza bucket privado de avatares da PR #4493 (#4685)",
-   "test(esteira): bateria SQL que executa Bronze -> Prata -> Ouro em cópia do banco (#4680)",
-   "Calculadora de preço: quantidade fora da faixa do fornecedor vira 'Preço a confirmar' (DD-134) (#4679)"
+   "fix(revista): adota useInitialEditorStep e zera a regressão do ratchet (#5082)",
+   "feat(painéis): monta as verificações step-up e o preenchimento de atributos (#5080)",
+   "feat(orcamento): liga o pedido gerado no orçamento e o botão de conversão (#5079)",
+   "chore(tipos): tira 14 casts `as unknown as` e `as Tipo` nas bordas de RPC e jsonb (#5077)",
+   "feat(orcamento): liga \"Cancelar orcamento\" no menu de acoes da leitura (#5075)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
