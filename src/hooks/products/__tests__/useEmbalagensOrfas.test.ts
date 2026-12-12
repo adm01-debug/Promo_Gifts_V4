@@ -139,12 +139,19 @@ describe('useProductAccessories', () => {
     await waitFor(() => expect(result.current.data).toEqual([]));
   });
 
-  it('não consulta sem sessão nem sem produto', () => {
+  it('não consulta sem produto, mas consulta sem sessão (RPC pública)', () => {
+    // useProductAccessories.ts:11 decide que a RPC é pública: a página de produto
+    // é consultável sem login, diferente de useProductPackagingFlags (dado
+    // interno), que exige sessão. O único gate aqui é ter o produto.
     mocks.auth = { user: null, rolesLoaded: true };
     const { wrapper } = criarWrapper();
-    renderHook(() => useProductAccessories('p1'), { wrapper });
     renderHook(() => useProductAccessories(undefined), { wrapper });
     expect(mocks.rpc).not.toHaveBeenCalled();
+
+    renderHook(() => useProductAccessories('p1'), { wrapper });
+    expect(mocks.rpc).toHaveBeenCalledWith('fn_get_product_accessories', {
+      p_product_id: 'p1',
+    });
   });
 });
 
