@@ -330,6 +330,7 @@ export default function KitBuilderPage() {
             isAutoSaving={meta.isAutoSaving}
             lastSavedAt={meta.lastSavedAt}
             autoSaveError={meta.autoSaveError}
+            isConflictError={meta.isConflictError}
             onRetryAutoSave={() => {
               void actions.retryAutoSave();
             }}
