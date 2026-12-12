@@ -7,6 +7,7 @@ import { ImageQualityCard, VideoHealthCard } from '@/components/system/MediaHeal
 import { MedallionPipelineCard } from '@/components/system/MedallionPipelineCard';
 import { PipelineHealthHistoryCard } from '@/components/system/PipelineHealthHistoryCard';
 import { PipelineKnownIssuesCard } from '@/components/system/PipelineKnownIssuesCard';
+import { PublicContractCard } from '@/components/system/PublicContractCard';
 
 export function PipelineObservabilitySection() {
   return (
@@ -14,6 +15,7 @@ export function PipelineObservabilitySection() {
       <MedallionPipelineCard />
       <PipelineHealthHistoryCard />
       <PipelineKnownIssuesCard />
+      <PublicContractCard />
       <div className="grid gap-4 lg:grid-cols-2">
         <ImageQualityCard />
         <VideoHealthCard />
