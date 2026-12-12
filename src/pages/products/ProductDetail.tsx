@@ -118,7 +118,7 @@ export default function ProductDetail() {
         quantity: row.min_quantity && row.min_quantity > 1 ? row.min_quantity : 1,
       });
     },
-    [addToActiveCart],
+    [addToActiveCart, toast],
   );
 
   const { data, isLoading, isError } = useProduct(id || '');
@@ -388,7 +388,9 @@ export default function ProductDetail() {
         {carts.length > 0 && (
           <BundleSuggestionCard
             productId={product.id}
-            onAdd={(s) => void addSuggestedToCart(s)}
+            onAdd={(s) => {
+              addSuggestedToCart(s).catch(() => undefined);
+            }}
           />
         )}
 
