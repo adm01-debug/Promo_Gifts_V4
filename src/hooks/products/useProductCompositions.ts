@@ -132,7 +132,7 @@ export function useProductCompositions(
 
       // `product_id` e a chave da view e nunca vem nula; o filtro deixa isso
       // explicito em vez de forcar o tipo com um cast.
-      const rows: ProductCompositionRow[] = (rowsResponse.data ?? []).filter(
+      const rows = ((rowsResponse.data ?? []) as unknown as ProductCompositionRow[]).filter(
         (r) => typeof r.product_id === 'string' && r.product_id.length > 0,
       );
 

@@ -152,11 +152,11 @@ export function useDimensionQuality(): UseDimensionQualityResult {
       if (lista.error) throw new Error(lista.error.message);
       if (divergencias.error) throw new Error(divergencias.error.message);
 
-      const linhas: DimensionAuditRow[] = (lista.data ?? []).filter(
+      const linhas = ((lista.data ?? []) as unknown as DimensionAuditRow[]).filter(
         (r) => typeof r.product_id === 'string' && r.product_id.length > 0,
       );
       const total = lista.count ?? linhas.length;
-      const divergenciasReais: DimensionDivergenceRow[] = (divergencias.data ?? []).filter(
+      const divergenciasReais = ((divergencias.data ?? []) as unknown as DimensionDivergenceRow[]).filter(
         (d) => typeof d.id === 'string' && d.id.length > 0,
       );
 

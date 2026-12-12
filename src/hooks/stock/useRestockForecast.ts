@@ -93,7 +93,7 @@ export function useRestockForecast(
 
       // `variant_id` e a chave da view e nunca vem nula; o filtro deixa isso
       // explicito em vez de forcar o tipo com um cast.
-      const rows: RestockForecastRow[] = (rowsResponse.data ?? []).filter(
+      const rows = ((rowsResponse.data ?? []) as unknown as RestockForecastRow[]).filter(
         (r) => typeof r.variant_id === 'string' && r.variant_id.length > 0,
       );
 
