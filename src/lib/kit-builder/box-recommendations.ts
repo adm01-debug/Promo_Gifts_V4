@@ -94,15 +94,38 @@ const STATUS_RANK: Record<BoxRecommendationStatus, number> = {
 
 /**
  * Order recommendations deterministically: verified fits first, then
- * incomplete data, and finally incompatible options. Within a status, prefer
- * a balanced usable-volume occupancy and then the lower sale price.
+ * incomplete data, and finally incompatible options. Within a status:
+ *
+ * 1. a box whose useful load covers the composition wins over one that does not
+ *    (an over-ceiling box is a recommendation the seller cannot ship);
+ * 2. prefer a balanced usable-volume occupancy;
+ * 3. then the lower sale price, and finally the name for a stable order.
+ *
+ * Weight is a tie-breaker only: a box without a registered ceiling is not
+ * demoted, so missing data never pretends to be a negative fact.
+ *
+ * Stock is NOT part of the ranking because `KitBox` carries no stock field. The
+ * catalogue stock check happens later, in `useKitStockValidation`, at the moment
+ * the seller confirms the kit.
  */
 export function rankBoxesForItems(boxes: KitBox[], items: KitItem[]): BoxRecommendation[] {
+  const itemsWeightGrams = items.reduce(
+    (total, item) => total + (item.weight ?? 0) * (item.quantity ?? 1),
+    0,
+  );
+
+  const weightRank = (box: KitBox): number => {
+    if (!Number.isFinite(box.maxWeight) || (box.maxWeight ?? 0) <= 0) return 1;
+    return itemsWeightGrams <= box.maxWeight! ? 0 : 2;
+  };
+
   return boxes
     .map((box) => evaluateBoxForItems(box, items))
     .sort((left, right) => {
       const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status];
       if (statusDifference !== 0) return statusDifference;
+      const weightDifference = weightRank(left.box) - weightRank(right.box);
+      if (weightDifference !== 0) return weightDifference;
       const occupancyDifference =
         Math.abs(left.usagePercent - 70) - Math.abs(right.usagePercent - 70);
       if (occupancyDifference !== 0) return occupancyDifference;

@@ -132,11 +132,22 @@ export function OffscreenLayoutCapture({
           return;
         }
 
-        const { data: urlData } = supabase.storage.from('mockup-assets').getPublicUrl(storagePath);
+        // P0 #5: bucket mockup-assets privado — getPublicUrl() não seria fetchable.
+        // A exibição posterior sempre re-assina a partir do caminho.
+        const { data: urlData, error: signError } = await supabase.storage
+          .from('mockup-assets')
+          .createSignedUrl(storagePath, 7 * 24 * 60 * 60);
+
+        if (signError || !urlData?.signedUrl) {
+          logger.error('Layout auto-capture sign url error:', signError);
+          if (mountedRef.current)
+            onFailed?.(currentRecordId, `sign: ${signError?.message ?? 'unknown'}`);
+          return;
+        }
 
         // Update DB record
         const { error: updateError } = await untypedFrom('generated_mockups')
-          .update({ layout_url: urlData.publicUrl })
+          .update({ layout_url: urlData.signedUrl })
           .eq('id', currentRecordId);
 
         if (updateError) {

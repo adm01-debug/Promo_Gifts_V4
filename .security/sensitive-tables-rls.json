@@ -1,7 +1,7 @@
 {
-  "$comment": "Tabelas com dado pessoal, financeiro ou de contato que NAO podem ser acessadas por `anon` fora do declarado. Cada entrada corresponde a um teste P0 que antes vivia como it.skip sem corpo em tests/p0/rls-data-integrity.test.ts. O gate scripts/check-sensitive-tables-rls.mjs reduz as migrations ao estado final (CREATE/ALTER/DROP POLICY na ordem de aplicacao) e exige, por tabela: RLS habilitado, nenhuma policy de escrita alcancavel por anon e nenhuma policy de SELECT final alcancavel por anon, salvo as declaradas aqui com motivo. Declaracao que nao corresponde a nenhuma policy final tambem falha (allowlist morta nao passa).",
+  "$comment": "Tabelas com dado pessoal, financeiro ou de contato que NAO podem ser acessadas por `anon` fora do declarado. Cada entrada corresponde a um teste P0 que antes vivia como it.skip sem corpo em tests/p0/rls-data-integrity.test.ts. O gate scripts/check-sensitive-tables-rls.mjs le como fonte canonica pg_policies + pg_class.relrowsecurity do banco canonico (Management API) e reduz as migrations ao estado final (CREATE/ALTER/DROP POLICY na ordem de aplicacao) como fonte de fallback sem credencial e como checagem secundaria de divergencia repo x banco e exige, por tabela: RLS habilitado, nenhuma policy de escrita alcancavel por anon e nenhuma policy de SELECT final alcancavel por anon, salvo as declaradas aqui com motivo. Declaracao que nao corresponde a nenhuma policy final tambem falha (allowlist morta nao passa).",
   "schema": 1,
-  "measured_at": "2026-11-28",
+  "measured_at": "2026-12-08",
   "sensitiveTables": [
     {
       "table": "orders",
@@ -12,12 +12,6 @@
     {
       "table": "companies",
       "reason": "CRM com CNPJ e dados de contato de empresa. Origem do teste P0 'companies: RLS bloqueia CNPJ/contatos sem auth' (tests/p0/rls-data-integrity.test.ts:106, era it.skip).",
-      "anon_token_select_policies": [],
-      "anon_write_policies": []
-    },
-    {
-      "table": "company_contacts",
-      "reason": "Contatos nominais do CRM (nome, e-mail, telefone). Mesma familia de companies; o teste P0 de companies cobre os dois porque o contato herda o vinculo da empresa.",
       "anon_token_select_policies": [],
       "anon_write_policies": []
     },
@@ -43,6 +37,12 @@
       "reason": "Fonte da checagem de privilegio. Policy frouxa aqui = escalada de privilegio (tests/p0/rls-data-integrity.test.ts:44).",
       "anon_token_select_policies": [],
       "anon_write_policies": []
+    }
+  ],
+  "removed_2026_12_08": [
+    {
+      "table": "company_contacts",
+      "why": "Tabela fantasma: existe nas migrations (20260108014732 cria) mas NAO existe em public no banco canonico — 20261129000600 ja a trata como fantasma. Com fonte viva o gate reprovava por tabela ausente. O CRM real de contatos nominal e public.enriched_contacts (RLS ligado, policy li_deny_anon ALL USING false), fora do escopo destes 2 testes P0."
     }
   ]
 }

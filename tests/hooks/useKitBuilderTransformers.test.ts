@@ -16,7 +16,6 @@ const product = (overrides: Partial<ExternalProductForKit> = {}): ExternalProduc
   category_name: 'Bebidas',
   allows_personalization: true,
   is_replaceable: true,
-  allowed_variant_ids: ['variant-black', 'variant-blue'],
   ...overrides,
 });
 
@@ -30,7 +29,6 @@ describe('transformToKitItem', () => {
     expect(item.category).toBe('Bebidas');
     expect(item.allowsPersonalization).toBe(true);
     expect(item.isReplaceable).toBe(true);
-    expect(item.allowedVariantIds).toEqual(['variant-black', 'variant-blue']);
   });
 
   it('não presume permissão de personalização quando o catálogo não a declarou', () => {

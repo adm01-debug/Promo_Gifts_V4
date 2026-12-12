@@ -29,18 +29,37 @@ import {
   useWizardPersistence,
   loadSession,
   clearSession,
+  getSessionSavedAt,
 } from '@/hooks/simulator/useWizardPersistence';
+import { showInfoToast } from '@/utils/undoToast';
 import { useUndoableReducer } from '@/hooks/simulator/useUndoRedo';
 import { logger } from '@/lib/logger';
 import { wizardReducer, initialState } from '@/hooks/simulator/wizardReducer';
 
 export function useSimulatorWizard() {
   const savedSession = useRef(loadSession());
+  const restoredAt = useRef<number | null>(savedSession.current ? getSessionSavedAt() : null);
   const { state, dispatch, undo, redo, canUndo, canRedo } = useUndoableReducer(
     wizardReducer,
     initialState,
     (init) => (savedSession.current ? { ...init, ...savedSession.current } : init),
   );
+
+  // A sessão era retomada em silêncio: quem voltava horas depois podia simular
+  // preço em cima de produto e quantidade de outro cliente sem perceber.
+  useEffect(() => {
+    if (!restoredAt.current) return;
+    const when = restoredAt.current;
+    restoredAt.current = null;
+    const minutes = Math.max(1, Math.round((Date.now() - when) / 60000));
+    const label =
+      minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 60)} h`;
+    showInfoToast({
+      title: 'Retomamos sua simulação',
+      description: `Continuamos de onde você parou há ${label}.`,
+      duration: 8000,
+    });
+  }, []);
 
   // Query: áreas + técnicas (v6)
   const { data: locationsData, isLoading: locationsLoading } = useQuery({

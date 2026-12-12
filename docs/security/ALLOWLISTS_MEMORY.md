@@ -4,7 +4,7 @@
 > Este arquivo é referenciado pelo gate `check-allowlist-memory-crosscheck` (CI).
 > Toda entrada em allowlist DEVE ter contrapartida documentada aqui — caso contrário, o gate falha.
 
-Última atualização: 2026-09-09
+Última atualização: 2026-12-09
 
 ---
 
@@ -173,9 +173,12 @@ exige atualizar este inventário no mesmo PR.
 - `public.respond_discount_approval_transactional(_request_id uuid, _approved boolean, _admin_notes text)` — Baseline canônica 2026-08-29: grant EXECUTE preexistente confirmado via pg_catalog; requer revisão funcional individual e novos grants continuam bloqueados.
 - `public.restore_collection_item_from_trash(_item_id uuid)` — Baseline canônica 2026-08-29: grant EXECUTE preexistente confirmado via pg_catalog; requer revisão funcional individual e novos grants continuam bloqueados.
 - `public.restore_seller_cart(_snapshot jsonb)` — Restauração do próprio carrinho (auth.uid())
-- `public.start_step_up_challenge(_action text, _target_ref text)` — Baseline canônica 2026-08-29: grant EXECUTE preexistente confirmado via pg_catalog; requer revisão funcional individual e novos grants continuam bloqueados.
 - `public.user_is_org_member(org_id uuid)` — Baseline canônica 2026-08-29: grant EXECUTE preexistente confirmado via pg_catalog; requer revisão funcional individual e novos grants continuam bloqueados.
-- `public.verify_step_up_password(_challenge_id uuid, _password_attempt text)` — Baseline canônica 2026-08-29: grant EXECUTE preexistente confirmado via pg_catalog; requer revisão funcional individual e novos grants continuam bloqueados.
+- `public.consume_step_up_token(_token text, _expected_action step_up_action, _expected_target text)` — 2026-12-09 (migration 20261209000001): step-up SECURITY DEFINER; auth.uid() obrigatório, re-checa is_dev e só consome token do próprio usuário.
+- `public.request_step_up_challenge(_action step_up_action, _target_ref text, _ip inet, _user_agent text)` — 2026-12-09 (migration 20261209000001): step-up SECURITY DEFINER; exige sessão e papel dev, rate limit 5/h, desafio sempre do próprio auth.uid().
+- `public.revoke_user_step_up(_user_id uuid)` — 2026-12-09 (migration 20261209000001): step-up SECURITY DEFINER; guarda is_supervisor_or_above(auth.uid()) no início.
+- `public.step_up_token_revoke(_token_id uuid)` — 2026-12-09 (migration 20261209000001): step-up SECURITY DEFINER; só revoga token com user_id=auth.uid().
+- `public.verify_step_up_otp(_challenge_id uuid, _otp text)` — 2026-12-09 (migration 20261209000001): step-up SECURITY DEFINER; desafio filtrado por auth.uid(), exige senha verificada e OTP em hash.
 - `public.admin_active_sessions()` — E099 (2026-10-21): função admin para listar sessões ativas; SECURITY DEFINER para acesso a dados de autenticação via service_role; restrita a perfis admin por verificação interna.
 - `public.admin_revoke_user_sessions(_user_id uuid)` — E099 (2026-10-21): função admin para revogar sessões de usuário; SECURITY DEFINER para manipular auth.sessions via service_role; parâmetro uuid previne injection; restrita a admins.
 - `public.fn_backfill_queue_reap_stuck(p_stuck_minutes integer, p_max_attempts integer)` — E099 (2026-10-21): rotina de manutenção de fila (cron); SECURITY DEFINER para atualizar backfill_queue independente de RLS. GAP PENDENTE: qualquer `authenticated` pode chamar com parâmetros agressivos; migration de REVOKE pending (REGRA E056).
@@ -184,6 +187,27 @@ exige atualizar este inventário no mesmo PR.
 - `public.record_dev_route_telemetry(_event_type text, _blocked_path text, _user_role text, _duration_ms integer)` — E099 (2026-10-21): telemetria de rota de desenvolvimento; SECURITY DEFINER para gravar métricas sem RLS; chamado por middleware, não por usuário final direto.
 - `public.cleanup_expired_auth_sessions()` — E056 (2026-10-30): rotina de manutenção (cron) — SECURITY DEFINER necessário para deletar sessões expiradas em auth.sessions sem RLS; executado por cron/service_role sem parâmetros do chamador; sem exposição de PII a `authenticated`.
 - `public.perf002_drop_unused_snapshot_indexes()` — E056 (2026-10-30): rotina de manutenção de performance (série perf) — SECURITY DEFINER necessário para dropar índices em tabelas de snapshot sem RLS; executado por cron/service_role, sem parâmetros do chamador.
+- `public.fn_admin_ai_quota_summary(_search text, _limit integer)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_admin_anon_access_audit()` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_admin_classification_apply(_dry_run boolean, _min_matches integer)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_admin_classification_suggestions(_search text, _somente_gaps boolean, _min_matches integer, _limit integer)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_admin_classification_summary()` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_admin_link_crm_seller(_crm_seller_id bigint, _auth_user_id uuid, _email text)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_admin_list_crm_seller_links(_search text, _limit integer)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_admin_unlink_crm_seller(_auth_user_id uuid)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_dev_ops_infra_telemetry(_days integer, _top integer)` — E099 (2026-11-29): telemetria de infraestrutura para Dev Ops; SECURITY DEFINER para agregar logs/metricas sem SELECT direto.
+- `public.fn_ema_coverage_stats()` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_ema_kpi_by_level(p_preferred_only boolean)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)` — E099 (2026-11-29): valida no servidor o preco de cotacao de kit montado pelo cliente; SECURITY DEFINER para ler public.products (preço já público).
+- `public.fn_products_by_technique(p_tecnicas text[])` — 2026-12-09 (gate 0029 vermelho na main): RPC de vitrine usada pelo filtro por tecnica (FilterPanel/useProductsByTechnique) para devolver os produtos ativos de uma lista de tecnicas em uma consulta.
+- `public.fn_quote_assert_server_price(_items jsonb)` — E099/P0 #61 (2026-12-02): valida no servidor o unit_price dos itens de orcamento normal (nao-kit) contra products.sale_price.
+- `public.fn_quote_assert_personalization_price(_items jsonb)` — 2026-12-09 (gate 0029 vermelho na main): valida no servidor o preco de personalizacao dos itens de orcamento contra spot_precos_gravacao/catalogo antes de gravar, espelhando fn_quote_assert_server_price.
+- `public.fn_revoke_sessions_on_deactivate(_user_id uuid)` — P1 (2026-12-02): encerra as sessões de um usuário JÁ desativado no fluxo de desativação.
+- `public.fn_ruptura_forecast_7_15_30()` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_supplier_risk_breakdown(p_preferred_only boolean)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_variant_sparkline(p_variant_id uuid, p_days integer)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
+- `public.fn_variant_stock_freshness(p_variant_ids uuid[])` — 2026-12-05: SECURITY DEFINER necessaria para o badge de frescor de estoque (P0 #44) ler o bronze de fornecedor (supplier_products_raw) e o catalogo de variantes numa unica ida ao banco, sem expor linhas brutas ao cliente.
+- `public.fn_whatif_scenario(p_delta_units_per_sku numeric, p_nivel_filter text, p_supplier_id uuid)` — E099 (2026-11-29): RPC analitica/admin; SECURITY DEFINER necessario para ler as views de analytics sem conceder SELECT direto a authenticated.
 
 ### Allowlist `secdef-anon` — snapshot literal do `pg_catalog`
 

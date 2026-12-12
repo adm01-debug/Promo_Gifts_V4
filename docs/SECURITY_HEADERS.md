@@ -53,13 +53,14 @@ em mesmo-origem:
 Defesa principal contra XSS:
 
 - `default-src 'self'`: por padrão, só carrega de promogifts.com.br
-- `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.gpteng.co https://vercel.live https://*.vercel.app`
+- `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://*.vercel.app`
   - `unsafe-inline` + `unsafe-eval` são necessários por React + Vite dev/prod
-  - Whitelist: gpteng (Lovable dev tools), Vercel preview
+  - Whitelist: Vercel preview. `cdn.gpteng.co` (editor Lovable) foi removido — o app publicado nao usa
 - `connect-src` whitelist:
   - `*.supabase.co wss://*.supabase.co` (DB)
   - `*.ingest.sentry.io *.glitchtip.io` (error monitoring)
   - `*.elevenlabs.io wss://*.elevenlabs.io` (voice features)
+  - `viacep.com.br` (autofill de CEP em `src/utils/viacep.ts`)
   - `api.cnpja.com` (CNPJ lookup)
   - `*.bitrix24.com.br *.bitrix24.com` (CRM integration)
 - `frame-ancestors 'none'`: ninguém pode embed esse site

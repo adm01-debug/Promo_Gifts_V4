@@ -71,10 +71,13 @@ function summarize(alerts: ImagelessAlert[]): ImagelessSummary {
 async function fetchSupplierNames(ids: string[]): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   if (ids.length === 0) return map;
-  const { data, error } = await supabase.from('suppliers').select('id, name').in('id', ids);
+  const { data, error } = await supabase
+    .from('v_suppliers_public')
+    .select('id, name')
+    .in('id', ids);
   if (error) throw error;
   for (const row of data ?? []) {
-    if (row.name) map.set(row.id, row.name);
+    if (row.id && row.name) map.set(row.id, row.name);
   }
   return map;
 }
@@ -106,7 +109,7 @@ export function useImagelessProducts() {
           id: r.id,
           productId: r.product_id,
           supplierId: r.supplier_id,
-          supplierName: r.supplier_id ? names.get(r.supplier_id) ?? null : null,
+          supplierName: r.supplier_id ? (names.get(r.supplier_id) ?? null) : null,
           skuPromo: r.sku_promo,
           productName: r.product_name,
           detectedAt: r.detected_at,

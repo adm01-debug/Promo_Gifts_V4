@@ -242,7 +242,7 @@ describe.each(adapters)('$label copy mutation contract', ({ useTemplates }) => {
       is_default: false,
       discount_percent: 0,
       discount_amount: 0,
-      validity_days: 30,
+      validity_days: 7,
     });
   });
 

@@ -17,25 +17,11 @@ import {
 } from '@/hooks/quotes/quoteHelpers';
 import { sanitizeMessage } from '@/lib/security/sanitize-message';
 import { QUOTE_STATUS_CONFIG, isValidQuoteTransition } from '@/lib/quote-status-config';
-import { quoteStatusSchema, type QuoteStatus } from '@/types/quote';
-import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+import { type QuoteStatus } from '@/types/quote';
 import { logInvalidStatusTransition } from '@/lib/telemetry/quoteStatusTelemetry';
+import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
+import { sanitizeQuoteStatus } from './quoteService.status';
 
-const quoteStatusLogger = createClientLogger('quotes_service');
-
-/**
- * Sanitiza o `status` vindo do banco: se for um valor desconhecido pelo FE,
- * loga warn estruturado e faz fallback p/ 'pending' — nunca derruba a UI.
- */
-function sanitizeQuoteStatus(row: { id?: string; status?: unknown }): QuoteStatus {
-  const parsed = quoteStatusSchema.safeParse(row.status);
-  if (parsed.success) return parsed.data;
-  quoteStatusLogger.warn('quote_status_unknown', {
-    quote_id: row.id ?? null,
-    status: String(row.status),
-  });
-  return 'pending';
-}
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
 
 import { logger } from '@/lib/logger';
@@ -74,7 +60,7 @@ export const quoteService = {
         // rls-allow: lookup por id; RLS (can_access_quote) valida ownership
         .from('quotes')
         .select(
-          'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,version,negotiation_markup_percent,real_subtotal,real_discount_percent,discount_approval_status,discount_approved_at,freight_plan,freight_mix_mode,show_freight_plan_to_client',
+          'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,version,negotiation_markup_percent,real_subtotal,real_discount_percent,discount_approval_status,discount_approved_at,freight_plan,freight_mix_mode,show_freight_plan_to_client,estimated_delivery_days,approved_at',
         )
         .eq('id', quoteId)
         .single(),
@@ -120,7 +106,7 @@ export const quoteService = {
       try {
         const { data: prodCats } = await supabase
           .from('products')
-          .select('id, category_id, category_name')
+          .select('id, category_id, category_name, cost_price')
           .in('id', productIds);
         if (prodCats) {
           const catById = new Map(
@@ -129,6 +115,7 @@ export const quoteService = {
               {
                 cid: (p as { category_id?: string | null }).category_id ?? null,
                 cname: (p as { category_name?: string | null }).category_name ?? null,
+                cost: Number((p as { cost_price?: number | null }).cost_price) || 0,
               },
             ]),
           );
@@ -139,6 +126,8 @@ export const quoteService = {
               it.product_category_id = c.cid;
               it.product_category_name = c.cname;
             }
+            // Custo do produto também é runtime-only: vem do catálogo, não de quote_items.
+            if (c && c.cost > 0) it.product_cost = c.cost;
           }
         }
       } catch (err) {
@@ -457,7 +446,15 @@ export const quoteService = {
     }
 
     // rls-allow: UPDATE de status por id; RLS (can_access_quote) valida ownership
-    const { error } = await supabase.from('quotes').update({ status }).eq('id', quoteId);
+    // CAS: o UPDATE só vale se o status ainda for o lido acima. Duas transições
+    // válidas concorrentes (gerente aprova, vendedor cancela) perderiam uma das
+    // escritas — 0 linhas afetadas significa conflito, não sucesso.
+    const { data: written, error } = await supabase
+      .from('quotes') // rls-allow: UPDATE de status por id; can_access_quote valida ownership
+      .update({ status })
+      .eq('id', quoteId)
+      .eq('status', fromStatus)
+      .select('id');
     if (error) {
       // Defesa-em-profundidade: se o banco rejeitar o status via CHECK
       // `valid_quote_status` (SQLSTATE 23514), emite telemetria e devolve erro
@@ -485,6 +482,23 @@ export const quoteService = {
         );
       }
       throw error;
+    }
+
+    if (!written || written.length === 0) {
+      logInvalidStatusTransition({
+        quoteId,
+        from: fromStatus,
+        to: toStatus,
+        reason: 'concurrent_change',
+        source: 'db',
+      });
+      throw new QuoteStatusTransitionError({
+        quoteId,
+        fromStatus,
+        toStatus,
+        reason: 'conflict',
+        source: 'service',
+      });
     }
 
     // FIX-E01: fire transactional email for status changes that the client cares about.
