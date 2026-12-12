@@ -70,6 +70,7 @@ import {
   RupturePurchasePlanPage,
   AdminNovidadesPipelinePage,
   AdminSaudeFiscalPage,
+  AdminPromessasFornecedorPage,
 } from './lazy-pages';
 
 /**
