@@ -14,10 +14,17 @@ import { describe, expect, it } from 'vitest';
 const ler = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8');
 
 describe('catalogo abre o seletor de lista', () => {
-  it('useCatalogState delega ao picker em vez de salvar na lista padrao', () => {
+  it('o catalogo delega ao picker em vez de salvar na lista padrao', () => {
+    // A logica saiu de useCatalogState para useCatalogFavoriteHandlers (extracao,
+    // nao remocao): useCatalogState compoe o hook e reexporta favoritePicker,
+    // handleFavoriteProduct e handleFavoriteAdd.
+    const handlers = ler('src/hooks/products/useCatalogFavoriteHandlers.ts');
+    expect(handlers).toContain("result.reason === 'picker-needed'");
+    expect(handlers).toContain('favoritePicker.open(product)');
+
     const src = ler('src/hooks/products/useCatalogState.ts');
-    expect(src).toContain("result.reason === 'picker-needed'");
-    expect(src).toContain('favoritePicker.open(product)');
+    expect(src).toContain('useCatalogFavoriteHandlers(favQuickAdd)');
+    expect(src).toContain('favoritePicker');
     expect(src).not.toContain('Use Shift+clique para confirmar a lista padrao sem confirmacao');
   });
 
