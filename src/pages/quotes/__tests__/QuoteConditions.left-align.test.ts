@@ -8,14 +8,24 @@ import { resolve } from 'node:path';
  * à esquerda via `[&>span]:flex-1 [&>span]:text-left` e mantêm data-testid
  * estáveis e únicos.
  */
-const SOURCE = readFileSync(
-  resolve(__dirname, '../QuoteBuilderPage.tsx'),
+const SOURCE = readFileSync(resolve(__dirname, '../QuoteBuilderPage.tsx'), 'utf8');
+
+/**
+ * O campo "Validade | Proposta" foi extraído da página para
+ * `QuoteValidityDaysField`; o contrato acompanha o arquivo que hoje tem o
+ * markup. Forma e Prazo seguem inline na página.
+ */
+const VALIDITY_SOURCE = readFileSync(
+  resolve(__dirname, '../../../components/quotes/QuoteValidityDaysField.tsx'),
   'utf8',
 );
 
 describe('QuoteBuilder — Condições · alinhamento à esquerda', () => {
   it('SelectTrigger de Validade | Proposta tem text-left no SelectValue', () => {
-    const match = /Validade \| Proposta[\s\S]{0,1200}?<SelectTrigger[^>]*className=(?:"([^"]+)"|\{[^}]*"([^"]+)"[^}]*\})/.exec(SOURCE);
+    const match =
+      /Validade \| Proposta[\s\S]{0,1200}?<SelectTrigger[^>]*className=(?:"([^"]+)"|\{[^}]*"([^"]+)"[^}]*\})/.exec(
+        VALIDITY_SOURCE,
+      );
     expect(match, 'SelectTrigger de Validade não encontrado').toBeTruthy();
     const cls = (match?.[1] ?? match?.[2] ?? '') as string;
     expect(cls).toMatch(/\[&>span\]:flex-1/);
@@ -23,14 +33,20 @@ describe('QuoteBuilder — Condições · alinhamento à esquerda', () => {
   });
 
   it('SelectTrigger de Forma | Pagamento tem text-left no SelectValue', () => {
-    const match = /Forma \| Pagamento[\s\S]{0,1600}?data-testid="payment-method-select"[\s\S]{0,400}?className=\{cn\(\s*'([^']+)'/.exec(SOURCE);
+    const match =
+      /Forma \| Pagamento[\s\S]{0,1600}?data-testid="payment-method-select"[\s\S]{0,400}?className=\{cn\(\s*'([^']+)'/.exec(
+        SOURCE,
+      );
     expect(match, 'SelectTrigger de Forma não encontrado').toBeTruthy();
     expect(match![1]).toMatch(/\[&>span\]:flex-1/);
     expect(match![1]).toMatch(/\[&>span\]:text-left/);
   });
 
   it('SelectTrigger de Prazo | Pagamento tem text-left no SelectValue', () => {
-    const match = /Prazo \| Pagamento[\s\S]{0,1600}?data-testid="payment-terms-select"[\s\S]{0,400}?className=\{cn\(\s*'([^']+)'/.exec(SOURCE);
+    const match =
+      /Prazo \| Pagamento[\s\S]{0,1600}?data-testid="payment-terms-select"[\s\S]{0,400}?className=\{cn\(\s*'([^']+)'/.exec(
+        SOURCE,
+      );
     expect(match, 'SelectTrigger de Prazo não encontrado').toBeTruthy();
     expect(match![1]).toMatch(/\[&>span\]:flex-1/);
     expect(match![1]).toMatch(/\[&>span\]:text-left/);
@@ -50,7 +66,7 @@ describe('QuoteBuilder — Condições · alinhamento à esquerda', () => {
   });
 
   it('labels "Validade | Proposta", "Forma | Pagamento" e "Prazo | Pagamento" não estão duplicados', () => {
-    expect(SOURCE.split('Validade | Proposta').length - 1).toBeLessThanOrEqual(2);
+    expect(VALIDITY_SOURCE.split('Validade | Proposta').length - 1).toBeLessThanOrEqual(2);
     expect(SOURCE.split('Forma | Pagamento').length - 1).toBeLessThanOrEqual(2);
     expect(SOURCE.split('Prazo | Pagamento').length - 1).toBeLessThanOrEqual(2);
   });
