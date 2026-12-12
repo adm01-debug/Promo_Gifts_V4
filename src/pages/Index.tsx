@@ -9,6 +9,7 @@ import { CatalogHeader } from '@/components/catalog/CatalogHeader';
 import { CatalogToolbar } from '@/components/catalog/CatalogToolbar';
 import { CatalogActiveFilters } from '@/components/catalog/CatalogActiveFilters';
 import { CatalogContent } from '@/components/catalog/CatalogContent';
+import { HomeHighlights } from '@/components/home/HomeHighlights';
 import { useCatalogState } from '@/hooks/products/useCatalogState';
 import { useVoiceFilterApply } from '@/hooks/products/useVoiceFilterApply';
 import type { FilterState } from '@/components/filters/FilterPanel';
@@ -107,6 +108,13 @@ export default function Index() {
           onClearHistory={catalog.clearHistory}
           onSelect={handleHeaderSelect}
         />
+
+        {/* Faixa de Destaques — só no catálogo limpo (sem busca nem filtro),
+            para não empurrar os resultados para baixo quando o usuário está
+            procurando algo específico. Fonte: vw_novelties_home_highlights. */}
+        {!catalog.hasActiveCatalogConstraints && catalog.searchQuery.trim() === '' && (
+          <HomeHighlights />
+        )}
 
         {/* Toolbar: Filters + Sort + Stats + Layout — sticky abaixo do Header global.
             Usa --header-h + --breadcrumb-h (definidos por Header/MainLayout) para

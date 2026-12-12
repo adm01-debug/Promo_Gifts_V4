@@ -1,3 +1,23 @@
+-- ============================================================================
+-- QUARENTENA (2026-12-07) — NAO APLICAR. NUNCA ESTEVE EM PRODUCAO.
+--
+-- Duplicata funcional de 20261130015420_fn_quotes_enforce_transition_matrix,
+-- que e a implementacao VALIDADA e APLICADA: `supabase_migrations.
+-- schema_migrations` tem a versao 20261130015420 e a funcao
+-- fn_quotes_enforce_immutability em producao ja contem a matriz completa
+-- (draft, pending_approval, pending, sent, viewed, rejected, expired,
+-- approved, converted, cancelled).
+--
+-- Esta migration cria uma SEGUNDA implementacao do mesmo P0 #60
+-- (fn_quotes_assert_status_transition + trg_quotes_assert_status_transition).
+-- Aplicar as duas deixaria dois triggers validando a mesma matriz em
+-- public.quotes — custo duplo por UPDATE e dois lugares para divergir.
+--
+-- Conteudo preservado integralmente (nada foi apagado). Se o dono preferir
+-- esta implementacao a de 20261130015420, a troca precisa remover o trigger
+-- daquela na mesma migration.
+-- ============================================================================
+
 -- Migration: 20261203190000_quotes_status_transitions_guard
 -- Rollback: supabase/rollbacks/20261203190000_rollback.sql
 --

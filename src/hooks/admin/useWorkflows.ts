@@ -9,6 +9,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import {
   addStepToDraft,
@@ -45,14 +46,16 @@ export interface WorkflowRun {
   finished_at: string | null;
 }
 
-interface WorkflowRow {
+// Espelha exatamente o que a query .select() devolve. status e steps sao
+// estreitados em normalizeRow, nao aqui.
+type WorkflowRow = {
   id: string;
   name: string;
   description: string;
-  status: WorkflowDefinition['status'];
-  steps: unknown;
+  status: string;
+  steps: Json;
   updated_at: string;
-}
+};
 
 const WORKFLOWS_KEY = ['ai-workflows'] as const;
 
@@ -61,7 +64,7 @@ function normalizeRow(row: WorkflowRow): WorkflowDefinition {
     id: row.id,
     name: row.name,
     description: row.description,
-    status: row.status,
+    status: row.status as WorkflowDefinition['status'],
     steps: Array.isArray(row.steps) ? (row.steps as unknown as WorkflowStep[]) : [],
     updatedAt: row.updated_at,
   };

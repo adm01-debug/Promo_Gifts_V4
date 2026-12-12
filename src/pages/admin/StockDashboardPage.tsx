@@ -25,6 +25,11 @@ const StockVelocityPanel = lazyWithRetry(() =>
     default: m.StockVelocityPanel,
   })),
 );
+const RestockForecastPanel = lazyWithRetry(() =>
+  import('@/components/inventory/RestockForecastPanel').then((m) => ({
+    default: m.RestockForecastPanel,
+  })),
+);
 
 /**
  * StockDashboardPage — entrada de `/estoque`.
@@ -90,6 +95,11 @@ export default function StockDashboardPage() {
         {/* Giro por variante: velocidade de saida (v_stock_velocity_safe) */}
         <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
           <StockVelocityPanel />
+        </Suspense>
+
+        {/* Disponibilidade e proximas remessas (vw_product_availability) */}
+        <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+          <RestockForecastPanel />
         </Suspense>
 
         {/* Onda 3: What-if panel (toggle via Ctrl+W) */}

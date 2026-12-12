@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 
 ORIGIN = 'https://www.promogifts.com.br'
 PROJECT_ID = 'prj_9UfugNYCuboH2R0XB04Jv8PpjDpZ'
-TEAM_ID = 'team_QyN41X0q8hrqhW80AwokbFLv'
+TEAM_ID = 'team_MhzzrRgj5WOTw9VgJ1lmV9HD'
 LEGACY_SHA256 = '699714ba93573f888e5393c346a97a16e6ca1f124f5ac68e1b6b8a9779d55345'
 LEGACY_BYTES = 1718
 MAX_BYTES = 8 * 1024 * 1024

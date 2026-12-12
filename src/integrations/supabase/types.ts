@@ -1517,6 +1517,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           description?: string
           id?: string
           name?: string
@@ -1528,6 +1529,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           description?: string
           id?: string
           name?: string
@@ -5218,6 +5220,7 @@ export type Database = {
           name: string
           nuance_id: string | null
           organization_id: string
+          promo_abbr: string | null
           slug: string
           sort_order: number | null
           updated_at: string | null
@@ -5238,6 +5241,7 @@ export type Database = {
           name: string
           nuance_id?: string | null
           organization_id: string
+          promo_abbr?: string | null
           slug: string
           sort_order?: number | null
           updated_at?: string | null
@@ -5258,6 +5262,7 @@ export type Database = {
           name?: string
           nuance_id?: string | null
           organization_id?: string
+          promo_abbr?: string | null
           slug?: string
           sort_order?: number | null
           updated_at?: string | null
@@ -9249,6 +9254,39 @@ export type Database = {
           ip_address?: string
           is_active?: boolean
           label?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      issuer_companies: {
+        Row: {
+          archived_at: string | null
+          cnpj: string
+          created_at: string
+          id: string
+          legal_name: string
+          sort_order: number
+          trade_name: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          cnpj: string
+          created_at?: string
+          id?: string
+          legal_name: string
+          sort_order?: number
+          trade_name?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          cnpj?: string
+          created_at?: string
+          id?: string
+          legal_name?: string
+          sort_order?: number
+          trade_name?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -19060,6 +19098,168 @@ export type Database = {
           },
         ]
       }
+      product_code_aliases: {
+        Row: {
+          alias_code: string
+          alias_kind: string
+          created_at: string
+          id: string
+          product_id: string
+          source: string | null
+          supplier_id: string | null
+          variant_id: string | null
+        }
+        Insert: {
+          alias_code: string
+          alias_kind: string
+          created_at?: string
+          id?: string
+          product_id: string
+          source?: string | null
+          supplier_id?: string | null
+          variant_id?: string | null
+        }
+        Update: {
+          alias_code?: string
+          alias_kind?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          source?: string | null
+          supplier_id?: string | null
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_code_aliases_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_code_aliases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_code_correction_log: {
+        Row: {
+          code_new: string
+          code_old: string
+          done_at: string
+          done_by: string | null
+          id: string
+          product_id: string
+          reason: string
+        }
+        Insert: {
+          code_new: string
+          code_old: string
+          done_at?: string
+          done_by?: string | null
+          id?: string
+          product_id: string
+          reason: string
+        }
+        Update: {
+          code_new?: string
+          code_old?: string
+          done_at?: string
+          done_by?: string | null
+          id?: string
+          product_id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_code_correction_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_code_counters: {
+        Row: {
+          family_code: string
+          last_seq: number
+          updated_at: string
+        }
+        Insert: {
+          family_code: string
+          last_seq?: number
+          updated_at?: string
+        }
+        Update: {
+          family_code?: string
+          last_seq?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_code_counters_family_code_fkey"
+            columns: ["family_code"]
+            isOneToOne: false
+            referencedRelation: "product_families"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      product_code_registry: {
+        Row: {
+          batch_id: string | null
+          code: string
+          family_code: string
+          issued_at: string
+          issued_by: string | null
+          kind: string
+          product_id: string
+          seq: number
+          variant_id: string | null
+          void_reason: string | null
+          voided_at: string | null
+        }
+        Insert: {
+          batch_id?: string | null
+          code: string
+          family_code: string
+          issued_at?: string
+          issued_by?: string | null
+          kind: string
+          product_id: string
+          seq: number
+          variant_id?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+        }
+        Update: {
+          batch_id?: string | null
+          code?: string
+          family_code?: string
+          issued_at?: string
+          issued_by?: string | null
+          kind?: string
+          product_id?: string
+          seq?: number
+          variant_id?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_code_registry_family_code_fkey"
+            columns: ["family_code"]
+            isOneToOne: false
+            referencedRelation: "product_families"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       product_commemorative_dates: {
         Row: {
           category_id: string | null
@@ -21118,6 +21318,99 @@ export type Database = {
             columns: ["theme_id"]
             isOneToOne: false
             referencedRelation: "endomarketing_themes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_families: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          code: string
+          created_at: string
+          material_group_id: string | null
+          name: string
+          product_type: string | null
+          status: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          code: string
+          created_at?: string
+          material_group_id?: string | null
+          name: string
+          product_type?: string | null
+          status?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          code?: string
+          created_at?: string
+          material_group_id?: string | null
+          name?: string
+          product_type?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_families_material_group_id_fkey"
+            columns: ["material_group_id"]
+            isOneToOne: false
+            referencedRelation: "material_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_family_rules: {
+        Row: {
+          active: boolean
+          category_id: string
+          created_at: string
+          family_code: string
+          id: string
+          material_group_id: string | null
+          priority: number
+        }
+        Insert: {
+          active?: boolean
+          category_id: string
+          created_at?: string
+          family_code: string
+          id?: string
+          material_group_id?: string | null
+          priority?: number
+        }
+        Update: {
+          active?: boolean
+          category_id?: string
+          created_at?: string
+          family_code?: string
+          id?: string
+          material_group_id?: string | null
+          priority?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_family_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_family_rules_family_code_fkey"
+            columns: ["family_code"]
+            isOneToOne: false
+            referencedRelation: "product_families"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "product_family_rules_material_group_id_fkey"
+            columns: ["material_group_id"]
+            isOneToOne: false
+            referencedRelation: "material_groups"
             referencedColumns: ["id"]
           },
         ]
@@ -27389,6 +27682,47 @@ export type Database = {
         }
         Relationships: []
       }
+      product_print_attributes: {
+        Row: {
+          corpo_cilindrico: boolean
+          created_at: string
+          origem: string | null
+          parede: string
+          preparado_sublimacao: boolean
+          product_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          corpo_cilindrico?: boolean
+          created_at?: string
+          origem?: string | null
+          parede?: string
+          preparado_sublimacao?: boolean
+          product_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          corpo_cilindrico?: boolean
+          created_at?: string
+          origem?: string | null
+          parede?: string
+          preparado_sublimacao?: boolean
+          product_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_print_attributes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_print_positions: {
         Row: {
           area_image: string | null
@@ -31141,6 +31475,7 @@ export type Database = {
           next_quantity_5: number | null
           next_quantity_6: number | null
           product_id: string
+          promo_code: string | null
           selected_thumbnail: string | null
           size_code: string | null
           size_id: string | null
@@ -31183,6 +31518,7 @@ export type Database = {
           next_quantity_5?: number | null
           next_quantity_6?: number | null
           product_id: string
+          promo_code?: string | null
           selected_thumbnail?: string | null
           size_code?: string | null
           size_id?: string | null
@@ -31225,6 +31561,7 @@ export type Database = {
           next_quantity_5?: number | null
           next_quantity_6?: number | null
           product_id?: string
+          promo_code?: string | null
           selected_thumbnail?: string | null
           size_code?: string | null
           size_id?: string | null
@@ -31565,6 +31902,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "variation_values"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_variants_promo_code_livro_fkey"
+            columns: ["promo_code", "id"]
+            isOneToOne: false
+            referencedRelation: "product_code_registry"
+            referencedColumns: ["code", "variant_id"]
           },
         ]
       }
@@ -32442,6 +32786,7 @@ export type Database = {
           primary_image_fallback_url: string | null
           primary_image_url: string | null
           product_type: string | null
+          promo_code: string | null
           pvc_free: boolean | null
           related_references: Json | null
           repacking_classification: string | null
@@ -32629,6 +32974,7 @@ export type Database = {
           primary_image_fallback_url?: string | null
           primary_image_url?: string | null
           product_type?: string | null
+          promo_code?: string | null
           pvc_free?: boolean | null
           related_references?: Json | null
           repacking_classification?: string | null
@@ -32816,6 +33162,7 @@ export type Database = {
           primary_image_fallback_url?: string | null
           primary_image_url?: string | null
           product_type?: string | null
+          promo_code?: string | null
           pvc_free?: boolean | null
           related_references?: Json | null
           repacking_classification?: string | null
@@ -33060,6 +33407,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "vw_supplier_products_raw_status"
             referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "products_promo_code_livro_fkey"
+            columns: ["promo_code", "id"]
+            isOneToOne: false
+            referencedRelation: "product_code_registry"
+            referencedColumns: ["code", "product_id"]
           },
         ]
       }
@@ -34825,6 +35179,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           avatar_url: string | null
           bitrix_id: number | null
           created_at: string
@@ -34842,6 +35197,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          avatar_path?: string | null
           avatar_url?: string | null
           bitrix_id?: number | null
           created_at?: string
@@ -34859,6 +35215,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          avatar_path?: string | null
           avatar_url?: string | null
           bitrix_id?: number | null
           created_at?: string
@@ -36267,6 +36624,7 @@ export type Database = {
           id: string
           internal_notes: string | null
           is_latest_version: boolean
+          issuer_company_id: string | null
           last_sent_at: string | null
           negotiation_markup_percent: number | null
           notes: string | null
@@ -36332,6 +36690,7 @@ export type Database = {
           id?: string
           internal_notes?: string | null
           is_latest_version?: boolean
+          issuer_company_id?: string | null
           last_sent_at?: string | null
           negotiation_markup_percent?: number | null
           notes?: string | null
@@ -36397,6 +36756,7 @@ export type Database = {
           id?: string
           internal_notes?: string | null
           is_latest_version?: boolean
+          issuer_company_id?: string | null
           last_sent_at?: string | null
           negotiation_markup_percent?: number | null
           notes?: string | null
@@ -36442,6 +36802,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotes_issuer_company_id_fkey"
+            columns: ["issuer_company_id"]
+            isOneToOne: false
+            referencedRelation: "issuer_companies"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "quotes_organization_id_fkey"
@@ -46655,6 +47022,22 @@ export type Database = {
           pct_otimas: number | null
           sem_info: number | null
           total: number | null
+        }
+        Relationships: []
+      }
+      v_integration_credentials_metadata: {
+        Row: {
+          created_at: string | null
+          credential_type: string | null
+          description: string | null
+          expires_at: string | null
+          id: string | null
+          is_active: boolean | null
+          length: number | null
+          masked_suffix: string | null
+          provider: string | null
+          secret_name: string | null
+          updated_at: string | null
         }
         Relationships: []
       }
@@ -59814,6 +60197,11 @@ export type Database = {
       }
       fn_asia_fix_multi_main_images: { Args: never; Returns: Json }
       fn_asia_harvest_queue_batch: { Args: never; Returns: Json }
+      fn_asia_image_queue_overview: { Args: never; Returns: Json }
+      fn_asia_image_queue_requeue: {
+        Args: { p_queue_id: string }
+        Returns: Json
+      }
       fn_asia_import_youtube_videos: { Args: never; Returns: Json }
       fn_asia_ingest_all_pages: {
         Args: { p_por_pagina?: number }
@@ -60210,6 +60598,10 @@ export type Database = {
           p_value: number
         }
         Returns: number
+      }
+      fn_correct_promo_code: {
+        Args: { p_new_family: string; p_product_id: string; p_reason: string }
+        Returns: string
       }
       fn_count_products_by_packing: {
         Args: never
@@ -61421,6 +61813,10 @@ export type Database = {
           value: number
         }[]
       }
+      fn_frontend_telemetry_overview: {
+        Args: { p_days?: number }
+        Returns: Json
+      }
       fn_product_market_intelligence: {
         Args: { p_days?: number; p_product_id: string }
         Returns: Json
@@ -62280,6 +62676,7 @@ export type Database = {
         Returns: Json
       }
       fn_sync_stock_bronze_to_gold_spot: { Args: never; Returns: Json }
+      fn_system_health_overview: { Args: never; Returns: Json }
       fn_system_health_summary: { Args: never; Returns: Json }
       fn_tag_product_complete: { Args: { p_product_id: string }; Returns: Json }
       fn_test_dimension_parsers: { Args: never; Returns: Json }
@@ -63497,6 +63894,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_quote_public_portal: { Args: { _token: string }; Returns: Json }
       get_quote_token_public: { Args: { _token: string }; Returns: Json }
       get_root_categories: {
         Args: never
@@ -63937,6 +64335,7 @@ export type Database = {
       }
       lookup_request_id: { Args: { _request_id: string }; Returns: Json }
       m_to_cm: { Args: { p_m: number }; Returns: number }
+      mark_quote_token_viewed: { Args: { _token: string }; Returns: undefined }
       magazine_add_items_atomic: {
         Args: {
           p_expected_updated_at: string
@@ -64818,6 +65217,17 @@ export type Database = {
         Returns: undefined
       }
       strip_html: { Args: { input_text: string }; Returns: string }
+      sign_quote_response: {
+        Args: {
+          _response: string
+          _response_notes?: string
+          _signature_hash?: string
+          _signer_document?: string
+          _signer_name?: string
+          _token: string
+        }
+        Returns: boolean
+      }
       submit_quote_response: {
         Args: { _response: string; _response_notes?: string; _token: string }
         Returns: boolean
