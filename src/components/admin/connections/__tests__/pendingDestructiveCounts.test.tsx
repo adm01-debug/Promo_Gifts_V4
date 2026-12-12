@@ -8,7 +8,10 @@ import { describe, it, expect, vi } from 'vitest';
 
 const calls: { table: string; method: string; args: unknown[] }[] = [];
 
-function makeBuilder(table: string, result: { count: number | null; error: { message: string } | null }) {
+function makeBuilder(
+  table: string,
+  result: { count: number | null; error: { message: string } | null },
+) {
   const builder: Record<string, unknown> = {
     select: vi.fn(() => builder),
     eq: vi.fn(() => builder),
@@ -40,7 +43,9 @@ describe('fetchPendingDestructiveCounts', () => {
     calls.length = 0;
     const counts = await fetchPendingDestructiveCounts();
 
-    const inboundCutoff = calls.find((c) => c.table === 'inbound_webhook_events' && c.method === 'lt');
+    const inboundCutoff = calls.find(
+      (c) => c.table === 'inbound_webhook_events' && c.method === 'lt',
+    );
     expect(inboundCutoff).toBeDefined();
     expect(inboundCutoff?.args[0]).toBe('created_at');
     expect(counts.oldLogs).toBe(1 + 42);
