@@ -69,7 +69,7 @@ BEGIN
   ),
   -- Valores nao numericos viram NULL (item pulado) em vez de abortar a rodada:
   -- o laco antigo tratava o erro item a item e seguia com o resto do payload.
-  WITH base AS (
+  base AS (
     SELECT
       NULLIF(TRIM(COALESCE(i->>'Sku', i->>'WebSku', i->>'sku', i->>'webSku')), '') AS sku,
       NULLIF(TRIM(i->>'Price1'), '')    AS t1,

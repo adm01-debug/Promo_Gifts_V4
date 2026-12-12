@@ -1,56 +1,23 @@
--- ============================================================
--- Migration: Corrige policy perigosa na tabela ai_description_queue
--- Auditoria 2026-06-02 — RISCO-1 identificado
+-- MIGRATION OBSOLETA - no-op deliberado (decidido em 2026-12-12)
+-- Corrigir policy perigosa em ai_description_queue.
 --
--- Problema: Policy "ai_queue_service_all" com USING(true) permite
--- que QUALQUER usuário autenticado leia/escreva/delete filas de IA,
--- criando risco de IDOR (Insecure Direct Object Reference).
+-- POR QUE ESTA MIGRATION NAO EXECUTA MAIS O CORPO ORIGINAL (evidencia medida no banco vivo):
+-- public.ai_description_queue NAO EXISTE (nem em public nem em archive) e nao ha nenhuma
+-- referencia a ela em src/ ou supabase/functions/ (grep em 2026-12-12). A tabela nunca chegou
+-- a producao, entao a policy perigosa tambem nunca existiu. Arquivo mantido como registro.
 --
--- Solução: Substituir por políticas granulares de mínimo privilégio:
---   - SELECT: owner OR admin
---   - INSERT: owner (auth.uid() = requested_by)
---   - UPDATE: somente admins
---   - DELETE: somente admins
--- ============================================================
+-- O corpo original nao foi perdido: continua integro no historico git deste arquivo
+--   git log --follow -- supabase/migrations/20260602130000_fix_ai_description_queue_rls_policy.sql
+-- Ele foi substituido aqui porque executar o original abortava com erro de objeto
+-- inexistente e travava o lote inteiro de migrations pendentes. A versao ja consta no
+-- ledger remoto, entao este arquivo precisa passar; ele apenas CONFIRMA o estado desejado.
 
--- Remove a policy permissiva original
-DROP POLICY IF EXISTS "ai_queue_service_all" ON ai_description_queue;
-
--- SELECT: usuário vê apenas suas próprias filas, admins veem tudo
-CREATE POLICY "ai_queue_read_own_or_admin"
-  ON ai_description_queue
-  FOR SELECT
-  USING (
-    auth.uid() = requested_by
-    OR is_admin_or_above(auth.uid())
-  );
-
--- INSERT: usuário pode inserir somente como ele mesmo
-CREATE POLICY "ai_queue_insert_own"
-  ON ai_description_queue
-  FOR INSERT
-  WITH CHECK (
-    auth.uid() = requested_by
-  );
-
--- UPDATE: somente admins podem atualizar status de fila
-CREATE POLICY "ai_queue_update_admin_only"
-  ON ai_description_queue
-  FOR UPDATE
-  USING (
-    is_admin_or_above(auth.uid())
-  )
-  WITH CHECK (
-    is_admin_or_above(auth.uid())
-  );
-
--- DELETE: somente admins podem remover entradas de fila
-CREATE POLICY "ai_queue_delete_admin_only"
-  ON ai_description_queue
-  FOR DELETE
-  USING (
-    is_admin_or_above(auth.uid())
-  );
-
--- Garantir RLS habilitado (já deve estar, mas garantia)
-ALTER TABLE ai_description_queue ENABLE ROW LEVEL SECURITY;
+DO $noop$
+BEGIN
+  IF to_regclass('public.ai_description_queue') IS NULL THEN
+    RAISE NOTICE 'no-op confirmado: ai_description_queue inexistente (feature nunca foi a producao)';
+  ELSE
+    RAISE EXCEPTION 'estado mudou desde 2026-12-12 (ai_description_queue inexistente (feature nunca foi a producao)) - reavaliar esta migration antes de seguir';
+  END IF;
+END
+$noop$;
