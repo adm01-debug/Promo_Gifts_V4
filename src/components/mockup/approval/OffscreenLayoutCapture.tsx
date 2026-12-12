@@ -147,7 +147,9 @@ export function OffscreenLayoutCapture({
 
         // Update DB record
         const { error: updateError } = await untypedFrom('generated_mockups')
-          .update({ layout_url: urlData.signedUrl })
+          // `layout_asset_path` e a fonte da verdade do bucket privado; a URL assinada
+          // vence em 7 dias e `layout_url` fica so para as telas legadas.
+          .update({ layout_url: urlData.signedUrl, layout_asset_path: storagePath })
           .eq('id', currentRecordId);
 
         if (updateError) {
