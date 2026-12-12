@@ -1,3 +1,6 @@
+-- Renumerada de 20261207120000 para 20261222140000 em 2026-12-12: a versao 20261207120000 ja pertence a outra
+-- migration (colisao de nome que reprovava scripts/check-migration-filename-contract.mjs).
+-- Conteudo inalterado, fora este cabecalho e o proprio carimbo de versao.
 -- Portal público de aprovação de orçamento (N02).
 --
 -- Contexto: a infraestrutura já existia mas nunca chegou ao cliente —
@@ -13,7 +16,10 @@
 -- pg_temp, conforme SEC-007), só aceitam o token exato, só respondem a token
 -- ativo e não expirado, e devolvem um recorte sem PII de vendedor.
 
--- Rollback: supabase/rollbacks/20261207120000_rollback.sql
+-- Rollback: esta migration nao tem arquivo de rollback proprio. Antes da renumeracao o cabecalho
+-- apontava para supabase/rollbacks/20261207120000_rollback.sql, que na verdade reverte o OUTRO
+-- arquivo da colisao (20261207120000_backfill_supplier_external_id_recorrente.sql). O inverso
+-- desta migration e DROP FUNCTION das tres funcoes que ela cria.
 
 -- ── 1. Leitura pública do orçamento ────────────────────────────────────────
 CREATE OR REPLACE FUNCTION public.get_quote_public_by_token(_token text)
