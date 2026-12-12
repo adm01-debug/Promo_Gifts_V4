@@ -67,9 +67,9 @@ Entradas documentadas (E099 — 2026-10-21):
 
 ### Allowlist secdef-anon — SECURITY DEFINER exec por `anon`
 
-Snapshot canônico reconciliado em 2026-09-09: **11 entradas** (+1 em 2026-11-12: `request_password_reset`, migration `20261112120900`), todas listadas literalmente
+Snapshot canônico reconciliado em 2026-09-09: **11 entradas** (+1 em 2026-11-12: `request_password_reset`, migration `20261112120900`; +3 em 2026-12-09: portal público de aprovação de orçamento — `get_quote_public_portal`, `mark_quote_token_viewed`, `sign_quote_response`), hoje **14 entradas**, todas listadas literalmente
 abaixo com o motivo de exposição. O conjunto cobre pré-autenticação, catálogo
-público e respostas por token opaco; qualquer 11ª assinatura reprova o gate.
+público e respostas por token opaco; qualquer assinatura fora dessas 14 reprova o gate.
 
 Adicionar entrada aqui exige justificativa forte (endpoint público via token com escopo mínimo) e documentação neste arquivo antes do merge.
 
@@ -265,6 +265,9 @@ rationale aqui. Razão transcrita da própria allowlist, sem alteração.
 - `public.get_catalog_bestseller_page(p_sort text, p_limit integer, p_offset integer)` — Ranking paginado do catálogo público. Grant canônico confirmado em pg_catalog em 2026-08-29.
 - `public.get_sitemap_public(p_limit integer, p_offset integer)` — Sitemap público read-only: projeção SEO fixa de revistas publicadas, não apagadas e com token; paginação limitada a 1.000, `search_path` fixo e views subjacentes sem `SELECT` para `anon`.
 - `public.get_quote_token_public(_token text)` — Portal de aprovação de orçamento (SEC-009, 2026-09-04): substituto seguro de get_quote_token_by_value (revogado em 20260904111000). Campos retornados: id, quote_id, token, status, expires_at, client_name, viewed_at, responded_at, response, response_notes, created_at, signer_name, signed_at. Campos redactados (PII): client_email, signer_document, signer_ip, signer_user_agent, signature_hash, ip_address, user_agent, attempts, used_at, is_used, approved, seller_id. Grant anon intencional — portal acessado via link de token sem autenticação.
+- `public.get_quote_public_portal(_token text)` — Portal público de aprovação de orçamento (2026-12-09): devolve cabeçalho e itens do orçamento ao cliente que abre `/aprovar/:token`, lendo `quotes`/`quote_items`/`products`, que `anon` não consulta via RLS. Grant `anon` intencional (o link é enviado ao cliente, sem sessão); `search_path` fixo em `pg_catalog`, único parâmetro tipado (`_token text`), filtragem só por igualdade no token aleatório de 32 bytes e sem PII do vendedor na projeção.
+- `public.mark_quote_token_viewed(_token text)` — Portal público de aprovação de orçamento (2026-12-09): carimba `quote_approval_tokens.viewed_at` e incrementa `quotes.view_count`, colunas que `anon` não atualiza via RLS. Grant `anon` intencional (chamada quando o cliente abre o link); `search_path` vazio, único parâmetro tipado, efeito idempotente (só grava quando `viewed_at IS NULL`) e sem retorno de dados.
+- `public.sign_quote_response(_token text, _response text, _response_notes text, _signer_name text, _signer_document text, _signature_hash text)` — Portal público de aprovação de orçamento (2026-12-09): grava a resposta e a assinatura eletrônica em `quote_approval_tokens` e espelha `quotes.approved_at`. Grant `anon` intencional (o cliente aprova ou recusa sem login); `search_path` vazio (`''`), parâmetros tipados, sem SQL dinâmico, só atua em token ativo e não expirado (guarda no `WHERE`), exige nome/documento/hash apenas em `approved` e retorna boolean. IP e User-Agent vêm de `request.headers` com `EXCEPTION WHEN others`.
 - `public.request_password_reset(p_email text)` — Pedido de reset de senha na tela de login (pré-autenticação, migration `20261112120900`): só grava pedido pendente, sem leitura nem retorno de PII; rate limit por IP e por e-mail (`trg_password_reset_rate_limit`, `trg_anon_rate_guard`).
 - `public.submit_quote_response(_token text, _response text, _response_notes text)` — Resposta pública de orçamento protegida por token opaco e validação interna. Grant canônico confirmado em pg_catalog em 2026-08-29.
 
