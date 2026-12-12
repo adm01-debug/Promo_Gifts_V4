@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCatalogQuality } from '@/hooks/products/useCatalogQuality';
+import { CatalogAttributeBackfill } from './CatalogAttributeBackfill';
 import { ProductPropertiesGapPanel } from './ProductPropertiesGapPanel';
 
 const integer = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
@@ -207,6 +208,10 @@ export function CatalogQualityPanel() {
       </div>
 
       <ProductPropertiesGapPanel />
+
+      {/* A lacuna que os painéis acima medem é fechada aqui:
+          `fn_backfill_product_attributes_safe` preenche cor, capacidade e medidas pelo nome. */}
+      <CatalogAttributeBackfill />
 
       {data.snapshot_at && (
         <p className="text-[10px] text-muted-foreground/70">

@@ -12,6 +12,11 @@ vi.mock('@/hooks/products/useCatalogQuality', () => ({
 vi.mock('../ProductPropertiesGapPanel', () => ({
   ProductPropertiesGapPanel: () => null,
 }));
+// Mesma razão do mock acima: a seção usa useQueryClient e este teste renderiza sem
+// QueryClientProvider. Cobertura própria em CatalogAttributeBackfill.test.tsx.
+vi.mock('../CatalogAttributeBackfill', () => ({
+  CatalogAttributeBackfill: () => null,
+}));
 
 import { CatalogQualityPanel } from '../CatalogQualityPanel';
 
