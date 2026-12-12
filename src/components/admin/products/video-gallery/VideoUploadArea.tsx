@@ -9,7 +9,8 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { Upload, Loader2, Plus, FileVideo, Palette, Video } from 'lucide-react';
-import { type VideoVariant, VIDEO_TYPES } from './types';
+import { useVideoTypes } from '@/hooks/admin/useVideoTypes';
+import { type VideoVariant } from './types';
 
 interface Props {
   productId?: string;
@@ -54,6 +55,7 @@ export function VideoUploadArea({
   addYoutubeVideo,
   isAddingYoutube,
 }: Props) {
+  const { videoTypes } = useVideoTypes();
   return (
     <div
       className={cn(
@@ -71,7 +73,7 @@ export function VideoUploadArea({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {VIDEO_TYPES.map((t) => (
+            {videoTypes.map((t) => (
               <SelectItem key={t.value} value={t.value} className="text-xs">
                 <span className="flex items-center gap-1.5">
                   <t.icon className={`h-3.5 w-3.5 ${t.color}`} />

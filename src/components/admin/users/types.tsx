@@ -14,6 +14,7 @@ export interface UserWithRole {
   full_name: string | null;
   email: string | null;
   avatar_url: string | null;
+  avatar_path?: string | null;
   role: AppRole;
   created_at: string;
   is_active: boolean | null;

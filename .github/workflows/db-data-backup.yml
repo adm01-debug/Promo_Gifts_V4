@@ -1,0 +1,169 @@
+name: db-data-backup
+
+# =============================================================================
+# P0 #47 (docs/pendencias/_ordem.md) — nenhum backup de DADOS de produção
+# existia antes deste workflow: schema-snapshot-export.yml (E072) só cobre
+# schema-only + ledger de migrations, e PITR no painel Supabase segue como
+# ação humana pendente (docs/db/BACKUP_STATUS.md, item 1).
+#
+# O que este workflow faz:
+#   1. pg_dump --format=custom (schema de aplicação, o mesmo de
+#      supabase/baseline/schemas.txt — SSOT compartilhada com
+#      schema-snapshot-export.yml e db-schema-drift-check.yml) do projeto
+#      canônico doufsxqlfjyuvxuezpln, via os mesmos secrets PG* (pooler IPv4)
+#      que db-apply-migration.yml já usa com sucesso.
+#   2. Validação de restore: o dump é restaurado (pg_restore) num Postgres
+#      17 efêmero (services:, container descartável do próprio job — nenhuma
+#      credencial nova, nenhum banco externo) e uma contagem de
+#      tabelas/linhas confirma que o dump é íntegro e restaurável.
+#   3. O dump (contém dados reais) SOBE SÓ COMO ARTIFACT do Actions — nunca
+#      commitado no git. Este repositório é PÚBLICO: dado real no histórico
+#      do git seria exposição permanente. Checksum SHA256 vai junto para
+#      conferência manual se precisar restaurar de verdade.
+#
+# Concurrency: mesmo grupo de db-apply-migration.yml/schema-snapshot-export.yml
+# — pg_dump mantém ACCESS SHARE em todas as tabelas por minutos; serializar
+# com DDL evita contenção de lock (mesmo raciocínio do comentário em
+# schema-snapshot-export.yml linha ~50-53).
+#
+# Governança (AGENTS.md Git regra 7): workflow novo fica para o dono decidir
+# — esta PR não é mergeada automaticamente mesmo com CI verde.
+# =============================================================================
+
+on:
+  schedule:
+    - cron: '40 6 * * 4' # semanal, quinta 06:40 UTC — fora do dia do schema-snapshot (segunda)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-ddl-serial
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backup-and-validate:
+    name: Backup de dados + validação de restore
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45 # Cron pesado (R24 PADRAO_WORKFLOW.md) — pg_dump + pg_restore de todas as tabelas de aplicação
+    services:
+      restore-target:
+        image: postgres:17
+        env:
+          POSTGRES_USER: restore_check
+          POSTGRES_PASSWORD: restore_check_local_only
+          POSTGRES_DB: restore_check
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: ${{ secrets.PGHOST }}
+      PGUSER: ${{ secrets.PGUSER }}
+      PGPASSWORD: ${{ secrets.PGPASSWORD }}
+      PGDATABASE: ${{ secrets.PGDATABASE }}
+      PGPORT: ${{ secrets.PGPORT || '5432' }}
+      PGSSLMODE: require
+      PGCONNECT_TIMEOUT: '15'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # E32/R9
+
+      - name: Instala postgresql-client
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends postgresql-client
+
+      # E84: schedule/dispatch sem credenciais é erro, não no-op silencioso.
+      - name: Guard — secrets obrigatórios
+        run: |
+          if [[ -z "${PGHOST:-}" || -z "${PGPASSWORD:-}" || -z "${PGDATABASE:-}" ]]; then
+            echo "::error::PGHOST/PGPASSWORD/PGDATABASE ausentes. Configure os secrets (os mesmos de db-apply-migration.yml) e rerun manual."
+            exit 1
+          fi
+          echo "Credenciais presentes — prosseguindo com o backup."
+
+      - name: Confirma autenticação antes do dump (somente leitura)
+        run: psql -X -w -v ON_ERROR_STOP=1 -c 'BEGIN READ ONLY; SELECT 1 AS connection_ok; COMMIT;'
+
+      - name: Lê schemas.txt (E035 — SSOT compartilhada)
+        id: schemas
+        run: |
+          set -euo pipefail
+          mapfile -t SCHEMAS < <(grep -v '^#' supabase/baseline/schemas.txt | grep -v '^$')
+          FLAGS=""
+          for s in "${SCHEMAS[@]}"; do
+            FLAGS+=" --schema=${s}"
+          done
+          echo "flags=${FLAGS}" >> "$GITHUB_OUTPUT"
+          echo "::notice::Schemas no dump: ${SCHEMAS[*]}"
+
+      - name: pg_dump (custom format, comprimido)
+        id: dump
+        run: |
+          set -euo pipefail
+          TODAY=$(date -u +"%Y-%m-%d")
+          FILE="/tmp/db-data-backup-${TODAY}.dump"
+          # shellcheck disable=SC2086 # flags já tokenizadas por schema em schemas.txt
+          pg_dump --format=custom --compress=9 --no-owner --no-privileges \
+            ${{ steps.schemas.outputs.flags }} \
+            -f "$FILE"
+          test -s "$FILE"
+          SHA=$(sha256sum "$FILE" | cut -d' ' -f1)
+          echo "$SHA  $(basename "$FILE")" > "${FILE}.sha256"
+          SIZE=$(du -h "$FILE" | cut -f1)
+          echo "file=${FILE}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "::notice::Dump gerado: $(basename "$FILE") (${SIZE}, sha256=${SHA})"
+
+      - name: Aguarda o Postgres efêmero de validação
+        run: |
+          for _ in $(seq 1 20); do
+            PGPASSWORD=restore_check_local_only pg_isready -h localhost -p 5433 -U restore_check && exit 0
+            sleep 2
+          done
+          echo "::error::Postgres efêmero de validação não respondeu a tempo."
+          exit 1
+
+      - name: Restaura o dump no Postgres efêmero (validação de integridade)
+        env:
+          LOCAL_PGPASSWORD: restore_check_local_only
+        run: |
+          set -euo pipefail
+          PGPASSWORD="$LOCAL_PGPASSWORD" pg_restore \
+            --host=localhost --port=5433 --username=restore_check --dbname=restore_check \
+            --no-owner --no-privileges --exit-on-error \
+            "${{ steps.dump.outputs.file }}"
+          echo "::notice::pg_restore concluído sem erro no banco efêmero de validação."
+
+      - name: Valida contagem de objetos restaurados
+        env:
+          LOCAL_PGPASSWORD: restore_check_local_only
+        run: |
+          set -euo pipefail
+          TABLE_COUNT=$(PGPASSWORD="$LOCAL_PGPASSWORD" psql -X -w \
+            --host=localhost --port=5433 --username=restore_check --dbname=restore_check \
+            -t -A -c "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('information_schema','pg_catalog');")
+          echo "::notice::${TABLE_COUNT} tabela(s) restaurada(s) e visíveis no banco efêmero."
+          if [ "${TABLE_COUNT:-0}" -lt 1 ]; then
+            echo "::error::Restore validou 0 tabelas — dump pode estar vazio ou corrompido."
+            exit 1
+          fi
+
+      - name: Sobe o dump como artifact (NUNCA commitado — repositório público)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: db-data-backup-${{ github.run_number }}
+          path: |
+            ${{ steps.dump.outputs.file }}
+            ${{ steps.dump.outputs.file }}.sha256
+          if-no-files-found: error
+          retention-days: 30 # R6: recovery/weekly — mesmo tier do recovery dump E072

@@ -12,7 +12,9 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  BULK_DEACTIVATION_MAX,
   useApproveDeactivation,
+  useBulkRequestDeactivation,
   useDiscontinuedProducts,
   useDiscontinuedStats,
   useRequestDeactivation,
@@ -161,5 +163,48 @@ describe('useDiscontinuedProducts', () => {
     });
     expect(res.ok).toBe(false);
     expect(res.error).toContain('Acesso negado');
+  });
+
+  it('envia a lista de ids da solicitacao em massa e le criados/pulados', async () => {
+    mockRpc.mockResolvedValue({
+      data: { ok: true, criados: 2, pulados: 1, total: 3, request_ids: ['r1', 'r2'] },
+      error: null,
+    });
+    const { result } = renderHook(() => useBulkRequestDeactivation(), { wrapper });
+    const res = await result.current.mutateAsync({
+      productIds: ['a', 'b', 'c'],
+      reason: 'fornecedor retirou a linha',
+    });
+    expect(mockRpc).toHaveBeenCalledWith('fn_bulk_request_deactivation', {
+      p_product_ids: ['a', 'b', 'c'],
+      p_reason: 'fornecedor retirou a linha',
+      p_reason_code: 'discontinued',
+      p_notes: undefined,
+    });
+    expect(res).toMatchObject({ ok: true, criados: 2, pulados: 1 });
+  });
+
+  it('propaga a recusa de negocio da RPC em massa sem lancar', async () => {
+    mockRpc.mockResolvedValue({
+      data: { ok: false, error: 'Acesso negado: requer credencial de administrador ou superior' },
+      error: null,
+    });
+    const { result } = renderHook(() => useBulkRequestDeactivation(), { wrapper });
+    const res = await result.current.mutateAsync({ productIds: ['a'], reason: 'motivo valido' });
+    expect(res.ok).toBe(false);
+    expect(res.criados).toBe(0);
+    expect(res.error).toContain('Acesso negado');
+  });
+
+  it('recusa lista vazia ou acima do teto sem chamar o banco', async () => {
+    const { result } = renderHook(() => useBulkRequestDeactivation(), { wrapper });
+    await expect(
+      result.current.mutateAsync({ productIds: [], reason: 'motivo valido' }),
+    ).rejects.toThrow();
+    const demais = Array.from({ length: BULK_DEACTIVATION_MAX + 1 }, (_, i) => `id-${i}`);
+    await expect(
+      result.current.mutateAsync({ productIds: demais, reason: 'motivo valido' }),
+    ).rejects.toThrow();
+    expect(mockRpc).not.toHaveBeenCalled();
   });
 });

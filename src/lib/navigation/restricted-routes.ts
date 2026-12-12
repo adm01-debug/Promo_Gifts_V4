@@ -21,6 +21,7 @@ export const DEV_ONLY_ROUTE_PREFIXES = [
   '/admin/prompts-ia',
   '/admin/validade-precos',
   '/admin/rate-limit',
+  '/admin/diagnosticos',
   '/admin/login-attempts',
   '/admin/sessoes',
   '/admin/status',
@@ -29,6 +30,7 @@ export const DEV_ONLY_ROUTE_PREFIXES = [
   '/admin/observabilidade',
   '/admin/infra-ops',
   '/admin/audit-suite',
+  '/admin/saude-banco',
 ] as const;
 
 /** Prefixos `/admin/*` administrativos (não técnicos) — exigem `admin` ou `dev`. */
