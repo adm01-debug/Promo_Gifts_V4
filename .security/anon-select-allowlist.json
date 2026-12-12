@@ -1,5 +1,6 @@
 {
   "$comment": "Objetos de public que o role anon consegue ler (view ou matview) e que NAO fazem parte do contrato .security/public-views-columns.json. Existem porque grants antigos de catalogo publico foram dados direto no banco, fora do repo, antes do contrato existir. O gate scripts/check-public-views-drift.mjs compara esta lista com o banco por igualdade estrita de colunas: coluna nova legivel por anon, coluna removida ou objeto sem SELECT falham o gate, obrigando revisao. Nao e permissao para criar nada novo. Estado descrito: producao apos a migration 20261124163000 (revogacao de unit_cost em v_print_area_techniques_public).",
+  "documented_in": ".security/anon-select-allowlist.json",
   "schema": "public",
   "measured_at": "2026-11-24",
   "source": "dump supabase/migrations-snapshot/SCHEMA_LIVE.sql carregado em cluster local + has_table_privilege/has_column_privilege('anon', ...)",

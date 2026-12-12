@@ -7,6 +7,7 @@
 import { Building2, CreditCard, Mail, MapPin, Phone, User, UserPlus } from 'lucide-react';
 import { qvType, qvSpacing } from './quote-view-typography';
 import { SectionEyebrow } from './SectionEyebrow';
+import { QuoteApprovalLinkButton } from './QuoteApprovalLinkButton';
 
 interface QuoteClientInfoProps {
   clientCompany?: string | null;
@@ -14,6 +15,10 @@ interface QuoteClientInfoProps {
   clientEmail?: string | null;
   clientPhone?: string | null;
   clientCnpj?: string;
+  /** Quando informado, habilita o link público de aprovação para o cliente. */
+  quoteId?: string;
+  quoteNumber?: string | null;
+  quoteStatus?: string | null;
 }
 
 export function QuoteClientInfo({
@@ -22,6 +27,9 @@ export function QuoteClientInfo({
   clientEmail,
   clientPhone,
   clientCnpj,
+  quoteId,
+  quoteNumber,
+  quoteStatus,
 }: QuoteClientInfoProps) {
   return (
     <section
@@ -88,6 +96,16 @@ export function QuoteClientInfo({
           <p className="text-xs italic text-muted-foreground">Nenhum contato vinculado</p>
         )}
       </div>
+      {quoteId && (
+        <div className="md:col-span-2 print:hidden">
+          <QuoteApprovalLinkButton
+            quoteId={quoteId}
+            quoteNumber={quoteNumber}
+            clientName={clientName}
+            status={quoteStatus}
+          />
+        </div>
+      )}
     </section>
   );
 }

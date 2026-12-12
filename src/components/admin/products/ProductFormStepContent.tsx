@@ -15,6 +15,7 @@ import { Loader2, Package, Layers, Info, Wand2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SectionCard, type FormSectionProps } from './ProductFormHelpers';
 import { CategoryCascadeSelector } from './CategoryCascadeSelector';
+import { CategorySuggestionChip } from './CategorySuggestionChip';
 import { ProductSupplierSection } from './sections/ProductSupplierSection';
 import { ProductInfoSection } from './sections/ProductInfoSection';
 import { ProductDimensionsSection } from './sections/ProductDimensionsSection';
@@ -24,6 +25,7 @@ import { ProductPackagingSection } from './sections/ProductPackagingSection';
 import { ProductFiscalSection } from './sections/ProductFiscalSection';
 import { ProductSeoSection } from './sections/ProductSeoSection';
 import { ProductMarketingTextsSection } from './sections/ProductMarketingTextsSection';
+import { ProductAiHistoryPanel } from './ProductAiHistoryPanel';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import type { ProductFormData } from './ProductFormSchema';
 
@@ -156,12 +158,17 @@ export function ProductFormStepContent({
               onChange={(id) => setValue('category_id', id)}
               error={errors.category_id?.message}
             />
+            <CategorySuggestionChip
+              productName={formValues.name || ''}
+              currentCategoryId={formValues.category_id || ''}
+              onApply={(id) => setValue('category_id', id)}
+            />
           </SectionCard>
           <ProductFlagsSection setValue={setValue} flags={flags} expirations={expirations} />
         </>
       );
     case 'packaging':
-      return <ProductPackagingSection {...formProps} />;
+      return <ProductPackagingSection {...formProps} productId={isEdit ? productId : undefined} />;
     case 'fiscal':
       return (
         <>
@@ -200,6 +207,7 @@ export function ProductFormStepContent({
           </div>
           <ProductSeoSection {...formProps} />
           <ProductMarketingTextsSection register={register} />
+          {isEdit && productId && <ProductAiHistoryPanel productId={productId} />}
         </>
       );
     case 'engraving':
@@ -221,6 +229,7 @@ export function ProductFormStepContent({
             productId={productId}
             isEdit={isEdit}
             productName={formValues.name}
+            productDescription={formValues.description}
             productSku={formValues.sku}
             gender={formValues.gender || ''}
             onGenderChange={(v) => setValue('gender', v)}

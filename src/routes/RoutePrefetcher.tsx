@@ -92,7 +92,7 @@ export function RoutePrefetcher() {
       idleImports.push(
         () => import('@/pages/tools/PriceSimulatorPage'),
         () => import('@/pages/mockups/MockupGenerator'),
-        () => import('@/pages/collections/CollectionsPage'),
+        () => import('@/pages/collections/CollectionsHubPage'),
       );
     } else if (pathname.startsWith('/produto/')) {
       idleImports.push(

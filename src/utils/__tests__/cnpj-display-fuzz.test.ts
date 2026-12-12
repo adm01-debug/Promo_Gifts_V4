@@ -30,7 +30,7 @@ describe('B4.P2 — dígitos da máscara ≡ normalizeCnpj (não inventa) [500 r
       fc.property(fc.string(), (s) => {
         const masked = maskCnpj(s);
         const normalized = normalizeCnpj(s);
-        expect(masked.replace(/\D/g, '')).toBe(normalized);
+        expect(masked.replace(/[^0-9A-Z]/g, '')).toBe(normalized);
       }),
       { numRuns: 500, seed: 0xC0FFEE + 1 },
     );
@@ -63,7 +63,7 @@ describe('B4.P4 — Unicode adversarial (NBSP/ZWSP/RTL/emoji) [500 runs]', () =>
         const out = maskCnpj(s);
         expect(typeof out).toBe('string');
         expect(out.length).toBeLessThanOrEqual(18);
-        expect(out.replace(/\D/g, '')).toBe(normalizeCnpj(s));
+        expect(out.replace(/[^0-9A-Z]/g, '')).toBe(normalizeCnpj(s));
       }),
       { numRuns: 500, seed: 0xC0FFEE + 3 },
     );

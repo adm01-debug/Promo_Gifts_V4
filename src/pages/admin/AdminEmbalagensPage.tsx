@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Boxes } from 'lucide-react';
+import {
+  PackagingLinkDialog,
+  type ProdutoSemCaixa,
+} from '@/components/admin/packaging/PackagingLinkDialog';
+import { useAuth } from '@/contexts/AuthContext';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { PackagingHealthPanel } from '@/components/admin/packaging/PackagingHealthPanel';
 import { usePackagingCoverage, usePackagingGaps } from '@/hooks/products/usePackagingCoverage';
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
@@ -46,6 +52,8 @@ function pct(parte: number, total: number): string {
 
 export default function AdminEmbalagensPage() {
   const [busca, setBusca] = useState('');
+  const [vinculando, setVinculando] = useState<ProdutoSemCaixa | null>(null);
+  const { isAdmin } = useAuth();
   const cobertura = usePackagingCoverage();
   const lacunas = usePackagingGaps(busca);
   const dados = cobertura.data;
@@ -67,6 +75,9 @@ export default function AdminEmbalagensPage() {
           não há caixa definida. Sem embalagem definida, o frete e a cubagem do orçamento saem por
           estimativa.
         </p>
+        <Button asChild size="sm" variant="outline" className="mt-2">
+          <Link to="/admin/embalagens/ferramentas">Ferramentas de embalagem</Link>
+        </Button>
       </header>
 
       {cobertura.isLoading && (
@@ -118,6 +129,8 @@ export default function AdminEmbalagensPage() {
               hint="impede calcular a caixa"
             />
           </div>
+
+          <PackagingHealthPanel />
 
           <Card>
             <CardHeader>
@@ -245,7 +258,16 @@ export default function AdminEmbalagensPage() {
                         <TableCell className="text-right text-sm">
                           {item.weight_g === null ? '—' : `${item.weight_g} g`}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="space-x-2 text-right">
+                          {isAdmin && (
+                            <Button
+                              size="sm"
+                              onClick={() => setVinculando(item)}
+                              data-testid="vincular-caixa"
+                            >
+                              Vincular caixa
+                            </Button>
+                          )}
                           <Button asChild size="sm" variant="outline">
                             <Link to={`/admin/cadastros/produto/${item.id}`}>Abrir produto</Link>
                           </Button>
@@ -262,6 +284,13 @@ export default function AdminEmbalagensPage() {
           </Card>
         </>
       )}
+
+      <PackagingLinkDialog
+        produto={vinculando}
+        onOpenChange={(open) => {
+          if (!open) setVinculando(null);
+        }}
+      />
     </div>
   );
 }

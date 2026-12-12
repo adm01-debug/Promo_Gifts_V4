@@ -5,17 +5,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Heart,
-  Clock,
-  Tag,
-  Layers,
-  Sparkles,
-  FileText,
-  Eye,
-  Gift,
-  BookOpen,
-} from 'lucide-react';
+import { Heart, Clock, Tag, Layers, Sparkles, FileText, Eye, Gift, BookOpen } from 'lucide-react';
 import { ProductGallery } from '@/components/products/ProductGallery';
 import { KitComposition } from '@/components/products/KitComposition';
 import { ProductCategoryBadges } from '@/components/products/ProductCategoryBadges';
@@ -24,6 +14,8 @@ import { GenderBadge } from '@/components/products/GenderBadge';
 import { ProductQuickActions } from '@/components/products/ProductQuickActions';
 import { ProductInfoBar } from '@/components/products/ProductInfoBar';
 import { PackagingBadge } from '@/components/products/PackagingBadge';
+import { ProductAccessoriesSuggestions } from '@/components/products/ProductAccessoriesSuggestions';
+import { ProductPackagingFlags } from '@/components/products/ProductPackagingFlags';
 import { ProductDimensions } from '@/components/products/ProductDimensions';
 import { QuickAddToQuote } from '@/components/products/QuickAddToQuote';
 import { BulkVariantWizard } from '@/components/catalog/BulkVariantWizard';
@@ -177,6 +169,7 @@ export function ProductDetailHero({
               boxLengthMm={product.boxLengthMm}
               onClick={onOpenPackagingModal}
             />
+            <ProductPackagingFlags productId={product.id} onOpen={onOpenPackagingModal} />
             {!product.hasCommercialPackaging && (
               <span className="flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-medium italic text-muted-foreground/30">
                 <Gift className="h-3 w-3 opacity-50" />
@@ -497,6 +490,8 @@ export function ProductDetailHero({
               <ProductDimensions dimensions={product.dimensions} compact />
             </div>
           </div>
+
+          <ProductAccessoriesSuggestions productId={product.id} />
 
           {/* Packaging Summary */}
           {product.hasCommercialPackaging && (

@@ -14,6 +14,7 @@ import {
   Sparkles,
   ClipboardCheck,
   Camera,
+  BookOpen,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -45,9 +46,20 @@ const ProductVisualSearchPanel = lazyWithRetry(() =>
     default: m.ProductVisualSearchPanel,
   })),
 );
+const SupplierPropertyMappingsCard = lazyWithRetry(() =>
+  import('@/components/admin/products/SupplierPropertyMappingsCard').then((m) => ({
+    default: m.SupplierPropertyMappingsCard,
+  })),
+);
 const CatalogQualityPanel = lazyWithRetry(() =>
   import('@/components/admin/products/CatalogQualityPanel').then((m) => ({
     default: m.CatalogQualityPanel,
+  })),
+);
+
+const NotebookSpecsPanel = lazyWithRetry(() =>
+  import('@/components/admin/products/NotebookSpecsPanel').then((m) => ({
+    default: m.NotebookSpecsPanel,
   })),
 );
 
@@ -162,6 +174,10 @@ export default function AdminCadastrosPage() {
               <ClipboardCheck className="h-4 w-4" />
               Qualidade
             </TabsTrigger>
+            <TabsTrigger value="cadernos" className="gap-2">
+              <BookOpen className="h-4 w-4" />
+              Cadernos
+            </TabsTrigger>
             <TabsTrigger value="busca-foto" className="gap-2">
               <Camera className="h-4 w-4" />
               Busca por foto
@@ -231,7 +247,16 @@ export default function AdminCadastrosPage() {
 
           <TabsContent value="qualidade">
             <Suspense fallback={<TabFallback />}>
-              <CatalogQualityPanel />
+              <div className="space-y-4">
+                <CatalogQualityPanel />
+                <SupplierPropertyMappingsCard />
+              </div>
+            </Suspense>
+          </TabsContent>
+
+          <TabsContent value="cadernos">
+            <Suspense fallback={<TabFallback />}>
+              <NotebookSpecsPanel />
             </Suspense>
           </TabsContent>
 

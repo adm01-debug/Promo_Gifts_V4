@@ -7,10 +7,18 @@
  * vendedor não o altera; digitando outro número, aparece "ajustado manualmente"
  * (valor diferente do calculado) e o botão "Usar o calculado" desfaz.
  *
- * Montado na seção "Entrega" do construtor de orçamento via
- * `QuoteProductionLeadTimeSection` (que traduz os itens do orçamento para
- * `LeadTimeQuoteItemInput`). As props acima continuam sendo o contrato; o
- * valor calculado/ajustado é gravado em `quotes.estimated_delivery_days`.
+ * MONTAGEM: `QuoteBuilderPage.tsx` (construtor, com ajuste e persistência) e, em
+ * modo `readOnly`, `QuoteViewPage.tsx` e `KitSummary.tsx` (telas de leitura — só
+ * mostram o prazo, sem campo para alterar):
+ *   <ProductionLeadTimeCard
+ *     items={quoteItems.map(...)}            // productId, quantity, personalizations
+ *     approvedOn={null}                      // dia da aprovação AAAA-MM-DD, ou null (= hoje)
+ *     productNames={Map<productId, nome>}
+ *     deliveryMode={deliveryMode}            // 'data' | 'prazo' do orçamento
+ *     requestedDate={dataPedidaAAAAMMDD}     // só vale com deliveryMode === 'data'
+ *     estimatedDeliveryDays={estimatedDeliveryDays}
+ *     onEstimatedDeliveryDaysChange={setEstimatedDeliveryDays}
+ *   />
  */
 import { useEffect, useRef, type ChangeEvent } from 'react';
 import { AlertTriangle, Clock, Loader2 } from 'lucide-react';
@@ -40,6 +48,11 @@ interface ProductionLeadTimeCardProps {
   /** `quotes.estimated_delivery_days`. */
   estimatedDeliveryDays: number | null;
   onEstimatedDeliveryDaysChange: (days: number | null) => void;
+  /**
+   * Somente leitura: telas onde o orçamento não é editado (visualização e resumo
+   * do kit) mostram o prazo calculado, sem campo para digitar outro valor.
+   */
+  readOnly?: boolean;
   className?: string;
 }
 
@@ -77,6 +90,7 @@ export function ProductionLeadTimeCard({
   requestedDate,
   estimatedDeliveryDays,
   onEstimatedDeliveryDaysChange,
+  readOnly = false,
   className,
 }: ProductionLeadTimeCardProps) {
   const { leadTime, unlinkedItems, isLoading, isError, refetch } = useProductionLeadTime({
@@ -89,7 +103,9 @@ export function ProductionLeadTimeCard({
   // Último valor que o próprio card gravou: enquanto o campo for igual a ele, segue o cálculo.
   const autoFilled = useRef<number | null>(null);
   useEffect(() => {
-    if (totalDays === null) return;
+    // Somente leitura não grava nada: sem `onEstimatedDeliveryDaysChange`, quem
+    // só exibe não pode disparar preenchimento automático.
+    if (totalDays === null || readOnly) return;
     // Campo vazio só é preenchido na primeira vez: se o vendedor apagou, é para digitar outro valor.
     const followsCalculation =
       (estimatedDeliveryDays === null && autoFilled.current === null) ||
@@ -100,7 +116,7 @@ export function ProductionLeadTimeCard({
     } else if (estimatedDeliveryDays === totalDays) {
       autoFilled.current = totalDays;
     }
-  }, [totalDays, estimatedDeliveryDays, onEstimatedDeliveryDaysChange]);
+  }, [totalDays, estimatedDeliveryDays, onEstimatedDeliveryDaysChange, readOnly]);
 
   const adjustedManually =
     totalDays !== null && estimatedDeliveryDays !== null && estimatedDeliveryDays !== totalDays;
@@ -238,40 +254,48 @@ export function ProductionLeadTimeCard({
         </p>
       )}
 
-      <div className="space-y-1">
-        <Label htmlFor="estimated-delivery-days" className="text-xs">
-          Prazo de entrega estimado (dias úteis)
-        </Label>
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            id="estimated-delivery-days"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            value={estimatedDeliveryDays ?? ''}
-            onChange={handleDaysChange}
-            className="h-9 w-28"
-          />
-          {/* Também aparece com o campo vazio (apagado), não só quando o valor difere do
-              calculado: senão o vendedor precisaria redigitar o número de cabeça. */}
-          {(adjustedManually || (estimatedDeliveryDays === null && totalDays !== null)) && (
-            <>
-              {adjustedManually && (
-                <span className="text-xs text-muted-foreground">ajustado manualmente</span>
-              )}
-              <Button
-                type="button"
-                size="sm"
-                variant="link"
-                className="h-auto p-0 text-xs"
-                onClick={() => onEstimatedDeliveryDaysChange(totalDays)}
-              >
-                Usar o calculado ({totalDays})
-              </Button>
-            </>
-          )}
+      {readOnly ? (
+        <p className="text-sm text-muted-foreground" data-testid="production-lead-time-estimate">
+          {estimatedDeliveryDays !== null
+            ? `Prazo de entrega estimado: ${daysLabel(estimatedDeliveryDays)}.`
+            : 'Prazo de entrega estimado ainda não definido — o prazo acima é o de produção.'}
+        </p>
+      ) : (
+        <div className="space-y-1">
+          <Label htmlFor="estimated-delivery-days" className="text-xs">
+            Prazo de entrega estimado (dias úteis)
+          </Label>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              id="estimated-delivery-days"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              value={estimatedDeliveryDays ?? ''}
+              onChange={handleDaysChange}
+              className="h-9 w-28"
+            />
+            {/* Também aparece com o campo vazio (apagado), não só quando o valor difere do
+                calculado: senão o vendedor precisaria redigitar o número de cabeça. */}
+            {(adjustedManually || (estimatedDeliveryDays === null && totalDays !== null)) && (
+              <>
+                {adjustedManually && (
+                  <span className="text-xs text-muted-foreground">ajustado manualmente</span>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="link"
+                  className="h-auto p-0 text-xs"
+                  onClick={() => onEstimatedDeliveryDaysChange(totalDays)}
+                >
+                  Usar o calculado ({totalDays})
+                </Button>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
