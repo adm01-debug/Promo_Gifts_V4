@@ -59,6 +59,7 @@ function Linha({ row }: { row: DimensionGapRow }) {
       <TableCell className="text-right text-sm">{cm(row.heightCm)}</TableCell>
       <TableCell className="text-right text-sm">{cm(row.lengthCm)}</TableCell>
       <TableCell className="text-right text-sm">{row.weightGr ?? '—'}</TableCell>
+      <TableCell className="text-right text-sm">{row.weightG ?? '—'}</TableCell>
       <TableCell>
         <span className="flex flex-wrap gap-1">
           {row.faltando.map((f) => (

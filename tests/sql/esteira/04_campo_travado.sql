@@ -24,10 +24,8 @@ BEGIN
 
       -- 4.a uma pessoa edita (a esteira está fora: transação "da tela")
       PERFORM pg_temp.nova_transacao();
-      PERFORM pg_temp.como_usuario((SELECT user_id FROM public.user_roles WHERE role = 'admin' ORDER BY user_id LIMIT 1));   -- trava só nasce com pessoa logada (F3.2)
       UPDATE public.products SET name = 'Nome escrito por pessoa', description = 'DESCRIÇÃO ESCRITA POR PESSOA', cost_price = 999.99
        WHERE id = v_pid;
-      PERFORM pg_temp.nova_transacao();   -- a pessoa saiu: o que vem depois é a esteira
       SELECT locked_fields INTO v_trava FROM public.products WHERE id = v_pid;
       IF NOT (v_trava @> ARRAY['name','description','cost_price']) THEN
         PERFORM pg_temp.rpt(v_forn, '4.1 trava nasce da edição de uma pessoa', false,
@@ -43,8 +41,8 @@ BEGIN
         v_raw := r.raw || jsonb_build_object(pg_temp.k_nome(c), 'NOME NOVO DO FORNECEDOR ' || c,
                                              pg_temp.k_desc(c), v_desc_novo);
         IF c = 'ASIA' THEN
-          v_raw := v_raw || jsonb_build_object('preco', v_preco_novo::text);
           -- a API da Asia carrega o preço no pai e em cada variação; o custo da variante vem da variação
+          v_raw := v_raw || jsonb_build_object('preco', v_preco_novo::text);
           IF jsonb_typeof(v_raw -> 'variacoes') = 'array' THEN
             v_raw := jsonb_set(v_raw, '{variacoes}',
                        (SELECT COALESCE(jsonb_agg(e || jsonb_build_object('preco', v_preco_novo::text)), '[]'::jsonb)

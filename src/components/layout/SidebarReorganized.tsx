@@ -42,6 +42,7 @@ import {
   UserCheck,
   Database,
   CalendarHeart,
+  Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -273,6 +274,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
       },
       {
+        icon: Percent,
+        label: 'Limites de Desconto',
+        href: '/admin/limites-desconto',
+        adminOnly: true,
+        tooltip: 'Defina o teto de desconto de cada vendedor e veja o impacto nas aprovações.',
+      },
+      {
         icon: Settings,
         label: 'Configurações',
         href: '/configuracoes',
@@ -337,6 +345,12 @@ const navGroups: NavGroup[] = [
             label: 'Produtos sem foto',
             href: '/admin/produtos-sem-foto',
             tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
+          },
+          {
+            icon: FolderOpen,
+            label: 'Categoria a revisar',
+            href: '/admin/categoria-a-revisar',
+            tooltip: 'Escolha a subcategoria final dos produtos parados em categoria-mãe.',
           },
           {
             icon: Boxes,

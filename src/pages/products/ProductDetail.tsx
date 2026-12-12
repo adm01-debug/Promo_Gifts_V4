@@ -40,7 +40,6 @@ const ProductEngravingSection = lazyWithRetry(() =>
     default: m.ProductEngravingSection,
   })),
 );
-
 import {
   useProduct,
   useProductAnalytics,
@@ -51,18 +50,15 @@ import {
 import type { ProductForRecommendation } from '@/hooks/intelligence';
 import { useToast } from '@/hooks/ui';
 import type { Product, ProductVariation } from '@/types/product-catalog';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { useProductViewCount } from '@/hooks/products/useProductViewCount';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FloatingCompareBar } from '@/components/compare/FloatingCompareBar';
 import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
-import { ProductIntelligence } from '@/components/products/ProductIntelligence';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
-import { ProductCatalogInfoBlock } from '@/components/products/ProductCatalogInfoBlock';
-import { buildProductJsonLd } from '@/pages/products/product-detail/buildProductJsonLd';
+import { ProductDetailExtras } from '@/pages/products/product-detail/ProductDetailExtras';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -106,30 +102,54 @@ export default function ProductDetail() {
     [similarItems, product?.category?.name],
   );
 
-  // FIX BUG-VW-01 (2026-06-21): product_views SELECT RLS limits non-admin users to
-  // only their own rows → regular users always saw their own visit count (1–5),
-  // not the global total. products.view_count is maintained by a SECURITY DEFINER
-  // trigger (fn_sync_product_view_count) which bypasses RLS and always reflects
-  // the correct all-user all-time total. Reading from products is both correct and
-  // one round-trip cheaper (no COUNT over N rows, just a single column read).
-  const { data: viewCount = 0 } = useQuery({
-    queryKey: ['product-view-count', id],
-    queryFn: async () => {
-      const { data: row } = await supabase
-        .from('products')
-        .select('view_count')
-        .eq('id', id ?? '')
-        .maybeSingle();
-      // TS2339: view_count exists in the DB (migration 20250103080000, maintained by
-      // fn_sync_product_view_count trigger) but types.ts is stale and lacks the column.
-      // Type assertion bridges the gap until types are regenerated.
-      return (row as { view_count: number | null } | null)?.view_count ?? 0;
-    },
-    enabled: !!id,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: viewCount = 0 } = useProductViewCount(id);
 
-  const jsonLd = useMemo(() => (product ? buildProductJsonLd(product) : null), [product]);
+  const jsonLd = useMemo(() => {
+    if (!product) return null;
+    const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const nextYear = new Date();
+    nextYear.setFullYear(nextYear.getFullYear() + 1);
+
+    // Ensure images are absolute URLs
+    const absoluteImages = (product.images || [])
+      .filter(Boolean)
+      .map((img) =>
+        img.startsWith('http') ? img : `${origin}${img.startsWith('/') ? '' : '/'}${img}`,
+      );
+
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: product.description || `${product.name} - Brinde Promocional`,
+      sku: product.sku,
+      mpn: product.sku,
+      image: absoluteImages,
+      url: currentUrl,
+      brand: {
+        '@type': 'Brand',
+        name: product.supplier?.name || product.brand || 'Promo Gifts',
+      },
+      offers: {
+        '@type': 'Offer',
+        price: product.price ?? 0,
+        priceCurrency: 'BRL',
+        priceValidUntil: nextYear.toISOString().split('T')[0],
+        itemCondition: 'https://schema.org/NewCondition',
+        availability:
+          product.stockStatus === 'in-stock'
+            ? 'https://schema.org/InStock'
+            : product.stockStatus === 'out-of-stock'
+              ? 'https://schema.org/OutOfStock'
+              : 'https://schema.org/LimitedAvailability',
+        seller: { '@type': 'Organization', name: 'Promo Gifts' },
+        url: currentUrl,
+      },
+      category: product.category?.name,
+      material: product.materials?.join(', '),
+    };
+  }, [product]);
 
   useEffect(() => {
     if (product) {
@@ -337,12 +357,6 @@ export default function ProductDetail() {
           />
         </Suspense>
 
-        <ProductCatalogInfoBlock
-          productId={product.id}
-          categoryId={product.category_id}
-          categoryName={product.category?.name}
-        />
-
         <div className="border-t border-border/60 pt-6 xl:pt-8">
           <Suspense
             fallback={
@@ -388,8 +402,9 @@ export default function ProductDetail() {
           </Suspense>
         </div>
 
-        <ProductIntelligence productId={product.id} productSku={product.sku} />
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
+
+        <ProductDetailExtras productId={product.id} categoryId={product.category_id ?? null} />
 
         <Suspense fallback={<ModalSkeleton />}>
           <SupplierComparisonModal
@@ -415,6 +430,7 @@ export default function ProductDetail() {
           <PackagingModal
             isOpen={packagingModalOpen}
             onClose={() => setPackagingModalOpen(false)}
+            productId={product.id}
             packingType={
               (product.packagingContext === 'with_customization'
                 ? product.repackingType || product.packingType

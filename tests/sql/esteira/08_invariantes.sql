@@ -11,7 +11,7 @@ CREATE FUNCTION pg_temp.por_forn(p_ids uuid[]) RETURNS text LANGUAGE sql AS $$
 $$;
 DO $teste$
 DECLARE
-  v_ids uuid[]; v_n int; v_n2 int; v_outros constant uuid := 'c0000000-0000-0000-0000-000000000000';
+  v_ids uuid[]; v_n int; v_outros constant uuid := 'c0000000-0000-0000-0000-000000000000';
 BEGIN
   -- 8.1 produto ativo sem vínculo com a Prata
   BEGIN
@@ -67,35 +67,21 @@ BEGIN
       format('%s linhas; por fornecedor: %s', v_n, pg_temp.por_forn(v_ids)));
   EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.erro('global', '8.5 produto em "Outros"', SQLERRM); END;
 
-  -- 8.6 locked_fields sem edição humana registrada. Prova de edição humana = linha 'humana' em public.product_edit_audit
-  --     (migration 20261209170000). Travas que já existiam quando a trilha nasceu (linha 'baseline') não têm prova:
-  --     entram como linha de base informativa (8.6b, sem FAIL). FAIL só para trava criada depois, sem linha 'humana'.
-  IF to_regclass('public.product_edit_audit') IS NULL THEN
-    PERFORM pg_temp.skip('global', '8.6 trava nova sem edição humana na trilha',
-      'depende da migration 20261209170000 (F3.2): tabela product_edit_audit não existe');
-  ELSE
-    BEGIN
-      SELECT array_agg(DISTINCT p.id) INTO v_ids
-        FROM public.products p CROSS JOIN LATERAL unnest(p.locked_fields) f
-       WHERE p.is_active AND NOT p.is_deleted
-         AND NOT EXISTS (SELECT 1 FROM public.product_edit_audit a
-                          WHERE a.product_id = p.id AND a.campo = f AND a.classe IN ('humana', 'baseline'));
-      v_n := COALESCE(cardinality(v_ids), 0);
-      PERFORM pg_temp.rpt('global', '8.6 trava nova sem edição humana na trilha', v_n = 0,
-        format('%s produtos com trava criada depois da trilha e sem linha de edição; por fornecedor: %s', v_n, pg_temp.por_forn(v_ids)));
-    EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.erro('global', '8.6 trava nova sem edição humana na trilha', SQLERRM); END;
-
-    BEGIN
-      SELECT count(*), count(DISTINCT p.id) INTO v_n, v_n2
-        FROM public.products p CROSS JOIN LATERAL unnest(p.locked_fields) f
-       WHERE p.is_active AND NOT p.is_deleted
-         AND NOT EXISTS (SELECT 1 FROM public.product_edit_audit a WHERE a.product_id = p.id AND a.campo = f AND a.classe = 'humana');
-      PERFORM pg_temp.rpt('global', '8.6b linha de base: travas antigas sem prova humana (informativo)', true,
-        format('%s travas em %s produtos ativos (de %s travas, %s produtos); só contagem, sem FAIL', v_n, v_n2,
-               (SELECT count(*) FROM public.products p, unnest(p.locked_fields) WHERE p.is_active AND NOT p.is_deleted),
-               (SELECT count(*) FROM public.products WHERE is_active AND NOT is_deleted AND COALESCE(cardinality(locked_fields), 0) > 0)));
-    EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.erro('global', '8.6b linha de base de travas', SQLERRM); END;
-  END IF;
+  -- 8.6 locked_fields sem edição humana registrada. Edição humana = linha de auditoria de produto feita por uma pessoa
+  --     (audit_log com user_id, ou admin_audit_log de produto). Não existe outro registro de quem editou.
+  BEGIN
+    SELECT array_agg(p.id) INTO v_ids FROM public.products p
+     WHERE p.is_active AND NOT p.is_deleted AND COALESCE(cardinality(p.locked_fields), 0) > 0
+       AND NOT EXISTS (SELECT 1 FROM public.audit_log a
+                        WHERE a.entity_id = p.id AND a.entity_type IN ('products', 'product') AND a.user_id IS NOT NULL)
+       AND NOT EXISTS (SELECT 1 FROM public.admin_audit_log a
+                        WHERE a.resource_id = p.id::text AND a.resource_type IN ('products', 'product'));
+    v_n := COALESCE(cardinality(v_ids), 0);
+    PERFORM pg_temp.rpt('global', '8.6 locked_fields sem edição humana registrada', v_n = 0,
+      format('%s linhas (de %s ativos com trava); por fornecedor: %s', v_n,
+             (SELECT count(*) FROM public.products WHERE is_active AND NOT is_deleted AND COALESCE(cardinality(locked_fields), 0) > 0),
+             pg_temp.por_forn(v_ids)));
+  EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.erro('global', '8.6 locked_fields sem edição humana registrada', SQLERRM); END;
 END
 $teste$;
 \ir _fim.sql

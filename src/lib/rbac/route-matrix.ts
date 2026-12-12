@@ -12,9 +12,29 @@
  *  - notes:    observações operacionais (histórico, escopo).
  */
 
-import type { RbacRouteEntry, RouteRole } from './route-matrix-types';
+export type RouteRole = 'admin' | 'authenticated' | 'dev' | 'public';
+export type RouteGuard = 'AdminRoute' | 'DevRoute' | 'ProtectedRoute' | 'public';
 
-export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix-types';
+export interface RbacRouteEntry {
+  path: string;
+  label: string;
+  guard: RouteGuard;
+  role: RouteRole;
+  mfaAal2: boolean;
+  rlsHelper?: string;
+  notes?: string;
+  category:
+    | 'admin'
+    | 'ai'
+    | 'audit'
+    | 'catalog'
+    | 'connections'
+    | 'ops'
+    | 'public'
+    | 'secrets'
+    | 'telemetry'
+    | 'user';
+}
 
 /** Lista canônica e ordenada das rotas do app. */
 export const RBAC_ROUTES: RbacRouteEntry[] = [
@@ -213,6 +233,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
   },
   {
+    path: '/admin/categoria-a-revisar',
+    label: 'Categoria a revisar',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'catalog',
+    notes: 'fila pela RPC fn_produtos_categoria_a_revisar; grava products.category_id.',
+  },
+  {
     path: '/admin/frete',
     label: 'Parâmetros de frete',
     guard: 'AdminRoute',
@@ -255,7 +285,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'authenticated',
     mfaAal2: false,
     category: 'admin',
-    notes: 'Preferência visual local (localStorage). Disponível para qualquer usuário autenticado.',
+    notes: 'Preferência visual local (localStorage); qualquer usuário autenticado.',
   },
   {
     path: '/admin/kit-templates',
@@ -381,6 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'cria/corrige/desfaz o mapeamento auth.users -> vendedor do CRM consumido pelo crm-db-bridge.',
   },
   {
+    path: '/admin/limites-desconto',
+    label: 'Limites de desconto',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above em seller_discount_limits',
+    category: 'admin',
+    notes: 'teto de desconto por vendedor; alimenta as aprovações de desconto.',
+  },
+  {
     path: '/admin/sessoes',
     label: 'Sessões ativas',
     guard: 'DevRoute',
@@ -389,6 +429,18 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     rlsHelper: 'admin_active_sessions (RPC, admin/supervisor/dev)',
     category: 'audit',
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
+  },
+  {
+    path: '/admin/dados-backend',
+    label: 'Dados do backend',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      'RLS de cada tabela decide as linhas; leitura apenas, colunas sensíveis filtradas no cliente',
+    category: 'admin',
+    notes:
+      'viewer somente leitura de tabelas de apoio sem tela própria (src/lib/backend-data/groups); nenhuma RPC nova.',
   },
   {
     path: '/admin/embalagens',
@@ -400,16 +452,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
-  },
-  {
-    path: '/admin/datas-comemorativas',
-    label: 'Datas comemorativas (curadoria)',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (policies cdc_admin_* e cde_admin_*)',
-    category: 'catalog',
-    notes: 'edita commemorative_date_colors e commemorative_date_exclusions; SELECT público.',
   },
   {
     path: '/admin/workflows',
@@ -468,6 +510,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: true,
     category: 'audit',
     notes: 'Esta página.',
+  },
+  {
+    path: '/admin/experiencia-usuario',
+    label: 'Experiência do usuário',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'admin',
+    notes:
+      'frontend_telemetry: policy frontend_telemetry_admin_read (SELECT) e RPC fn_frontend_telemetry_overview (SECURITY INVOKER).',
   },
 ];
 

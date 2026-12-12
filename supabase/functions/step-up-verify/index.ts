@@ -306,8 +306,11 @@ Deno.serve(async (req) => {
       }
 
       const { data: ok, error } = await castRpcResult<RpcEnvelope<boolean>>(
-        userClient.rpc("mark_step_up_password_verified", {
+        // SEC (2026-12-09): a RPC é service_role-only e recebe o user.id já autenticado (senha validada
+        // acima); com o client do usuário qualquer authenticated pularia o 1º fator pelo PostgREST.
+        admin.rpc("mark_step_up_password_verified", {
           _challenge_id: body.challenge_id,
+          _user_id: user.id,
         }),
       );
       if (error || !ok) {

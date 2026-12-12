@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCatalogQuality } from '@/hooks/products/useCatalogQuality';
+import { ProductPropertiesGapPanel } from './ProductPropertiesGapPanel';
 
 const integer = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
@@ -204,6 +205,8 @@ export function CatalogQualityPanel() {
           </CardContent>
         </Card>
       </div>
+
+      <ProductPropertiesGapPanel />
 
       {data.snapshot_at && (
         <p className="text-[10px] text-muted-foreground/70">

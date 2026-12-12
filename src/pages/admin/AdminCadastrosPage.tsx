@@ -4,7 +4,6 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Boxes,
-  SlidersHorizontal,
   Building2,
   Package,
   Palette,
@@ -15,6 +14,7 @@ import {
   Sparkles,
   ClipboardCheck,
   Camera,
+  BookOpen,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -41,18 +41,25 @@ const BadgesManager = lazyWithRetry(() =>
   import('@/components/admin/badges-manager').then((m) => ({ default: m.BadgesManager })),
 );
 
-const AttributesManager = lazyWithRetry(() =>
-  import('@/components/admin/attributes-manager').then((m) => ({ default: m.AttributesManager })),
-);
-
 const ProductVisualSearchPanel = lazyWithRetry(() =>
   import('@/components/admin/ProductVisualSearchPanel').then((m) => ({
     default: m.ProductVisualSearchPanel,
   })),
 );
+const SupplierPropertyMappingsCard = lazyWithRetry(() =>
+  import('@/components/admin/products/SupplierPropertyMappingsCard').then((m) => ({
+    default: m.SupplierPropertyMappingsCard,
+  })),
+);
 const CatalogQualityPanel = lazyWithRetry(() =>
   import('@/components/admin/products/CatalogQualityPanel').then((m) => ({
     default: m.CatalogQualityPanel,
+  })),
+);
+
+const NotebookSpecsPanel = lazyWithRetry(() =>
+  import('@/components/admin/products/NotebookSpecsPanel').then((m) => ({
+    default: m.NotebookSpecsPanel,
   })),
 );
 
@@ -90,7 +97,6 @@ const VALID_TABS = [
   'classificacao',
   'personalizacao',
   'badges',
-  'atributos',
 ] as const;
 
 export default function AdminCadastrosPage() {
@@ -164,13 +170,13 @@ export default function AdminCadastrosPage() {
               <Tags className="h-4 w-4" />
               Badges
             </TabsTrigger>
-            <TabsTrigger value="atributos" className="gap-2">
-              <SlidersHorizontal className="h-4 w-4" />
-              Atributos
-            </TabsTrigger>
             <TabsTrigger value="qualidade" className="gap-2">
               <ClipboardCheck className="h-4 w-4" />
               Qualidade
+            </TabsTrigger>
+            <TabsTrigger value="cadernos" className="gap-2">
+              <BookOpen className="h-4 w-4" />
+              Cadernos
             </TabsTrigger>
             <TabsTrigger value="busca-foto" className="gap-2">
               <Camera className="h-4 w-4" />
@@ -239,15 +245,18 @@ export default function AdminCadastrosPage() {
             </Suspense>
           </TabsContent>
 
-          <TabsContent value="atributos">
+          <TabsContent value="qualidade">
             <Suspense fallback={<TabFallback />}>
-              <AttributesManager />
+              <div className="space-y-4">
+                <CatalogQualityPanel />
+                <SupplierPropertyMappingsCard />
+              </div>
             </Suspense>
           </TabsContent>
 
-          <TabsContent value="qualidade">
+          <TabsContent value="cadernos">
             <Suspense fallback={<TabFallback />}>
-              <CatalogQualityPanel />
+              <NotebookSpecsPanel />
             </Suspense>
           </TabsContent>
 

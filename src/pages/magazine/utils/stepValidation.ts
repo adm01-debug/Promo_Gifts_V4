@@ -55,6 +55,18 @@ export function canPublish(m: Magazine): boolean {
 }
 
 /**
+ * Passo em que o editor deve abrir.
+ *
+ * A revista reabria sempre em "Identidade", mesmo com tudo preenchido, exigindo
+ * um clique de aquecimento até o ponto onde falta trabalho. Aqui o passo é
+ * derivado: primeiro com bloqueio; revista sem pendência abre na geração.
+ */
+export function resolveInitialStep(m: Magazine, orderedSteps: readonly StepId[]): StepId {
+  const blocked = orderedSteps.find((id) => validateStep(id, m).blocks.length > 0);
+  return blocked ?? 'layout';
+}
+
+/**
  * getCompletionPercentage — step completion as 0–100.
  * Used for progress indicators.
  */

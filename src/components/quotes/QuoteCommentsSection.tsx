@@ -16,6 +16,7 @@ import {
 } from '@/hooks/useQuoteComments';
 import { useAuth } from '@/contexts/AuthContext';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useSignedAvatarUrl } from '@/hooks/storage/useSignedAvatarUrl';
 
 interface QuoteCommentsSectionProps {
   quoteId: string;
@@ -217,6 +218,7 @@ function CommentItem({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const submitting = useRef(false);
   const isAuthor = user?.id === comment.user_id;
+  const { signedUrl: authorAvatarUrl } = useSignedAvatarUrl(comment.author_avatar);
 
   const initials = (comment.author_name || 'U')
     .split(' ')
@@ -271,7 +273,7 @@ function CommentItem({
     >
       <div className="flex gap-3">
         <Avatar className="h-8 w-8 shrink-0">
-          <AvatarImage src={comment.author_avatar || undefined} />
+          <AvatarImage src={authorAvatarUrl || undefined} />
           <AvatarFallback className="bg-primary/10 text-xs text-primary">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
