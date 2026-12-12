@@ -135,11 +135,13 @@ export function useDimensionQuality(): UseDimensionQualityResult {
               .in('status_qualidade', ['CRITICO', 'VAZIO'])
               .order('status_qualidade')
               .order('sku')
-              .limit(DIMENSION_QUALITY_LIMIT),
+              .limit(DIMENSION_QUALITY_LIMIT)
+              .returns<DimensionAuditRow[]>(),
             supabase
               .from('v_dimensions_source_divergence')
               .select(DIVERGENCE_COLUMNS)
-              .order('severity'),
+              .order('severity')
+              .returns<DimensionDivergenceRow[]>(),
           ]),
           Promise.all([
             contarFlagAtiva('sem_dimensoes'),
@@ -152,11 +154,11 @@ export function useDimensionQuality(): UseDimensionQualityResult {
       if (lista.error) throw new Error(lista.error.message);
       if (divergencias.error) throw new Error(divergencias.error.message);
 
-      const linhas = ((lista.data ?? []) as unknown as DimensionAuditRow[]).filter(
+      const linhas = (lista.data ?? []).filter(
         (r) => typeof r.product_id === 'string' && r.product_id.length > 0,
       );
       const total = lista.count ?? linhas.length;
-      const divergenciasReais = ((divergencias.data ?? []) as unknown as DimensionDivergenceRow[]).filter(
+      const divergenciasReais = (divergencias.data ?? []).filter(
         (d) => typeof d.id === 'string' && d.id.length > 0,
       );
 

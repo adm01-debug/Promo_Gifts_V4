@@ -47,7 +47,8 @@ export function useCatalogTags(): UseCatalogTagsResult {
         supabase
           .from('v_tags_public')
           .select(TAGS_COLUMNS)
-          .order('usage_count', { ascending: false, nullsFirst: false }),
+          .order('usage_count', { ascending: false, nullsFirst: false })
+          .returns<CatalogTagRow[]>(),
         supabase.from('v_product_tags_public').select('id', { count: 'exact', head: true }),
       ]);
 
@@ -55,7 +56,7 @@ export function useCatalogTags(): UseCatalogTagsResult {
       if (vinculosResponse.error) throw new Error(vinculosResponse.error.message);
 
       return {
-        tags: (tagsResponse.data ?? []) as unknown as CatalogTagRow[],
+        tags: tagsResponse.data ?? [],
         vinculosReais: vinculosResponse.count ?? 0,
       };
     },
