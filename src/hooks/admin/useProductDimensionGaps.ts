@@ -15,7 +15,6 @@ import { useQuery } from '@tanstack/react-query';
 import { dbInvoke } from '@/lib/db/postgrest';
 
 const GAP_SELECT =
-  'id, name, sku, supplier_reference, width_cm, height_cm, length_cm, weight_gr, is_active';
   'id, name, sku, supplier_reference, width_cm, height_cm, length_cm, weight_g, is_active';
 
 export interface DimensionCoverage {
@@ -39,7 +38,6 @@ export interface DimensionGapRow {
   widthCm: number | null;
   heightCm: number | null;
   lengthCm: number | null;
-  weightGr: string | null;
   weightG: number | null;
   /** Campos que faltam, em português, para a coluna "O que falta". */
   faltando: string[];
@@ -53,7 +51,6 @@ interface RawRow {
   width_cm?: number | null;
   height_cm?: number | null;
   length_cm?: number | null;
-  weight_gr?: string | null;
   weight_g?: number | null;
 }
 
@@ -62,15 +59,12 @@ export function camposFaltando(r: {
   width_cm?: number | null;
   height_cm?: number | null;
   length_cm?: number | null;
-  weight_gr?: string | null;
   weight_g?: number | null;
 }): string[] {
   const faltas: string[] = [];
   if (r.width_cm === null || r.width_cm === undefined) faltas.push('largura');
   if (r.height_cm === null || r.height_cm === undefined) faltas.push('altura');
   if (r.length_cm === null || r.length_cm === undefined) faltas.push('comprimento');
-  const peso = r.weight_gr === null || r.weight_gr === undefined ? '' : String(r.weight_gr).trim();
-  if (peso === '' || peso === '0') faltas.push('peso');
   if (r.weight_g === null || r.weight_g === undefined || r.weight_g <= 0) faltas.push('peso');
   return faltas;
 }
@@ -99,7 +93,6 @@ export function useDimensionCoverage() {
         contar({ width_cm: null }),
         contar({ height_cm: null }),
         contar({ length_cm: null }),
-        contar({ weight_gr: null }),
         contar({ weight_g: null }),
       ]);
       return { ativos, semLargura, semAltura, semComprimento, semPeso };
@@ -159,7 +152,6 @@ export function useProductsMissingDimensions(busca = '', limite = 50) {
           widthCm: r.width_cm ?? null,
           heightCm: r.height_cm ?? null,
           lengthCm: r.length_cm ?? null,
-          weightGr: r.weight_gr ?? null,
           weightG: r.weight_g ?? null,
           faltando: camposFaltando(r),
         }));

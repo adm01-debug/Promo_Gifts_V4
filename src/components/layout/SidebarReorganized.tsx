@@ -2,6 +2,9 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  Receipt,
+  Star,
+  TrendingUp,
   Package,
   Users,
   Heart,
@@ -248,6 +251,14 @@ const navGroups: NavGroup[] = [
         href: '/tendencias',
         tooltip: 'Acompanhe o que está em alta e antecipe a próxima campanha do seu cliente.',
       },
+      // Item de menu perdido junto com a rota da Curva ABC (#4490).
+      {
+        icon: BarChart3,
+        label: 'Curva ABC',
+        href: '/admin/curva-abc',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos concentram o dinheiro do catálogo.',
+      },
     ],
   },
   {
@@ -463,6 +474,44 @@ const navGroups: NavGroup[] = [
         href: '/admin/promessas-fornecedor',
         adminOnly: true,
         tooltip: 'Veja se a data de reposição que o fornecedor promete costuma mudar.',
+      },
+      // Cinco telas que perderam o item de menu em merges "main wins" depois de
+      // mergeadas (#4756, #4758, #4759, #4761, #4497): a pagina existia e nao
+      // havia como chegar nela.
+      {
+        icon: TrendingUp,
+        label: 'SEO do catálogo',
+        href: '/admin/seo-catalogo',
+        adminOnly: true,
+        tooltip: 'Veja a nota de SEO de cada produto e o que falta para ele aparecer na busca.',
+      },
+      {
+        icon: ShoppingCart,
+        label: 'Plano de Compra (Ruptura)',
+        href: '/admin/plano-compra-ruptura',
+        adminOnly: true,
+        tooltip: 'Veja quanto investir em cada fornecedor para fechar a falta de estoque.',
+      },
+      {
+        icon: Star,
+        label: 'Esteira de Novidades',
+        href: '/admin/novidades-pipeline',
+        adminOnly: true,
+        tooltip: 'Escolha quais lançamentos dos fornecedores aparecem como novidade na loja.',
+      },
+      {
+        icon: Receipt,
+        label: 'Saúde Fiscal',
+        href: '/admin/saude-fiscal',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos não podem ser faturados por falta de código fiscal.',
+      },
+      {
+        icon: ImagePlus,
+        label: 'Fila de imagens Asia',
+        href: '/admin/fila-imagens-asia',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
       },
       {
         icon: ShieldCheck,
