@@ -7,6 +7,17 @@ vi.mock('@/hooks/admin/useOpsInfraTelemetry', () => ({
   useOpsInfraTelemetry: () => mockTelemetry(),
 }));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
+// Estas duas secoes entraram na pagina depois deste teste e usam useQuery
+// (ConnectionHealthCard em f7b7d9d142/#4933; ReprocessCatalogSection via
+// useReprocessSuppliers). Sem mock, o render() sem QueryClientProvider quebra.
+// Cada uma tem cobertura propria: ops-cards.test.tsx e
+// ReprocessCatalogSection.test.tsx. Este arquivo cobre tuplas mortas e retencao.
+vi.mock('@/components/admin/ops/ConnectionHealthCard', () => ({
+  ConnectionHealthCard: () => null,
+}));
+vi.mock('@/components/admin/infra-ops/ReprocessCatalogSection', () => ({
+  ReprocessCatalogSection: () => null,
+}));
 
 import AdminInfraOpsPage from '../AdminInfraOpsPage';
 

@@ -177,8 +177,6 @@ describe('adaptPriceResponse — flat v6.x', () => {
 
   // L659: markup ausente no payload não vira NaN nem preço com margem: os
   // campos de custo/markup ficam em 0 e o preço cotado vem do RPC já precificado.
-  // TODO: ativar quando defaults explícitos para markup ausente forem
-  // implementados (passo 4 do plano de fallback).
   it('garante markup default quando ausente no payload', () => {
     const flat = adaptPriceResponse({
       success: true,
