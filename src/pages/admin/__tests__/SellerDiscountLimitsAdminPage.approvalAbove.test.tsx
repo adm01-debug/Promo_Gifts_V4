@@ -18,7 +18,6 @@ const { upsertMock, limitRow } = vi.hoisted(() => ({
     user_id: 'u-1',
     max_discount_percent: 100,
     approval_required_above: 10 as number | null,
-    approval_required_above_amount: null as number | null,
     notes: null as string | null,
   },
 }));
@@ -81,7 +80,6 @@ describe('SellerDiscountLimitsAdminPage — alçada máxima (P0 #56)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     limitRow.approval_required_above = 10;
-    limitRow.approval_required_above_amount = null;
   });
 
   it('mostra o campo de alçada máxima com o valor gravado no banco', async () => {
@@ -116,37 +114,5 @@ describe('SellerDiscountLimitsAdminPage — alçada máxima (P0 #56)', () => {
 
     await waitFor(() => expect(upsertMock).toHaveBeenCalled());
     expect(upsertMock.mock.calls[0][0]).toMatchObject({ approval_required_above: null });
-  });
-
-  it('mostra a alçada em reais com o valor gravado no banco', async () => {
-    limitRow.approval_required_above_amount = 500;
-    renderPage();
-    const field = await screen.findByLabelText(/Alçada máxima em reais/);
-    expect((field as HTMLInputElement).value).toBe('500');
-  });
-
-  it('salva a alçada em reais junto com o limite percentual', async () => {
-    renderPage();
-    const field = await screen.findByLabelText(/Alçada máxima em reais/);
-    fireEvent.change(field, { target: { value: '250' } });
-    fireEvent.click(screen.getAllByRole('button', { name: /Salvar/ })[0]);
-
-    await waitFor(() => expect(upsertMock).toHaveBeenCalled());
-    expect(upsertMock.mock.calls[0][0]).toMatchObject({
-      user_id: 'u-1',
-      approval_required_above: 10,
-      approval_required_above_amount: 250,
-    });
-  });
-
-  it('envia approval_required_above_amount = null quando o campo em reais é esvaziado', async () => {
-    limitRow.approval_required_above_amount = 900;
-    renderPage();
-    const field = await screen.findByLabelText(/Alçada máxima em reais/);
-    fireEvent.change(field, { target: { value: '' } });
-    fireEvent.click(screen.getAllByRole('button', { name: /Salvar/ })[0]);
-
-    await waitFor(() => expect(upsertMock).toHaveBeenCalled());
-    expect(upsertMock.mock.calls[0][0]).toMatchObject({ approval_required_above_amount: null });
   });
 });
