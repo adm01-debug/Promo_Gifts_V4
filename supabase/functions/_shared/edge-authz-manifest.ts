@@ -75,6 +75,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "elevenlabs-scribe-token": { category: "public", rationale: "Token temporário para ElevenLabs scribe" },
   "elevenlabs-tts": { category: "public", rationale: "TTS público via ElevenLabs" },
   "check-login": { category: "public", rationale: "Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn()", skipAnonBypassTest: true },
+  "notify-quote-client-response": { category: "public", rationale: "Portal público de aprovação: recebe só o token de aprovação e só publica se ele já foi respondido; assina o envelope com HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET e não devolve dado sensível", enforcedBy: "custom", skipAnonBypassTest: true },
   // ---------------- Autenticadas (JWT obrigatório) ----------------
   "anonymize-user": { category: "authenticated", rationale: "LGPD — usuário anonimiza o PRÓPRIO perfil (JWT do dono via authorize + frase de confirmação)" },
   "send-notification": { category: "authenticated", rationale: "Notificação do próprio user" },
@@ -184,6 +185,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "xbz-image-uploader": { category: "service", rationale: "Upload imagens XBZ para Cloudflare Images — cron via authorizeCron (x-cron-secret: XBZ_IMAGE_UPLOADER_CRON_SECRET)", enforcedBy: "custom" },
   "audit-suite": { category: "dev", rationale: "Suite de auditoria — authorize(dev) + finally cleanup (E022/E023)" },
   "word-magic": { category: "authenticated", rationale: "Geração de copy via IA — authenticateRequest (JWT obrigatório)", enforcedBy: "custom" },
+  "dp-colaboradores-bridge": { category: "authenticated", rationale: "Lista reduzida de colaboradores do Departamento Pessoal (promo_colaboradores_publicos, sem CPF/salário/banco): exige Bearer e valida com auth.getUser() antes de usar a chave do DP", enforcedBy: "custom" },
 
   // ---------------- Test CI edges (não-produção, Lovable 2026-06-19) ----------------
   "test-cart-concurrency": { category: "dev", rationale: "Teste CI de concorrência de carrinho — authorize(dev) + senha aleatória (E024)" },
