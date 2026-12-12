@@ -793,6 +793,9 @@ export const RunWorkflowStepSchemaV1 = z.object({
 export const RunWorkflowSchemaV1 = z.object({
   workflow_id: z.string().uuid(),
   input: z.string().max(4000).optional().default(""),
+});
+
+// ===========================================================================
 // app-vitals-ingest — lote de Web Vitals (supabase/functions/app-vitals-ingest/index.ts)
 // ===========================================================================
 export const AppVitalsIngestSchemaV1 = z.object({
