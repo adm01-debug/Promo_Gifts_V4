@@ -411,16 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
-    path: '/admin/dados-backend',
-    label: 'Dados do backend',
-    guard: 'AdminRoute',
-    role: 'admin',
+    path: '/admin/diagnosticos',
+    label: 'Diagnósticos do sistema',
+    guard: 'DevRoute',
+    role: 'dev',
     mfaAal2: true,
     rlsHelper:
-      'RLS de cada tabela decide as linhas; leitura apenas, colunas sensíveis filtradas no cliente',
-    category: 'admin',
+      'RPCs STABLE sem argumento obrigatório; cada uma aplica o próprio guard (is_dev/is_admin_or_above) ou lê só catálogo',
+    category: 'ops',
     notes:
-      'viewer somente leitura de tabelas de apoio sem tela própria (src/lib/backend-data/groups); nenhuma RPC nova.',
+      'relatórios que o banco já calculava sem tela (src/lib/diagnostics/registry.ts); somente leitura, nenhuma RPC nova.',
   },
   {
     path: '/admin/embalagens',
