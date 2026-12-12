@@ -82,7 +82,6 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
             product_image_url: imageUrl,
             quantity: initialQuantity,
             unit_price: product.price,
-            min_quantity: product.minQuantity,
             color_name: colorName,
             color_hex: colorHex,
             size_code: sizeCode,

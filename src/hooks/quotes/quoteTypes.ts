@@ -69,14 +69,10 @@ export interface QuoteItem {
   /** Runtime-only (não persistido em quote_items). Quantidade mínima de venda do
    * fornecedor para este produto/variante; hidratado nos prefills e no seletor de
    * produto. Usado para bloquear a avanço do builder com qty abaixo do mínimo. */
-  min_quantity?: number;
+  min_quantity?: number | null;
   selected_packaging_id?: string | null;
   selected_packaging_name?: string | null;
   selected_packaging_unit_cost?: number | null;
-  /** Quantidade mínima de pedido do fornecedor (MOQ), copiada do catálogo ao adicionar
-   * o item. Runtime-only (não persistido em quote_items): usada para bloquear o envio
-   * do orçamento abaixo do mínimo que o fornecedor produz. */
-  min_quantity?: number | null;
   personalizations?: QuoteItemPersonalization[];
 }
 
