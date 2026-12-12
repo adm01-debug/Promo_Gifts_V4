@@ -361,11 +361,14 @@ O ranking de caixas recomendadas ignora peso e estoque da embalagem, e a regra n
 - **Evidência:** src/lib/kit-builder/box-recommendations.ts:100-112 ordena so por status, distancia de 70% de ocupacao, preco e nome; grep -i 'weight|stock|version' no arquivo = 0.
 - **Correção proposta:** Incluir maxWeight/peso dos itens e estoque da caixa (useKitStockValidation.ts ja consulta estoque) nos criterios de rankBoxesForItems, documentar o desempate e gravar a versao da regra na recomendacao; teste de empate. Depende do item do maxWeight para o peso valer algo.
 
-### `RESOLVIDO` · tamanho pequeno
+### `PENDENTE-CODIGO` · tamanho pequeno
 
 O placeholder 'Cliente a definir' e gravado no orcamento como se fosse o nome do cliente
 
-- **Como foi feito:** `src/pages/kit-builder/useKitBuilderQuote.ts` grava `client_name: client.client_name?.trim() || ''` (string vazia, nao o placeholder) e avisa no momento do salvamento ("Orcamento salvo sem cliente definido. Edite o orcamento para associar um cliente."). O vazio nao vira texto falso na leitura: `QuoteCard.tsx:58` e `QuoteKanbanBoard.tsx:151` so renderizam o nome quando ele existe, `QuoteListCellRenderer.tsx:29-30` usa `hasClient` e cai no nome da empresa, e o PDF (`src/components/pdf/proposal/ProposalClientBar.tsx:5`) usa `client.company || client.name` — cliente vazio sai em branco, sem placeholder. Casos cobertos por `src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx` (5 testes: nao grava o placeholder, avisa com nome em branco, avisa com espacos). `quotes.client_name` e `NOT NULL` no banco (SQL information_schema), entao gravar NULL exigiria DDL — a string vazia resolve sem migration.
+- **Risco se ficar como está:** A lista de orcamentos enche de linhas chamadas 'Cliente a definir', indistinguiveis entre si, e o PDF sai com esse texto no lugar do cliente.
+
+- **Evidência:** src/pages/kit-builder/useKitBuilderQuote.ts:221 - client_name: client.client_name?.trim() || 'Cliente a definir'. Ha um aviso pos-criacao (:473-477) mas o valor fica gravado em quotes.client_name.
+- **Correção proposta:** Gravar NULL em client_name quando nao houver cliente e tratar o vazio na listagem/PDF de orcamentos, ou exigir cliente antes de criar. Tocar useKitBuilderQuote.ts:221 e os consumidores de quotes.client_name.
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
@@ -385,11 +388,9 @@ Variantes comercializaveis (cor/tamanho/SKU) nunca sao carregadas nem exigidas a
 - **Evidência:** src/hooks/kit-builder/useKitBuilderQueries.ts:42 (KIT_ITEM_SELECT) nao pede allowed_variant_ids; pior, a coluna nao existe: SELECT count(*) FROM information_schema.columns WHERE table_name='products' AND column_name='allowed_variant_ids' = 0, logo src/hooks/kit-builder/useKitBuilderTransformers.ts:162-164 le campo inexistente e allowedVariantIds e sempre undefined. Ha 21.063 linhas em product_variants cobrindo 8.092 produtos. updateItemColor segue orfao (git grep: so a definicao em src/hooks/kit-builder/useKitBuilder.ts).
 - **Correção proposta:** Decidir a fonte das variantes elegiveis (product_variants por product_id, ou nova coluna/visao), incluir no KIT_ITEM_SELECT, popular allowedVariantIds no transformer, exigir escolha no ItemSelector/SelectedItemsBadges antes de permitir avancar e ligar updateItemColor a essa escolha. A RPC ja valida que product_variant_id pertence ao produto.
 
-### `RESOLVIDO` · tamanho medio
+### `PENDENTE-CODIGO` · tamanho medio
 
 Abrir um kit salvo depende da lista ja carregada, da um unico erro para 'nao existe' e 'sem acesso', e nao revalida preco/estoque
-
-- **Como foi feito:** busca direta por id com escopo de usuario e mensagens separadas para 404/403 em `useKitBuilderPageState.ts` (PR #4580); revalidacao de preco e estoque na abertura via `useKitOpenRevalidation` (PR #4585), avisando sem bloquear a edicao.
 
 - **Risco se ficar como está:** Kit reaberto semanas depois mostra precos antigos como se fossem atuais; e quando o kit nao abre, o vendedor nao sabe se foi apagado ou se perdeu acesso.
 
@@ -425,19 +426,21 @@ Arquivar kit nao existe na interface (so o filtro 'Arquivados'), e favoritar gra
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
-### `RESOLVIDO` · tamanho pequeno
-
 As telas /admin/kit-templates e /admin/kit-templates/metricas nao tem link em nenhum menu
 
-- **Como foi feito:** as duas rotas entraram no grupo Admin da sidebar (`src/components/layout/SidebarReorganized.tsx`) como "Kits prontos" e "Metricas de kits", ambas `adminOnly` (as rotas ficam sob `<AdminRoute />`) e com tooltip comercial. Regressao coberta por `src/components/layout/__tests__/SidebarReorganized.kitTemplates.test.ts`.
+- **Risco se ficar como está:** O supervisor nao tem como chegar na unica tela que resolve a vitrine vazia a nao ser digitando a URL. Na pratica a funcionalidade nao existe.
+
+- **Evidência:** src/routes/admin-routes.tsx:83-84 registra as duas rotas; git grep 'kit-templates' em src/components/layout = 0; src/components/layout/SidebarReorganized.tsx:182-183 so tem 'Kit Maker' -> /montar-kit.
+- **Correção proposta:** Adicionar os dois itens no grupo Admin/Kit Maker de src/components/layout/SidebarReorganized.tsx (mesmo padrao dos outros itens admin, com guarda de supervisor).
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
-### `RESOLVIDO` · tamanho pequeno
-
 Largura/altura da gravacao sao cortadas em silencio quando passam do maximo da tecnica
 
-- **Como foi feito:** `PersonalizationConfig` guarda o texto digitado em vez de cortar com `Math.min`. Acima do maximo da tecnica o campo mostra o que o vendedor digitou e um aviso ("passa do maximo de X cm desta tecnica/area"), aceita virgula como decimal (`src/lib/kit-builder/dimension-input.ts`) e grava `dimensionIssue` na personalizacao. `getKitValidationIssues` transforma isso na pendencia `personalization_dimension_exceeded`, que reprova `kitState.isValid` e impede avancar a revisao e criar o orcamento. O valor enviado ao calculo de preco continua limitado ao maximo, para o preco nao sair de uma medida impossivel. Regressao em `src/lib/kit-builder/__tests__/dimension-input.test.ts` e `validate-composition.test.ts`.
+- **Risco se ficar como está:** O vendedor digita 20 cm, o campo mostra 8 cm sem avisar, e ele acredita que pediu 20. O preco e o mockup saem da medida errada.
+
+- **Evidência:** src/components/kit-builder/PersonalizationConfig.tsx:130-132 clampConfiguredDimension = Math.min(value, maximum); :641 e :671 fazem Math.min(value, currentTech.efetiva_largura_max / efetiva_altura_max) no onChange do input, sem mensagem de erro no campo. Nada impede concluir a etapa com a arte fora da area.
+- **Correção proposta:** Em PersonalizationConfig.tsx, guardar o valor digitado, exibir erro junto ao campo ('maximo X cm para esta tecnica/area') e bloquear o avanco no wizard (src/hooks/kit-builder/wizard-navigation.ts / personalization-review.ts) enquanto estiver fora do limite; aceitar virgula sem truncar.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
@@ -682,11 +685,12 @@ Nao da para cotar frete dentro do orcamento: o custo e digitado a mao e nao exis
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
-### `RESOLVIDO` · tamanho pequeno
-
 CartsListPage gera orcamento sem checar se o produto foi descontinuado/inativado.
 
-- **Como foi feito:** antes de navegar para o construtor, `CartsListPage.handleGenerateQuote` le `products.is_active` dos itens (`src/services/productAvailabilityService.ts`), retira os desativados do orcamento e avisa o vendedor com os nomes (`src/lib/products/cart-availability.ts`). Se o carrinho inteiro estiver fora de linha, nao navega. Falha de leitura nao bloqueia a venda: mostra aviso para conferir os itens. Regressao em `src/lib/products/__tests__/cart-availability.test.ts`.
+- **Risco se ficar como está:** Orcamento sai com produto que a fabrica nao fornece mais: o cliente aprova e o pedido nao pode ser atendido pelo preco cotado.
+
+- **Evidência:** src/pages/products/CartsListPage.tsx:144-186 handleGenerateQuote so valida 'carrinho vazio' e navega para /orcamentos/novo com os itens; git grep de 'discontinu' ou 'is_active' em src/hooks/quotes/useQuoteBuilderState.ts = 0.
+- **Correção proposta:** Antes do navigate em CartsListPage.tsx:181, consultar is_active/descontinuado dos product_id do carrinho (a mesma leitura usada no catalogo) e avisar/remover os itens invalidos; alternativa melhor: validar na entrada do builder (useQuoteBuilderState handoff) para cobrir todos os caminhos.
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
@@ -1749,13 +1753,16 @@ Webhooks automaticos de orcamento, pedido e desconto nunca disparam, e o consumi
 
 Contagem da confirmacao destrutiva do Connections Hub consulta coluna inexistente e sempre soma 0
 
-- **Como foi feito:** `src/components/admin/connections/pendingDestructiveCounts.ts` passou a filtrar `inbound_webhook_events` por `created_at` (a tabela tem `created_at` e `processed_at`, nao tem `received_at`) e a propagar o erro do PostgREST em vez de somar `?? 0` — com erro, `useIntegrationsHealthCard.ts` mostra "Falha ao calcular impacto" em vez de um "0 registros" falso antes de um ato destrutivo. A mesma coluna errada estava na funcao do banco `public.cleanup_webhook_logs()`, que por isso nunca apagou nada; a correcao da funcao (e o `cron.schedule` que faltava) vai como migration na #4603. Casos cobertos por `src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx` (usa `created_at` e propaga erro).
+- **Como foi feito:** `src/components/admin/connections/pendingDestructiveCounts.ts` passou a filtrar `inbound_webhook_events` por `created_at` (a tabela tem `created_at` e `processed_at`, nao tem `received_at`) e a propagar o erro do PostgREST em vez de somar `?? 0` — com erro, `useIntegrationsHealthCard.ts` mostra "Falha ao calcular impacto" em vez de um "0 registros" falso antes de um ato destrutivo. A mesma coluna errada estava na funcao do banco `public.cleanup_webhook_logs()`, que por isso nunca apagou nada; a correcao da funcao foi junto como migration (`supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql`), junto do `cron.schedule` que faltava. Casos cobertos por `src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx` (usa `created_at` e propaga erro).
 
-### `RESOLVIDO` · tamanho pequeno
+### `PENDENTE-CODIGO` · tamanho pequeno
 
 No Kit Maker, 'Falar com o comercial' continua jogando para /orcamentos sem levar o kit montado
 
-- **Como foi feito:** o botão do passo de caixa (`src/components/kit-builder/BoxSelector.tsx`) deixou de navegar para `/orcamentos` e passou a abrir o WhatsApp com a composição do kit na mensagem — nome do kit (`kitName`, novo prop, alimentado por `state.kitState.name` em `KitBuilderPage.tsx`) e cada linha com quantidade e nome, mais o motivo (nenhuma caixa compatível / nenhuma caixa disponível com os filtros). A mensagem é montada por `src/lib/kit-builder/commercial-inquiry.ts`, no mesmo padrão do botão WhatsApp do resumo (`KitActionsBar.tsx`): `https://wa.me/?text=...`, sem número fixo — o vendedor escolhe a conversa. Casos cobertos por `src/lib/kit-builder/__tests__/commercial-inquiry.test.ts`.
+- **Risco se ficar como está:** O cliente que nao achou caixa compativel cai numa tela de orcamentos vazia e precisa remontar o kit do zero; na pratica abandona.
+
+- **Evidência:** src/components/kit-builder/BoxSelector.tsx:520-527 (origin/main): o botao rotulado 'Falar com o comercial' (:526) tem onClick={() => navigate('/orcamentos')} (:524), sem nenhum state, query string ou id do kit.
+- **Correção proposta:** Passar contexto na navegacao — navigate('/orcamentos', { state: { kitId, itens, caixaIncompativel: true } }) — e ler esse state na tela de orcamentos para abrir um rascunho ja preenchido. Se o canal certo for outro (WhatsApp comercial), e decisao do dono qual canal usar.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
@@ -1888,17 +1895,21 @@ Preços de personalização e tabelas de customização da SPOT sem job de sincr
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
-### `RESOLVIDO` · tamanho pequeno
-
 Notas de estoque por variante: banco, hook e diálogo existem, mas o componente que abre o diálogo nunca é renderizado em nenhuma tela.
 
-- **Como foi feito:** a celula de acoes da linha de variacao em `src/components/inventory/VariantStockTable.tsx` passou a renderizar `<VariantStockRowActions product variant />` (dentro de um `TooltipProvider`), no lugar dos dois botoes avulsos que existiam. A linha agora tem Copiar SKU, Carrinho, Orcamento, Colecao, Favoritar, Comparar, Visualizar, **Notas da variacao** e Compartilhar. A acao de notas abre `VariantStockNotesDialog` ligado a `stock_notes` daquela variacao. Integracao guardada por `src/components/inventory/__tests__/VariantStockTable.notes-action.test.tsx` (a acao existe e abre o dialogo da variacao certa); os dois testes de contrato da tabela mockam a barra de acoes, que depende de `SellerCartProvider`.
+- **Risco se ficar como está:** O vendedor não tem como registrar nem ler observação de estoque de uma variante (ex.: 'fornecedor prometeu reposição dia 10') — a tela nunca mostra o botão. Zero notas em produção.
 
-### `RESOLVIDO` · tamanho pequeno
+- **Evidência:** git grep -n 'VariantStockRowActions' origin/main -- src: só o próprio arquivo (src/components/inventory/VariantStockRowActions.tsx:76 export) e o teste src/components/inventory/__tests__/VariantStockRowActions.test.tsx:12 — zero imports de tela. SQL prod: stock_notes tem 4 policies em pg_policies e count(*)=0.
+- **Correção proposta:** Renderizar <VariantStockRowActions product={...} variant={v} /> numa nova TableCell de ação na linha de variante em src/components/inventory/VariantStockTable.tsx (as células da linha vão de :172 a :303), que é a tabela da tela /estoque. O hook src/hooks/stock/useStockNotes.ts e o src/components/inventory/VariantStockNotesDialog.tsx já existem e já têm teste. Alternativa: decidir remover os três arquivos e a tabela.
+
+### `PENDENTE-CODIGO` · tamanho pequeno
 
 Prazo de produção (Bloco H): o card e o hook existem e são testados, mas nenhuma tela do vendedor os renderiza.
 
-- **Como foi feito:** o card passou a ser montado nas telas de leitura do vendedor: `src/pages/quotes/QuoteViewPage.tsx` (logo abaixo dos totais, usando os itens com as personalizações que o `fetchQuote` já carrega e a data de aprovação `quotes.approved_at`) e `src/components/kit-builder/KitSummary.tsx` (ao lado do `FreightPlanPanel`). O construtor do orçamento (`QuoteBuilderPage.tsx`) monta o mesmo card com o ajuste manual e a gravação em `quotes.estimated_delivery_days`. Nas duas telas de leitura ele entra em modo `readOnly` (novo prop do card): mostra o prazo calculado e o prazo salvo, sem campo para digitar outro valor — quem grava continua sendo o construtor. `src/services/quoteService.ts` passou a trazer `estimated_delivery_days` e `approved_at` no `fetchQuote`, senão o prazo salvo voltaria vazio. Casos cobertos por `src/components/freight-plan/__tests__/ProductionLeadTimeCard.test.tsx` (somente leitura, com e sem prazo salvo) e `src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx` (a página monta o card em leitura com o prazo salvo e os itens).
+- **Risco se ficar como está:** O vendedor não vê em nenhuma tela em quantos dias úteis o pedido fica pronto; o prazo é combinado de cabeça com o cliente, mesmo com o cálculo já pronto e testado no código.
+
+- **Evidência:** git grep -n 'ProductionLeadTimeCard' origin/main -- src: aparece apenas no próprio arquivo, no seu teste e na linha de export src/components/freight-plan/index.ts:9 — nenhum import de página. useProductionLeadTime só é consumido por src/components/freight-plan/ProductionLeadTimeCard.tsx:88 e pelo próprio teste. git grep de prazo/lead time em src/pages só acha lead_time_days no formulário admin (AdminProductFormPage.tsx:225,397) e o prazo do produto na vitrine (ProductDetailHero.tsx:400). Os dados existem: SQL prod, supplier_settings com default_lead_time_days não-nulo = 5 linhas.
+- **Correção proposta:** Importar e renderizar <ProductionLeadTimeCard> ao lado do FreightPlanCard nas telas que já consomem o bloco de frete: src/pages/quotes/QuoteBuilderPage.tsx, src/pages/quotes/QuoteViewPage.tsx e src/components/kit-builder/KitSummary.tsx, passando os quote_items e a data de aprovação. O card já calcula sozinho via useProductionLeadTime (quotes/quote_items/supplier_settings/feriados).
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
