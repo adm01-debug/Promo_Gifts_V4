@@ -12,6 +12,8 @@ import { useState, type ReactElement } from 'react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConnectionHealthCard } from '@/components/admin/ops/ConnectionHealthCard';
+import { InfraOpsDiagnostics } from '@/components/admin/infra-ops/InfraOpsDiagnostics';
+import { ReprocessCatalogSection } from '@/components/admin/infra-ops/ReprocessCatalogSection';
 import { useOpsInfraTelemetry } from '@/hooks/admin/useOpsInfraTelemetry';
 import {
   countWraparoundStatus,
@@ -447,6 +449,13 @@ export default function AdminInfraOpsPage(): ReactElement {
           </Section>
         </>
       ) : null}
+
+      {/* Esteira de ingestao e indices sem uso: RPCs proprias, independentes de
+          ops.*, por isso ficam fora do bloco que depende da telemetria. */}
+      <InfraOpsDiagnostics />
+
+      {/* Unica porta de entrada das RPCs de reprocessamento do catalogo. */}
+      <ReprocessCatalogSection />
     </div>
   );
 }
