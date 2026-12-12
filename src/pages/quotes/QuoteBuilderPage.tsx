@@ -22,6 +22,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { DeliveryModeToggle } from '@/pages/quotes/components/DeliveryModeToggle';
 import { QuoteBuilderNotesCard } from '@/pages/quotes/components/QuoteBuilderNotesCard';
+import { QuoteProductionLeadTimeSection } from '@/pages/quotes/components/QuoteProductionLeadTimeSection';
 import { QuoteTemplateSelector } from '@/components/quotes/QuoteTemplateSelector';
 
 import {
@@ -36,13 +37,14 @@ import {
   RotateCcw,
 } from 'lucide-react';
 // FIX-C01: startOfDay corrige Calendar disabled — hoje sempre era bloqueado
-import { format, addDays, startOfDay } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
 
 import { QuoteItemEditorSheet } from '@/components/quotes/QuoteItemEditorSheet';
 import { CompanyContactSelector } from '@/components/quotes/CompanyContactSelector';
 import { QuoteAutoSave, QuoteDraftRecovery } from '@/components/quotes/QuoteAutoSave';
 import { QuoteConcurrencyAlert } from '@/components/quotes/QuoteConcurrencyAlert';
 import { QuoteBuilderStepper } from '@/components/quotes/QuoteBuilderStepper';
+import { QuoteValidityDaysField } from '@/components/quotes/QuoteValidityDaysField';
 import { QuoteBuilderSummaryColumn } from '@/components/quotes/QuoteBuilderSummaryColumn';
 import { QuoteBuilderSkeleton } from '@/components/quotes/QuoteBuilderSkeleton';
 import { FreightPlanCard } from '@/components/freight-plan/FreightPlanCard';
@@ -53,63 +55,7 @@ import { useUnsavedChangesGuard } from '@/hooks/common';
 import { UnsavedChangesDialog } from '@/components/common/UnsavedChangesDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { getQuoteStatusLabel } from '@/lib/quote-status-config';
-import { formatQuoteNumberLabel } from '@/utils/quote-number';
-import { useNextQuoteNumberPreview } from '@/hooks/quotes/useNextQuoteNumberPreview';
-
-/**
- * Subtítulo dinâmico do quote_number.
- * - Modo edição com número válido → "Nº NNNNN/YY · <status>"
- * - Modo edição sem número (null/malformado) → fallback "Nº indisponível"
- * - Modo criação → prévia "Próx. ~N/YY" (estimativa client-side)
- */
-function QuoteNumberSubtitle({
-  rawQuoteNumber,
-  isEditMode,
-  currentStatus,
-}: {
-  rawQuoteNumber: string | null | undefined;
-  isEditMode: boolean;
-  currentStatus: string | null | undefined;
-}) {
-  const formatted = formatQuoteNumberLabel(rawQuoteNumber);
-  const preview = useNextQuoteNumberPreview(!isEditMode);
-  const statusLabel = currentStatus ? getQuoteStatusLabel(currentStatus) : null;
-
-  return (
-    <p
-      data-testid="quote-number-display"
-      className="truncate font-mono text-[11px] text-muted-foreground sm:text-xs"
-      title={formatted ? `Número do orçamento: ${formatted}` : undefined}
-    >
-      {isEditMode ? (
-        formatted ? (
-          <span data-testid="quote-number-display-valid">
-            Nº <span className="font-semibold text-foreground">{formatted}</span>
-            {statusLabel ? <span className="ml-1 opacity-70">· {statusLabel}</span> : null}
-          </span>
-        ) : rawQuoteNumber ? (
-          // Existe valor no banco mas fora do formato canônico NNNNN/YY.
-          <span data-testid="quote-number-display-malformed" className="italic">
-            Nº em formato inválido — contate o suporte
-          </span>
-        ) : (
-          <span data-testid="quote-number-display-missing" className="italic">
-            Nº indisponível
-          </span>
-        )
-      ) : preview ? (
-        <span data-testid="quote-number-display-preview">
-          Próx. <span className="font-semibold text-foreground">{preview}</span>{' '}
-          <span className="opacity-70">(gerado ao salvar)</span>
-        </span>
-      ) : (
-        <span data-testid="quote-number-display-fallback" className="italic">
-          Nº a ser gerado ao salvar
-        </span>
-      )}
-    </p>
-  );
-}
+import { QuoteNumberSubtitle } from './QuoteNumberSubtitle';
 
 export default function QuoteBuilderPage() {
   const s = useQuoteBuilderState();
@@ -175,9 +121,7 @@ export default function QuoteBuilderPage() {
         data={{
           clientId: s.clientId,
           contactId: s.contactId,
-          // Empresa, contato, validade escolhida e entrega: applyDraftToBuilder
-          // (quoteDraftApply.ts:171-172,188-225) já sabe restaurar os cinco, mas
-          // eles nunca eram gravados — o rascunho local ia sem esses campos.
+          // Empresa/contato/validade/entrega já eram restaurados por applyDraftToBuilder mas nunca gravados.
           companyInfo: s.companyInfo,
           contactInfo: s.contactInfo,
           validityDays: s.validityDays,
@@ -192,6 +136,8 @@ export default function QuoteBuilderPage() {
           paymentMethod: s.paymentMethod,
           paymentTerms: s.paymentTerms,
           deliveryTime: s.deliveryTime,
+          // O prazo de produção também entra na detecção de "alterações não salvas".
+          estimatedDeliveryDays: s.estimatedDeliveryDays,
           shippingType: s.shippingType,
           shippingCost: s.shippingCost,
           freightMixMode: s.freightMixMode,
@@ -221,8 +167,7 @@ export default function QuoteBuilderPage() {
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-2 px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-2 sm:space-y-3 sm:px-4 sm:pb-24 sm:pt-3 lg:px-6 lg:pb-28 xl:px-8">
         <div aria-live="polite" className="sr-only" role="status" id="quote-builder-announcer" />
 
-        {/* LAYOUT-FIX: header + stepper na MESMA linha (inline à direita do título)
-            e sticky no topo para preservar contexto sem consumir altura extra. */}
+        {/* LAYOUT-FIX: header + stepper na MESMA linha, sticky no topo sem gastar altura. */}
         <div
           className="sticky isolate z-40 -mx-3 bg-background px-3 py-2 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8"
           style={{ top: 'calc(var(--header-h, 56px) + var(--breadcrumb-h, 40px))' }}
@@ -255,9 +200,7 @@ export default function QuoteBuilderPage() {
               </div>
             </div>
 
-            {/* RESET — descarta empresa, contato, itens e condições do orçamento
-                em construção. Em modo edição, redireciona para /orcamentos/novo
-                para não sobrescrever o orçamento persistido. */}
+            {/* RESET descarta o orçamento em construção; em edição vai para /orcamentos/novo. */}
             <TooltipProvider delayDuration={200}>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -279,8 +222,7 @@ export default function QuoteBuilderPage() {
               </Tooltip>
             </TooltipProvider>
 
-            {/* Stepper ocupa todo o espaço restante após o botão Reset,
-                estendendo a timeline até a borda direita da página. */}
+            {/* Stepper ocupa o espaço restante após o Reset, até a borda direita. */}
             <div className="w-full min-w-0 flex-1 lg:flex lg:justify-end">
               <QuoteBuilderStepper
                 completedSteps={s.completedSteps}
@@ -361,31 +303,13 @@ export default function QuoteBuilderPage() {
                   <div id="quote-conditions-body" className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                       {/* Validade | Proposta */}
-                      <div className="space-y-1.5">
-                        <Label className="text-xs text-muted-foreground">
-                          <span className="mr-1">📅</span>Validade | Proposta
-                        </Label>
-                        <Select
-                          value={s.validityDays}
-                          onValueChange={(val) => {
-                            s.setValidityDays(val);
-                            s.setValidUntil(
-                              format(addDays(new Date(), parseInt(val, 10) || 1), 'yyyy-MM-dd'),
-                            );
-                          }}
-                        >
-                          <SelectTrigger className="h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none">
-                            <SelectValue placeholder="Selecione" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="1">1 dia</SelectItem>
-                            <SelectItem value="3">3 dias</SelectItem>
-                            <SelectItem value="7">7 dias</SelectItem>
-                            <SelectItem value="15">15 dias</SelectItem>
-                            <SelectItem value="30">30 dias</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <QuoteValidityDaysField
+                        value={s.validityDays}
+                        onChange={(dias, validUntil) => {
+                          s.setValidityDays(dias);
+                          s.setValidUntil(validUntil);
+                        }}
+                      />
 
                       {/* Forma | Pagamento */}
                       <div className="space-y-1.5">
@@ -587,6 +511,11 @@ export default function QuoteBuilderPage() {
                       </div>
                     </div>
 
+                    <QuoteProductionLeadTimeSection
+                      s={s}
+                      className="mt-1 border-t border-border/30 pt-3"
+                    />
+
                     {/* Frete */}
                     <div className="mt-1 border-t border-border/30 pt-3">
                       <div
@@ -747,6 +676,7 @@ export default function QuoteBuilderPage() {
             setNegotiationMarkup={s.setNegotiationMarkup}
             realSubtotal={s.realSubtotal}
             realDiscountPercent={s.realDiscountPercent}
+            currentMarginPercent={s.currentMarginPercent}
             confirmItemPrice={s.confirmItemPrice}
             confirmAllStalePrices={s.confirmAllStalePrices}
             onReorder={(newItems) => s.setItems(newItems)}
@@ -796,6 +726,9 @@ export default function QuoteBuilderPage() {
         }
         onConfirmPrice={s.confirmItemPrice}
         onPersonalizationsChange={s.handlePersonalizationsChange}
+        onMockupUrlsChange={s.handleMockupUrlsChange}
+        clientId={s.clientId}
+        clientName={s.companyInfo?.name ?? null}
         formatCurrency={s.formatCurrency}
         onAddProduct={() => s.setProductSearchOpen(true)}
         hasUnsavedChanges={hasUnsavedChanges}

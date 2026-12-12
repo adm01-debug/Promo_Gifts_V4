@@ -89,6 +89,8 @@ export default defineConfig({
       'supabase/functions/mockup-assistant/index.test.ts',
       'supabase/functions/process-scheduled-reports/index.send-failure.test.ts',
       'supabase/functions/word-magic/index.limits.test.ts',
+      // Renderização pura de notification_templates ({{var}}); index.ts não é importável sob Node.
+      'supabase/functions/send-notification/template.test.ts',
       // T-FIX-5: descobre a suite vitest do script anti-órfão.
       // Ver docs/redeploy/T-FIX-5-CHECKLIST.md (Passo 3).
       'scripts/__tests__/**/*.{test,spec}.{ts,mts,cts}',

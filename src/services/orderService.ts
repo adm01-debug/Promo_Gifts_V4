@@ -19,6 +19,7 @@ export interface OrderLookupItem {
   order_id: string | null;
   product_id: string | null;
   product_name: string | null;
+  product_sku: string | null;
   quantity: number;
   unit_price: number;
   discount_amount: number | null;
@@ -31,6 +32,12 @@ export interface OrderLookup {
   id: string;
   order_number: string;
   status: string | null;
+  fulfillment_status: string | null;
+  quote_id: string | null;
+  client_name: string | null;
+  client_company: string | null;
+  payment_terms: string | null;
+  delivery_time: string | null;
   total: number;
   subtotal: number | null;
   shipping_cost: number | null;
@@ -60,7 +67,7 @@ export const orderService = {
       // rls-allow: policy orders_select escopa por can_view_all_sales() OR (supervisor + org) OR seller_id = auth.uid() — lookup por id devolve null quando o pedido não é do vendedor.
       .from('orders')
       .select(
-        'id, order_number, status, total, subtotal, shipping_cost, tax_amount, discount_amount, created_at, updated_at',
+        'id, order_number, status, fulfillment_status, quote_id, client_name, client_company, payment_terms, delivery_time, total, subtotal, shipping_cost, tax_amount, discount_amount, created_at, updated_at',
       )
       .eq('id', orderId)
       .maybeSingle();
@@ -71,7 +78,7 @@ export const orderService = {
     const { data: items, error: itemsError } = await supabase
       .from('order_items')
       .select(
-        'id, order_id, product_id, product_name, quantity, unit_price, discount_amount, personalization_cost, subtotal, created_at',
+        'id, order_id, product_id, product_name, product_sku, quantity, unit_price, discount_amount, personalization_cost, subtotal, created_at',
       )
       .eq('order_id', orderId)
       .order('created_at', { ascending: true });

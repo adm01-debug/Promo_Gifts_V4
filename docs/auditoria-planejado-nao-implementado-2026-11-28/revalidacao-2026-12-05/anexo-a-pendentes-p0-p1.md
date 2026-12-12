@@ -319,7 +319,6 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 - **P1 · linha 57 · parcial · dono** — Vitrine de 'kits em destaque' e aba 'Sugeridos': tabela vazia. Falta: kit_templates segue com 0 linhas; falta cadastrar os kits curados na tela /admin/kit-templates.
 - **P1 · linha 58 · parcial · dono** — maxWeight da caixa nunca preenchido. Falta: Carga máxima vem de box_weight_kg com valores irreais; falta dado confiável (D1/D2).
 - **P1 · linha 59 · parcial · codigo** — Área/geometria enviada ao generate-mockup. Falta: O pedido de mockup sempre manda posição 50/50 em vez da geometria real da área.
-- **P1 · linha 60 · orfao · codigo** — /admin/kit-templates e /admin/kit-templates/metricas sem link para supervisor. Falta: As telas de templates existem mas não aparecem em nenhum menu; só quem souber a URL chega nelas.
 - **P1 · linha 8 · nao_iniciado · dono** — Dados confiáveis de embalagem. Falta: Não há dado real de carga máxima das caixas; o box_weight_kg usado tem valores impossíveis (15 kg numa caixa de 37 g).
 - **P1 · linha 9 · parcial · dono** — Exercitar upload, mockup, IA e orcamento com JWT real. Falta: Nenhum orçamento de kit foi criado de verdade em produção (kit_quote_requests=0) e upload/mockup/IA nunca foram exercitados com usuário real.
 
@@ -392,13 +391,10 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 - **P1 · linha 39 · parcial · codigo** — _expected_version obrigatório na aprovação de desconto. Falta: respond_discount_approval_transactional ainda tem _expected_version DEFAULT NULL; um duplo clique do gerente pode decidir duas vezes.
 - **P1 · linha 40 · parcial · codigo** — e2e-quotes.yml não absorve e2e-discount-approval.yml. Falta: Os dois workflows seguem separados e o E2E de aprovação de desconto está desligado.
 - **P1 · linha 41 · parcial · codigo** — Markup default ausente no adapter de preço. Falta: Payload sem markup vira margem zero (price-response.adapter.ts:91); o teste segue it.skip.
-- **P1 · linha 42 · orfao · codigo** — /admin/limites-desconto sem link. Falta: A única tela que edita a alçada máxima (criada na PR #4427) não aparece no menu; o admin precisa digitar a URL.
 - **P1 · linha 43 · orfao · decisao** — 7 peças de orçamento órfãs. Falta: Os componentes de assinatura, aprovação, validade, margem etc. não estão em nenhuma tela; o dono decide montar ou apagar.
-- **P1 · linha 44 · orfao · codigo** — ProductionLeadTimeCard nunca montado. Falta: A proposta sai sem prazo de produção; o card existe e não está no QuoteBuilderPage.
-- **P1 · linha 45 · orfao · codigo** — SellerDiscountLimitsPanel órfão. Falta: Código duplicado e morto; remover.
 - **P1 · linha 46 · orfao · decisao** — QuoteSignaturePad órfão. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 - **P1 · linha 47 · orfao · decisao** — convert_quote_to_order sem UI. Falta: Não existe botão 'Converter em pedido'; o dono decide se o pedido nasce no app ou no CRM.
-- **P1 · linha 48 · orfao · codigo** — DiscountApprovalQueue órfão grava status sem guarda. Falta: Arquivo morto que grava status direto; remover.
+- **P1 · linha 48 · parcial · codigo** — DiscountApprovalQueue já está montado em /admin/aprovacoes-desconto (deixou de ser órfão), mas grava status sem guarda de concorrência. Falta: trocar os 2 updates diretos (discount_approval_requests + quotes) pela RPC respond_discount_approval_transactional (já em produção, com FOR UPDATE + optimistic locking) para fechar a corrida; decisão/validação do dono recomendada por ser fluxo financeiro.
 - **P1 · linha 49 · orfao · decisao** — RPCs de orçamento/pedido sem chamador. Falta: convert_quote_to_order, fn_create_quote_v3, fn_save_quote_draft e submit_quote_response existem no banco sem nenhum chamador; ligar ou arquivar.
 - **P1 · linha 50 · implementado_errado · decisao** — Badge 'Visualizado' lê tabela nunca alimentada. Falta: O vendedor vê sempre 'não visualizado' e o funil mostra zero; implementar o registro de visualização ou retirar o indicador.
 - **P1 · linha 51 · nao_verificavel · nao_verificavel** — Prova round-trip/E2E de orçamento com variante. Falta: Ninguém provou contra o banco real que a variante do produto é gravada e relida no orçamento (checkbox :30 aberto, 0 specs E2E).

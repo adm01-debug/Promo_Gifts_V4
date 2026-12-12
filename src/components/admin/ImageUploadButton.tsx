@@ -8,6 +8,10 @@ import { validateFile } from '@/lib/security/file-validation';
 
 import { logger } from '@/lib/logger';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import {
+  extractPersonalizationImagePath,
+  useSignedPersonalizationImageUrl,
+} from '@/hooks/storage/useSignedPersonalizationImageUrl';
 interface ImageUploadButtonProps {
   currentImageUrl: string | null;
   onUpload: (url: string) => void;
@@ -28,6 +32,7 @@ export function ImageUploadButton({
 }: ImageUploadButtonProps) {
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { signedUrl: previewUrl } = useSignedPersonalizationImageUrl(currentImageUrl);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -119,14 +124,13 @@ export function ImageUploadButton({
       // Extract path from URL only when this control owns the object. Reused
       // artwork can be referenced by multiple kit targets and must be detached
       // without deleting the shared storage file.
-      const urlParts = currentImageUrl.split('/personalization-images/');
-      if (deleteOnRemove && urlParts.length > 1) {
-        const filePath = urlParts[1];
+      if (deleteOnRemove) {
+        const filePath = extractPersonalizationImagePath(currentImageUrl);
         // BUG-IMAGEUPLOAD-REMOVE-SILENT-FAIL FIX: storage.remove returns { data, error }
         // — bare await discarded the error, calling onRemove even on failure.
         const { error: removeErr } = await supabase.storage
           .from('personalization-images')
-          .remove([filePath!]);
+          .remove([filePath]);
         if (removeErr) throw removeErr;
       }
       onRemove();
@@ -156,12 +160,14 @@ export function ImageUploadButton({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" className="p-0">
-              <img
-                src={currentImageUrl}
-                alt="Área de gravação"
-                className="max-h-48 max-w-64 rounded"
-                loading="lazy"
-              />
+              {previewUrl && (
+                <img
+                  src={previewUrl}
+                  alt="Área de gravação"
+                  className="max-h-48 max-w-64 rounded"
+                  loading="lazy"
+                />
+              )}
             </TooltipContent>
           </Tooltip>
           <Button

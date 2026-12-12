@@ -28,7 +28,12 @@ vi.mock('@/lib/telemetry/bridgeCallMetrics', () => ({
 }));
 vi.mock('@/lib/telemetry/requestId', () => ({ newRequestId: vi.fn(() => 'req-test') }));
 
-import { isRestNativeEligible, executeRestNativeSelect } from './rest-native';
+import {
+  isRestNativeEligible,
+  executeRestNativeSelect,
+  executeRestNativeWrite,
+  EmptyWriteScopeError,
+} from './rest-native';
 
 type CannedResult = {
   data: unknown[] | null;
@@ -66,6 +71,38 @@ function makeQueryStub(result: CannedResult) {
   stub.then = (resolve: (v: CannedResult) => unknown) => Promise.resolve(result).then(resolve);
   stub.__calls = calls;
   return stub as Record<string, (...a: unknown[]) => unknown> & {
+    __calls: Record<string, unknown[][]>;
+  };
+}
+
+/**
+ * Stub de ESCRITA — a cadeia comeca por `update`/`delete`/`insert`/`upsert` no proprio
+ * builder da tabela, nao em `.select()`. Registra as chamadas para provar que nenhuma
+ * query chegou a ser montada quando o escopo e vazio.
+ */
+function makeWriteStub(result: CannedResult = { data: [], error: null, count: null }) {
+  const calls: Record<string, unknown[][]> = {};
+  const chain: Record<string, unknown> = {};
+  const record = (name: string, args: unknown[]) => {
+    (calls[name] ||= []).push(args);
+    return chain;
+  };
+  for (const m of ['eq', 'in', 'is', 'gte', 'lte', 'gt', 'lt', 'like', 'ilike', 'neq', 'not']) {
+    chain[m] = (...args: unknown[]) => record(m, args);
+  }
+  chain.select = (...args: unknown[]) => {
+    record('select', args);
+    return chain;
+  };
+  chain.then = (resolve: (v: CannedResult) => unknown) => Promise.resolve(result).then(resolve);
+  const table = {
+    update: (...args: unknown[]) => record('update', args),
+    delete: (...args: unknown[]) => record('delete', args),
+    insert: (...args: unknown[]) => record('insert', args),
+    upsert: (...args: unknown[]) => record('upsert', args),
+  };
+  Object.defineProperty(table, '__calls', { value: calls, enumerable: false });
+  return table as unknown as Record<string, (...a: unknown[]) => unknown> & {
     __calls: Record<string, unknown[][]>;
   };
 }
@@ -239,5 +276,101 @@ describe('executeRestNativeSelect — not.* filters (parsePostgrestString)', () 
       filters: { category_id: 'not.in.(a,b,c)' },
     });
     expect(stub.__calls.not?.[0]).toEqual(['category_id', 'in', '(a,b,c)']);
+  });
+});
+
+describe('executeRestNativeWrite — escopo array vazio (issue #537)', () => {
+  it('update com filters:{id:[]} → EmptyWriteScopeError, sem tocar a rede', async () => {
+    const table = makeWriteStub();
+    fromMock.mockReturnValue(table);
+    await expect(
+      executeRestNativeWrite({
+        table: 'products',
+        operation: 'update',
+        filters: { id: [] },
+        data: { name: 'x' },
+      }),
+    ).rejects.toBeInstanceOf(EmptyWriteScopeError);
+    expect(fromMock).not.toHaveBeenCalled();
+    expect(table.__calls.update).toBeUndefined();
+  });
+
+  it('delete com filters:{id:[]} → EmptyWriteScopeError, sem tocar a rede', async () => {
+    const table = makeWriteStub();
+    fromMock.mockReturnValue(table);
+    await expect(
+      executeRestNativeWrite({
+        table: 'products',
+        operation: 'delete',
+        filters: { id: [] },
+      }),
+    ).rejects.toBeInstanceOf(EmptyWriteScopeError);
+    expect(fromMock).not.toHaveBeenCalled();
+    expect(table.__calls.delete).toBeUndefined();
+  });
+
+  it('o erro nomeia tabela, operacao e coluna culpada', async () => {
+    fromMock.mockReturnValue(makeWriteStub());
+    const err = await executeRestNativeWrite({
+      table: 'products',
+      operation: 'update',
+      filters: { category_id: [] },
+      data: { name: 'x' },
+    }).catch((e) => e);
+    expect(err).toBeInstanceOf(EmptyWriteScopeError);
+    expect(err.code).toBe('REST_NATIVE_EMPTY_WRITE_SCOPE');
+    expect(err.table).toBe('products');
+    expect(err.operation).toBe('update');
+    expect(err.column).toBe('category_id');
+  });
+
+  it('nunca vira mutacao em massa: sentinel __no_match__ nao chega a query', async () => {
+    const table = makeWriteStub();
+    fromMock.mockReturnValue(table);
+    await executeRestNativeWrite({
+      table: 'products',
+      operation: 'delete',
+      filters: { id: [], status: 'active' },
+    }).catch(() => undefined);
+    const tudo = JSON.stringify(table.__calls);
+    expect(tudo).not.toContain('__no_match__');
+  });
+
+  it('guard de massa continua valendo: update sem filtro nem id → erro', async () => {
+    fromMock.mockReturnValue(makeWriteStub());
+    await expect(
+      executeRestNativeWrite({ table: 'products', operation: 'update', data: { name: 'x' } }),
+    ).rejects.toThrow(/mass mutation guard/);
+  });
+
+  // Caso trazido da PR #4553 (autor original) — exercita o caminho `options.id`,
+  // que monta o escopo por `.eq('id', ...)` em vez de `filters`, e combina com um
+  // filtro array NAO-vazio. Prova que o guard nao e largo demais nesse caminho.
+  it('id + filtro array nao-vazio continua passando e aplica os dois', async () => {
+    const table = makeWriteStub({ data: [{ id: 'a' }], error: null, count: null });
+    fromMock.mockReturnValue(table!);
+    const r = await executeRestNativeWrite({
+      table: 'products',
+      operation: 'update',
+      id: 'a',
+      data: { status: 'active' },
+      filters: { category_id: ['c1'] },
+    });
+    expect(table!.__calls.eq?.[0]).toEqual(['id', 'a']);
+    expect(table!.__calls.in?.[0]).toEqual(['category_id', ['c1']]);
+    expect(r.count).toBe(1);
+  });
+
+  it('filtro array NAO-vazio segue normal (nao regride)', async () => {
+    const table = makeWriteStub({ data: [{ id: 'a' }], error: null, count: null });
+    fromMock.mockReturnValue(table);
+    const res = await executeRestNativeWrite({
+      table: 'products',
+      operation: 'update',
+      filters: { id: ['a'] },
+      data: { name: 'x' },
+    });
+    expect(table.__calls.in?.[0]).toEqual(['id', ['a']]);
+    expect(res.count).toBe(1);
   });
 });

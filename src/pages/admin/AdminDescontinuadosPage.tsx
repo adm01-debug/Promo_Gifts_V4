@@ -12,8 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { DimensionQualityPanel } from '@/components/admin/DimensionQualityPanel';
 import { DeactivationRequestsPanel } from '@/components/admin/discontinued/DeactivationRequestsPanel';
 import { DiscontinuedTable } from '@/components/admin/discontinued/DiscontinuedTable';
+import { SpotRemovedSweepPanel } from '@/components/admin/discontinued/SpotRemovedSweepPanel';
 import {
   useDiscontinuedProducts,
   useDiscontinuedStats,
@@ -128,6 +130,8 @@ export default function AdminDescontinuadosPage() {
 
         <DeactivationRequestsPanel />
 
+        <SpotRemovedSweepPanel />
+
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select
             value={status}
@@ -216,6 +220,9 @@ export default function AdminDescontinuadosPage() {
             </div>
           </div>
         )}
+
+        {/* Qualidade de dimensoes e peso (v_products_dimensions_audit + v_dimensions_source_divergence) */}
+        <DimensionQualityPanel />
       </div>
     </>
   );

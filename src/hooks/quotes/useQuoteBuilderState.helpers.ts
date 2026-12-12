@@ -5,7 +5,6 @@
  */
 import { useState, useMemo, useCallback, type MutableRefObject } from 'react';
 import Fuse from 'fuse.js';
-import { format, addDays, startOfDay } from 'date-fns';
 import { toast } from 'sonner';
 import { findKnownHex } from '@/hooks/products';
 import type { Quote, QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes';
@@ -19,24 +18,16 @@ import {
   dedupeById,
   rankProductSearchResults,
 } from '@/utils/product-search';
-import { validateQuoteForm, findItemsBelowMinQuantity, formatMinQuantityViolations } from '@/lib/validations';
+import { validateQuoteForm } from '@/lib/validations';
 import type { PromobrindProduct } from '@/lib/external-db';
 import { logger } from '@/lib/logger';
 import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFreightPlanOptions';
 import { parseStoredFreightPlan, type FreightPlan, type MixMode } from '@/lib/freight';
+import { defaultQuoteValidUntil } from '@/lib/quotes/validity';
 
-const VALIDITY_PRESETS = ['1', '3', '7', '15', '30'] as const;
+import { syncValidityDaysFromDate } from './useQuoteBuilderState.validity';
 
-export function syncValidityDaysFromDate(dateStr: string): string {
-  try {
-    const daysFromNow = Math.round(
-      (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),
-    );
-    return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? '';
-  } catch {
-    return '';
-  }
-}
+export { syncValidityDaysFromDate };
 
 export interface Product {
   id: string;
@@ -115,6 +106,33 @@ export async function loadQuoteSearchProducts(search: string): Promise<Product[]
 // ============================================
 // STEPPER (ex-bloco do hook)
 // ============================================
+export const QUOTE_STEPS: QuoteBuilderStep[] = [
+  'client',
+  'conditions',
+  'items',
+  'personalization',
+  'review',
+];
+
+/**
+ * Primeiro passo que ainda tem pendência.
+ *
+ * Um orçamento já preenchido abria sempre em "Cliente", exigindo um clique de
+ * aquecimento para chegar onde falta trabalho. Derivar o passo do que está
+ * preenchido evita guardar mais um campo no rascunho.
+ */
+export function firstPendingQuoteStep(
+  completedSteps: QuoteBuilderStep[],
+  { hasPersonalization = false }: { hasPersonalization?: boolean } = {},
+): QuoteBuilderStep {
+  const done = new Set(completedSteps);
+  return (
+    QUOTE_STEPS.find(
+      (step) => !done.has(step) && (step !== 'personalization' || hasPersonalization),
+    ) ?? 'review'
+  );
+}
+
 export function useQuoteBuilderSteps(deps: {
   clientId: string;
   contactId: string;
@@ -229,23 +247,25 @@ export function useQuoteBuilderSteps(deps: {
           }
           return true;
         }
-        case 'items':
+        case 'items': {
           if (items.length === 0) {
             toast.error('Adicione pelo menos um item');
             announce('Erro: Adicione pelo menos um item');
             return false;
           }
-          {
-            // MOQ: quantidade abaixo do mínimo do fornecedor não é produzida.
-            const belowMin = findItemsBelowMinQuantity(items);
-            if (belowMin.length > 0) {
-              const message = `Quantidade mínima do fornecedor não atendida: ${formatMinQuantityViolations(belowMin)}`;
-              toast.error(message);
-              announce(`Erro: ${message}`);
-              return false;
-            }
+          // MOQ: bloqueia proposta abaixo do mínimo de venda do fornecedor.
+          const belowMin = items.filter((it) => it.min_quantity && it.quantity < it.min_quantity);
+          if (belowMin.length > 0) {
+            const [f] = belowMin;
+            const extra =
+              belowMin.length > 1 ? ` (+${belowMin.length - 1} itens abaixo do mínimo)` : '';
+            const message = `"${f.product_name}": mínimo de ${f.min_quantity} un. (atual ${f.quantity})${extra}`;
+            toast.error('Quantidade abaixo do mínimo de venda', { description: message });
+            announce(`Erro: ${message}`);
+            return false;
           }
           return true;
+        }
         case 'personalization':
           return true;
         case 'review':
@@ -344,7 +364,14 @@ export function useQuoteBuilderSteps(deps: {
 // MAPPERS DE PRE-FILL (simulador / carrinho / coleção / URL params)
 // ============================================
 export interface SimulatorPrefillData {
-  product?: { id: string; name: string; sku?: string; imageUrl?: string; price?: number };
+  product?: {
+    id: string;
+    name: string;
+    sku?: string;
+    imageUrl?: string;
+    price?: number;
+    minQuantity?: number;
+  };
   quantity?: number;
   personalizations?: Array<{
     technique?: { id: string; name: string };
@@ -388,6 +415,7 @@ export function buildSimulatorQuoteItem(simulationData: SimulatorPrefillData): {
     product_image_url: product.imageUrl || undefined,
     quantity: quantity || 1,
     unit_price: product.price || 0,
+    min_quantity: product.minQuantity ?? undefined,
     personalizations: quotePersonalizations,
   };
   return { item: newItem, personalizationsCount: quotePersonalizations.length };
@@ -402,6 +430,7 @@ export interface CartPrefillItem {
   unit_price: number;
   color_name?: string;
   color_hex?: string;
+  min_quantity?: number;
 }
 
 export function mapCartItemsToQuoteItems(items: CartPrefillItem[]): QuoteItem[] {
@@ -414,6 +443,7 @@ export function mapCartItemsToQuoteItems(items: CartPrefillItem[]): QuoteItem[] 
     unit_price: i.unit_price,
     color_name: i.color_name || undefined,
     color_hex: i.color_hex || undefined,
+    min_quantity: i.min_quantity,
     personalizations: [],
   }));
 }
@@ -427,6 +457,7 @@ export interface CollectionPrefillProduct {
   quantity: number;
   color_name?: string | null;
   color_hex?: string | null;
+  min_quantity?: number | null;
 }
 
 export function mapCollectionProductsToQuoteItems(
@@ -441,6 +472,7 @@ export function mapCollectionProductsToQuoteItems(
     unit_price: p.unit_price || 0,
     color_name: p.color_name || undefined,
     color_hex: p.color_hex || undefined,
+    min_quantity: p.min_quantity ?? undefined,
     personalizations: [],
   }));
 }
@@ -458,6 +490,7 @@ export function parseUrlItemsParam(rawItems: string[]): QuoteItem[] {
       color_name: p.color_name || undefined,
       color_hex: p.color_hex || undefined,
       size_code: p.size_code || undefined,
+      min_quantity: p.min_quantity ? Number(p.min_quantity) : undefined,
       personalizations: [],
     };
   });
@@ -474,15 +507,12 @@ export function buildUrlParamQuoteItem(searchParams: URLSearchParams): {
   const productName = searchParams.get('product_name') || '';
   const colorName = searchParams.get('color_name') || undefined;
   const colorHex = searchParams.get('color_hex') || undefined;
-  // MOQ vinda da URL: guardada no item para o envio poder bloquear quantidade inviável.
-  const urlMinQuantity = Math.max(1, parseInt(searchParams.get('min_quantity') || '1', 10) || 1);
   const newItem: QuoteItem = {
     product_id: productId,
     product_name: productName,
     product_sku: searchParams.get('product_sku') || '',
     product_image_url: searchParams.get('product_image') || undefined,
-    quantity: urlMinQuantity,
-    min_quantity: urlMinQuantity > 1 ? urlMinQuantity : null,
+    quantity: Math.max(1, parseInt(searchParams.get('min_quantity') || '1', 10)),
     unit_price: parseFloat(searchParams.get('product_price') ?? '') || 0,
     color_name: colorName,
     color_hex: colorHex,
@@ -518,6 +548,7 @@ export interface LoadedQuoteSetters {
   setDeliveryMode: (v: 'data' | 'prazo') => void;
   setDeliveryDate: (v: Date) => void;
   setDeliveryTime: (v: string) => void;
+  setEstimatedDeliveryDays: (v: number | null) => void;
   setItems: (v: QuoteItem[]) => void;
   baselineUpdatedAtRef: MutableRefObject<string | null>;
   quoteVersionRef: MutableRefObject<number | null>;
@@ -526,7 +557,7 @@ export interface LoadedQuoteSetters {
 export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
   s.setClientId(quote.client_id || '');
   s.setContactId(quote.contact_id || '');
-  s.setValidUntil(quote.valid_until || format(addDays(new Date(), 30), 'yyyy-MM-dd'));
+  s.setValidUntil(quote.valid_until || defaultQuoteValidUntil());
   // BUG-007 FIX: sync validityDays Select ao carregar quote existente
   if (quote.valid_until) {
     s.setValidityDays(syncValidityDaysFromDate(quote.valid_until));
@@ -589,6 +620,9 @@ export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
     }
     s.setDeliveryTime(quote.delivery_time);
   }
+  // Prazo de produção calculado/ajustado no orçamento (dias úteis).
+  const prazo = quote.estimated_delivery_days;
+  if (prazo !== null && prazo !== undefined) s.setEstimatedDeliveryDays(prazo);
   if (quote.items) s.setItems(quote.items);
   // Salva baseline para detecção de conflito
   s.baselineUpdatedAtRef.current = quote.updated_at ?? null;

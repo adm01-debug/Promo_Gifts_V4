@@ -93,7 +93,7 @@ export async function fetchPromobrindProducts(options?: {
 }): Promise<PromobrindProduct[] | { products: PromobrindProduct[]; count: number | null }> {
   const filters: Record<string, unknown> = {
     ...(options?.filters?.active === undefined && options?.filters?.is_active === undefined
-      ? { active: true }
+      ? { is_active: true }
       : {}),
     ...options?.filters,
   };
@@ -221,7 +221,8 @@ export async function fetchPromobrindProducts(options?: {
           if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
             if (options?.requireComplete) {
               throw new Error(
-                `Catálogo incompleto: ${MAX_CONSECUTIVE_ERRORS} timeouts consecutivos no offset ${offset}.`, { cause: err },
+                `Catálogo incompleto: ${MAX_CONSECUTIVE_ERRORS} timeouts consecutivos no offset ${offset}.`,
+                { cause: err },
               );
             }
             logger.warn(
