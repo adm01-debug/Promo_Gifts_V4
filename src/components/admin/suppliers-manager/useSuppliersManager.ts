@@ -600,7 +600,7 @@ export function useSuppliersManager() {
 
   // BUG-17 FIX: only fill fields that are currently empty — never overwrite existing data
   const handleCnpjLookup = async () => {
-    const digits = editingSupplier?.cnpj?.replace(/\D/g, '') ?? '';
+    const digits = normalizeCnpj(editingSupplier?.cnpj);
     if (!validateCnpj(digits)) {
       toast.error('CNPJ inválido');
       return;
