@@ -38,6 +38,21 @@ test('bloqueia quando o workflow rodou mas o check do Gate Final não existe', (
   assert.match(r.motivo, /sem check/);
 });
 
+test('promove quando o run do gate está em fila e nenhum job iniciou (sem runner)', () => {
+  // 23/12/2026: deploy-gates ficou `queued` sem runner; a Vercel cancelava todo
+  // deploy de produção em ~5s e nada redisparava o build quando o run saísse da
+  // fila. Sem job iniciado não há veredito a esperar.
+  const r = avaliar({ runsDoGate: [{ status: 'queued', conclusion: null }], gate: null });
+  assert.equal(r.acao, 'deploy');
+  assert.match(r.motivo, /fila/);
+});
+
+test('bloqueia quando o job do gate iniciou mas ainda não publicou o check', () => {
+  const r = avaliar({ runsDoGate: [{ status: 'in_progress', conclusion: null }], gate: null });
+  assert.equal(r.acao, 'skip');
+  assert.match(r.motivo, /sem check/);
+});
+
 test('promove quando o commit não dispara o workflow (fork, tag, push sem gate)', () => {
   // Não há gate pendente a esperar; bloquear aqui pararia a produção sem motivo.
   assert.equal(avaliar({ runsDoGate: [], gate: null }).acao, 'deploy');
