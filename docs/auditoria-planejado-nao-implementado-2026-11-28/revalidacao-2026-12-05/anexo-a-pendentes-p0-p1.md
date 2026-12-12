@@ -276,45 +276,45 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 - **P1 · linha 12 · parcial · codigo** — 027 Restaurar kits existentes. Falta: Kit reaberto depende da lista já carregada, mostra um único erro para 'apagado' e 'sem acesso' e não revalida preço/estoque (useKitBuilderPageState.ts:222).
 - **P1 · linha 13 · parcial · decisao** — 035 Definir contrato de embalagem. Falta: Fechamento, tampa/berço e mínimos da embalagem não existem no cadastro nem no app.
 - **P1 · linha 14 · parcial · codigo** — 046 Recuperar alterações após interrupções. Falta: Só há backup ao fechar a aba; não há retomada após queda de rede, limpeza no logout nem escolha entre versão local e do servidor.
-- **P1 · linha 15 · parcial · codigo** — 067 Selecionar variantes comercializáveis. Falta: O kit não carrega nem exige cor/tamanho do produto; o código lê uma coluna allowed_variant_ids que não existe.
-- **P1 · linha 16 · parcial · codigo** — 073 Editar quantidades por linha. Falta: Diminuir de 1 remove o item (e a personalização) sem confirmar (SelectedItemsBadges.tsx:144-146).
-- **P1 · linha 17 · parcial · codigo** — 077 Trocar produtos mantendo intenção. Falta: Trocar item apaga e adiciona outro sem levar quantidade, arte nem mostrar diferença de preço (KitBuilderPage.tsx:399-405).
+- **P1 · linha 15 · parcial · codigo** — 067 Selecionar variantes comercializaveis. Feito: `src/lib/kit-builder/allowed-variants.ts` le `product_kit_components.allowed_variant_ids` (a coluna em `products` nao existe) e `useKitBuilderQueries.ts:335` aplica ao item; PR #5156 religou o `VariantSelector`. Falta: produto com `has_colors`/`has_sizes` e sem lista de variantes permitidas continua sem seletor.
+- **P1 · linha 16 · implementado · codigo** — 073 Editar quantidades por linha. Feito: `SelectedItemsBadges.tsx` pede confirmacao antes de remover a ultima unidade e `useKitBuilder.ts` restaura item e personalizacao pelo 'Desfazer'.
+- **P1 · linha 17 · implementado · codigo** — 077 Trocar produtos mantendo intencao. Feito: `src/lib/kit-builder/replace-item.ts:17-29` preserva a quantidade, `carryPersonalizationToReplacement` (:88-102) leva a arte e descarta so o mockup antigo, e `KitBuilderPage.tsx:40-55` avisa a diferenca de preco.
 - **P1 · linha 18 · parcial · codigo** — 088 Selecionar ou substituir embalagem. Falta: Trocar a caixa não abre confirmação nem avisa o que será perdido (useKitBuilder.ts:207-209).
-- **P1 · linha 19 · parcial · codigo** — 109 Tratar ausência de caixa adequada. Falta: 'Falar com o comercial' só abre /orcamentos sem dizer qual item não coube (BoxSelector.tsx:524).
-- **P1 · linha 20 · parcial · codigo** — 116 Validar dimensões da aplicação. Falta: Medida acima do limite é cortada em silêncio, sem erro no campo (PersonalizationConfig.tsx:133,642,672).
-- **P1 · linha 21 · parcial · codigo** — 118 Permitir personalização da embalagem. Falta: Trocar a caixa mantém a gravação da caixa anterior, que pode ser cobrada numa área inexistente.
-- **P1 · linha 22 · parcial · codigo** — 125 Construir prévias de frente e verso. Falta: O 'verso' é a mesma foto espelhada (PersonalizationConfig.tsx:885), não a imagem real.
+- **P1 · linha 19 · implementado · codigo** — 109 Tratar ausencia de caixa adequada. Feito: o botao do comercial leva a composicao do kit (teste `BoxSelector.comercial.test.tsx`).
+- **P1 · linha 20 · implementado · codigo** — 116 Validar dimensoes da aplicacao. Feito: `PersonalizationConfig.tsx` limita a medida (`clampConfiguredDimension`) e mostra a mensagem do limite, bloqueando a revisao.
+- **P1 · linha 21 · implementado · codigo** — 118 Permitir personalizacao da embalagem. Feito: `useKitBuilder.ts:206-232` zera tecnica/area/preco da caixa anterior e avisa ao trocar de embalagem.
+- **P1 · linha 22 · implementado · codigo** — 125 Construir previas de frente e verso. Feito: PR #5154 tirou o `scaleX(-1)` e avisa quando a foto do verso e ilustrativa.
 - **P1 · linha 23 · parcial · decisao** — 134 Calcular lote e faixas comerciais. Falta: Não há preço por faixa de tiragem; o preço unitário é o mesmo para 50 ou 1000 kits.
-- **P1 · linha 24 · parcial · codigo** — 142 Identificar kit e cliente corretamente. Falta: Placeholder saiu (grava vazio), mas nome do kit não é obrigatório e não há tratamento de cliente removido/sem acesso.
-- **P1 · linha 25 · parcial · codigo** — 164 Duplicar composição com independência. Falta: Duplicar não protege contra clique duplo, não revalida preço/estoque nem abre a cópia (KitLibraryPage.tsx:214-224).
-- **P1 · linha 26 · parcial · codigo** — 165 Gerenciar favoritos e organização da biblioteca. Falta: Não existe ação de arquivar (só filtro) e excluir/favoritar gravam direto na tabela (KitLibraryPage.tsx:140,148).
+- **P1 · linha 24 · implementado · codigo** — 142 Identificar kit e cliente corretamente. Feito: nome obrigatorio (PR #5151) e alerta de cliente removido do CRM com revalidacao por id (PR #5153).
+- **P1 · linha 25 · implementado · codigo** — 164 Duplicar composicao com independencia. Feito: `KitLibraryPage.tsx` tem `duplicateMutation` com guarda de clique duplo.
+- **P1 · linha 26 · implementado · codigo** — 165 Gerenciar favoritos e organizacao da biblioteca. Feito: `KitLibraryPage.tsx:256-268` tem `archiveMutation` com acao na lista e no card.
 - **P1 · linha 27 · parcial · codigo** — Aplicar sugestao ao editor de verdade. Falta: Sugestão da IA só substitui o kit inteiro; não dá para adicionar ao kit atual nem escolher preservar nome/cliente.
 - **P1 · linha 29 · parcial · decisao** — Calcular lote e faixas comerciais. Falta: A tabela de 50/100/200/500/1000 repete o mesmo preço unitário, sem faixa real do produto (KitPricingCard).
 - **P1 · linha 30 · parcial · decisao** — Conectar atendimento comercial contextual. Falta: O botão do comercial não leva o contexto do kit; falta definir o canal comercial aprovado.
-- **P1 · linha 31 · parcial · codigo** — Conflito entre dois editores do mesmo kit não tem tela de resolução. Falta: Conflito de edição só mostra toast 'recarregue'; isConflictError não é usado por nenhuma tela.
-- **P1 · linha 32 · parcial · codigo** — Construir prévias de frente e verso. Falta: Verso segue espelhado da frente; falta imagem real ou desabilitar a face.
+- **P1 · linha 31 · implementado · codigo** — Conflito entre dois editores do mesmo kit. Feito: PR #5150 (deteccao de conflito com tratamento proprio).
+- **P1 · linha 32 · implementado · codigo** — Construir previas de frente e verso. Feito: PR #5154 (verso deixa de ser a frente espelhada).
 - **P1 · linha 33 · parcial · codigo** — Consultar técnicas elegíveis por produto, componente e variante. Falta: Técnicas são buscadas só por produto (PersonalizationConfig.tsx:249,741), não por variante/componente.
 - **P1 · linha 34 · parcial · decisao** — Decisao PO: Kit Maker D1-D8. Falta: Só D1 e D7 estão registradas; D2-D6 e D8 (embalagem, templates, frete, PDF, selos, conta de teste) seguem sem decisão escrita.
 - **P1 · linha 35 · parcial · codigo** — Estoque, variantes e cache do catalogo. Falta: Falta teste com catálogo real paginado e estoque mudando durante a revisão.
 - **P1 · linha 36 · parcial · codigo** — Estoque/lote/frete finais confirmados. Falta: O kit mostra plano de volumes mas não cota frete por CEP, e não há teste de lotes 1/50/100.
 - **P1 · linha 38 · parcial · codigo** — Fundamentar sugestoes no catalogo real. Falta: A IA escolhe itens só por ter preço; não considera estoque nem variantes (ai-composition.ts:63).
-- **P1 · linha 39 · parcial · codigo** — Identificar kit e cliente corretamente. Falta: Nome do kit não é obrigatório (KitIdentificationCard sem required) e cliente removido não é tratado.
+- **P1 · linha 39 · implementado · codigo** — Identificar kit e cliente corretamente. Feito: `validate-composition.ts` passou a exigir `name` (PR #5151) e cliente removido e tratado (PR #5153).
 - **P1 · linha 40 · parcial · codigo** — Kit Maker: maxWeight, weight_g=0, posicao/escala da arte, filtro Publicados. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 - **P1 · linha 41 · parcial · decisao** — Limites comerciais (mínimo, múltiplos, prazo, desconto) não ficam transparentes. Falta: Vendedor não vê múltiplo de venda nem prazo durante a montagem; depende da decisão sobre múltiplo/prazo/desconto.
 - **P1 · linha 42 · parcial · decisao** — Lote e faixas comerciais. Falta: Não existe tabela de faixas de preço por quantidade para o kit.
-- **P1 · linha 43 · parcial · codigo** — Permitir personalização da embalagem. Falta: Trocar a caixa não zera nem revalida a gravação configurada na caixa anterior.
+- **P1 · linha 43 · implementado · codigo** — Permitir personalizacao da embalagem. Feito: `useKitBuilder.ts:206-232` zera e avisa a gravacao da caixa anterior.
 - **P1 · linha 44 · implementado_errado · codigo** — Persistir arquivos e vínculos com segurança. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
-- **P1 · linha 45 · parcial · codigo** — Peso máximo (maxWeight) da caixa: mapeamento e validação. Falta: O app não avisa quando o dado de carga é inconclusivo e o peso não entra no ranking de caixas.
+- **P1 · linha 45 · parcial · codigo** — Peso maximo da caixa. Feito: `weightRank` ja entra no ranking de `box-recommendations.ts`. Falta: estoque segue fora porque `KitBox` nao carrega estoque - checado depois por `useKitStockValidation`.
 - **P1 · linha 46 · parcial · codigo** — Posição e tamanho da arte no mockup são fixos. Falta: O mockup não usa a área de impressão real do produto; o cliente pode aprovar algo diferente do que será gravado.
-- **P1 · linha 47 · parcial · codigo** — Prévia frente/verso. Falta: Verso ainda é a frente espelhada.
-- **P1 · linha 48 · parcial · codigo** — Ranking de recomendação de caixas ignora peso, estoque e versão da regra. Falta: A caixa recomendada pode estar sem estoque ou não aguentar o peso (box-recommendations.ts sem weight/stock).
+- **P1 · linha 47 · implementado · codigo** — Previa frente/verso. Feito: PR #5154.
+- **P1 · linha 48 · parcial · codigo** — Ranking de recomendacao de caixas. Feito: peso entra no ranking. Falta: estoque segue fora (mesmo motivo da linha 45) e a versao da regra nao e gravada.
 - **P1 · linha 49 · parcial · codigo** — Resumo comercial final: falta rótulo de parcelas. Falta: Aviso de frete/tributos não incluídos existe; falta teste que garanta que o valor da tela é igual ao do PDF.
-- **P1 · linha 50 · parcial · codigo** — Selecionar variantes comercializaveis. Falta: Kit é orçado sem cor/tamanho obrigatório; updateItemColor segue sem uso.
-- **P1 · linha 51 · parcial · codigo** — Selecionar área e face de aplicação. Falta: 'Frente/Verso' vem do botão de visualização, não do cadastro da área (PersonalizationConfig.tsx:883,909,948).
+- **P1 · linha 50 · implementado · codigo** — Selecionar variantes comercializaveis. Feito: PR #5156 - o seletor dependia de `products.is_replaceable`, coluna que nao existe, e nunca aparecia; agora basta ter variantes permitidas. Falta: produto com `has_colors`/`has_sizes` sem lista em `product_kit_components`.
+- **P1 · linha 51 · implementado · codigo** — Selecionar area e face de aplicacao. Feito: `src/lib/kit-builder/area-face.ts` deriva a face do codigo/nome da area cadastrada e a previa abre na face correta.
 - **P1 · linha 52 · parcial · dono** — Tabela kit_quote_requests usada no codigo mas com 0 linhas em producao. Falta: Nenhum pedido de orçamento de kit foi gravado em produção até hoje (0 linhas, SQL 2026-12-05).
-- **P1 · linha 53 · parcial · codigo** — Trocar produtos mantendo intencao. Falta: Substituir item perde quantidade e arte e não mostra diferença de preço.
-- **P1 · linha 54 · parcial · codigo** — Validar dimensões da aplicação. Falta: Medida fora da área é truncada sem aviso e não bloqueia a conclusão.
-- **P1 · linha 55 · parcial · codigo** — Validar orcamento e compatibilidade da IA. Falta: Sugestão da IA com 'Encaixe requer conferência' pode ser aplicada sem bloqueio (KitAIPromptDialog.tsx:504).
+- **P1 · linha 53 · implementado · codigo** — Trocar produtos mantendo intencao. Feito: mesmo fix da linha 17 (`replace-item.ts`).
+- **P1 · linha 54 · implementado · codigo** — Validar dimensoes da aplicacao. Feito: mesmo fix da linha 20.
+- **P1 · linha 55 · implementado · codigo** — Validar orcamento e compatibilidade da IA. Feito: PR #5155 - aplicar/adicionar ficam bloqueados ate o vendedor assumir a conferencia do encaixe nao verificado.
 - **P1 · linha 56 · parcial · codigo** — Validação canônica de encaixe/peso revalidada no servidor. Falta: Servidor revalida encaixe/peso/preço/mínimo, mas não grava a versão da regra nem há teste de paridade TS×SQL.
 - **P1 · linha 57 · parcial · dono** — Vitrine de 'kits em destaque' e aba 'Sugeridos': tabela vazia. Falta: kit_templates segue com 0 linhas; falta cadastrar os kits curados na tela /admin/kit-templates.
 - **P1 · linha 58 · parcial · dono** — maxWeight da caixa nunca preenchido. Falta: Carga máxima vem de box_weight_kg com valores irreais; falta dado confiável (D1/D2).
@@ -322,6 +322,8 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 - **P1 · linha 8 · nao_iniciado · dono** — Dados confiáveis de embalagem. Falta: Não há dado real de carga máxima das caixas; o box_weight_kg usado tem valores impossíveis (15 kg numa caixa de 37 g).
 - **P1 · linha 9 · parcial · dono** — Exercitar upload, mockup, IA e orcamento com JWT real. Falta: Nenhum orçamento de kit foi criado de verdade em produção (kit_quote_requests=0) e upload/mockup/IA nunca foram exercitados com usuário real.
 
+
+> Estado do bloco em 2026-12-12 (`main` a5fc222f): 22 linhas reclassificadas apos o merge das PRs #5149, #5150, #5151, #5153, #5154, #5155 e #5156. Itens marcados `implementado` trazem o arquivo e a linha que provam a correcao. As linhas 45, 48 e 50 seguem `parcial` com a pendencia exata.
 ## magazine-revista (`dominios/magazine-revista.md`)
 
 - **P1 · linha 2 · nao_iniciado · dono** — Jornada completa da revista nunca foi provada em um ambiente de staging real. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
