@@ -138,6 +138,21 @@ export const adminRoutes = (
       <Route path="/admin/curva-abc" element={<AdminCurvaAbcPage />} />
       <Route path="/admin/fila-imagens-asia" element={<AdminFilaImagensAsiaPage />} />
 
+      {/* Dez telas que chegaram completas (página, hook, teste e, quando havia,
+          migration) mas perderam a <Route> em merges "main wins": o import ficou
+          em lazy-pages, a rota não. Sem elas o painel não alcançava nenhuma
+          destas URLs, embora a sidebar e a matriz de RBAC já as citem. */}
+      <Route path="/admin/alertas" element={<AdminAlertasPage />} />
+      <Route path="/admin/experiencia-usuario" element={<AdminExperienciaUsuarioPage />} />
+      <Route path="/admin/seo-catalogo" element={<AdminSeoCatalogoPage />} />
+      <Route path="/admin/plano-compra-ruptura" element={<RupturePurchasePlanPage />} />
+      <Route path="/admin/novidades-pipeline" element={<AdminNovidadesPipelinePage />} />
+      <Route path="/admin/saude-fiscal" element={<AdminSaudeFiscalPage />} />
+      <Route path="/admin/promessas-fornecedor" element={<AdminPromessasFornecedorPage />} />
+      <Route path="/admin/curva-abc" element={<AdminCurvaAbcPage />} />
+      <Route path="/admin/fila-imagens-asia" element={<AdminFilaImagensAsiaPage />} />
+      <Route path="/admin/categoria-a-revisar" element={<AdminCategoriaRevisarPage />} />
+
       <Route
         path="/admin/performance"
         element={
