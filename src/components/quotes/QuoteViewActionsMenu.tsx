@@ -158,7 +158,15 @@ export function QuoteViewActionsMenu({
           </Sheet>
         </DropdownMenuContent>
       </DropdownMenu>
-      <QuoteCancelDialog quoteId={quoteId} open={cancelOpen} onOpenChange={setCancelOpen} />
+      {/* `onCancelled` fecha o unico buraco do fluxo: a RPC `soft_delete_quote` grava
+          'cancelled' no banco, mas sem este callback a tela do orcamento continuava
+          exibindo o status antigo (selo, botoes de acao) ate um recarregamento. */}
+      <QuoteCancelDialog
+        quoteId={quoteId}
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        onCancelled={() => setQuote((prev) => (prev ? { ...prev, status: 'cancelled' } : prev))}
+      />
     </>
   );
 }
