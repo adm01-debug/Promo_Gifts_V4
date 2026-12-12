@@ -110,12 +110,14 @@ export function useEngravingCoverage(): UseEngravingCoverageResult {
       if (grupos.error) throw new Error(grupos.error.message);
       if (paradoxos.error) throw new Error(paradoxos.error.message);
 
-      const linhasParadoxo = (paradoxos.data ?? []) as ParadoxoRow[];
+      const linhasParadoxo: ParadoxoRow[] = paradoxos.data ?? [];
       const total = paradoxos.count ?? linhasParadoxo.length;
 
+      const coberturaRows: CoberturaRow[] = cobertura.data ?? [];
+      const gruposRows: GrupoRow[] = grupos.data ?? [];
       return {
-        cobertura: (cobertura.data ?? []) as CoberturaRow[],
-        grupos: (grupos.data ?? []) as GrupoRow[],
+        cobertura: coberturaRows,
+        grupos: gruposRows,
         paradoxos: linhasParadoxo,
         totalParadoxos: total,
         truncado: total > linhasParadoxo.length,

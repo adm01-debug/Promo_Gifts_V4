@@ -125,46 +125,53 @@ export function useDimensionQuality(): UseDimensionQualityResult {
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [DIMENSION_QUALITY_QUERY_KEY],
     queryFn: async (): Promise<DimensionQualityData> => {
-      const [lista, divergencias, semDimensoes, semPeso, semFonte, ...porStatus] =
-        await Promise.all([
-          supabase
-            .from('v_products_dimensions_audit')
-            .select(AUDIT_COLUMNS, { count: 'exact' })
-            .eq('is_active', true)
-            .in('status_qualidade', ['CRITICO', 'VAZIO'])
-            .order('status_qualidade')
-            .order('sku')
-            .limit(DIMENSION_QUALITY_LIMIT),
-          supabase
-            .from('v_dimensions_source_divergence')
-            .select(DIVERGENCE_COLUMNS)
-            .order('severity'),
-          contarFlagAtiva('sem_dimensoes'),
-          contarSemPeso(),
-          contarFlagAtiva('sem_fonte'),
-          ...STATUS_AUDITADOS.map((s) => contarStatus(s)),
-        ]);
+      // Tupla fixa e o grupo por status em Promise.all separados (ainda em
+      // paralelo): o spread `...porStatus` apagava a inferencia de tupla e
+      // obrigava a castar cada contagem para `number`.
+      const [[lista, divergencias, semDimensoes, semPeso, semFonte], porStatus] = await Promise.all(
+        [
+          Promise.all([
+            supabase
+              .from('v_products_dimensions_audit')
+              .select(AUDIT_COLUMNS, { count: 'exact' })
+              .eq('is_active', true)
+              .in('status_qualidade', ['CRITICO', 'VAZIO'])
+              .order('status_qualidade')
+              .order('sku')
+              .limit(DIMENSION_QUALITY_LIMIT),
+            supabase
+              .from('v_dimensions_source_divergence')
+              .select(DIVERGENCE_COLUMNS)
+              .order('severity'),
+            contarFlagAtiva('sem_dimensoes'),
+            contarSemPeso(),
+            contarFlagAtiva('sem_fonte'),
+          ]),
+          Promise.all(STATUS_AUDITADOS.map((s) => contarStatus(s))),
+        ],
+      );
 
       if (lista.error) throw new Error(lista.error.message);
       if (divergencias.error) throw new Error(divergencias.error.message);
 
-      const linhas = (lista.data ?? []) as DimensionAuditRow[];
+      const linhas: DimensionAuditRow[] = lista.data ?? [];
       const total = lista.count ?? linhas.length;
 
       const ativosPorStatus: Record<string, number> = {};
       STATUS_AUDITADOS.forEach((s, i) => {
-        ativosPorStatus[s] = porStatus[i] as number;
+        ativosPorStatus[s] = porStatus[i];
       });
 
+      const divergenciasRows: DimensionDivergenceRow[] = divergencias.data ?? [];
       return {
         acaoNecessaria: linhas,
         totalAcaoNecessaria: total,
         truncado: total > linhas.length,
-        divergencias: (divergencias.data ?? []) as DimensionDivergenceRow[],
+        divergencias: divergenciasRows,
         ativosPorStatus,
-        ativosSemDimensoes: semDimensoes as number,
-        ativosSemPeso: semPeso as number,
-        ativosSemFonte: semFonte as number,
+        ativosSemDimensoes: semDimensoes,
+        ativosSemPeso: semPeso,
+        ativosSemFonte: semFonte,
       };
     },
     staleTime: 10 * 60 * 1000,

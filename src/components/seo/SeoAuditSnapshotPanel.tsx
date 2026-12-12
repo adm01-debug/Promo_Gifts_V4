@@ -60,11 +60,13 @@ export interface TituloDaLinha {
   slug: string | null;
 }
 
+/** jsonb chega como `Json`: o guard troca o cast por checagem na borda. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function tituloDaLinha(row: SeoAuditRow): TituloDaLinha {
-  const snapshot =
-    typeof row.meta_snapshot === 'object' && row.meta_snapshot !== null
-      ? (row.meta_snapshot as Record<string, unknown>)
-      : {};
+  const snapshot: Record<string, unknown> = isRecord(row.meta_snapshot) ? row.meta_snapshot : {};
   const metaTitle = typeof snapshot.meta_title === 'string' ? snapshot.meta_title : null;
   const slug = typeof snapshot.slug === 'string' ? snapshot.slug : null;
 

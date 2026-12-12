@@ -83,7 +83,7 @@ export function useQuotePublicPortal(token: string | undefined) {
       return;
     }
     setState({
-      data: data as unknown as QuotePublicPortalData,
+      data,
       loading: false,
       error: null,
       notFound: false,

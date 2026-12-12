@@ -89,9 +89,11 @@ export function useRuptureConfidence(): UseRuptureConfidenceResult {
       if (confiancaResponse.error) throw new Error(confiancaResponse.error.message);
       if (divergenciaResponse.error) throw new Error(divergenciaResponse.error.message);
 
+      const confiancaRows: RuptureConfidenceRow[] = confiancaResponse.data ?? [];
+      const divergenciasRows: RuptureDivergenceRow[] = divergenciaResponse.data ?? [];
       return {
-        confianca: (confiancaResponse.data ?? []) as RuptureConfidenceRow[],
-        divergencias: (divergenciaResponse.data ?? []) as RuptureDivergenceRow[],
+        confianca: confiancaRows,
+        divergencias: divergenciasRows,
       };
     },
     staleTime: 10 * 60 * 1000,

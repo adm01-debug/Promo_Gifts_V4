@@ -9,7 +9,6 @@
  * tabela, sem nenhuma conferência.
  */
 import { supabase } from '@/integrations/supabase/client';
-import type { Json } from '@/integrations/supabase/types';
 import type { CustomKitRow } from '@/hooks/kit-builder/useCustomKitPersistence';
 
 /** Campos de `custom_kits` que a RPC aceita no payload — só o que é copiado. */
@@ -40,7 +39,7 @@ export async function duplicateCustomKit(kit: CustomKitRow, requestId: string): 
     p_request_id: requestId,
     p_kit_id: null!,
     p_expected_revision: null!,
-    p_payload: buildDuplicateKitPayload(kit) as Json,
+    p_payload: buildDuplicateKitPayload(kit),
   });
 
   if (error) throw error;

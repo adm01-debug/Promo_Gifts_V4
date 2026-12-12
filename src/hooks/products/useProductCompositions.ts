@@ -57,18 +57,23 @@ export interface UseProductCompositionsResult extends ProductCompositionsData {
   truncada: boolean;
 }
 
+/** jsonb chega como `Json`: o guard troca o cast por checagem na borda. */
+function isCompositionMaterial(value: unknown): value is CompositionMaterial {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /** Normaliza um item de `materials_detail`, que pode vir como string JSON. */
 export function lerMaterial(item: unknown): CompositionMaterial | null {
   if (item === null || item === undefined) return null;
   if (typeof item === 'string') {
     try {
       const parsed: unknown = JSON.parse(item);
-      return typeof parsed === 'object' && parsed !== null ? (parsed as CompositionMaterial) : null;
+      return isCompositionMaterial(parsed) ? parsed : null;
     } catch {
       return null;
     }
   }
-  if (typeof item === 'object') return item as CompositionMaterial;
+  if (isCompositionMaterial(item)) return item;
   return null;
 }
 
@@ -108,7 +113,7 @@ export function useProductCompositions(
       if (somaCorretaResponse.error) throw new Error(somaCorretaResponse.error.message);
       if (semMaterialResponse.error) throw new Error(semMaterialResponse.error.message);
 
-      const rows = (rowsResponse.data ?? []) as unknown as ProductCompositionRow[];
+      const rows: ProductCompositionRow[] = rowsResponse.data ?? [];
 
       return {
         rows,

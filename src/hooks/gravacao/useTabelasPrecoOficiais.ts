@@ -18,29 +18,8 @@ import { supabase } from '@/integrations/supabase/client';
 export const TABELAS_GRAVACAO_QUERY_KEY = 'tabelas-preco-gravacao-oficiais';
 export const TABELAS_GRAVACAO_LIMIT = 300;
 
-const COLUMNS = [
-  'id',
-  'codigo',
-  'codigo_curto',
-  'nome',
-  'grupo_tecnica',
-  'ativo',
-  'max_cores',
-  'max_pontos',
-  'cobra_por_cor',
-  'cobra_por_area',
-  'cobra_por_pontos',
-  'cobra_aplicacao',
-  'custo_setup_por_cor',
-  'usa_faixa_dimensional',
-  'preco_minimo_unitario',
-  'preco_maximo_unitario',
-  'area_maxima_cm2',
-  'area_maxima_texto',
-  'validade_inicio',
-  'validade_fim',
-  'ordem_exibicao',
-].join(',');
+const COLUMNS =
+  'id,codigo,codigo_curto,nome,grupo_tecnica,ativo,max_cores,max_pontos,cobra_por_cor,cobra_por_area,cobra_por_pontos,cobra_aplicacao,custo_setup_por_cor,usa_faixa_dimensional,preco_minimo_unitario,preco_maximo_unitario,area_maxima_cm2,area_maxima_texto,validade_inicio,validade_fim,ordem_exibicao' as const;
 
 /** Uma tabela oficial. PostgREST serializa `numeric` como string. */
 export interface TabelaPrecoOficialRow {
@@ -90,7 +69,7 @@ export function useTabelasPrecoOficiais(
         .limit(limit);
 
       if (queryError) throw new Error(queryError.message);
-      return (rowsData ?? []) as unknown as TabelaPrecoOficialRow[];
+      return rowsData ?? [];
     },
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,

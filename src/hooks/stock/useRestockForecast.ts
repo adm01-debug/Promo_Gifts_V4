@@ -91,7 +91,7 @@ export function useRestockForecast(
         throw new Error(emEstoqueComReposicaoResponse.error.message);
       }
 
-      const rows = (rowsResponse.data ?? []) as unknown as RestockForecastRow[];
+      const rows: RestockForecastRow[] = rowsResponse.data ?? [];
 
       return {
         rows,
