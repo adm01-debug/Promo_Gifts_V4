@@ -14,7 +14,15 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db/postgrest', () => ({ dbInvoke: mocks.dbInvoke }));
+// A configuração por categoria tem teste próprio (CategoryConfigManager.test.tsx) e lê o Supabase direto.
+vi.mock('../CategoryConfigManager', () => ({ CategoryConfigManager: () => null }));
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
+
+// O manager passou a montar o CategoryHealthPanel, que chama duas RPCs via
+// React Query. Aqui interessa so a gestao de categorias; o filho tem teste proprio.
+vi.mock('../CategoryHealthPanel', () => ({
+  CategoryHealthPanel: () => null,
+}));
 
 const CATEGORIES = [
   { id: 'root', name: 'Bebidas', parent_id: null, products_count: 3 },

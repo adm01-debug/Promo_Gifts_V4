@@ -2,6 +2,9 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  Receipt,
+  Star,
+  TrendingUp,
   Package,
   Users,
   Heart,
@@ -41,6 +44,8 @@ import {
   BookOpen,
   UserCheck,
   Database,
+  CalendarHeart,
+  Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -55,6 +60,7 @@ import {
   withPendingApprovalBadge,
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
+import { useNavShortcuts } from './sidebar/useNavShortcuts';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -246,6 +252,14 @@ const navGroups: NavGroup[] = [
         href: '/tendencias',
         tooltip: 'Acompanhe o que está em alta e antecipe a próxima campanha do seu cliente.',
       },
+      // Item de menu perdido junto com a rota da Curva ABC (#4490).
+      {
+        icon: BarChart3,
+        label: 'Curva ABC',
+        href: '/admin/curva-abc',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos concentram o dinheiro do catálogo.',
+      },
     ],
   },
   {
@@ -269,6 +283,13 @@ const navGroups: NavGroup[] = [
         href: '/admin/vinculos-vendedor-crm',
         adminOnly: true,
         tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
+      },
+      {
+        icon: Percent,
+        label: 'Limites de Desconto',
+        href: '/admin/limites-desconto',
+        adminOnly: true,
+        tooltip: 'Defina o teto de desconto de cada vendedor e veja o impacto nas aprovações.',
       },
       {
         icon: Settings,
@@ -337,6 +358,12 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
           },
           {
+            icon: FolderOpen,
+            label: 'Categoria a revisar',
+            href: '/admin/categoria-a-revisar',
+            tooltip: 'Escolha a subcategoria final dos produtos parados em categoria-mãe.',
+          },
+          {
             icon: Boxes,
             label: 'Caixas de transporte',
             href: '/admin/cadastros?tab=caixas',
@@ -362,6 +389,20 @@ const navGroups: NavGroup[] = [
         href: '/admin/frete',
         adminOnly: true,
         tooltip: 'Defina o CEP de origem e as regras usadas no cálculo de frete.',
+      },
+      {
+        icon: Boxes,
+        label: 'Templates de Kits',
+        href: '/admin/kit-templates',
+        adminOnly: true,
+        tooltip: 'Crie e edite os templates de kit disponíveis para o vendedor montar.',
+      },
+      {
+        icon: BarChart3,
+        label: 'Métricas de Kits',
+        href: '/admin/kit-templates/metricas',
+        adminOnly: true,
+        tooltip: 'Veja o desempenho de vendas de cada template de kit.',
       },
       {
         icon: Sparkles,
@@ -444,6 +485,89 @@ const navGroups: NavGroup[] = [
         href: '/admin/saude-banco',
         devOnly: true,
         tooltip: 'Veja num olhar se o banco está íntegro, com alerta real em vez de verde fixo.',
+      },
+      {
+        icon: CalendarHeart,
+        label: 'Datas comemorativas',
+        href: '/admin/datas-comemorativas',
+        adminOnly: true,
+        tooltip: 'Defina as cores de cada campanha e tire produtos que não combinam com a data.',
+      },
+      // Cinco telas que perderam o item de menu em merges "main wins" depois de
+      // mergeadas (#4756, #4758, #4759, #4761, #4497): a pagina existia e nao
+      // havia como chegar nela.
+      {
+        icon: TrendingUp,
+        label: 'SEO do catálogo',
+        href: '/admin/seo-catalogo',
+        adminOnly: true,
+        tooltip: 'Veja a nota de SEO de cada produto e o que falta para ele aparecer na busca.',
+      },
+      {
+        icon: ShoppingCart,
+        label: 'Plano de Compra (Ruptura)',
+        href: '/admin/plano-compra-ruptura',
+        adminOnly: true,
+        tooltip: 'Veja quanto investir em cada fornecedor para fechar a falta de estoque.',
+      },
+      {
+        icon: Star,
+        label: 'Esteira de Novidades',
+        href: '/admin/novidades-pipeline',
+        adminOnly: true,
+        tooltip: 'Escolha quais lançamentos dos fornecedores aparecem como novidade na loja.',
+      },
+      {
+        icon: Receipt,
+        label: 'Saúde Fiscal',
+        href: '/admin/saude-fiscal',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos não podem ser faturados por falta de código fiscal.',
+      },
+      {
+        icon: ImagePlus,
+        label: 'Fila de imagens Asia',
+        href: '/admin/fila-imagens-asia',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
+      },
+      // Cinco telas que perderam o item de menu em merges "main wins" depois de
+      // mergeadas (#4756, #4758, #4759, #4761, #4497): a pagina existia e nao
+      // havia como chegar nela.
+      {
+        icon: TrendingUp,
+        label: 'SEO do catálogo',
+        href: '/admin/seo-catalogo',
+        adminOnly: true,
+        tooltip: 'Veja a nota de SEO de cada produto e o que falta para ele aparecer na busca.',
+      },
+      {
+        icon: ShoppingCart,
+        label: 'Plano de Compra (Ruptura)',
+        href: '/admin/plano-compra-ruptura',
+        adminOnly: true,
+        tooltip: 'Veja quanto investir em cada fornecedor para fechar a falta de estoque.',
+      },
+      {
+        icon: Star,
+        label: 'Esteira de Novidades',
+        href: '/admin/novidades-pipeline',
+        adminOnly: true,
+        tooltip: 'Escolha quais lançamentos dos fornecedores aparecem como novidade na loja.',
+      },
+      {
+        icon: Receipt,
+        label: 'Saúde Fiscal',
+        href: '/admin/saude-fiscal',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos não podem ser faturados por falta de código fiscal.',
+      },
+      {
+        icon: ImagePlus,
+        label: 'Fila de imagens Asia',
+        href: '/admin/fila-imagens-asia',
+        adminOnly: true,
+        tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
       },
       {
         icon: ShieldCheck,
@@ -546,34 +670,7 @@ export const SidebarReorganized = React.memo(
       });
     };
 
-    useEffect(() => {
-      const shortcutMap: Record<string, string> = {};
-      navGroups.forEach((g) =>
-        g.items.forEach((item) => {
-          if (item.shortcut) {
-            shortcutMap[item.shortcut.replace('Alt+', '').toLowerCase()] = item.href;
-          }
-        }),
-      );
-      const handler = (e: KeyboardEvent) => {
-        if (e.altKey && !e.ctrlKey && !e.metaKey) {
-          const target = e.target as HTMLElement;
-          if (
-            target.tagName === 'INPUT' ||
-            target.tagName === 'TEXTAREA' ||
-            target.isContentEditable
-          )
-            return;
-          const href = shortcutMap[e.key.toLowerCase()];
-          if (href) {
-            e.preventDefault();
-            navigate(href);
-          }
-        }
-      };
-      window.addEventListener('keydown', handler);
-      return () => window.removeEventListener('keydown', handler);
-    }, [navigate]);
+    useNavShortcuts(navGroups, navigate);
 
     const hasAnyGroupOpen = Object.values(openGroups).some(Boolean);
 

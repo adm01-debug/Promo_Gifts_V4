@@ -14,6 +14,8 @@ export interface BoxSelectorProps {
   allBoxes?: KitBox[];
   selectedBox: KitBox | null;
   kitItems?: KitItem[];
+  /** Nome do kit em montagem — vai na mensagem de apoio comercial. */
+  kitName?: string;
   isLoading: boolean;
   filters: BoxFilters;
   onFiltersChange: (filters: BoxFilters) => void;

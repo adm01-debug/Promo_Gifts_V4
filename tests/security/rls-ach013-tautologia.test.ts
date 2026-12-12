@@ -7,25 +7,60 @@
  *
  * Esta suíte tem DUAS camadas:
  *
- * 1. Estática (sem credenciais) — lê o arquivo de migration e afirma que a
- *    última versão da policy NÃO contém o padrão tautológico.
- *    Falha agora porque o bug ainda está no arquivo.
- *    Passará depois das etapas 020-025 (que reescrevem as policies).
+ * 1. Estática (sem credenciais) — varre TODAS as migrations em ordem de versão,
+ *    toma a ÚLTIMA definição de cada policy das tabelas vigiadas e afirma que
+ *    nenhuma delas contém o padrão tautológico. Lia só o arquivo da 20261022100010,
+ *    que é migration já aplicada e por isso nunca pode ser editada: o texto
+ *    tautológico segue nele para sempre e o teste era insatisfazível por
+ *    construção, mesmo depois de as etapas 020-025 reescreverem as policies
+ *    (20261129000600, 20261206111500, 20261208170000).
  *
  * 2. Runtime (com credenciais) — consulta pg_policies e afirma que o `qual`
  *    de cada policy NÃO contém a referência correlacionada.
  *    Skipped em CI sem env vars.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 
 // ─── Configuração ────────────────────────────────────────────────────────────
 
-const WRAPPER_MIGRATION = path.resolve(
-  'supabase/migrations/20261022100010_perf_rls_auth_uid_wrapper.sql'
+const MIGRATIONS_DIR = path.resolve('supabase/migrations');
+
+/** Migration que introduziu a tautologia (ACH-013). Referência histórica. */
+const WRAPPER_MIGRATION = path.join(
+  MIGRATIONS_DIR,
+  '20261022100010_perf_rls_auth_uid_wrapper.sql'
 );
+
+type PolicyDefinition = { policy: string; file: string; body: string };
+
+/**
+ * Última definição de cada policy da tabela, varrendo as migrations em ordem de
+ * versão. É esse estado que chega a produção: a migration tautológica continua
+ * no histórico, mas vale quem redefiniu a policy depois dela.
+ */
+function lastPolicyDefinitions(table: string): PolicyDefinition[] {
+  const byPolicy = new Map<string, PolicyDefinition>();
+  const header = new RegExp(
+    `(?:CREATE|ALTER)\\s+POLICY\\s+(?:IF NOT EXISTS\\s+)?\"?([A-Za-z0-9_]+)\"?\\s+ON\\s+(?:public\\.)?\"?${table}\"?\\b`,
+    'gi'
+  );
+  for (const file of readdirSync(MIGRATIONS_DIR)
+    .filter((name) => name.endsWith('.sql'))
+    .sort()) {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
+    header.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = header.exec(sql)) !== null) {
+      const end = sql.indexOf(';', match.index);
+      const body = sql.slice(match.index, end === -1 ? undefined : end);
+      byPolicy.set(match[1], { policy: match[1], file, body });
+    }
+  }
+  return [...byPolicy.values()];
+}
 
 /** As 6 tabelas com policies tautológicas (ACH-013). */
 const TAUTOLOGICAL_TABLES = [
@@ -48,26 +83,27 @@ const hasCredentials =
 
 // ─── Camada 1: análise estática da migration ─────────────────────────────────
 
-describe('ACH-013: tautologia RLS — análise estática (deve falhar antes de 020-025)', () => {
-  let migrationSql: string;
-  try {
-    migrationSql = readFileSync(WRAPPER_MIGRATION, 'utf8');
-  } catch {
-    migrationSql = '';
-  }
-
+describe('ACH-013: tautologia RLS — análise estática da última definição de cada policy', () => {
   for (const table of TAUTOLOGICAL_TABLES) {
-    it(`${table}: policy NÃO deve usar SELECT ${table}.organization_id FROM profiles`, () => {
-      // Este teste FALHA enquanto o bug existe.
-      // Passará após as etapas 020-025 reescreverem as policies.
-      const pattern = tautologyPattern(table);
-      const found = pattern.test(migrationSql);
+    it(`${table}: nenhuma policy vigente usa SELECT ${table}.organization_id FROM profiles`, () => {
+      const definitions = lastPolicyDefinitions(table);
       expect(
-        found,
-        `TAUTOLOGIA DETECTADA: ${table} ainda usa "SELECT ${table}.organization_id FROM profiles" ` +
-          `na migration ${WRAPPER_MIGRATION}. Isso torna a policy sempre verdadeira (X IN (X)). ` +
-          `Corrija em etapa 02x substituindo por user_organizations ou profiles.organization_id.`
-      ).toBe(false);
+        definitions.length,
+        `nenhuma policy encontrada para ${table} em ${MIGRATIONS_DIR} — o varredor quebrou`
+      ).toBeGreaterThan(0);
+
+      const pattern = tautologyPattern(table);
+      const tautological = definitions
+        .filter((definition) => pattern.test(definition.body))
+        .map((definition) => `${definition.policy} (${definition.file})`);
+
+      expect(
+        tautological,
+        `TAUTOLOGIA VIGENTE em ${table}: a última definição da policy ainda usa ` +
+          `"SELECT ${table}.organization_id FROM profiles", o que a torna sempre verdadeira (X IN (X)). ` +
+          `A tautologia nasceu em ${path.basename(WRAPPER_MIGRATION)}; corrija com uma migration NOVA ` +
+          `que redefina a policy com user_organizations ou profiles.organization_id.`
+      ).toEqual([]);
     });
   }
 });

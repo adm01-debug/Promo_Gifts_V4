@@ -9,8 +9,11 @@ import {
   AdminConexoesPage,
   AdminConexoesStatusPage,
   AdminCrmSellerLinksPage,
+  AdminDatasComemorativasPage,
   AdminDescontinuadosPage,
+  AdminDadosBackendPage,
   AdminDesignTokensPage,
+  AdminDiagnosticosPage,
   AdminExternalDbPage,
   AdminFreteSettingsPage,
   AdminInfraOpsPage,
@@ -19,6 +22,9 @@ import {
   AdminMigracaoPapeisPage,
   AdminProductFormPage,
   AdminProdutosSemFotoPage,
+  AdminTagsAutomaticasPage,
+  AdminGruposSimilaresPage,
+  AdminFaqsPage,
   AdminPromoverUsuarioPage,
   AdminPromptsIAPage,
   AdminRbacRoutesPage,
@@ -28,8 +34,10 @@ import {
   AdminTelemetriaPage,
   EmaHealthPage,
   AdminV4CallbacksPage,
+  AdminUsoCatalogoPage,
   AdminUsuariosPage,
   DiscountRequestDetailPage,
+  DiscountApprovalsPage,
   AdminVideoVariantsPage,
   AdminWorkflowsPage,
   DevChallengeExamplesPage,
@@ -51,10 +59,21 @@ import {
   StorageTestPage,
   AdminCloudflareImagesPage,
   AdminEmbalagensPage,
+  AdminEmbalagensFerramentasPage,
   AdminSaudeBancoPage,
   SystemStatusPage,
   TrendsPage,
   ObservabilityDashboardPage,
+  AdminAlertasPage,
+  AdminExperienciaUsuarioPage,
+  AdminSeoCatalogoPage,
+  RupturePurchasePlanPage,
+  AdminNovidadesPipelinePage,
+  AdminSaudeFiscalPage,
+  AdminPromessasFornecedorPage,
+  AdminCurvaAbcPage,
+  AdminFilaImagensAsiaPage,
+  AdminCategoriaRevisarPage,
 } from './lazy-pages';
 
 /**
@@ -79,6 +98,9 @@ export const adminRoutes = (
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/produtos-sem-foto" element={<AdminProdutosSemFotoPage />} />
+      <Route path="/admin/tags-automaticas" element={<AdminTagsAutomaticasPage />} />
+      <Route path="/admin/grupos-similares" element={<AdminGruposSimilaresPage />} />
+      <Route path="/admin/faqs" element={<AdminFaqsPage />} />
       <Route path="/admin/descontinuados" element={<AdminDescontinuadosPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
@@ -89,11 +111,47 @@ export const adminRoutes = (
       <Route path="/admin/kit-templates" element={<KitTemplatesAdminPage />} />
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
+      <Route path="/admin/embalagens/ferramentas" element={<AdminEmbalagensFerramentasPage />} />
+      <Route path="/admin/uso-do-catalogo" element={<AdminUsoCatalogoPage />} />
+      <Route path="/admin/datas-comemorativas" element={<AdminDatasComemorativasPage />} />
+      <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
       <Route
         path="/admin/aprovacoes-desconto"
         element={<Navigate to="/admin/usuarios?tab=discounts" replace />}
       />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
+      <Route path="/admin/alertas" element={<AdminAlertasPage />} />
+
+      {/* Oito telas que chegaram completas (página, hook, teste e migration) mas
+          perderam a <Route> em merges "main wins": o import ficou, a rota não.
+          Sem elas o painel não alcançava /admin/seo-catalogo (#4756),
+          /admin/experiencia-usuario (#4749), /admin/plano-compra-ruptura (#4758),
+          /admin/novidades-pipeline (#4759), /admin/saude-fiscal (#4761),
+          /admin/promessas-fornecedor (#4765), /admin/curva-abc (#4490) nem
+          /admin/fila-imagens-asia (#4497). */}
+      <Route path="/admin/experiencia-usuario" element={<AdminExperienciaUsuarioPage />} />
+      <Route path="/admin/seo-catalogo" element={<AdminSeoCatalogoPage />} />
+      <Route path="/admin/plano-compra-ruptura" element={<RupturePurchasePlanPage />} />
+      <Route path="/admin/novidades-pipeline" element={<AdminNovidadesPipelinePage />} />
+      <Route path="/admin/saude-fiscal" element={<AdminSaudeFiscalPage />} />
+      <Route path="/admin/promessas-fornecedor" element={<AdminPromessasFornecedorPage />} />
+      <Route path="/admin/curva-abc" element={<AdminCurvaAbcPage />} />
+      <Route path="/admin/fila-imagens-asia" element={<AdminFilaImagensAsiaPage />} />
+
+      {/* Dez telas que chegaram completas (página, hook, teste e, quando havia,
+          migration) mas perderam a <Route> em merges "main wins": o import ficou
+          em lazy-pages, a rota não. Sem elas o painel não alcançava nenhuma
+          destas URLs, embora a sidebar e a matriz de RBAC já as citem. */}
+      <Route path="/admin/alertas" element={<AdminAlertasPage />} />
+      <Route path="/admin/experiencia-usuario" element={<AdminExperienciaUsuarioPage />} />
+      <Route path="/admin/seo-catalogo" element={<AdminSeoCatalogoPage />} />
+      <Route path="/admin/plano-compra-ruptura" element={<RupturePurchasePlanPage />} />
+      <Route path="/admin/novidades-pipeline" element={<AdminNovidadesPipelinePage />} />
+      <Route path="/admin/saude-fiscal" element={<AdminSaudeFiscalPage />} />
+      <Route path="/admin/promessas-fornecedor" element={<AdminPromessasFornecedorPage />} />
+      <Route path="/admin/curva-abc" element={<AdminCurvaAbcPage />} />
+      <Route path="/admin/fila-imagens-asia" element={<AdminFilaImagensAsiaPage />} />
+      <Route path="/admin/categoria-a-revisar" element={<AdminCategoriaRevisarPage />} />
 
       <Route
         path="/admin/performance"
@@ -104,6 +162,7 @@ export const adminRoutes = (
           />
         }
       />
+      <Route path="/admin/dados-backend" element={<AdminDadosBackendPage />} />
       <Route
         path="/admin/performance-comercial"
         element={
@@ -135,6 +194,7 @@ export const adminRoutes = (
       <Route path="/admin/validade-precos" element={<PriceFreshnessSettingsPage />} />
       <Route path="/admin/badges-inteligencia" element={<IntelligenceBadgeSettingsPage />} />
       <Route path="/admin/telemetria" element={<AdminTelemetriaPage />} />
+      <Route path="/admin/diagnosticos" element={<AdminDiagnosticosPage />} />
       <Route path="/admin/ema-health" element={<EmaHealthPage />} />
       <Route path="/admin/v4-callbacks" element={<AdminV4CallbacksPage />} />
 

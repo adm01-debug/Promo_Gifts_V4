@@ -24,6 +24,9 @@ vi.mock('../productMarketingData', async (importOriginal) => {
   };
 });
 
+// As sugestões da categoria têm teste próprio (CategoryMarketingSuggestions.test.tsx) e usam react-query.
+vi.mock('../CategoryMarketingSuggestions', () => ({ CategoryMarketingSuggestions: () => null }));
+
 vi.mock('sonner', () => ({ toast: { success: m.toastSuccess, error: m.toastError } }));
 
 import { ProductMarketingSection } from '../ProductMarketingSection';

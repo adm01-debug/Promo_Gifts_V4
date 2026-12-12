@@ -33,6 +33,7 @@ vi.mock('@/integrations/supabase/client', () => {
     const api: Record<string, unknown> = {
       then: (onOk: (v: unknown) => unknown, onErr?: (e: unknown) => unknown) =>
         resolver().then(onOk, onErr),
+      maybeSingle: resolver,
     };
     for (const nome of ['eq', 'gt', 'or', 'order', 'limit']) {
       api[nome] = (a: unknown, b?: unknown) => {
@@ -53,7 +54,7 @@ vi.mock('@/integrations/supabase/client', () => {
   };
 });
 
-const { usePackagingCoverage, usePackagingGaps } = await import(
+const { usePackagingCoverage, usePackagingGaps, usePackagingHealth } = await import(
   '@/hooks/products/usePackagingCoverage'
 );
 
@@ -216,5 +217,96 @@ describe('usePackagingGaps', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const chamada = mocks.chamadas.at(-1);
     expect(chamada?.filtros.some((f) => f.startsWith('or('))).toBe(false);
+  });
+});
+
+describe('usePackagingHealth', () => {
+  beforeEach(() => {
+    mocks.chamadas.length = 0;
+    mocks.respostas.clear();
+  });
+
+  it('le o snapshot de vw_packaging_health', async () => {
+    mocks.respostas.set(chave('vw_packaging_health', []), {
+      data: {
+        produtos_ativos_total: 8033,
+        produtos_com_compat: 2151,
+        produtos_sem_compat: 5882,
+        cobertura_compat_pct: 26.8,
+        compat_total: 10154,
+        compat_tight: 1459,
+        compat_good: 2197,
+        compat_loose: 6038,
+        compat_recomendados: 2054,
+        compat_recom_pct: 20.2,
+        compat_supplier_indicated: 46,
+        pip_total: 1316,
+        pip_com_material: 1184,
+        pip_material_pct: 90,
+        pip_dims_internas: 926,
+        pip_personalizaveis: 1160,
+        areas_gravacao_total: 2617,
+        tecnicas_total: 2765,
+        pkgs_catalogados: 14,
+        pkgs_com_dims_internas: 13,
+        packagings_catalog_entries: 14,
+        supplier_packagings_entries: 14,
+        config_min_gap: '2mm',
+        config_tight_max: '5mm',
+        config_good_max: '15mm',
+        config_max_gap: '50mm',
+        snapshot_at: '2026-12-06T09:19:20+00:00',
+      },
+      error: null,
+      count: null,
+    });
+
+    const { result } = renderHook(() => usePackagingHealth(), { wrapper });
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(mocks.chamadas[0].view).toBe('vw_packaging_health');
+    expect(result.current.data?.cobertura_compat_pct).toBeCloseTo(26.8);
+    expect(result.current.data?.produtos_sem_compat).toBe(5882);
+    expect(result.current.data?.config_max_gap).toBe('50mm');
+  });
+
+  it('devolve null quando a view nao traz linha', async () => {
+    mocks.respostas.set(chave('vw_packaging_health', []), {
+      data: null,
+      error: null,
+      count: null,
+    });
+    const { result } = renderHook(() => usePackagingHealth(), { wrapper });
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(result.current.data).toBeNull();
+  });
+
+  it('normaliza campo nulo em zero e string vazia', async () => {
+    mocks.respostas.set(chave('vw_packaging_health', []), {
+      data: { produtos_ativos_total: null, config_min_gap: null },
+      error: null,
+      count: null,
+    });
+    const { result } = renderHook(() => usePackagingHealth(), { wrapper });
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+    expect(result.current.data?.produtos_ativos_total).toBe(0);
+    expect(result.current.data?.config_min_gap).toBe('');
+  });
+
+  it('propaga erro de permissao da view', async () => {
+    mocks.respostas.set(chave('vw_packaging_health', []), {
+      data: null,
+      error: { message: 'permission denied for view vw_packaging_health' },
+      count: null,
+    });
+    const { result } = renderHook(() => usePackagingHealth(), { wrapper });
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true);
+    });
   });
 });

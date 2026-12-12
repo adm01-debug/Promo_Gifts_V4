@@ -60,8 +60,12 @@ describe("generate-ad-prompt — tempo limite do provedor (E-14)", () => {
   it("usa o MESMO tempo limite do generate-ad-image (valor lido da constante)", () => {
     // O generate-ad-image é invocado com `timeoutMs: 60_000` para cobrir a
     // geração lenta — o teste lê ESSE valor do hook, não o fixa no teste.
-    expect(AD_IMAGE_HOOK_SRC).toContain("'generate-ad-image'");
-    const match = /\btimeoutMs\s*:\s*([0-9_]+)/.exec(AD_IMAGE_HOOK_SRC);
+    const adImageCall = AD_IMAGE_HOOK_SRC.indexOf("'generate-ad-image'");
+    expect(adImageCall, "hook deve invocar 'generate-ad-image'").toBeGreaterThan(-1);
+    // A busca é ancorada NA chamada do generate-ad-image: o hook ganhou um
+    // `timeoutMs: 15_000` do magic-up-score antes dela em 6735fd5fbe (#4825), e
+    // uma varredura do arquivo inteiro passava a ler o tempo da edge errada.
+    const match = /\btimeoutMs\s*:\s*([0-9_]+)/.exec(AD_IMAGE_HOOK_SRC.slice(adImageCall));
     expect(match, "timeoutMs do generate-ad-image não encontrado").not.toBeNull();
     const adImageMs = Number((match?.[1] ?? "").replace(/_/g, ""));
 

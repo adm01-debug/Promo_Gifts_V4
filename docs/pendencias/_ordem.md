@@ -95,7 +95,7 @@ e `supabase/migrations/` da `main` (3182 arquivos), mais leitura de diff das 40 
    verdade; ~5 podem passar hoje via `[data-sonner-toast]` (que o app já usa) **se** rodadas antes
    de desmarcar o `skip`; 4 são casca vazia e pedem teste de integração. Detalhe em
    `_achados-2026-12-02.md`.
-7. **P0 #47 — backup externo de dados inexistente** (`pg_dump` → bucket + restore de validação).
+7. **P0 #47 — backup externo de dados inexistente** (`pg_dump` → bucket + restore de validação). **Implementado em 2026-12-10**, PR aberta para o dono aprovar (toca `.github/workflows/`, governança AGENTS.md regra 7): `.github/workflows/db-data-backup.yml`, semanal + dispatch, dump via os secrets `PG*` já existentes, restore de validação num Postgres efêmero no próprio job, artifact (nunca git — repo público), checksum SHA256. Detalhe em `docs/db/BACKUP_STATUS.md` item 5.
 8. **P0 #3/#20 — proposta 5 do plano mockup**: arquivar 4 tabelas como `zz_arquivado_*`.
 9. **P0 #41 (resto) — 3 `it.todo`** que exigem feature nova (retry com backoff, `retry_queue`,
    idempotência por `quote_id`).

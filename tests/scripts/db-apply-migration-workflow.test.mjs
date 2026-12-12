@@ -146,3 +146,30 @@ describe('workflow db-apply-migration E052 — recibo fiel ao modo', () => {
     expect(row).toContain('post-check da run run-fixture-123');
   });
 });
+
+describe('workflow db-apply-migration L185 — ledger na mesma transação da DDL', () => {
+  const step = workflowStep('apply', 'Aplica a migration (psql; omite -1 se transaction:none declarado)');
+
+  it('registra a versão pelo próprio psql, não só pelo migration repair', () => {
+    expect(step.run).toContain('supabase_migrations.schema_migrations (version, name, created_by)');
+    expect(step.run).toContain('ON CONFLICT (version) DO NOTHING');
+    expect(step.run).toContain('ledger_insert_');
+  });
+
+  it('escapa aspa simples do nome da migration no INSERT', () => {
+    expect(step.run).toMatch(/MIGRATION_NAME="\$\{MIGRATION_NAME\/\/\\'\/\\'\\'\}"/);
+  });
+
+  it('mantém a ordem migration -> ledger na chamada transacional (-1)', () => {
+    const transactional = step.run.slice(step.run.indexOf('psql -X -w -1'));
+    const fileIdx = transactional.indexOf('-f "$MIGRATION_FILE"');
+    const ledgerIdx = transactional.indexOf('-f "$LEDGER_INSERT_SQL"');
+    expect(fileIdx).toBeGreaterThan(-1);
+    expect(ledgerIdx).toBeGreaterThan(fileIdx);
+  });
+
+  it('caminho transaction: none também registra o ledger, de forma idempotente', () => {
+    const noTx = step.run.slice(step.run.indexOf('if [ "$NO_TX" = "true" ]; then'), step.run.indexOf('psql -X -w -1'));
+    expect(noTx).toContain('psql -X -w -v ON_ERROR_STOP=1 -f "$LEDGER_INSERT_SQL"');
+  });
+});

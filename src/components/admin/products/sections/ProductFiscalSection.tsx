@@ -7,10 +7,12 @@
 import { Input } from '@/components/ui/input';
 import { FieldLabel, SectionCard, type FormSectionProps } from '../ProductFormHelpers';
 import { FileText } from 'lucide-react';
+import { useNcmDescription } from '@/hooks/products/useNcmDescription';
 
 type Props = FormSectionProps;
 
-export function ProductFiscalSection({ register, numericProps }: Props) {
+export function ProductFiscalSection({ register, watch, numericProps }: Props) {
+  const ncm = useNcmDescription(watch('ncm_code'));
   return (
     <SectionCard
       id="fiscal"
@@ -32,6 +34,21 @@ export function ProductFiscalSection({ register, numericProps }: Props) {
             placeholder="Ex: 96081000"
             className="h-9 font-mono"
           />
+          {ncm.isLoading && (
+            <p data-testid="ncm-description-loading" className="mt-1 text-xs text-muted-foreground">
+              Consultando NCM...
+            </p>
+          )}
+          {ncm.description && (
+            <p data-testid="ncm-description" className="mt-1 text-xs text-muted-foreground">
+              {ncm.description}
+            </p>
+          )}
+          {ncm.notFound && (
+            <p data-testid="ncm-not-found" className="mt-1 text-xs text-amber-600">
+              NCM não encontrado na tabela oficial
+            </p>
+          )}
         </div>
         <div>
           <FieldLabel htmlFor="ean" hint="Código de barras padrão europeu (13 dígitos)">

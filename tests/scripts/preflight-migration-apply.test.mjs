@@ -14,6 +14,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   detectBlockingDdl,
+  detectDestructiveWithoutBackup,
   detectNonTransactionalDdl,
   detectSecurityDefinerWithoutPgTemp,
   evaluatePreflight,
@@ -464,5 +465,90 @@ describe('parseOptOut — mutações que sobreviviam (âncoras e marcadores)', (
   });
   it('transaction: none-ish não vale como opt-out', () => {
     expect(parseOptOut('-- transaction: none-ish\n').transactionNone).toBe(false);
+  });
+});
+
+// ─── detectDestructiveWithoutBackup ─────────────────────────────────────────
+
+describe('detectDestructiveWithoutBackup', () => {
+  it('devolve [] para SQL sem comando destrutivo', () => {
+    expect(detectDestructiveWithoutBackup('CREATE VIEW public.x AS SELECT 1;')).toEqual([]);
+  });
+
+  it('bloqueia DROP TABLE sem backup nem opt-out', () => {
+    const findings = detectDestructiveWithoutBackup('DROP TABLE IF EXISTS public.pedidos;');
+    expect(findings.length).toBe(1);
+    expect(findings[0]).toContain('DROP TABLE: pedidos');
+  });
+
+  it('bloqueia DROP COLUMN sem backup nem opt-out', () => {
+    const findings = detectDestructiveWithoutBackup('ALTER TABLE public.quotes DROP COLUMN legacy_field;');
+    expect(findings[0]).toContain('DROP COLUMN: quotes.legacy_field');
+  });
+
+  it('bloqueia TRUNCATE sem backup nem opt-out', () => {
+    expect(detectDestructiveWithoutBackup('TRUNCATE public.logs;').length).toBe(1);
+  });
+
+  it('bloqueia ALTER COLUMN ... TYPE sem backup nem opt-out', () => {
+    expect(detectDestructiveWithoutBackup('ALTER TABLE public.t ALTER COLUMN x TYPE integer;').length).toBe(1);
+  });
+
+  it('bloqueia DELETE FROM sem WHERE', () => {
+    const findings = detectDestructiveWithoutBackup('DELETE FROM public.rate_limits;');
+    expect(findings[0]).toContain('DELETE sem WHERE: rate_limits');
+  });
+
+  it('NÃO bloqueia DELETE FROM com WHERE', () => {
+    expect(detectDestructiveWithoutBackup("DELETE FROM public.rate_limits WHERE created_at < now() - interval '1 day';")).toEqual([]);
+  });
+
+  it('passa quando o arquivo cria uma tabela _backup_*', () => {
+    const sql = 'CREATE TABLE public._backup_pedidos_20261210 AS SELECT * FROM public.pedidos;\nDROP TABLE public.pedidos;';
+    expect(detectDestructiveWithoutBackup(sql)).toEqual([]);
+  });
+
+  it('passa quando o arquivo cria uma tabela *_bkp_* (convenção alternativa já em uso no repo)', () => {
+    const sql = 'CREATE TABLE public.pedidos_bkp_20261210 AS SELECT * FROM public.pedidos;\nTRUNCATE public.pedidos;';
+    expect(detectDestructiveWithoutBackup(sql)).toEqual([]);
+  });
+
+  it('passa com o opt-out completo de cabeçalho', () => {
+    const sql = '-- destructive: no-backup-needed\n-- justification: tabela de scratch, 0 linhas em produção\nDROP TABLE public.scratch;';
+    expect(detectDestructiveWithoutBackup(sql)).toEqual([]);
+  });
+
+  it('opt-out só com "no-backup-needed" sem justification não vale', () => {
+    const sql = '-- destructive: no-backup-needed\nDROP TABLE public.scratch;';
+    expect(detectDestructiveWithoutBackup(sql).length).toBe(1);
+  });
+
+  it('DROP TABLE dentro de comentário não conta', () => {
+    expect(detectDestructiveWithoutBackup('-- histórico: DROP TABLE public.old;\nCREATE VIEW public.x AS SELECT 1;')).toEqual([]);
+  });
+
+  it('evaluatePreflight bloqueia migration destrutiva sem backup', () => {
+    const result = evaluatePreflight({
+      version: '20260101000000',
+      files: ['20260101000000_x.sql'],
+      sqlContent: `${ROLLBACK_HEADER}DROP TABLE public.pedidos;`,
+      isInLedger: false,
+      expectApplied: false,
+      rollbackExists: true,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problems.some((p) => p.includes('Comando destrutivo sem backup'))).toBe(true);
+  });
+
+  it('evaluatePreflight passa quando a migration destrutiva tem backup no mesmo arquivo', () => {
+    const result = evaluatePreflight({
+      version: '20260101000000',
+      files: ['20260101000000_x.sql'],
+      sqlContent: `${ROLLBACK_HEADER}CREATE TABLE public._backup_pedidos_20260101 AS SELECT * FROM public.pedidos;\nDROP TABLE IF EXISTS public.pedidos;`,
+      isInLedger: false,
+      expectApplied: false,
+      rollbackExists: true,
+    });
+    expect(result.ok).toBe(true);
   });
 });

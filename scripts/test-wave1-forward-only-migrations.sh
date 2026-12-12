@@ -10,7 +10,7 @@ readonly container_name="promo_wave1_forward_only_pg17"
 readonly image="postgres:17.6"
 
 cleanup() {
-  docker rm -f "${container_name}" >/dev/null 2>&1 || true
+  docker rm -f -v "${container_name}" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 

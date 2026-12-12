@@ -29,6 +29,8 @@ import { m as motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/format';
 import type { UseSimulatorWizardReturn } from '@/hooks/simulator/useSimulatorWizard';
+import { TecnicaRecomendadaCard } from './TecnicaRecomendadaCard';
+import { computeSpecLimits } from './specLimits';
 
 interface StepSpecsProps {
   wizard: UseSimulatorWizardReturn;
@@ -46,50 +48,10 @@ export function StepSpecs({ wizard }: StepSpecsProps) {
 
   const techniques = useMemo(() => selectedLocation?.availableTechniques ?? [], [selectedLocation]);
 
-  const { anyUsaDimensao, anyCobraPorCor, maxColors, maxWidth, maxHeight } = useMemo(() => {
-    if (!techniques.length) {
-      return {
-        anyUsaDimensao: true,
-        anyCobraPorCor: true,
-        maxColors: 3,
-        maxWidth: 50,
-        maxHeight: 50,
-      };
-    }
-    const computedAnyUsaDimensao = techniques.some((t) => t.usaDimensao !== false);
-    const computedAnyCobraPorCor = techniques.some((t) => t.cobraPorCor === true);
-
-    const colorTechniques = techniques.filter((t) => t.cobraPorCor === true);
-    const computedMaxColors =
-      colorTechniques.length > 0 ? Math.max(...colorTechniques.map((t) => t.maxColors || 3)) : 1;
-
-    const dimTechniques = techniques.filter((t) => t.usaDimensao !== false);
-    const computedMaxWidth =
-      dimTechniques.length > 0
-        ? Math.max(
-            ...dimTechniques.map(
-              (t) => t.efetivaLarguraMax || t.areaMaxWidth || selectedLocation?.maxWidthCm || 50,
-            ),
-          )
-        : selectedLocation?.maxWidthCm || 50;
-
-    const computedMaxHeight =
-      dimTechniques.length > 0
-        ? Math.max(
-            ...dimTechniques.map(
-              (t) => t.efetivaAlturaMax || t.areaMaxHeight || selectedLocation?.maxHeightCm || 50,
-            ),
-          )
-        : selectedLocation?.maxHeightCm || 50;
-
-    return {
-      anyUsaDimensao: computedAnyUsaDimensao,
-      anyCobraPorCor: computedAnyCobraPorCor,
-      maxColors: computedMaxColors,
-      maxWidth: computedMaxWidth,
-      maxHeight: computedMaxHeight,
-    };
-  }, [techniques, selectedLocation]);
+  const { anyUsaDimensao, anyCobraPorCor, maxColors, maxWidth, maxHeight } = useMemo(
+    () => computeSpecLimits(techniques, selectedLocation),
+    [techniques, selectedLocation],
+  );
 
   const currentArea = engravingSpecs.width * engravingSpecs.height;
   const maxArea = selectedLocation?.maxAreaCm2 || maxWidth * maxHeight;
@@ -387,6 +349,16 @@ export function StepSpecs({ wizard }: StepSpecsProps) {
             </div>
           </motion.div>
         )}
+      </div>
+
+      {/* Técnica recomendada (fn_recomendar_tecnica) — só aconselha */}
+      <div className="max-w-3xl">
+        <TecnicaRecomendadaCard
+          productName={wizard.selectedProduct?.name}
+          categoryName={wizard.selectedProduct?.categoryName}
+          nCores={anyCobraPorCor ? engravingSpecs.colors : 1}
+          quantity={wizard.quantity}
+        />
       </div>
 
       {/* Compatibility info */}

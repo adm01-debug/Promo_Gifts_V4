@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { XbzStagingCard } from '@/components/admin/XbzStagingCard';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { cn } from '@/lib/utils';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
@@ -283,6 +284,8 @@ export default function AdminCloudflareImagesPage() {
           ))}
         </div>
 
+        <XbzStagingCard />
+
         {/* Progress bar */}
         {stats.total > 0 && (
           <Card>
@@ -318,6 +321,7 @@ export default function AdminCloudflareImagesPage() {
           <div className="relative min-w-[240px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+            aria-label="Buscar por produto, CF ID ou URL"
               placeholder="Buscar por produto, CF ID, URL..."
               value={search}
               onChange={(e) => {
