@@ -8,14 +8,12 @@
 -- recalculado por fn_get_customization_price (mesma RPC que precifica a tela em
 -- src/hooks/simulation/useCustomizationPrice.ts) e comparado centavo a centavo.
 -- A validação roda sobre o jsonb recebido, antes de qualquer insert.
---
--- Rollback: supabase/rollbacks/20261207150000_valida_personalizacao_kit_servidor.sql
 
 CREATE OR REPLACE FUNCTION public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)
  RETURNS numeric
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+ SET search_path TO 'pg_catalog', 'public'
 AS $function$
 DECLARE
   _item jsonb;
@@ -43,7 +41,6 @@ DECLARE
   _payload_pers_total numeric;
   _payload_pers_unit numeric;
   _payload_setup numeric;
-  _usa_dim boolean;
 BEGIN
   FOR _item IN
     SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb))
@@ -141,28 +138,13 @@ BEGIN
         _width := nullif(_pers->>'width_cm', '')::numeric;
         _height := nullif(_pers->>'height_cm', '')::numeric;
 
-        -- Paridade com a tela (useCustomizationPriceReactive): largura/altura só entram
-        -- no cálculo quando a técnica precifica por faixa dimensional; fora disso a RPC
-        -- as ignoraria no preço mas ainda as validaria contra o limite da área.
-        SELECT coalesce(t.usa_faixa_dimensional, false)
-        INTO _usa_dim
-        FROM public.print_area_techniques pat
-        JOIN public.tabela_preco_gravacao_oficial t ON t.id = pat.tabela_preco_id
-        WHERE pat.id = _technique_id;
-
-        IF _usa_dim IS NOT TRUE THEN
-          _width := NULL;
-          _height := NULL;
-        END IF;
-
-        -- 6º argumento da RPC é p_num_pontos (pontos de bordado, default 0); a tela não o
-        -- envia, então o servidor também não (positions_count é só contagem de posições).
         _price := public.fn_get_customization_price(
           _technique_id,
           _pers_qty,
           _colors,
           _width,
-          _height
+          _height,
+          nullif(_pers->>'positions_count', '')::integer
         );
 
         IF coalesce((_price->>'success')::boolean, false) IS NOT TRUE THEN

@@ -130,14 +130,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'user',
   },
   {
-    path: '/orcamentos/follow-ups',
-    label: 'Follow-ups',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    category: 'user',
-  },
-  {
     path: '/carrinhos',
     label: 'Carrinhos',
     guard: 'ProtectedRoute',
@@ -233,23 +225,22 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'Step-up de segurança aplicado no diálogo.',
   },
   {
-    path: '/admin/limites-desconto',
-    label: 'Limites de desconto',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: "is_admin / has_role(_, 'admin')",
-    category: 'admin',
-    notes:
-      'tabela seller_discount_limits: teto (max_discount_percent) e alçada (approval_required_above) por vendedor.',
-  },
-  {
     path: '/admin/cadastros',
     label: 'Cadastros',
     guard: 'AdminRoute',
     role: 'admin',
     mfaAal2: true,
     category: 'admin',
+  },
+  {
+    path: '/admin/categoria-a-revisar',
+    label: 'Categoria a revisar',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'catalog',
+    notes: 'fila pela RPC fn_produtos_categoria_a_revisar; grava products.category_id.',
   },
   {
     path: '/admin/frete',
@@ -420,6 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
       'cria/corrige/desfaz o mapeamento auth.users -> vendedor do CRM consumido pelo crm-db-bridge.',
   },
   {
+    path: '/admin/limites-desconto',
+    label: 'Limites de desconto',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above em seller_discount_limits',
+    category: 'admin',
+    notes: 'teto de desconto por vendedor; alimenta as aprovações de desconto.',
+  },
+  {
     path: '/admin/sessoes',
     label: 'Sessões ativas',
     guard: 'DevRoute',
@@ -428,18 +429,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     rlsHelper: 'admin_active_sessions (RPC, admin/supervisor/dev)',
     category: 'audit',
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
-  },
-  {
-    path: '/admin/diagnosticos',
-    label: 'Diagnósticos do sistema',
-    guard: 'DevRoute',
-    role: 'dev',
-    mfaAal2: true,
-    rlsHelper:
-      'RPCs STABLE sem argumento obrigatório; cada uma aplica o próprio guard (is_dev/is_admin_or_above) ou lê só catálogo',
-    category: 'ops',
-    notes:
-      'relatórios que o banco já calculava sem tela (src/lib/diagnostics/registry.ts); somente leitura, nenhuma RPC nova.',
   },
   {
     path: '/admin/dados-backend',
@@ -522,11 +511,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'audit',
     notes: 'Esta página.',
   },
-  // Oito telas cujas entradas desta matriz foram perdidas em merges "main wins"
-  // depois de mergeadas: a pagina, o hook e o teste ficaram, o registro de RBAC
-  // nao. Blocos recuperados dos commits originais (#4749, #4756, #4758, #4759,
-  // #4761, #4765, #4497); a de /admin/curva-abc (#4490) nunca existiu e segue o
-  // padrao das irmas.
   {
     path: '/admin/experiencia-usuario',
     label: 'Experiência do usuário',
@@ -537,85 +521,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
     notes:
       'frontend_telemetry: policy frontend_telemetry_admin_read (SELECT) e RPC fn_frontend_telemetry_overview (SECURITY INVOKER).',
-  },
-  {
-    path: '/admin/seo-catalogo',
-    label: 'SEO do catálogo',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_seo_*)',
-    notes:
-      'Le vw_seo_dashboard / vw_products_seo_status via RPC SECURITY DEFINER; as views nao tem SELECT para authenticated.',
-    category: 'catalog',
-  },
-  {
-    path: '/admin/plano-compra-ruptura',
-    label: 'Plano de Compra (Ruptura)',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin (trava dentro das RPCs fn_rupture_*)',
-    notes:
-      'As views vw_rupture_* leem mv_stock_rupture_alert, sem SELECT para authenticated; leitura so por RPC SECURITY DEFINER.',
-    category: 'ops',
-  },
-  {
-    path: '/admin/novidades-pipeline',
-    label: 'Esteira de Novidades',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_novelt*)',
-    notes:
-      'product_novelties so tem policy de SELECT com is_active = true e nenhuma policy de UPDATE; historico e escrita so por RPC SECURITY DEFINER.',
-    category: 'ops',
-  },
-  {
-    path: '/admin/saude-fiscal',
-    label: 'Saude fiscal do catalogo',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper:
-      'product_fiscal_authenticated_select e auth_read_ncm_codes (SELECT para authenticated)',
-    category: 'catalog',
-    notes:
-      'le product_fiscal, ncm_codes, products e suppliers — nenhuma RPC nova, nenhuma escrita.',
-  },
-  {
-    path: '/admin/promessas-fornecedor',
-    label: 'Promessas de reposicao do fornecedor',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper:
-      "policy 'auth read events' (SELECT para authenticated) em supplier_replenishment_events",
-    category: 'catalog',
-    notes:
-      'le supplier_replenishment_events, variant_supplier_sources, product_variants, products e v_suppliers_public — nenhuma RPC nova, nenhuma escrita.',
-  },
-  {
-    path: '/admin/fila-imagens-asia',
-    label: 'Fila de imagens Asia',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (dentro de fn_asia_image_queue_overview/requeue)',
-    category: 'catalog',
-    notes:
-      'asia_image_import_queue tem RLS deny-all para authenticated; leitura e reprocessamento passam pelas RPC SECURITY DEFINER.',
-  },
-  {
-    path: '/admin/curva-abc',
-    label: 'Curva ABC',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (trava dentro da RPC get_abc_curve)',
-    notes:
-      'Le a curva ABC pela RPC get_abc_curve (useAbcCurve); a #4490 nao trouxe entrada para esta matriz.',
-    category: 'ops',
   },
 ];
 

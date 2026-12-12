@@ -75,9 +75,23 @@ vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn(), custom: vi.fn(), dismiss: vi.fn() },
 }));
 // Upload da logo: o stub do client não tem `storage`, então o upload real quebrava a gravação.
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
+});
 vi.mock('@/lib/mockup-storage', () => ({
-  uploadLogoToStorage: vi.fn(() => Promise.resolve('https://cdn.example.com/logo.png')),
+  uploadLogoToStorage: vi.fn(() => Promise.resolve('u/logos/logo.png')),
+  getMockupAssetSignedUrl: vi.fn(() => Promise.resolve('https://cdn.example.com/logo.png')),
   downloadImageAsPdfFromUrl: vi.fn(() => Promise.resolve(undefined)),
+  extractMockupStoragePath: (v: string | null) => {
+    if (!v) return null;
+    const m = /\/mockup-assets\/(.+)$/.exec(v.split('?')[0] ?? '');
+    return m?.[1] ?? (v.includes('/') && !/^[a-z]+:/i.test(v) ? v : null);
+  },
+  signMockupAssetPaths: () => Promise.resolve(new Map<string, string>()),
+  resolveMockupAssetUrl: (v: string | null) => Promise.resolve(v),
+  MOCKUP_ASSETS_BUCKET: 'mockup-assets',
+  MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS: 604800,
 }));
 
 // Superfície da edge consumida pelo service REAL.

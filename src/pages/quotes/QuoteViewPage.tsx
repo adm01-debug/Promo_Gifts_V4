@@ -37,8 +37,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
-import { QuoteCancelDialog, QuoteCancelMenuItem } from '@/components/quotes/QuoteCancelDialog';
 import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -61,11 +59,13 @@ import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
+import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
+import { parseStoredFreightPlan } from '@/lib/freight';
+import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
-import { useFreightPlanView } from '@/pages/quotes/quote-view/useFreightPlanView';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 
@@ -85,7 +85,7 @@ export default function QuoteViewPage() {
   const { getApprovalStatus } = useDiscountApproval();
   const [approvalRequest, setApprovalRequest] = useState<DiscountApprovalRequest | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [cancelOpen, setCancelOpen] = useState(false);
+  const [approvalOpen, setApprovalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -121,7 +121,20 @@ export default function QuoteViewPage() {
     [quote],
   );
 
-  const freightPlanView = useFreightPlanView(quote);
+  // Frete: o plano de volumes salvo pelo vendedor no builder. Em leitura não há
+  // switch — o que foi salvo na edição é o que aparece (etapa 66).
+  const freightPlanView = useMemo(() => {
+    if (!quote) return null;
+    const resultado = parseStoredFreightPlan(quote.freight_plan);
+    if (resultado.status !== 'ok') return null;
+    const products: FreightProductLabels = new Map(
+      (quote.items ?? []).map((item) => [
+        item.product_id,
+        { name: item.product_name, sku: item.product_sku ?? '' },
+      ]),
+    );
+    return { plan: resultado.plan, products };
+  }, [quote]);
 
   useEffect(() => {
     if (id && quote?.status === 'pending_approval') {
@@ -161,7 +174,6 @@ export default function QuoteViewPage() {
         noIndex
       />
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-2.5 px-3 py-2.5 pb-24 sm:space-y-3 sm:px-4 sm:py-3 md:pb-5 lg:px-6 xl:px-8 print:max-w-none print:px-0 print:py-0">
-        {/* Status Timeline (topo da página, sem moldura) */}
         <div className="w-full print:hidden">
           <QuoteStatusTimeline
             status={quote.status}
@@ -174,7 +186,6 @@ export default function QuoteViewPage() {
           <QuoteValidityBanner validUntil={quote.valid_until ?? undefined} status={quote.status} />
         </div>
 
-        {/* Header */}
         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center print:hidden">
           <div className="flex items-center gap-2.5">
             <Button
@@ -208,7 +219,6 @@ export default function QuoteViewPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <QuoteConvertToOrderButton quote={quote} />
             {quote.status !== 'pending_approval' && (
               <PdfGenerationDialog
                 proposalData={proposalData}
@@ -360,7 +370,6 @@ export default function QuoteViewPage() {
                 >
                   <Copy className="mr-2 h-4 w-4" /> Duplicar
                 </DropdownMenuItem>
-                <QuoteCancelMenuItem status={quote.status} onRequest={() => setCancelOpen(true)} />
                 <DropdownMenuItem
                   onSelect={(e) => {
                     e.preventDefault();
@@ -429,6 +438,9 @@ export default function QuoteViewPage() {
               clientEmail={quote.client_email}
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
+              quoteId={quote.id}
+              quoteNumber={quote.quote_number}
+              quoteStatus={quote.status}
             />
             <Separator />
             <QuoteItemsTable items={displayItems as never} />
@@ -511,7 +523,10 @@ export default function QuoteViewPage() {
             {freightPlanView && (
               <>
                 <Separator />
-                <FreightPlanPanel plan={freightPlanView.plan} products={freightPlanView.products} />
+                <FreightPlanPanel
+                  plan={freightPlanView.plan}
+                  products={freightPlanView.products}
+                />
               </>
             )}
 
@@ -546,11 +561,10 @@ export default function QuoteViewPage() {
         isGeneratingPDF={isGeneratingPDF}
       />
 
-      <QuoteCancelDialog
-        quoteId={quote.id}
-        open={cancelOpen}
-        onOpenChange={setCancelOpen}
-        onCancelled={() => setQuote((prev) => (prev ? { ...prev, status: 'cancelled' } : prev))}
+      <QuoteApprovalLinkDialog
+        quoteId={quote?.id ?? null}
+        open={approvalOpen}
+        onOpenChange={setApprovalOpen}
       />
 
       <ConfirmDialog

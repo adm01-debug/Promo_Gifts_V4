@@ -332,6 +332,10 @@
       "reason": "E18 (2026-09-17): agregado de dashboard de qualidade de catálogo (contagens por fornecedor), sem PII."
     },
     {
+      "fn": "public.fn_products_by_technique(p_tecnicas text[])",
+      "reason": "2026-12-09 (gate 0029 vermelho na main): RPC de vitrine usada pelo filtro por tecnica (FilterPanel/useProductsByTechnique) para devolver os produtos ativos de uma lista de tecnicas em uma consulta. SECURITY DEFINER para ler public.products sem abrir SELECT amplo; search_path fixo (public, pg_temp), guarda is_active/is_deleted dentro da funcao, EXECUTE revogado de PUBLIC e anon (authenticated mantido). Nao expoe custo nem PII: devolve apenas colunas publicas do catalogo."
+    },
+    {
       "fn": "public.fn_qa_check_image_coverage()",
       "reason": "E18 (2026-09-17): leitura de dashboard de QA (cobertura de imagens via view vw_qa_products_missing_images), sem PII."
     },
@@ -346,6 +350,10 @@
     {
       "fn": "public.fn_quote_assert_server_price(_items jsonb)",
       "reason": "E099/P0 #61 (2026-12-02): valida no servidor o unit_price dos itens de orcamento normal (nao-kit) contra products.sale_price; SECURITY DEFINER para ler public.products (preco ja publico no catalogo) sem SELECT amplo, mesmo padrao de fn_kit_quote_assert_server_price. Nao devolve dado: so levanta 23514 quando o payload divergir do catalogo. EXECUTE revogado de PUBLIC e anon; authenticated e service_role mantidos."
+    },
+    {
+      "fn": "public.fn_quote_assert_personalization_price(_items jsonb)",
+      "reason": "2026-12-09 (gate 0029 vermelho na main): valida no servidor o preco de personalizacao dos itens de orcamento contra spot_precos_gravacao/catalogo antes de gravar, espelhando fn_quote_assert_server_price. SECURITY DEFINER para ler as tabelas de preco sem SELECT amplo; search_path fixo (pg_catalog, public, pg_temp), nao devolve dado (so levanta 23514 quando o payload divergir), EXECUTE revogado de PUBLIC e anon (authenticated mantido)."
     },
     {
       "fn": "public.fn_reject_product_deactivation(p_request_id uuid, p_rejection_reason text)",
@@ -594,10 +602,6 @@
     {
       "fn": "public.verify_step_up_password(_challenge_id uuid, _password_attempt text)",
       "reason": "E18 (2026-09-17): UPDATE restrito a id=_challenge_id AND user_id=auth.uid() AND consumed=false AND expires_at>now() — só o dono do challenge, ainda válido, pode confirmá-lo."
-    },
-    {
-      "fn": "public.zapp_catalog_stats()",
-      "reason": "Achado E07 (já rastreado): EXECUTE concedido a authenticated sem necessidade (migration de correção nunca chegou a rodar — divergência ledger/schema documentada em E12/POLITICA_DDL). REVOKE preparado no Pacote de Aprovação #1, aguardando aprovação do PO."
     },
     {
       "fn": "public.fn_variant_stock_freshness(p_variant_ids uuid[])",
