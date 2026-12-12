@@ -120,6 +120,12 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
           maxRetries: 1,
         });
         if (error || !data) throw new Error(error?.message || 'Score indisponível');
+        // O generic de invokeEdge é só um cast: a edge pode devolver outra forma
+        // (200 com corpo de outro contrato) e `data.criteria` chegar ausente, o
+        // que estourava TypeError em MagicUpQualityChecklist.tsx:14 e apagava a
+        // tela inteira — com a imagem já gerada e paga invisível para o vendedor,
+        // exatamente o que o fallback de E-4/L1155 existe para evitar.
+        if (!Array.isArray(data.criteria)) throw new Error('Score em formato inesperado');
         log.info('score_ok', { total: data.total, source: data.source });
         return { ...data, source: data.source || 'ai' };
       } catch (error) {
