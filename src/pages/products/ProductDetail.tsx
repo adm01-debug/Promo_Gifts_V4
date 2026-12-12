@@ -40,7 +40,6 @@ const ProductEngravingSection = lazyWithRetry(() =>
     default: m.ProductEngravingSection,
   })),
 );
-
 import {
   useProduct,
   useProductAnalytics,
@@ -444,6 +443,7 @@ export default function ProductDetail() {
             boxWeightKg={product.boxWeightKg ?? null}
             boxQuantity={product.boxQuantity ?? null}
             boxVolumeCm3={product.boxVolumeCm3 ?? null}
+            productId={product.id}
           />
         </Suspense>
       </div>
