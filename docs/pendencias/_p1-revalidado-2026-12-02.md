@@ -728,14 +728,11 @@ Rascunho nao e restaurado quando o orcamento e aberto em edicao.
 - **Evidência:** src/hooks/quotes/useQuoteBuilderState.ts:270-271 'enabled: (!!clientId || items.length > 0) && !isEditMode' e 'restoreEnabled: !isEditMode && !hasIncomingHandoff'.
 - **Correção proposta:** Habilitar autosave/restore no modo edicao com chave por quoteId e conflito contra o que veio do banco (useQuoteBuilderState.ts:270-271 + src/lib/quotes/quoteDraftRecovery.ts), com teste do caso de recarregar a pagina no meio da edicao.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 MOQ (quantidade minima do produto) nao e validada no envio do orcamento comum.
 
-- **Risco se ficar como está:** Vendedor envia orcamento com quantidade abaixo do minimo do fornecedor; o pedido nao pode ser produzido pelo preco cotado e a proposta ja foi para o cliente.
-
-- **Evidência:** src/hooks/quotes/useQuoteBuilderState.helpers.ts:78 'minQuantity: p.min_quantity ?? 1' e :472 'quantity: Math.max(1, parseInt(searchParams.get("min_quantity")...))' sao os unicos usos; validateQuoteForm (chamado em :198) nao recebe nem checa min_quantity.
-- **Correção proposta:** Levar minQuantity de cada item ao validateQuoteForm (src/lib/validations) e bloquear o submit em src/hooks/quotes/useQuoteBuilderState.helpers.ts:198, com mensagem por item; teste unitario no mesmo arquivo de validacao.
+- **Como foi feito:** o item do orcamento passou a carregar `min_quantity` do catalogo (`src/hooks/quotes/quoteTypes.ts`, gravado em `useQuoteItems.addProductWithColor` e no pre-fill por query string em `useQuoteBuilderState.helpers.ts`) e dois gates usam isso: o avanco do passo "Itens" (`validateStep('items')`, bloquearia o vendedor de seguir com quantidade inviavel) e o envio (`handleSaveQuote` em `useQuoteBuilderState.ts`, para `pending_approval`/`pending` — rascunho continua liberado). A mensagem cita produto, minimo e quantidade atual (`findItemsBelowMinQuantity`/`formatMinQuantityViolations` em `src/lib/validations/quoteSchema.ts`). `min_quantity` e runtime-only: `buildItemsInsertPayload` monta o payload campo a campo, entao a coluna nao vai para `quote_items` (a tabela nao tem esse campo). Casos cobertos por `src/lib/validations/__tests__/quoteSchema.minQuantity.test.ts` (4), `src/hooks/quotes/__tests__/useQuoteBuilderState.moq.test.tsx` (4 — bloqueio no envio, rascunho liberado, item no minimo passa, avanco barrado) e um caso em `useQuoteItems.test.ts` (o item guarda o minimo).
 
 ### `PENDENTE-DECISAO` · tamanho grande
 
@@ -1749,23 +1746,17 @@ Webhooks automaticos de orcamento, pedido e desconto nunca disparam, e o consumi
 - **Evidência:** SQL pg_trigger: a unica trigger que usa dispatch_quote_webhook_event e kit_share_tokens.trg_dispatch_webhook_kit_share; quotes, orders e discount_approval_requests nao tem nenhuma trigger de webhook (lista completa de triggers conferida). SQL cron.job: jobname='process-webhook-outbox' existe com schedule '* * * * *' mas active=false. SQL: select count(*) from public.webhook_outbox = 0. A funcao public.dispatch_quote_webhook_event ja existe e ja insere na outbox.
 - **Correção proposta:** Migration em supabase/migrations/ recriando as triggers AFTER INSERT OR UPDATE que chamam public.dispatch_quote_webhook_event em public.quotes, public.orders e public.discount_approval_requests, e reativando o job process-webhook-outbox (cron.alter_job/cron.schedule na mesma migration). Aplicar por db-apply-migration.yml. O segredo WEBHOOK_DISPATCHER_SECRET ja esta no vault, e fn_process_webhook_outbox_batch tem fallback de URL, entao nao falta segredo.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 Contagem da confirmacao destrutiva do Connections Hub consulta coluna inexistente e sempre soma 0
 
-- **Risco se ficar como está:** O admin confirma a limpeza de logs vendo '0 registros' quando ha eventos inbound antigos a apagar — decide um ato destrutivo com numero errado.
+- **Como foi feito:** `src/components/admin/connections/pendingDestructiveCounts.ts` passou a filtrar `inbound_webhook_events` por `created_at` (a tabela tem `created_at` e `processed_at`, nao tem `received_at`) e a propagar o erro do PostgREST em vez de somar `?? 0` — com erro, `useIntegrationsHealthCard.ts` mostra "Falha ao calcular impacto" em vez de um "0 registros" falso antes de um ato destrutivo. A mesma coluna errada estava na funcao do banco `public.cleanup_webhook_logs()`, que por isso nunca apagou nada; a correcao da funcao foi junto como migration (`supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql`), junto do `cron.schedule` que faltava. Casos cobertos por `src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx` (usa `created_at` e propaga erro).
 
-- **Evidência:** src/components/admin/connections/pendingDestructiveCounts.ts:32 filtra .lt('received_at', ninetyDaysAgo) em inbound_webhook_events. SQL information_schema.columns: a tabela tem created_at, processed_at, mas NAO tem received_at. O erro e descartado e :36 faz (oldOutbound ?? 0) + (oldInbound ?? 0).
-- **Correção proposta:** Trocar 'received_at' por 'created_at' em pendingDestructiveCounts.ts:32 e deixar de ignorar o error do PostgREST (propagar ou logar), para a contagem refletir o que a limpeza vai apagar.
-
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 No Kit Maker, 'Falar com o comercial' continua jogando para /orcamentos sem levar o kit montado
 
-- **Risco se ficar como está:** O cliente que nao achou caixa compativel cai numa tela de orcamentos vazia e precisa remontar o kit do zero; na pratica abandona.
-
-- **Evidência:** src/components/kit-builder/BoxSelector.tsx:520-527 (origin/main): o botao rotulado 'Falar com o comercial' (:526) tem onClick={() => navigate('/orcamentos')} (:524), sem nenhum state, query string ou id do kit.
-- **Correção proposta:** Passar contexto na navegacao — navigate('/orcamentos', { state: { kitId, itens, caixaIncompativel: true } }) — e ler esse state na tela de orcamentos para abrir um rascunho ja preenchido. Se o canal certo for outro (WhatsApp comercial), e decisao do dono qual canal usar.
+- **Como foi feito:** o botão do passo de caixa (`src/components/kit-builder/BoxSelector.tsx`) deixou de navegar para `/orcamentos` e passou a abrir o WhatsApp com a composição do kit na mensagem — nome do kit (`kitName`, novo prop, alimentado por `state.kitState.name` em `KitBuilderPage.tsx`) e cada linha com quantidade e nome, mais o motivo (nenhuma caixa compatível / nenhuma caixa disponível com os filtros). A mensagem é montada por `src/lib/kit-builder/commercial-inquiry.ts`, no mesmo padrão do botão WhatsApp do resumo (`KitActionsBar.tsx`): `https://wa.me/?text=...`, sem número fixo — o vendedor escolhe a conversa. Casos cobertos por `src/lib/kit-builder/__tests__/commercial-inquiry.test.ts`.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 

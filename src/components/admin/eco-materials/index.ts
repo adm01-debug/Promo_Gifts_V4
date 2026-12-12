@@ -1,0 +1,1 @@
+export { EcoMaterialsManager } from './EcoMaterialsManager';

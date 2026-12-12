@@ -15,6 +15,7 @@ import { getCompanyDisplayName, type CrmCompany } from '@/types/crm';
 import type { ScenePrompt } from '@/components/magic-up/PromptBank';
 import type { GenerationHistoryItem } from '@/components/magic-up/AdImageResult';
 import { useMagicUpGeneration } from '@/hooks/intelligence/useMagicUpGeneration';
+import { listFailedBatchLabels, summarizeBatchOutcome } from '@/lib/magic-up/batch-outcome';
 import {
   brandKitSyncKey,
   buildBrandKitFromClient,
@@ -28,6 +29,7 @@ import {
   buildMagicScore,
   campaignFromBrief,
   type MagicUpBatchVariant,
+  type MagicUpGenerationResult,
   type MagicUpBrandKit,
   type MagicUpBrandLogo,
   type MagicUpBrief,
@@ -674,13 +676,39 @@ CENÁRIO: ${effectivePrompt}`;
   const handleRunBatchQueue = useCallback(async () => {
     if (!batchQueue.length || batchRunning || !generation.canGenerate) return;
     setBatchRunning(true);
+    setBatchQueue((prev) => prev.map((variant) => ({ ...variant, status: 'pending' as const })));
     announceStatus('Geração em lote iniciada');
+    const labels = batchQueue.map((variant) => variant.label);
+    const results: Array<MagicUpGenerationResult | undefined> = [];
     try {
       for (const variant of batchQueue) {
-        await generation.handleGenerate(variant);
-        announceStatus(`Variação gerada: ${variant.label}`);
+        const result = await generation.handleGenerate(variant);
+        results.push(result);
+        const ok = !!result?.ok;
+        setBatchQueue((prev) =>
+          prev.map((queued) =>
+            queued.id === variant.id
+              ? { ...queued, status: ok ? ('done' as const) : ('failed' as const) }
+              : queued,
+          ),
+        );
+        announceStatus(ok ? `Variação gerada: ${variant.label}` : `Falha na variação: ${variant.label}`);
       }
-      toast.success('Fila de variações concluída');
+      const outcome = summarizeBatchOutcome(labels, results);
+      if (outcome.kind === 'success') {
+        toast.success(outcome.message);
+      } else {
+        if (outcome.kind === 'error') {
+          toast.error(outcome.message, { description: outcome.description });
+        } else {
+          toast.warning(outcome.message, { description: outcome.description });
+        }
+        announceAlert(
+          listFailedBatchLabels(labels, results).length > 0
+            ? `Variações sem imagem: ${listFailedBatchLabels(labels, results).join(', ')}`
+            : 'Fila de variações concluída sem imagens',
+        );
+      }
     } catch {
       announceAlert('Erro ao executar fila de variações');
     } finally {

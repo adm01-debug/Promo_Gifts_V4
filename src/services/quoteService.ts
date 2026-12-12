@@ -15,28 +15,14 @@ import {
   buildPersonalizationsInsertPayload,
   round2,
 } from '@/hooks/quotes/quoteHelpers';
+import { insertItemsWithPersonalizations } from '@/services/quote-items-insert';
 import { sanitizeMessage } from '@/lib/security/sanitize-message';
 import { QUOTE_STATUS_CONFIG, isValidQuoteTransition } from '@/lib/quote-status-config';
-import { quoteStatusSchema, type QuoteStatus } from '@/types/quote';
-import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+import { type QuoteStatus } from '@/types/quote';
 import { logInvalidStatusTransition } from '@/lib/telemetry/quoteStatusTelemetry';
 import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
+import { sanitizeQuoteStatus } from './quoteService.status';
 
-const quoteStatusLogger = createClientLogger('quotes_service');
-
-/**
- * Sanitiza o `status` vindo do banco: se for um valor desconhecido pelo FE,
- * loga warn estruturado e faz fallback p/ 'pending' — nunca derruba a UI.
- */
-function sanitizeQuoteStatus(row: { id?: string; status?: unknown }): QuoteStatus {
-  const parsed = quoteStatusSchema.safeParse(row.status);
-  if (parsed.success) return parsed.data;
-  quoteStatusLogger.warn('quote_status_unknown', {
-    quote_id: row.id ?? null,
-    status: String(row.status),
-  });
-  return 'pending';
-}
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
 
 import { logger } from '@/lib/logger';
@@ -75,7 +61,7 @@ export const quoteService = {
         // rls-allow: lookup por id; RLS (can_access_quote) valida ownership
         .from('quotes')
         .select(
-          'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,version,negotiation_markup_percent,real_subtotal,real_discount_percent,discount_approval_status,discount_approved_at,freight_plan,freight_mix_mode,show_freight_plan_to_client',
+          'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,version,negotiation_markup_percent,real_subtotal,real_discount_percent,discount_approval_status,discount_approved_at,freight_plan,freight_mix_mode,show_freight_plan_to_client,estimated_delivery_days,approved_at',
         )
         .eq('id', quoteId)
         .single(),
@@ -121,7 +107,7 @@ export const quoteService = {
       try {
         const { data: prodCats } = await supabase
           .from('products')
-          .select('id, category_id, category_name')
+          .select('id, category_id, category_name, cost_price')
           .in('id', productIds);
         if (prodCats) {
           const catById = new Map(
@@ -130,6 +116,7 @@ export const quoteService = {
               {
                 cid: (p as { category_id?: string | null }).category_id ?? null,
                 cname: (p as { category_name?: string | null }).category_name ?? null,
+                cost: Number((p as { cost_price?: number | null }).cost_price) || 0,
               },
             ]),
           );
@@ -140,6 +127,8 @@ export const quoteService = {
               it.product_category_id = c.cid;
               it.product_category_name = c.cname;
             }
+            // Custo do produto também é runtime-only: vem do catálogo, não de quote_items.
+            if (c && c.cost > 0) it.product_cost = c.cost;
           }
         }
       } catch (err) {
@@ -385,50 +374,7 @@ export const quoteService = {
   },
 
   async insertItemsWithPersonalizations(items: QuoteItem[], quoteId: string) {
-    const validItems = filterPersistableQuoteItems(items);
-    if (validItems.length === 0) return;
-
-    const itemsPayload = buildItemsInsertPayload(validItems, quoteId).map((item) => ({
-      ...item,
-      product_name: item.product_name?.trim().slice(0, 255),
-      unit_price: round2(item.unit_price),
-      notes: item.notes?.trim().slice(0, 1000),
-    }));
-
-    const { data: insertedItems, error: itemsErr } = await supabase
-      .from('quote_items')
-      .insert(itemsPayload)
-      .select('id');
-
-    if (itemsErr) throw itemsErr;
-
-    for (let i = 0; i < validItems.length; i++) {
-      const item = validItems[i];
-      const insertedItem = insertedItems?.[i];
-      if (item.personalizations?.length && insertedItem) {
-        const persPayload = buildPersonalizationsInsertPayload(
-          item.personalizations,
-          insertedItem.id,
-        );
-        const insertPersonalizationsResult = await supabase
-          .from('quote_item_personalizations')
-          .insert(persPayload);
-        const { error } = insertPersonalizationsResult;
-
-        if (error) {
-          const enrichedError = Object.assign(error, {
-            context: {
-              quoteId,
-              quoteItemId: insertedItem.id,
-              personalizationsCount: persPayload.length,
-            },
-            message: `Falha ao inserir personalizações do item ${insertedItem.id} no orçamento ${quoteId}: ${error.message}`,
-          });
-
-          throw enrichedError;
-        }
-      }
-    }
+    return insertItemsWithPersonalizations(items, quoteId);
   },
 
   async updateQuoteStatus(quoteId: string, status: Quote['status']) {

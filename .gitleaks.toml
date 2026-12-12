@@ -64,13 +64,21 @@ paths = [
   # Fixtures e2e — playwright usa JWT anon hardcoded como fallback quando o secret
   # SUPABASE_ANON_KEY não está configurado no runner (falso-positivo confirmado).
   '''e2e/.*''',
-  # Dossies de analise de branches — registram o historico de remediacoes do proprio
-  # gitleaks e citam, como exemplo redigido, a chave-demo oficial da AWS
-  # (AKIAIOSFODNN7EXAMPLE). Nao e chave operacional. Run 46235020115.
-  '''analise-branches/.*''',
-  # Relatorio gerado pelo graphify — indice de busca do codigo que reproduz trechos
-  # de docs/ e nomes de simbolos. Build artifact, nao codigo-fonte. Run 46235020115.
+  # Artefatos de indice gerados (graphify) — cache/relatorio com estatisticas de
+  # arquivos e trechos longos que casam com generic-api-key/sumologic. Sem valores secretos.
   '''graphify-out/.*''',
+  # Snapshot de hashes de migrations — sha256 dos arquivos de migration, gerados
+  # por scripts. Hashes nao sao segredos (nao autenticam nada).
+  '''supabase/baseline/.*\.json''',
+  # Rot (recuperacao de snapshot) — dumps historicos de schema, mesma natureza de
+  # migrations-snapshot/ (dump antigo com o segredo ja redigido em 2026-12-07).
+  '''rot/.*''',
+  # Fixtures de teste de edge function — tokens ficticios (tok-1234567890,
+  # test-idem-12345678). Nao sao segredos operacionais.
+  '''supabase/functions/.*\.test\.ts''',
+  # Workflow de smoke de carrinho — fallback para a publishable key publica
+  # (mesmo formato ja liberado em regexes acima). Arquivo removido da main, vive so no historico.
+  '''\.github/workflows/cart-invariants-smoke\.yml''',
 ]
 
 # Commits historicos com secrets detectados pelo gitleaks (run 40283428329 — 2026-10-26).
@@ -108,4 +116,6 @@ commits = [
   "b078ddc74d89fb644757ad3841629ac5c855a820", # (a/c) client.ts:jwt:6 — anon ou service_role historico
   "45883e70380e45f890babff5cfa3c91b174c859b", # (a/c) client.ts:jwt:6 — anon ou service_role historico
   "13c58825187aa8d5b0d7a608ab65fe7effa41092", # (b/c) dispatcher-auth.test.ts + migrations cron apikey [ROTACIONAR]
+  # Adicionado em 2026-12-07 (auditoria full-history da #2584/#264 — 29.459 commits).
+  "b9924a323946a83c0980bdc169a83b9490fc6f6e", # (b) scripts/contract-testing.mjs — "simulation token" marcado no codigo; UUID nao e credencial Supabase
 ]

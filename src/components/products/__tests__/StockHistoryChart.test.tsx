@@ -108,3 +108,23 @@ describe('Gallery Tooltip Regression', () => {
     expect(potencialBadge).not.toBeInTheDocument();
   });
 });
+
+describe('Botão "Ver custo" (migration 20261207012000)', () => {
+  it('fica escondido quando o usuário não pode ver custo', () => {
+    vi.mocked(useStockChartData).mockReturnValue({
+      ...mockData,
+      podeVerCusto: false,
+    } as unknown as ReturnType<typeof useStockChartData>);
+    render(<StockHistoryChart productId="test-prod" />);
+    expect(screen.queryByTestId('stock-chart-toggle-custo')).not.toBeInTheDocument();
+  });
+
+  it('aparece para supervisor+ com custo disponível', () => {
+    vi.mocked(useStockChartData).mockReturnValue({
+      ...mockData,
+      podeVerCusto: true,
+    } as unknown as ReturnType<typeof useStockChartData>);
+    render(<StockHistoryChart productId="test-prod" />);
+    expect(screen.getByTestId('stock-chart-toggle-custo')).toBeInTheDocument();
+  });
+});

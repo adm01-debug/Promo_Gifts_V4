@@ -41,6 +41,7 @@ function runGateFinal({ eventName, isFork, e2eResult, docsOnly = false }) {
       R_BUILD: 'success',
       R_SECRET_SCAN: 'success',
       R_SCHEMA_DRIFT: 'success',
+      R_SENSITIVE_RLS: 'success',
     },
   });
   return result;
