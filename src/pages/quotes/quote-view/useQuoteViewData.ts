@@ -2,7 +2,6 @@
  * Hook to manage QuoteViewPage state and data fetching.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useQuotes, type Quote } from '@/hooks/quotes';
