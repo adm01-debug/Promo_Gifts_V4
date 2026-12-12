@@ -263,7 +263,11 @@ export default function ComparePage() {
               Criar orçamento
             </Button>
             <ComparisonPresentationLauncher products={products} formatCurrency={formatCurrency} />
-            <ExportComparisonButton products={products} formatCurrency={formatCurrency} />
+            <ExportComparisonButton
+              products={products}
+              formatCurrency={formatCurrency}
+              clientId={client?.id ?? null}
+            />
             <FocusModeToggle />
             <ComparisonShortcutsCheatsheet />
             <Button
