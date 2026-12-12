@@ -66,6 +66,7 @@ export const QuoteViewPage = lazyWithRetry(() => import('@/pages/quotes/QuoteVie
 export const OrderViewPage = lazyWithRetry(() => import('@/pages/orders/OrderViewPage'));
 export const QuotesKanbanPage = lazyWithRetry(() => import('@/pages/quotes/QuotesKanbanPage'));
 export const QuoteTemplatesPage = lazyWithRetry(() => import('@/pages/quotes/QuoteTemplatesPage'));
+export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUpsPage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Admin (supervisor + dev)
@@ -284,8 +285,6 @@ export const AuditSuitePage = lazyWithRetry(() => import('@/components/audit/Aud
 export const CommemorativeCalendarPage = lazyWithRetry(
   () => import('@/pages/CommemorativeCalendarPage'),
 );
-
-export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUpsPage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Admin (supervisor + dev)

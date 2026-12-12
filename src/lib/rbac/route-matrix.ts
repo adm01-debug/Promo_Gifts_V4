@@ -130,6 +130,14 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'user',
   },
   {
+    path: '/orcamentos/follow-ups',
+    label: 'Follow-ups',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    category: 'user',
+  },
+  {
     path: '/carrinhos',
     label: 'Carrinhos',
     guard: 'ProtectedRoute',
