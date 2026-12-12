@@ -90,7 +90,8 @@ export function useTabelasPrecoOficiais(
         .limit(limit);
 
       if (queryError) throw new Error(queryError.message);
-      return (rowsData ?? []) as unknown as TabelaPrecoOficialRow[];
+      const rows: TabelaPrecoOficialRow[] = rowsData ?? [];
+      return rows;
     },
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
