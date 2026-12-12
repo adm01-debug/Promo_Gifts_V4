@@ -55,7 +55,7 @@ export function useCatalogTags(): UseCatalogTagsResult {
       if (vinculosResponse.error) throw new Error(vinculosResponse.error.message);
 
       return {
-        tags: tagsResponse.data ?? [],
+        tags: (tagsResponse.data ?? []) as unknown as CatalogTagRow[],
         vinculosReais: vinculosResponse.count ?? 0,
       };
     },

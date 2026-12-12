@@ -90,7 +90,8 @@ export function useTabelasPrecoOficiais(
         .limit(limit);
 
       if (queryError) throw new Error(queryError.message);
-      const rows: TabelaPrecoOficialRow[] = rowsData ?? [];
+      // O gerador marca toda coluna de view como anulavel.
+      const rows = (rowsData ?? []) as unknown as TabelaPrecoOficialRow[];
       return rows;
     },
     staleTime: 10 * 60 * 1000,

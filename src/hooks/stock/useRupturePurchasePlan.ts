@@ -9,7 +9,7 @@
  * As views são `security_invoker = true` e leem `public.mv_stock_rupture_alert`,
  * onde `authenticated` NÃO tem SELECT (42501) — e o REVOKE foi deliberado. Por
  * isso a leitura passa pelas RPCs `SECURITY DEFINER` com guard `is_admin()`
- * criadas em `supabase/migrations/20261206180000_fn_rupture_plano_compra.sql`,
+ * criadas em `supabase/migrations/20261216094516_fn_rupture_plano_compra.sql`,
  * o mesmo padrão de `fn_ema_kpi_by_level`.
  *
  * Cuidado de leitura: o nível RUPTURA não tem sinal de demanda. O gap vem do
