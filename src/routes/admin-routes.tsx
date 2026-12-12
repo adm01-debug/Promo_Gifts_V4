@@ -66,6 +66,7 @@ import {
   ObservabilityDashboardPage,
   AdminAlertasPage,
   AdminExperienciaUsuarioPage,
+  AdminSeoCatalogoPage,
 } from './lazy-pages';
 
 /**
