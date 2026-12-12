@@ -16,7 +16,7 @@ const h = vi.hoisted(() => {
     isLoading: false,
     isError: false,
   };
-  return { state, refetch: vi.fn() };
+  return { state, refetch: vi.fn(), onChange: vi.fn() };
 });
 
 vi.mock('@/hooks/freight', () => ({
@@ -164,8 +164,42 @@ describe('prazo de entrega estimado', () => {
   });
 });
 
-describe('outros estados', () => {
-  it('dados insuficientes lista o que falta, com o nome do produto', () => {
+describe('somente leitura (visualização do orçamento e resumo do kit)', () => {
+  function SomenteLeitura({ dias }: { dias: number | null }) {
+    return (
+      <ProductionLeadTimeCard
+        items={[]}
+        approvedOn={null}
+        productNames={NOMES}
+        deliveryMode="prazo"
+        requestedDate={null}
+        estimatedDeliveryDays={dias}
+        onEstimatedDeliveryDaysChange={h.onChange}
+        readOnly
+      />
+    );
+  }
+
+  it('mostra o prazo salvo e não oferece campo para alterar', () => {
+    render(<SomenteLeitura dias={20} />);
+    expect(screen.queryByLabelText('Prazo de entrega estimado (dias úteis)')).toBeNull();
+    expect(screen.getByTestId('production-lead-time-estimate').textContent).toBe(
+      'Prazo de entrega estimado: 20 dias úteis.',
+    );
+    // Sem campo, o preenchimento automático não pode gravar nada na tela de leitura.
+    expect(h.onChange).not.toHaveBeenCalled();
+  });
+
+  it('sem prazo salvo explica que o número acima é só o de produção', () => {
+    render(<SomenteLeitura dias={null} />);
+    expect(screen.getByTestId('production-lead-time-estimate').textContent).toContain(
+      'ainda não definido',
+    );
+    expect(h.onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('outros estados', () => {  it('dados insuficientes lista o que falta, com o nome do produto', () => {
     h.state.leadTime = {
       status: 'dados_insuficientes',
       perItem: [],

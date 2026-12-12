@@ -36,10 +36,14 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
-import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
-import { useSignedPersonalizationImageUrl } from '@/hooks/storage/useSignedPersonalizationImageUrl';
+import { StorageImage } from '@/components/common/StorageImage';
 import { cn } from '@/lib/utils';
-import { useDimensionDrafts } from './useDimensionDrafts';
+import {
+  clampDimensionValue,
+  combineDimensionMessages,
+  dimensionLimitMessage,
+  parseDimensionInput,
+} from '@/lib/kit-builder/dimension-input';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   formatCurrency,
@@ -275,8 +279,72 @@ function ItemPersonalizationCard({
   // Medidas digitadas: o texto fica preservado para não esconder valor acima do limite.
   const widthLimit = currentTech?.usa_dimensao ? currentTech.efetiva_largura_max : 0;
   const heightLimit = currentTech?.usa_dimensao ? currentTech.efetiva_altura_max : 0;
-  const { widthDraft, heightDraft, widthError, heightError, handleDimensionChange } =
-    useDimensionDrafts(personalization, onChange, widthLimit, heightLimit);
+  const [widthDraft, setWidthDraft] = useState('');
+  const [heightDraft, setHeightDraft] = useState('');
+  const lastEmittedDimensions = useRef<{ width?: number; height?: number }>({});
+
+  useEffect(() => {
+    if (lastEmittedDimensions.current.width === personalization.width) return;
+    setWidthDraft(personalization.width ? String(personalization.width) : '');
+  }, [personalization.width]);
+
+  useEffect(() => {
+    if (lastEmittedDimensions.current.height === personalization.height) return;
+    setHeightDraft(personalization.height ? String(personalization.height) : '');
+  }, [personalization.height]);
+
+  const widthError = widthLimit > 0 ? dimensionLimitMessage(widthDraft, widthLimit, 'largura') : null;
+  const heightError =
+    heightLimit > 0 ? dimensionLimitMessage(heightDraft, heightLimit, 'altura') : null;
+  const dimensionIssue = combineDimensionMessages(widthError, heightError);
+
+  // Repassa a pendência de medida para o builder bloquear a revisão do kit.
+  const dimensionIssueRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const current = dimensionIssueRef.current;
+    if (current === dimensionIssue) return;
+    dimensionIssueRef.current = dimensionIssue;
+    const stored = personalizationRef.current.dimensionIssue;
+    if (!dimensionIssue && !stored) return;
+    onChangeRef.current({ ...personalizationRef.current, dimensionIssue });
+  }, [dimensionIssue]);
+
+  const handleDimensionChange = (dimension: 'height' | 'width', raw: string) => {
+    const limit = dimension === 'width' ? widthLimit : heightLimit;
+    const parsed = parseDimensionInput(raw);
+    const nextWidth =
+      dimension === 'width' ? clampDimensionValue(parsed, limit) : personalization.width;
+    const nextHeight =
+      dimension === 'height' ? clampDimensionValue(parsed, limit) : personalization.height;
+    if (dimension === 'width') setWidthDraft(raw);
+    else setHeightDraft(raw);
+
+    const nextWidthError =
+      dimension === 'width'
+        ? dimensionLimitMessage(raw, limit, 'largura')
+        : widthLimit > 0
+          ? dimensionLimitMessage(widthDraft, widthLimit, 'largura')
+          : null;
+    const nextHeightError =
+      dimension === 'height'
+        ? dimensionLimitMessage(raw, limit, 'altura')
+        : heightLimit > 0
+          ? dimensionLimitMessage(heightDraft, heightLimit, 'altura')
+          : null;
+
+    lastEmittedDimensions.current = { width: nextWidth, height: nextHeight };
+    onChange({
+      ...personalization,
+      width: nextWidth,
+      height: nextHeight,
+      dimensionIssue: combineDimensionMessages(nextWidthError, nextHeightError),
+      estimatedPrice: undefined,
+      pricedQuantity: undefined,
+      setupCost: undefined,
+      totalPrice: undefined,
+      generatedMockupUrl: undefined,
+    });
+  };
 
   // Reactive price from real RPC
   const { price: priceData, loading: priceLoading } = useCustomizationPriceReactive(
@@ -803,9 +871,6 @@ function PersonalizationPreview({
   const [fullscreen, setFullscreen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { isBlocked: mockupBlocked } = useMockupKillSwitch();
-  const { signedUrl: artworkPreviewUrl } = useSignedPersonalizationImageUrl(
-    personalization.artworkUrl,
-  );
   const generationRef = useRef(0);
   const personalizationRef = useRef(personalization);
 
@@ -884,10 +949,12 @@ function PersonalizationPreview({
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/55 via-transparent to-transparent" />
-        {!personalization.generatedMockupUrl && artworkPreviewUrl ? (
+        {!personalization.generatedMockupUrl && personalization.artworkUrl ? (
           <div className="absolute inset-x-[22%] top-[35%] flex aspect-square items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]">
-            <img
-              src={artworkPreviewUrl}
+            {/* personalization-images é bucket privado: a URL devolvida pelo
+                upload responde 400. StorageImage assina no render. */}
+            <StorageImage
+              src={personalization.artworkUrl}
               alt="Arte enviada para personalização"
               className="h-full w-full object-contain"
             />
@@ -1011,14 +1078,20 @@ function PersonalizationPreview({
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {savedArtworkUrls.map((url) => (
-              <SavedArtworkThumbnail
+              <button
                 key={url}
-                url={url}
-                selected={personalization.artworkUrl === url}
+                type="button"
                 onClick={() =>
                   onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
                 }
-              />
+                className={cn(
+                  'h-12 w-12 shrink-0 overflow-hidden rounded border bg-background p-1',
+                  personalization.artworkUrl === url && 'border-primary ring-2 ring-primary/30',
+                )}
+                aria-label="Reutilizar arte salva"
+              >
+                <img src={url} alt="Arte salva" className="h-full w-full object-contain" />
+              </button>
             ))}
           </div>
         </div>
@@ -1049,6 +1122,7 @@ interface PersonalizationTarget {
   quantity: number;
 }
 
+
 /** Read-only projection of the left-hand target list — no new domain data. */
 function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarget[] }) {
   return (
@@ -1058,7 +1132,10 @@ function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarg
       </CardHeader>
       <CardContent className="space-y-2">
         {targets.map((target) => {
-          const configured = isPersonalizationConfigured(target.personalization, target.quantity);
+          const configured = isPersonalizationConfigured(
+            target.personalization,
+            target.quantity,
+          );
           // FT-107: estado inválido — técnica selecionada mas preço retornou 0 ou negativo
           const invalid =
             target.personalization.enabled &&
