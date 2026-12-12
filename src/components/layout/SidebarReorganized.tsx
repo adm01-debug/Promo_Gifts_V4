@@ -347,6 +347,12 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
           },
           {
+            icon: FolderOpen,
+            label: 'Categoria a revisar',
+            href: '/admin/categoria-a-revisar',
+            tooltip: 'Escolha a subcategoria final dos produtos parados em categoria-mãe.',
+          },
+          {
             icon: Boxes,
             label: 'Caixas de transporte',
             href: '/admin/cadastros?tab=caixas',
