@@ -1,3 +1,6 @@
+-- Renumerada de 20261205190000 para 20261222110000 em 2026-12-12: a versao 20261205190000 ja pertence a outra
+-- migration (colisao de nome que reprovava scripts/check-migration-filename-contract.mjs).
+-- Conteudo inalterado, fora este cabecalho e o proprio carimbo de versao.
 -- L632 (docs/pendencias/_p1-revalidado-2026-12-02.md): a resposta a uma
 -- solicitação de desconto aceitava ser feita SEM `_expected_version`, o que
 -- tolerava replay e duplo clique — o segundo gestor gravava decisão sobre

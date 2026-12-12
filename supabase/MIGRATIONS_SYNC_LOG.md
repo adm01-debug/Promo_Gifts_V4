@@ -738,6 +738,44 @@ version, nunca aplicada) ficou só com `system_settings`; e as migrations
 pendentes que tocam tabela (`20261013180000`, `20261015120500`,
 `20261015130000`) passaram a ter `SET LOCAL lock_timeout = '1s'` como 1º
 statement, independente do que o workflow passa por `PGOPTIONS`.
+## 2026-12-12 — 14 colisões de versão desfeitas (Gate 1 voltou a passar)
+
+`scripts/check-migration-filename-contract.mjs` reprovava com **14 versões ocupadas por dois
+arquivos diferentes**, o que deixava o Gate 1 vermelho em toda PR. Nenhuma migration foi perdida:
+
+**7 arquivos removidos por serem cópia exata de outro já renumerado** (conferido com `diff`: a única
+diferença era o carimbo de versão dentro do comentário de cabeçalho). O conteúdo continua no repo, na
+versão mais nova:
+
+| removido | onde o conteúdo continua |
+|---|---|
+| `20261205160000_spot_harvest_grava_bronze.sql` | `20261207180000_spot_harvest_grava_bronze.sql` |
+| `20261206170000_calendario_product_count.sql` | `20261215170000_calendario_product_count.sql` |
+| `20261206180000_fn_rupture_plano_compra.sql` | `20261216094516_fn_rupture_plano_compra.sql` |
+| `20261207180000_custom_kits_price_integrity.sql` | `20261218120000_custom_kits_price_integrity.sql` |
+| `20261208180000_mockup_assets_bucket_privado.sql` | `20261208190000_mockup_assets_bucket_privado.sql` |
+| `20261209100000_orfaos_orcamentos_pedidos_gravacao.sql` | `20261209101500_orfaos_orcamentos_pedidos_gravacao.sql` |
+| `20261209170000_embalagens_vinculo_manual_admin.sql` | `20261209171500_embalagens_vinculo_manual_admin.sql` (e `20261210170000_...`) |
+
+**7 arquivos renumerados**, conteúdo byte a byte igual fora do próprio carimbo e de 3 linhas de
+cabeçalho explicando a renumeração. Em cada par, o número ficou com a migration que o ledger de
+produção registra como aplicada (ou, quando nenhuma das duas foi aplicada, com a que tem recibo
+neste log). Nenhuma migration aplicada em produção foi renomeada.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261222100000` | `20261222100000_cnpj_alfanumerico_checks.sql` | `beb3a3de1d66b4bfd87de5db0c8499785ad0456acb8909729d32fd0094fb2317` | pendente — renumerada de 20261205180000 em 2026-12-12, não aplicada. `20261205180000` está no ledger de produção (snapshot `supabase/baseline/20261210160000_ledger_versions.json`) e pertence a `20261205180000_tecnica_a_confirmar_producao.sql`, aplicada por `db-apply-migration.yml`. Esta migration (CHECKs de CNPJ alfanumérico) estava pendente. Rollback renomeado junto: `supabase/rollbacks/20261222100000_rollback.sql`. Aplicar via `db-apply-migration.yml` (`version=20261222100000`), com aprovação do dono. |
+| `20261222110000` | `20261222110000_dar_expected_version_required.sql` | `53274187f20792883ea9fdd3d0e9a592e15fd02a6c54bcf83774abf2b08e2e47` | pendente — renumerada de 20261205190000 em 2026-12-12, não aplicada. `20261205190000` está no ledger e pertence a `20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql` (recibo: `migration repair --status applied` em 09/12/2026). Esta migration (`_expected_version` obrigatório em `respond_discount_approval_transactional`) estava pendente. Rollback renomeado junto: `supabase/rollbacks/20261222110000_rollback.sql`. Aplicar via `db-apply-migration.yml` (`version=20261222110000`), com aprovação do dono. |
+| `20261222120000` | `20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql` | `77b4ed6bfdb6af5eda5c6ca4312f5e211158bc08f3e334d60720cb50c319b3c2` | pendente — renumerada de 20261208120000 em 2026-12-12, não aplicada. `20261208120000` está no ledger e pertence a `20261208120000_fn_products_by_technique.sql` (recibo: GitHub Actions, `db-apply-migration.yml`, aprovado pelo dono). Esta migration não tinha recibo. Sem rollback próprio (o `20261208120000_rollback.sql` reverte `fn_products_by_technique` e fica onde está). Aplicar via `db-apply-migration.yml` (`version=20261222120000`), com aprovação do dono. |
+| `20261222130000` | `20261222130000_quote_public_approval_portal.sql` | `ce74b575da20e5818819ec24efdaf283190a7e5a3731159ee84682d243e43489` | pendente — renumerada de 20261209200000 em 2026-12-12, não aplicada. `20261209200000` está no ledger e pertence a `20261209200000_f4b_traducao_tecnica_por_fornecedor_e_material_depara_no_ouro.sql` (aplicada pelo dono via Management API). Esta migration cria `get_quote_public_portal`, `mark_quote_token_viewed` e `sign_quote_response`, que `src/hooks/quotes/useQuotePublicPortal.ts` e a rota `/aprovar/:token` já chamam e que NÃO existem em produção — o portal público está quebrado até ela ser aplicada. Sem rollback próprio. Aplicar via `db-apply-migration.yml` (`version=20261222130000`), com aprovação do dono. |
+| `20261222140000` | `20261222140000_public_quote_portal.sql` | `d56f69d4ef7dddc42906887fe2de6fed80d11b6885688349bd50a791e287a988` | pendente — renumerada de 20261207120000 em 2026-12-12, não aplicada. `20261207120000` não está no ledger; os dois arquivos da colisão estavam pendentes. O número ficou com `20261207120000_backfill_supplier_external_id_recorrente.sql`, que tem recibo e rollback próprio (`supabase/rollbacks/20261207120000_rollback.sql`). Esta é uma SEGUNDA implementação do portal público (`get_quote_public_by_token`, `mark_quote_viewed`, `sign_quote_public`), consumida só por `src/hooks/quotes/usePublicQuoteApproval.ts` → `src/pages/quotes/PublicQuoteApprovalPage.tsx`, que não tem rota registrada. Decisão do dono: aplicar ou descartar — a implementação viva é a `20261222130000`. Aplicar via `db-apply-migration.yml` (`version=20261222140000`), com aprovação do dono. |
+| `20261222150000` | `20261222150000_restaura_claim_confirm_notificacoes.sql` | `db1dcec54afecbb83212f2bbe46a47cbcb1d89f0d9904acd0c21f17c6b6d21eb` | pendente — renumerada de 20261207150000 em 2026-12-12, não aplicada. `20261207150000` não está no ledger; ambos pendentes. O número ficou com `20261207150000_valida_personalizacao_kit_servidor.sql`, que tem recibo no log. Rollback renomeado junto: `supabase/rollbacks/20261222150000_restaura_claim_confirm_notificacoes.sql`. Aplicar via `db-apply-migration.yml` (`version=20261222150000`), com aprovação do dono. |
+| `20261222160000` | `20261222160000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql` | `c2f38964f6ac410a9d51bac5616200b358dfa11bb31cec6d2c8d2350875f30d7` | pendente — renumerada de 20261209210000 em 2026-12-12, não aplicada. `20261209210000` não está no ledger; ambos pendentes. O número ficou com `20261209210000_fila_otimizacao_gatilho_updated_at.sql`, que tem 3 recibos no log. Esta migration não tem arquivo de rollback (o cabeçalho citava um que nunca existiu). Aplicar via `db-apply-migration.yml` (`version=20261222160000`), com aprovação do dono. |
+
+Fora de escopo, registrado aqui para não se perder: existem pares de migrations com conteúdo
+idêntico em **versões diferentes** (`20261209080004`/`20261209081500`, `20261209190000`/`20261210143000`,
+`20261218190000`/`20261220090000`, além de `20261209171500`/`20261210170000`). Não quebram nenhum gate,
+mas aplicar as duas da dupla roda a mesma DDL duas vezes.
 ## Legado — não verificado
 > Todo o conteúdo abaixo desta linha **existia neste arquivo antes da Etapa
 > E48** (2026-09-16) e é preservado **sem alteração** — narrativa histórica,

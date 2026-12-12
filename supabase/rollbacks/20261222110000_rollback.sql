@@ -1,4 +1,4 @@
--- Rollback de 20261205190000_dar_expected_version_required.sql
+-- Rollback de 20261222110000_dar_expected_version_required.sql
 -- Volta a função anterior: `_expected_version` opcional de verdade (sem guarda),
 -- com replay e optimistic locking tolerando NULL. Execute só depois de
 -- confirmar que nenhum cliente precisa mais do caminho sem versão.

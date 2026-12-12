@@ -1,4 +1,4 @@
--- Rollback de 20261205180000_cnpj_alfanumerico_checks.sql
+-- Rollback de 20261222100000_cnpj_alfanumerico_checks.sql
 -- Volta as constraints ao contrato dígitos-only. Antes de aplicar, garanta que
 -- não existe CNPJ alfanumérico gravado (o ADD CONSTRAINT falharia e o DROP já
 -- teria removido a proteção): SELECT cnpj FROM public.suppliers WHERE cnpj ~ '[A-Z]';

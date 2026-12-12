@@ -3,7 +3,7 @@
  *
  * A soma por fornecedor × nível existe em `public.vw_rupture_gap_purchase` e não
  * aparecia em tela nenhuma. A tela /estoque mostra item a item; aqui é o total.
- * Leitura pelas RPCs de `supabase/migrations/20261206180000_fn_rupture_plano_compra.sql`.
+ * Leitura pelas RPCs de `supabase/migrations/20261216094516_fn_rupture_plano_compra.sql`.
  */
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, ShoppingCart } from 'lucide-react';
