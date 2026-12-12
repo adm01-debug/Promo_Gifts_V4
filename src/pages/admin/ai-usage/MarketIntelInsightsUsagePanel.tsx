@@ -58,8 +58,11 @@ export function MarketIntelInsightsUsagePanel() {
   const events = useMemo(() => data?.events ?? [], [data]);
   const cacheCount = data?.cacheCount ?? null;
 
+  // A edge grava event_type="regenerate" quando forceRefresh=true
+  // (market-intelligence-insights/index.ts:431). O nome antigo "manual_regenerate"
+  // nunca batia, forçando totalRegens=0 e cacheHitRate=100% sempre.
   const totalRegens = useMemo(
-    () => events.filter((e) => e.event_type === 'manual_regenerate').length,
+    () => events.filter((e) => e.event_type === 'regenerate').length,
     [events],
   );
   const uniqueUsers = useMemo(() => new Set(events.map((e) => e.user_id)).size, [events]);
@@ -71,13 +74,15 @@ export function MarketIntelInsightsUsagePanel() {
       : 0;
   }, [totalRegens, cacheCount]);
 
-  // Agrupa por dia
+  // Agrupa por dia — apenas eventos de regeneração manual (event_type="regenerate")
   const chartData = useMemo(() => {
-    const byDay = events.reduce<Record<string, number>>((acc, e) => {
-      const day = e.created_at.slice(0, 10);
-      acc[day] = (acc[day] || 0) + 1;
-      return acc;
-    }, {});
+    const byDay = events
+      .filter((e) => e.event_type === 'regenerate')
+      .reduce<Record<string, number>>((acc, e) => {
+        const day = e.created_at.slice(0, 10);
+        acc[day] = (acc[day] || 0) + 1;
+        return acc;
+      }, {});
     return Object.entries(byDay)
       .sort(([a], [b]) => a.localeCompare(b))
       .slice(-14)

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import type { KitItem, KitPersonalization } from '@/lib/kit-builder/types';
+import type { KitBox, KitItem, KitPersonalization } from '@/lib/kit-builder/types';
 import {
+  checkKitItemReplacement,
   replaceKitItemLine,
   carryPersonalizationToReplacement,
 } from '@/lib/kit-builder/replace-item';
@@ -88,5 +89,85 @@ describe('carryPersonalizationToReplacement', () => {
     );
 
     expect(next).toBe(emptyPersonalization);
+  });
+});
+
+describe('carryPersonalizationToReplacement: compatibilidade do substituto', () => {
+  const withArt: KitPersonalization = {
+    box: {},
+    items: {
+      'old:base': {
+        enabled: true,
+        techniqueId: 'tec-1',
+        artworkUrl: 'https://exemplo/arte.png',
+        generatedMockupUrl: 'https://exemplo/mockup-antigo.png',
+      },
+    },
+  };
+
+  it('descarta a configuração quando o substituto não aceita personalização', () => {
+    const next = carryPersonalizationToReplacement(
+      withArt,
+      'old:base',
+      item({ id: 'new', allowsPersonalization: false }),
+    );
+
+    expect(next.items).toEqual({});
+  });
+
+  it('não leva o mockup gerado para o produto antigo', () => {
+    const next = carryPersonalizationToReplacement(withArt, 'old:base', item({ id: 'new' }));
+
+    expect(next.items['new:base'].artworkUrl).toBe('https://exemplo/arte.png');
+    expect(next.items['new:base'].generatedMockupUrl).toBeUndefined();
+  });
+});
+
+describe('checkKitItemReplacement', () => {
+  const box = {
+    id: 'b',
+    name: 'Caixa',
+    internalVolume: 100000,
+    internalWidth: 50,
+    internalHeight: 50,
+    internalDepth: 40,
+    dimensionsKnown: true,
+  } as unknown as KitBox;
+
+  it('recusa quando a linha de origem não está mais no kit', () => {
+    const result = checkKitItemReplacement(
+      [item({ id: 'a' })],
+      null,
+      'x:base',
+      item({ id: 'new' }),
+    );
+
+    expect(result.fits).toBe(false);
+  });
+
+  it('aceita sem caixa escolhida', () => {
+    const result = checkKitItemReplacement(
+      [item({ id: 'old' })],
+      null,
+      'old:base',
+      item({ id: 'new' }),
+    );
+
+    expect(result.fits).toBe(true);
+  });
+
+  it('valida o volume do substituto com a quantidade da linha de origem', () => {
+    const old = item({ id: 'old', quantity: 10, volume: 100, width: 5, height: 5, depth: 4 });
+    const big = item({ id: 'new', volume: 20000 });
+
+    expect(checkKitItemReplacement([old], box, 'old:base', big).fits).toBe(false);
+    expect(
+      checkKitItemReplacement(
+        [old],
+        box,
+        'old:base',
+        item({ id: 'new', volume: 100, width: 5, height: 5, depth: 4 }),
+      ).fits,
+    ).toBe(true);
   });
 });

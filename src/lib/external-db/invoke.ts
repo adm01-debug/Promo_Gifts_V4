@@ -24,6 +24,7 @@ import {
 } from './kill-switch-client';
 import { recordKillSwitchHit } from './kill-switch-telemetry';
 import { invokeEdge, type InvokeCompatError } from '@/lib/edge/safeInvokeCall';
+import { reportPlatformFailure } from '@/lib/telemetry/platformFailureReporter';
 
 const KILL_SWITCH_NAME = 'edge_external_db_bridge';
 
@@ -197,11 +198,27 @@ export async function invokeWithRetry(
   onRetry?: (attempt: number, maxRetries: number, delayMs: number) => void,
 ): Promise<{ data: unknown; error: Error | null }> {
   let sawColdStart = false;
+  let saw503 = false;
   const startedAt = performance.now();
   const reqBytes = estimatePayloadBytes(body);
   const { op, target } = deriveExternalOp(body);
   const requestId = newRequestId();
   let serverRequestId: string | undefined;
+
+  // Falha de plataforma (503 / cold start) vista pelo cliente -> painel /admin/telemetria.
+  // Fire-and-forget, com throttle e kill-switch dentro do reporter; nunca lança.
+  const reportFailure = (errorMessage: string | undefined, retryCount: number) => {
+    reportPlatformFailure({
+      operation: op,
+      table: typeof body.table === 'string' ? body.table : undefined,
+      rpcName: typeof body.rpc === 'string' ? body.rpc : undefined,
+      durationMs: performance.now() - startedAt,
+      errorMessage,
+      is503: saw503,
+      isColdStart: sawColdStart,
+      retryCount,
+    });
+  };
 
   const finalize = (result: { data: unknown; error: Error | null }) => {
     const echoed =
@@ -274,6 +291,7 @@ export async function invokeWithRetry(
 
     if (!error) {
       if (sawColdStart) emitBridgeStatus({ type: 'recovered' });
+      if (sawColdStart || saw503) reportFailure(undefined, attempt);
       return finalize({ data, error: null });
     }
 
@@ -311,6 +329,9 @@ export async function invokeWithRetry(
       return finalize({ data, error });
     }
 
+    if (status === 503 || /\b503\b/.test(msg)) saw503 = true;
+    if (isColdStartSignal(msg)) sawColdStart = true;
+
     if (attempt < retries && isRetryableError(msg, status)) {
       const base = INITIAL_BACKOFF_MS * 2 ** attempt;
       const jitter = Math.floor(Math.random() * 200);
@@ -320,7 +341,6 @@ export async function invokeWithRetry(
       );
       onRetry?.(attempt + 1, retries, delay);
       if (isColdStartSignal(msg)) {
-        sawColdStart = true;
         emitBridgeStatus({
           type: 'degraded',
           attempt: attempt + 1,
@@ -340,6 +360,7 @@ export async function invokeWithRetry(
     if (isColdStartSignal(msg)) {
       emitBridgeStatus({ type: 'unavailable', reason: msg, attempts: attempt + 1 });
     }
+    if (saw503 || sawColdStart) reportFailure(msg, attempt);
     return finalize({ data, error });
   }
   return finalize({ data: null, error: new Error('Max retries exceeded') });

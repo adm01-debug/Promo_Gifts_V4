@@ -351,6 +351,7 @@ export default function KitBuilderPage() {
                       <BoxSelector
                         selectedBox={state.kitState.box}
                         kitItems={state.kitState.items}
+                        kitName={state.kitState.name}
                         onSelect={actions.selectBox}
                         onClear={actions.clearBox}
                         boxes={state.availableBoxes}

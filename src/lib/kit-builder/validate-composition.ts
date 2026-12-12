@@ -117,6 +117,19 @@ export function getKitValidationIssues({
     });
   }
 
+  const outOfLimitPersonalization = [
+    personalization.box,
+    ...Object.values(personalization.items),
+  ].find((config) => config?.enabled && config.dimensionIssue);
+  if (outOfLimitPersonalization?.dimensionIssue) {
+    issues.push({
+      code: 'personalization_dimension_exceeded',
+      category: 'personalizacao',
+      message: outOfLimitPersonalization.dimensionIssue,
+      target: 'personalization',
+    });
+  }
+
   const personalizationPricingTargets = [
     { config: personalization.box, quantity: kitQuantity },
     ...selectedItems.map((item) => ({

@@ -9,6 +9,7 @@ import { HelmetProvider } from 'react-helmet-async';
 const maybeSingleMock = vi.fn();
 const requestUpdateEqMock = vi.fn();
 const quoteUpdateEqMock = vi.fn();
+const quoteUpdateSelectMock = vi.fn();
 const quoteStatusSingleMock = vi.fn();
 const getUserMock = vi.fn();
 const fromMock = vi.fn((table: string) => {
@@ -34,8 +35,16 @@ const fromMock = vi.fn((table: string) => {
           single: quoteStatusSingleMock,
         }),
       }),
+      // CAS (src/lib/quotes/status-transition.ts:151-159): .eq('id', ...).eq('status', ...).select('id')
       update: vi.fn().mockReturnValue({
-        eq: quoteUpdateEqMock,
+        eq: vi.fn((...args) => {
+          quoteUpdateEqMock(...args);
+          return {
+            eq: vi.fn().mockReturnValue({
+              select: quoteUpdateSelectMock,
+            }),
+          };
+        }),
       }),
     };
   }
@@ -143,7 +152,7 @@ beforeEach(async () => {
   maybeSingleMock.mockResolvedValue({ data: baseRow, error: null });
   getUserMock.mockResolvedValue({ data: { user: { id: 'admin-1' } }, error: null });
   requestUpdateEqMock.mockResolvedValue({ error: null });
-  quoteUpdateEqMock.mockResolvedValue({ error: null });
+  quoteUpdateSelectMock.mockResolvedValue({ data: [{ id: 'quote-1' }], error: null });
   quoteStatusSingleMock.mockResolvedValue({ data: { status: 'pending_approval' }, error: null });
 });
 
@@ -163,7 +172,10 @@ describe('DiscountRequestDetailPage', () => {
   });
 
   it('não reporta sucesso quando a atualização do orçamento falha', async () => {
-    quoteUpdateEqMock.mockResolvedValueOnce({ error: new Error('quote update failed') });
+    quoteUpdateSelectMock.mockResolvedValueOnce({
+      data: null,
+      error: new Error('quote update failed'),
+    });
 
     renderPage();
 

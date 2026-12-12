@@ -112,6 +112,7 @@ Gerado automaticamente em cada run — não armazenado como secret no repositór
 |---|---|---|---|---|
 | `LHCI_GITHUB_APP_TOKEN` | DevOps | Repo | Nunca (GitHub App) | Gate 4 Lighthouse CI (`continue-on-error: true`) — allowlistado em check-workflow-contracts |
 | `RELEASE_PLEASE_TOKEN` | PO/DevOps | Repo | Anual | PAT com escopo `repo` para `release-please.yml` criar releases/tags em repos com branch protection. Fallback: `GITHUB_TOKEN` (pode falhar com "Resource not accessible by integration"). Criado manualmente em Settings → Secrets → Actions. |
+| `RECIBO_TOKEN` | PO/DevOps | Repo | 90 dias | Fine-grained PAT (ou GitHub App) só do repo Promo_Gifts_V4, com `contents:write` e `pull-requests:write`. Usado no job `receipt` de `db-apply-migration.yml` para abrir a PR de recibo: PR aberta com `GITHUB_TOKEN` não dispara workflows e o CI fica em `action_required`. Fallback: `github.token` (sem o segredo, o comportamento é o antigo). |
 
 ---
 
@@ -137,6 +138,7 @@ Não precisam de entrada na tabela acima; estão no allowlist de `check-secrets-
 | `PGPORT` | Fallback hardcoded: `${{ secrets.PGPORT \|\| '5432' }}` — porta padrão 5432 usada se ausente |
 | `BRANCH_PROTECTION_READ_TOKEN` | Fallback: `${{ secrets.BRANCH_PROTECTION_READ_TOKEN \|\| github.token }}`. Usado sem fallback no job `actions-policy-guard` (`required-checks-guard.yml`), que lê `/actions/permissions` — `github.token` não tem `administration: read`; sem o segredo o gate resolve `inconclusive` (exit 2) e o job emite `::warning::` em vez de falhar |
 | `LHCI_GITHUB_APP_TOKEN` | Gate 4 opcional (Lighthouse) — allowlistado também em check-workflow-contracts |
+| `RECIBO_TOKEN` | Fallback: `${{ secrets.RECIBO_TOKEN \|\| github.token }}` no job `receipt` de `db-apply-migration.yml`; sem o segredo vale o `github.token` |
 
 ---
 
@@ -196,7 +198,8 @@ Configurados via `supabase secrets set`; obrigatórios para as funções listada
 | `N8N_QUOTE_WEBHOOK_URL` | URL webhook N8N | Semestral | `quote-sync/index.ts` |
 | `PRODUCT_WEBHOOK_ALLOWED_ORIGINS` | Config CORS | — | `product-webhook/index.ts` |
 | `PRODUCT_WEBHOOK_BATCH_SIZE` | Config batch | — | `product-webhook/index.ts` |
-| `PROMO_CHAMPIONS_WEBHOOK_SECRET` | Secret webhook | Trimestral | `quote-sync-promo-champions/index.test.ts` |
+| `PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL` | URL webhook Promo Champions (opcional; padrão = `receive-quote-webhook` do projeto `usyxfpqlsspldubptrdl`) | — | `quote-sync-promo-champions/index.ts` |
+| `QUOTE_SYNC_API_KEY` | API Key (`x-api-key`) do `receive-quote-webhook` do Promo Champions — mesmo valor nos dois projetos | Trimestral | `quote-sync-promo-champions/index.ts`, `quote-sync/index.ts` |
 | `SIMULATION_BYPASS_KEY` | Chave bypass | Trimestral | `cnpj-lookup/index.ts`, `tests/load-resilience.ts` |
 | `TEST_ADMIN_JWT` | JWT de teste | Sob demanda | `secrets-manager/list-contract.test.ts` |
 | `TEST_SELLER_A_JWT` | JWT de teste | Sob demanda | `tests/seller-carts-rls_test.ts` |

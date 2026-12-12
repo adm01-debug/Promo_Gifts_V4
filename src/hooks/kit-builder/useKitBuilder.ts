@@ -29,9 +29,11 @@ import {
   calculateTotalKitPrice,
 } from '@/lib/kit-builder';
 import {
+  checkKitItemReplacement,
   replaceKitItemLine,
   carryPersonalizationToReplacement,
 } from '@/lib/kit-builder/replace-item';
+import { mergeAICompositionIntoKit } from '@/lib/kit-builder/merge-ai-composition';
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
@@ -208,9 +210,29 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   // AÇÕES
   // ============================================
 
-  const selectBox = useCallback((box: KitBox) => {
-    setSelectedBox(box);
-  }, []);
+  const selectBox = useCallback(
+    (box: KitBox) => {
+      const changedBox = selectedBox?.id !== box.id;
+      setSelectedBox(box);
+      if (!changedBox) return;
+      // Trocar a embalagem invalida a personalização cotada para a anterior: a
+      // área, a técnica e o preço foram calculados para outro produto. Manter a
+      // configuração fazia o orçamento cobrar gravação de uma área que não
+      // existe na caixa nova. O gate de `validate-composition` volta a exigir
+      // técnica, área e preço antes de revisar.
+      const { techniqueId, positionCode, positionName, position } = personalization.box;
+      if (!techniqueId && !positionCode && !positionName && !position) return;
+      toast.warning('Personalização da caixa precisa ser refeita', {
+        description:
+          'A área, a técnica e o preço da gravação são da embalagem anterior e não valem para esta.',
+      });
+      setPersonalization((current) => ({
+        ...current,
+        box: { enabled: current.box.enabled, artworkUrl: current.box.artworkUrl },
+      }));
+    },
+    [selectedBox, personalization.box],
+  );
 
   const clearBox = useCallback(() => {
     setSelectedBox(null);
@@ -287,47 +309,15 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     [selectedBox, selectedItems],
   );
 
-  /**
-   * Swaps one kit line for another product while preserving the quantity and,
-   * when the substitute still accepts the configured technique, the artwork
-   * configuration. Replacing used to call `removeItem` + `addItem`, which
-   * silently reset a 10-unit line to 1 unit and dropped the personalization.
-   */
+  /** Troca a linha preservando quantidade e arte; antes (remove+add) voltava a 1 un. e perdia a arte. */
   const replaceItem = useCallback(
     (oldItemId: string, newItem: KitItem): CompatibilityResult => {
-      const existing = selectedItems.find(
-        (candidate) => getKitItemLineId(candidate) === oldItemId,
-      );
-      if (!existing) {
-        return { fits: false, reason: 'O item que seria substituído não está mais no kit.' };
-      }
-
-      const preservedQuantity = Math.max(1, existing.quantity);
-      const normalizedItem = normalizeKitItemLine({ ...newItem, quantity: preservedQuantity });
-
-      const others = selectedItems.filter(
-        (candidate) => getKitItemLineId(candidate) !== oldItemId,
-      );
-
-      if (selectedBox) {
-        const result = checkItemFits(normalizedItem, selectedBox, others, preservedQuantity);
-        if (!result.fits) return result;
-
-        setSelectedItems((prev) => replaceKitItemLine(prev, oldItemId, newItem));
-        setPersonalization((previous) =>
-          carryPersonalizationToReplacement(previous, oldItemId, newItem),
-        );
-        return result;
-      }
+      const result = checkKitItemReplacement(selectedItems, selectedBox, oldItemId, newItem);
+      if (!result.fits) return result;
 
       setSelectedItems((prev) => replaceKitItemLine(prev, oldItemId, newItem));
-      setPersonalization((previous) =>
-        carryPersonalizationToReplacement(previous, oldItemId, newItem),
-      );
-      return {
-        fits: true,
-        reason: 'Item substituído. A compatibilidade será validada após a escolha da caixa.',
-      };
+      setPersonalization((prev) => carryPersonalizationToReplacement(prev, oldItemId, newItem));
+      return result;
     },
     [selectedBox, selectedItems],
   );
@@ -638,6 +628,30 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     [resetReview],
   );
 
+  /**
+   * Adds an AI-suggested composition to the kit that already exists instead of
+   * replacing it. Returns which lines were accepted and which did not fit, so the
+   * UI can be explicit about what was actually added.
+   */
+  const appendAIComposition = useCallback(
+    (composition: KitAIComposition) => {
+      const merged = mergeAICompositionIntoKit(
+        selectedItems,
+        composition.items,
+        selectedBox,
+        (item, others, quantity) =>
+          selectedBox
+            ? checkItemFits(item, selectedBox, others, quantity)
+            : { fits: true, reason: '' },
+      );
+
+      setSelectedItems(merged.items);
+      resetReview();
+      return merged;
+    },
+    [resetReview, selectedBox, selectedItems],
+  );
+
   // ============================================
   // FILTROS COM COMPATIBILIDADE
   // ============================================
@@ -755,6 +769,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     loadKit,
     restoreKitSnapshot,
     applyAIComposition,
+    appendAIComposition,
     flow,
   };
 }
