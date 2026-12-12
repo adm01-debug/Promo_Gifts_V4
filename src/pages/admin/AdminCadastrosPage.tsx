@@ -15,6 +15,8 @@ import {
   ClipboardCheck,
   Camera,
   BookOpen,
+  Leaf,
+  ListTree,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -34,6 +36,15 @@ const FreightReadinessReport = lazyWithRetry(() =>
 const EngravingRegistrationContent = lazyWithRetry(() =>
   import('@/pages/tools/EngravingRegistrationPage').then((m) => ({
     default: m.EngravingRegistrationContent,
+  })),
+);
+
+const EcoMaterialsManager = lazyWithRetry(() =>
+  import('@/components/admin/eco-materials').then((m) => ({ default: m.EcoMaterialsManager })),
+);
+const AttributesManager = lazyWithRetry(() =>
+  import('@/components/admin/attributes-manager').then((m) => ({
+    default: m.AttributesManager,
   })),
 );
 
@@ -170,6 +181,14 @@ export default function AdminCadastrosPage() {
               <Tags className="h-4 w-4" />
               Badges
             </TabsTrigger>
+            <TabsTrigger value="eco-materials" className="gap-2">
+              <Leaf className="h-4 w-4" />
+              Materiais ecológicos
+            </TabsTrigger>
+            <TabsTrigger value="atributos" className="gap-2">
+              <ListTree className="h-4 w-4" />
+              Atributos
+            </TabsTrigger>
             <TabsTrigger value="qualidade" className="gap-2">
               <ClipboardCheck className="h-4 w-4" />
               Qualidade
@@ -242,6 +261,18 @@ export default function AdminCadastrosPage() {
           <TabsContent value="badges">
             <Suspense fallback={<TabFallback />}>
               <BadgesManager />
+            </Suspense>
+          </TabsContent>
+
+          <TabsContent value="eco-materials">
+            <Suspense fallback={<TabFallback />}>
+              <EcoMaterialsManager />
+            </Suspense>
+          </TabsContent>
+
+          <TabsContent value="atributos">
+            <Suspense fallback={<TabFallback />}>
+              <AttributesManager />
             </Suspense>
           </TabsContent>
 
