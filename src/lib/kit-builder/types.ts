@@ -137,6 +137,11 @@ export interface KitItemPersonalization {
   totalPrice?: number;
   /** Exact quantity used by the RPC. A different quantity invalidates all persisted prices. */
   pricedQuantity?: number;
+  /**
+   * Medida digitada acima do máximo da técnica/área. Bloqueia a revisão do kit
+   * enquanto o vendedor não corrigir; o valor usado no preço já vai limitado.
+   */
+  dimensionIssue?: string;
 }
 
 export interface KitPersonalization {
@@ -221,6 +226,7 @@ export type KitValidationCode =
   | 'item_dimensions_unknown'
   | 'item_incompatible'
   | 'items_missing'
+  | 'personalization_dimension_exceeded'
   | 'personalization_incomplete'
   | 'personalization_price_pending'
   | 'price_unknown'
@@ -395,7 +401,7 @@ export interface ExternalProductForKit {
   box_length_cm?: number | null;
   box_width_cm?: number | null;
   box_height_cm?: number | null;
-  // Carga Ãºtil mÃ¡xima da caixa de brinde em kg (fonte do maxWeight, D1 2026-11-21)
+  // Carga útil máxima da caixa de brinde em kg (fonte do maxWeight, D1 2026-11-21)
   box_weight_kg?: number | null;
   internal_length_cm?: number | null;
   internal_width_cm?: number | null;

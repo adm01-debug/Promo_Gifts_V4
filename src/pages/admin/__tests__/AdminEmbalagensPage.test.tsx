@@ -23,6 +23,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 
+// O painel de saude tem teste proprio (PackagingHealthPanel.test.tsx); aqui so
+// precisa nao quebrar a arvore.
+vi.mock('@/components/admin/packaging/PackagingHealthPanel', () => ({
+  PackagingHealthPanel: () => null,
+}));
+
 vi.mock('@/hooks/products/usePackagingCoverage', () => ({
   usePackagingCoverage: () => ({ ...mocks.cobertura, refetch: vi.fn() }),
   usePackagingGaps: (busca: string) => {

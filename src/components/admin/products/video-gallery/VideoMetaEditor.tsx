@@ -9,7 +9,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Save, X } from 'lucide-react';
-import { type ExternalVideo, VIDEO_TYPES } from './types';
+import { useVideoTypes, withLegacyCodes } from '@/hooks/admin/useVideoTypes';
+import { type ExternalVideo } from './types';
 
 interface Props {
   video: ExternalVideo;
@@ -20,7 +21,9 @@ interface Props {
 export function VideoMetaEditor({ video, onSave, onCancel }: Props) {
   const [title, setTitle] = useState(video.title || '');
   const [description, setDescription] = useState(video.description || '');
-  const [videoType, setVideoType] = useState(video.video_type || 'product_video');
+  const [videoType, setVideoType] = useState(video.video_type || 'demo');
+  const { videoTypes } = useVideoTypes();
+  const typeOptions = withLegacyCodes(videoTypes, [video.video_type]);
 
   return (
     <div
@@ -38,7 +41,7 @@ export function VideoMetaEditor({ video, onSave, onCancel }: Props) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {VIDEO_TYPES.map((t) => (
+          {typeOptions.map((t) => (
             <SelectItem key={t.value} value={t.value} className="text-xs">
               <span className="flex items-center gap-1.5">
                 <t.icon className={`h-3 w-3 ${t.color}`} />

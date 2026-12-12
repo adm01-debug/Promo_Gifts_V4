@@ -1,8 +1,9 @@
 /**
  * Produtos descontinuados e fluxo de desativacao.
  * RPCs: fn_get_discontinued_stats, fn_get_discontinued_products,
- * fn_request_product_deactivation, fn_list_deactivation_requests,
- * fn_approve_product_deactivation, fn_reject_product_deactivation.
+ * fn_request_product_deactivation, fn_bulk_request_deactivation,
+ * fn_list_deactivation_requests, fn_approve_product_deactivation,
+ * fn_reject_product_deactivation.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -270,6 +271,50 @@ export function useRequestDeactivation() {
       });
       if (error) throw error;
       return toResult(data);
+    },
+    onSuccess: invalidate,
+  });
+}
+
+/** Teto de ids por chamada; o banco recusa acima de 500, a tela fica abaixo. */
+export const BULK_DEACTIVATION_MAX = 200;
+
+export interface BulkRequestResult extends RpcResult {
+  criados: number;
+  pulados: number;
+}
+
+function toBulkResult(raw: Json | null): BulkRequestResult {
+  const base = toResult(raw);
+  const r = raw ?? undefined;
+  return {
+    ...base,
+    criados: isRec(r) ? (num(r.criados) ?? 0) : 0,
+    pulados: isRec(r) ? (num(r.pulados) ?? 0) : 0,
+  };
+}
+
+/** Cria pedidos pendentes de desativacao para varios produtos de uma vez (admin). */
+export function useBulkRequestDeactivation() {
+  const invalidate = useInvalidateDiscontinued();
+  return useMutation({
+    mutationFn: async (vars: {
+      productIds: string[];
+      reason: string;
+      reasonCode?: string;
+      notes?: string | null;
+    }): Promise<BulkRequestResult> => {
+      if (vars.productIds.length === 0 || vars.productIds.length > BULK_DEACTIVATION_MAX) {
+        throw new Error(`Selecione de 1 a ${BULK_DEACTIVATION_MAX} produtos.`);
+      }
+      const { data, error } = await supabase.rpc('fn_bulk_request_deactivation', {
+        p_product_ids: vars.productIds,
+        p_reason: vars.reason,
+        p_reason_code: vars.reasonCode ?? 'discontinued',
+        p_notes: vars.notes ?? undefined,
+      });
+      if (error) throw error;
+      return toBulkResult(data);
     },
     onSuccess: invalidate,
   });

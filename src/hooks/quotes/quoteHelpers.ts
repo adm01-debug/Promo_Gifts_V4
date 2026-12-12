@@ -54,6 +54,25 @@ export function validateDiscount(
   }
 }
 
+/**
+ * Subtotal com markup = soma das MESMAS linhas que o cliente vê (unit_price e
+ * personalizações com markup arredondado ao centavo, × quantidade). SSOT usado
+ * por calculateQuoteTotals (persistido) e pelo resumo do builder (exibido).
+ */
+export function calculateMarkedSubtotal(items: QuoteItem[], markupPercent: number): number {
+  const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100;
+  return sumMoney(
+    items.map((item) => {
+      const unit = roundMoney((item.unit_price || 0) * factor);
+      const pers = (item.personalizations || []).reduce(
+        (pSum, p) => pSum + roundMoney((p.total_cost || 0) * factor),
+        0,
+      );
+      return unit * item.quantity + pers;
+    }),
+  );
+}
+
 export function calculateQuoteTotals(quote: Partial<Quote>, items: QuoteItem[]) {
   const realSubtotal = items.reduce((sum, item) => {
     const baseTotal = item.quantity * item.unit_price;
@@ -90,18 +109,7 @@ export function calculateQuoteTotals(quote: Partial<Quote>, items: QuoteItem[]) 
   // cliente vê (unit_price com markup arredondado, × quantidade), em centavos.
   // `round2(realSubtotal * fator)` divergia em centavos (1,01×7 @13% → 7,99
   // contra 7,98 nas linhas) e a proposta impressa não fechava com o subtotal.
-  const markupFactor = 1 + markup / 100;
-  const markedLineTotal = (item: QuoteItem): number => {
-    const unit = roundMoney((item.unit_price || 0) * markupFactor);
-    const base = unit * item.quantity;
-    const pers = (item.personalizations || []).reduce(
-      (pSum, p) => pSum + roundMoney((p.total_cost || 0) * markupFactor),
-      0,
-    );
-    return base + pers;
-  };
-
-  const subtotal = markup > 0 ? sumMoney(items.map(markedLineTotal)) : realSubtotal;
+  const subtotal = markup > 0 ? calculateMarkedSubtotal(items, markup) : realSubtotal;
 
   const discountAmount = quote.discount_percent
     ? round2(subtotal * (quote.discount_percent / 100))

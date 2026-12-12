@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
-import { calculateQuoteTotals, round2 } from '@/hooks/quotes/quoteHelpers';
+import { calculateMarkedSubtotal, calculateQuoteTotals, round2 } from '@/hooks/quotes/quoteHelpers';
 import type { QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes/quoteTypes';
 
 /**
@@ -72,5 +72,12 @@ describe('ACH-091 — markup por linha x markup sobre o agregado (etapa 103)', (
 
     expect(marked[0].personalizations?.[0].total_cost).toBe(0.38);
     expect(subtotal).toBe(0.38);
+  });
+
+  it('o resumo do builder (calculateMarkedSubtotal) é o mesmo subtotal persistido', () => {
+    const { subtotal } = calculateQuoteTotals({ negotiation_markup_percent: MARKUP }, items);
+
+    expect(calculateMarkedSubtotal(items, MARKUP)).toBe(subtotal);
+    expect(calculateMarkedSubtotal(items, MARKUP)).toBe(7.98);
   });
 });

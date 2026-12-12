@@ -7,6 +7,12 @@ vi.mock('@/hooks/products/useCatalogQuality', () => ({
   useCatalogQuality: () => mockQuality(),
 }));
 
+// O painel passou a montar o ProductPropertiesGapPanel, que usa React Query.
+// Aqui interessa só a qualidade do cadastro; o filho tem teste próprio.
+vi.mock('../ProductPropertiesGapPanel', () => ({
+  ProductPropertiesGapPanel: () => null,
+}));
+
 import { CatalogQualityPanel } from '../CatalogQualityPanel';
 
 /** Payload real de fn_products_quality_dashboard() em 2026-12-06 (doufsxqlfjyuvxuezpln). */

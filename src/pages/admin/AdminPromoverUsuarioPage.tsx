@@ -14,7 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserAvatar } from '@/components/users/UserAvatar';
 import {
   Search,
   ArrowRight,
@@ -173,12 +173,12 @@ export default function AdminPromoverUsuarioPage() {
                   {agentes.map((u) => (
                     <li key={u.user_id} className="flex items-center justify-between gap-3 py-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <Avatar className="h-9 w-9">
-                          <AvatarImage src={u.avatar_url || undefined} alt={u.full_name || ''} />
-                          <AvatarFallback className="bg-muted text-xs">
-                            {(u.full_name || '?').charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                        <UserAvatar
+                          avatarPath={u.avatar_path}
+                          avatarUrl={u.avatar_url}
+                          name={u.full_name}
+                          className="h-9 w-9"
+                        />
                         <div className="min-w-0">
                           <div className="truncate font-medium">{u.full_name || 'Sem nome'}</div>
                           <div className="truncate text-xs text-muted-foreground">

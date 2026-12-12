@@ -13,7 +13,8 @@
  *   - tti_approx     (heurística: `domInteractive` + primeira janela ≥ 5s sem longtask)
  *   - route_change   (ms entre location.pathname mudar e rAF pós-commit)
  *
- * Envio: Sentry.captureMessage('nav.metric', { tags:{ route, device, metric }, extra:{...} }).
+ * Envio: Sentry.captureMessage('nav.metric', { tags:{ route, device, metric }, extra:{...} })
+ *        e, para lcp/inp_approx/cls/ttfb, edge `app-vitals-ingest` (vitalsIngest.ts -> public.app_vitals).
  * Sample rate: 10% (configurável via VITE_NAV_METRICS_SAMPLE_RATE).
  *
  * Flag:
@@ -27,6 +28,7 @@
  * `initSentry()`. `notifyRouteChange(pathname)` é chamado por RouteScrollReset.
  */
 import { captureMessage } from '@/lib/sentry';
+import { queueWebVital } from './vitalsIngest';
 
 type MetricName =
   | 'cls'
@@ -130,6 +132,8 @@ function flushBuffer(): void {
     } catch {
       /* Sentry ainda não carregou — próximo flush resolve. */
     }
+    // Mesma amostra (já sampleada em emit) vai para app_vitals via edge app-vitals-ingest.
+    queueWebVital({ metric: ev.metric, value: ev.value, rating: ev.rating, route: ev.route });
   }
 }
 
