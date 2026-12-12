@@ -14,6 +14,10 @@ import {
 import { ProductsContext } from '@/contexts/ProductsContext';
 import { supabase } from '@/integrations/supabase/client';
 import {
+  isUuidLike,
+  pickInactiveProducts,
+} from '@/lib/quotes/cart-product-availability';
+import {
   trackQuoteFinalizedFromCart,
   trackCartCheckoutStarted,
   trackCartCompanySwitched,
@@ -469,22 +473,30 @@ export function useSellerCartsPage() {
     // T3: produto pode ter sido descontinuado depois de entrar no carrinho (product_id
     // e TEXT sem FK e product_price e denormalizado). Valida no catalogo (fonte de
     // verdade) quais ids ainda existem, para nao gerar orcamento com produto fantasma.
-    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const allIds = [...new Set(cart.items.map((i) => i.product_id))];
-    const uuidIds = allIds.filter((id) => uuidRe.test(id));
+    const uuidIds = allIds.filter((id) => isUuidLike(id));
     // Non-UUID IDs (legacy) bypass server validation — fail-open.
-    const nonUuidIds = allIds.filter((id) => !uuidRe.test(id));
+    const nonUuidIds = allIds.filter((id) => !isUuidLike(id));
     const validIds = new Set<string>(nonUuidIds.map((id) => id.toLowerCase()));
     if (uuidIds.length > 0) {
       try {
-        const { data, error } = await supabase.from('products').select('id').in('id', uuidIds);
+        // `is_active` entra junto: produto que continua no catálogo mas foi
+        // desativado também não pode virar orçamento (pickInactiveProducts).
+        const { data, error } = await supabase
+          .from('products')
+          .select('id, is_active')
+          .in('id', uuidIds);
         if (error) {
           // fail-open: don't block quote on DB error
           uuidIds.forEach((id) => validIds.add(id.toLowerCase()));
         } else {
-          (data ?? []).forEach((row) => {
+          const rows = data ?? [];
+          rows.forEach((row) => {
             if (row?.id) validIds.add(String(row.id).toLowerCase());
           });
+          for (const hit of pickInactiveProducts(cart.items, rows)) {
+            validIds.delete(hit.productId.toLowerCase());
+          }
         }
       } catch {
         uuidIds.forEach((id) => validIds.add(id.toLowerCase())); // fail-open
