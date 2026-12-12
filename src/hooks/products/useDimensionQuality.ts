@@ -154,20 +154,26 @@ export function useDimensionQuality(): UseDimensionQualityResult {
       if (lista.error) throw new Error(lista.error.message);
       if (divergencias.error) throw new Error(divergencias.error.message);
 
-      const linhas: DimensionAuditRow[] = lista.data ?? [];
+      const linhasBrutas: DimensionAuditRow[] = lista.data ?? [];
+      const linhas = linhasBrutas.filter(
+        (r) => typeof r.product_id === 'string' && r.product_id.length > 0,
+      );
       const total = lista.count ?? linhas.length;
+      const divergenciasBrutas: DimensionDivergenceRow[] = divergencias.data ?? [];
+      const divergenciasReais = divergenciasBrutas.filter(
+        (d) => typeof d.id === 'string' && d.id.length > 0,
+      );
 
       const ativosPorStatus: Record<string, number> = {};
       STATUS_AUDITADOS.forEach((s, i) => {
         ativosPorStatus[s] = porStatus[i];
       });
 
-      const divergenciasRows: DimensionDivergenceRow[] = divergencias.data ?? [];
       return {
         acaoNecessaria: linhas,
         totalAcaoNecessaria: total,
         truncado: total > linhas.length,
-        divergencias: divergenciasRows,
+        divergencias: divergenciasReais,
         ativosPorStatus,
         ativosSemDimensoes: semDimensoes,
         ativosSemPeso: semPeso,

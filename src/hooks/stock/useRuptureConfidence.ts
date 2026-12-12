@@ -89,11 +89,12 @@ export function useRuptureConfidence(): UseRuptureConfidenceResult {
       if (confiancaResponse.error) throw new Error(confiancaResponse.error.message);
       if (divergenciaResponse.error) throw new Error(divergenciaResponse.error.message);
 
-      const confiancaRows: RuptureConfidenceRow[] = confiancaResponse.data ?? [];
-      const divergenciasRows: RuptureDivergenceRow[] = divergenciaResponse.data ?? [];
       return {
-        confianca: confiancaRows,
-        divergencias: divergenciasRows,
+        confianca: confiancaResponse.data ?? [],
+        divergencias: (divergenciaResponse.data ?? []).flatMap((row) =>
+          // vss_id é a chave da linha; a view o tipa como nulável, linha sem ele não é exibível.
+          row.vss_id ? [{ ...row, vss_id: row.vss_id }] : [],
+        ),
       };
     },
     staleTime: 10 * 60 * 1000,
