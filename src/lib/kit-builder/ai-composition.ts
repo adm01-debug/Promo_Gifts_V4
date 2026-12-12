@@ -64,7 +64,10 @@ export function resolveKitAICompositions(
         Number.isFinite(item.price) &&
         item.price >= 0 &&
         item.dimensionsKnown !== false &&
-        item.volume > 0,
+        item.volume > 0 &&
+        // `stock === 0` = variantes ativas sem saldo; `null` = desconhecido e
+        // n?o pode ser tratado como zero (ver useKitStockValidation).
+        item.stock !== 0,
     )
     .map((item) => ({ item, score: candidateScore(item, brief.item_keywords) }))
     .sort(
