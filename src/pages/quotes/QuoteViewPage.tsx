@@ -59,6 +59,7 @@ import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
+import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
 import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
 import { parseStoredFreightPlan } from '@/lib/freight';
 import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
@@ -526,6 +527,20 @@ export default function QuoteViewPage() {
                 <FreightPlanPanel
                   plan={freightPlanView.plan}
                   products={freightPlanView.products}
+                />
+              </>
+            )}
+
+            {(quote.items?.length ?? 0) > 0 && (
+              <>
+                <Separator />
+                <QuoteProductionLeadTimeSection
+                  quote={{
+                    delivery_time: quote.delivery_time,
+                    items: quote.items,
+                    approved_on: quote.client_response_at?.slice(0, 10) ?? null,
+                    estimated_delivery_days: quote.estimated_delivery_days,
+                  }}
                 />
               </>
             )}
