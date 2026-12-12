@@ -6,7 +6,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { McpKeysList } from '@/components/admin/security/keys/McpKeysList';
 import { McpAuditFeed } from '@/components/admin/security/keys/audit/McpAuditFeed';
 import { StepUpAttemptsPanel } from '@/components/admin/security/keys/audit/StepUpAttemptsPanel';
-import { StepUpVerificationsPanel } from '@/components/admin/security/keys/audit/StepUpVerificationsPanel';
 import { FullScopeGrantsCard } from '@/components/admin/security/keys/FullScopeGrantsCard';
 import { McpViolationsPanel } from '@/components/admin/security/keys/audit/McpViolationsPanel';
 import { AutoRevocationsPanel } from '@/components/admin/security/keys/audit/AutoRevocationsPanel';
@@ -66,9 +65,8 @@ export default function AdminSegurancaChavesPage() {
           <TabsContent value="audit" className="m-0">
             <McpAuditFeed />
           </TabsContent>
-          <TabsContent value="stepup" className="m-0 space-y-4">
+          <TabsContent value="stepup" className="m-0">
             <StepUpAttemptsPanel />
-            <StepUpVerificationsPanel />
           </TabsContent>
           <TabsContent value="grantors" className="m-0">
             <FullScopeGrantsCard />
