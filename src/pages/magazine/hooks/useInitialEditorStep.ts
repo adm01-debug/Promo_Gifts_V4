@@ -22,6 +22,7 @@ export function useInitialEditorStep(
       steps.map((s) => s.id),
     );
     if (target !== 'identity') setStep(target);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [magazine?.id, magazine?.title, magazine?.items?.length]);
+    // `appliedRef` ja garante uma aplicacao por montagem, entao as deps podem ser
+    // as reais (sem suprimir a regra): qualquer re-execucao sai no primeiro `if`.
+  }, [magazine, steps, setStep, skip]);
 }
