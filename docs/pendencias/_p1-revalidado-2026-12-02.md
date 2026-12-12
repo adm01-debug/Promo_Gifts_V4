@@ -595,12 +595,11 @@ URL de mockup/arte e guardada crua no orcamento e nao existe bucket privado de o
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
+### `RESOLVIDO` · tamanho medio
+
 Prazo de producao nao aparece no orcamento: ProductionLeadTimeCard/useProductionLeadTime nunca foram montados.
 
-- **Risco se ficar como está:** A proposta sai sem prazo de entrega/producao; o cliente pergunta e o vendedor responde por fora do sistema.
-
-- **Evidência:** git grep -lw ProductionLeadTimeCard em origin/main (sem testes) -> so src/components/freight-plan/ProductionLeadTimeCard.tsx e src/components/freight-plan/index.ts; o proprio arquivo :10 diz 'PONTO UNICO DE MONTAGEM (ainda nao montado em QuoteBuilderPage.tsx)'.
-- **Correção proposta:** Montar <ProductionLeadTimeCard> em src/pages/quotes/QuoteBuilderPage.tsx ao lado do FreightPlanCard (:672), passando items/deliveryMode/estimatedDeliveryDays, e persistir o prazo na quote se o dono quiser mostra-lo na proposta.
+- **Como foi feito:** o card foi montado em `src/pages/quotes/QuoteBuilderPage.tsx`, logo depois do `FreightPlanCard`, recebendo itens (produto, quantidade e personalizacoes), modo de entrega e data pedida. O prazo passou a ser estado do construtor (`estimatedDeliveryDays`) e e gravado em `quotes.estimated_delivery_days` junto com o resto do orcamento; ao reabrir o orcamento e ao restaurar um rascunho o valor volta (casos cobertos por `src/lib/quotes/__tests__/estimatedDeliveryDays.test.ts`).
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
