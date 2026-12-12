@@ -28,6 +28,33 @@ export function replaceKitItemLine(
   return next;
 }
 
+export interface ReplacementPriceSummary {
+  quantity: number;
+  previousUnitPrice: number;
+  nextUnitPrice: number;
+  /** Difference for the whole line, not per unit. */
+  deltaTotal: number;
+}
+
+/**
+ * Resumo do efeito no preco da troca de uma linha. Retorna null quando qualquer
+ * lado tem preco desconhecido, para nao anunciar variacao inventada.
+ */
+export function summarizeReplacementPrice(
+  previous: KitItem | undefined,
+  next: KitItem,
+): ReplacementPriceSummary | null {
+  if (!previous || previous.priceKnown === false || next.priceKnown === false) return null;
+  const quantity = Math.max(1, previous.quantity);
+  const deltaTotal = (next.price - previous.price) * quantity;
+  return {
+    quantity,
+    previousUnitPrice: previous.price,
+    nextUnitPrice: next.price,
+    deltaTotal,
+  };
+}
+
 /**
  * Verifica se a troca cabe na caixa, com a quantidade da linha de origem.
  * Sem caixa escolhida a troca vale e a compatibilidade fica para depois.
