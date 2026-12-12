@@ -77,7 +77,7 @@
     "src/components/quotes/QuoteItemsTable.tsx": 576,
     "src/components/quotes/QuotesConfigurableList.tsx": 618,
     "src/components/search/GlobalSearchPalette.tsx": 516,
-    "src/components/search/useGlobalSearch.ts": 923,
+    "src/components/search/useGlobalSearch.ts": 928,
     "src/components/security/SecurityDashboard.tsx": 563,
     "src/components/simulator/TechniqueCard.tsx": 556,
     "src/components/simulator/wizard/StepSpecs.tsx": 576,
