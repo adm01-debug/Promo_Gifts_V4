@@ -1,7 +1,7 @@
--- Migration: 20261209230100_fornecedores_pipeline_3_fecha_leituras
+-- Migration: 20261209210000_fornecedores_pipeline_3_fecha_leituras
 -- Fecha duas leituras abertas demais do pipeline de fornecedores (vídeos e imagens XBZ).
 --
--- Rollback: supabase/rollbacks/20261209230100_rollback.sql
+-- Rollback: supabase/rollbacks/20261209210000_rollback.sql
 -- (recria a policy aberta e devolve EXECUTE ao anon; nenhum dado é tocado.)
 --
 -- Medido ao vivo em 2026-12-09 (`doufsxqlfjyuvxuezpln`):
