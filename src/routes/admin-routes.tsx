@@ -9,8 +9,11 @@ import {
   AdminConexoesPage,
   AdminConexoesStatusPage,
   AdminCrmSellerLinksPage,
+  AdminDatasComemorativasPage,
   AdminDescontinuadosPage,
+  AdminDadosBackendPage,
   AdminDesignTokensPage,
+  AdminDiagnosticosPage,
   AdminExternalDbPage,
   AdminFreteSettingsPage,
   AdminInfraOpsPage,
@@ -19,6 +22,9 @@ import {
   AdminMigracaoPapeisPage,
   AdminProductFormPage,
   AdminProdutosSemFotoPage,
+  AdminTagsAutomaticasPage,
+  AdminGruposSimilaresPage,
+  AdminFaqsPage,
   AdminPromoverUsuarioPage,
   AdminPromptsIAPage,
   AdminRbacRoutesPage,
@@ -28,8 +34,10 @@ import {
   AdminTelemetriaPage,
   EmaHealthPage,
   AdminV4CallbacksPage,
+  AdminUsoCatalogoPage,
   AdminUsuariosPage,
   DiscountRequestDetailPage,
+  DiscountApprovalsPage,
   AdminVideoVariantsPage,
   AdminWorkflowsPage,
   DevChallengeExamplesPage,
@@ -51,9 +59,21 @@ import {
   StorageTestPage,
   AdminCloudflareImagesPage,
   AdminEmbalagensPage,
+  AdminEmbalagensFerramentasPage,
+  AdminSaudeBancoPage,
   SystemStatusPage,
   TrendsPage,
   ObservabilityDashboardPage,
+  AdminAlertasPage,
+  AdminExperienciaUsuarioPage,
+  AdminSeoCatalogoPage,
+  RupturePurchasePlanPage,
+  AdminNovidadesPipelinePage,
+  AdminSaudeFiscalPage,
+  AdminPromessasFornecedorPage,
+  AdminCurvaAbcPage,
+  AdminFilaImagensAsiaPage,
+  AdminCategoriaRevisarPage,
 } from './lazy-pages';
 
 /**
@@ -78,6 +98,9 @@ export const adminRoutes = (
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/produtos-sem-foto" element={<AdminProdutosSemFotoPage />} />
+      <Route path="/admin/tags-automaticas" element={<AdminTagsAutomaticasPage />} />
+      <Route path="/admin/grupos-similares" element={<AdminGruposSimilaresPage />} />
+      <Route path="/admin/faqs" element={<AdminFaqsPage />} />
       <Route path="/admin/descontinuados" element={<AdminDescontinuadosPage />} />
       <Route path="/admin/cadastros/produto/:id" element={<AdminProductFormPage />} />
       <Route path="/admin/frete" element={<AdminFreteSettingsPage />} />
@@ -88,6 +111,10 @@ export const adminRoutes = (
       <Route path="/admin/kit-templates" element={<KitTemplatesAdminPage />} />
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
+      <Route path="/admin/embalagens/ferramentas" element={<AdminEmbalagensFerramentasPage />} />
+      <Route path="/admin/uso-do-catalogo" element={<AdminUsoCatalogoPage />} />
+      <Route path="/admin/datas-comemorativas" element={<AdminDatasComemorativasPage />} />
+      <Route path="/admin/aprovacoes-desconto" element={<DiscountApprovalsPage />} />
       <Route
         path="/admin/aprovacoes-desconto"
         element={<Navigate to="/admin/usuarios?tab=discounts" replace />}
@@ -103,6 +130,7 @@ export const adminRoutes = (
           />
         }
       />
+      <Route path="/admin/dados-backend" element={<AdminDadosBackendPage />} />
       <Route
         path="/admin/performance-comercial"
         element={
@@ -134,6 +162,7 @@ export const adminRoutes = (
       <Route path="/admin/validade-precos" element={<PriceFreshnessSettingsPage />} />
       <Route path="/admin/badges-inteligencia" element={<IntelligenceBadgeSettingsPage />} />
       <Route path="/admin/telemetria" element={<AdminTelemetriaPage />} />
+      <Route path="/admin/diagnosticos" element={<AdminDiagnosticosPage />} />
       <Route path="/admin/ema-health" element={<EmaHealthPage />} />
       <Route path="/admin/v4-callbacks" element={<AdminV4CallbacksPage />} />
 
@@ -157,6 +186,7 @@ export const adminRoutes = (
       <Route path="/admin/observabilidade" element={<ObservabilityDashboardPage />} />
       <Route path="/admin/infra-ops" element={<AdminInfraOpsPage />} />
       <Route path="/admin/cloudflare-images" element={<AdminCloudflareImagesPage />} />
+      <Route path="/admin/saude-banco" element={<AdminSaudeBancoPage />} />
     </Route>
   </>
 );

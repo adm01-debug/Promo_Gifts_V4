@@ -1,0 +1,26 @@
+-- Rollback: supabase/rollbacks/20261210002000_rollback.sql
+--
+-- P0 #5 (fecha o bucket mockup-assets). Medido em docs/contexto/supabase/ (snapshot ao vivo):
+-- bucket com `public = true`, 4 objetos, ~1.300 linhas em generated_mockups. A RLS de
+-- storage.objects para este bucket já restringe `authenticated` à propria pasta (ou
+-- supervisor+): "Authenticated users can view mockup assets", "Users can
+-- update/delete their own mockup assets". O problema não é a RLS -- é o flag
+-- `public = true` do bucket, que serve o objeto por /storage/v1/object/public/...
+-- SEM checar policy alguma, da mesma forma que o bucket avatars (migration
+-- 20261210001000). Nenhuma policy nova é necessária aqui: a leitura por dono/
+-- supervisor já existe; só falta parar de bypassá-la.
+--
+-- Pré-requisito para não quebrar a exibição (etapa 9 do plano
+-- docs/PLANO_MOCKUP_50_ETAPAS_2026-10-08.md, concluída nesta mesma PR):
+-- supabase/functions/generate-mockup/index.ts, src/lib/mockup-storage.ts e
+-- src/components/mockup/approval/OffscreenLayoutCapture.tsx trocaram getPublicUrl
+-- por createSignedUrl; src/hooks/mockup/mockupGenerationService.ts (fetchMockupHistory)
+-- e src/pages/mockups/MockupHistoryPage.tsx re-assinam mockup_url/layout_url/logo_url
+-- na leitura a partir do caminho extraído (funciona tanto para URL pública legada
+-- quanto para URL assinada expirada -- a assinatura é sempre refeita na leitura,
+-- nunca depende do que foi persistido continuar válido).
+--
+-- `quote_items.mockup_urls` e `useClientMockups`/`QuoteItemMockups` já guardavam só o
+-- CAMINHO (nunca a URL) e já assinavam na hora -- não precisaram de nenhuma mudança.
+
+update storage.buckets set public = false where id = 'mockup-assets';

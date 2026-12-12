@@ -6,6 +6,7 @@ import { Clock, X, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
+import { useRecentlyViewedSync } from '@/hooks/products/useRecentlyViewedSync';
 import { useProductsContext } from '@/contexts/ProductsContext';
 import { cn } from '@/lib/utils';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
@@ -28,6 +29,7 @@ export function RecentlyViewedBar({ className, maxVisible = 6 }: RecentlyViewedB
   const { items, itemCount, removeFromRecentlyViewed, clearRecentlyViewed } =
     useRecentlyViewedStore();
   const { getProductsByIds } = useProductsContext();
+  useRecentlyViewedSync();
 
   const products = useMemo(
     () => getProductsByIds(items.map((i) => i.productId)).slice(0, maxVisible),

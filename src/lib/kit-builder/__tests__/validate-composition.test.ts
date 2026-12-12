@@ -196,6 +196,39 @@ describe('getKitValidationIssues', () => {
     it('personalização desligada não gera pendência', () => {
       expect(codes({ personalization: { box: { enabled: false }, items: {} } })).toEqual([]);
     });
+
+    it('medida acima do máximo da técnica é pendência que bloqueia a revisão', () => {
+      const personalization: KitPersonalization = {
+        box: {
+          enabled: true,
+          techniqueId: 'tech',
+          positionCode: 'area',
+          estimatedPrice: 5,
+          pricedQuantity: 1,
+          totalPrice: 5,
+          dimensionIssue: 'A largura digitada (20 cm) passa do máximo de 8 cm desta técnica/área.',
+        },
+        items: {},
+      };
+      const issues = getKitValidationIssues(input({ personalization }));
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toEqual(
+        expect.objectContaining({
+          code: 'personalization_dimension_exceeded',
+          category: 'personalizacao',
+          target: 'personalization',
+        }),
+      );
+      expect(issues[0].message).toContain('máximo de 8 cm');
+    });
+
+    it('medida só bloqueia enquanto a personalização está ligada', () => {
+      const personalization: KitPersonalization = {
+        box: { enabled: false, dimensionIssue: 'A largura digitada passa do máximo.' },
+        items: {},
+      };
+      expect(codes({ personalization })).toEqual([]);
+    });
   });
 });
 

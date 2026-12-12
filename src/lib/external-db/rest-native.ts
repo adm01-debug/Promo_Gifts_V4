@@ -22,6 +22,9 @@ import { reportSilentEmpty } from './silent-empty-report';
 import { recordBridgeCall, estimatePayloadBytes } from '@/lib/telemetry/bridgeCallMetrics';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import type { InvokeOptions, InvokeResult } from './bridge';
+import { EmptyWriteScopeError } from './rest-native-errors';
+
+export { EmptyWriteScopeError };
 
 // ── Read whitelist ────────────────────────────────────────────────────────────
 const REST_NATIVE_SAFE_TABLES = new Set<string>([

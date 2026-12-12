@@ -24,6 +24,23 @@ import { VariantStockTable } from '@/components/inventory/VariantStockTable';
 vi.mock('@/hooks/stock/useRuptureAlerts', () => ({
   useRuptureAlerts: () => ({ alerts: [], byVariantId: new Map(), isLoading: false, error: null }),
 }));
+// A barra de ações da linha monta QuickAddToQuote, que exige SellerCartProvider
+// (presente em produção via MainLayout). Aqui só validamos linhas/contagem,
+// então o botão de carrinho é substituído por um stub.
+vi.mock('@/components/products/QuickAddToQuote', () => ({
+  QuickAddToQuote: () => <span data-testid="mock-quick-add-to-quote" />,
+}));
+vi.mock('@/components/collections/AddToCollectionModal', () => ({
+  AddToCollectionModal: () => null,
+}));
+vi.mock('@/components/inventory/VariantStockNotesDialog', () => ({
+  VariantStockNotesDialog: () => null,
+}));
+vi.mock('@/components/products/QuickViewThumb', () => ({
+  QuickViewThumb: ({ children, testId }: { children: React.ReactNode; testId?: string }) => (
+    <div data-testid={testId}>{children}</div>
+  ),
+}));
 import type { ProductStockSummary, VariantStock } from '@/types/stock';
 
 // Renderiza todos os itens para que o DOM reflita o estado completo do filtro.
@@ -57,6 +74,13 @@ vi.mock('react-router-dom', () => ({
 }));
 vi.mock('@/components/products/QuickViewThumb', () => ({
   QuickViewThumb: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+// A célula de "Ações" monta VariantStockRowActions (carrinho/notas/compartilhar),
+// que depende de SellerCartProvider e do QueryClient da aplicação. Estes testes
+// verificam o contrato de linhas/paginação da tabela, não a barra de ações.
+vi.mock('@/components/inventory/VariantStockRowActions', () => ({
+  VariantStockRowActions: () => <span data-testid="stock-row-actions" />,
 }));
 
 const mkVariant = (i: number): VariantStock =>

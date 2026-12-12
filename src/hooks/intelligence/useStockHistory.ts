@@ -28,11 +28,26 @@ export interface StockDailySummary {
   restock_detected: boolean;
   restock_quantity: number;
   restock_count: number;
-  cost_price_open: number | null;
-  cost_price_close: number | null;
-  price_changed: boolean;
+  // Custo de fornecedor NÃO vem mais por esta leitura: a migration
+  // 20261207012000 revogou o SELECT de cost_price_* para `authenticated`.
+  // Supervisor+ recebe a série de custo por `fn_stock_cost_history`
+  // (useStockCostHistory). Opcionais só para não quebrar fixtures antigas.
+  cost_price_open?: number | null;
+  cost_price_close?: number | null;
+  price_changed?: boolean;
   sync_count: number;
 }
+
+/**
+ * Colunas que `authenticated` pode ler em `stock_daily_summary` depois da
+ * migration 20261207012000. Sem este `select` explícito o `dbInvoke` manda
+ * `select=*` (src/lib/db/postgrest.ts:420) e a leitura passa a responder 42501.
+ */
+const STOCK_DAILY_SUMMARY_COLS =
+  'id, variant_supplier_source_id, supplier_id, supplier_branch_id, variant_id, ' +
+  'product_id, summary_date, stock_open, stock_close, stock_min, stock_max, ' +
+  'net_change, units_depleted, units_restocked, restock_detected, ' +
+  'restock_quantity, restock_count, sync_count';
 
 export interface StockVelocity {
   variant_supplier_source_id: string;
@@ -104,6 +119,7 @@ export function useStockDailySummary(productId: string | undefined, days = 90) {
         const result = await dbInvoke<StockDailySummary>({
           table: 'stock_daily_summary',
           operation: 'select',
+          select: STOCK_DAILY_SUMMARY_COLS,
           filters: { product_id: productId, summary_date: { op: 'gte', value: cutoffStr } },
           limit: PAGE_SIZE,
           offset,
@@ -244,7 +260,9 @@ export function aggregateDailySummaryByDate(summaries: StockDailySummary[], supp
       existing.restocked += s.units_restocked;
       if (s.restock_detected) existing.restockDetected = true;
       // B17 fix: weighted average cost by stock_close volume
-      if (s.cost_price_close !== null && s.stock_close > 0) {
+      // cost_price_close é opcional desde a migration 20261207012000: para quem
+      // não é supervisor+ a coluna não vem na resposta.
+      if (typeof s.cost_price_close === 'number' && s.stock_close > 0) {
         existing._costWeightedSum += s.cost_price_close * s.stock_close;
         existing._costWeightedCount += s.stock_close;
         existing.costPriceClose = existing._costWeightedSum / existing._costWeightedCount;
@@ -256,9 +274,9 @@ export function aggregateDailySummaryByDate(summaries: StockDailySummary[], supp
         depleted: s.units_depleted,
         restocked: s.units_restocked,
         restockDetected: s.restock_detected,
-        costPriceClose: s.cost_price_close,
+        costPriceClose: s.cost_price_close ?? null,
         _costWeightedSum: (s.cost_price_close ?? 0) * s.stock_close,
-        _costWeightedCount: s.cost_price_close !== null ? s.stock_close : 0,
+        _costWeightedCount: typeof s.cost_price_close === 'number' ? s.stock_close : 0,
       });
     }
   }
