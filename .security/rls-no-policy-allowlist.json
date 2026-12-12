@@ -241,6 +241,12 @@
       "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206185000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
     }
   ]
 }
