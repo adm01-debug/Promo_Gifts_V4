@@ -102,7 +102,13 @@ interface KitBuilderHeaderProps {
   isAutoSaving: boolean;
   lastSavedAt: Date | null;
   autoSaveError?: string | null;
-  onRetryAutoSave?: () => void;
+  /**
+   * True when the last autosave failed with a PostgreSQL serialization
+   * conflict (another user saved the same kit first). The retry replays the
+   * pending snapshot against the revision the database now holds.
+   */
+  isConflictError?: boolean;
+  onRetryAutoSave?: () => Promise<void> | void;
   hasContent: boolean;
   isExistingKit: boolean;
   canUndo: boolean;
@@ -141,6 +147,7 @@ export function KitBuilderHeader({
   isAutoSaving,
   lastSavedAt,
   autoSaveError,
+  isConflictError = false,
   onRetryAutoSave,
   hasContent,
   isExistingKit,
@@ -269,10 +276,32 @@ export function KitBuilderHeader({
                   variant="outline"
                   size="sm"
                   className="h-5 gap-1 border-warning/40 px-1.5 text-[10px] text-warning hover:text-warning"
-                  onClick={onRetryAutoSave}
-                  title={autoSaveError}
+                  onClick={() => {
+                    onRetryAutoSave?.();
+                  }}
+                  title={
+                    isConflictError
+                      ? 'Outro usuário salvou este kit antes. As suas últimas alterações ainda não foram gravadas.'
+                      : autoSaveError
+                  }
+                  aria-label={
+                    isConflictError
+                      ? 'Conflito de edição: tentar salvar novamente'
+                      : 'Rascunho não salvo: tentar salvar novamente'
+                  }
+                  data-testid={
+                    isConflictError ? 'kit-autosave-conflict-banner' : 'kit-autosave-error-banner'
+                  }
                 >
-                  <AlertTriangle className="h-2.5 w-2.5" /> Rascunho não salvo — tentar novamente
+                  {isConflictError ? (
+                    <>
+                      <AlertTriangle className="h-2.5 w-2.5" /> Conflito de edição — tentar novamente
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle className="h-2.5 w-2.5" /> Rascunho não salvo — tentar novamente
+                    </>
+                  )}
                 </Button>
               )}
               {isValid && hasContent && !isAutoSaving && (
