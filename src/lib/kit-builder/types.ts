@@ -226,6 +226,7 @@ export type KitValidationCode =
   | 'item_dimensions_unknown'
   | 'item_incompatible'
   | 'items_missing'
+  | 'kit_name_missing'
   | 'personalization_dimension_exceeded'
   | 'personalization_incomplete'
   | 'personalization_price_pending'

@@ -128,6 +128,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     );
 
     const validationIssues = getKitValidationIssues({
+      name: kitName,
       box: selectedBox,
       items: selectedItems,
       personalization,
