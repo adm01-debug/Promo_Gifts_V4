@@ -5,7 +5,7 @@ import { getKitValidationIssues } from '@/lib/kit-builder/validate-composition';
  * Queries are isolated in useKitBuilderQueries to prevent React fiber corruption.
  */
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 import {
   type KitBox,
@@ -14,6 +14,7 @@ import {
   type KitType,
   type KitIdentity,
   type KitPersonalization,
+  type KitItemPersonalization,
   type KitBuilderStep,
   type KitBuilderFlow,
   type KitBuilderWizardState,
@@ -322,12 +323,65 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     [selectedBox, selectedItems],
   );
 
+  // Espelhos para `removeItem` poder desfazer sem depender da identidade dos
+  // estados (manter deps vazias evita invalidar memoizacoes a cada digitacao).
+  const selectedItemsRef = useRef(selectedItems);
+  selectedItemsRef.current = selectedItems;
+  const personalizationRef = useRef(personalization);
+  personalizationRef.current = personalization;
+
+  /**
+   * ACH-073: reduzir a quantidade de 1 remove a linha e a personalizacao dela sem
+   * aviso. O item volta para a posicao original e a personalizacao e restaurada
+   * quando o vendedor escolhe "Desfazer" no toast.
+   */
   const removeItem = useCallback((itemId: string) => {
     const matchesLine = (item: KitItem) => getKitItemLineId(item) === itemId;
+    const index = selectedItemsRef.current.findIndex(matchesLine);
+    const removedItem = index >= 0 ? selectedItemsRef.current[index] : undefined;
+    // Snapshots antigos chaveiam a personalizacao pelo id do produto; limpar as duas
+    // chaves evita configuracao orfa no rascunho.
+    const clearedKeys = removedItem
+      ? Array.from(new Set([itemId, removedItem.id, removedItem.lineId].filter(Boolean) as string[]))
+      : [itemId];
+    const removedPersonalization: Record<string, KitItemPersonalization> = {};
+    clearedKeys.forEach((key) => {
+      const config = personalizationRef.current.items[key];
+      if (config) removedPersonalization[key] = config;
+    });
+
     setSelectedItems((prev) => prev.filter((item) => !matchesLine(item)));
     setPersonalization((prev) => {
-      const { [itemId]: _removedLine, ...rest } = prev.items;
-      return { ...prev, items: rest };
+      const nextItems = { ...prev.items };
+      clearedKeys.forEach((key) => delete nextItems[key]);
+      return { ...prev, items: nextItems };
+    });
+
+    if (!removedItem) return;
+
+    const restoredKeys = Object.keys(removedPersonalization);
+
+    toast('Item removido', {
+      description: restoredKeys.length > 0
+        ? 'A personalizacao configurada foi removida junto.'
+        : undefined,
+      action: {
+        label: 'Desfazer',
+        onClick: () => {
+          setSelectedItems((prev) => {
+            if (prev.some(matchesLine)) return prev;
+            const next = [...prev];
+            next.splice(Math.min(index, next.length), 0, removedItem);
+            return next;
+          });
+          if (restoredKeys.length > 0) {
+            setPersonalization((prev) => ({
+              ...prev,
+              items: { ...prev.items, ...removedPersonalization },
+            }));
+          }
+        },
+      },
     });
   }, []);
 
