@@ -47,14 +47,10 @@ const PlatformFailureCards = lazy(() =>
     default: m.PlatformFailureCards,
   })),
 );
-const VoiceCommandStatsCard = lazy(() =>
-  import('@/components/admin/telemetry/VoiceCommandStatsCard').then((m) => ({
-    default: m.VoiceCommandStatsCard,
-  })),
-);
-const NavigationPatternsCard = lazy(() =>
-  import('@/components/admin/telemetry/NavigationPatternsCard').then((m) => ({
-    default: m.NavigationPatternsCard,
+
+const RecurringErrorsCard = lazy(() =>
+  import('@/components/admin/telemetry/RecurringErrorsCard').then((m) => ({
+    default: m.RecurringErrorsCard,
   })),
 );
 
@@ -99,18 +95,10 @@ export function LiveSurfacesSection() {
         </Suspense>
       </SectionErrorBoundary>
 
-      {/* Comandos de voz — agregado de voice_command_logs (get_voice_command_stats) */}
-      <SectionErrorBoundary section="telemetry.VoiceCommandStatsCard" label="comandos de voz">
-        <Suspense fallback={<CardSkeleton height={160} label="Carregando comandos de voz" />}>
-          <VoiceCommandStatsCard />
-        </Suspense>
-      </SectionErrorBoundary>
-
-      {/* Padrões de navegação (fn_get_navigation_patterns): origens, botões e saídas de
-          produto/orçamento. Fica aqui pelo mesmo motivo dos painéis acima: a página não pode crescer. */}
-      <SectionErrorBoundary section="telemetry.NavigationPatternsCard" label="padrões de navegação">
-        <Suspense fallback={<CardSkeleton height={320} label="Carregando padrões de navegação" />}>
-          <NavigationPatternsCard />
+      {/* Erros que se repetem na última hora (loop de erro / pico de tráfego indevido) */}
+      <SectionErrorBoundary section="telemetry.RecurringErrorsCard" label="erros recorrentes">
+        <Suspense fallback={<CardSkeleton height={120} label="Carregando erros recorrentes" />}>
+          <RecurringErrorsCard />
         </Suspense>
       </SectionErrorBoundary>
     </>
