@@ -201,7 +201,7 @@ FOR EACH ROW EXECUTE FUNCTION public.test_dar_events();
 -- os cenários de optimistic locking abaixo exigem estas definições.
 \ir ../../supabase/migrations/20261005124500_discount_approval_requests_version.sql
 \ir ../../supabase/migrations/20261005124503_discount_approval_expected_version.sql
-\ir ../../supabase/migrations/20261205190000_dar_expected_version_required.sql
+\ir ../../supabase/migrations/20261222110000_dar_expected_version_required.sql
 
 INSERT INTO public.user_roles(user_id,role) VALUES
  ('10000000-0000-4000-8000-000000000010','admin');

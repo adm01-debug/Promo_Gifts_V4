@@ -9,7 +9,6 @@
  * tabela, sem nenhuma conferência.
  */
 import { supabase } from '@/integrations/supabase/client';
-import type { Json } from '@/integrations/supabase/types';
 import type { CustomKitRow } from '@/hooks/kit-builder/useCustomKitPersistence';
 
 /** Campos de `custom_kits` que a RPC aceita no payload — só o que é copiado. */
@@ -35,12 +34,22 @@ export function buildDuplicateKitPayload(kit: CustomKitRow): Record<string, unkn
   };
 }
 
+/**
+ * Ida: o round-trip garante que so JSON valido chega na coluna jsonb. Mesmo
+ * padrao de `stepsToJsonb` em `src/hooks/admin/useWorkflows.ts` — os campos
+ * jsonb do kit sao `Record<string, unknown>`, que o TS nao consegue provar que
+ * e `Json`; serializar e a conversao de verdade, no lugar de um cast.
+ */
+function payloadToJsonb(payload: Record<string, unknown>) {
+  return JSON.parse(JSON.stringify(payload));
+}
+
 export async function duplicateCustomKit(kit: CustomKitRow, requestId: string): Promise<string> {
   const { data, error } = await supabase.rpc('save_custom_kit_atomic', {
     p_request_id: requestId,
     p_kit_id: null!,
     p_expected_revision: null!,
-    p_payload: buildDuplicateKitPayload(kit) as Json,
+    p_payload: payloadToJsonb(buildDuplicateKitPayload(kit)),
   });
 
   if (error) throw error;

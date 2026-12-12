@@ -125,40 +125,44 @@ export function useDimensionQuality(): UseDimensionQualityResult {
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [DIMENSION_QUALITY_QUERY_KEY],
     queryFn: async (): Promise<DimensionQualityData> => {
-      const [lista, divergencias, semDimensoes, semPeso, semFonte, ...porStatus] =
+      const [[lista, divergencias], [semDimensoes, semPeso, semFonte, ...porStatus]] =
         await Promise.all([
-          supabase
-            .from('v_products_dimensions_audit')
-            .select(AUDIT_COLUMNS, { count: 'exact' })
-            .eq('is_active', true)
-            .in('status_qualidade', ['CRITICO', 'VAZIO'])
-            .order('status_qualidade')
-            .order('sku')
-            .limit(DIMENSION_QUALITY_LIMIT),
-          supabase
-            .from('v_dimensions_source_divergence')
-            .select(DIVERGENCE_COLUMNS)
-            .order('severity'),
-          contarFlagAtiva('sem_dimensoes'),
-          contarSemPeso(),
-          contarFlagAtiva('sem_fonte'),
-          ...STATUS_AUDITADOS.map((s) => contarStatus(s)),
+          Promise.all([
+            supabase
+              .from('v_products_dimensions_audit')
+              .select(AUDIT_COLUMNS, { count: 'exact' })
+              .eq('is_active', true)
+              .in('status_qualidade', ['CRITICO', 'VAZIO'])
+              .order('status_qualidade')
+              .order('sku')
+              .limit(DIMENSION_QUALITY_LIMIT),
+            supabase
+              .from('v_dimensions_source_divergence')
+              .select(DIVERGENCE_COLUMNS)
+              .order('severity'),
+          ]),
+          Promise.all([
+            contarFlagAtiva('sem_dimensoes'),
+            contarSemPeso(),
+            contarFlagAtiva('sem_fonte'),
+            ...STATUS_AUDITADOS.map((s) => contarStatus(s)),
+          ]),
         ]);
 
       if (lista.error) throw new Error(lista.error.message);
       if (divergencias.error) throw new Error(divergencias.error.message);
 
-      const linhas = ((lista.data ?? []) as DimensionAuditRow[]).filter(
+      const linhas: DimensionAuditRow[] = (lista.data ?? []).filter(
         (r) => typeof r.product_id === 'string' && r.product_id.length > 0,
       );
       const total = lista.count ?? linhas.length;
-      const divergenciasReais = ((divergencias.data ?? []) as DimensionDivergenceRow[]).filter(
+      const divergenciasReais: DimensionDivergenceRow[] = (divergencias.data ?? []).filter(
         (d) => typeof d.id === 'string' && d.id.length > 0,
       );
 
       const ativosPorStatus: Record<string, number> = {};
       STATUS_AUDITADOS.forEach((s, i) => {
-        ativosPorStatus[s] = porStatus[i] as number;
+        ativosPorStatus[s] = porStatus[i] ?? 0;
       });
 
       return {
@@ -167,9 +171,9 @@ export function useDimensionQuality(): UseDimensionQualityResult {
         truncado: total > linhas.length,
         divergencias: divergenciasReais,
         ativosPorStatus,
-        ativosSemDimensoes: semDimensoes as number,
-        ativosSemPeso: semPeso as number,
-        ativosSemFonte: semFonte as number,
+        ativosSemDimensoes: semDimensoes,
+        ativosSemPeso: semPeso,
+        ativosSemFonte: semFonte,
       };
     },
     staleTime: 10 * 60 * 1000,

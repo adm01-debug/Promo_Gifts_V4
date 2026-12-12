@@ -80,6 +80,8 @@ export interface SelectedProduct {
   imageUrl?: string | null;
   categoryName?: string | null;
   brand?: string | null;
+  /** `products.stock_quantity` do catálogo; `null` quando a fonte não informou. */
+  stock?: number | null;
   colors?: ProductColorVariant[];
 }
 

@@ -253,6 +253,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
   },
   {
+    path: '/admin/colaboradores',
+    label: 'Colaboradores',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    category: 'admin',
+    notes:
+      'Leitura do banco do Departamento Pessoal pela edge `dp-colaboradores-bridge`; a tela nao escreve nada.',
+  },
+  {
     path: '/admin/categoria-a-revisar',
     label: 'Categoria a revisar',
     guard: 'AdminRoute',
@@ -491,6 +501,18 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'catalog',
     notes:
       'le vw_packagings_catalog e vw_products_packaging_info (security_invoker) — nenhuma RPC nova.',
+  },
+  {
+    path: '/admin/embalagens/ferramentas',
+    label: 'Ferramentas de embalagem',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      'fn_admin_discover_packagings (is_admin_or_above); fn_best_packaging_price e fn_count_products_by_packing (INVOKER, SELECT authenticated)',
+    category: 'catalog',
+    notes:
+      'recorte por tipo de embalagem, recalculo de compatibilidades (RPC admin) e preco de fornecedor por embalagem.',
   },
   {
     path: '/admin/uso-do-catalogo',

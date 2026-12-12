@@ -18,6 +18,15 @@ vi.mock('@/hooks/kit-builder', () => ({
 }));
 vi.mock('@/hooks/freight', () => ({
   useKitFreightPlan: () => ({ plan: null, isLoading: false, error: null, products: [] }),
+  // ProductionLeadTimeCard.tsx:96 lê useProductionLeadTime do mesmo índice;
+  // sem a entrada aqui o mock derruba o render do KitSummary inteiro.
+  useProductionLeadTime: () => ({
+    leadTime: null,
+    unlinkedItems: 0,
+    isLoading: false,
+    isError: false,
+    refetch: async () => {},
+  }),
 }));
 const { stub } = vi.hoisted(() => ({ stub: () => null }));
 vi.mock('@/components/kit-builder/KitVisualPreview', () => ({ KitVisualPreview: stub }));

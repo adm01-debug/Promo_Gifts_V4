@@ -14,16 +14,20 @@ import { toast } from 'sonner';
 import type { Product } from '@/types/product-catalog';
 
 import { logger } from '@/lib/logger';
+import { exportWhitelabelComparisonPDF } from '@/lib/pdf/whitelabel-comparison';
 interface Props {
   products: Product[];
   targetSelector?: string; // CSS selector for PNG capture
   formatCurrency: (v: number) => string;
+  /** Cliente CRM escolhido na tela: leva a marca dele para o cabeçalho do PDF. */
+  clientId?: string | null;
 }
 
 export function ExportComparisonButton({
   products,
   targetSelector = '#compare-export-area',
   formatCurrency: _formatCurrency,
+  clientId = null,
 }: Props) {
   const [busy, setBusy] = useState(false);
 
@@ -82,47 +86,18 @@ export function ExportComparisonButton({
   const exportPDF = async () => {
     setBusy(true);
     try {
-      const [{ default: jsPDF }, html2canvasMod] = await Promise.all([
-        import('jspdf'),
-        import('html2canvas'),
-      ]);
-      const html2canvas = html2canvasMod.default;
-      const el = document.querySelector(targetSelector) as HTMLElement | null;
-      if (!el) {
+      if (!document.querySelector(targetSelector)) {
         toast.error('Área não encontrada');
         return;
       }
-      const canvas = await html2canvas(el, { backgroundColor: '#ffffff', scale: 2, useCORS: true });
-      const imgData = canvas.toDataURL('image/png');
-
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const imgWidth = pageWidth - 20;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-      pdf.setFontSize(16);
-      pdf.text('Comparação de Produtos — Promo Gifts', 10, 12);
-      pdf.setFontSize(9);
-      pdf.text(new Date().toLocaleDateString('pt-BR'), pageWidth - 30, 12);
-
-      if (imgHeight < pageHeight - 25) {
-        pdf.addImage(imgData, 'PNG', 10, 18, imgWidth, imgHeight);
-      } else {
-        // multiple pages
-        let position = 18;
-        let remaining = imgHeight;
-        const sliceHeight = pageHeight - 25;
-        while (remaining > 0) {
-          pdf.addImage(imgData, 'PNG', 10, position - (imgHeight - remaining), imgWidth, imgHeight);
-          remaining -= sliceHeight;
-          if (remaining > 0) {
-            pdf.addPage();
-            position = 10;
-          }
-        }
-      }
-      pdf.save(`comparacao-${new Date().toISOString().slice(0, 10)}.pdf`);
+      // Cabeçalho white-label: barra na cor da marca, nome e logo do cliente
+      // vinculado (companies.brand_color / brand_logo_url). Sem cliente, ou sem
+      // marca cadastrada, o PDF sai com o cabeçalho genérico Promo Gifts.
+      await exportWhitelabelComparisonPDF({
+        targetSelector,
+        clientId,
+        fileName: `comparacao-${new Date().toISOString().slice(0, 10)}.pdf`,
+      });
       toast.success('PDF exportado');
     } catch (e) {
       logger.error('Comparison PDF export failed', e);
