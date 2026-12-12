@@ -55,6 +55,13 @@ export const adminGroup: NavGroup = {
       tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
     },
     {
+      icon: Briefcase,
+      label: 'Colaboradores',
+      href: '/admin/colaboradores',
+      adminOnly: true,
+      tooltip: 'Veja quem trabalha na Promo Brindes, em qual cargo e quem é o gestor.',
+    },
+    {
       icon: UserCheck,
       label: 'Vínculos CRM',
       href: '/admin/vinculos-vendedor-crm',

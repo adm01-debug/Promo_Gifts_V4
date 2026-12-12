@@ -253,6 +253,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
   },
   {
+    path: '/admin/colaboradores',
+    label: 'Colaboradores',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    category: 'admin',
+    notes:
+      'Leitura do banco do Departamento Pessoal pela edge `dp-colaboradores-bridge`; a tela nao escreve nada.',
+  },
+  {
     path: '/admin/categoria-a-revisar',
     label: 'Categoria a revisar',
     guard: 'AdminRoute',
