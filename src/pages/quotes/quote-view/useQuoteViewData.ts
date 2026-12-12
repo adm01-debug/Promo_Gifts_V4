@@ -11,13 +11,14 @@ import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { parseStoredFreightPlan } from '@/lib/freight';
-import { buildQuoteLeadTimeSnapshot } from '@/components/freight-plan/productionLeadTimeFromQuote';
+import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 import {
   buildWhatsAppUrl,
   calcPersTotal,
   formatCNPJ,
 } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
+import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
 
 type QuoteClientCompany = {
   cnpj?: string | null;
@@ -61,6 +62,8 @@ export function useQuoteViewData(id: string | undefined) {
   const [clientCnpj, setClientCnpj] = useState<string | undefined>(undefined);
   const [bitrixCompanyId, setBitrixCompanyId] = useState<string | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
+  const issuerCompany = useQuoteIssuerCompany(quote?.id);
   const [syncingTarget, setSyncingTarget] = useState<'all' | 'bitrix' | 'pc' | null>(null);
   const isSyncing = syncingTarget !== null;
   const loadRequestRef = useRef(0);
@@ -166,7 +169,7 @@ export function useQuoteViewData(id: string | undefined) {
         : '',
       validUntil: quote.valid_until
         ? format(parseISO(quote.valid_until), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-        : '30 dias',
+        : `${DEFAULT_QUOTE_VALIDITY_DAYS} dias`,
       client: {
         name: quote.client_company || quote.client_name || 'Não especificado',
         phone: quote.client_phone || undefined,
@@ -220,8 +223,10 @@ export function useQuoteViewData(id: string | undefined) {
       deliveryTime: quote.delivery_time || undefined,
       freightPlan: quote.freight_plan ? parseStoredFreightPlan(quote.freight_plan) : null,
       showFreightPlanToClient: quote.show_freight_plan_to_client === true,
+      // Sem empresa escolhida = null: o rodapé sai sem CNPJ e sem razão social.
+      issuer: issuerCompany.issuer,
     };
-  }, [quote, user, profile, clientCnpj]);
+  }, [quote, user, profile, clientCnpj, issuerCompany.issuer]);
 
   // ── Action Handlers ──
   const handleDownloadPDF = async () => {
@@ -242,13 +247,6 @@ export function useQuoteViewData(id: string | undefined) {
       setIsGeneratingPDF(false);
     }
   };
-
-  // Prazo de produção do orçamento salvo: mesma fonte que o builder usa, só que
-  // alimentada pelo que foi persistido (delivery_time + itens).
-  const leadTimeSnapshot = useMemo(
-    () => (quote ? buildQuoteLeadTimeSnapshot(quote) : null),
-    [quote],
-  );
 
   const approvalLink = useMemo(
     () => (quote ? `${window.location.origin}/orcamentos/${quote.id}` : null),
@@ -367,7 +365,7 @@ export function useQuoteViewData(id: string | undefined) {
     isSyncing,
     syncingTarget,
     proposalData,
-    leadTimeSnapshot,
+    issuerCompany,
     approvalLink,
     // Actions
     handleDownloadPDF,

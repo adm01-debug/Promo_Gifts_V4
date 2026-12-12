@@ -45,6 +45,7 @@ vi.mock('@/components/kit-builder/KitPersonalizationPreview', () => ({
   KitPersonalizationPreview: stub,
 }));
 vi.mock('@/components/kit-builder/KitStockForecastCard', () => ({ KitStockForecastCard: stub }));
+vi.mock('@/components/kit-builder/SimilarKitsWidget', () => ({ SimilarKitsWidget: stub }));
 vi.mock('@/components/quotes/ClientPicker', () => ({ ClientPicker: stub }));
 
 import { KitSummary } from '@/components/kit-builder/KitSummary';

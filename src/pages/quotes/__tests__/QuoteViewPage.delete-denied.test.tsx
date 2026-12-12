@@ -64,6 +64,13 @@ vi.mock('sonner', () => ({
 // Componentes pesados/irrelevantes para o fluxo de exclusão.
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('@/components/quotes/QuoteStatusTimeline', () => ({ QuoteStatusTimeline: () => null }));
+vi.mock('@/components/quotes/QuoteConvertToOrderButton', () => ({
+  QuoteConvertToOrderButton: () => null,
+}));
+vi.mock('@/components/quotes/QuoteCancelDialog', () => ({
+  QuoteCancelDialog: () => null,
+  QuoteCancelMenuItem: () => null,
+}));
 vi.mock('@/components/quotes/QuoteMobileActionBar', () => ({ QuoteMobileActionBar: () => null }));
 vi.mock('@/components/quotes/QuoteVersionHistory', () => ({ QuoteVersionHistory: () => null }));
 vi.mock('@/components/quotes/QuoteHistoryPanel', () => ({ QuoteHistoryPanel: () => null }));
@@ -71,6 +78,10 @@ vi.mock('@/components/quotes/PdfGenerationDialog', () => ({ PdfGenerationDialog:
 vi.mock('@/components/quotes/QuoteClientInfo', () => ({ QuoteClientInfo: () => null }));
 vi.mock('@/components/quotes/QuoteItemsTable', () => ({ QuoteItemsTable: () => null }));
 vi.mock('@/components/quotes/QuoteTotalsSummary', () => ({ QuoteTotalsSummary: () => null }));
+// Card de prazo: hooks de rede próprios, irrelevantes para o fluxo de exclusão.
+vi.mock('@/components/freight-plan/ProductionLeadTimeCard', () => ({
+  ProductionLeadTimeCard: () => null,
+}));
 
 import QuoteViewPage from '../QuoteViewPage';
 

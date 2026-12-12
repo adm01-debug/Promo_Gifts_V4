@@ -18,26 +18,11 @@ import {
 import { insertItemsWithPersonalizations } from '@/services/quote-items-insert';
 import { sanitizeMessage } from '@/lib/security/sanitize-message';
 import { QUOTE_STATUS_CONFIG, isValidQuoteTransition } from '@/lib/quote-status-config';
-import { quoteStatusSchema, type QuoteStatus } from '@/types/quote';
-import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+import { type QuoteStatus } from '@/types/quote';
 import { logInvalidStatusTransition } from '@/lib/telemetry/quoteStatusTelemetry';
 import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
+import { sanitizeQuoteStatus } from './quoteService.status';
 
-const quoteStatusLogger = createClientLogger('quotes_service');
-
-/**
- * Sanitiza o `status` vindo do banco: se for um valor desconhecido pelo FE,
- * loga warn estruturado e faz fallback p/ 'pending' — nunca derruba a UI.
- */
-function sanitizeQuoteStatus(row: { id?: string; status?: unknown }): QuoteStatus {
-  const parsed = quoteStatusSchema.safeParse(row.status);
-  if (parsed.success) return parsed.data;
-  quoteStatusLogger.warn('quote_status_unknown', {
-    quote_id: row.id ?? null,
-    status: String(row.status),
-  });
-  return 'pending';
-}
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
 
 import { logger } from '@/lib/logger';
@@ -76,7 +61,7 @@ export const quoteService = {
         // rls-allow: lookup por id; RLS (can_access_quote) valida ownership
         .from('quotes')
         .select(
-          'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,version,negotiation_markup_percent,real_subtotal,real_discount_percent,discount_approval_status,discount_approved_at,freight_plan,freight_mix_mode,show_freight_plan_to_client',
+          'id,quote_number,client_id,contact_id,client_name,client_email,client_phone,client_company,seller_id,status,payment_method,subtotal,discount_percent,discount_amount,total,valid_until,payment_terms,delivery_time,shipping_type,shipping_cost,notes,internal_notes,bitrix_deal_id,bitrix_quote_id,synced_to_bitrix,synced_at,client_response,client_response_at,client_response_notes,created_at,updated_at,sent_at,version,negotiation_markup_percent,real_subtotal,real_discount_percent,discount_approval_status,discount_approved_at,freight_plan,freight_mix_mode,show_freight_plan_to_client,estimated_delivery_days,approved_at',
         )
         .eq('id', quoteId)
         .single(),

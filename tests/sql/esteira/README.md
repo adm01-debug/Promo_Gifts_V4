@@ -38,8 +38,7 @@ cron (`fn_standardize_supplier` + `fn_promote_supplier`).
 | `05_nunca_apagar.sql` | DELETE em `products` falha; o expurgo do histórico não perde linha; nenhuma função apaga produto/Prata/histórico |
 | `06_desativacao.sql` | Fornecedor inativo/ausente não desativa produto; o cron "fantasmas" só cria pedido; aprovar sem pessoa é recusado |
 | `07_idempotencia.sql` | Promover duas vezes (e reabrir o Bronze) dá o mesmo Ouro, sem duplicar |
-| `08_invariantes.sql` | Consultas que devem dar 0 linhas: ativo sem `padronizacao_id`, principal da PCA divergente, sem principal, categoria inativa, produto em "Outros", trava (`locked_fields`) criada depois da trilha sem linha `humana` em `product_edit_audit` (as travas antigas entram como linha de base informativa, 8.6b, sem FAIL) |
-| `09_trilha_edicao_humana.sql` | Pessoa logada edita: trava e grava `product_edit_audit`; origem pipeline não trava nem grava; UPDATE sem pessoa e sem origem não trava e vira `origem_desconhecida`; trilha só de inserção; só admin lê (migration 20261209170000, F3.2) |
+| `08_invariantes.sql` | Consultas que devem dar 0 linhas: ativo sem `padronizacao_id`, principal da PCA divergente, sem principal, categoria inativa, produto em "Outros", `locked_fields` sem edição humana |
 
 `_lib.sql` é a biblioteca (funções em `pg_temp`, fixture e funções de captura do estado do Ouro); `_fim.sql` imprime o
 resultado. Os dois são expandidos por `run.sh`, porque o psql roda dentro do container e não enxerga esta pasta.

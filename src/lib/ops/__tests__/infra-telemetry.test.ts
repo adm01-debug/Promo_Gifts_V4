@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
   countWraparoundStatus,
+  deadTupleRatio,
+  deadTupleStatus,
+  lastVacuumAt,
+  retentionStatus,
   formatBytes,
   formatCount,
   formatDurationMs,
@@ -16,6 +20,7 @@ import {
   GROWTH_CRITICAL_BYTES,
   GROWTH_WARN_BYTES,
   RETAINED_CRITICAL_BYTES,
+  type OpsRetentionRow,
   type OpsTableGrowthRow,
   type OpsWraparoundRow,
 } from '@/lib/ops/infra-telemetry';
@@ -174,5 +179,95 @@ describe('agregados da tela', () => {
   it('maior crescimento da lista', () => {
     expect(maxGrowthBytes([])).toBe(0);
     expect(maxGrowthBytes([growthRow(10), growthRow(5000), growthRow(100)])).toBe(5000);
+  });
+});
+
+describe('tuplas mortas', () => {
+  const row = (live: number | null, dead: number | null) => ({
+    n_live_tup: live,
+    n_dead_tup: dead,
+  });
+
+  it('calcula a fração de mortas sobre vivas + mortas', () => {
+    expect(deadTupleRatio(row(80, 20))).toBeCloseTo(0.2);
+    expect(deadTupleRatio(row(0, 0))).toBeNull();
+    expect(deadTupleRatio(row(null, 5))).toBeNull();
+  });
+
+  it('classifica: até 20% ok, acima de 20% atenção, acima de 50% crítico', () => {
+    expect(deadTupleStatus(row(62776, 8216))).toBe('ok');
+    expect(deadTupleStatus(row(80, 20))).toBe('ok');
+    expect(deadTupleStatus(row(79, 21))).toBe('warn');
+    expect(deadTupleStatus(row(50, 50))).toBe('warn');
+    expect(deadTupleStatus(row(49, 51))).toBe('critical');
+    expect(deadTupleStatus(row(0, 0))).toBe('unknown');
+  });
+
+  it('usa o vacuum mais recente entre manual e autovacuum', () => {
+    expect(
+      lastVacuumAt({
+        last_autovacuum: '2026-12-08T10:00:00Z',
+        last_vacuum: '2026-12-09T03:00:00Z',
+      }),
+    ).toBe('2026-12-09T03:00:00Z');
+    expect(lastVacuumAt({ last_autovacuum: null, last_vacuum: null })).toBeNull();
+    expect(lastVacuumAt({ last_autovacuum: 'lixo', last_vacuum: null })).toBeNull();
+  });
+});
+
+describe('retenção de dados', () => {
+  const ativa: OpsRetentionRow = {
+    tabela: 'frontend_telemetry',
+    janela: '30 dias',
+    job: 'frontend-telemetry-retention',
+    registros: 143149,
+    mais_antigo: '2026-05-21T20:35:50Z',
+    vencidos: 130000,
+    agenda: '40 3 * * *',
+    ativo: true,
+    ultima_execucao: '2026-12-10T03:40:02Z',
+    ultimo_status: 'succeeded',
+  };
+
+  it('job ausente (migration não aplicada) é crítico', () => {
+    expect(retentionStatus({ ...ativa, job: null, agenda: null, ativo: null })).toBe('critical');
+  });
+
+  it('job desligado ou com última execução falha é crítico', () => {
+    expect(retentionStatus({ ...ativa, ativo: false })).toBe('critical');
+    expect(retentionStatus({ ...ativa, ultimo_status: 'failed' })).toBe('critical');
+  });
+
+  it('execução em andamento (running) não conta como falha', () => {
+    expect(retentionStatus({ ...ativa, ultimo_status: 'running' })).toBe('ok');
+  });
+
+  it('agendado e ainda sem execução: atenção se há vencidos, sem dado se não há', () => {
+    expect(retentionStatus({ ...ativa, ultima_execucao: null, ultimo_status: null })).toBe('warn');
+    expect(
+      retentionStatus({ ...ativa, ultima_execucao: null, ultimo_status: null, vencidos: 0 }),
+    ).toBe('unknown');
+  });
+
+  it('agendado com execução bem-sucedida é ok', () => {
+    expect(retentionStatus(ativa)).toBe('ok');
+  });
+
+  it('parse devolve listas vazias quando a RPC ainda não tem dead_tuples/retention', () => {
+    const parsed = parseOpsInfraTelemetry({ window_days: 30 });
+    expect(parsed.dead_tuples).toEqual([]);
+    expect(parsed.retention).toEqual([]);
+  });
+
+  it('parse mantém só linhas com tabela', () => {
+    const parsed = parseOpsInfraTelemetry({
+      dead_tuples: [
+        { tabela: 'stock_snapshots', n_live_tup: 10, n_dead_tup: 1 },
+        { n_live_tup: 1 },
+      ],
+      retention: [ativa, null, { job: 'sem-tabela' }],
+    });
+    expect(parsed.dead_tuples.map((r) => r.tabela)).toEqual(['stock_snapshots']);
+    expect(parsed.retention).toHaveLength(1);
   });
 });

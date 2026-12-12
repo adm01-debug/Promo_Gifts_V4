@@ -9,8 +9,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 import type { Json } from '@/integrations/supabase/types';
+import { toast } from 'sonner';
 import {
   addStepToDraft,
   createBlankDraft,
@@ -46,116 +46,26 @@ export interface WorkflowRun {
   finished_at: string | null;
 }
 
-interface WorkflowRow {
+// Espelha exatamente o que a query .select() devolve. status e steps sao
+// estreitados em normalizeRow, nao aqui.
+type WorkflowRow = {
   id: string;
   name: string;
   description: string;
   status: string;
-  steps: unknown;
+  steps: Json;
   updated_at: string;
-}
+};
 
 const WORKFLOWS_KEY = ['ai-workflows'] as const;
-
-const STATUS_WORKFLOW = ['active', 'draft', 'paused'] as const;
-const STATUS_RUN = ['failed', 'running', 'succeeded'] as const;
-
-// O PostgREST entrega `status` e `steps` como texto e Json livres. Em vez de
-// afirmar o tipo, estreitamos: o que nao casa cai no padrao seguro.
-function ehStatusWorkflow(v: string): v is WorkflowDefinition['status'] {
-  return STATUS_WORKFLOW.some((s) => s === v);
-}
-
-function ehStatusRun(v: string): v is WorkflowRun['status'] {
-  return STATUS_RUN.some((s) => s === v);
-}
-
-function textoDe(v: unknown, campo: string): string {
-  if (typeof v !== 'object' || v === null) return '';
-  const x = Reflect.get(v, campo);
-  return typeof x === 'string' ? x : '';
-}
-
-// A coluna `steps` e Json: serializar de verdade evita afirmar o tipo na
-// borda de escrita e garante que so dado serializavel chegue ao banco.
-function paraJson(v: unknown): Json {
-  const texto = JSON.stringify(v);
-  if (texto === undefined) return null;
-  const lido: unknown = JSON.parse(texto);
-  return ehJson(lido) ? lido : null;
-}
-
-function ehJson(v: unknown): v is Json {
-  if (v === null) return true;
-  const t = typeof v;
-  if (t === 'string' || t === 'number' || t === 'boolean') return true;
-  if (Array.isArray(v)) return v.every(ehJson);
-  if (t !== 'object') return false;
-  return Object.values(Object(v)).every(ehJson);
-}
-
-const TIPOS_STEP = ['agent', 'condition', 'output', 'tool'] as const;
-const STATUS_STEP = ['failed', 'ok', 'skipped'] as const;
-
-// Monta cada etapa campo por campo: o que vem do banco fora do contrato cai no
-// padrao, e nada entra na lista sem id. Sem afirmar tipo em cima do Json.
-function lerSteps(v: unknown): WorkflowStep[] {
-  if (!Array.isArray(v)) return [];
-  const saida: WorkflowStep[] = [];
-  for (const item of v) {
-    const id = textoDe(item, 'id');
-    if (!id) continue;
-    const tipoBruto = textoDe(item, 'type');
-    const tipo = TIPOS_STEP.find((t) => t === tipoBruto) ?? 'agent';
-    const config = Reflect.get(Object(item), 'config');
-    saida.push({
-      id,
-      name: textoDe(item, 'name'),
-      type: tipo,
-      description: textoDe(item, 'description'),
-      agentModel: textoDe(item, 'agentModel') || undefined,
-      prompt: textoDe(item, 'prompt') || undefined,
-      config: typeof config === 'object' && config !== null ? { ...config } : {},
-    });
-  }
-  return saida;
-}
-
-// Cada execucao vira um registro com os campos do contrato; o resto e descartado.
-function lerStepResults(v: unknown): WorkflowRunStep[] {
-  if (!Array.isArray(v)) return [];
-  const saida: WorkflowRunStep[] = [];
-  for (const item of v) {
-    if (typeof item !== 'object' || item === null) continue;
-    const duracao = Reflect.get(item, 'duration_ms');
-    const statusBruto = textoDe(item, 'status');
-    saida.push({
-      step_id: textoDe(item, 'step_id'),
-      name: textoDe(item, 'name'),
-      type: textoDe(item, 'type'),
-      status: STATUS_STEP.find((x) => x === statusBruto) ?? 'failed',
-      model: textoDe(item, 'model') || undefined,
-      duration_ms: typeof duracao === 'number' ? duracao : 0,
-      output: textoDe(item, 'output') || undefined,
-      detail: textoDe(item, 'detail') || undefined,
-    });
-  }
-  return saida;
-}
-
-// A edge devolve `unknown`; o corpo util vem em `error` quando ela falha.
-function erroDoPayload(v: unknown): string | null {
-  const e = textoDe(v, 'error');
-  return e === '' ? null : e;
-}
 
 function normalizeRow(row: WorkflowRow): WorkflowDefinition {
   return {
     id: row.id,
     name: row.name,
     description: row.description,
-    status: ehStatusWorkflow(row.status) ? row.status : 'draft',
-    steps: lerSteps(row.steps),
+    status: row.status as WorkflowDefinition['status'],
+    steps: Array.isArray(row.steps) ? (row.steps as unknown as WorkflowStep[]) : [],
     updatedAt: row.updated_at,
   };
 }
@@ -195,7 +105,7 @@ export function useWorkflows() {
             name: workflow.name,
             description: workflow.description,
             status: workflow.status,
-            steps: paraJson(workflow.steps),
+            steps: workflow.steps as unknown as never,
             created_by: userId,
             updated_by: userId,
           })
@@ -210,7 +120,7 @@ export function useWorkflows() {
           name: workflow.name,
           description: workflow.description,
           status: workflow.status,
-          steps: paraJson(workflow.steps),
+          steps: workflow.steps as unknown as never,
           updated_by: userId,
         })
         .eq('id', workflow.id)
@@ -254,81 +164,53 @@ export function useWorkflows() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('ai_workflow_runs')
-        .select(
-          'id, workflow_id, status, input_text, output_text, error_message, step_results, duration_ms, created_at, finished_at',
-        )
+        .select('id, workflow_id, status, input_text, output_text, error_message, step_results, duration_ms, created_at, finished_at')
         .eq('workflow_id', selected.id ?? '')
         .is('deleted_at', null)
         .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;
-      // step_results chega como Json do PostgREST; a tela espera a lista de etapas.
-      return (data ?? []).map((row): WorkflowRun => ({
-        ...row,
-        status: ehStatusRun(row.status) ? row.status : 'failed',
-        step_results: lerStepResults(row.step_results),
-      }));
+      return data ?? [];
     },
   });
 
   // Edições locais do rascunho: cada ação é otimista e o "Salvar" confirma.
-  const editDraft = useCallback(
-    (updater: (prev: WorkflowDefinition) => WorkflowDefinition) => {
-      setDraft((prev) => updater(prev ?? selected));
-    },
-    [selected],
-  );
+  const editDraft = useCallback((updater: (prev: WorkflowDefinition) => WorkflowDefinition) => {
+    setDraft((prev) => updater(prev ?? selected));
+  }, [selected]);
 
-  const addStep = useCallback(
-    (type: WorkflowStep['type']) => {
-      let label = '';
-      setDraft((prev) => {
-        const base = prev ?? selected;
-        const next = addStepToDraft(base, type);
-        label = next.steps[next.steps.length - 1]?.name ?? '';
-        return next;
-      });
-      if (label) toast.success(`Etapa "${label}" adicionada — salve para confirmar`);
-    },
-    [selected],
-  );
+  const addStep = useCallback((type: WorkflowStep['type']) => {
+    let label = '';
+    setDraft((prev) => {
+      const base = prev ?? selected;
+      const next = addStepToDraft(base, type);
+      label = next.steps[next.steps.length - 1]?.name ?? '';
+      return next;
+    });
+    if (label) toast.success(`Etapa "${label}" adicionada — salve para confirmar`);
+  }, [selected]);
 
-  const deleteStep = useCallback(
-    (id: string) => {
-      setDraft((prev) => deleteStepFromDraft(prev ?? selected, id));
-    },
-    [selected],
-  );
+  const deleteStep = useCallback((id: string) => {
+    setDraft((prev) => deleteStepFromDraft(prev ?? selected, id));
+  }, [selected]);
 
-  const duplicateStep = useCallback(
-    (step: WorkflowStep) => {
-      setDraft((prev) => duplicateStepInDraft(prev ?? selected, step));
-      toast.success('Etapa duplicada — salve para confirmar');
-    },
-    [selected],
-  );
+  const duplicateStep = useCallback((step: WorkflowStep) => {
+    setDraft((prev) => duplicateStepInDraft(prev ?? selected, step));
+    toast.success('Etapa duplicada — salve para confirmar');
+  }, [selected]);
 
-  const reorder = useCallback(
-    (fromId: string, toId: string) => {
-      setDraft((prev) => reorderStepsInDraft(prev ?? selected, fromId, toId));
-    },
-    [selected],
-  );
+  const reorder = useCallback((fromId: string, toId: string) => {
+    setDraft((prev) => reorderStepsInDraft(prev ?? selected, fromId, toId));
+  }, [selected]);
 
-  const updateStep = useCallback(
-    (id: string, patch: Partial<WorkflowStep>) => {
-      setDraft((prev) => updateStepInDraft(prev ?? selected, id, patch));
-      toast.success('Etapa atualizada — salve para confirmar');
-    },
-    [selected],
-  );
+  const updateStep = useCallback((id: string, patch: Partial<WorkflowStep>) => {
+    setDraft((prev) => updateStepInDraft(prev ?? selected, id, patch));
+    toast.success('Etapa atualizada — salve para confirmar');
+  }, [selected]);
 
-  const updateMeta = useCallback(
-    (patch: Partial<Pick<WorkflowDefinition, 'description' | 'name' | 'status'>>) => {
-      setDraft((prev) => ({ ...(prev ?? selected), ...patch }));
-    },
-    [selected],
-  );
+  const updateMeta = useCallback((patch: Partial<Pick<WorkflowDefinition, 'description' | 'name' | 'status'>>) => {
+    setDraft((prev) => ({ ...(prev ?? selected), ...patch }));
+  }, [selected]);
 
   const run = useMutation({
     mutationFn: async (input: string) => {
@@ -336,13 +218,13 @@ export function useWorkflows() {
       const { data, error } = await supabase.functions.invoke('run-workflow', {
         body: { workflow_id: selected.id, input },
       });
-      const erroNoCorpo = erroDoPayload(data);
+      const payload = data as { error?: string } | null;
       if (error) {
         // FunctionsHttpError esconde o corpo; a mensagem útil vem do payload.
-        throw new Error(erroNoCorpo ?? error.message);
+        throw new Error(payload?.error ?? error.message);
       }
-      if (erroNoCorpo) throw new Error(erroNoCorpo);
-      return data;
+      if (payload?.error) throw new Error(payload.error);
+      return payload;
     },
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: [...WORKFLOWS_KEY, selected.id, 'runs'] });
@@ -354,8 +236,7 @@ export function useWorkflows() {
 
   const isDirty = useMemo(() => {
     if (!draft) return false;
-    if (!draft.id)
-      return draft.steps.length > 0 || draft.name.trim() !== '' || draft.description.trim() !== '';
+    if (!draft.id) return draft.steps.length > 0 || draft.name.trim() !== '' || draft.description.trim() !== '';
     const persisted = workflows.find((w) => w.id === draft.id);
     if (!persisted) return true;
     return (

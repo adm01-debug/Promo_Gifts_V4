@@ -3,7 +3,13 @@ const m = vi.hoisted(() => ({ download: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: vi.fn(), functions: { invoke: vi.fn() } },
 }));
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
+});
 vi.mock('@/lib/mockup-storage', () => ({
+  extractMockupStoragePath: () => null,
+  resolveMockupAssetUrl: vi.fn(async (v) => v),
   uploadLogoToStorage: vi.fn(),
   downloadImageAsPdfFromUrl: m.download,
 }));

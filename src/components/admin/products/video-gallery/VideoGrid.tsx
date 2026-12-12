@@ -13,19 +13,16 @@ import {
   GripVertical,
   Type,
 } from 'lucide-react';
-import {
-  type ExternalVideo,
-  type VariantLink,
-  type VideoVariant,
-  VIDEO_TYPES,
-  formatBytes,
-} from './types';
+import { type ExternalVideo, type VariantLink, type VideoVariant, formatBytes } from './types';
+import { useVideoTypes } from '@/hooks/admin/useVideoTypes';
+import { validationBadgeInfo, type VideoValidation } from './videoValidation';
 import { VideoMetaEditor } from './VideoMetaEditor';
 
 interface Props {
   filteredVideos: ExternalVideo[];
   videoLinksMap: Map<string, VariantLink[]>;
   variantMap: Map<string, VideoVariant>;
+  validationMap: Map<string, VideoValidation>;
   variants: VideoVariant[];
   linkingVideoId: string | null;
   setLinkingVideoId: (id: string | null) => void;
@@ -54,6 +51,7 @@ export function VideoGrid({
   filteredVideos,
   videoLinksMap,
   variantMap: _variantMap,
+  validationMap,
   variants,
   linkingVideoId,
   setLinkingVideoId,
@@ -74,11 +72,14 @@ export function VideoGrid({
   handleDrop,
   handleDragEnd,
 }: Props) {
+  const { videoTypes } = useVideoTypes();
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {filteredVideos.map((video, index) => {
         const thumbnail = getThumbnail(video);
-        const typeInfo = VIDEO_TYPES.find((t) => t.value === video.video_type);
+        const typeInfo = videoTypes.find((t) => t.value === video.video_type);
+        const validation = validationMap.get(video.id);
+        const validationBadge = validationBadgeInfo(validation?.validation_status);
         const links = videoLinksMap.get(video.id) || [];
 
         return (
@@ -124,13 +125,50 @@ export function VideoGrid({
                   Principal
                 </Badge>
               )}
-              {typeInfo && (
+              {typeInfo ? (
                 <Badge
                   variant="outline"
                   className="bg-background/80 px-1 py-0 text-[8px] backdrop-blur-sm"
                 >
                   {typeInfo.label}
                 </Badge>
+              ) : (
+                video.video_type && (
+                  <Badge
+                    variant="outline"
+                    className="bg-background/80 px-1 py-0 text-[8px] backdrop-blur-sm"
+                  >
+                    {video.video_type}
+                  </Badge>
+                )
+              )}
+              {validationBadge && validation && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Badge
+                      variant="outline"
+                      data-testid={`video-validation-${validationBadge.tone}`}
+                      className={cn(
+                        'px-1 py-0 text-[8px] backdrop-blur-sm',
+                        validationBadge.className,
+                      )}
+                    >
+                      {validationBadge.label}
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs text-xs">
+                    <ul className="list-disc space-y-0.5 pl-3">
+                      {[...(validation.issues ?? []), ...(validation.recommendations ?? [])].map(
+                        (msg) => (
+                          <li key={msg}>{msg}</li>
+                        ),
+                      )}
+                      {!(validation.issues?.length || validation.recommendations?.length) && (
+                        <li>Sem problemas encontrados</li>
+                      )}
+                    </ul>
+                  </TooltipContent>
+                </Tooltip>
               )}
             </div>
 
@@ -213,7 +251,9 @@ export function VideoGrid({
                     <Button
                       type="button"
                       size="icon"
-                      aria-label={regeneratingId === video.id ? 'Gerando miniatura...' : 'Gerar miniatura'}
+                      aria-label={
+                        regeneratingId === video.id ? 'Gerando miniatura...' : 'Gerar miniatura'
+                      }
                       variant="ghost"
                       className="h-6 w-6 bg-foreground/50 text-primary-foreground hover:bg-warning"
                       disabled={regeneratingId === video.id}
