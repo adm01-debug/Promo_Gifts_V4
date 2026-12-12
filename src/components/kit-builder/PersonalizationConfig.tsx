@@ -50,6 +50,7 @@ import {
   type KitItemPersonalization,
 } from '@/lib/kit-builder';
 import { useProductCustomizationOptions } from '@/hooks/products';
+import { areaFaceLabel, deriveAreaFace } from '@/lib/kit-builder/area-face';
 import {
   buildKitMockupRequest,
   medidasAutoritativas,
@@ -408,11 +409,46 @@ function ItemPersonalizationCard({
       ? techniques.filter((tech) => tech.location_code === selectedAreaCode)
       : techniques;
 
+  const areaLabel = (name: string, code: string) => {
+    const label = areaFaceLabel(deriveAreaFace(code, name));
+    if (!label) return name;
+    return `${name} (${label})`;
+  };
+
   const handleAreaChange = (code: string) => {
     const area = areaOptions.find((candidate) => candidate.code === code);
     if (!area) return;
     onChange(reconcilePersonalizationForArea(personalization, area, currentTech?.location_code));
   };
+
+  // A área cadastrada pode desaparecer do catálogo (tabela de preço desativada).
+  // Sem esta guarda a configuração continua apontando para uma área inexistente,
+  // com preço e técnica que já não existem.
+  const staleAreaResetRef = useRef(false);
+  useEffect(() => {
+    if (staleAreaResetRef.current) return;
+    if (loadingTechniques || areaOptions.length === 0) return;
+    const code = personalization.positionCode;
+    if (!code || areaOptions.some((area) => area.code === code)) return;
+    staleAreaResetRef.current = true;
+    toast.warning(
+      `A área "${personalization.positionName ?? code}" não está mais disponível para este produto. Escolha outra área.`,
+    );
+    onChangeRef.current({
+      ...personalizationRef.current,
+      positionCode: undefined,
+      positionName: undefined,
+      position: undefined,
+      techniqueId: undefined,
+      techniqueName: undefined,
+      techniqueCode: undefined,
+      estimatedPrice: undefined,
+      pricedQuantity: undefined,
+      setupCost: undefined,
+      totalPrice: undefined,
+      generatedMockupUrl: undefined,
+    });
+  }, [areaOptions, loadingTechniques, personalization.positionCode, personalization.positionName]);
 
   return (
     <Card className={cn(personalization.enabled && 'border-primary/50 bg-primary/5')}>
@@ -514,7 +550,7 @@ function ItemPersonalizationCard({
                       <SelectContent>
                         {areaOptions.map((area) => (
                           <SelectItem key={area.code} value={area.code}>
-                            {area.name}
+                            {areaLabel(area.name, area.code)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -798,7 +834,21 @@ function PersonalizationPreview({
   onChange,
   savedArtworkUrls = [],
 }: PersonalizationPreviewProps) {
-  const [side, setSide] = useState<'back' | 'front'>('front');
+  const areaFace = useMemo(
+    () =>
+      deriveAreaFace(
+        personalization.positionCode ?? personalization.position,
+        personalization.positionName,
+      ),
+    [personalization.positionCode, personalization.position, personalization.positionName],
+  );
+  const [side, setSide] = useState<'back' | 'front'>(areaFace ?? 'front');
+
+  // A face da prévia segue a área de gravação cadastrada: sem isso o vendedor
+  // abre "Frente" com uma área de verso selecionada e configura no lado errado.
+  useEffect(() => {
+    if (areaFace) setSide(areaFace);
+  }, [areaFace]);
   const [zoom, setZoom] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -900,7 +950,8 @@ function PersonalizationPreview({
       </div>
       {personalization.positionName && (
         <span className="absolute bottom-2 left-2 rounded bg-background/85 px-2 py-1 text-[10px] font-medium">
-          {personalization.positionName} · {side === 'front' ? 'Frente' : 'Verso'}
+          {personalization.positionName} ·{' '}
+          {areaFaceLabel(areaFace ?? side)}
         </span>
       )}
     </div>
@@ -931,17 +982,26 @@ function PersonalizationPreview({
       </div>
 
       <div className="grid grid-cols-2 rounded-md bg-secondary p-1" aria-label="Lado da prévia">
-        {(['front', 'back'] as const).map((value) => (
-          <Button
-            key={value}
-            type="button"
-            size="sm"
-            variant={side === value ? 'default' : 'ghost'}
-            onClick={() => setSide(value)}
-          >
-            {value === 'front' ? 'Frente' : 'Verso'}
-          </Button>
-        ))}
+        {(['front', 'back'] as const).map((value) => {
+          const areaIsOnSameFace = areaFace === value;
+          return (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant={side === value ? 'default' : 'ghost'}
+              onClick={() => setSide(value)}
+              title={
+                areaIsOnSameFace ? 'Face da área de gravação selecionada' : 'Outra face do produto'
+              }
+            >
+              {value === 'front' ? 'Frente' : 'Verso'}
+              {areaIsOnSameFace && (
+                <span className="sr-only"> (face da área de gravação selecionada)</span>
+              )}
+            </Button>
+          );
+        })}
       </div>
 
       <div className="relative">
