@@ -7,11 +7,9 @@
  * editável, porque em leitura ninguém digita prazo.
  */
 import { useMemo } from 'react';
-import { Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
 import { buildQuoteLeadTimeSnapshot } from '@/components/freight-plan/productionLeadTimeFromQuote';
-import { useFreightSettings } from '@/hooks/freight/useFreightSettings';
 
 const NOOP = () => undefined;
 
@@ -30,6 +28,8 @@ interface QuoteProductionLeadTimeSectionProps {
     }[] | null;
     /** Dia da aprovação (`AAAA-MM-DD`); null = o prazo começa hoje. */
     approved_on?: string | null;
+    /** Prazo já gravado pelo vendedor; tem precedência sobre o seletor. */
+    estimated_delivery_days?: number | null;
   };
 }
 
@@ -44,8 +44,6 @@ export function QuoteProductionLeadTimeSection({ quote }: QuoteProductionLeadTim
       ),
     [quote.items],
   );
-  const freight = useFreightSettings();
-
   if (snapshot.items.length === 0) return null;
 
   return (
@@ -54,26 +52,16 @@ export function QuoteProductionLeadTimeSection({ quote }: QuoteProductionLeadTim
         <CardTitle className="text-base">Prazo de produção</CardTitle>
       </CardHeader>
       <CardContent>
-        {freight.isLoading ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Carregando parâmetros de prazo…
-          </p>
-        ) : freight.isError ? (
-          <p className="text-sm text-destructive">
-            Não foi possível carregar os parâmetros de prazo. Tente novamente mais tarde.
-          </p>
-        ) : (
-          <ProductionLeadTimeCard
-            items={snapshot.items}
-            approvedOn={quote.approved_on ?? null}
-            productNames={productNames}
-            deliveryMode={snapshot.mode}
-            requestedDate={snapshot.requestedDate}
-            estimatedDeliveryDays={snapshot.estimatedDeliveryDays}
-            onEstimatedDeliveryDaysChange={NOOP}
-          />
-        )}
+        <ProductionLeadTimeCard
+          items={snapshot.items}
+          approvedOn={quote.approved_on ?? null}
+          productNames={productNames}
+          deliveryMode={snapshot.mode}
+          requestedDate={snapshot.requestedDate}
+          estimatedDeliveryDays={quote.estimated_delivery_days ?? snapshot.estimatedDeliveryDays}
+          onEstimatedDeliveryDaysChange={NOOP}
+          readOnly
+        />
       </CardContent>
     </Card>
   );
